@@ -111,8 +111,8 @@ export function pictures(renderer, { free = true } = {}) {
   }
   let pace = 0; const SHARE = 6;   // ms of the card's time in one picture; pace: points in that time, tried out on this very card once
   function step(points = 0) {
-    if (dead || !all.size && !job && !asks.length || !E.ready()) return false; if (!pace) { pace = Math.max(65536, Math.min(1.5e6, E.speed() * SHARE)); stat.pace = Math.round(pace); }
-    const now = performance.now(); let left = points || pace, did = false;
+    if (dead || !all.size && !job && !asks.length || !E.ready()) return false; let did = false; if (!pace) { did = true; pace = Math.max(65536, Math.min(1.5e6, E.speed() * SHARE)); stat.pace = Math.round(pace); }
+    const now = performance.now(); let left = points || pace;   // (did: the state of the card is put right below)
     for (let i = 0; i < asks.length; i++) { const j = asks[i]; if (spoilt(j)) { asks.splice(i--, 1); did = true; continue; } const db = j.ask(); if (db === null) break; asks.splice(i--, 1); take(j, db, now); did = true; }
     while (left > 0 && asks.length < 8) {
       if (!job) { const R = next(now); if (!R) break; if (!R.srgb) { settled(R, now); continue; } job = { R, at: R.at, it: E.encode(R.real || R.o, R.w, R.h, R.n, R.srgb, () => pace) }; }

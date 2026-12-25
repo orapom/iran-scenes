@@ -115,7 +115,9 @@ export function explorer(ctx, cfg) {
   // to pause (job.until, ms) and job.rush that it is needed now, all at once. Nothing is changed until it is finished.
   const late = (job) => !job.rush && performance.now() > job.until;
   // work on floor L's grid (or on reading its solids again) for `ms`; true when it is done. No ms: finish it now.
+  const claim = ctx.claim || (() => {});   // the scene's module-wide state is this view's (shared-state.js): its floors may ask which state of the place it is
   function work(L, ms = Infinity) {
+    claim();
     const j = L.job || (L.job = { rush: false, until: 0, it: null }); if (!j.it) { j.whole = old(L); j.it = L.G && !j.whole ? solidSteps(L, L.G, j) : gridSteps(L, j); }
     j.rush = ms === Infinity; const t0 = performance.now(); j.until = t0 + ms;
     try { do { if (j.it.next().done) { if (L.job === j) L.job = null; if (L === cur) { G = L.G; if (j.whole || j.had) remade = true; } return true; } } while (j.rush); } catch (e) { if (L.job === j) L.job = null; throw e; } finally { globalThis.__took?.(`floor ${L.id ?? 0} ${j.what || 'grid'}`, performance.now() - t0); }
@@ -135,7 +137,7 @@ export function explorer(ctx, cfg) {
   const lacks = (L, x, z) => !L.G || !covers(L, x, z);
   // floor L round (x, z) for `ms` (no ms: now); true when one can stand there on what is true now. `again`: anew, though there is one (2: only its solids)
   function round(L, x, z, ms = Infinity, m = 3, again = 0) {
-    if (!large(L)) return work(L, ms);
+    claim(); if (!large(L)) return work(L, ms);
     if (!again && !L.near && L.G && (L.G.patch ? L.G.now === L.ver && covers(L, x, z, m) : !old(L))) return true;
     let j = L.near; if (j && (j.ver !== L.ver || Math.hypot(j.at[0] - x, j.at[1] - z) > HALF - m)) { quit1(j); j = null; }   // (things came, or they have gone elsewhere)
     if (!j) j = L.near = { at: [x, z], ver: L.ver, had: L.G?.patch && L.G.read, it: null, rush: false, until: 0 }; if (!j.it) { if (again === 2 && L.G?.patch && L.G.now === L.ver) j.had = L.G.read; j.it = again === 2 && L.G?.patch && L.G.now === L.ver ? solidSteps(L, L.G, j) : gridSteps(L, j); }
@@ -517,7 +519,7 @@ export function explorer(ctx, cfg) {
   // ------------------------------------------------------------------ the state
   const pos = new Vector3(), vel = new Vector3(), q = new Quaternion(), eul = new Euler(0, 0, 0, 'YXZ');
   let state = 'off', fly = false, yaw = 0, pitch = 0, tYaw = 0, tPitch = 0, floor = 0, push = 0, lift = 0, landing = false;
-  let fovNow = 0, baseFov = 0, setFov = -1, enterT = 0, leave = null, checkT = 0, soonT = 0, glide = null;
+  let fovNow = 0, baseFov = 0, setFov = -1, enterT = 0, leave = null, checkT = 0, soonT = 0, glide = null, noFloor = 0;   // noFloor: since when a floor that is not there yet is waited for
   const keys = new Set();
   const targetFov = () => (camera.aspect < 0.8 ? 74 : camera.aspect < 1.2 ? 64 : 56);
 
@@ -559,13 +561,16 @@ export function explorer(ctx, cfg) {
     at: () => ({ p: pos.clone(), yaw, pitch, fly: glide ? glide.fly : fly, level: cur.id, fov: fovNow }),
     // (what stands there now may differ: a floor at another height, or a wall where the visitor stood, then the nearest free place)
     stay(a, soft) {
-      enter(soft, true); if (state !== 'on') return false; api.moved = true;
+      claim(); enter(soft, true, a.p); if (state !== 'on') return false; api.moved = true;
       let { x, y, z } = a.p; fly = a.fly;
+      if (!fly && !LV.some((l) => isReady(l) && inside(l.bounds, x, z))) {   // this state of the place does not reach as far (Baqi's cemetery about 1910): to the nearest spot that is in it, on foot
+        const L = first(), b = edgeOf(L.bounds, x, z); if (b) { [x, z] = b; if (large(L)) round(L, x, z); use(L); y = hAt(x, z); if (!Number.isFinite(y)) y = a.p.y; else y += EYE; }
+      }
       if (MANY) use((!fly && LV.find((l) => l.id === a.level && isReady(l))) || levelBelow(x, z, y - 0.8));
       let h = hAt(x, z);
-      if (!fly && (Number.isNaN(h) || !free(x, z, h) || walled(x, z))) { const f = nearestFree(x, z); if (f) { [x, z] = f; h = hAt(x, z); } else fly = true; }
-      pos.set(x, fly ? y : h + EYE, z);
-      floor = Number.isNaN(h) ? pos.y - EYE : floorAt(x, z); landing = false; lift = 0;
+      if (!fly && (Number.isNaN(h) || !free(x, z, h) || walled(x, z))) { const f = nearestFree(x, z); if (f) { [x, z] = f; h = hAt(x, z); } else noFloor = performance.now(); }   // (no floor there yet, on a slow phone: one stands where one stood, and it is looked for again until it comes: awaited())
+      pos.set(x, fly || noFloor || !Number.isFinite(h) ? y : h + EYE, z);
+      floor = noFloor || !Number.isFinite(h) ? pos.y - EYE : floorAt(x, z); landing = false; lift = 0;
       yaw = tYaw = a.yaw; pitch = tPitch = a.pitch; if (a.fov) fovNow = a.fov;
       if (fly) seeAround();
       changed(); return true;
@@ -583,12 +588,12 @@ export function explorer(ctx, cfg) {
   };
   const changed = () => { pad.classList.toggle('xp-fly', fly); if (api.onchange) api.onchange(api); };
 
-  function enter(soft, quiet) {   // (soft: from start(), parts that came meanwhile are read in bits; quiet: no hint, the visitor was exploring already)
+  function enter(soft, quiet, at = camera.position) {   // (soft: from start(), parts that came meanwhile are read in bits; quiet: no hint, the visitor was exploring already)
     if (state === 'on') return;
     if (starting) { starting.off = true; starting = null; }
     for (const l of LV) isReady(l);
     if (state === 'off') { cur = first(); G = cur.G; remade = false; }
-    if (large(cur) && (!G || G.patch || old(cur))) { round(cur, camera.position.x, camera.position.z); G = cur.G; if (soft !== true) remade = false; } else if (!G) buildGrid(); else if (soft === true) { if (!cur.job && (old(cur) || signature() !== G.sig)) work(cur, 4); } else if (cur.job || old(cur) || signature() !== G.sig) readSolids();
+    if (large(cur) && (!G || G.patch || old(cur))) { round(cur, at.x, at.z); G = cur.G; if (soft !== true) remade = false; } else if (!G) buildGrid(); else if (soft === true) { if (!cur.job && (old(cur) || signature() !== G.sig)) work(cur, 4); } else if (cur.job || old(cur) || signature() !== G.sig) readSolids();
     if (state === 'off') {
       pos.copy(camera.position);
       const d = new Vector3(0, 0, -1).applyQuaternion(camera.quaternion);
@@ -596,7 +601,7 @@ export function explorer(ctx, cfg) {
       baseFov = fovNow = camera.fov;
     }
     // (from 'leaving': carry on from where the flight back has got to)
-    leave = null; fly = false; api.moved = false; lift = 0; push = 0; vel.set(0, 0, 0);
+    leave = null; noFloor = 0; fly = false; api.moved = false; lift = 0; push = 0; vel.set(0, 0, 0);
     if (MANY) use(LV.find((l) => l.id === cfg.startLevel && isReady(l)) || levelBelow(pos.x, pos.z, pos.y - 0.8));
     let h = hAt(pos.x, pos.z);
     if (Number.isNaN(h) || !free(pos.x, pos.z, h) || walled(pos.x, pos.z)) { const p = nearestFree(pos.x, pos.z); if (p) { pos.x = p[0]; pos.z = p[1]; h = hAt(p[0], p[1]); } }
@@ -611,6 +616,7 @@ export function explorer(ctx, cfg) {
   // a jump (the site map's click): fly in an arc to (x, z), turning to (y, p); y high above the ground there: fly mode
   // (on the floor `level` when given, else the one nearest below p's height; with no height, the first floor)
   function goto(p, y = yaw, pt = 0, o = {}) {
+    claim(); noFloor = 0;
     if (typeof o === 'string') o = { level: o }; o = o || {};
     if (state !== 'on') enter();
     if (state !== 'on' || !G) return false;
@@ -647,6 +653,17 @@ export function explorer(ctx, cfg) {
     if (wantFly) seeAround();
     keys.clear(); vel.set(0, 0, 0); push = 0; lift = 0;
     return true;
+  }
+  const inside = (B, x, z) => { let c = false; for (let i = 0, j = B.length - 1; i < B.length; j = i++) if ((B[i][1] > z) !== (B[j][1] > z) && x < B[j][0] + (B[i][0] - B[j][0]) * (z - B[j][1]) / (B[i][1] - B[j][1])) c = !c; return c; };
+  function edgeOf(B, x, z, inn = 4) {   // the point of a floor's outline nearest to (x, z), and `inn` metres into it
+    let best = null, bd = Infinity; for (let i = 0, j = B.length - 1; i < B.length; j = i++) { const [ax, az] = B[j], dx = B[i][0] - ax, dz = B[i][1] - az, t = MathUtils.clamp(((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1), 0, 1), px = ax + dx * t, pz = az + dz * t, d = Math.hypot(px - x, pz - z); if (d < bd) { bd = d; best = [px, pz]; } }
+    if (!best) return null; const k = Math.atan2(best[1] - z, best[0] - x); for (const o of [0, 0.7, -0.7, 1.4, -1.4]) { const p = [best[0] + Math.cos(k + o) * inn, best[1] + Math.sin(k + o) * inn]; if (inside(B, ...p)) return p; } return best;
+  }
+  // who came into this state of the place before its floor was there (stay()): as soon as it is, they stand on it, or beside what stands there now; after WAITS they fly
+  const WAITS = 20000;
+  function awaited() {
+    if (fly) { noFloor = 0; return; } if (MANY) use(levelBelow(pos.x, pos.z, pos.y - 0.8)); const h = hAt(pos.x, pos.z);
+    if (Number.isFinite(h)) { noFloor = 0; settle(); if (!glide) { floor = floorAt(pos.x, pos.z); landing = Math.abs(h + EYE - pos.y) > 0.02; } } else if (performance.now() - noFloor > WAITS) { noFloor = 0; api.setFly(true); }
   }
   // the floor underfoot was made anew (stale) or has gone (ready: false): still a place to stand? else to the nearest one
   function settle() {
@@ -819,6 +836,7 @@ export function explorer(ctx, cfg) {
     enterT += dt; if (making) lookOn();
     if (glide) return glideStep(dt, cam);
     for (const l of LV) isReady(l); if (remade && !wait.on) { settle(); if (glide) return glideStep(dt, cam); }
+    if (noFloor && !wait.on) awaited();
     if (wanted && (wanted.G || !isReady(wanted))) wanted = null;
     const next = wait.on ? 0 : patchDue(dt), busy = wanted || LV.find((l) => l.job) || LV.find(old); checkT += dt; soonT += dt;
     if (next) round(due, pos.x + MathUtils.clamp(vel.x * 1.5, -9, 9), pos.z + MathUtils.clamp(vel.z * 1.5, -9, 9), 8, 3, next);
