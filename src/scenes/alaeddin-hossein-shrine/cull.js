@@ -5,10 +5,11 @@
 import { CELLS, NAMES } from './unseen.js';
 
 export const SKIP = ['visitors', 'pigeons', 'pilgrims', 'traffic', 'yard-trees'];
-// every mesh of the parts, by a name that is the same each time: part/group/material, and a number where that repeats
+// every mesh of the parts, by a name that is the same each time: part/group/material, and a number where that repeats;
+// letters by their text, for some of them stand only once they are fetched, in any order
 export function named(P) {
   const L = new Map(), n = {};
-  for (const [id, part] of Object.entries(P)) if (!SKIP.includes(id)) part.traverse((o) => { if (!o.isMesh && !o.isSprite && !o.isLine && !o.isPoints) return; const k = `${id}/${o.parent === part ? '' : o.parent.name}/${o.material.name || o.material.type}`; n[k] = (n[k] || 0) + 1; L.set(n[k] > 1 ? `${k}#${n[k]}` : k, o); });
+  for (const [id, part] of Object.entries(P)) if (!SKIP.includes(id)) part.traverse((o) => { if (!o.isMesh && !o.isSprite && !o.isLine && !o.isPoints) return; const q = o.parent, k = q.name === 'inscription' ? `${id}/inscription/${q.userData.text}` : `${id}/${q === part ? '' : q.name}/${o.material.name || o.material.type}`; n[k] = (n[k] || 0) + 1; L.set(n[k] > 1 ? `${k}#${n[k]}` : k, o); });
   return L;
 }
 export function culler(P) {

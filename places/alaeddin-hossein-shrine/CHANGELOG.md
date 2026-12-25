@@ -2,6 +2,17 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-25: pass 24, fourth step: some thirty texts after their originals
+- **Reviewed by:** two judges who did not know which picture was new, 16 places live against new in random order: the new one better in all 16 (realism 4.4 to 6.2, accuracy 2.3 to 6.4; `reviews/2026-12-25-pass24-texts-judged.md`); blind readers for every drawing (`reviews/2026-12-25-pass24-read-back-3.md`).
+- **Outside:** the west face has its band at last (62:6 to 62:9, the left half; the right half plain); the green words of the two stone portals and the lozenge at the dome's foot after their photos.
+- **Great hall:** 61:8 and 58:11 with their Persian lines, 9:129; the eight couplets of Mohtasham on the long plates; eight names of God down the piers, two medallions; false scribbles gone from the rest.
+- **Zarih:** its door with 61:13, 48:1, «يا مفتح الأبواب», «افتح لنا الباب» and the two gift plates of 1362 (`zarih-door.js`); names in the end flowers, «محمد المصطفى», half-verses on the east and north sides; the blue band's north and west sides mended.
+- **Minarets:** both beginnings of sura 99 and the foot with sura 94, mended and read again.
+- **Signs and tiles:** the portal of the halls' long wall (basmala, 33:35), the bay of the Quran house (15:46), three office signs in the court, sura 108 as suns in the porticos, «يا قاهر» in a pier strip, 33:33 over the mud house's door, sura 112 in square Kufic in the seminary. Four discs that nobody can read bear leaves instead of false letters.
+- **Lists of what is never seen** (`make-unseen.mjs`, `cull.js`): letters that were not yet fetched counted as never seen, and their numbers hung on the order they came in; the maker now waits for all of them, and they go by their text.
+- **The tile's own ways, kept:** «در و جهان» in 58:11's Persian line; single dots of the minarets' bands and of the seminary's Kufic.
+- **Left:** sura 76:1 to 10 on the halls' south face is drawn whole but not yet read without a fault: the typeface letters stay until it is; 47:33, 5:55, 57:28; the west band's right half; the zarih's four small gold plates and west side; three piers and most medallions of the hall; the upright panel beside the mosque's mihrab (two sharper pictures found: os1579, os1952); four discs.
+
 ## 2026-12-25: pass 24, third step: the court's paving slab by slab, palms and thujas of the tubs, the hall's name, the permission to enter, a basmala
 - **Reviewed by:** two pairs of blind judges, old and new in random order (`reviews/2026-12-25-pass24-paving-plants.md`); a blind reader for the texts (`reviews/2026-12-25-pass24-read-back-2.md`).
 - **Paving of the court and the square** (`court-ground.js`): the shared ground (`src/lib/ground.js`), every slab laid by itself, its joints, dirt at the foot of walls and round the gratings, ways worn by feet, a dull polish in places; some rosy, cream and grey slabs, the square a little rosier than the court. It replaces a picture that repeated every 9 m with cloudy stains.

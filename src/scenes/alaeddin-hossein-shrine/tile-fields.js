@@ -24,6 +24,12 @@ function curl(P, x, y, r, a0, d, col, w, tip) {
 // a leaf with a round back and a hooked point, drawn once and mirrored by the caller
 function sprig(P, x, y, l, a, col) { const { g, X, Y } = P, u = l * unit(P); g.save(); g.translate(X(x), Y(y)); g.rotate(a); g.fillStyle = col; g.beginPath(); g.moveTo(-u * 0.5, 0); g.bezierCurveTo(-u * 0.3, -u * 0.5, u * 0.2, -u * 0.45, u * 0.5, u * 0.12); g.bezierCurveTo(u * 0.15, -u * 0.08, -u * 0.1, u * 0.1, -u * 0.5, 0); g.fill(); g.restore(); }
 
+// a quiet wreath where a round text of the original is not read: small plain leaves in two even rings round a flower, nothing that could be taken for a letter; r its radius
+export function wreath(P, x, y, r, col, dim, heart) {
+  const { g, X, Y } = P, u = unit(P) * r; for (const [n, q, l, c, o] of [[16, 0.8, 0.13, col, 0], [10, 0.48, 0.11, dim, 0.5]]) for (let i = 0; i < n; i++) { const a = (i + o) / n * Math.PI * 2; g.save(); g.translate(X(x) + Math.cos(a) * q * u, Y(y) + Math.sin(a) * q * u); g.rotate(a); g.fillStyle = c; g.beginPath(); g.moveTo(-l * u, 0); g.quadraticCurveTo(0, -l * 0.75 * u, l * u, 0); g.quadraticCurveTo(0, l * 0.75 * u, -l * u, 0); g.fill(); g.restore(); }
+  flower(P, x, y, r * 0.26, 6, col, heart);
+}
+
 // a pier strip: a guard of small marks, scrolls in pairs either side of the axis, a rosette between every two names, a pale
 // scalloped crest at the head and the foot
 export function vineStrip(P, x0, x1, y0, y1, o) {
@@ -88,8 +94,8 @@ export function square(P, x0, x1, y0, y1, kind) {
   const { g, X, Y } = P, u = unit(P), cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, w = (x1 - x0) / 2, disc = (r, col) => { g.fillStyle = col; g.beginPath(); g.arc(X(cx), Y(cy), r * u, 0, 7); g.fill(); };
   if (kind === 'suns') {
     P.fill(P.rect(x0, y0, x1, y1), '#8fa6a8'); arab(P, P.rect(x0 + 0.05, y0 + 0.05, x1 - 0.05, y1 - 0.05), { ground: '#a99f7c', line: '#d9cfb0', cols: ['#7fb0a8', '#b8805c', '#e6dcc0'], rep: 0.24, weight: 0.9, grid: false });
-    for (const a of [0.25, 0.75, 1.25, 1.75]) { const A = a * Math.PI, x = cx + Math.cos(A) * w * 0.68, y = cy + Math.sin(A) * w * 0.68; g.fillStyle = '#34549c'; g.save(); g.translate(X(x), Y(y)); g.rotate(-A + Math.PI / 2); g.beginPath(); g.ellipse(0, 0, 0.15 * u, 0.095 * u, 0, 0, 7); g.fill(); g.restore(); sprig(P, x, y, 0.22, -A + Math.PI / 2, '#dfe4ee'); sprig(P, x, y - 0.02, 0.13, -A + 2.4, '#8fa8d8'); }
-    disc(0.175, '#7fb8ae'); for (let i = 0; i < 6; i++) curl(P, cx + Math.cos(i * 1.047) * 0.095, cy + Math.sin(i * 1.047) * 0.095, 0.045, i, 1, '#d6e8dc', 0.009, null); P.outline(Array.from({ length: 40 }, (_, i) => [cx + Math.cos(i / 40 * 6.283) * 0.175, cy + Math.sin(i / 40 * 6.283) * 0.175]), '#dfe6d6', 0.012);
+    for (const a of [0.25, 0.75, 1.25, 1.75]) { const A = a * Math.PI, x = cx + Math.cos(A) * w * 0.68, y = cy + Math.sin(A) * w * 0.68; g.fillStyle = '#34549c'; g.save(); g.translate(X(x), Y(y)); g.rotate(-A + Math.PI / 2); g.beginPath(); g.ellipse(0, 0, 0.15 * u, 0.095 * u, 0, 0, 7); g.fill(); g.restore(); wreath(P, x, y, 0.082, '#8fa8d8', '#6f8ac4', '#34549c'); }   // each bears a white word on the original, not read
+    disc(0.175, '#7fb8ae'); wreath(P, cx, cy, 0.155, '#d6e8dc', '#a9d0c6', '#5f9c92'); P.outline(Array.from({ length: 40 }, (_, i) => [cx + Math.cos(i / 40 * 6.283) * 0.175, cy + Math.sin(i / 40 * 6.283) * 0.175]), '#dfe6d6', 0.012);
   } else {
     P.fill(P.rect(x0, y0, x1, y1), '#6fb4b4'); for (let i = 0; i < 9; i++) for (const [x, y] of [[x0 + (i + 0.5) / 9 * 2 * w, y0 + 0.045], [x0 + (i + 0.5) / 9 * 2 * w, y1 - 0.045], [x0 + 0.045, y0 + (i + 0.5) / 9 * (y1 - y0)], [x1 - 0.045, y0 + (i + 0.5) / 9 * (y1 - y0)]]) flower(P, x, y, 0.022, 4, '#dfe6d6', '#2f74a4');
     const r = P.rect(x0 + 0.09, y0 + 0.09, x1 - 0.09, y1 - 0.09); arab(P, r, { ground: '#a89a86', line: '#dccfb4', cols: ['#8d6a50', '#7fb0a8', '#dccfb4'], rep: 0.2, weight: 0.9, grid: false }); g.save(); g.beginPath(); g.rect(X(r.x0), Y(r.y1), X(r.x1) - X(r.x0), Y(r.y0) - Y(r.y1)); g.clip();
@@ -100,7 +106,7 @@ export function square(P, x0, x1, y0, y1, kind) {
 export function ogee(P, x0, x1, y0, y1) {
   const { g, X, Y } = P, u = unit(P), cx = (x0 + x1) / 2, cy = (y0 + y1) / 2; arab(P, P.rect(x0, y0, x1, y1), { ground: '#4a9fa8', line: '#a9d8cc', cols: ['#2f74a4', '#dfe0c4', '#2f74a4'], rep: 0.25, weight: 0.8, grid: false });
   g.fillStyle = '#2c4f94'; for (const s of [-1, 1]) { g.beginPath(); g.arc(X(cx + s * 0.27), Y(cy), 0.115 * u, 0, 7); g.fill(); } g.beginPath(); for (let i = 0; i <= 60; i++) { const a = i / 60 * Math.PI * 2, r = 0.2 + 0.05 * Math.pow(Math.abs(Math.sin(a)), 9); g.lineTo(X(cx + Math.cos(a) * r), Y(cy + Math.sin(a) * r)); } g.fill();
-  for (const s of [-1, 1]) for (let i = 0; i < 7; i++) flower(P, cx + s * (0.27 + Math.cos(i) * 0.065), cy + Math.sin(i * 1.0) * 0.065, 0.022, 5, i % 2 ? '#efe6d2' : '#d9a08a', '#8d4a38'); g.fillStyle = '#4d9a86'; g.beginPath(); g.arc(X(cx), Y(cy), 0.135 * u, 0, 7); g.fill(); for (let i = 0; i < 5; i++) curl(P, cx + Math.cos(i * 1.256) * 0.07, cy + Math.sin(i * 1.256) * 0.07, 0.04, i * 2, 1, '#e0ecd8', 0.011, null);
+  for (const s of [-1, 1]) for (let i = 0; i < 7; i++) flower(P, cx + s * (0.27 + Math.cos(i) * 0.065), cy + Math.sin(i * 1.0) * 0.065, 0.022, 5, i % 2 ? '#efe6d2' : '#d9a08a', '#8d4a38'); g.fillStyle = '#4d9a86'; g.beginPath(); g.arc(X(cx), Y(cy), 0.135 * u, 0, 7); g.fill(); wreath(P, cx, cy, 0.12, '#c9e0d0', '#93c4b2', '#2f7a68');
 }
 // the star lattice of the tall panel: pale turquoise ten-petalled rosettes on a three-way net, small cream hexagons and rust kites
 // between them; `pale` for the washed-out one below

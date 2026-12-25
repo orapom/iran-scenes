@@ -1,11 +1,12 @@
 // The tiled bay on the north side of the seminary's garden court, before the room that is told of as Sheikh Ahmad Ardabili's (photo dh-seminary-corner, enlarged; near: v-N71oR-cell, whose caption places it in the north):
 // no other bay of the court is like it. Corners over the arch in turquoise and ochre squares with small square Kufic pieces in white frames; a vault under a net of pale ribs, each mesh filled with
-// small dark tiles, a star of dark lines at its crown; the back wall in turquoise with a pierced round-headed window between two great Kufic squares; a black band; below it cream glazed brick, a brown door with white panes,
-// tall lobed niches of lozenges in black, white, amber and turquoise. Writing only where it was read tile by tile (letters/seminary-kufic.js); elsewhere the band and the pieces stay without any.
+// small dark tiles, a star of dark lines at its crown; the back wall in turquoise with a pierced round-headed window between two great Kufic squares; an amber band of square Kufic; below it cream glazed brick, a brown door with white panes,
+// tall lobed niches of lozenges in black, white, amber and turquoise. Writing only where it was read tile by tile (letters/seminary-kufic.js, seminary-band.js); elsewhere the pieces stay without any.
 import { nicheGeometry } from '../../lib/shrine/arch.js';
 import { rng } from '../../tex.js';
 import { Bag, arch, box, face, moulding } from './kit.js';
 import { KUFIC } from './letters/seminary-kufic.js';
+import { BAND } from './letters/seminary-band.js';
 import { canvas, tex } from './sheets.js';
 import { shared } from './context.js';
 
@@ -14,7 +15,7 @@ export const meta = {
   kind: 'building-part', place: 'alaeddin-hossein-shrine', made: 'code', size: { w: 3.8, d: 1.4, h: 4.6 },
   sources: ['places/alaeddin-hossein-shrine/NOTES.md#the-seminary', 'reference photos dh-seminary-corner, v-N71oR-cell (SOURCES.md)'], budget: { tris: 6000, textures: 5 },
 };
-const TQ = '#79b4b8', TQ2 = '#5f9ea6', PALE = '#cfe2df', OC = '#d2a955', INK = '#2b2a35', WH = '#ece8dc', CR = '#d8c9a2', BR = '#5a5347', M4 = (a, n) => ((a % n) + n) % n;
+const TQ = '#79b4b8', TQ2 = '#5f9ea6', PALE = '#cfe2df', OC = '#d2a955', INK = '#2b2a35', INK2 = '#26201c', WH = '#ece8dc', CR = '#d8c9a2', BR = '#5a5347', M4 = (a, n) => ((a % n) + n) % n;
 // a canvas in metres, y upward, w x h; and a field of small square tiles, each a little off in tone
 const sheet = (w, h, ppm) => { const [c, g] = canvas(Math.round(w * ppm), Math.round(h * ppm)); g.setTransform(ppm, 0, 0, -ppm, 0, c.height); return [c, g]; };
 function tiles(g, x0, y0, x1, y1, q, col, seed = 5) { const R = rng(seed); for (let j = 0; y0 + j * q < y1; j++) for (let i = 0; x0 + i * q < x1; i++) { const c = col(i, j); if (!c) continue; g.fillStyle = c; g.fillRect(x0 + i * q, y0 + j * q, q * 1.02, q * 1.02); const v = R() - 0.5; g.fillStyle = v < 0 ? `rgba(20,30,40,${-v * 0.22})` : `rgba(255,255,255,${v * 0.24})`; g.fillRect(x0 + i * q, y0 + j * q, q, q); } }
@@ -58,13 +59,13 @@ function wallSheet() {
 // the lobed niches: 0.46 x 1.4 m, lozenges by steps of small tiles in black, white, amber, turquoise (v-N71oR-cell); 'zig' the broad one beside the door: standing lozenges close together
 export const NICHE = [0.46, 1.4];
 function nicheSheet() { const [W, H] = NICHE, [c, g] = sheet(W, H, 420), q = 0.0192, n = Math.round(W / q); tiles(g, 0, 0, W, H, q, (i, j) => { if (i < 1 || i >= n - 1) return (i + j) % 2 ? INK : WH; const a = i - (n - 1) / 2, d = M4(Math.abs(a) + Math.abs(M4(j, 24) - 12), 12); return [OC, OC, INK, WH, WH, INK, TQ, TQ, INK, WH, INK, OC][Math.floor(d)]; }); return tex(c, false); }
-// the band under the vault: black, a fine ochre line above and below; its words are not certain from end to end, so it carries none
-function bandSheet() { const [c, g] = sheet(1, 0.13, 512); g.fillStyle = '#24221f'; g.fillRect(0, 0, 1, 0.13); tiles(g, 0, 0, 1, 0.13, 0.0125, (i, j) => (j === 1 || j === 9 ? OC : j === 0 || j === 10 ? '#3b362e' : null)); return tex(c, false); }
+// the band under the vault, 0.13 m high: square Kufic of near-black tiles on amber (letters/seminary-band.js), a wall's sheet w metres long; without rows, amber only: the right side wall, where it cannot be read
+function bandSheet(rows, w) { const [c, g] = sheet(w, 0.13, 640); g.fillStyle = '#cfae72'; g.fillRect(0, 0, w, 0.13); tiles(g, 0, 0, w, 0.13, 0.021, () => '#cfae72', 17); const n = rows?.[0].length, a = w / n, b = 0.0106; g.fillStyle = INK2; rows?.forEach((r, j) => { for (let i = 0; i < n; i++) if (r[i] === '1') g.fillRect(i * a, 0.0173 + (8 - j) * b, a * 1.03, b * 1.04); }); return tex(c, false); }
 // cream glazed brick, 25 by 7 cm, fine joints, some tones; 1 x 0.98 m
 function creamSheet() { const [c, g] = sheet(1, 0.98, 420), R = rng(44); g.fillStyle = '#b8a888'; g.fillRect(0, 0, 1, 0.98); for (let j = 0; j < 14; j++) for (let i = -1; i < 4; i++) { const v = 0.95 + R() * 0.08, x = i * 0.25 + (j & 1 ? 0.125 : 0); for (const X of [x, x + 1]) { g.fillStyle = `rgb(${226 * v | 0},${213 * v | 0},${182 * v | 0})`; g.fillRect(X + 0.004, j * 0.07 + 0.004, 0.242, 0.062); } } return tex(c); }
 // the window's pierced plate: turquoise with rows of round holes
 function pierceSheet() { const [c, g] = sheet(0.46, 0.72, 420); g.fillStyle = '#2f8f98'; g.fillRect(0, 0, 0.46, 0.72); for (let j = 0; j < 10; j++) for (let i = -1; i < 6; i++) { const x = 0.046 + i * 0.092 + (j & 1 ? 0.046 : 0), y = 0.04 + j * 0.078; for (const [r, k, dx] of [[0.036, '#1c6a74', 0], [0.032, '#0f1c22', 0.004]]) { g.fillStyle = k; g.beginPath(); g.arc(x + dx, y, r, 0, 7); g.fill(); } } return tex(c, false); }
-export const SHEETS = { bayCorner: cornerSheet, bayVault: () => vaultSheet(LEN, 1.4), bayWall: wallSheet, bayNiche: nicheSheet, bayBand: bandSheet, bayPierce: pierceSheet, creamBrick: creamSheet };
+export const SHEETS = { bayCorner: cornerSheet, bayVault: () => vaultSheet(LEN, 1.4), bayWall: wallSheet, bayNiche: nicheSheet, bayBand: () => bandSheet(BAND.back, 3.35), bayBandL: () => bandSheet(BAND.left, 1.4), bayBandR: () => bandSheet(null, 1.4), bayPierce: pierceSheet, creamBrick: creamSheet };
 const ARCH = { w: 3.35, rise: 1.5, pow: 2.3 }, LEN = (() => { let l = 0; const g = nicheGeometry({ w: ARCH.w, spring: 0, apex: ARCH.rise, y0: -0.01, d: 1, n: 10 }), u = g.attributes.uv, n = g.attributes.normal; for (let i = 0; i < u.count; i++) if (n.getZ(i) === 0 && n.getY(i) !== 0) l = Math.max(l, u.getX(i)); return l; })();
 
 // the bay in the frame of the court's side wall (local x along it, the face at z = 0): a = { x, w, y0, spring, apex }, d deep
@@ -76,8 +77,9 @@ export function bay(S, M, a, d) {
   { const g = nicheGeometry({ w: a.w, spring: a.spring, apex: a.apex, y0: a.y0, d, n: 10, back: false }), p = g.attributes.position, n = g.attributes.normal, u = g.attributes.uv, side = new Bag(); const V = [[], [], []], W = [[], [], []]; for (let i = 0; i < p.count; i++) { const t = Math.abs(n.getX(i)) === 1 ? W : V; t[0].push(p.getX(i) + a.x, p.getY(i), p.getZ(i)); t[1].push(n.getX(i), n.getY(i), n.getZ(i)); t[2].push(...(t === V ? [u.getX(i) / LEN, u.getY(i) / d] : [u.getX(i), u.getY(i)])); } void side;
     for (const [t, m] of [[V, M.bayVault], [W, M.creamBrick]]) { const q = g.clone(); q.setAttribute('position', new p.constructor(new Float32Array(t[0]), 3)); q.setAttribute('normal', new p.constructor(new Float32Array(t[1]), 3)); q.setAttribute('uv', new p.constructor(new Float32Array(t[2]), 2)); S.add(m, q); } }
   S.add(M.creamBrick, box(a.x - hw, a.x + hw, a.y0, yb, -d - 0.02, -d)); S.add(M.bayWall, face(arch({ x: a.x, w: a.w + 0.02, y0: yb, spring: a.spring, apex: a.apex + 0.01, pow: ARCH.pow }, 20), [], { u0: a.x - WALL[0] / 2, su: WALL[0], v0: yb, sv: WALL[1] }).translate(0, 0, -d + 0.002));
-  // the black band round the three walls between two thin ledges
-  S.add(M.bayBand, box(a.x - hw, a.x + hw, yb - 0.13, yb, -d, -d + 0.012)); for (const s of [-1, 1]) S.add(M.bayBand, box(a.x + s * (hw - 0.006) - 0.006, a.x + s * (hw - 0.006) + 0.006, yb - 0.13, yb, -d, 0)); S.add(M.render, box(a.x - hw, a.x + hw, yb, yb + 0.03, -d, -d + 0.05));
+  // the amber band with its writing round the three walls, a thin ledge over it
+{ const band = (w) => face([[0, yb - 0.13], [w, yb - 0.13], [w, yb], [0, yb]], [], { u0: 0, su: w, v0: yb - 0.13, sv: 0.13 }); S.add(M.bayBand, band(a.w).translate(a.x - hw, 0, -d + 0.012)); S.add(M.bayBandL, band(d).rotateY(Math.PI / 2).translate(a.x - hw + 0.012, 0, 0)); S.add(M.bayBandR, band(d).rotateY(-Math.PI / 2).translate(a.x + hw - 0.012, 0, -d)); }
+  S.add(M.render, box(a.x - hw, a.x + hw, yb, yb + 0.03, -d, -d + 0.05));
   // the pierced window; under it the brown door: two leaves, each with two white panes
   { const o = { x: a.x, w: 0.46, y0: yb + 0.03, spring: yb + 0.5, apex: yb + 0.72 }; S.add(M.bayPierce, face(arch(o), [], { u0: a.x - 0.23, su: 0.46, v0: yb + 0.03, sv: 0.72 }).translate(0, 0, -d + 0.014)); S.add(M.render, moulding(arch(o), 0.03, 0.035).translate(0, 0, -d)); }
   { const z = -d, y = a.y0, w = 0.62; S.add(M.semDoor, box(a.x - w - 0.07, a.x + w + 0.07, y, y + 2.08, z, z + 0.05)); for (const s of [-1, 1]) { S.add(M.semDoor, box(a.x + s * w / 2 - w / 2 + 0.01, a.x + s * w / 2 + w / 2 - 0.01, y + 0.02, y + 2.0, z + 0.05, z + 0.085)); for (const [q, r] of [[0.3, 1.02], [1.14, 1.9]]) for (const e of [-0.5, 0.5]) S.add(M.render, box(a.x + s * w / 2 + e * 0.25 - 0.09, a.x + s * w / 2 + e * 0.25 + 0.09, y + q, y + r, z + 0.085, z + 0.09)); } }

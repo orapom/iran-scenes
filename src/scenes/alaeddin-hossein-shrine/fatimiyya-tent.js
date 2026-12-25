@@ -9,7 +9,7 @@ import { Bag, box, quads } from './kit.js';
 import { BED } from './precinct-plan.js';
 import { frond, frondMat } from './palms.js';
 import { wall } from './yard-kit.js';
-import { HOUSE, mudHouse } from './mud-house.js';
+import { HOUSE, doorVerse, mudHouse } from './mud-house.js';
 import { SHIELDS, tentMats } from './tent-cloth.js';
 import { netBanners } from './net-banners.js';
 
@@ -60,5 +60,5 @@ export function build(ctx) {
   { const x = 62.6, z = -20.6; S.add(m.red, box(x - 0.9, x + 0.9, 0.05, 0.78, z - 0.4, z + 0.4)); B.add(m.tin, new CylinderGeometry(0.17, 0.17, 0.46, 18).translate(x + 0.5, 1.02, z - 0.1)); B.add(m.tin, new CylinderGeometry(0.05, 0.15, 0.08, 14).translate(x + 0.5, 1.29, z - 0.1)); for (const [a, b] of [[-0.45, 0.05], [0.02, 0.1]]) { B.add(m.tin, box(x + a - 0.2, x + a + 0.2, 0.785, 0.8, z + b - 0.14, z + b + 0.14)); for (let i = 0; i < 6; i++) B.add(M.glass, new CylinderGeometry(0.022, 0.018, 0.07, 8).translate(x + a - 0.12 + (i % 3) * 0.12, 0.835, z + b - 0.06 + Math.floor(i / 3) * 0.12)); } }
   // white bulbs on a cord outside along the wall
   for (let i = 0; i < 24; i++) { const a = A0 + 0.2 + i * 0.12, [x, z] = at(a, BED.r + 0.75); B.add(M.globe, new SphereGeometry(0.035, 8, 6).translate(x, 2.86 + 0.05 * Math.sin(i), z)); if (i < 23) { const [x1, z1] = at(a + 0.12, BED.r + 0.75), y = 2.92 + 0.05 * Math.sin(i), y1 = 2.92 + 0.05 * Math.sin(i + 1); B.add(M.iron, quads([[[x, y, z], [x1, y1, z1], [x1, y1 - 0.012, z1], [x, y - 0.012, z], [Math.cos(a), 0, Math.sin(a)], [[0, 0], [1, 0], [1, 1], [0, 1]]], [[x, y, z], [x1, y1, z1], [x1, y1 - 0.012, z1], [x, y - 0.012, z], [-Math.cos(a), 0, -Math.sin(a)], [[0, 0], [1, 0], [1, 1], [0, 1]]]])); } }
-  const s = S.group(), f = F.group(false), t = B.group((q) => q === m.net || q === m.blackCloth || q === m.blueCloth); s.name = 'tent-solid'; f.name = 'tent-ground'; G.add(f, s, t); G.userData.walls = [s]; G.userData.floors = [f]; const day = new Color('#0a0806'), night = new Color('#1fd05a'); G.userData.applyColors = () => { m.greenGlow.visible = U.uLamp.value > 0.05; m.greenGlow.color.copy(day).lerp(night, U.uLamp.value); }; return G;
+  const s = S.group(), f = F.group(false), t = B.group((q) => q === m.net || q === m.blackCloth || q === m.blueCloth); s.name = 'tent-solid'; f.name = 'tent-ground'; G.add(f, s, t, doorVerse(ctx, m)); G.userData.walls = [s]; G.userData.floors = [f]; const day = new Color('#0a0806'), night = new Color('#1fd05a'); G.userData.applyColors = () => { m.greenGlow.visible = U.uLamp.value > 0.05; m.greenGlow.color.copy(day).lerp(night, U.uLamp.value); }; return G;
 }

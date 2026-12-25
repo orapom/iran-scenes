@@ -130,6 +130,8 @@ white); they belong to the building, so they stay. Inside, the lamps burn day an
 - No plan of the building was found; no source tells of a basement.
 
 ## Frame time
+Pass 24, fourth step, 25 Dec 2026, 05:46, load 5 to 14, in turn with the live version, the chip's least: opening view 5.3 by day (5.3) and 5.7 by night (5.7), court 8.1 (8.1), great hall 5.1 (5.0), tomb chamber 7.1 (7.0), east side 4.4 (4.4); whole frame 8 to 18 ms in both: no difference.
+
 Pass 22, second step, 23:11, load 4 to 7, in turn with the first step (live): tomb chamber 7.7 and 7.3 against 6.7 and 7.3, halls of piers 6.1 and 5.1 against 5.6 and 5.1, great hall 8.6 and 8.3 against 9.4 and 7.6 (the chip's least).
 Pass 22, first step, 24 Dec 2026, 22:44, load 4 to 6, in turn with the live version of pass 21, the chip's least of two rounds: tomb chamber 7.2 and 7.5 against 7.9 and 6.9, halls of piers 5.3 and 5.4 against 5.2 and 5.3, great hall 9.1 and 7.6 against 8.4 and 7.3: no difference beyond the scatter.
 

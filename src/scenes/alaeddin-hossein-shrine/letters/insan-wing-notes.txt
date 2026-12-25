@@ -1,0 +1,167 @@
+# The long band of the halls' south face, east wing, shrine of Sayyid Ala al-Din Husayn, Shiraz: the basmala and sura 76:1 to 76:10 «قمطريرا»; insan-wing-draw.py lays it, insan-wing.draw is the drawing. x from the band's left end (15500 = 10.23 m, the inner corner), y from its upper line (1000 = 0.66 m)
+# Photos: c2017-4 (the whole wing, slanting; field about 85 real pixels high) and bl18 (90 px high, x 0 to 8500 clearer), laid flat, bl18 brought onto c2017-4 stretch by stretch, evened out and averaged. Glare on the tiles right of x 10500: only long uprights and slanting strokes are seen there.
+# After the photo (read off by eye, then moved to the middle of its ink): the strokes under `hand` below, 14 words: both «الإنسان» (their lam-alifs), «للكافرين» (للكا), «سلاسل» (سلا), «وأغلالا» (غلالا), «الأبرار» (الأ), «كأس», «كان» (كا), «كافورا» (كا), «كان» of 76:7 whole, «مسكينا» whole, «منكم» whole, «ولا» (لا), «شكورا» whole.
+# Ours: everything else. The words and their order are the edition's (Tanzil 76), the letters are taken from this shrine's own drawn bands of the same sura (kas, insan-west, insan-n2, insan: `word` lines below), the place of each word follows the order between the photo's strokes and is chosen so that no body lies on another; the uprights run to the upper line as on the photo, moved by 16 units at most onto its uprights. Small signs (drops, short slanting strokes, hearts) are fillings, no vowel signs.
+# Hamzas: on «شيئا», «وأغلالا», «كأس», «وأسيرا», «إنما», «جزاء»; left out, as in the source bands, on «أتى», «أمشاج», «أعتدنا», «الأبرار», «إنا», «إن», «إما», «الإنسان».
+# Colours as on the east face's band (letters/insan-notes.txt), which goes on at the corner.
+# Mended by hand in insan-wing.draw after a blind reader (25 Dec 2026): insan-wing-draw.py run over it would lose this, and the lines below say what stood before it. All of it ours, for the photo is soft or glares there; no word added or left out:
+#   «كان» (76:5) a whole bowl of nun, its dot in it; «الله» of 76:6 and 76:9 a second tall lam and a closed ha with an open eye; «الله» of the basmala: its alif stands at 15411 (outside the reader's picture), its ha closed, the alif of «الرحمن» ended above it (y 215);
+#   «نطفة» the loose arm of the ta (12310 to 12390, y 400 to 560) taken out; «فجعلناه», «هديناه» the last ha a plain closed drop, in the first the alif of «سميعا» moved 30 units right, out of the ha; «نريد» a dal with a flat foot; «مستطيرا» sin and ta with four separate teeth, ta and ra 45 units further left, the last alif short (to y 132), the ra under it;
+#   «الإنسان» (76:2) its lam (photo) ends where the lam-alif meets (y 650), «خلقنا» has an alif of its own beside it (12792 to 12863); on the photo one upright runs on to the foot there; the alif of «الإنسان» ends at y 768 and that of «مذكورا» at y 262; mim of «من» closed anew;
+#   «يشربون» the nun a bowl of its own, without the upright at 8205 to 8255; «بها» a tooth, a ha with two eyes, the dot under the ba. Drops that came too near went, new ones fill the gaps.
+# Mended by hand once more after a second blind reader (25 Dec 2026); the photo (c2017-4 and bl18 laid flat) is too soft at all these places to show the letters, so the shapes are ours, but for the ring of «منكم»:
+#   «يفجرونها» the ha of «بها», 1.3 times as large, with two eyes, on the base line; the dot of the nun up to 6205,622; the ra ends before the waw. «هديناه» one base line under ya and nun, two teeth; the dal ends flat, without its upturned tip. «إنما» its hamza (torn, read as a stray dot) taken out, so «إنما» now stands without one too; its alif 30 units right, clear of the nun.
+#   «مزاجها» an open zay (7668 to 7858, y 140 to 304), clear of the ha and of the upright of «كان» below their crossing. «على» of 76:8 drawn anew at 3982 to 4348, y 8 to 142: small ain, tall lam, ya with its bowl, above the kaf of «مسكينا» (whose head was only smoothed where the old ya crossed it). «الرحمن» a round head with an eye for the mim at 14764,510. «نبتليه» a tooth for the ya at 11964, the ha a drop of its own beside it.
+#   «منكم» the big ring of the mim is the tile's own (both photos: 2570 to 2800, y 700 to 930) and stays; the three leaves in it were ours and are gone. «يشرب» the ba begins with a plain tooth at 7097. «للكافرين» the dots of its ya 32 units left, off the lam.
+#   «سلاسلا»: the last alif added (8908,232 to 9223,708), as the Uthmani text writes the word (سَلَٰسِلَا۟; the simple text and this shrine's other bands: سلاسل). The photo shows no lam-alif there that can be told for sure: a second upright beside the lam (9145, y 30 to 330) belongs to no letter we could name; the slanting alif is ours.
+#   Scars in strokes where the old shapes had crossed them were healed («كان», «وأغلالا»); drops that came too near went, 18 or so new ones fill the gaps.
+# word | source band @ its x there | breadth, height | base line | centre x
+word 32 1:1 بِسْمِ | kas@22302 | 0.8,0.72 | 890 | 14932
+word 33 1:1 اللَّهِ | insan-n2@18614 | 0.8,0.72 | 430 | 15244
+word 34 1:1 الرَّحْمَٰنِ | kas@21258 | 0.72,0.6 | 682 | 14776
+word 35 1:1 الرَّحِيمِ | kas@20673 | 0.46,0.5 | 299 | 14704
+word 36 76:1 هَلْ | kas@19840 | 0.52,0.54 | 944 | 14396
+word 37 76:1 أَتَىٰ | kas@19927 | 0.46,0.5 | 503 | 14528
+word 38 76:1 عَلَى | insan-west@6117 | 0.46,0.5 | 240 | 14196
+word 39 76:1 الْإِنسَانِ | kas@13607 | 0.46,0.5 | 504 | 13888
+word 40 76:1 حِينٌ | kas@18061 | 0.52,0.54 | 775 | 13913
+word 41 76:1 مِّنَ | insan-n2@2183 | 0.62,0.6 | 966 | 13900
+word 42 76:1 الدَّهْرِ | kas@17176 | 0.46,0.5 | 440 | 13492
+word 43 76:1 لَمْ | kas@17066 | 0.46,0.5 | 358 | 13412
+word 44 76:1 يَكُن | kas@16424 | 0.46,0.5 | 918 | 13434
+word 45 76:1 شَيْئًا | kas@16254 | 0.46,0.5 | 633 | 13220
+word 46 76:1 مَّذْكُورًا | kas@15506 | 0.46,0.5 | 473 | 13105
+word 47 76:2 إِنَّا | kas@9850 | 0.46,0.5 | 189 | 13284
+word 48 76:2 خَلَقْنَا | kas@14346 | 0.5,0.52 | 950 | 12988
+word 49 76:2 الْإِنسَانَ | kas@13607 | 0.46,0.5 | 650 | 12413
+word 50 76:2 مِن | insan-n2@2183 | 0.78,0.72 | 958 | 12535
+word 51 76:2 نُّطْفَةٍ | kas@12876 | 0.46,0.5 | 818 | 12300
+word 52 76:2 أَمْشَاجٍ | kas@12250 | 0.46,0.5 | 314 | 12168
+word 53 76:2 نَّبْتَلِيهِ | kas@11380 | 0.46,0.5 | 934 | 12035
+word 54 76:2 فَجَعَلْنَاهُ | kas@11232 | 0.6,0.56 | 361 | 11688
+word 55 76:2 سَمِيعًا | kas@10258 | 0.46,0.5 | 728 | 11696
+word 56 76:2 بَصِيرًا | kas@10104 | 0.46,0.5 | 615 | 11441
+word 57 76:3 إِنَّا | kas@9850 | 0.42,0.56 | 208 | 11293
+word 58 76:3 هَدَيْنَاهُ | kas@9180 | 0.46,0.5 | 803 | 11004
+word 59 76:3 السَّبِيلَ | kas@7758 | 0.78,0.72 | 956 | 11368
+word 60 76:3 إِمَّا | kas@8405 | 0.46,0.5 | 235 | 11083
+word 61 76:3 شَاكِرًا | kas@7119 | 0.46,0.5 | 525 | 10859
+word 62 76:3 وَإِمَّا | kas@6894 | 0.78,0.72 | 864 | 10596
+word 63 76:3 كَفُورًا | kas@5455 | 0.46,0.5 | 387 | 10380
+word 64 76:4 إِنَّا | kas@9850 | 0.52,0.54 | 745 | 10240
+word 65 76:4 أَعْتَدْنَا | kas@5351 | 0.68,0.62 | 952 | 10139
+word 66 76:4 لِلْكَافِرِينَ | kas@4239 | 0.46,0.5 | 460 | 9396
+word 67 76:4 سَلَاسِلَ | kas@3061 | 0.46,0.5 | 789 | 9212
+word 68 76:4 وَأَغْلَالًا | kas@2573 | 0.52,0.54 | 451 | 9820
+word 69 76:4 وَسَعِيرًا | kas@1538 | 0.42,0.5 | 958 | 9036
+word 70 76:5 إِنَّ | kas@1897 | 0.68,0.62 | 736 | 8848
+word 71 76:5 الْأَبْرَارَ | kas@1032 | 0.46,0.5 | 406 | 8340
+word 72 76:5 يَشْرَبُونَ | kas@401 | 0.5,0.47 | 960 | 8469
+word 73 76:5 مِن | insan-n2@21608 | 0.6,0.56 | 953 | 8040
+word 74 76:5 كَأْسٍ | kas@13 | 0.6,0.56 | 955 | 7724
+word 75 76:5 كَانَ | insan@18657 | 0.95,0.95 | 527 | 7732
+word 76 76:5 مِزَاجُهَا | insan-west@16534 | 0.6,0.56 | 308 | 7712
+word 77 76:5 كَافُورًا | insan-west@15692 | 0.46,0.5 | 500 | 7280
+word 78 76:6 عَيْنًا | insan-west@14925 | 0.68,0.62 | 956 | 7216
+word 79 76:6 يَشْرَبُ | insan-west@14678 | 0.52,0.54 | 780 | 7092
+word 80 76:6 بِهَا | insan-west@14533 | 0.4,0.48 | 192 | 7068
+word 81 76:6 عِبَادُ | insan-west@13979 | 0.46,0.5 | 455 | 6784
+word 82 76:6 اللَّهِ | insan-west@2660 | 0.6,0.56 | 240 | 6480
+word 83 76:6 يُفَجِّرُونَهَا | insan-west@12379 | 0.52,0.54 | 835 | 6352
+word 84 76:6 تَفْجِيرًا | insan-west@11750 | 0.46,0.5 | 552 | 6203
+word 85 76:7 يُوفُونَ | insan-west@11338 | 0.46,0.5 | 965 | 5741
+word 86 76:7 بِالنَّذْرِ | insan-west@10768 | 0.46,0.5 | 395 | 6184
+word 87 76:7 وَيَخَافُونَ | insan-west@9757 | 0.46,0.5 | 456 | 5776
+word 88 76:7 يَوْمًا | insan-west@9487 | 0.46,0.5 | 516 | 5516
+word 90 76:7 شَرُّهُ | insan-west@8442 | 0.52,0.54 | 653 | 5114
+word 91 76:7 مُسْتَطِيرًا | insan-west@8008 | 0.47,0.52 | 325 | 5018
+word 92 76:8 وَيُطْعِمُونَ | insan-west@7160 | 0.64,0.6 | 935 | 4690
+word 93 76:8 الطَّعَامَ | insan-west@6227 | 0.5,0.56 | 456 | 4552
+word 94 76:8 عَلَىٰ | insan-west@6117 | 0.42,0.44 | 190 | 4238
+word 95 76:8 حُبِّهِ | insan-west@5769 | 0.68,0.62 | 450 | 4303
+word 97 76:8 وَيَتِيمًا | insan-west@4775 | 0.46,0.5 | 646 | 4012
+word 98 76:8 وَأَسِيرًا | insan-west@4182 | 0.6,0.56 | 593 | 3305
+word 99 76:9 إِنَّمَا | insan-west@3819 | 0.46,0.5 | 217 | 3660
+word 100 76:9 نُطْعِمُكُمْ | insan-west@2627 | 0.68,0.62 | 960 | 3144
+word 101 76:9 لِوَجْهِ | insan-west@3143 | 0.46,0.5 | 292 | 3128
+word 102 76:9 اللَّهِ | insan-west@2660 | 0.68,0.62 | 187 | 2740
+word 103 76:9 لَا | insan-west@2344 | 0.52,0.54 | 619 | 2908
+word 104 76:9 نُرِيدُ | insan-west@1691 | 0.78,0.72 | 587 | 2592
+word 106 76:9 جَزَاءً | insan-west@1126 | 0.52,0.54 | 393 | 2352
+word 107 76:9 وَلَا | insan-west@803 | 0.52,0.54 | 239 | 1708
+word 109 76:10 إِنَّا | kas@9850 | 0.68,0.62 | 227 | 1156
+word 110 76:10 نَخَافُ | insan-n2@21984 | 0.46,0.5 | 425 | 863
+word 111 76:10 مِن | kas@18052 | 0.78,0.72 | 872 | 756
+word 112 76:10 رَّبِّنَا | insan-n2@21428 | 0.52,0.54 | 270 | 532
+word 113 76:10 يَوْمًا | insan-west@9487 | 0.78,0.72 | 944 | 816
+word 114 76:10 عَبُوسًا | insan-n2@20500 | 0.6,0.56 | 942 | 264
+word 115 76:10 قَمْطَرِيرًا | insan-n2@19480 | 0.46,0.5 | 647 | 368
+hand 39 76:1 الْإِنسَانِ
+ا | 14240,40 14255,300 14272,480 14290,600
+ل | 14128,40 14150,300 14172,520 14192,680 14235,745 14292,780 14335,760
+ا(إ) | 13652,50 13755,170 13900,300 14035,425 14128,540 14180,640
+hand 49 76:2 الْإِنسَانَ
+ا | 12868,40 12880,300 12895,600 12905,860
+ل | 12722,40 12750,300 12775,560 12800,800 12830,900 12858,925
+ا(إ) | 12352,50 12450,190 12570,330 12680,460 12745,560 12790,680
+hand 66 76:4 لِلْكَافِرِينَ
+ل(1) | 9868,40 9885,250 9895,480 9898,620 9884,682 9848,690
+ل(2) | 9788,40 9805,300 9832,560 9838,650 9848,690
+ك | 9745,340 9680,390 9620,462 9690,560 9775,655 / 9848,690 9775,655 9700,712 9650,705
+ا | 9650,705 9626,640 9606,450 9585,240 9555,40
+hand 74 76:5 كَأْسٍ
+ك | 8165,290 8095,332 8056,395 8120,462 8185,530 8195,578 8160,612 8110,622
+ا | 8110,622 8078,600 8060,520 8045,350 8030,180 8005,40
+hamza(أ) | 8120,170
+hand 75 76:5 كَانَ
+ك | 7985,365 7930,395 7888,440 7960,522 8030,610 8060,668 8020,705 7970,720
+ا | 7970,720 7925,690 7905,560 7880,380 7858,200 7845,60
+hand 77 76:5 كَافُورًا
+ك | 7560,385 7480,395 7432,440 7485,492 7580,620 7628,705 7580,735 7510,745
+ا | 7510,745 7468,700 7446,560 7418,380 7396,200 7378,40
+hand 89 76:7 كَانَ
+ك | 5530,335 5450,390 5360,458 5312,520 5400,625 5485,715 5490,780 5455,835 5400,848
+ا | 5400,848 5355,820 5325,730 5300,580 5268,360 5245,200 5225,40
+ن | 5268,680 5252,755 5195,808 5130,800 5097,750 5086,650
+dot(n) | 5195,715
+hand 96 76:8 مِسْكِينًا
+م | 4490,800 4455,770 4410,785 4425,825 4470,828 4490,800 / 4425,825 4390,842
+س | 4390,842 4350,846 4290,850 4230,854 4150,860 4075,862 / 4335,785 4338,846 / 4282,787 4286,850 / 4226,789 4230,854
+ك | 4225,205 4190,172 4110,168 4000,195 3880,240 3760,300 3680,365 3640,425 3655,480 3710,535 3800,630 3900,735 4000,830 4075,862
+ي | 4075,862 3995,870 3950,866 / 3948,795 3950,866
+ن | 3950,866 3900,864 3845,866 / 3842,795 3845,866
+ا | 3845,866 3770,888 3700,898 3630,872 3595,760 3560,500 3520,280 3482,40
+dots(y) | 3900,935 3955,935
+dot(n) | 3830,770
+hand 105 76:9 مِنكُمْ
+م | 2805,735 2700,700 2580,752 2572,810 2620,890 2700,912 2785,872 2805,735
+ن | 2580,752 2500,748 2472,700 2455,758
+ك | 2520,100 2460,76 2340,82 2200,125 2080,180 1975,245 1935,300 1965,350 2050,430 2150,540 2250,640 2340,745 2400,765 2455,758
+م(2) | 2340,750 2385,790 2395,830 2350,838 2325,795 2340,750 / 2350,838 2280,880 2205,942 2150,918 2095,925
+dot(n) | 2470,620
+hand 107 76:9 وَلَا
+ل | 1850,40 1870,200 1892,420 1905,590 1880,640 1840,640
+ا | 1345,75 1450,185 1600,322 1750,462 1845,575 1880,640
+hand 108 76:9 شُكُورًا
+ش | 2140,832 2142,888 2090,898 2030,905 1970,920 1925,932 / 2088,832 2090,898 / 2032,836 2034,905
+ك | 1390,185 1325,215 1268,290 1248,372 1400,555 1500,645 1700,812 1850,915 1925,932
+و | 1885,925 1800,944 1725,934 1690,885 1645,832 1598,855 1615,900 1665,908 1692,890 1650,930 1540,945 1440,952
+ر | 1200,555 1228,655 1245,715 1185,745 1090,770 1000,748
+ا | 1002,40 1028,250 1045,430 1055,600
+dots(sh) | 2090,775 2030,775
+dot | 2060,722
+hand 67 76:4 سَلَاسِلَ
+س | 9612,552 9608,600 9570,606 9520,608 9470,610 9440,602 / 9572,550 9572,606 / 9492,552 9492,609
+ل(1) | 9440,602 9438,480 9425,300 9395,40 / 9440,602 9370,614 9300,600
+ا | 8872,45 8960,170 9060,285 9160,385 9230,495 9275,570 9300,600
+hand 68 76:4 وَأَغْلَالًا
+غ | 9592,742 9560,725 9532,748 9545,790 9585,812 9560,850 9505,856
+ل(1) | 9505,856 9540,700 9534,480 9520,250 9500,40 / 9505,856 9400,905 9290,905 9235,880
+ا(2) | 8632,55 8740,200 8840,320 8910,392 9040,580 9100,680 9175,800 9235,880
+ل(2) | 8805,40 8840,280 8868,470 8892,580 8880,625 8852,612
+ا(3) | 8372,62 8480,180 8560,268 8640,345 8750,478 8825,550 8852,612
+dot(gh) | 9560,668
+hand 71 76:5 الْأَبْرَارَ
+ا | 8568,40 8590,250 8605,450 8622,560
+ل | 8472,40 8500,250 8520,450 8528,560 8505,620 8440,640
+ا(أ) | 8045,110 8090,165 8190,272 8300,385 8390,490 8455,565 8470,605 8440,640

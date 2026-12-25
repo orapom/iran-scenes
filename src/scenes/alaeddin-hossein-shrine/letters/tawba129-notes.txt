@@ -231,7 +231,7 @@ edge=v | 970,200 | 55 | .6
 edge=fill | 1012,65 | 62 | .6
 edge=drop | 1017,282 | 34
 edge=drop | 1020,345 | 32
-edge=drop | 945,292 | 28 | .55
+dot | 947,292 | own
 edge=drop | 835,302 | 32 | .6
 edge=drop | 822,232 | 34 | .6
 edge=drop | 955,965 | 40
@@ -240,3 +240,5 @@ edge=drop | 955,965 | 40
 # photos); the hamza-like signs beside, not at, the ا of «فإن» and «إلا», and one under «توكلت»; a flat dash where the shadda of «تولوا» should stand; the open ه; no damma on the last ت.
 # Doubted, left of x 1550, where the film gives 45 pixels for the field's height: the م of the last «العظيم» is only the thick end of the line in the field's tip, no head is to be seen; the oval under it is taken for the two dots of its ي; the mark over the last «الله» is as wide as a
 # shadda is not, and stays a mark without a name (`fill`), like others there. Too faint to be drawn: x 1180 y 395 to 480, x 1185 y 180, a thin line from 1500,505 to 1310,680.
+# Mended (pass 24): the last م. The still at 297.33 s, enlarged thirteen times, shows at the field's tip a round light head at x 833 y 506 under the tooth of the ي and a tail from it down into the tip (x 766 y 565): drawn so, with the eye of the other م's of this hand; before, only the thick end of the line stood there. The two dots of the ي are made smaller, clear of the tail and of the ه below (ours).
+# Mended after a blind reader (25 Dec 2026): the dot of the ظ of the last «العظيم», one of the pale points right of its upright (os1530, os1531, about 947,292), is drawn as a rhomb like the others; which of the points there is the dot the photos do not settle: chosen as it stands in the «العظيم» before, right of the upright.

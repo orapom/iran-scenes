@@ -3,6 +3,7 @@
 import { rng } from '../../tex.js';
 import { rosette } from './porch-girih.js';
 import { canvas, tex } from './sheets.js';
+import { portalSheet } from './hall-portal-sheets.js';
 
 export const meta = {
   id: 'alaeddin-hossein-shrine/long-wall-sheets', name: { fa: 'کاشی و آجر دیوارهای بلند شبستان‌ها', en: 'Tile and brick of the long walls' },
@@ -58,6 +59,7 @@ export const BAND = { long: [11.7, 0.88], head: [4.24, 0.95] };
 const BLUE = ['#557a9c', '#b0573f', '#efe9da'], AQUA = ['#7fa6ae', '#2f4a78', '#d9b24e'], NIGHT = ['#274a63', '#c08a34', '#efe9da'], GREEN = ['#3c6a62', '#d0983a', '#5a2526'];
 // name: [sheet, metres a repeat]
 export const LONG_SHEETS = {
+  lwPortal: [portalSheet],
   lwBrick: [() => sheet(1.0, 0.95, 480, BUFF, (g) => bricks(g, 1.0, 0.95, 0.24)), 1], lwLoz: [() => pin(lozenges(TURQ, [RUST, INK, INK], [INK, RUST], 0.66))], lwLozR: [() => pin(lozenges(WINE, [INK, TURQ, '#dfe3d6'], [TURQ, INK], 0.62, true))], lwChain: [chain],
   lwMaze: [key, 0.42], lwNestD: [() => nest([CREAM, TURQ, CREAM, INK], 0.34, 0.036, '#7a3a30'), 0.34], lwNest: [() => nest(['#a3875f', '#e2d6b6', '#dccda6', '#a3875f', '#e2d6b6'], 0.4, 0.03, '#ead9a8'), 0.4], lwRows: [rows, 0.52],
   lwStars: [() => mosaic(0.17, '#6f8698', BLUE, AQUA, ['#4c6c93', '#efe9da', '#8b3f38']), 0.34], 

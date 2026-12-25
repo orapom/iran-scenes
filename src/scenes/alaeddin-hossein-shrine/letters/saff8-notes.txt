@@ -272,3 +272,9 @@ eye | 1582,62,13,12,0
 eye | 1394,294,13,11,0
 eye | 5240,551,8,6,0
 eye | 2670,480,8,10,0
+# Mended (pass 24, saff8-mend.py): the tile has a tall stroke standing on the head of the waw of «يريدون» (os1741 and os2129 both show it, breadth and top like an alif's); no letter of the verse is there, blind readers took it for one: left out (the line `و~(upright)` above stays as the record), the head closed, a small comma of ours at x 4797.
+# Mended once more (pass 24, saff8-mend2.py), after two blind readers. Written anew along os1741 and os2129: the bowl of the ل of «قال», the ر and the ك of «تبارك», the ر and ه of «نوره», the و and ر of «نور».
+# Ours, for reading: the kasra under «قال» crosses the ل's upturned end on the tile, here it lies inside the bowl; the و of «نور» runs up through the ر on the tile (its tip shows at x 3775, y 500), here it ends under it. The flower mark at x 5861 to 5946 is a small ه as a sign, no letter of «الله»: drawn open.
+# The tile's own way, left: the second ه of «بأفواههم» is a thick stroke going down under the first, with no eye (both photos).
+# Mended a third time (pass 24, after a new blind reading). Slits of 12 units where strokes of letters that do not join touch on the tile: و and ى of «وتعالى», د and و of «يريدون», ه and ر of «كره», ر, و and ن of «الكافرون», د and ق of «صدق». Drawn anew with the pen along os1741: the ق of «صدق» (its tip beyond the alif as on the photo; the small mark left of it now stands alone), the ع of «العلي» with an open eye. The ع of «العظيم» has an eye, the photo shows it only paler there.
+# The tile's own ways, left: the dots of the ت of «وتعالى» up in the bowl of the ى; the alif between the ن and the و of «نور»; the ه of «الله» ending in the alif of «بأفواههم»; the second ه and the م of «بأفواههم»; the ه of «نوره» with its crossed horns; the ي of «العظيم» as a mere rise before the م.

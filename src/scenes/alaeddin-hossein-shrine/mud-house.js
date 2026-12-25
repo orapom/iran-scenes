@@ -2,7 +2,9 @@
 // of two plank leaves, the left one scorched with painted flames; on each side a grille of six by six square holes; storm lanterns on mud brackets; a flat roof of poles, reeds
 // and palm fronds, sackcloth under it; across the front the banner with the verse. Inside, the ring's own wall runs along the back as a shelf with a jug, a censer, red vases.
 import { BoxGeometry, CylinderGeometry, LatheGeometry, SphereGeometry, Vector2 } from 'three';
+import { inscription } from '../../lib/script/inscription.js';
 import { Bag, box, face, quads } from './kit.js';
+import FAR from './letters/tathir.far.js';
 
 export const meta = {
   id: 'alaeddin-hossein-shrine/mud-house', name: { fa: 'خانهٔ نمادین کاهگلی', en: 'The symbolic mud house' },
@@ -10,6 +12,11 @@ export const meta = {
   sources: ['reference photos dh-mud-house, dh-tent-4, dh-tent-6, dh-tent-7 (SOURCES.md)', 'places/alaeddin-hossein-shrine/NOTES.md#the-fatimiyya-tent'], budget: { tris: 6000 },
 };
 export const HOUSE = { x: 58.0, z: -28.9, turn: 0.2, w: 6.2, d: 3.8, h: 2.2, t: 0.26, door: [-0.68, 0.68, 1.78] };
+// the cloth across the front with 33:33 and, in fine grey, its translation: drawn after os1917 (letters/tathir-notes.txt); a little higher on the right
+export function doorVerse(ctx, m) {
+  const o = { from: () => import('./letters/tathir.js'), far: FAR, id: 'tathir', look: 'painted', material: m.verse, ground: '#ffffff', ink: '#8e2f36', under: { fa: '#9a8a86' }, width: 4.7, height: 0.39, pad: 0.014, frame: [], near: 24 }, v = inscription(ctx, o), z = HOUSE.d / 2 + 0.19;
+  v.rotation.set(0, HOUSE.turn, 0.0064, 'YXZ'); v.position.set(HOUSE.x + Math.sin(HOUSE.turn) * z, 2.085, HOUSE.z + Math.cos(HOUSE.turn) * z); return v;
+}
 const R4 = (a, b, c, d) => [[a, c], [b, c], [b, d], [a, d]];
 // local frame: the front looks to +z, x to the right; S: solid things, B: thin ones
 export function mudHouse(S, B, m, M) {
@@ -25,7 +32,6 @@ export function mudHouse(S, B, m, M) {
   // the door: frame, two plank leaves standing inward, the left one nearly shut
   for (const x of [d0 + 0.03, d1 - 0.03]) P.add(M.stub, box(x - 0.035, x + 0.035, 0, dh, D - 0.16, D - 0.02)); P.add(M.stub, box(d0, d1, dh - 0.07, dh, D - 0.16, D - 0.02));
   for (const [e, a] of [[0, 0.5], [1, 1.2]]) { const g = face([[0, 0.04], [0.64, 0.04], [0.64, dh - 0.09], [0, dh - 0.09]], [], { u0: e ? -0.64 : 0, su: 1.28, v0: 0.04, sv: dh - 0.13 }); if (e) g.translate(-0.64, 0, 0).rotateY(a).translate(d1 - 0.05, 0, D - 0.08); else g.rotateY(-a * -1).translate(d0 + 0.05, 0, D - 0.08); P.add(m.planks, g); }
-  T.add(m.verse, face([[-2.35, 1.86], [2.35, 1.9], [2.35, 2.3], [-2.35, 2.28]], [], { u0: -2.35, su: 4.7, v0: 1.87, sv: 0.42 }).translate(0, 0, D + 0.19));
   // storm lanterns on brackets of mud
   for (const x of [-2.72, -1.05, 1.05, 2.72]) { const y = 1.42; P.add(m.mud, box(x - 0.1, x + 0.1, y - 0.06, y, D, D + 0.17)); P.add(m.mud, box(x - 0.05, x + 0.05, y - 0.2, y - 0.06, D, D + 0.09)); T.add(m.tin, new CylinderGeometry(0.05, 0.055, 0.06, 10).translate(x, y + 0.03, D + 0.1)); T.add(M.globe, new SphereGeometry(0.042, 10, 8).scale(1, 1.25, 1).translate(x, y + 0.115, D + 0.1)); T.add(m.tin, new CylinderGeometry(0.02, 0.045, 0.06, 10).translate(x, y + 0.2, D + 0.1)); for (const s of [-1, 1]) T.add(m.tin, box(x + s * 0.058 - 0.004, x + s * 0.058 + 0.004, y + 0.04, y + 0.24, D + 0.096, D + 0.104)); }
   // inside: the shelf (the ring's wall), its vessels, floor cloth, prayer rug, books, two green tube lamps over the grilles

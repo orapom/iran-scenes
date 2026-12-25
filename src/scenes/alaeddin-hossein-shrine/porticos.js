@@ -1,6 +1,6 @@
 // The tiled porticos along the east and west sides (photos bl14, ls27, ls31; plan in PLAN.md#inside): from the front porch
 // north, through the side iwan, to a gilt doorway into the south hall. Each bay has a low coved ceiling with straight borders, turquoise with a
-// yellow sun (until pass 10 a pointed vault, wrongly), great pointed medallions on the walls over a dado of pale marble, cross arches edged with a twisted rope of
+// yellow sun (until pass 10 a pointed vault, wrongly), great round medallions on the walls over a dado of pale marble, cross arches edged with a twisted rope of
 // tile, red carpets laid across, edge to edge; the
 // shoe desk in the west, the wooden shoe store in the east (shoe-desk.js). bl14 is the west side: mh-04 shows the same desk, bracket and yellow wall in its left bay.
 import { Group, LatheGeometry, Vector2 } from 'three';
@@ -14,6 +14,7 @@ import { DADO, cove, crossArch } from './porticos-kit.js';
 import { byThePier, shoeDesk, shoeStore } from './shoe-desk.js';
 import { porchCarpets } from './carpets-laid.js';
 import { MURAL } from './portico-sheets.js';
+import { porticoSuns } from './portico-suns.js';
 
 export const meta = {
   id: 'alaeddin-hossein-shrine/porticos', name: { fa: 'رواق‌های کاشی شرقی و غربی', en: 'The tiled porticos, east and west' },
@@ -52,5 +53,6 @@ export function build(ctx) {
   globe(H, M, X, 3.45, 4.9, A.h + A.rise - 0.02); globe(H, M, X, 3.45, -5.9, A.h + A.rise - 0.02);
   const B = new Bag('porticos'), F = new Bag('portico-floor'); for (const [k, L] of H.m) for (const g of L) { B.add(k, mirrorX(g)); B.add(k, g); } for (const [k, L] of E.m) for (const g of L) B.add(k, g); for (const [k, L] of V.m) for (const g of L) B.add(k, mirrorX(g));
   for (const s of [-1, 1]) { F.add(M.floor, box(Math.min(s * A.x0, s * A.x1), Math.max(s * A.x0, s * A.x1), -0.05, FLOOR - 0.004, A.z1 - 0.7, A.z0)); const L = []; for (let i = 0; i < 9; i++) { const z = 10.75 - i * 2.06, x0 = s * 9.42, x1 = s * 12.72, y = FLOOR + 0.008 + (i % 2) * 0.004, k = (i * 5 % 3 - 1) * 0.03; if (z - 2.0 < A.z1) break; L.push([[x0 + k, y, z], [x1 + k, y, z], [x1 + k, y, z - 2.03], [x0 + k, y, z - 2.03], [0, 1, 0], [[0, 0], [1, 0], [1, 1], [0, 1]]]); } F.add(M.rug, quads(L)); }
-  const fl = F.group(false); G.add(B.group(false), fl, porchCarpets(ctx)); G.userData.floors = [fl]; return G;
+  const fl = F.group(false); const zs = [(A.z0 - 0.01 + a + 0.34) / 2, (b - 0.34 + A.z1) / 2], y = DADO + 0.12 + MURAL.sun, suns = [-1, 1].flatMap((q) => [[A.x0, zs[0], 1], [A.x1, zs[0], -1], [A.x0, zs[1], 1]].map(([x, z, d]) => [q * x, y, z, q * d]));   // on every closed wall
+  G.add(B.group(false), fl, porchCarpets(ctx), porticoSuns(ctx, suns)); G.userData.floors = [fl]; return G;
 }

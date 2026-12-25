@@ -1,0 +1,4 @@
+# The round plate at the right end of the zarih's south side (row 185): «محمد المصطفى», raised nastaliq, the long ya drawn back under the whole upper word, «محمد» below it.
+# Source: 25 frames of one film of the shrine (254.7 to 255.7 s), averaged, laid upright by the eight points of the plate's lobed rim; the same strokes, softer, on os1415. The strokes stand in zarih-plate-p0.draw itself.
+# From the picture: every letter. Ours: the exact end of the dal's foot (its broad sweep is a smooth raised face on the picture, its left rim hidden in glare), and which of the two marks over the upper word is the fa's dot (the left one here).
+# The plate's own field is 1000 x 1000 units = 0.088 x 0.088 m.

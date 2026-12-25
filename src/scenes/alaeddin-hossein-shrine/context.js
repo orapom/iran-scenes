@@ -49,7 +49,7 @@ import { galleryBack, galleryVault, iwanBack, iwanLattice, iwanWords } from './t
 import { lunetteSheet, vaultSheet } from './iwan-vault.js';
 import { footSheet, jambSheet } from './iwan-jamb.js';
 import { fasciaSheet } from './canopy.js';
-import { carvedSheet, wordsSheet } from './gate.js';
+import { carvedSheet } from './gate.js';
 import { settsSheet } from './setts-sheet.js';
 import { plasticSheet } from './canopy-curtains.js';
 import { courtPaving } from './court-ground.js';
@@ -173,7 +173,6 @@ export function shared(ctx) {
   flat('tyre', '#1a1b1d', 0.55); flat('bikeRed', '#7a1c1e', 0.35); flat('bikeBlue', '#26365c', 0.35); flat('sign2', '#d8d8d0', 0.5); flat('brown', '#5a3d30', 0.55); flat('cream2', '#cfc09c', 0.6); glowing('railWhite', '#e4e6e6', 0.5, '#ffe0b0', 0.1); glowing('coreGreen', '#16240f', 0.95, '#4c5a2c', 0.16); flat('gateBlue', '#2f6f86', 0.5);
   tile('carved', () => carvedSheet(), 0.42, { per: 0.8, rough: 0.85, env: 0.03 });
   stone('gateStone', { face: { bed: 0.8, joint: 0.25 }, size: 512, panel: 4, slab: [1.0, 0.8], strip: 0.006, base: [0.86, 0.8, 0.7], dark: [0.66, 0.6, 0.52], seed: 71 }, 0.3);
-  lazy('gateWords', () => { const m = new MeshBasicMaterial({ map: wordsSheet(), color: '#000000', transparent: true, blending: AdditiveBlending, depthWrite: false, toneMapped: false }); m.userData.basic = [new Color('#000000'), new Color('#38f29a')]; return m; });
   tile('setts', () => settsSheet(), 0.03, { per: 2.4, rough: 0.9, env: 0.04 }); pools(M.setts, S);
   // the surroundings (ground-sheets.js): courts, streets, car parks, their walls and roofs
   for (const [n, k2, per, rough] of [['asph', 'asphalt', 8, 0.95], ['screed', 'screed', 16, 0.93], ['sand', 'sand', 5, 1], ['herring', 'herring', 1.7, 0.92], ['pavers', 'pavers', 2.4, 0.93], ['leaves', 'leaves', 2.4, 0.95], ['sheetPale', 'sheet', 3.2, 0.6], ['plasterWall', 'plasterWall', 3.2, 0.95], ['oldBrick', 'oldBrick', 2.2, 0.95]]) { tile(n, () => groundSheet(k2), 0.05, { per, rough, env: 0.03, two: n === 'sheetPale', col: '#ffdcae' }); if (per >= 5 || n === 'pavers' || n === 'leaves' || ['herring', 'sheetPale', 'plasterWall', 'oldBrick'].includes(n)) yardPools(M[n], S); if (['asph', 'screed', 'sand', 'pavers', 'herring'].includes(n)) trod(M[n], n === 'screed' ? 1 : 0.7); if (n === 'plasterWall' || n === 'oldBrick') aged(M[n], 0.9); }

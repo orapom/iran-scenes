@@ -147,3 +147,9 @@ fatha | 1277,749 1320,742 1352,737
 ت | 1029,845 936,874 864,881 836,870 834,848
 dots | 890,813 940,811
 dot | 782,885
+# Mended (pass 24, saff8-mend2.py): in our own pen, whole, along the photo: «خداوند» (the first; of the second only the slanting mark beside its dot, long and thin as on the photo), «مقام» (two dots: the photo has one broad patch there), «اهل» (ه with an eye), «ایمان» (م a small head at the foot of its alif), «دانشمندان» (its last ا ن),
+# «عالم» (ع ا, the tail of م), the alif of «را», «جهان», «گرداند». Outer shapes and places follow os1740; the eyes and the joints inside these words are ours.
+# «جهان»: sure by its place («در دو جهان رفیع می گرداند»), by the ج with its dot, the rise to the alif and the ن. Its ه is on the tile the hooked sign that floats over the long stroke (x 3882 to 3997), joined to nothing: left so.
+# Mended a third time (pass 24, after a new blind reading), in our own pen along os1740: «و» after «ایمان», «دانشمندان» (ن ش م ن د: the م with its eye under the ش), «عالم» (ل م; the mark over it a slanting comma, no dot), the ر of «را», د and ر before «جهان» (two strokes), «رفیع» whole, گ and ر of «گرداند», the ند of the second «خداوند», «و بد», «آگاه».
+# «رفیع»: the round top of the ف's hook on the photo is taken as its dot, the pale bar in the bowl of the ع as the two dots of the ی. The bar of «گرداند» is half as broad again as that of «کنید»: drawn as the two bars of a گ. «آگاه»: outer shape and place from the photo, the joints and the second bar ours; a pale streak over «و بد» (x 1520 to 1640, y 815) belongs to no letter and is left out.
+# The tile's own ways, left: the broad ه of «اهل»; the ه of «جهان» as a hook over the long stroke; the full stop after «است».

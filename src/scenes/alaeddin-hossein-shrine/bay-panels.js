@@ -1,7 +1,11 @@
 // What closes the lower bays of both side faces today (east: bl18; west: the picture of 2026, west-face-commons-2026): in the arch a printed blue sheet with a net of small stars and the word «آستانه» written large in white like a
 // flame, a white bar, a second blue sheet with the use of the room, and below a cream board in a black pierced frame. Until pass 18 the scene showed the doors of 2017 (c2017-4) and the plain glass of 2023 (dh-west-near).
-// The boards' own texts: the English one is legible and set here; a poem in twelve lines and two short texts in Persian and Arabic are not legible on any picture: their boards stay bare.
-import { Mesh, MeshStandardMaterial, PlaneGeometry } from 'three';
+// The boards' own texts: the English one is legible and set here; a poem in twelve lines and two short texts in Persian and Arabic are not legible on any picture: their boards stay bare. The board of the bay by the halls on the west: bayWords.
+import { Group, Mesh, MeshStandardMaterial, PlaneGeometry } from 'three';
+import { inscription } from '../../lib/script/inscription.js';
+import FAR_SISTERS from './letters/bay-sisters.far.js';
+import FAR_VERSE from './letters/bay-verse.far.js';
+import { SIDE } from './plan.js';
 import { arch, box, face } from './kit.js';
 import { canvas, tex } from './sheets.js';
 import { withWords } from './written.js';
@@ -25,5 +29,12 @@ export function bayPanel(B, M, o, label, english, z = -0.26, flip = false) {
   const a = o.x - o.w / 2, b = o.x + o.w / 2, r = (y0, y1) => [[a, y0], [b, y0], [b, y1], [a, y1]], u = (k = 1, i = 0) => (flip ? { u0: b + i * o.w, su: -o.w * k } : { u0: a - i * o.w, su: o.w * k });
   B.add(M.bpHead, face(arch({ ...o, y0: Y.head[0] }), [], { ...u(), v0: Y.head[0], sv: 1.8 }).translate(0, 0, z)); const [l0, l1] = Y.label; B.add(M.bpLabel, face(r(l0, l1), [], { ...u(), v0: l0 - (3 - (label ?? 3)), sv: 4 }).translate(0, 0, z));
   const [y0, y1] = Y.board; B.add(M.bpBoard, face(r(y0, y1), [], { ...u(2, english ? 1 : 0), v0: y0, sv: y1 - y0 }).translate(0, 0, z + 0.05)); for (const [p, q] of [[l0 - 0.08, l0], [l1, Y.head[0]]]) B.add(M.cabin, box(a, b, p, q, z - 0.02, z + 0.07)); for (const x of [a + 0.03, b - 0.03]) B.add(M.cabin, box(x - 0.03, x + 0.03, y0 - 0.06, l1, z - 0.02, z + 0.06)); B.add(M.cabin, box(a, b, y0 - 0.07, y0, z - 0.02, z + 0.07)); B.add(M.plinth, box(a, b, 0.02, y0 - 0.07, z - 0.06, z + 0.03));
+}
+// the west face's bay by the halls, after the film of October 2025 (letters/bay-verse-notes.txt): «واحد دارالقرآن (خواهران)» on the blue sheet, 15:46 on the board; the four small lines under the verse are not legible
+export function bayWords(ctx, z = -0.26) {
+  const G = new Group(), [, zb] = SIDE.bays, o = { look: 'painted', ground: null, frame: [], near: 30, rough: 0.4 }; G.name = 'bay-words';
+  const a = inscription(ctx, { ...o, from: () => import('./letters/bay-sisters.js'), far: FAR_SISTERS, id: 'bay-sisters', ink: '#f4f6f6', width: 3.17, height: 0.598 }); a.position.set(0, 3.05, z + 0.005);
+  const b = inscription(ctx, { ...o, from: () => import('./letters/bay-verse.js'), far: FAR_VERSE, id: 'bay-verse', ink: '#20241f', width: 2.06, height: 0.495 }); b.position.set(-0.05, 1.845, z + 0.055);
+  G.add(a, b); G.rotation.y = -Math.PI / 2; G.position.set(-SIDE.x, 0, zb); return G;
 }
 export function build() { return new Mesh(new PlaneGeometry(W, 1.8), new MeshStandardMaterial({ map: headSheet(), roughness: 0.4 })); }

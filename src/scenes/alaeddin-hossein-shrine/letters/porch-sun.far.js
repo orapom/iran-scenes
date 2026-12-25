@@ -1,0 +1,2 @@
+// made by src/lib/script/bake/far.mjs from porch-sun.js: the far picture shown until the letters come; do not edit
+export default {"porch-sun":{"w":0.82,"h":0.82,"nx":40,"ny":40,"mean":{},"d":"AAAAAAAfPC3qnLntZVvXBFej7n5vD+A6WyWZKyztkSjkVcFxZjNYDxKZSvTZFTVb07kCI66s0gEaDNxV1pCUJra5QvN/aOLYtZF7vkMFD5tPj5R8wN9Ga7MD0Pmu7ZIpq4OtXqS3gMiwRJTJFlOjAtlBIujwC5z8BrpL4Pry+QnnZWogD+nu9BDCQ6jpx9aPQNCC+uBwtwlCgT3qDGORyPjxiejGZssfaDDBO3loYS0oslF4iQa+lmVhQOVLdbNEAzfO2RdQ8mRbnla5M6LrPp3IaUj1i8Fk6jzL/NOh9CGEgkT/+K1PMO4LB4bo52rWWOqTSxjAwiEISOZ4U1j0EL39/NIA"}};

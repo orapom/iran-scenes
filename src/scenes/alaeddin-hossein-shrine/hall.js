@@ -12,7 +12,9 @@ import { eave, hline } from './facade.js';
 import { BAY, WING } from './sheet-brick.js';
 import { STAIR } from './rooms-plan.js';
 import { longWall } from './long-wall.js';
+import { portalWords } from './hall-portal.js';
 import { westWords, wingFace } from './hall-wing.js';
+import { WING_READ, wingBand } from './side-band.js';
 
 export const meta = {
   id: 'alaeddin-hossein-shrine/hall', name: { fa: 'شبستان‌های پشت حرم (بیرون)', en: 'The great halls behind (outside)' },
@@ -45,5 +47,8 @@ export function build(ctx) {
   // two unfinished shafts of bare brick at the north corners, eight-sided, narrowing upward, broken off at a slant (bl18, v-f808m1q-161, v-r66wz0z-32.6)
   for (const [x, z] of SHAFTS) { const h = 26.3, L = []; for (let i = 0; i < 8; i++) { const P = (k, y) => { const a = (k + 0.5) * Math.PI / 4, r = 1.36 - 0.26 * y / h; return [x + Math.sin(a) * r, y + (y > 1 ? Math.sin(a) * 0.28 : 0), z + Math.cos(a) * r]; }, a = (i + 1) * Math.PI / 4; L.push([P(i, 0), P(i + 1, 0), P(i + 1, h), P(i, h), [Math.sin(a), 0, Math.cos(a)], [[i, 0], [i + 1, 0], [i + 1, h], [i, h]]]); } const top = Array.from({ length: 8 }, (_, k) => { const a = (k + 0.5) * Math.PI / 4; return [x + Math.sin(a) * 1.1, h + Math.sin(a) * 0.28 - 0.02, z + Math.cos(a) * 1.1]; }); for (let i = 1; i < 7; i++) L.push([top[0], top[i], top[i + 1], top[0], [0, 1, 0], [[0, 0], [1, 0], [1, 1], [0, 1]]]); B.add(M.oldBrick, quads(L)); }
   const G = new Group(); G.name = 'hall'; const rf = O.group((m) => m !== M.render); G.add(B.group((m) => m !== M.render), LW.group((m) => m !== M.render), rf);   // the long walls apart: from the square they are not seen, so not drawn
-  { const m = westWords(ctx, kw); m.position.x -= SIDE.x; m.position.z += H.z0; G.add(m); } G.userData.roof = [rf]; return G;
+  { const m = westWords(ctx, kw); m.position.x -= SIDE.x; m.position.z += H.z0; G.add(m); } G.userData.roof = [rf];
+  for (const s of [1, -1]) { const p = portalWords(ctx, s * (H.z0 - H.butt[1]), s > 0); p.rotation.y = s * Math.PI / 2; p.position.set(s > 0 ? H.xe : H.xw, 0, H.z0); G.add(p); }   // the words of the tall entrances, never mirrored
+  if (WING_READ) G.add(wingBand(ctx));
+  return G;
 }

@@ -8,7 +8,7 @@ import { Bag, arch, box, face, mirrorX, moulding, reveal } from './kit.js';
 import { edge, eave, hline, line } from './facade.js';
 import { longBand, sideBand, westBand } from './side-band.js';
 import { build as panels } from './side-panels.js';
-import { bayPanel } from './bay-panels.js';
+import { bayPanel, bayWords } from './bay-panels.js';
 
 export const meta = {
   id: 'alaeddin-hossein-shrine/sides', name: { fa: 'نماهای شرقی و غربی', en: 'The east and west faces' },
@@ -29,7 +29,7 @@ function wall(M, west = false) {   // local x = 11.5 - z along the wall, the fac
   for (const x of [0.44, px + pw / 2 + 0.02, u(7.2) + 0.02, u(3.5) - 0.12, u(2.52) + 0.02, u(-3.4) - 0.12, u(-4.4) + 0.02, u(-8.02) - 0.12]) line(B, M, x, x + 0.1, t, 10.5);
   hline(B, M, 0, W, 10.46, 10.62, 0.09); hline(B, M, 0, W, 11.74, 11.9, 0.09);
   for (const [a, b] of [[px - pw / 2, px + pw / 2], ...ups.map((o) => [o.x - S.bw / 2, o.x + S.bw / 2])]) { hline(B, M, a, b, 6.12, 6.22, 0.09); hline(B, M, a, b, 5.55, 5.62, 0.06); }
-  // the lower bays, closed today by printed blue panels and framed boards (bay-panels.js); the west one toward the halls has a label that is not legible: bare
+  // the lower bays, closed today by printed blue panels and framed boards (bay-panels.js); the words of the west one toward the halls: bayWords
   lows.forEach((o, k) => bayPanel(B, M, o, west ? (k ? null : 2) : k, west && !k, -0.26, west));
   for (const o of lows) B.add(M.plinth, box(o.x - o.w / 2, o.x + o.w / 2, -0.06, 0.03, -T, 0.03));
   eave(B, M, 0.2, W + 0.6, 12.1, 0.85);
@@ -39,5 +39,5 @@ export function build(ctx) {
   const { M } = shared(ctx), S = SIDE, B = new Bag('sides'), t = (g, s) => g.rotateY(s * Math.PI / 2).translate(s * S.x, 0, 11.5);
   for (const [m, L] of wall(M, true).m) for (const g of L) B.add(m, t(mirrorX(g), -1)); for (const [m, L] of wall(M).m) for (const g of L) B.add(m, t(g, 1));
   { const E = new Bag('side-band'); sideBand(E, M.sideBand); for (const [m, L] of E.m) for (const g of L) B.add(m, t(g, 1)); }   // the words, on the east only
-  const G = new Group(); G.name = 'sides'; G.add(B.group((m) => ![M.globe, M.strands, M.sideBand].includes(m)), longBand(ctx), panels(ctx)); return G;
+  const G = new Group(); G.name = 'sides'; G.add(B.group((m) => ![M.globe, M.strands, M.sideBand].includes(m)), longBand(ctx), westBand(ctx), panels(ctx), bayWords(ctx)); return G;
 }

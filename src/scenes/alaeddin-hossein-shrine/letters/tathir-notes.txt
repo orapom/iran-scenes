@@ -1,0 +1,9 @@
+tathir.draw: the cloth across the front of the mud house, over its door: 33:33 from «إنما» to «تطهيرا» (Tanzil), and under it its translation into Persian.
+Photo os1917 (1280 px broad, straight on), the cloth laid flat by its two edges: 1205 pixels long, letters 35 pixels high; 10 units a pixel, x from the cloth's left end, y 0 to 1000 its height. 4.7 x 0.39 m.
+Each stroke and its breadth noted on the picture enlarged eight times; the hand is a slim, round naskh with long flat letters.
+Behind palm leaves on the photo and placed by the same hand's other signs: the head of the damma on the first ya of «يريد»; the sukun on the dhal of «ليذهب»; the shadda on the ra of «الرجس» (its right half is seen);
+the hamza and fatha on «أهل» (dark spots seen); the sukun on the ya of «البيت»; the fatha on the ta and the upper stroke of the tanwin of «تطهيرا». The kaf's fatha on «عنكم» (ain): its left half is seen.
+The sign on the alif of «الرجس» and «البيت» is the small sad of joining (wasla). Over the alif of «الله» leaves hide the place: left empty.
+Translation, read on the same photo (letters 9 pixels high, grey, pen `fa`): «جز این نیست که همواره خداوند می‌خواهد هرگونه پلیدی را از شما اهل بیت برطرف کرده، و شما را آن‌گونه که شایسته است پاک و پاکیزه بدارد».
+Each word stands at its place and in its breadth on the photo; its letters are set from the outlines of the free font Amiri (SIL OFL 1.1), as the photo is too small to follow them.
+Colours: letters #8e2f36 (the photo's blurred core 172 98 94 on 245 238 225, sunlit), translation #9a8a86.

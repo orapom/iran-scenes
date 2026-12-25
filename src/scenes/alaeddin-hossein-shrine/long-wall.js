@@ -6,6 +6,7 @@ import { HALL } from './plan.js';
 import { Bag, arch, box, face, moulding, quads, reveal } from './kit.js';
 import { edge, eave, hline, line } from './facade.js';
 import { BAND } from './long-wall-sheets.js';
+import { portal } from './hall-portal.js';
 
 export const meta = {
   id: 'alaeddin-hossein-shrine/long-wall', name: { fa: 'دیوارهای بلند شبستان‌ها از بیرون', en: 'The long outer walls of the halls' },
@@ -44,7 +45,7 @@ function wing(M, len, door) {
   S.add(M.lwBand, face(rect(LW.half + 0.06, W - 0.06, 10.9, 11.78), [], { u0: LW.half + 0.06, su: W - LW.half - 0.12, v0: 10.9, sv: 0.88 }).translate(0, 0, 0.014)); line(S, M, W - 0.06, W, 10.9, 11.78); line(S, M, LW.half, LW.half + 0.06, 10.9, 11.78); void BAND; hline(S, M, LW.half, W, 10.78, 10.9, 0.09); hline(S, M, LW.half, W, 11.78, 11.92, 0.09); return S;
 }
 // the head of a buttress's niche (irantarh-2): a net of stars that comes forward from the back wall to the arch, in both corners a cluster of small hollows in four rising tiers, turquoise, navy and ochre by turns
-function hood(S, M, o, z, d) {
+export function hood(S, M, o, z, d) {
   const F = arch({ ...o, y0: o.spring }, 14), n = F.length, yb = o.spring - 0.55, B = F.map(([x, y]) => [x * 0.9, yb + (y - o.spring) * 0.55]), K = 6, L = [], at = (i, t) => { const q = Math.sin(t * Math.PI / 2), e = 1 - Math.cos(t * Math.PI / 2); return [B[i][0] + (F[i][0] - B[i][0]) * t, B[i][1] + (F[i][1] - B[i][1]) * q, z - d + d * e]; };
   for (let i = 0; i < n - 1; i++) for (let k = 0; k < K; k++) { const P = [at(i, k / K), at(i + 1, k / K), at(i + 1, (k + 1) / K), at(i, (k + 1) / K)], u = P[1].map((v, q) => v - P[0][q]), w = P[3].map((v, q) => v - P[0][q]); let N = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]]; const l = Math.hypot(...N) || 1; N = N.map((v) => v / l); if (N[2] < 0 || (Math.abs(N[2]) < 0.05 && N[1] > 0)) N = N.map((v) => -v); L.push([...P, N, P.map((p) => [p[0], p[1] + (p[2] - z) * 0.8])]); }
   S.add(M.lwHood, quads(L)); S.add(M.lwStars, face([[-o.w / 2, o.spring - 0.6], [o.w / 2, o.spring - 0.6], ...B.slice().reverse()], []).translate(0, 0, z - d + 0.004));
@@ -67,7 +68,8 @@ function buttress(M) {
 // a long wall in its own frame, x = z0 - z from the southern corner; flip: seen from the west the same wall is turned round by the caller
 export function longWall(M, z0, z1, flip) {
   const B = new Bag(), W = z0 - z1, put = (S, x, s) => { for (const [m, L] of S.m) for (const g of L) B.add(m, s < 0 ? mirror(g).translate(x, 0, 0) : g.clone().translate(x, 0, 0)); }, X = HALL.butt.map((b) => z0 - b); void flip;
-  X.forEach((x, i) => { put(buttress(M), x, 1); put(wing(M, i < X.length - 1 ? 14 : W - x, i === 0), x, 1); put(wing(M, i ? 14 : x, false), x, -1); });
+  X.forEach((x, i) => { put(i === 1 ? portal(M) : buttress(M), x, 1);   /* the middle one: the great hall's tall entrance (hall-portal.js) */
+    put(wing(M, i < X.length - 1 ? 14 : W - x, i === 0), x, 1); put(wing(M, i ? 14 : x, false), x, -1); });
   const E = [0, ...X.flatMap((x) => [x - LW.half, x + LW.half]), W]; for (let i = 0; i < E.length; i += 2) if (E[i + 1] - E[i] > 0.1) eave(B, M, E[i], E[i + 1], 12.1, 0.85, 0.6, 0.5, i === 0, i === E.length - 2); return B;
 }
 function mirror(g0) { const g = g0.clone(), p = g.attributes.position, n = g.attributes.normal, u = g.attributes.uv; for (let i = 0; i < p.count; i++) { p.setX(i, -p.getX(i)); n.setX(i, -n.getX(i)); } for (const [a, k] of [[p, 3], [n, 3], [u, 2]]) for (let i = 0; i < p.count; i += 3) for (let c = 0; c < k; c++) { const t = a.array[(i + 1) * k + c]; a.array[(i + 1) * k + c] = a.array[(i + 2) * k + c]; a.array[(i + 2) * k + c] = t; } return g; }

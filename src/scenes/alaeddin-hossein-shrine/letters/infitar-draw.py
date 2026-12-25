@@ -62,6 +62,8 @@ for w in A:
         F.append(affinity.translate(g,-(b[0]+b[2])/2,-(b[1]+b[3])/2))
 print('signs to choose from',len(F));rng=np.random.default_rng(82);said=dict(ref='said',word='…',strokes=[]);used={}
 F.sort(key=lambda g:-g.area);n=0
+torn={9,10,11,13,14,17,21,30,38,56,57,58,59,60,62,63,67,69,80,86}          # signs cut into by a letter in ala.draw, their edges broken: the next whole one stands in for each
+F=[F[min((j for j in range(len(F)) if j not in torn),key=lambda j:(abs(j-i),j))] for i in range(len(F))]
 for rounds in range(3):
     d=E(M==0)
     for x0 in range(150,20750,150):

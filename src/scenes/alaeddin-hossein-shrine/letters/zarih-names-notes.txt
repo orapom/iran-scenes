@@ -168,6 +168,7 @@ dots | 310,905 415,905 | fix
 kasra | 330,772 452,722 | b=18
 ayn-small | 655,205 628,178 604,206 640,224 / 612,232 578,268 620,300 690,262 | b=14
 alef-small | 602,420 640,520 642,640 | fix b=26 a=20 z=9
+# allah: the signs (damma of the heh, a small v) and the calm join of the two lams were added by hand in zarih-names/allah.draw on 25 Dec 2026, over the same photo; two more small signs, at 130,750 and 330,740, are on the photo but not read: left out. Do not write that file anew from here.
 @ allah os1415
 = said يا
 ا | 500,100 490,300 478,500 465,650 446,740 452,830 492,880 | lam b=52

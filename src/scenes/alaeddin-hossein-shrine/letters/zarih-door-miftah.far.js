@@ -1,0 +1,2 @@
+// made by src/lib/script/bake/far.mjs from zarih-door-miftah.js: the far picture shown until the letters come; do not edit
+export default {"zarih-door-miftah":{"w":0.24,"h":0.24,"nx":40,"ny":40,"mean":{},"d":"AAAAAAAABbFgo3d+sdR72eka+3VBNzR8E9gDIwfRTN+Dczf7tmWhyTIdUh043jFG4VgG/fYiMM1JOG481LBCm1kXUirnA2MwzElOlM422nY1vx+ZckYajRoJMUjjfGT14M5AQef+GFtjlna14L7vWaWCp9QIwKTw9eV1fuWy/59tiirBMX2ehturnIHJnffFGGqnUhlmuwiry/D6dZcPKHi5ukZDly141UIAeYB8Wlx/p6bc6Hrb0s8iL9TOvNxXm+A5h56al9I07WLJfELxiMoym5u8qdcekWcFdjqPqdpTibTCAUnFYM6Ow5cUYR7yVno8kUqbAAAA"}};

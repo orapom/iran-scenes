@@ -1,7 +1,7 @@
 """Sura 94 round the foot of the west minaret, second drawing: its beginning (the basmala, «ألم نشرح») drawn anew under the band's own broad pen, on the middle lines read off the same sheet as before
 (foot-draw.py; one far picture, os1572, shows this stretch). All from «لك» of 94:1 on is sharh.draw unchanged. sharh2-notes.txt says what the picture shows and what is ours.
   python3 sharh2-draw.py      from the repo's root; writes letters/sharh2.draw"""
-import sys,copy
+import sys,copy,math
 sys.path.insert(0,'src/lib/script/bake');sys.path.insert(0,'src/scenes/alaeddin-hossein-shrine/letters')
 import draw
 from importlib import import_module
@@ -34,7 +34,7 @@ W=[z.word('1:1','بِسْمِ',S('ب',[(10628,440),(10644,520),(10652,590),(1064
      dict(U('لر',(9894,50),(9890,300)),parts=[[[fx(a),fy(b),c] for a,b,c in ((9894,50,25),(9890,300,32),(9880,520,31),(9872,660,31),(9850,716,32),(9790,748,35),(9726,776,35),(9684,812,32),(9648,866,16))]]),
      S('حي',[(9932,530),(9980,512),(10050,514),(10140,534),(10232,566)],[(10232,566),(10150,602),(10080,638),(10000,686),(9900,752),(9800,826)],[(9934,532),(9950,580),(9994,626),(10034,656)]),
      S('م~',[(10036,658),(10074,676),(10108,712),(10104,746),(10072,752),(10044,722),(10036,684)],full=33),
-     S('م',[(9800,826),(9742,872),(9700,908),(9672,936)]),
+     S('م',[(9905,748),(9850,789),(9800,826),(9742,872),(9700,908),(9672,936)]),
      T((9962,866),(10006,842)),at(z.fat,10020,96,170),at(z.fat,9822,900,110,'kasra')),
    z.word('94:1','أَلَمْ',U('ا(أ)',(9812,50),(9806,300),(9794,560),(9780,815),end=10),
      dict(U('ل',(9704,50),(9700,300)),parts=[[[fx(a),fy(b),c] for a,b,c in ((9704,50,25),(9700,300,32),(9691,560,31),(9684,684,31),(9658,732,32),(9610,748,34),(9568,732,30))]]),
@@ -58,6 +58,7 @@ for w in OLD:
         if w['word']=='صَدْرَكَ' and t['name']=='ك':      # behind the eye of the waw the picture shows no upright: it is broken there, not led round the eye
             t['parts'][:1]=[[[8821,30,22],[8817,100,24],[8814,158,20]],[[8808,262,22]]+[a for a in q if a[1]>270]]
         elif w['word']!='…' and q[0][1]<130 and abs(q[0][0]-q[1][0])<40 and t['opt']&{'lam','head'} and any(abs(spot(f)[0]-q[0][0])<22 and spot(f)[1]<q[0][1]+4 for f in FILL):q.insert(0,[q[0][0]+4,q[0][1]-32,q[0][2]])      # an upright's head drawn as a mark of its own: grown together
+    if w['word']=='…':w['strokes']=[s for s in w['strokes'] if math.dist(spot(s),(8223,724))>12 and math.dist(spot(s),(9056,515))>12]      # a crumb at the ain of «ووضعنا» (nothing there on the sheet); a round spot where the sheet shows a small ain, drawn below
     W.append(w)
 def sign(x,y,X,Y):      # a small sign of the photographed stretch, drawn again where the band is bare
     t=copy.deepcopy(min(FILL,key=lambda f:abs(spot(f)[0]-x)+abs(spot(f)[1]-y)));a,b=spot(t)
@@ -65,4 +66,8 @@ def sign(x,y,X,Y):      # a small sign of the photographed stretch, drawn again 
         for q in p:q[0]+=X-a;q[1]+=Y-b
     return t
 W[-1]['strokes']+=[sign(*q) for q in ((8340,850,9476,930),(8890,930,9640,900),(8340,850,10430,900),(8890,930,10260,716),(8180,850,10150,935))]
+ain=sign(8334,919,9054,505)
+for p in ain['parts']:
+    for q in p:q[0]=9054+(q[0]-9054)*.8;q[1]=505+(q[1]-505)*.8
+W[-1]['strokes'].append(ain)
 if __name__=='__main__':draw.write(W,L+'sharh2.draw','# Sura 94 round the foot of the west minaret, Shiraz (dated 1367): sharh.draw with its beginning, x 9290 to 10830, drawn anew (sharh2-draw.py, sharh2-notes.txt). Units: thousandths of the height between its lines')

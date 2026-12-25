@@ -5,7 +5,9 @@
   @@ file                                         every word of a drawing as it stands
   ^ x0,k                                          from here on all is drawn together: x becomes x0+(x-x0)*k
   + word[#n]                                      what follows belongs to that word, drawn before
+  - name name                                      of the word at hand these strokes go (to be drawn anew below it)
   == ref word                                     the last word's name, once it is whole
+  < name,n                                       of that stroke, taken from a drawing, the last n points go: what follows is joined on there
   ~ X0>X1,sx[,dy]                                 what is noted after this in the word: x0 lands on x1, breadths in x times sx
   python3 insan-n2-draw.py insan-n2 [insan-west]     from the repo's root"""
 import sys,math,re,numpy as np
@@ -37,6 +39,8 @@ def build(id):
         if l.startswith('# as the original'):head.append(l)
         if not l or l[0]=='#':continue
         if l[0]=='+':w,_,n=l[1:].strip().partition('#');AT=[q for q in W if q['word']==w][int(n or 0)];continue
+        if l[:2]=='- ':w=AT or W[-1];no=set(l[2:].split());assert no<={s['name'] for s in w['strokes']},l;w['strokes']=[s for s in w['strokes'] if s['name'] not in no];continue
+        if l[0]=='<':n,k=l[1:].strip().split(',');p=[s for s in (AT or W[-1])['strokes'] if s['name']==n][-1]['parts'][-1];del p[-int(k):];continue
         if l[:2]=='==':ref,_,w=l[2:].strip().partition(' ');W[-1].update(ref=ref,word=w);continue
         if l[0]=='=':AT=None;Z=(0,0,1,0);ref,_,w=l[1:].strip().partition(' ');W.append(dict(ref=ref,word=w,strokes=[]));continue
         if l[0]=='^':tight=(len(W),*map(float,l[1:].split(',')));continue

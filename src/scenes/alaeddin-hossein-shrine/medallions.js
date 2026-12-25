@@ -7,6 +7,7 @@ import { canvas, tex } from './sheets.js';
 import { Bag, face } from './kit.js';
 import * as LETTERS from './letters/names-lines.js';
 import PACK from './letters/pier.js';
+import QAHIR from './letters/pier-qahir.js';   // «يا قاهر», from pier/qahhar.draw: every letter seen on 1822-1, the alif between qaf and heh
 import { core } from '../../lib/script/light/core.js';
 import { draw } from '../../lib/script/ink.js';
 import { FRONT } from './plan.js';
@@ -34,14 +35,14 @@ const STRIPS = [
   [2.98, [0.222, 0.316], [0.236, 0.186], '#24695a', ['ahkam', 'allah', 'asdaq', 'ali', 'ahsan', 'hasan', 'asma']],
   [-6.76, [0.24, 0.33], [0.252, 0.192], '#1d6152', ['uyub', 'sajjad', 'ghaffar', 'sadiq', 'muqallib', 'riza', 'hadi']],
   [6.76, [0.24, 0.33], [0.252, 0.192], '#1d6152', ['allam', 'baqir', 'kashif', 'kazim', 'munavvir', 'baqir2', 'hujja']],
-  [-10.62, [0.215, 0.318], [0.228, 0.17], '#30288c', ['qadim', 'sattar', 'kathir', null, 'sharif', 'fattah', null]],
+  [-10.62, [0.215, 0.318], [0.228, 0.17], '#30288c', ['qadim', 'sattar', 'kathir', 'qahir', 'sharif', 'fattah', null]],
   [10.62, [0.215, 0.318], [0.228, 0.17], '#30288c', ['daim', 'sami', 'vasi', 'ghafir', 'badi', 'bala', 'jamil']],
 ];
 const CELLS = []; STRIPS.forEach(([, T, W, col, L], s) => L.forEach((n, i) => { const low = i % 2 === 1, k = n ? n + s : `plain${s}${low ? 'l' : 't'}`; if (!CELLS.some((c) => c.k === k)) CELLS.push({ k, n, low, col, half: low ? W : T }); }));
 CELLS.push({ k: 'raziqin', n: 'raziqin', low: true, col: '#34305e', half: [0.28, 0.21] }, { k: 'nasir', n: 'nasir', low: true, col: '#2c7a62', half: [0.28, 0.21] }, { k: 'muin', n: 'muin', low: true, col: '#2c7a62', half: [0.28, 0.21] });
 const NX = 7, NY = Math.ceil(CELLS.length / NX);
 export function medallionSheet(k = 1) {
-  const s = Math.round(400 * k), [c, g] = canvas(NX * s, NY * s), ink = '#f1eee0', PIER = nameLines(PACK);
+  const s = Math.round(400 * k), [c, g] = canvas(NX * s, NY * s), ink = '#f1eee0', PIER = nameLines({ ...PACK, ...QAHIR });
   CELLS.forEach(({ n, low, col, half }, i) => { const cx = (i % NX + 0.5) * s, cy = (Math.floor(i / NX) + 0.5) * s, H = s * 0.47;
     // the dark field: stepped lobes, pointed above and below, with a gold edge (read off 3624-2: letters/pier-rim.js)
     const Q = low ? RIM.low : RIM.tall, F = new Path2D(), at = (u, v, sx, sy) => [cx + u * sx * H, cy - v * sy * H];

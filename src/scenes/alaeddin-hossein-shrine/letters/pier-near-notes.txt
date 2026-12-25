@@ -250,6 +250,7 @@ fatha | 388,468 500,410 620,348 | w=18,17,9
 alef-small | 258,722 284,765 288,832 | w=30,22,9
 alef-small(2) | 664,580 684,622 680,662 | w=14,22,12
 hook | 426,962 405,1015 422,1072 456,1046 | w=14,22,14
+# qahhar, mended by hand in pier/qahhar.draw (25 Dec 2026; do not run the script over it): the mark at the left end is no dot: half as large again as the dots, bright above and right, dull below and left on os2125 and os2099, so a small round sign with an eye; drawn as a sukun (which sign it is, is ours). What joins the ر lies behind the rod (y 502 to 532): after a second reader, who saw a dal, the ر runs there from the heh in one flat stroke, and the long slanting stroke over it, which the tile has, ends just above the rod as a stroke of its own (which way they meet is ours). Packed: pack.py draw pier-qahir.js qahir=pier/qahhar.draw:0:795:0.62:0.78
 @ qahhar os2125 os2099 os2095 os1572 1822-1 | tips 261,227 254,593 500,410
 = said يا
 ي | 296,508 299,528 286,547 262,550 246,536 | w=20,23,22
@@ -264,6 +265,6 @@ dots | 128,470 160,470
 ر(C) | 107,350 125,374 152,395 178,410 | fix w=17,26,20
 ر~ | 178,410 145,424 110,440 78,452 48,456 | fix w=20,20,16
 dots(2) | 394,347 426,343 | fix
-dot(sign) | 67,370
+sukun | 74,354 83,365 81,379 69,386 56,382 53,369 61,357 74,354 | w=12,12,9
 alef-small | 319,335 333,370 | w=17,16,12
 v | 157,345 171,367 / 191,335 178,350 | w=15

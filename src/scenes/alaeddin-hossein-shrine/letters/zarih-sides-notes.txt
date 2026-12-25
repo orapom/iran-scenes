@@ -1,0 +1,6 @@
+The gilt verse plates of the zarih's other sides (row 135): zarih-sides/texts.mjs -> zarih-sides/lines.js, set in the library's nastaliq like the south side's; the original's words climb and stack, ours stand in one line.
+East side (two grilles, four plates, from the right): «روی از این درگه متاب ای دل که اینجا بهر خلق» / «در خطرها مأمن است و در بلاها سنگر است» / «سال فوتش را مؤید از خرد پرسید و گفت» / «کان شهید عشق سبط ...»: the end lies outside every picture, the plate stays empty.
+  Read on zarih-side-plates-rep14 (enlarged) and os0240. «روی»: only its end is on the first picture, its beginning soft on the second; the metre asks for it.
+North side (three grilles, six plates): from the right «بر حریمش مستمندان را بود دست دعا»; second «بر زمینش ... طاعت است», third «مسلمین را ...», fourth: read only in part on bl00, empty; the others on no picture. Ovals: «الصادق», «موسی الکاظم».
+Which side is which: the names in the ovals run on from the south side's (four on the south, three on an end, four on the north beginning with al-Sadiq, red glass: bl00), and the line with the year of death closes the poem: so that side is the east one. By inference, not by a picture that shows both.
+The west side's plates are on no near picture: empty.

@@ -1,0 +1,2 @@
+// made by src/lib/script/bake/far.mjs from zarih-door-gift2.js: the far picture shown until the letters come; do not edit
+export default {"zarih-door-gift2":{"w":0.24,"h":0.24,"nx":40,"ny":40,"mean":{},"d":"AAAAAAAAACdyKbbygpt0skKjAM/JEG+rWhP9E/SN1sd1xfWO1iedbSGeLqEelUc7xKs5WVy2kqafSYemHQAXiEHfU0p+S2dmli+hiQMWmRFI4QU2UMQ9ULryrkrulGWFF5+8Xvi6m/NW4XudhyvxVpx3qpBic1dQh/NOaembPOGJcD7mH4EzqK5edzR8PznKgPO6yhSP8k88plEQppPeeobtR61aEEMPrwSRqIMEctzhhbbyC2oxEVYfFv9zGs/SbOL+JgRzpKFmNJMzMnhwsstGo9KPrjtHr3EjtQrtXWlTJYmvPROSnn/e5gAAAA=="}};

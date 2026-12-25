@@ -1,0 +1,8 @@
+gate-left.draw, gate-right.draw: the greetings in green light on the two stone portals, by night. Drawn after photo bl01 (1000 px broad; upright letters 25 px high): the edge of each letter noted point by
+point at the middle of its soft border on the photo enlarged 18 to 20 times; 8 units a pixel, x from the slab's outer left edge (left) or 14 px within it (right), y from the slab's top.
+Words, read on the photo: left «السلام علیک یا سید علاء الدین حسین (ع)», right «السلام علیک یا حجة ابن الحسن (ع)». The heavy display naskh of printed signs. «(ع)» stands over the end on the left, behind it on the right.
+Seen only as unlit marks and drawn as if lit: the right dot of the left «یا» and both of the right one, the dot of the nun of «الدین», the upper half of the left bracket, the head of the first hah of «حجة».
+One shape twice (the photo shows them alike): the line «السلام علیک یا»; hah, jeem, ya and ba, nun, seen; «(ع)».
+The running line under the left words, red on a dark box: «... تاریخی فرهنگی», letters 5 px high, their forms ours; the word before it is a red stub, not read, left out. The box on the right portal is dark on the photo.
+Colours on bl01: green #62f3a6 (mean of the letters), some letters towards #aefcf0 (pen `pale`: «لدین» and the hamza on the left, the ع), red #ff4a40.
+Fields: 4.3 x 2.54 m (0:1600) and 4.17 x 2.54 m (0:1504), 0.0203 m a pixel upwards, 0.0215 and 0.0222 across.

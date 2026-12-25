@@ -1,0 +1,2 @@
+// made by src/lib/script/bake/far.mjs from zarih-door-nasr.js: the far picture shown until the letters come; do not edit
+export default {"zarih-door-nasr":{"w":0.24,"h":0.3,"nx":32,"ny":40,"mean":{},"d":"AAAAAAAAhkbB4Ne4sdSYgqxPmXFqGQiEWzw7gKdzC4y7l0k8oLP3yTV4r+mWGW60nQAlBsmxcqoUSsXfg4W4/o+tCFSb0iQ9WydpdUuog2gaFrWfktZg5AabEvmqwF0p6BqrXIVhC9B0LlSTRPpEIvACBzAm20JliP0IHHiNssQPT3qtD1XCSNj2b0g/jQL1gjb3Kj9X+X8kpTmEZAUPDeSwG6nK+o540UVn1ID5WFOLaD0w/q11teLg2SaNqfPqeFep4LxEMbTQQm88jI8R3V5siKumuS0A"}};

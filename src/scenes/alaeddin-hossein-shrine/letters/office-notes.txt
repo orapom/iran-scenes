@@ -1,0 +1,5 @@
+The three office signs toward the court (pass 24, 25 Dec 2026): dark blue plates, heavy white title letters, a golden nastaliq line below.
+Read on os0129 (rectified: 180 px a plate) and os0124 (110 px, straight on): over the door of the clock tower's base «دفتر امور خدام»; on the white cabin's eave «دفتر ارتباطات مردمی» next to the tower, «دفتر هدایا و نذورات» at its far end.
+Second lines: «آستان قدس حسینی (علیه السلام)» on the first two, «روابط عمومی آستان قدس حسینی (علیه السلام)» on the third.
+Titles: letters of our own drawn over the photo and set where it has them (office-draw.py). Second lines: too small to be drawn after (8 px): the library's nastaliq (office-lines.mjs, bake.py), at the photo's place and breadth.
+Plate 1.40 x 0.667 m (2.1 to 1, measured on os0124). Colours measured in the sun: plate (34,46,90), letters (208,212,214), second line (190,146,66).

@@ -15,6 +15,10 @@ import FAR from './letters/hall-south.far.js';
 import FAR21 from './letters/hadid21.far.js';
 import FARZ from './letters/zumar9.far.js';
 import FARN from './letters/nur55.far.js';
+import FARJ from './letters/mujadila11.far.js';
+import FARS from './letters/saff8.far.js';
+import FARB from './letters/tawba129.far.js';
+import FARM from './letters/hall-medals.far.js';
 import { Bag, arch, box, face, moulding, reveal } from './kit.js';
 import { roomLight } from './room-kit.js';
 import { canvas, tex } from './sheets.js';
@@ -39,11 +43,20 @@ export function backSheet(k = 1) {
 }
 const SCROLL = { stem: '#33408e', stem2: '#3f8a92', leaves: ['#3f7f6a', '#33408e', '#7a8f4a'], flowers: [['#c98c96', '#f0e6dc', '#a4484e'], ['#6fb0b8', '#eef2ea', '#c9a040'], ['#e8e2d2', '#5a6fb4', '#c9a040']], line: '#4a4c66', rad: [0.08, 0.2], f: 0.034, w: 0.011, gap: 0.1, grid: false };
 const beads = (g, L, col, dot, w) => { g.strokeStyle = col; g.lineWidth = w; g.lineJoin = 'miter'; g.beginPath(); L.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.stroke(); g.fillStyle = dot; for (let i = 1; i < L.length; i++) { const [a, b] = L[i - 1], [x, y] = L[i], l = Math.hypot(x - a, y - b), n = Math.max(1, Math.round(l / 0.075)); for (let q = 0; q < n; q++) { const t = (q + 0.5) / n; g.beginPath(); g.arc(a + (x - a) * t, b + (y - b) * t, w * 0.26, 0, 7); g.fill(); } } };
-const roundel = (P, x, y, r, seed) => { const { g, X, Y } = P, u = X(1) - X(0), Q = Array.from({ length: 96 }, (_, i) => { const a = i / 96 * Math.PI * 2, q = r * (1 + 0.05 * Math.cos(a * 8)); return [x + Math.cos(a) * q, y + Math.sin(a) * q]; }); khatai(P, P.rect(x - r, y - r, x + r, y + r), { ground: '#2a267c', stem: '#e8e6e0', leaves: ['#e8e6e0', '#8fa3d8'], flowers: [['#e8e6e0', '#2a2f86', '#8fa3d8']], rad: [0.05, 0.1], f: 0.02, w: 0.013, gap: 0.09, seed, sym: '', grid: false, pts: Q }); g.strokeStyle = '#c9a34e'; g.lineWidth = 0.014 * u; g.beginPath(); Q.forEach(([a, b], i) => (i ? g.lineTo(X(a), Y(b)) : g.moveTo(X(a), Y(b)))); g.closePath(); g.stroke(); };
+// the navy medallion in the outer corner of each spandrel: eight lobes with a point that looks into the corner (0.38 x 0.41 m; measured on the film of 2022, 320 s). Its half outline from the point to the foot, metres from its middle; two are lettered (verses()), in the others the names
+// cannot be read: a still spray of leaves on the medallion's own axis, no scrolls, nothing that looks like a letter
+export const MEDAL = { x: 1.3, y: 4.33, w: 0.378, h: 0.42, half: [[0, 0.205], [0.029, 0.189], [0.052, 0.172], [0.067, 0.157], [0.0755, 0.1454], [0.097, 0.141], [0.121, 0.125], [0.134, 0.1], [0.138, 0.077], [0.132, 0.06], [0.158, 0.05], [0.179, 0.03], [0.1885, 0.002], [0.186, -0.028], [0.174, -0.051], [0.156, -0.067], [0.165, -0.091], [0.16, -0.12], [0.141, -0.143], [0.118, -0.157], [0.09, -0.159], [0.0755, -0.177], [0.054, -0.192], [0.026, -0.202], [0, -0.205]] };
+const medalLine = () => [...MEDAL.half, ...MEDAL.half.slice(1, -1).reverse().map(([x, y]) => [-x, y])];
+function medal(g) {      // in metres, y up, its middle at 0, 0
+  const path = (k) => { g.beginPath(); medalLine().forEach(([x, y], i) => (i ? g.lineTo(x * k, y * k) : g.moveTo(x * k, y * k))); g.closePath(); }; path(1.07); g.fillStyle = '#3f7f6a'; g.fill(); path(1.035); g.fillStyle = '#e4dcc6'; g.fill(); path(1); g.fillStyle = '#2a267c'; g.fill();
+  const leaf = (x, y, a, l, col) => { g.save(); g.translate(x, y); g.rotate(a); g.fillStyle = col; g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(l * 0.45, l * 0.3, l, 0); g.quadraticCurveTo(l * 0.45, -l * 0.3, 0, 0); g.fill(); g.restore(); };
+  for (const [y, l] of [[-0.14, 0.06], [-0.085, 0.09], [-0.02, 0.105], [0.05, 0.085], [0.105, 0.05]]) for (const s of [-1, 1]) leaf(0, y, Math.PI / 2 - s * 1.05, l, y === -0.02 ? '#3a5590' : '#46509f'); leaf(0, 0.13, Math.PI / 2, 0.045, '#5663b0');
+  g.fillStyle = '#c98c96'; g.beginPath(); for (const [x, y] of [[0, -0.225], [0.024, -0.25], [0, -0.275], [-0.024, -0.25]]) g.lineTo(x, y); g.fill();      // the small pink lozenge under its foot
+}
 // half a spandrel field, from the middle (u 0) to the pier (u 1)
 export function spandrelSheet(k = 1) {
-  const w = SP.w / 2, h = SP.y1 - SP.y0, s = 560 * k, P = tilePainter({ W: Math.round(w * s), H: Math.round(h * s), w, h, seed: 73 }), { g } = P; khatai(P, P.rect(0, 0, w, h), { ground: '#d9d3bd', ...SCROLL, seed: 74, sym: '' }); roundel(P, 1.08, 1.32, 0.25, 75);
-  g.save(); g.setTransform(P.X(1) - P.X(0), 0, 0, P.Y(1) - P.Y(0), P.X(0), P.Y(0)); beads(g, [[w - 0.05, 0], [w - 0.05, h - 0.05], [-0.1, h - 0.05]], '#3c4aa0', '#d6a26a', 0.075); beads(g, arch({ x: 0, w: O.w + 0.4, y0: 0, spring: O.spring - SP.y0 + 0.03, apex: O.apex - SP.y0 + 0.24, pow: O.pow }, 24).filter(([x]) => x >= -0.001), '#3c4aa0', '#d6a26a', 0.075); g.restore(); return tex(P.cv, false);
+  const w = SP.w / 2, h = SP.y1 - SP.y0, s = 560 * k, P = tilePainter({ W: Math.round(w * s), H: Math.round(h * s), w, h, seed: 73 }), { g } = P; khatai(P, P.rect(0, 0, w, h), { ground: '#d9d3bd', ...SCROLL, seed: 74, sym: '' });
+  g.save(); g.setTransform(P.X(1) - P.X(0), 0, 0, P.Y(1) - P.Y(0), P.X(0), P.Y(0)); beads(g, [[w - 0.05, 0], [w - 0.05, h - 0.05], [-0.1, h - 0.05]], '#3c4aa0', '#d6a26a', 0.075); beads(g, arch({ x: 0, w: O.w + 0.4, y0: 0, spring: O.spring - SP.y0 + 0.03, apex: O.apex - SP.y0 + 0.24, pow: O.pow }, 24).filter(([x]) => x >= -0.001), '#3c4aa0', '#d6a26a', 0.075); g.translate(MEDAL.x, MEDAL.y - SP.y0); g.rotate(-Math.PI / 4); medal(g); g.restore(); return tex(P.cv, false);
 }
 // the lining of the recess, from 1.25 m up its side and over to the tip: 0.94 m broad
 export const LINE = { w: 0.94, l: 3.5 };
@@ -109,13 +122,15 @@ export function bay(S, ctx, m, o) {
 }
 // the verses that are drawn after the original, each in its bay: first and second left of the amber bay as one faces it (dh-hall-bays); the other bands stay plain until theirs are read and drawn
 const SOUTH_WORDS = () => import('./letters/hall-south.js');
-export const VERSES = [[4.805, 'hadid22', SOUTH_WORDS, FAR], [9.115, 'hadid29', SOUTH_WORDS, FAR], [13.425, 'hadid21', () => import('./letters/hadid21.js'), FAR21]];   // the three bays left of the amber one. Drawn but not shown: 9:129 for the first right (letters/tawba129.js, 2.539 m broad): the last word of its closing formula lies in a tip no picture shows, and a blind reader could not read it. 57:28 in the fourth left is legible only in part
-// the plates on the ledges: first bay left of the amber one 24:55 with its Persian line under it. fourth bay 39:9, its Persian line not legible: plain strip. Drawn, being mended after a blind reading: second 61:8 (letters/saff8.js, x 9.115), third 58:11 (mujadila11.js, x 13.425; the tile writes a waw before «بما» that the edition has not: ours keeps the edition's words, a flower stands there). 47:33 in the first bay right is not drawn: one word of the verse is not found on the pictures
-export const PLATES = [[4.805, 'nur55', () => import('./letters/nur55.js'), FARN], [17.735, 'zumar9', () => import('./letters/zumar9.js'), FARZ]];
+export const VERSES = [[4.805, 'hadid22', SOUTH_WORDS, FAR], [9.115, 'hadid29', SOUTH_WORDS, FAR], [13.425, 'hadid21', () => import('./letters/hadid21.js'), FAR21], [-4.805, 'tawba129', () => import('./letters/tawba129.js'), FARB, 2.5386]];   // the three bays left of the amber one, and 9:129 in the first right (2.539 m broad; the م at its end mended after the still at 297.33 s). 57:28 in the fourth left is legible only in part
+// the plates on the ledges: first bay left of the amber one 24:55 with its Persian line under it. fourth bay 39:9, its Persian line not legible: plain strip. Second 61:8 and third 58:11, each with its Persian line (saff8.js, mujadila11.js; in 58:11 the tile writes a waw before «بما» that the edition has not: ours keeps the edition's words, a flower stands there). 47:33 in the first bay right is not drawn: one word of the verse is not found on the pictures
+export const PLATES = [[4.805, 'nur55', () => import('./letters/nur55.js'), FARN], [9.115, 'saff8', () => import('./letters/saff8.js'), FARS], [13.425, 'mujadila11', () => import('./letters/mujadila11.js'), FARJ], [17.735, 'zumar9', () => import('./letters/zumar9.js'), FARZ]];
 export function verses(ctx, G, z) {
-  for (const [x, id, from, far] of VERSES) { const m = inscription(ctx, { from, far, id, look: 'painted', material: bayMats(ctx).ink, width: 2.79, height: 0.4224, ink: '#eceef2', ground: '#2a267c', edge: ['#1c205c', 0.0015], frame: [], near: 22, calm: 0.22 }); m.rotation.y = Math.PI; m.position.set(x, (BANDY[0] + BANDY[1]) / 2, z - FACE - 0.017); G.add(m); }
+  for (const [x, id, from, far, width = 2.79] of VERSES) { const m = inscription(ctx, { from, far, id, look: 'painted', material: bayMats(ctx).ink, width, height: 0.4224, ink: '#eceef2', ground: '#2a267c', edge: ['#1c205c', 0.0015], frame: [], near: 22, calm: 0.22 }); m.rotation.y = Math.PI; m.position.set(x, (BANDY[0] + BANDY[1]) / 2, z - FACE - 0.017); G.add(m); }
   // on the ledge: the lettered field, before its corners the plate's own scrolls with the lobed opening cut out
   for (const [x, id, from, far] of PLATES) { const y = (LEDGE[0] + LEDGE[1]) / 2, zz = z - FACE - LEDGE[2], m = inscription(ctx, { from, far, id, look: 'painted', material: bayMats(ctx).ink, width: 3.097, height: 0.465, ink: '#eceef2', ground: '#2a267c', edge: ['#1c205c', 0.0015], frame: [], near: 22, calm: 0.22 }); m.rotation.y = Math.PI; m.position.set(x, y, zz - 0.004); G.add(m);
     const w = 2 * CLEAR, q = new Mesh(face(rect(-1.6, 1.6, LEDGE[0] + 0.06, LEDGE[1] - 0.06), [lobed(0, w, y).map(([a, b]) => [a - CLEAR, b])], { u0: -CLEAR, su: w, v0: LEDGE[0] - 0.56, sv: 1.2 }), bayMats(ctx).plate); q.rotation.y = Math.PI; q.position.set(x, 0, zz - 0.007); q.name = 'plate-rim'; G.add(q); }
+  // the two lettered medallions of the first bay left of the amber one, each upright towards its corner: «يا الله يا ستار» on the left, «يا الله يا غفار» on the right
+  for (const [e, id] of [[1, 'sattar'], [-1, 'ghaffar']]) { const m = inscription(ctx, { from: () => import('./letters/hall-medals.js'), far: FARM, id, look: 'painted', material: bayMats(ctx).ink, width: MEDAL.w, height: MEDAL.h, ink: '#eceef2', ground: '#2a267c', frame: [], near: 14, calm: 0.22, outline: medalLine().map(([x, y]) => [x / MEDAL.w + 0.5, y / MEDAL.h + 0.5]) }); m.rotation.set(0, Math.PI, e * Math.PI / 4); m.position.set(4.805 + e * MEDAL.x, MEDAL.y, z - FACE - 0.016); G.add(m); }
 }
 export function build(ctx) { const S = new Bag('hall-bay'); bay(S, ctx, 0, { door: true, wins: [-1.0, 1.0] }); return S.group(false); }

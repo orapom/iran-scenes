@@ -44,7 +44,8 @@ for w in S:
 for w in S:
     for s in w['strokes']:
         if id(s) in HEAD:
-            P=np.array([q[:2] for q in s['parts'][0]]);n=len(P);a=P[:max(3,n//3)];c=a.mean(0);s['parts'].append([[*a[0],27.],[float(c[0]),float(c[1]),27.]])
+            P=np.array(draw.curve([[*q[:2],0.] for q in s['parts'][0]],4.))[:,:2];d=np.r_[0,np.cumsum(np.hypot(*np.diff(P,axis=0).T))];k=next((i for i in range(len(P)) if d[i]>70 and P[i,1]>P[0,1]+14),None)      # the eye closes under the head
+            if k:s['parts'].append([[*P[0].tolist(),26.],[float(P[0,0]*.55+P[k,0]*.45),float(max(P[0,1],P[k,1])+5),26.],[*P[k].tolist(),26.]])
 S=south.clean(S)
 # small signs no letter claims: left of 15800 after the photo, each as the nearest of our shapes; right of it ours, where the net has a hole
 from scipy.ndimage import distance_transform_edt;from shapely.geometry import Point

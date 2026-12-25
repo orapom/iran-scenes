@@ -6,6 +6,8 @@ import KAS from './letters/kas.js';
 import NORTH from './letters/insan-n2.js';
 import WEST from './letters/insan-west.js';
 import NAMES from './letters/zarih-names.js';
+import * as SIDES from './letters/zarih-sides/lines.js';
+import P0 from './letters/zarih-plate-p0.js';
 import { nameLines } from './medallions.js';
 import { rng } from '../../tex.js';
 import { canvas, tex } from './sheets.js';
@@ -20,28 +22,40 @@ export const meta = {
   kind: 'inscription', place: 'alaeddin-hossein-shrine', made: 'code', size: { w: 3.5, d: 0.05, h: 1.1 },
   sources: ['places/alaeddin-hossein-shrine/NOTES.md#inscriptions', 'reference photos dh-zarih-frame, dh-zarih-verses (SOURCES.md)'], budget: { tris: 0, textures: 5 },
 };
-// the south side's row of plates, w x 0.13 m; the places as shares of its length, off the flat picture
-export function verseSheet(w, k = 1) {
+// the other sides' plates (row 135; letters/zarih-sides-notes.txt), as shares of their length in 5000ths: [verse, from, to], [oval, its words], [round of flowers]. null: not read whole on any picture, an empty plate.
+// The east side has its last two couplets, the north side six plates; the names in the ovals run on from the south side's, one over every post
+const PLATES = {
+  east: { say: [[null, 293, 1163], ['e3', 1513, 2377], ['e2', 2623, 3487], ['e1', 3837, 4707]], ovals: [[130], [2500], [4870]], rounds: [1332, 3668] },
+  north: { say: [[null, 210, 774], [null, 1027, 1597], [null, 1803, 2367], [null, 2620, 3190], [null, 3396, 3960], ['n1', 4213, 4783]], ovals: [[110], [1703], [3297, 'o7a', 'o7b'], [4890, 'o6']], rounds: [904, 2497, 4090] },
+};
+// the south side's row of plates, w x 0.13 m; the places as shares of its length, off the flat picture. side: one of PLATES instead
+export function verseSheet(w, k = 1, side = null) {
   const h = 0.13, P = heights(Math.round(4096 * k), Math.round(4096 * k * h / w), w, h, 100), { g, X, Y, u } = P, at = (q) => q / 5000 * w;
   const rim = (path) => { g.fillStyle = 'rgb(118,118,118)'; path(); g.fill(); for (const [v, b] of [[30, 0.0095], [170, 0.0065], [252, 0.003]]) { g.strokeStyle = `rgb(${v},${v},${v})`; g.lineWidth = b * u; path(); g.stroke(); } };
   // a plate's ends are drawn in to a point between two bows
   const plate = (a, b) => () => { const x0 = X(at(a)), x1 = X(at(b)), y0 = Y(0.112), y1 = Y(0.02), m = (y0 + y1) / 2, q = 0.013 * u; g.beginPath(); g.moveTo(x0 + q * 1.8, y0); g.lineTo(x1 - q * 1.8, y0); g.quadraticCurveTo(x1 - q, y0, x1 - q, y0 + q); g.quadraticCurveTo(x1 + q * 0.7, y0 + q * 1.3, x1, m); g.quadraticCurveTo(x1 + q * 0.7, y1 - q * 1.3, x1 - q, y1 - q); g.quadraticCurveTo(x1 - q, y1, x1 - q * 1.8, y1); g.lineTo(x0 + q * 1.8, y1); g.quadraticCurveTo(x0 + q, y1, x0 + q, y1 - q); g.quadraticCurveTo(x0 - q * 0.7, y1 - q * 1.3, x0, m); g.quadraticCurveTo(x0 - q * 0.7, y0 + q * 1.3, x0 + q, y0 + q); g.quadraticCurveTo(x0 + q, y0, x0 + q * 1.8, y0); g.closePath(); };
   const lobes = (c, r = 0.044) => () => { g.beginPath(); for (let i = 0; i <= 72; i++) { const a = i / 72 * Math.PI * 2, q = r * (0.86 + 0.16 * Math.abs(Math.cos(a * 2))); g.lineTo(X(at(c) + Math.cos(a) * q), Y(0.066 + Math.sin(a) * q)); } g.closePath(); };
   // letters raised with a soft flank: a broad dim stroke under a bright face
-  const say = (id, c, y, ww, hh) => { const x = X(at(c)) - ww / 2 * u, y0 = Y(y) - hh / 2 * u, o = { give: 1.3 }; draw(g, T, id, x, y0, ww * u, hh * u, { ...o, ink: '#8c8c8c', edge: ['#5a5a5a', T.LINES[id].h * 0.030] }); draw(g, T, id, x, y0, ww * u, hh * u, { ...o, ink: '#c8c8c8', edge: ['#b4b4b4', T.LINES[id].h * 0.012] }); draw(g, T, id, x, y0, ww * u, hh * u, { ...o, ink: '#ffffff' }); };
+  const say = (id, c, y, ww, hh, T1 = T) => { const x = X(at(c)) - ww / 2 * u, y0 = Y(y) - hh / 2 * u, o = { give: 1.3 }; draw(g, T1, id, x, y0, ww * u, hh * u, { ...o, ink: '#8c8c8c', edge: ['#5a5a5a', T1.LINES[id].h * 0.030] }); draw(g, T1, id, x, y0, ww * u, hh * u, { ...o, ink: '#c8c8c8', edge: ['#b4b4b4', T1.LINES[id].h * 0.012] }); draw(g, T1, id, x, y0, ww * u, hh * u, { ...o, ink: '#ffffff' }); };
+  const Z = PLATES[side], foot = () => { P.ridge(0, 0.004, w, 0.004, 0.007); P.ridge(0, 0.126, w, 0.126, 0.007); for (let i = 0; i < w / 0.008; i++) P.boss(i * 0.008, 0.0125, 0.0028, 225, 80); return metal(P, ...GOLD, { k: 3.4 }); }, round = (c) => { rim(lobes(c, 0.046)); for (const [dx, dy, r] of [[-0.02, 0.012, 0.02], [0.019, 0.016, 0.019], [0.001, -0.02, 0.021]]) P.peony(at(c) + dx, 0.066 + dy, r, dx * 40); };
+  if (Z) {
+    for (const [c] of [...Z.ovals, ...Z.rounds.map((c) => [c])]) for (const q of [-0.052, 0.052]) for (const s of [0.02, 0.112]) for (let i = 0; i < 5; i++) P.petal(at(c) + q, s, i * 1.257, 0.014, 0.006, 235, 90);
+    for (const [id, a, b] of Z.say) { rim(plate(a, b)); if (id) say(id, (a + b) / 2, 0.066, at(b - a) - 0.034, 0.078, SIDES); }
+    for (const [c, a, b] of Z.ovals) { rim(lobes(c)); if (b) { say(a, c, 0.083, 0.052, 0.032, SIDES); say(b, c, 0.05, 0.058, 0.032, SIDES); } else if (a) say(a, c, 0.066, 0.062, 0.042, SIDES); }
+    Z.rounds.forEach(round); return foot();
+  }
   for (const x of [320, 830, 1470, 3150, 3890, 4770, 1760, 2300, 2700]) for (const s of [0.02, 0.112]) for (let i = 0; i < 5; i++) P.petal(at(x), s, i * 1.257, 0.014, 0.006, 235, 90);
   for (const [id, a, b] of [['v5', 220, 675], ['v4', 920, 1425], [null, 1625, 2990], ['v2', 3205, 3790], ['v1', 4105, 4725]]) { rim(plate(a, b)); if (id) say(id, (a + b) / 2, 0.066, at(b - a) - 0.034, 0.078); }
-  for (const [a, b, c] of [['p3a', 'p3b', 118], ['p2a', 'p2b', 1522], ['p1a', 'p1b', 3112], [null, null, 4850]]) { rim(lobes(c)); if (a) { say(b, c, 0.083, 0.058, 0.032); say(a, c, 0.05, 0.052, 0.032); } else for (let i = 0; i < 3; i++) P.spray(at(c), 0.066, i * 2.1, 0.03, 5); }
-  for (const c of [797, 3950]) { rim(lobes(c, 0.046)); for (const [dx, dy, r] of [[-0.02, 0.012, 0.02], [0.019, 0.016, 0.019], [0.001, -0.02, 0.021]]) P.peony(at(c) + dx, 0.066 + dy, r, dx * 40); }
-  P.ridge(0, 0.004, w, 0.004, 0.007); P.ridge(0, 0.126, w, 0.126, 0.007); for (let i = 0; i < w / 0.008; i++) P.boss(i * 0.008, 0.0125, 0.0028, 225, 80);
-  return metal(P, ...GOLD, { k: 3.4 });
+  for (const [a, b, c] of [['p3a', 'p3b', 118], ['p2a', 'p2b', 1522], ['p1a', 'p1b', 3112], [null, null, 4850]]) { rim(lobes(c)); if (a) { say(b, c, 0.083, 0.058, 0.032); say(a, c, 0.05, 0.052, 0.032); } else say('p0', c, 0.066, 0.088, 0.088, nameLines(P0)); }      // the right end: «محمد المصطفى», drawn after the original (letters/zarih-plate-p0.draw)
+  [797, 3950].forEach(round);
+  return foot();
 }
 // The gilt flowers: a crown of nine scalloped shells round a leafy ring and a beaded oval, on a foot of two scrolls; 0.26 x 0.36 m each
-// Pass 21: ten more names after near pictures (letters/zarih-names.js holds twelve: «يا الله» and «يا سامع» were not read back without a doubt and show the scroll; reviews/2026-12-24-pass21-read-back.md). The keepers move the flowers about: the south side's order is that of May 2025 (os1575).
-export const FLOWER = ['', 'hazim', 'azim', 'kabir', 'ali', 'nafi', 'imad', 'daim', 'raziq', 'ghiyath', 'sahib', 'jami', 'mannan', 'radd', 'rafi'];
+// Pass 21: ten more names after near pictures (letters/zarih-names.js holds thirteen: «يا سامع» was not read back without a doubt and shows the scroll; reviews/2026-12-24-pass21-read-back.md; «يا الله» with its signs and the right end's name, read «يا راضي», since pass 24). The keepers move the flowers about: the south side's order is that of May 2025 (os1575).
+export const FLOWER = ['', 'hazim', 'azim', 'kabir', 'ali', 'nafi', 'imad', 'daim', 'raziq', 'ghiyath', 'sahib', 'jami', 'mannan', 'radd', 'rafi', 'allah', 'radi'];
 // ROW: which name stands in which flower, from the left as one faces the side: south, west, north (295-1), east; '': not read, a scroll
 const at = (L) => L.map((n) => FLOWER.indexOf(n));
-export const ROW = [at(['', 'nafi', 'hazim', 'imad', 'azim', 'daim', 'raziq', 'kabir', 'ghiyath', 'sahib', 'ali', '']), [], at(['', 'rafi', 'radd', 'mannan', '', '', '', 'jami', '', '', '', '']), []];
+export const ROW = [at(['allah', 'nafi', 'hazim', 'imad', 'azim', 'daim', 'raziq', 'kabir', 'ghiyath', 'sahib', 'ali', 'radi']), [], at(['', 'rafi', 'radd', 'mannan', '', '', '', 'jami', '', '', '', '']), []];
 export function flowersSheet(k = 1) {
   const w = 0.26, h = 0.36, n = FLOWER.length, P = heights(Math.round(240 * n * k), Math.round(240 * k * h / w), w * n, h, 0), { g, X, Y, u } = P, cy = 0.208, cuts = [], ovals = [];
   g.fillStyle = 'rgb(40,40,40)'; g.fillRect(0, 0, P.W, P.H); const M = new Path2D();

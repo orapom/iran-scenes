@@ -1,4 +1,6 @@
 # The zarih of Sayyid Ala al-Din Husayn, Shiraz, north side, blue band whole: sura 76:10 «إنا نخاف» to 76:16 first «قواريرا»; insan-n2-notes.txt, insan-n2-draw.py, NOTES.md. x along the band from its left end (23000 = 3.48 m), y from its upper line, thousandths of its height
+# Mended after a blind reading: the alif of «وأكواب» begins below and right of the arm of the kaf; the cap of the ain of the second «عليهم» meets its bowl (photo). The tile's own: the heh of the first «فيها» in two strokes, its dots left of the alif; the ya of «يرون» and of the last «قوارير» as the curled head of the ra; the alifs through the ta marbuta of «جنة» and «ودانية». Left, the photo is soft there: the dots of «نضرة» over the ra of «وسرورا»
+# Second mending: the two dots of the qaf of «فوقاهم» stand over its head (19542 and 19606; ours, the soft photo shows no dots there). Looked up again and kept, for the near photos show them clearly: the heh of the first «فيها» as two crossing strokes without an eye (eitaa 295-1), the ya of the last word as the curled head of the ra, its dots beside it (eitaa 4936-1)
 # x 14560 to 22870: places of all strokes read off one soft photo (two shots of one moment averaged, 26 units a pixel, laid flat and fitted to the drawn middle); breadths, eyes of the small heads and most signs in the hand of the middle.
 # x 3500 to 14560: insan-north.draw as it stands (one near photo). x 2000 to 3500: ours, on the soft photo only single uprights and tails are sure. x 0 to 2000: insan-north-end.draw (one near photo; its و and two feet behind flowers).
 = 76:10 إِنَّا
@@ -85,7 +87,7 @@ sukun @ 19880,620,.8
 ه | 19340,308 19280,312 19225,310 / 19228,75 19270,150 19300,230 19290,285 19250,312 / 19250,318 19235,365 19270,408 19315,390 19318,345 19285,312
 م | 19225,310 19130,305 19060,290 19010,262 / 19035,250 18990,195 18940,205 18925,255 18965,288 19010,262 19035,250 / 18940,262 18860,292 18790,370 18700,420 18645,410 18622,355
 dot(f) | 19490,470
-dots(q) | 19455,125 19455,190
+dots(q) | 19542,36 19606,34
 alef-small @ 19375,170
 damma @ 19010,90,.55
 fatha | 19530,730 19650,690
@@ -197,11 +199,32 @@ hook @ 14760,540
 + جَنَّةً
 dot(j) | 14345,425
 + شَمْسًا
-م~ | 9590,436 9573,466 9580,498 9606,516
+م~ | 9608,408,24 9582,445,27 9572,478,31 9583,503,32 9606,516,32
+# the hehs with a loop above the line and one under it (76:13, 76:14 three times) and the mim of 76:14 «عليهم», torn in insan-north.draw where their strokes met, drawn anew over the near photo (eitaa 295-1): both loops closed, their eyes open; the mim a small drop under the line, its eye filled with enamel on the photo, a slit here
++ فِيهَا#1
+- ه
+ه | 9690,815,38 9620,822,42 9545,838,44 / 9553,815,27 9575,745,27 9597,690,27 9611,655,27 / 9611,655,27 9620,715,27 9622,765,27 9612,815,27 / 9565,835,33 9572,885,33 9600,925,33 9645,932,33 9672,905,33 9658,868,33 9610,832,33
++ عَلَيْهِمْ
+- ه م
+ه | 7150,477,38 7070,490,38 6985,503,38 6905,508,46 / 6845,490,27 6860,430,27 6880,372,27 6897,328,27 / 6897,328,27 6908,388,27 6912,440,27 6904,500,27 / 6868,515,33 6876,565,33 6903,604,33 6943,614,33 6975,592,33 6974,556,33 6950,530,33 6908,512,33
+م | 6905,508,46 6850,503,48 6770,490,48 6720,472,48 6690,445,50 / 6686,396,30 6690,445,40 / 6700,455,27 6700,510,27 6714,546,27 6742,560,27 6768,540,27 6778,495,27
++ ظِلَالُهَا
+- ه
+ه | 6935,815,38 6840,836,42 6760,838,42 / 6768,815,27 6795,735,27 6818,680,27 6829,640,27 / 6829,640,27 6834,705,27 6834,770,27 6822,825,27 / 6778,842,33 6796,895,33 6828,932,33 6864,935,33 6886,905,33 6868,870,33 6815,842,33
++ قُطُوفُهَا
+- ه
+ه | 5110,528,36 5040,535,42 4980,545,42 / 5006,530,27 5030,455,27 5052,395,27 5069,352,27 / 5069,352,27 5080,420,27 5080,475,27 5068,530,27 / 5045,540,30 5022,572,30 5016,615,30 5034,655,30 5068,670,30 5106,652,30 5121,615,30 5106,578,30 5065,540,30
+# the ta of «وذللت» (76:14): its two strokes met in a step, on the photo the bowl is one calm line
++ وَذُلِّلَتْ
+- ت ت~
+ت | 6079,834,36 6055,857,36 6035,875,37 5977,883,37 5944,816,34 5949,795,34 5952,785,33 / 5950,789,35 5870,841,41 5785,874,43 5698,898,44 5620,909,44 5560,906,43 5520,890,43 5491,853,43 5480,800,43 5478,750,43 5484,700,43
 + …عَلَيْهِمْ
 == 76:15 عَلَيْهِم
-@ insan-north:عَلَيْهِمْ | ه | -3515,338,.82,.95
-م | 3425,826 3350,838 3270,840 3205,842 / 3205,842 3172,780 3120,788 3110,840 3150,870 3205,842 / 3120,848 3070,895 3015,918 2985,905 2968,868
+- ي ع
+ع | 4006.8,681.5,28 3927.6,650.2,32 3877,646.1,36 3834,658,35 3801,704,32 3803,752,31 3834,806,32 3874,840,30 / 3971.5,787,28 3944.2,814.1,28 3917.9,823.8,30.8 3880.3,835.9,35.7 3842.7,847.9,41.1 3809.8,853.4,46.5 3770.3,834.4,44.1 3756.9,817,37.8 3752.5,789.5,28.3
+ي | 3632,832,34 3608,808,38 3575,806,42 3530,820,42 3470,840,40
+@ here:عَلَيْهِمْ | ه | -3515,338,.82,.95
+م | 3385,842 3350,840 3270,840 3205,842 / 3205,842 3172,780 3120,788 3110,840 3150,870 3205,842 / 3120,848 3070,895 3015,918 2985,905 2968,868
 sukun @ 3180,650
 = 76:15 بِآنِيَةٍ
 ب | 3462,330 3468,400 3425,440 3375,430 3345,385 | tip
@@ -238,6 +261,9 @@ hook @ 2060,560
 و | 2470,690 2400,695 2368,650 2395,595 2450,590 2482,640 2485,720 2430,790 2320,835 2200,852 2090,855 2045,825
 @ insan-north-end:وَأَكْوَابٍ | * | 0,0
 fatha | 2480,540 2590,500
+~ 0>0,1
+- ا(أ)
+ا(أ) | 1990,168,43 1989,260,43 1986,420,43 1983,620,43 1982,862,40 | lam
 = 76:15 كَانَتْ
 @ insan-north-end:كَانَتْ | * | 0,0
 = 76:15 قَوَارِيرَا

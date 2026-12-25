@@ -1,0 +1,39 @@
+// The square Kufic band under the vault of the tiled bay in the seminary's garden court, tile by tile (1: a dark tile), 9 rows, each wall read from its left end.
+// The columns stand about 2.2 cm apart, the rows 1.05 cm: so on the photo, the uprights are twice as thick as the lying strokes.
+// Words, from right to left, back wall: the last letter of the Name (its beginning is on the right side wall), then 112:1 to 4 «أحد الله الصمد لم يلد ولم يولد ولم يكن له كفوا أحد», «صدق الله ال»;
+// left side wall: «علي العظيم وصدق رسوله». The alif of «الله» after «صدق» is one with the bowl of the qaf, the last qaf has a dot for its ring: so on the wall.
+// Read off a film's frame of the room (v-N71oR-cell), tile by tile: the left wall from column 7 on, and the back wall's columns 0 to 61 with the lower half of 62 to 75.
+// Off os0827 (about 2 px a column): the upper half of 62 to 75, and which stroke stands where in 76 to 151, to one column; there each letter has the form
+// it has in the part read near by, for the photo is too small for its tiles («لم», «يلد», «يولد», «الصمد» and the second «أحد»; the mim of «الصمد» is the least sure).
+// The left wall's first five columns, «له», lie outside the picture: the word is completed with the «له» of the back wall.
+// Measured again on 25 Dec 2026: the film's frame laid flat over the tiles (left wall columns 7 to 65, back wall 0 to 61; they agree to r = 0.88 and 0.85). One tile was
+// missing and is set: back wall, lowest row, column 34, the foot of the hah of the second «أحد». What a reader may take for a slip is on the wall itself and stays:
+// left wall: the last qaf with a dot for its ring (columns 19 to 23); the dal of the same «صدق» without the upright between its top and middle bars (25, 26);
+// in «العظيم» the za's top bar and the right side of its loop loose, the ya tied over the top to the mim, the ring of the ain loose over a dot (39 to 52).
+// Back wall: the alif of «الله» one with the qaf (12); «العلي» with one full upright and one half one before the corner (0 to 2); the ring of the fa of «كفوا» loose over a dot (44 to 46).
+// The stem of the ain of «علي» (left wall, column 65, rows 6 to 8) is only a faint shade in the corner on the frame.
+// The right side wall is seen only at a grazing angle and its tiles cannot be told: it stays without writing.
+export const BAND = {
+  back: [
+    '10101010101010111011011111101110111010101110111011110101011110111101010101110111010111000101010111011101000101010111010100000101010101010101110111010101',
+    '10100010101010101010000000001000000010101010101010000101000000100001000101010100010101000100010101010001000100010100010100000101000101010101000000010001',
+    '10100010101010101010000000001000000010101010101010000101000000100001000101010100010101000100010101010001000100010100010100000101000101010101000000010001',
+    '10100010101010101010000000001000000010101010101010000101000000100001000101010100010101000100010101010001000100010100010100000101000101010101000000010001',
+    '10101110101010111011010111101110111010101110111011011101011010110101110101110111010111010111010111011101010111010111011101110101011101010101110111010111',
+    '00101010101010001001010100100010000010100010000001010001010010010101010100010001010001010101010001000101010101010001010101010101010101010100010000010101',
+    '00101010101010001001010100100010001010100010010001010101010010010101010100010001010001010101010001000101010101010001010101010101010101010100010001010101',
+    '00101010101010001001010100100010000010100010000001000101010010010101010100010001010001010101010001000101010101010001010101010101010101010100010000010101',
+    '11101111111011111011111111101111111010101111111111001111011111111101111101110111110111110111110111011111110111110111111111111101011111110101111111010111',
+  ],
+  left: [
+    '101010011101010101010001011011111101110101110111101110101011101011',
+    '001010010101010101010001000000000001010101010000001010101010101010',
+    '001010010101010101010101000000000001010101010000001010101010101010',
+    '001010010101010101010001000000000001010101010000001010101010101010',
+    '111010011111111101010001011010111101110111010111101110101010111011',
+    '100010000100000001010001001010100100010101010100000000101010001001',
+    '101010000100000001010001001010100100010101010100100100101010001001',
+    '001010000100000001010001001010100100010101010100000000101010001001',
+    '011110011101111111011111011111111101110111011111111111101011101111',
+  ],
+};

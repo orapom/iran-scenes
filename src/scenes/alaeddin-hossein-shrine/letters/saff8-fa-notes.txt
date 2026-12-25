@@ -207,3 +207,8 @@ dots | 434,821 468,821
 dot | 571,758
 dot | 557,800
 dot | 596,787
+# Mended (pass 24, saff8-mend.py): words where the photos run together into one mass now stand in our own pen along the lines above: «خدا» x 5250-5360 and the ر after it, «باطل», the end of the second «کافران» (ان), «محفوظ», the ه د of «خواهد» with the د of «داشت» (the photos show two uprights on one base there: of the first د only its foot), the shadda of «کفار» (on the photo a smear). Place and
+# outer shape follow os1741 and os2129; the small eyes and joints inside those words are ours. Slits and burrs in the other words closed.
+# Mended once more (pass 24, saff8-mend2.py): «خدا» (the first, خ and د), «بگفتار» (ب, گ with both its bars, which os1741 shows as two strokes side by side, ف with an eye).
+# Mended a third time (pass 24, after a new blind reading), in our own pen along os1741 and os2129: ف ر ا of the first «کافران», خو of «خواهند», the ا and ر of «بگفتار», ط and ع of «طعن», the end of «کنند» with the و and the alif after it, the second «خدا», «خوش», «برغم», ه د of «خواهد». Cut apart by about 10 units: ش and ک, د and ک, ا and ف, د and ب.
+# «برغم»: the big round mark at x 1773, y 733 is the dot of the غ (it had been drawn as its head), the small one at x 1783, y 820 its lower lip. Eyes, and the second tooth of «کنند», are ours.

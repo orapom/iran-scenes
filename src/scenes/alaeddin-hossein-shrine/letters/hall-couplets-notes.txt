@@ -1,0 +1,12 @@
+hall-couplets: eight couplets over the doors of the great hall's glazed (north) wall, blue nastaliq on mirror. 25 Dec 2026.
+Words: the first stanza of the elegy of Muhtasham of Kashan (16th century), one couplet a bay, from the end of sura 87 (east) leftwards: 1 baz in che shuresh, 2 baz in che rastakhiz, 3 in subh-e tire, 4 guya tolu;
+then the bare plate over the middle door; 5 gar khanamash, 6 dar bargah-e qods, 7 jenn o malak, 8 khorshid-e aseman. All eight read on pictures, not only by the poem's order:
+  1, 2, 4  film O2lC8i2GUPM at 242 to 246 s (stacked frames)      3  int2015-2.jpg (6000 px; 285 px a metre: the sharpest, the hand is noted from it), the beginning of 4 beside it
+  5, 6, 7  hanging-hall-mehr-006-36.jpg (54.5 px a metre), 6 and 7 also on -34      8  the right half on -36, both halves on -34
+The stanza has eight couplets, the wall four bays on each side of the middle one: it ends with the west wall. (Our wall has five on each side; the outermost plates stay bare.)
+Spelling on the wall: "mikonad", "mikonand" in one piece; no hamza seen on the last letter of "parvarde" (8). Under the first "ast" of couplet 1 the film shows three dots (the three small dots a scribe sets under a long sin, or those of "che"): left out.
+Field: from tip to tip 2.857 m, 0.40 m between the lines, its middle 5.51 m above the floor (-36, by the door's arch of 4.05 m and the dado of 1.9 m); base line 0.24 to 0.27 m under the upper line, the last "ast" / "nist" raised to 0.11 to 0.17.
+Pen 19.5 mm (measured on 3: long strokes 20 to 23 mm, dots 22 mm, alif 66 mm, bowl of nun 80 to 88 mm). Ink #17389c as the names on the piers.
+Follows the photos: the order of the words, which strokes are drawn out long, the raised last word, the places of the first words and of the last ones (within about 5 cm; 3: 3 cm). Ours: the letter forms are drawn once each after couplet 3
+(hall-couplets-pen.py) and set together with even gaps; no photo is sharp enough to follow each letter of 1, 2, 4 to 8.
+Made by: python3 letters/hall-couplets-draw.py; packed: pack.py draw hall-couplets.js c1=...:0:7142:2.857:0.4 ... c8=...:56000:63142:2.857:0.4 (8000 units a couplet).

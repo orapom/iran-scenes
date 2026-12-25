@@ -1,26 +1,36 @@
 // The way in from the street (photos bl10 by day, bl01 by night; places by the satellite picture): two broad stone portals, each a beam on two
 // spiral-fluted columns, its inner part carved brown stone that steps down to the plain slab; between them a low stone arch over a
 // drinking fountain, two open hands and a bowl in blue; behind them the white railing with its bent tips and two open gates.
-// By night green letters are thrown on the portals, with some spill round them: the greetings of bl01.
-import { BoxGeometry, CatmullRomCurve3, CylinderGeometry, Group, LatheGeometry, SphereGeometry, TubeGeometry, Vector2, Vector3 } from 'three';
+// By night the greetings of bl01 stand on the plain slabs in green light, broad and heavy over the whole stone, their letters drawn after it (letters/gate-left.draw, gate-right.draw, gate-notes.txt);
+// under them the dark box of a running line, whose red words are caught on the left portal alone. By day bl10 shows bare stone.
+import { BoxGeometry, CatmullRomCurve3, CylinderGeometry, Group, LatheGeometry, Mesh, MeshBasicMaterial, PlaneGeometry, SphereGeometry, TubeGeometry, Vector2, Vector3 } from 'three';
+import { inscription } from '../../lib/script/inscription.js';
 import { shared } from './context.js';
 import { GATE } from './gate-plan.js';
 import { Bag, box, face, reveal } from './kit.js';
-import { canvas, line, tex } from './sheets.js';
+import { canvas, tex } from './sheets.js';
 import { rng } from '../../tex.js';
-import { GLYPHS, TEXTS } from './letters/signs.js';
 
 export const meta = {
   id: 'alaeddin-hossein-shrine/gate', name: { fa: 'سردرهای سنگی و نردهٔ خیابان', en: 'The stone portals and the street railing' },
   kind: 'building', place: 'alaeddin-hossein-shrine', made: 'code',
   size: { w: 60, d: 3, h: 7.1 },
   sources: ['places/alaeddin-hossein-shrine/NOTES.md#the-square', 'reference photos bl10, bl01 (SOURCES.md), satellite picture'],
-  budget: { tris: 30000, textures: 2 },
+  budget: { tris: 30000, textures: 1 },
 };
 // one repeat (0.8 m) of the carved stone: small lozenges and eight-pointed stars cut into brown stone
 export function carvedSheet() { const S = 256, [c, g] = canvas(S, S), R = rng(31); g.fillStyle = '#7d6040'; g.fillRect(0, 0, S, S); const n = 4, q = S / n; for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const x = (i + 0.5) * q, y = (j + 0.5) * q; g.fillStyle = `rgba(${R() < 0.5 ? '190,156,112' : '168,132,92'},0.95)`; g.beginPath(); for (let k = 0; k < 16; k++) { const a = k / 16 * 6.283, r = q * (k % 2 ? 0.26 : 0.42); g.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r); } g.fill(); g.fillStyle = '#4e3a26'; g.beginPath(); g.arc(x, y, q * 0.1, 0, 7); g.fill(); g.strokeStyle = 'rgba(214,184,140,0.8)'; g.lineWidth = 3; g.strokeRect(i * q + 1.5, j * q + 1.5, q - 3, q - 3); } return tex(c); }
-// the green words, light only: the left portal's greeting and the right one's
-export function wordsSheet() { const [c, g] = canvas(1024, 512); g.fillStyle = '#000'; g.fillRect(0, 0, 1024, 512); ['gateL', 'gateR'].forEach((t, i) => { const [a, b] = TEXTS[t], y = i * 256, em = 100; g.save(); g.beginPath(); g.rect(0, y + 2, 1024, 252); g.clip(); g.save(); g.translate(560, y + 128); g.scale(4, 1); { const q = g.createRadialGradient(0, 0, 10, 0, 0, 124); q.addColorStop(0, '#343434'); q.addColorStop(0.6, '#1c1c1c'); q.addColorStop(1, '#000'); g.fillStyle = q; g.fillRect(-140, -126, 280, 252); } g.restore(); for (const [r, yy, right] of [[a, 98, 930], [b, 200, 980]]) { const w = r.w * em / 1000; line(g, r, right - w, right, y + yy, em, '#fff', 1.1, 26, GLYPHS); } g.restore(); }); return tex(c, false); }
+// The words of light: [the slab's outer edge, which way it runs, text, its field w x h in metres, the running line's box: its middle from the outer edge, its breadth]; the fields hang from the slab's top
+const WORDS = [[-20.2, 1, 'gate-left', () => import('./letters/gate-left.js'), 4.3, 2.12, 1.28], [0.2, -1, 'gate-right', () => import('./letters/gate-right.js'), 4.17, 2.02, 1.18]], WORDS_H = 2.54;
+function lightWords(ctx, U, z) {
+  const G = new Group(), ink = new MeshBasicMaterial({ transparent: true, depthWrite: false, toneMapped: false }), box = new MeshBasicMaterial({ color: '#0b0708' }); G.name = 'gate-words';
+  for (const [x, s, id, from, w, bx, bw] of WORDS) {
+    const b = new Mesh(new PlaneGeometry(bw, 0.21), box); b.position.set(x + s * bx, GATE.step - 2.41, z + 0.012); G.add(b);
+    const m = inscription(ctx, { from, id, look: 'painted', material: ink, ground: null, shadow: false, ink: '#62f3a6', under: { pale: '#aefcf0', red: '#ff4a40' }, width: w, height: WORDS_H, frame: [], near: 140 }); m.position.set(x + s * w / 2, GATE.step - WORDS_H / 2, z + 0.02); G.add(m);
+  }
+  const dusk = () => { const l = U.uLamp.value; G.visible = l > 0.02; ink.opacity = l; G.traverse((o) => { if (o.name.startsWith('inscription ') && o.material) o.material.opacity = l; }); };
+  G.visible = false; G.userData.applyColors = dusk; for (const m of G.children) m.userData.ready?.then(dusk); return G;
+}
 // a column: moulded foot, shaft with spiral flutes, a capital of stepped rows of little niches
 function column(B, M, x, z, h) {
   B.add(M.gateStone, box(-0.36, 0.36, 0, 0.12, -0.36, 0.36).translate(x, 0, z)); const g = new LatheGeometry([[0.32, 0.12], [0.33, 0.2], [0.27, 0.3], [0.27, h * 0.25], [0.27, h * 0.5], [0.27, h - 1.0], [0.26, h - 0.72]].map(([a, b]) => new Vector2(a, b)), 48, 0, Math.PI * 2);
@@ -28,15 +38,14 @@ function column(B, M, x, z, h) {
   for (let k = 0; k < 3; k++) { const y = h - 0.72 + k * 0.2, r = 0.31 + k * 0.075; B.add(M.gateStone, new CylinderGeometry(r + 0.03, r - 0.02, 0.05, 8, 1).rotateY(Math.PI / 8).translate(x, y + 0.17, z)); for (let i = 0; i < 16; i++) { const a = (i + (k % 2) / 2) / 16 * Math.PI * 2; B.add(M.gateStone, new BoxGeometry(0.075, 0.17, 0.07).rotateY(a).translate(x + Math.sin(a) * r, y + 0.06, z + Math.cos(a) * r)); } B.add(M.gateStone, new CylinderGeometry(r - 0.04, r - 0.08, 0.2, 16).translate(x, y + 0.08, z)); } B.add(M.gateStone, box(-0.52, 0.52, h - 0.12, h + 0.05, -0.42, 0.42).translate(x, 0, z));
 }
 export function build(ctx) {
-  const { M } = shared(ctx), B = new Bag('gate'), Q = GATE, G = new Group(); G.name = 'gate'; const L = new Bag('gate-light');
-  Q.frames.forEach(([x0, x1, s], i) => {   // s: the carved part lies toward the middle arch (+1: on the right)
+  const { M, U } = shared(ctx), B = new Bag('gate'), Q = GATE, G = new Group(); G.name = 'gate';
+  Q.frames.forEach(([x0, x1, s]) => {   // s: the carved part lies toward the middle arch (+1: on the right)
     for (const x of [x0 + 0.45, x1 - 0.45]) column(B, M, x, Q.z, Q.col); const [y0, y1] = Q.beam, z0 = Q.z - 0.38, z1 = Q.z + 0.38, w = x1 - x0; B.add(M.gateStone, box(x0, x1, y0, y1 - 0.12, z0 + 0.05, z1 - 0.05));
     // the plain slab, higher on the outer side, its inner edge going down in steps; the carved field beside it
     const out = s > 0 ? x0 : x1, dir = s, P = [[0, y0 - 0.02], [0, Q.step]], n = 5; P.push([w * 0.46, Q.step]); for (let k = 0; k < n; k++) { const a = w * (0.46 + 0.028 * k), y = Q.step - 0.16 - (k + 1) * (Q.step - 0.3 - y0) / n; P.push([a, y], [a + w * 0.028, y]); } P[P.length - 1][1] = y0 - 0.02; P.push([w * (0.46 + 0.028 * (n - 1)), y0 - 0.02]); const O = P.slice(0, -1).map(([a, y]) => [out + dir * a, y]); if (s < 0) O.reverse();
     for (const q of [0, 1]) { const f = face(O); if (q) f.rotateY(Math.PI).translate(2 * (x0 + x1) / 2, 0, 0); const T = q ? face(O.map(([a, y]) => [x0 + x1 - a, y]).reverse()).rotateY(Math.PI).translate(x0 + x1, 0, 0) : f; B.add(M.gateStone, T.translate(0, 0, q ? z0 : z1)); }
     B.add(M.gateStone, box(Math.min(out, out + dir * w * 0.46), Math.max(out, out + dir * w * 0.46), y1 - 0.2, Q.step, z0 + 0.01, z1 - 0.01));
-    const a = s > 0 ? x0 + w * 0.42 : x0, b = s > 0 ? x1 : x1 - w * 0.42; B.add(M.carved, box(a, b, y0, y1, z0 + 0.03, z1 - 0.03)); B.add(M.gateStone, box(a, b, y1 - 0.02, y1 + 0.05, z0, z1));
-    const lx = s > 0 ? x0 + 0.04 : x1 - 3.64; L.add(M.gateWords, face([[lx, y0 + 0.3], [lx + 3.6, y0 + 0.3], [lx + 3.6, y0 + 2.1], [lx, y0 + 2.1]], [], { u0: lx, su: 3.6, v0: y0 + 0.3 - (i ? 0 : 1.8), sv: 3.6 }).translate(0, 0, z1 + 0.012)); });
+    const a = s > 0 ? x0 + w * 0.42 : x0, b = s > 0 ? x1 : x1 - w * 0.42; B.add(M.carved, box(a, b, y0, y1, z0 + 0.03, z1 - 0.03)); B.add(M.gateStone, box(a, b, y1 - 0.02, y1 + 0.05, z0, z1)); });
   // the low arch between them, over the fountain
   { const x = -10, w = 1.75, h = 3.15, o = [[-1.2, 0], [-1.2, 1.95], [-1.05, 2.2], [-0.7, 2.38], [-0.45, 2.62], [0, 2.74], [0.45, 2.62], [0.7, 2.38], [1.05, 2.2], [1.2, 1.95], [1.2, 0]].map(([a, b]) => [a + x, b]), top = [[-w, 0], [w, 0], [w, 2.75], [0.95, 2.85], [0.55, 3.08], [0, h], [-0.55, 3.08], [-0.95, 2.85], [-w, 2.75]].map(([a, b]) => [a + x, b]);
     for (const [z, r] of [[Q.z + 0.32, 0], [Q.z - 0.32, 1]]) B.add(M.gateStone, r ? face(top.map(([a, b]) => [2 * x - a, b]).reverse(), [o]).rotateY(Math.PI).translate(2 * x, 0, z) : face(top, [o]).translate(0, 0, z)); B.add(M.gateStone, reveal(o, Q.z + 0.32, Q.z - 0.32, false)); { const t = top.slice(1).concat([top[0]]); for (let i = 0; i < t.length - 1; i++) { const [a, b] = t[i], [c, d] = t[i + 1], l = Math.hypot(c - a, d - b); B.add(M.gateStone, new BoxGeometry(l + 0.02, 0.08, 0.72).rotateZ(Math.atan2(d - b, c - a)).translate((a + c) / 2, (b + d) / 2, Q.z)); } }
@@ -50,5 +59,5 @@ export function build(ctx) {
   // stone bollards before the ways in, a low planter with its cypress and a black tub (bl10)
   for (const x of [-5, -2.6, -17.4, -15]) { B.add(M.gateStone, new CylinderGeometry(0.13, 0.15, 0.62, 12).translate(x, 0.31, 80.7)); B.add(M.gateStone, new SphereGeometry(0.13, 12, 6).translate(x, 0.62, 80.7)); }
   B.add(M.gateStone, box(2.4, 6.6, 0, 0.75, 79.2, 79.5)); B.add(M.gateStone, box(2.4, 6.6, 0, 0.75, 82.7, 83)); B.add(M.gateStone, box(2.4, 2.7, 0, 0.75, 79.2, 83)); B.add(M.gateStone, box(6.3, 6.6, 0, 0.75, 79.2, 83)); B.add(M.soffit, box(2.6, 6.4, 0, 0.62, 79.4, 82.8)); B.add(M.tyre, new CylinderGeometry(0.62, 0.45, 0.85, 20).translate(1.4, 0.425, 82.2));
-  G.add(B.group(), L.group(false)); return G;
+  G.add(B.group(), lightWords(ctx, U, Q.z + 0.38)); return G;
 }
