@@ -23,6 +23,7 @@ import { ST, toSite, TURN, OUTLINE } from './persepolis-site/frame.js';
 import { stoneMaterial, lampU, bakeWash } from './persepolis-site/stone.js';
 import { warmAll, feedsOff } from './persepolis-site/ahead.js';
 import { siteLight, stageLight, OPENS } from './persepolis-site/sunlight.js';
+import { fieldTurn } from './persepolis-site/sun-picture.js';
 import { groundMaterial } from './persepolis-site/ground.js';
 import { flyControl } from './persepolis-site/fly.js';
 import { PARTS, WHOLE } from './persepolis-site/parts.js';
@@ -42,6 +43,7 @@ import { pierce, heightOf } from './persepolis-site/pierce.js';
 import { courtQuads } from './persepolis-site/south-court.js';
 import { HOLE, PIT } from './persepolis-site/drain-plan.js';
 import { channelQuads } from './persepolis-site/drain-openings.js';
+import { groundCtx } from './persepolis-site/ground-used.js';
 import { looseGround } from './persepolis-site/loose-ground.js';
 import { partsQuery, resolveParts, buildParts, partSteps, checkParts, placeOf, stage, partsPanel } from '../parts.js';
 
@@ -62,7 +64,7 @@ const PHONE = { pos: [-62, ST.yPlain + 1.6, 32], look: [38.9, 9, 0] };
 function* build(ctx) {   // (pauses between its parts, so that the other era can be made beside the one shown)
   const t0 = performance.now(), times = {};
   const T = (k, f) => { const a = performance.now(), r = f(); times[k] = Math.round(performance.now() - a); return r; };
-  const { scene, renderer, camera } = ctx; textCtx(ctx);
+  const { scene, renderer, camera } = ctx; textCtx(ctx); groundCtx(ctx);
   renderer.debug.checkShaderErrors = new URLSearchParams(location.search).get('shaders') === '1';   // three.js asks each new shader for its error log, and the answer waits for all the card has to do (50 ms and more): only when asked for
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = PCFShadowMap; renderer.shadowMap.autoUpdate = false;
   scene.fog = new FogExp2(ctx.col.sky3.clone(), 0.00014);
@@ -184,6 +186,7 @@ function* build(ctx) {   // (pauses between its parts, so that the other era can
 
   const vm = new Vector3();
   function update(t, dt, cam) {
+    if (cam) fieldTurn(cam);
     warmTick(court?.ahead && (() => court.ahead(t, cam)), cam.position.distanceToSquared(cpos) < 9);
     court?.update?.(t, dt, cam);
     viewer.cam = cam;   // the relief sets nearest the viewer are made first (apadana-sculpt.js)

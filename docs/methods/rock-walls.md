@@ -43,12 +43,25 @@ flat".
 **6. Ruined mud brick:** one continuous torn face with ledges, hollows and mud over part of it, level tops, squarer ends (`src/scenes/chogha-zanbil/torn.js`); rounded stumps and trenches as a height
 field with noise read in the wall's own plane (`src/scenes/shahr-e-sukhteh/today/`).
 
+**7. "Clean" and "blotchy" at once: measure contrast by size.** Real stone is strongest at 1 to 4 cm and weaker above; noise clouds are the other way round. At Persepolis' terrace wall small crisp tiles coloured only by pits and edges (height minus its own
+surroundings), roughness in every step from block to block, and stains and cracks that go OVER the joints gave 5.7/6.5 against 4.2/4.2 live (three blind judges, 25 Dec; `src/scenes/persepolis-site/stone-skin.js`).
+
+**7b. Cut rock (tombs).** The crisp skin alone lost (4.7/5.3 against 5.0/6.0): cracks drawn as contours of a noise close into loops and read as pen scribbles. Cracks as the borders of long warped cells, soot in veils from 1.5 m up, level beds, no orange clouds: 5.5/6.0 against 4.3/4.8 (three blind judges,
+25 Dec; `src/scenes/persepolis-site/tomb-stone.js`, `tomb-rock.js`). A newly cut wall without clouds is blank: it needs beds and tool marks in their place.
+
+**8. Mud and clay coats.** Colour of top against side first: old caps bleach to pale straw, upright faces stay redder and darker (measured; 4.5/4.5 to 5.5/6.5). Clay plaster laid by hand: cells of about 1.1 x 0.7 m, each a little tilted and stroked in its own direction, grit and straw uneven, wash worn through in
+patches; no lap lines, no brick courses showing through, no hatching (4.0/4.5 to 5.8/6.3, three blind judges each, 25 Dec; `src/scenes/persepolis-site/plaster-skin.js`).
+
 ## What did not work, and why
 - **Measured rock left smooth:** "wet clay", from three judges, though its heights came from photos. In cells of about 19 and then 7.5 cm the plane that fits the measured heights best (least squares, cell borders bent by noise) made
   it broken limestone (`facets()` in `src/scenes/bishapur/reliefs/measured/rock3.py`; relief III, 25 Dec 2026). Join such a piece to the cliff by the cliff's own depth along the same lines of sight, and look at the join from afar too.
+- **One clean tone a block** in place of clouds (Persepolis, Tachara, 25 Dec): more real, less accurate (5.7/5.5 against 5.0/5.8). With weather in ragged-edged patches that cross the joints (grey skin, iron, whitish film, runs): 5.8/6.5 against 4.3/4.5. Three blind judges each.
+- **Patterns repeat sooner than you think:** a noise tile read at 9 a metre comes back every 11 cm and reads as wallpaper on a pale coat.
+- **Two kinds of block, smooth and rough, side by side:** true to the photo in the count, yet "patchwork", "cement tiles": 4.2/5.3 against 5.2/5.2 live. Every step between them, and weather across the joints, mended it.
 - **Finer noise on a cliff or height field:** "melted", "draped", "wax", "sponge" in scene after scene. Traced shapes and zones did it.
 - **Pictures of stone round steep or folded sheets:** "fur", streaks. Choose the side of the three-sided picture by the true face normal (cross of dFdx and dFdy of the place), or read the relief in space.
 - **Nets of fine cracks, thin beds drawn right round, veins from noise contours:** wrinkled paper, contour lines, map rings. A few long cracks, short broken ledges.
+- **Pale healed cracks as wandering single lines:** "scribbles". Better: the borders of long level cells, warped at three sizes, thick here and a hair there, gone elsewhere (`src/scenes/persepolis-site/gate-stone.js`: accuracy 5.3 to 5.75, realism the same). Skin alone ends at 5.5 to 6: edges and breaks must be shape.
 - **Cloudy noise over walls:** "camouflage", "marble". Beaten by point 4.
 - **Rounded icosahedra as stones, dark edges on every block:** eggs, pillows. Faces split in one to three planes, 4 to 7 corners, small ones wedged between; arrises broken only in places.
 - **200 mortar crumbs a square metre, plants, more noise on walls:** no gain. **Single stones on a plaster-like face** (bath 4/5 to 3.5/4.5): taken out.

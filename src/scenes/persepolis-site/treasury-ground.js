@@ -12,6 +12,7 @@ import { groundH as hundredH } from './hundred-ground.js';
 import { groundAt as tripylonH } from './tripylon-ground.js';
 import { TP } from './tripylon-plan.js';
 import { yS } from './hadish-plan.js';
+import { useMap, usedEarth } from './ground-used.js';
 import { ground, stone, gravel, grassSoil, roomSoil, mudCap, plasterWhole, lit, casts, hook, trU, NLR } from './treasury-stone.js';
 import { taPlain } from './tachara-ground.js';
 import { cells, shell, capped } from './treasury-mass.js';
@@ -65,9 +66,13 @@ export function treasuryGround(era = 'today') {
   for (let x = 262; x < 270.9; x += 0.9) { const t = baseY(x + 0.45, 203) + 0.02; if (t > -2.2) C ? sb.box(x, x + 0.9, -3.2, t, 205.2, 206.0, { id: r(), fin: 0.4, skip: '-y' }) : sb.rock(x + 0.01, x + 0.89, -3.2, t, 205.2, 206.0, { id: r(), fin: 1, amp: 0.06, wear: 0.05, step: 0.5, seed: x, skip: '-y -s +s -d' }); }
   // the higher ground's edge behind it
   st.grid((a, b) => { const x = 124.4 + 8.8 * a, z = 229.8 + 26 * b; return [x, upper(x, z, C) - (z > 254 ? 0.03 : 0), z]; }, 6, 18, [0, 1, 0], 0.5, 0); st.grid((a, b) => { const x = 118 + 7.9 * a, z = 256 + 40.4 * b; return [x, upper(x, z, C) - 0.02 - 0.3 * (1 - a), z]; }, 6, 28, [0, 1, 0], 0.5, 0);
+  // as built: the open courts under worn lime, trodden from door to door and swept to the walls' feet; the streets of trodden earth, clean of grass (what was walked where: ours)
+  const cL = (m) => lit(m, {}, 'complete'), mid = ([a, b, c, d]) => [(a + b) / 2, (c + d) / 2], courts = T_COURTS.map(T), ways = courts.flatMap((q) => { const m = mid(q); return [[[q[0], m[1]], [q[1], m[1]]], [[m[0], q[2]], [m[0], q[3]]]].map((line) => ({ line, w: 2.2, k: 0.9 })); });
+  const courtLime = () => usedEarth(cL, useMap(courts, { paths: ways, strip: 0.01, thick: 0, reach: 0.7 }), () => ground('plaster', { foot: -50, top: 90, color: 0xf6f3ea }), { kind: 'lime', tint: [1.6, 1.53, 1.41], worn: 0.2, dark: [0.8, 0.765, 0.7], green: 0, clean: 0.75 });
+  const street = () => usedEarth(cL, useMap([[T_AT[0], T_AT[0] + 77.7, T_AT[1], T_AT[1] + 133]], { strip: 0.01, thick: 0, reach: 0.9, paths: [[[175, 203], [257, 203]], [[173.8, 203], [173.8, 338]], [[256.4, 203], [256.4, 338]], [[175, 340.6], [257, 340.6]]].map((line) => ({ line, w: 1.7, k: 0.9 })) }), () => ground('plaster', { foot: -50, top: 90, color: 0xe2d6c2 }), { tint: [1.28, 1.17, 1.0], green: 0 });
   const M = (b, m, n) => { if (!b.tris) return; const o = new Mesh(b.build(), m); o.name = n; hook(o); g.add(o); return o; };
-  M(white, C ? ground('plaster', { foot: -50, top: 90, color: 0xf6f3ea }) : null, 'treasury-courts-white');   // the open courts' floor: coarse white plaster (OIC 21, 1939, pp. 17-20: M for Court 17)
-  M(st, C ? ground('plaster', { foot: -50, top: 90, color: 0xe2d6c2 }) : gravel(), 'treasury-streets'); M(rm, C ? ground('plaster', { foot: -50, top: 90, color: 0xc4c4ae }) : roomSoil(), 'treasury-rooms'); M(gr, C ? null : grassSoil(), 'treasury-rooms-green'); M(red, ground('plaster', { foot: -50, top: 90, color: 0x8e604c }), 'treasury-red-floor'); casts(M(sb, stone({ fresh: C, seed: 9.1, tint: [1.12, 1.03, 0.9] }), 'treasury-holding-wall'));
+  M(white, C ? courtLime() : null, 'treasury-courts-white');   // the open courts' floor: coarse white plaster (OIC 21, 1939, pp. 17-20: M for Court 17)
+  M(st, C ? street() : gravel(), 'treasury-streets'); M(rm, C ? ground('plaster', { foot: -50, top: 90, color: 0xc4c4ae }) : usedEarth((m) => lit(m, {}), useMap([...T_ROOMS, ...T_COURTS].map(T)), roomSoil), 'treasury-rooms'); M(gr, C ? null : grassSoil(), 'treasury-rooms-green'); M(red, ground('plaster', { foot: -50, top: 90, color: 0x8e604c }), 'treasury-red-floor'); casts(M(sb, stone({ fresh: C, seed: 9.1, tint: [1.12, 1.03, 0.9] }), 'treasury-holding-wall'));
   M(bank, C ? ground('plaster', { foot: -50, top: 90, color: 0xcfc0a6 }) : roomSoil(), 'treasury-bank');
   for (let i = 0; i < NLR; i++) trU.taLp.value[i].set(0, -999, 0, 0);
   if (C) fires(g, site); else { fittings(g); treasuryGrass(g, era); grove(g); }

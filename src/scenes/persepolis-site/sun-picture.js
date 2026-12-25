@@ -6,6 +6,7 @@
 import { Scene, BufferGeometry, Mesh, InstancedMesh, MeshBasicMaterial, OrthographicCamera, WebGLRenderTarget, DepthTexture, DataTexture, UnsignedIntType, NearestFilter, DoubleSide, Vector3, Vector4, Matrix4, Color } from 'three';
 import { lampU } from './stone.js';
 import { castersOf, addCaster, onForget } from './casters.js';
+import { fieldUniforms, lightField } from './light-field.js';
 
 const empty = new DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1); empty.needsUpdate = true;
 // the uniforms the shared light reads: the picture, how to look into it, the way to the light, the night, the hour's daylight (stone.js, DAY_GLSL), and n lamps
@@ -14,17 +15,23 @@ export const sunUniforms = (n, lamp) => ({
   taLp: { value: Array.from({ length: n }, () => new Vector4(0, -999, 0, 0)) },    // world position, power
   taLd: { value: Array.from({ length: n }, () => new Vector4(0, 1, 0, 0.5)) },     // aim, cone (cos); cone < -1.5: a fire
   taLc: { value: new Color(...lamp) },
+  ...fieldUniforms(),   // the daylight inside (light-field.js), where the place asks for it
 });
 const SEND = 3e6, SENT = new WeakSet(), BORN = new WeakMap();   // bytes of new shapes a frame
 // a shape for the shadow picture: its places alone (the same numbers on the card as the shape's own), so that a first picture does not send all the rest of it (normals, colours, patterns) at the same moment
 const BARE = new WeakMap(), bare = (g) => { let b = BARE.get(g); if (!b || b.attributes.position !== g.attributes.position || b.index !== g.index) { b = new BufferGeometry(); b.setAttribute('position', g.attributes.position); b.setIndex(g.index); b.drawRange = g.drawRange; b.groups = g.groups; BARE.set(g, b); } return b; };
 let free = true, when = 0, room = SEND, MAT = null; export const stats = { drawn: 0 };
+const FIELDS = []; export const fieldTurn = (cam) => { for (const f of FIELDS) f(cam); }, addField = (f, of) => { FIELDS.push(f); if (of) onForget((scene) => { let p = of; while (p.parent) p = p.parent; if (p === scene) FIELDS.splice(FIELDS.indexOf(f) >>> 0, 1); }); };   // each palace's daylight inside: once a frame, from where the visitor stands
 export const sunTurn = (open = true) => { free = open; room = SEND; when = performance.now(); };   // open false: this frame already draws the site's own shadow map
 const TO01 = new Matrix4().set(0.5, 0, 0, 0.5, 0, 0.5, 0, 0.5, 0, 0, 0.5, 0.5, 0, 0, 0, 1), P = new Vector3();
 
 // u: the uniforms above; size: the picture's side, texels; half: half of what it covers, metres; far: how deep it looks; centre: a function giving its middle, site metres
-export function sunPicture({ u, size, half, far, centre }) {
-  const casters = new Set(), dir = new Vector3(), last = new Vector3();
+// field: the place's daylight inside (light-field.js: its box, floor and so on), or none
+export function sunPicture({ u, size, half, far, centre, field = null }) {
+  const LFS = field ? [field].flat().map((f) => lightField(u, f)) : []; let LF = null; const now3 = new Vector3(); let hemi = null, litIn = null;
+  const lum = (c) => 0.3 * c.r + 0.55 * c.g + 0.15 * c.b, light = (scene) => { if (litIn !== scene) { litIn = scene; hemi = null; scene.traverse((o) => { if (o.isHemisphereLight && !hemi) hemi = o; }); } if (!key || !hemi || u.taNight.value > 0.9 || !sc) return;
+    now3.setFromMatrixPosition(key.matrixWorld).sub(P.setFromMatrixPosition(key.target.matrixWorld)).normalize(); LF.tick(scene, twins.length + more9.size, () => [...twins, ...castersOf(more9, scene).map((m) => [m])].map(([m]) => { m.updateWorldMatrix(true, false); const M = m.isInstancedMesh ? new Float32Array(m.count * 16) : new Float32Array(m.matrixWorld.elements); if (m.isInstancedMesh) { const a = new Matrix4(); for (let i = 0; i < m.count; i++) { m.getMatrixAt(i, a); a.premultiply(m.matrixWorld).toArray(M, i * 16); } } const g = m.userData.full || m.geometry; return [{ position: g.attributes.position, index: g.index?.array ?? null }, M]; }), now3, key.intensity * lum(key.color) / Math.max(0.05, hemi.intensity * lum(hemi.color))); };
+  const casters = new Set(), more9 = new Set(), dir = new Vector3(), last = new Vector3();
   let RT = null, cam = null, count = -1, key = null, seen = null, dirty = false, sc = null, twins = [], part = null;
   onForget((scene) => { if (seen === scene) { seen = key = sc = null; twins = []; part = null; count = -1; } });
   const gather = (scene) => {
@@ -59,12 +66,14 @@ export function sunPicture({ u, size, half, far, centre }) {
     renderer.setRenderTarget(RT); if (!from) renderer.clear(); renderer.render(sc, cam); renderer.setRenderTarget(old); renderer.shadowMap.autoUpdate = au; renderer.shadowMap.needsUpdate = nu; renderer.autoClear = ac;
     if (part.i >= twins.length) { part = null; u.taSh.value = RT.depthTexture; u.taOn.value = 1; }
   };
+  if (LFS.length) FIELDS.push((cam) => { if (!seen || !sc || part) return; let best = null, d = 45; for (const f of LFS) { const a = f.away(cam) + (f === LF ? 0 : 1); if (a < d) { d = a; best = f; } } if (best && best !== LF) { LF = best; LF.use(); } if (!LF) return; if (best) light(seen); LF.see(cam); });
   return {
     casts: (o) => { o.traverse((m) => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = false; addCaster(casters, m); } }); return o; },
     also: (o) => { o?.traverse((m) => { if (m.isMesh && m.castShadow) addCaster(casters, m); }); },   // what belongs to another light but shades this one's things
+    walls: (o) => { o.traverse((m) => { if (m.isMesh) addCaster(more9, m); }); return o; },   // known to the daylight inside alone, not drawn into the sun's picture (a cave's own walls: the mountain over it throws the shade)
     touch: () => { dirty = true; },   // a caster has changed its shape or shows itself
     // on a mesh that is in view whenever the place is: keeps the picture up to date
-    hook: (mesh, also) => { mesh.onBeforeRender = (r, s, c) => { if (!RT || r.getRenderTarget() !== RT) draw(r, s); if (also) also(r, s, c); }; return mesh; },
+    hook: (mesh, also) => { mesh.onBeforeRender = (r, s, c) => { if (!RT || r.getRenderTarget() !== RT) { draw(r, s); } if (also) also(r, s, c); }; return mesh; },
   };
 }
 export const meta = {

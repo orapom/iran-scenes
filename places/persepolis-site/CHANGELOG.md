@@ -5,6 +5,77 @@ One entry per round of work, newest first. Add the entry in the same commit as t
 Commits are on `origin/main`; brief and log files are in `briefs/`, reviews in `reviews/`. Times are local, from the
 build logs.
 
+## 2026-12-25: the six steps on "two causes" reviewed and published together
+- **Reviewed by** an Opus 5.6 session that built none of it, the new build beside the live one: 81 spots today and 77 as built by day, 26 of each by night, phone size (412 x 915 at 2.625), switching between the eras while standing, walking and flying, the lists of parts of both. Codex: unavailable.
+- **Mended at the review:**
+  - Porticoes seen from the open air were nearly black (the museum's, white on the photographs). The eye now gets used to the shade it looks into from outside too, stopped by walls and columns (`light-field.js`, `before()`, `fieldEye`). Two blind judges (Opus 5.6), six pairs, live and new: 4.0/4.5 and 5.5/6.0, new better in all six.
+  - The Great Stairway's recess as built had lost its depth by night, because the shade lifted by day stayed lifted (`stone.js`). By day nothing changed.
+  - The light is turned into the card's numbers in the worker instead of on the page (about 30 ms here; the same numbers, compared on six million).
+- **Phone weight** (`tools/phone-weight.mjs`, clock at a quarter, two rounds, order swapped), live and new: textures 1,230 to 1,242 and 1,250 MB, buffers 572 and 573 to 577 MB, script a frame while walking 14.9 to 16.4 and 14.9 to 19.4 ms, longest stop 30.3 to 30.8 and 29.9 to 30.6 s, first picture 33.3 to 34.4 and 33.4 to 33.8 s: 8 to 20 MB more pictures, else no difference beyond noise.
+- **Jumps between six places as built, phone size,** ten rounds in turn, order swapped, very busy machine, live and new (medians of a round): all arrivals together 15.8 and 16.1 s, five rounds each way; stops together 5.8 and 9.1 s. New's three worst rounds (25 to 42 s of stops; live's worst 20) fell under the heaviest load: the light's worker is one more that wants a core. For the phone pass.
+- **Frame time,** both orders: whichever build is measured first looks quicker (opening view today 17.1 live and 18.5 new, swapped 15.6 new and 27.8 live): no difference beyond that.
+- **Seen once, not explained:** the page lost its WebGL context in one phone-sized run of the new build as built; not again in the runs after it (fifteen), nor on live.
+- **Left:** the light comes late on a busy machine (up to 78 s in the Treasury); in porticoes the red wood runs into one mass, shade on white plaster is a little grey, and the museum's floor mirrors with hard edges (on live too); barrack room's near pillar too dark by day; the Gate's honey colour strong; a tiny black notch in the southern tomb's vault. No real phone was at hand.
+
+## 2026-12-25: daylight in the garrison and the forts, and the tombs' rock (two causes, step 6)
+- **Garrison, hall of 32 columns, rooms by the Unfinished Gate, north fort, houses behind the Treasury, as built:** daylight worked out from their doors, windows and roofs as in the palaces (`edge-light.js`, one field a building). `light-field.js` knows what stands on top of its box: no more white band under the ceiling where a wall is higher.
+- **Tombs, chambers, both eras:** daylight only through the door, falling off into the vaults (`tomb-stone.js`; walls known to the light through `tomb-crypt.js`).
+- **Tombs' rock today** (`tomb-stone.js`, `tomb-rock.js`): orange clouds and looping cracks are gone. Level beds, grey skin, dark damp strands under the beams, cracks as a branching net, soot in veils in the vaults, trodden floors. Newly cut: fine chisel strokes, no clouds, no scribbled veins.
+- **Mended:** the western upper wall of the hall of 32 columns lay in one plane with the court wall's merlons (`garrison-hall.js`, 7 cm proud now).
+- **Judged by** blind reviewers (Opus 5.6), before and now: garrison and north fort 3.8/4.5 to 5.3/6.0; tombs today 4.3/4.8 to 5.5/6.0, after a first round that lost (5.0/6.0 to 4.7/5.3); tombs newly cut 4.0/5.0 to 4.7/5.7 (three each; before = step 5). The terrace wall's final state against the live site: 4.0/4.0 to 5.75/6.25 (two).
+- **Seen by the builder:** 16:15 and night of these parts in both eras: night as before. The unfinished tomb was not looked at.
+- **Measured** (this step against the live site): two builds in turn, order swapped, a very busy machine (medians of 25 frames, all high for that reason). Frame time as built, live and new: main court of the Treasury 82.5 and 80.0 ms, swapped 93.8 and 72.8; hall of 32 columns 58.0 and 56.0, swapped 46.8 and 47.8; tomb chamber 47.2 and 41.2, swapped 41.4 and 45.1; today likewise, opening view 44.8 and 44.2, swapped 39.1 and 32.2: no difference beyond noise. Memory after a round of nine places: script heap 157 and 158 MB as built, 191 and 190 today; 1,127 and 1,173 geometries, 145 and 180 textures as built; the page's process 2.2 and 2.6 GB as built, 2.2 and 2.4 today (it swings by a third between readings). Clock running at 15 minutes a second: median 17 ms in both; longest stop in the first run 0.13 s live and 0.93 s new (phone size 0.10 and 2.15 s), not seen again in three more runs, where it was up to 0.61 s live and 0.47 s new. `light-field.js` now hands its data to the worker and back instead of copying them. Phone size (375 x 812): pictures of these parts right, in a desktop browser; no real phone.
+- **Still named:** barrack room's foreground too dark by day, a level seam high in the hall of 32 columns, yellow-brown cast in the north fort; newly cut terrace wall by the tomb blank; southern tomb with level smears; terrace wall one plane with ruled joints, cracks of even width.
+- **Not begun:** the Apadana's inside as built (its own, coarser light), its stone's old streaks, the hillside below the southern tomb.
+
+## 2026-12-25: the ground as built, and the Gate of All Nations inside and out (two causes, step 5)
+- **Ground as built:** courts of the Treasury with a kept lime floor and its streets with trodden earth, both from the shared `src/lib/ground.js` (through `ground-used.js`); the open terrace's floor with grit and trodden ways between the doors (`terrace-soil.js`; which way runs where is ours). Stains of one size that repeated are divided out, in both eras (`ground-grain.js`). Plastered floors indoors: worn ways, finer grit (`plaster-skin.js`).
+- **Gate inside, as built:** daylight worked out from its three doors, walls and roof as in the palaces (`room-light.js`, new: for materials without a shader of ours). Dark between the ceiling's joists, brass calmer, floor joints whole lines.
+- **Mended: the stone benches** along the Gate's walls stood inside the walls in both eras (a wrong sign); they stand in the room now.
+- **Gate's stone today** (`gate-stone.js`): outlined patches, dots in a grid and looped cracks are gone. Grey skin worn thin or off, honey-coloured fields and runs, dark water runs, and pale healed cracks as one branching net. No more level smears across the colossi's legs.
+- **Judged by** blind reviewers (Opus 5.6), before and now (before = step 4 below; for the Gate that is what was live): ground as built 4.7/5.5 to 6.0/6.0 (three); Gate inside 3.0/3.5 to 5.5/6.0 (three); Gate's stone 3.8/4.7 to 5.5/5.3 (three), after a second round on veins and colours 3.75/4.25 to 5.5/5.75 (two others).
+- **Seen by the builder only:** what was mended after the judging (ground's spots and ways, Gate's ceiling and corners), all of it at 16:15 and by night, the Gate's outside as built. Phone and memory not looked at.
+- **Frame time,** two builds in turn, order swapped, medians, before and now, busy machine: Gate, near a jamb today 18.2 and 18.3 ms, 19.4 and 18.9; inside it as built 37.3 and 37.6; opening view today 16.9 and 16.9: no difference beyond noise.
+- **Still named:** Gate's stone: honey colour too even and spongy, not following blocks and flutes; veins without broken edges; legs soft. Ground: no dust at the walls' feet. Gate inside: a faint streak of sun in one corner.
+
+## 2026-12-25: coats of clay and mud, and the ground (two causes, step 4)
+- **Clay plaster as built** (`plaster-skin.js`, new; used by `gate-ground.js` for every plastered wall and floor): the drawn contour lines, straight courses and slanting hatching are gone. Now the hand's throws, each pressed and stroked its own way, straw and grit uneven, the wash worn to the mud in patches, runs under the parapet, splashes and rubbed places at the foot.
+- **Mud coats today** (footings, eastern wall, caps): tops bleached to pale straw, upright sides a darker, redder brown, as measured on two photographs (NOTES.md); before, top and side had one colour or the wrong way round. Crumbs and straw on the caps.
+- **Ground today:** the Treasury's rooms and court have the shared trodden earth (`src/lib/ground.js`, through `ground-used.js`, new) with a map of the walls' feet; every other earth floor takes the same skin, packed into our own picture (`ground-grain.js`), so the leather-like relief is gone everywhere. Mid-size clouds halved in earth and gravel. The gravel stays ours: the library has none.
+- **Porticoes from outside:** a little lighter in the worked-out light (`light-field.js`, `fieldEye`): the Hundred Columns' portico was nearly black at 16:15.
+- **Judged by** three blind reviewers each (Opus 5.6), before and now: mud coats 4.5/4.5 to 5.5/6.5; plaster 4.0/4.5 to 5.8/6.3 (an earlier round, 4.5/5.3 to 5.2/5.5, had one picture and no photographs by mistake and does not count); ground 4.3/4.8 to 5.7/6.2.
+- **Seen by the builder only:** what was changed after the judging (hand's waves stronger, sides less orange, clouds and gravel's edge softer, straw paler, the porticoes), 16:15 and night in both eras (night as before). Phone not looked at.
+- **Frame time:** two builds in turn, busy machine: opening view today 11.9 and 17.4 ms new against 16.7 and 14.2 before (whichever build is measured first looks quicker), inside the Tachara 41.8 and 44.7 against 40.7 and 44.2: no difference beyond noise. Not measured: the Treasury's court as built, memory.
+- **Still named:** plastered walls flat in raking light, their feet too clean, floors as built cloudy; soft clouds on the open north-west, hard gravel edge from the air, too little dry straw.
+
+## 2026-12-25: the palaces' stone after its cause, and shade at the feet of things (two causes, step 3)
+- **Frames, jambs, stairs and carved slabs** of the Tachara, Hadish, Tripylon, Hundred Columns, harem and tombs (`tachara-stone.js`, one shader for all): the clouds ("camouflage") are gone. Dressed faces: fine chisel strokes, small pits, scabs, thin jagged cracks with chipped edges; over the joints
+  the weather: remains of the grey skin, iron, a whitish film, dark water runs. The sides once hidden in mud brick: real pick marks, gouge beside gouge (a fourth tile in `stone-skin.js`). Slabs that lie flat are trodden, not picked. As built: the whitish coat as upright brush strokes instead of wood-like streaks.
+- **Shade where walls, column bases, legs and chests meet the floor,** in every room with worked-out daylight: a map of what stands on the floor, 8 cm fine, made from the palace's own meshes in the same worker (`light-field.js`, `fieldFoot`).
+- **Judged by** blind reviewers (Opus 5.6), Tachara, before and now. Today, first version (one tone a block): 5.7/5.5 against 5.0/5.8, more real but less accurate, so not kept. Second, with the weather over the joints: 5.8/6.5 against 4.3/4.5 (three). Final state 5.5/6.0 against 4.3/4.8 (two).
+  As built: first 4.5/4.8 against 3.7/4.8 (black spots, no brush to be seen), final 5.2/5.7 against 3.5/3.5 (three).
+- **Seen by the builder only, not judged:** the other palaces, 16:15 and night, phone.
+- **Frame time:** no difference beyond noise (two builds in turn, order swapped, very busy machine): opening view today 17.4 and 17.5 ms, inside the Tachara today 43.4 and 44.3, as built 59.3 and 58.1 (before, now; medians).
+- **What the judges still see:** pick marks too even and too soft, blocks too alike, straight upright runs as if printed, too few large breaks and long cracks (those are shape, not skin).
+
+## 2026-12-25: daylight inside the palaces (two causes, step 2)
+- **Cause:** the light in a room was one constant with a little added at the doors: a shaft's light and dark side alike, no dark ceiling, corner or back room. Proven by switching the light alone.
+- **Now** it is worked out from the palace's own walls, doors, roof and columns (`light-field.js`, new): open sky, sunlit ground outside, five times thrown back; in a worker, 6 to 10 s after one comes near, again when the sun has moved. Tachara, Hadish, Hundred Columns, Tripylon, harem and Treasury,
+  the great hall on the plain; people too. The eye gets used to a dark room; from outside its door the room is dark. By night the fires' light is as before. The Tachara's ruin has the same: shade between the frames, light from the ground.
+- **Judged by** three blind reviewers (Opus 5.6), Tachara, light only: ruin 5.3/5.8 to 5.8/6.2, rebuilt 4.0/3.8 to 5.0/5.7. What they named was mended after that: hall too dark from the doorway, clouds on the back wall, bright lines round the niches, heavy brown shade.
+- **The other halls,** three blind reviewers: today's museum 3.7/3.7 to 4.8/5.2, the halls as built 4.3/4.3 to 5.2/5.3. They still miss: shade where columns and cases meet the floor, the round of near columns (the flutes' own shade went with the old light); the Treasury's walls are flat.
+- **Frame time** inside the Tachara as built, 1440 x 900 at 1.5, before and now in turn, busy machine: 24.9, 22.3 and 27.6, 23.6 ms. Night unchanged by eye, phone looked at.
+- **Not yet:** Apadana and Gate (they have lights of their own), the garrison's and forts' rooms, the tombs.
+
+## 2026-12-25: the terrace's stone after its cause (two causes, step 1)
+- **Why it looked "clean" and "blotchy" at once,** measured beside the photographs (NOTES.md, "Contrast by size"): its contrast grew with size, that of real stone falls. Clouds of noise are gone; small crisp relief from tiles made at the start (`stone-skin.js`, new; 0.1 s).
+- **The wall:** blocks from nearly flat to pitted, small ones set in, open joints, missing corners, long cracks, iron and damp going over the joints; paler and less orange; more light thrown back into its shade. As built: dressed blocks with fine chisel strokes. Steps and tops of the stair too.
+- **Judged by** three blind reviewers (Opus 5.6, live and new on 12 pairs beside 8 photographs). First version 4.2/5.3 against 5.2/5.2 for the live one: two kinds of block side by side read as a patchwork, and the shade was cold. Second version 5.7/6.5 against 4.2/4.2. After that the
+  runs, cracks and stains were made fewer and calmer, as the reviewers asked, and steps, tops and the stone as built were done: not judged yet.
+- **Frame time:** opening view today 17.1 and 17.1 ms, as built 16.6 and 16.5 (before, now; busy machine).
+- **What the judges still see:** the rough skin stops at the joint; cracks and holes have no depth.
+- **Left:** the palaces' stone, mud-brick walls, the ground, daylight inside.
+
 ## 2026-12-25: the fourth review's ten worst (the worst five, step 3)
 What the ten were: `reviews/2026-12-25-opus-4.md`. In its order:
 - **1 Mountain fort:** the entry below; its corridor runs through its towers again.

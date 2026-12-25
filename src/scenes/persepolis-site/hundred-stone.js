@@ -15,9 +15,9 @@ import { sunPicture, sunUniforms } from './sun-picture.js';
 export const NLH = 10;   // lamps a light (the Tachara's shader loops over as many)
 const COS = Math.cos(TURN).toFixed(6), SIN = Math.sin(TURN).toFixed(6), f = (x) => Number(x).toFixed(3);
 
-export function makeLight(name, { centre, half, size, far = 420, sky, doors = NO_DOORS, cube = null, tone = null, nightSky = 0.3, torches = null, fires = '1.0' }) {   // fires: GLSL, how far a roofed point (p) is lit by a room's fires at night: 0 where no fire was, and near an outer door, where the moonlit sky comes in instead
+export function makeLight(name, { centre, half, size, far = 420, sky, doors = NO_DOORS, cube = null, tone = null, nightSky = 0.3, torches = null, fires = '1.0', field = null }) {   // fires: GLSL, how far a roofed point (p) is lit by a room's fires at night: 0 where no fire was, and near an outer door, where the moonlit sky comes in instead
   const FIRES = fires === '1.0' ? '1.0' : `taFires(vWp)`;
-  const u = sunUniforms(NLH, [1.0, 0.56, 0.25]), bias = 0.05 / far, PIC = sunPicture({ u, size, half, far, centre: () => toSite(...centre) });
+  const u = sunUniforms(NLH, [1.0, 0.56, 0.25]), bias = 0.05 / far, PIC = sunPicture({ u, size, half, far, centre: () => toSite(...centre), field });
   const GLSL = /* glsl */`
   uniform highp sampler2D taSh; uniform mat4 taM; uniform float taOn; uniform vec3 taSun; uniform float taNight; uniform vec4 taLp[${NLH}]; uniform vec4 taLd[${NLH}]; uniform vec3 taLc;
   vec3 taLoc(vec3 P) { return vec3(P.x * ${COS} - P.z * ${SIN} - ${f(HC.cx)}, P.y - ${f(yF)}, P.x * ${SIN} + P.z * ${COS} - ${f(HC.cz)}); }
@@ -57,7 +57,7 @@ export function makeLight(name, { centre, half, size, far = 420, sky, doors = NO
       const a = sh.fragmentShader.indexOf('uniform highp sampler2D taSh;'), b = sh.fragmentShader.indexOf('return 1.0;\n    #endif', a);
       if (a < 0 || b < 0) throw new Error('hundred-stone: the shared light has changed its shape');
       // as built: this limestone dressed smooth and rubbed, less of a mirror than the Tachara's, its veins faint
-      if (m.userData.fresh) sh.fragmentShader = sh.fragmentShader.replace('mix(0.16 + 0.06 * d.b, 0.85, rg)', 'mix(0.42 + 0.1 * d.b, 0.88, rg)').replace('c += 0.022 *', 'c += 0.006 *').replace('float fr = 0.035 + 0.6 *', 'float fr = 0.02 + 0.28 *');
+      if (m.userData.fresh) sh.fragmentShader = sh.fragmentShader.replace('mix(0.19 - 0.2 * s1.b, 0.85, rg)', 'mix(0.47 - 0.2 * s1.b, 0.88, rg)').replace('c += 0.022 *', 'c += 0.006 *').replace('float fr = 0.035 + 0.6 *', 'float fr = 0.02 + 0.28 *');
       // under the roofs the moonlit sky the shared plaster adds at night does not reach
       sh.fragmentShader = sh.fragmentShader.replace('if (taNight > 0.001) reflectedLight.directDiffuse', `{ float sk9 = taSky(vWp); if (sk9 != 1.0) reflectedLight.indirectDiffuse *= mix(1.0, ${f(nightSky)}, clamp(taNight, 0.0, 1.0) * ${FIRES}); ${nightSky < 0.2 ? `if (sk9 != 1.0) reflectedLight.indirectDiffuse += material.diffuseColor * vec3(0.085, 0.052, 0.028) * clamp(taNight, 0.0, 1.0) * ${FIRES};` : ''} }\n      if (taNight > 0.001) reflectedLight.directDiffuse`);
       // instanced stones (the columns): the world place takes the instance's own matrix too
@@ -93,7 +93,8 @@ const HALLSKY = `
 // the hall's openings: two doors and seven windows on the portico, and over every niche of the other three walls an opening above the corridors' roofs (hundred-hall.js)
 const OPEN = [...fromFrames(FRAMES, KIND, /^(nw|ne|win-?\d)$/).map((o) => [...o, 0.62]), ...FRAMES.filter((q) => /^n[swe]-?\d/.test(q.id)).map((q) => [q.ax, q.c, Math.sign(q.t), 1.4, 11.75, 12.75, 1.5])];
 const ROOM = { u: HC.h, v: HC.h, h: 13.2, step: G, r: 0.8, cols: COLS.filter((c) => c[2] === 'hall').map(([u, v]) => [u, v]) };
-export const HALL = makeLight('hh', { centre: [HC.cx, 4, HC.cz - 5], half: 68, size: 4096, sky: HALLSKY, doors: cubeGLSL({ ...ROOM, gain: 3.0, share: 0.22 }), cube: cubeUniforms({ ...ROOM, r: 0.45 }, OPEN), tone: TONE.hundred });
+export const HALL = makeLight('hh', { centre: [HC.cx, 4, HC.cz - 5], half: 68, size: 4096, sky: HALLSKY, doors: cubeGLSL({ ...ROOM, gain: 3.0, share: 0.22 }), cube: cubeUniforms({ ...ROOM, r: 0.45 }, OPEN), tone: TONE.hundred,
+  field: { box: [HC.cx - 42.7, HC.cx + 42.7, yF - 1.4, yF + 15.4, HC.cz - 60.2, HC.cz + 42.7], floor: yF, roof: yF + 13.3, h: 0.7 } });
 export const ROAD = makeLight('hr', { centre: [153, 1, 48], half: 98, size: 4096, sky: 'if (abs(p.x) > 36.9 && abs(p.x) < 41.7 && p.z < -52.5 && p.y < 4.6 && p.y > 0.0) return 0.55;' });
 
 export const meta = {

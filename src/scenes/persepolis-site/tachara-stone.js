@@ -15,6 +15,8 @@ import { TURN, toSite } from './frame.js';
 import { TA, yF, FRAMES, KIND } from './tachara-plan.js';
 import { doorsGLSL, doorsMark, fromFrames } from './door-light.js';
 import { sunPicture, sunUniforms } from './sun-picture.js';
+import { FIELD_GLSL } from './light-field.js';
+import { skinU, SKIN_GLSL } from './stone-skin.js';
 import { PAINT_GLSL } from './relief-paint.js';
 import { COAT_GLSL } from './stone-coat.js';
 
@@ -22,12 +24,15 @@ export const NL = 10;
 export const taU = sunUniforms(NL, [1.0, 0.6, 0.3]);
 
 // ------------------------------------------------------------------ the palace's own sun shadow
-const SIZE = 2048, HALF = 31, PIC = sunPicture({ u: taU, size: SIZE, half: HALF, far: 160, centre: () => toSite(TA.cx, yF + 1, TA.cz - 1) });
+const SIZE = 2048, HALF = 31, PIC = sunPicture({ u: taU, size: SIZE, half: HALF, far: 160, centre: () => toSite(TA.cx, yF + 1, TA.cz - 1),
+  field: { box: [TA.cx - 14.4, TA.cx + 14.4, yF - 0.8, yF + 9.2, TA.cz - 21.6, TA.cz + 20.4], floor: yF, roof: yF + TA.beam + 0.8 } });
 export const casts = PIC.casts, shadowHook = PIC.hook;
 
 // ------------------------------------------------------------------ the light every Tachara material shares
 const C = Math.cos(TURN).toFixed(6), S = Math.sin(TURN).toFixed(6);
-const LIGHT = /* glsl */`${DAY_GLSL}  uniform highp sampler2D taSh; uniform mat4 taM; uniform float taOn; uniform vec3 taSun; uniform float taNight; uniform vec4 taLp[${NL}]; uniform vec4 taLd[${NL}]; uniform vec3 taLc;
+const LIGHT = /* glsl */`${DAY_GLSL}${FIELD_GLSL}
+  float lfG = -1.0;   // the eye's share of the light here, once the field is there (else -1)
+  uniform highp sampler2D taSh; uniform mat4 taM; uniform float taOn; uniform vec3 taSun; uniform float taNight; uniform vec4 taLp[${NL}]; uniform vec4 taLd[${NL}]; uniform vec3 taLc;
   vec3 taLoc(vec3 P) { return vec3(P.x * ${C} - P.z * ${S} - ${TA.cx.toFixed(3)}, P.y - ${yF.toFixed(3)}, P.x * ${S} + P.z * ${C} - ${TA.cz.toFixed(3)}); }
   float taShadow(vec3 P, vec3 N) {
     if (taOn < 0.5) return 1.0;
@@ -74,15 +79,20 @@ export function taLight(m, { roof = false } = {}) {
       .replace(/float inner = [^;]*;/, 'float inner = 0.0;')   // the shared plaster's red is the gate's room only
       .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
       { vec3 taN = normalize(vWn); float sh = taShadow(vWp, taN), sk = taSky(vWp); if (sk != 1.0) { sk = max(sk + taDoors(vWp, taN), 0.06); if (dot(taN, taSun) < 0.0) sh = 0.0; }   // under a roof no other lamp shines through the walls on what looks away from the sun (it drew hard pale patches)
-        reflectedLight.directDiffuse *= sh; reflectedLight.directSpecular *= sh;
+        reflectedLight.directDiffuse *= sh; reflectedLight.directSpecular *= sh; vec3 sp0 = reflectedLight.indirectSpecular;
         reflectedLight.indirectDiffuse *= sk; reflectedLight.indirectSpecular *= sk;
         // the sunlit ground's and walls' bounce on faces turned from the sun, by day; the moonlit sky by night
         reflectedLight.indirectDiffuse += material.diffuseColor * mix(vec3(0.17, 0.15, 0.125) * sunB * (0.7 + 0.3 * (1.0 - abs(taN.y))), vec3(0.03, 0.036, 0.05), clamp(taNight, 0.0, 1.0)) * sk * (sk != 1.0 ? 2.1 : 1.0);
         if (sk != 1.0) reflectedLight.indirectDiffuse += material.diffuseColor * vec3(0.075, 0.052, 0.034) * (1.0 - 0.45 * taN.y) * clamp(taNight, 0.0, 1.0);   // the fires' light thrown back by the room
+        // by day: the light worked out from the palace's own walls, doors and roof (light-field.js) in place of all that
+        #if NUM_HEMI_LIGHTS > 0
+          { vec3 nF = normalize((vec4(normal, 0.0) * viewMatrix).xyz), fl = fieldAt(vWp, nF); float k = fl.z * (1.0 - clamp(taNight, 0.0, 1.0)); if (k > 0.0) { float t = max(fl.x + fl.y, 1e-3), ey = fieldEye(t) * fieldFoot(vWp, taN); vec3 up = hemisphereLights[0].skyColor;
+            lfG = t * ey; if (dot(taN, taSun) < 0.0) { reflectedLight.directDiffuse *= 1.0 - k; reflectedLight.directSpecular *= 1.0 - k; } reflectedLight.indirectDiffuse = mix(reflectedLight.indirectDiffuse, material.diffuseColor * RECIPROCAL_PI * (up * fl.x + lfW * dot(up, vec3(0.333)) * fl.y) * ey, k); reflectedLight.indirectSpecular = mix(reflectedLight.indirectSpecular, sp0 * min(lfG, 1.2), k); } }
+        #endif
         #ifdef RELIEF
           // carved work in the shade: the open sky lies above and to one side, so a rounded body still turns from light to dark
           { vec3 nW = normalize((vec4(normal, 0.0) * viewMatrix).xyz) - taN; float fm = dot(nW, normalize(vec3(0.0, 0.75, 0.0) + normalize(vT) * 0.65));
-            reflectedLight.indirectDiffuse *= clamp(1.0 + 1.5 * fm, 0.5, 1.4); }
+            reflectedLight.indirectDiffuse *= clamp(1.0 + (lfG >= 0.0 ? 0.7 : 1.5) * fm, 0.5, 1.4); }   // (the worked-out light already knows the side it comes from)
         #endif
       }`)
       // the lamps and fires last, after the shared materials' night cooling
@@ -105,7 +115,7 @@ export function taStone({ fresh = false, relief = null, seed = 1, tone = null, c
   m.defines = { ...(fresh ? { FRESH: 1 } : {}), ...(relief ? { RELIEF: 1 } : {}), ...(relief?.paint ? { PAINT: 1 } : {}), ...(fresh && coat ? { COAT: 1 } : {}) }; if (relief?.paint) { Object.assign(u, relief.paint.u); m.polygonOffset = true; m.polygonOffsetFactor = -1; m.polygonOffsetUnits = -2; }   // (before the plain stone it lies against)
   const mx = relief ? relief.MX.toFixed(2) : '1.0', my = relief ? relief.MY.toFixed(2) : '1.0', hs = relief ? (1 / relief.HS).toFixed(4) : '1.0';
   m.onBeforeCompile = (sh) => {
-    Object.assign(sh.uniforms, u);
+    Object.assign(sh.uniforms, u, skinU());
     sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>
       attribute vec2 aS; varying vec2 vS; varying vec3 vWp; varying vec3 vWn;
       #ifdef RELIEF
@@ -127,7 +137,7 @@ export function taStone({ fresh = false, relief = null, seed = 1, tone = null, c
       #endif
       float th(float p) { p = fract(p * 0.1031); p *= p + 33.33; p *= p + p; return fract(p); }
       float gF; vec4 TN(vec2 p, float s) { return textureLod(nTex, p, log2(max(gF * s * 256.0, 1e-3))); }
-      float pick(vec2 p) { vec2 q = mat2(0.8, 0.6, -0.6, 0.8) * p; float n = 1.0 - smoothstep(0.004, 0.022, gF); return 0.5 + (TN(p * vec2(0.83, 0.71) + 0.13, 0.8).r - 0.5) * 0.55 + (TN(q * vec2(1.9, 2.3) + 0.77, 2.1).b - 0.5) * 0.55 * (1.0 - smoothstep(0.012, 0.06, gF)) + (TN(q.yx * vec2(4.3, 5.1) + 0.4, 4.7).g - 0.5) * 0.6 * n; }`)
+      ${SKIN_GLSL}`)
       .replace('#include <color_fragment>', `#include <color_fragment>
       vec3 Ng = normalize(vWn);
       // the noise lies in the terrace's own planes (the face's nearest one), so it does not swirl round a rough face's dips
@@ -136,42 +146,43 @@ export function taStone({ fresh = false, relief = null, seed = 1, tone = null, c
       gF = max(length(fwidth(vWp)), 1e-4);
       float id = vS.x, rg = smoothstep(0.15, 0.85, vS.y), brk = smoothstep(1.2, 1.9, vS.y), shR = 1.0;
       vec2 gp = vec2(dot(vWp, T0), dot(vWp, B0)) + vec2(id * 37.0, id * 11.0);
-      vec4 a = TN(gp * 0.043 + uSeed * 0.17, 0.043), b = TN(gp.yx * vec2(0.17, 0.15) + 0.3, 0.17), d = TN(gp * 0.71 + 0.6, 0.71), e = TN(gp * 3.1, 3.1), r = TN(gp * vec2(0.55, 0.035) + 0.21, 0.55);
-      vec4 fi = TN(gp.yx * 9.7 + 0.37, 9.7); float grain = (e.r - 0.5) * (1.0 - smoothstep(0.004, 0.02, gF)) + (fi.g - 0.5) * (1.0 - smoothstep(0.001, 0.006, gF));
+      // what varies on a face is small and crisp (stone-skin.js: strongest at 1 to 4 cm, as measured on the photographs), and a block has one tone: no clouds
+      vec4 b = TN(gp.yx * vec2(0.17, 0.15) + 0.3, 0.17), d = TN(gp * 0.71 + 0.6, 0.71), e = TN(gp * 3.1, 3.1), fi = TN(gp.yx * 9.7 + 0.37, 9.7); float grain = (e.r - 0.5) * (1.0 - smoothstep(0.004, 0.02, gF)) + (fi.g - 0.5) * (1.0 - smoothstep(0.001, 0.006, gF));
+      vec4 s1 = sk(1.0, gp, 0.93, gF); float k1 = fract(id * 57.31 + 0.13), k2 = fract(id * 91.7 + 0.41), k3 = fract(id * 33.9 + 0.77), wear = 0.0;
       #ifdef FRESH
-        vec3 c = vec3(0.155, 0.16, 0.168) * (0.92 + 0.16 * a.r + 0.1 * (d.g - 0.5) + 0.12 * grain) * (0.95 + 0.1 * id);
+        vec3 c = vec3(0.155, 0.16, 0.168) * (1.0 + 0.05 * (b.r - 0.5) + 0.3 * s1.b + 0.12 * grain) * (0.93 + 0.14 * id);
         // a few pale veins
-        c += 0.022 * (1.0 - smoothstep(0.0, 0.009 + gF, abs(a.g + 0.2 * b.r - 0.62)));
-        c = mix(c, vec3(0.3, 0.295, 0.28) * (0.9 + 0.2 * d.r), rg); float rough = mix(0.16 + 0.06 * d.b, 0.85, rg);
+        c += 0.022 * (1.0 - smoothstep(0.0, 0.009 + gF, abs(b.g * 0.8 + 0.2 * d.r - 0.62)));
+        c = mix(c, vec3(0.3, 0.295, 0.28) * (1.0 + 0.3 * sk(3.0, gp, 0.74, gF).b), rg); float rough = mix(0.19 - 0.2 * s1.b, 0.85, rg);
         #ifdef COAT
-          float coatK = 0.0; ${COAT_GLSL((q, s) => `TN(${q}, ${s})`, 'gp', 'diffuse')} rough = mix(rough, 0.9, coatK); rg = max(rg, coatK * 0.9);
+          float coatK = 0.0; ${COAT_GLSL((q, s) => `TN(${q}, ${s})`, 'gp', 'diffuse', 0.66, 's1.b * 0.4 + sk(1.0, gp * vec2(2.6, 0.34) + 0.4, 1.9, gF).b * 0.7 + sk(1.0, gp * vec2(1.7, 0.21) + 0.9, 3.7, gF).b * 0.5 - 0.14 * smoothstep(0.55, 0.7, sk(0.0, gp + 0.7, 2.3, gF).a)')} rough = mix(rough, 0.9, coatK); rg = max(rg, coatK * 0.9);
         #endif
       #else
-        // the smooth faces: buff-grey, blue-grey where the polish lasts, warm ochre washes, dark run-off
-        vec3 c = mix(vec3(0.60, 0.57, 0.505), vec3(0.64, 0.585, 0.485), smoothstep(0.35, 0.7, a.r * 0.6 + b.g * 0.25 + id * 0.25));
-        c = mix(c, vec3(0.44, 0.445, 0.435), smoothstep(0.5, 0.72, b.b * 0.6 + a.g * 0.4) * 0.24);
-        c *= 0.9 + 0.14 * id + (d.r - 0.5) * 0.15 + (b.r - 0.5) * 0.12 + grain * 0.34;
-        c = mix(c, vec3(0.22, 0.2, 0.175), smoothstep(0.56, 0.86, r.r) * smoothstep(0.4, 0.7, a.b) * 0.3);
-        // each block its own stone: blue grey, buff or pale; a warm wash of iron over it in tongues from its top edge down, dark run-off beside it. The noise is shifted from block to block (gp), so nothing runs on over a joint
-        if (uTone.x + uTone.y > 0.0) { float b1 = fract(id * 57.31 + 0.13), b2 = fract(id * 91.7 + 0.41), b3 = fract(id * 33.9 + 0.77); vec4 tg = TN(gp * vec2(0.33, 0.06) + 0.47, 0.33), pa = TN(gp.yx * 0.37 + 0.19, 0.37); float fr9 = (e.b - 0.5) * 0.16 + (fi.r - 0.5) * 0.1 * (1.0 - smoothstep(0.002, 0.012, gF));
-          float gy = smoothstep(1.02 - uTone.x, 0.94 - uTone.x, 1.0 - b1); gy = max(gy, 0.6 * smoothstep(0.46, 0.76, pa.r * 0.55 + b.r * 0.35 + 0.1 * e.g + fr9) * uTone.x); c = mix(c, vec3(0.345, 0.36, 0.36) * (0.86 + 0.28 * d.r + 0.16 * (b2 - 0.5)), gy * 0.68);
-          c = mix(c, vec3(0.71, 0.665, 0.58) * (0.94 + 0.12 * d.b), 0.55 * smoothstep(0.72, 0.8, b2) * (1.0 - gy));
-          float w1 = tg.r * 0.45 + pa.g * 0.35 + d.a * 0.2 + (b3 - 0.5) * 0.16, wm = smoothstep(0.4, 0.68, w1 + fr9); c = mix(c, mix(vec3(0.62, 0.425, 0.235), vec3(0.7, 0.55, 0.36), smoothstep(0.35, 0.65, d.r)) * (0.9 + 0.2 * e.r), wm * 0.62 * uTone.y);
-          c *= 1.0 - uTone.z * 0.5 * smoothstep(0.48, 0.78, tg.b * 0.65 + pa.b * 0.35 + fr9); c = mix(c, vec3(0.74, 0.71, 0.64), 0.32 * smoothstep(0.57, 0.72, pa.a * 0.45 + d.g * 0.55 + fr9) * (1.0 - rg)); }
+        // the dressed faces (photographs cm/25, 16, 28, 48): one buff tone a block, its edges and patches flaked and pitted in thin scabs
+        vec4 s0 = sk(0.0, gp + 0.37, 1.31, gF), w1 = sk(0.0, gp * vec2(1.0, 0.7) + 0.9, 5.3, gF), w2 = sk(0.0, gp * vec2(1.6, 0.34) + 2.3, 2.9, gF), s3 = sk(3.0, gp, 0.74, gF), s4 = sk(3.0, gp * vec2(1.0, 0.8) + 0.6, 2.7, gF); float jag = (e.g - 0.5) * 0.05 + (d.b - 0.5) * 0.08;
+        wear = clamp(0.08 + 0.3 * k3 * k3 + 0.5 * smoothstep(0.5, 0.6, w1.a + jag + 0.16 * (k3 - 0.5)), 0.0, 1.0); float fine = mix(s1.b, s0.b, wear);
+        vec3 c = mix(vec3(0.585, 0.532, 0.45), vec3(0.61, 0.54, 0.435), k2) * (0.95 + 0.1 * id) * clamp(1.0 + fine * (0.6 + 0.6 * wear) + grain * 0.14, 0.45, 1.35);
+        c = mix(c, c * 1.1 + 0.012, 0.6 * smoothstep(0.5, 0.6, w1.a + jag + 0.16 * (k3 - 0.5)) * (1.0 - rg));   // where the old skin is off: a little paler
+        // iron over it in soft upright runs, the same lightness; some blocks blue grey as a whole; dark run-off in narrow streaks
+        if (uTone.x + uTone.y > 0.0) { float gy = smoothstep(1.03 - uTone.x, 0.97 - uTone.x, k1); c = mix(c, vec3(dot(c, vec3(0.33, 0.45, 0.22))) * vec3(0.96, 0.975, 0.96) * 0.93, gy * 0.7);
+          c = mix(c, c * vec3(1.12, 0.96, 0.78), uTone.y * (1.0 - 0.6 * gy) * (0.25 + 0.6 * smoothstep(0.38, 0.62, w2.a + jag * 0.6))); 
+          // the weather goes over the joints (three judges, 25 Dec: "one colour a block" was wrong as well): remains of the old grey skin with ragged edges, iron where it is off, a whitish film in thin tatters, dark water runs widening downward
+          vec2 gq = vec2(dot(vWp, T0), dot(vWp, B0)); vec4 p1 = sk(0.0, gq * vec2(1.0, 0.62) + 4.1, 3.3, gF), p2 = sk(0.0, gq * vec2(1.0, 0.8) + 7.7, 1.7, gF), p3 = sk(1.0, gq * vec2(1.5, 0.5) + 1.3, 4.3, gF); float jg = jag * 1.5 + (fi.b - 0.5) * 0.03;
+          float gs = smoothstep(0.47, 0.56, p1.a + jg + 0.12 * (k1 - 0.5)) * (0.55 + 0.45 * smoothstep(0.4, 0.52, p2.a + jg)); c = mix(c, vec3(dot(c, vec3(0.33, 0.45, 0.22))) * vec3(0.95, 0.965, 0.94) * 0.86, gs * min(1.0, 0.35 + uTone.x) * 0.8 * (1.0 - 0.6 * rg));
+          c = mix(c, c * vec3(1.1, 0.95, 0.74), (1.0 - gs) * uTone.y * 0.55 * smoothstep(0.45, 0.56, p2.a - jg)); c = mix(c, vec3(0.7, 0.675, 0.62), 0.34 * smoothstep(0.56, 0.62, p3.a + jg * 1.6) * smoothstep(-0.12, 0.1, s1.b + s0.b) * (1.0 - rg));
+          float rn = TN(vec2(gp.x * 1.3, gp.y * 0.045 + k2), 1.3).r * 0.6 + TN(vec2(gp.x * 3.7, gp.y * 0.09 + k3), 3.7).g * 0.4; c *= 1.0 - uTone.z * 0.85 * smoothstep(0.52, 0.76, rn) * smoothstep(0.4, 0.6, p3.a + (p1.a - 0.5) * 0.4); }
         // what stood free since antiquity wears a pale yellow-pink skin of dust, what lay in the debris until the digging of 1930 is pale grey: a sharp line between, block by block a little up or down (Report 2017, pp. 108-112: M; the line's height ours)
         if (uSoil > 0.0) { float hy = taLoc(vWp).y - uSoil - (fract(id * 47.13) - 0.5) * 0.7 - (d.r - 0.5) * 0.25, up9 = smoothstep(-0.05, 0.05, hy); float lm = dot(c, vec3(0.333)); c = mix(c, mix(vec3(lm) * vec3(0.98, 1.0, 1.01) * 1.04, vec3(lm) * vec3(1.21, 1.0, 0.82), up9), 0.6); }
         // small dark pits, each its own size, seen close
         { vec2 pc = gp * 13.0, ci = floor(pc); float pn = th(dot(ci, vec2(1.7, 113.3)) + id * 7.0), pr = 0.05 + 0.13 * fract(pn * 17.0); vec2 pv = fract(pc) - 0.5 - (vec2(fract(pn * 7.3), fract(pn * 31.7)) - 0.5) * 0.5; c *= 1.0 - 0.36 * step(0.86, pn) * (1.0 - smoothstep(pr * 0.5, pr, length(pv))) * (1.0 - smoothstep(0.003, 0.012, gF)); }
-        c = mix(c, vec3(0.6, 0.5, 0.35), smoothstep(0.62, 0.78, a.a * 0.6 + b.r * 0.4) * 0.45);
-        // hairline cracks, and scars where a thin skin has flaked off
-        float ck = (1.0 - smoothstep(0.0, 0.007 + gF * 0.5, abs(TN(gp * vec2(0.13, 0.21) + 0.7, 0.21).r - 0.5) * 0.7)) * smoothstep(0.45, 0.62, b.a) * (1.0 - smoothstep(0.012, 0.045, gF));
-        c *= 1.0 - 0.55 * ck * (1.0 - rg);
-        float scar = smoothstep(0.62, 0.66, d.g * 0.55 + b.g * 0.45) * (1.0 - rg); c = mix(c, vec3(0.57, 0.52, 0.43), scar * 0.5);
-        // pick-dressed: coarse, honey-brown, the pits darker; a break: paler, rawer
-        float pk = pick(gp); vec3 pc = mix(vec3(0.52, 0.45, 0.35), vec3(0.635, 0.585, 0.49), smoothstep(0.3, 0.7, a.r * 0.5 + b.g * 0.5)) * (0.72 + 0.55 * pk) * (0.92 + 0.16 * id);
-        pc = mix(pc, vec3(0.3, 0.28, 0.25), smoothstep(0.55, 0.8, a.b * 0.6 + r.g * 0.4) * 0.45);
-        if (uTone.x + uTone.y > 0.0) pc *= mix(vec3(1.0), c / max(dot(c, vec3(0.333)), 0.05), 0.55) * mix(1.0, dot(c, vec3(0.333)) / 0.53, 0.45);
-        c = mix(c, pc, rg); c = mix(c, vec3(0.62, 0.55, 0.44) * (0.78 + 0.4 * pk), brk * 0.6);
+        // a thin jagged crack through a block here and there, its edges chipped paler
+        { float ly = gp.y / 2.3 + k2 * 5.0, li = floor(ly), h9 = th(li * 3.1 + id * 91.0); if (h9 < 0.6) { float x9 = gp.x, o9 = (fract(ly) - 0.3 - 0.9 * h9) * 2.3 + (h9 * 4.4 - 1.0) * (abs(fract(x9 / 5.0 + k3) - 0.5) - 0.25) * 2.2 + (TN(vec2(x9 * 0.21, h9), 0.21).r - 0.5) * 0.7 + (TN(vec2(x9 * 0.9, h9 + 0.3), 0.9).g - 0.5) * 0.12 + (TN(vec2(x9 * 4.1, h9 + 0.6), 4.1).b - 0.5) * 0.02;
+          float g9 = smoothstep(0.42, 0.6, TN(vec2(x9 * 0.31 + 0.5, h9), 0.31).b), w9 = 0.0022 * g9 * (0.4 + 1.6 * d.r); c *= 1.0 + (0.16 * g9 * (1.0 - smoothstep(0.004, 0.012 + 0.02 * d.g, abs(o9))) - 0.7 * step(1e-4, w9) * (1.0 - smoothstep(w9, w9 + 0.0015 + gF * 0.8, abs(o9))) * min(1.0, w9 / (gF * 0.6 + 1e-4) + 0.15)) * (1.0 - rg); } }
+        // the sides left from the pick: honey brown, gouge beside gouge, dark in the hollows; a break: paler, raw
+        { float fl9 = smoothstep(0.8, 0.95, Ng.y); s3 = mix(s3, vec4(s0.rg * 0.5, s0.b * 0.6, 0.5), fl9); s4 = mix(s4, vec4(w1.rg * 0.3, w1.b * 0.4, 0.5), fl9); }   // what lies flat is trodden, not picked
+        float pk = 0.5 + s3.b * 1.3; vec3 pc = mix(vec3(0.505, 0.445, 0.37), vec3(0.55, 0.495, 0.42), k2) * clamp(1.0 + (s3.b * 1.8 + s4.b * 0.85) * (0.55 + 0.9 * smoothstep(0.4, 0.6, w1.a)), 0.25, 1.5) * (0.93 + 0.14 * id); pc = mix(pc, pc * vec3(1.04, 0.96, 0.86), smoothstep(0.42, 0.6, w1.a + jag));
+        if (uTone.x + uTone.y > 0.0) pc *= mix(vec3(1.0), c / max(dot(c, vec3(0.333)), 0.05), 0.2);
+        c = mix(c, pc, rg); c = mix(c, vec3(0.58, 0.52, 0.425) * clamp(1.0 + s0.b * 1.1 + w1.b * 0.7, 0.4, 1.4), brk * 0.7);
         c = mix(c, vec3(0.46, 0.37, 0.27), 0.45 * (1.0 - smoothstep(0.0, 0.7, taLoc(vWp).y + 0.05)) * step(-0.1, taLoc(vWp).y) + 0.4 * (1.0 - smoothstep(-2.4, -1.9, taLoc(vWp).y)));
         float rough = mix(0.62, 0.95, rg);
       #endif
@@ -203,12 +214,11 @@ export function taStone({ fresh = false, relief = null, seed = 1, tone = null, c
       diffuseColor.rgb *= c;`)
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = rough;')
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
-      { vec2 g = vec2(0.0); float nr = 1.0 - smoothstep(0.02, 0.09, gF);
+      { vec2 g = vec2(0.0);
         #ifndef FRESH
-          float h0 = pick(gp); g += vec2(pick(gp + vec2(0.03, 0.0)) - h0, pick(gp + vec2(0.0, 0.03)) - h0) / 0.03 * (0.004 + 0.02 * rg) * nr; { float q = (1.0 - smoothstep(0.0012, 0.006, gF)); g += (vec2(fi.r, fi.b) - 0.5) * (0.1 + 0.35 * rg) * q + (vec2(e.g, e.b) - 0.5) * (0.035 + 0.4 * rg) * (1.0 - smoothstep(0.004, 0.02, gF)); }
-          g += (vec2(b.r, b.g) - 0.5) * 0.025;
+          g = mix(mix(s1.rg * 0.16, s0.rg * 0.5, wear), (s3.rg * 1.15 + s4.rg * 0.75) * (0.55 + 0.9 * smoothstep(0.4, 0.6, w1.a)), rg) + brk * (w1.rg * 0.8 + s0.rg * 0.4); g += (vec2(b.r, b.g) - 0.5) * 0.02;
         #else
-          g += (vec2(b.r, b.g) - 0.5) * 0.012;
+          g += (vec2(b.r, b.g) - 0.5) * 0.012 + s1.rg * 0.02;
         #endif
         vec3 Nw = normalize(Ng - T0 * g.x - B0 * g.y);
         #ifdef RELIEF
@@ -221,7 +231,7 @@ export function taStone({ fresh = false, relief = null, seed = 1, tone = null, c
         { // the polish: what the face mirrors, the sky above and the sunlit court below, more at a slant
           vec3 V = normalize(cameraPosition - vWp), Nr = normalize((vec4(normal, 0.0) * viewMatrix).xyz), R = reflect(-V, Nr); float fr = 0.035 + 0.6 * pow(1.0 - max(dot(V, Nr), 0.0), 5.0);
           vec3 env = R.y > 0.0 ? mix(vec3(0.62, 0.66, 0.7), vec3(0.2, 0.34, 0.6), smoothstep(0.0, 0.7, R.y)) : vec3(0.42, 0.37, 0.3);
-          { float sk = taSky(vWp); if (sk != 1.0) env = mix(vec3(0.3, 0.27, 0.235), vec3(0.42, 0.42, 0.42), clamp(sk - 0.75, 0.0, 1.0)) * (0.8 + 0.25 * R.y); }   // indoors: the pale walls, no horizon
+          { float sk = taSky(vWp); if (sk != 1.0) env = mix(vec3(0.3, 0.27, 0.235), vec3(0.42, 0.42, 0.42), clamp(sk - 0.75, 0.0, 1.0)) * (0.8 + 0.25 * R.y); if (sk != 1.0 && lfG >= 0.0) env *= min(lfG, 1.0) * 0.55; }   // indoors: the pale walls, no horizon
           reflectedLight.indirectSpecular += env * fr * (1.0 - rg) * mix(1.0, 0.03, clamp(taNight, 0.0, 1.0)); }
         #endif`);
   };

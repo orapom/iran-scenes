@@ -18,6 +18,7 @@
 //  - the gravel floor and forecourt, the start of the avenue east between its low niched walls;
 //  - today's timber boardwalk through both doorways and south toward the Apadana, the glass screens on steel posts
 //    round the colossi's plinths, floodlights in the ground (the gate is floodlit at night).
+import { roomLight } from './room-light.js';
 import { gateTexts } from './gate-texts.js';
 import { terraceSoil } from './terrace-soil.js';
 import { Group, Mesh, BufferGeometry, Float32BufferAttribute, LOD, PlaneGeometry, CylinderGeometry, BoxGeometry, InstancedMesh, Object3D, MeshBasicMaterial, Vector3, MathUtils } from 'three';
@@ -187,7 +188,8 @@ export function gate(M, complete = false) {
       const l = complete ? 1.2 + Rc() * 0.6 : 0.9 + R() * 1.6, gap = complete ? 0 : R() < 0.4 ? 0.6 + R() * 2.5 : 0;
       if (gap) { d += gap; continue; }
       const a = d, b = Math.min(L, d + l), h = complete ? 0.52 : 0.52 - (R() < 0.3 ? R() * 0.25 : 0);
-      const pa = [x0 + ex * a, z0 + ez * a], pb = [x0 + ex * b, z0 + ez * b], nx = -ez * 0.52, nz = ex * 0.52;
+      const pa = [x0 + ex * a, z0 + ez * a], pb = [x0 + ex * b, z0 + ez * b], nx = ez * 0.52, nz = -ex * 0.52;   // out into the room (until 25 Dec 2026 they stood inside the walls)
+     
       blocks.box(Math.min(pa[0], pb[0], pa[0] + nx), Math.max(pa[0], pb[0], pa[0] + nx), 0, h, Math.min(pa[1], pb[1], pa[1] + nz), Math.max(pa[1], pb[1], pa[1] + nz), bid++);
       d = b + 0.02;
     }
@@ -432,5 +434,6 @@ export function gate(M, complete = false) {
   site.userData.ready = Promise.all(figs.map((f) => sculpt(f.far).then((g) => { f.lod.addLevel(mk(g), 70); shadowDirty = true; return f; })))
     .then(() => Promise.all(figs.map(nearOf)))
     .then(() => { figs.forEach(fineOf); site.userData.figuresDone = true; });
+  if (complete) roomLight(site, { box: [19.5, 58.5, -0.6, 18.4, -19, 19], floor: 0.04, roof: 17.4, h: 0.5, eye: 0.58 }, { ceil: [16.56, 16.9], dark: [[26.2, 51.5, 15.6, 17.1, -12.6, 12.6], ...[26.2, 50.8].flatMap((x) => [-12.6, 11.9].map((z) => [x, x + 0.7, 0.6, 17.1, z, z + 0.7]))] });
   return site;
 }

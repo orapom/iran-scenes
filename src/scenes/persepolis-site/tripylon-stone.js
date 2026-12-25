@@ -11,7 +11,8 @@ import { sunPicture, sunUniforms } from './sun-picture.js';
 export const NLT = HDS.NLD;                 // lamps (the shared shader loops over as many)
 const SIZE = 4096, HALF = 50, FAR = 420;    // the map's size and depth are the shared shader's own (its bias rests on them)
 export const tpU = sunUniforms(NLT, [1.0, 0.56, 0.25]);
-const PIC = sunPicture({ u: tpU, size: SIZE, half: HALF, far: FAR, centre: () => toSite(TP.cx - 8, 4, TP.cz + 2) });
+const PIC = sunPicture({ u: tpU, size: SIZE, half: HALF, far: FAR, centre: () => toSite(TP.cx - 8, 4, TP.cz + 2),
+  field: { box: [TP.cx - 24, TP.cx + 24, yF - 1, yF + 13.4, TP.cz - 21, TP.cz + 30], floor: yF, roof: yF + 11, h: 0.6 } });
 export const casts = PIC.casts, hook = PIC.hook;
 export const nearTo = (cam, u, v, d = 95) => { const a = cam.matrixWorld.elements, p = toSite(TP.cx + u, 0, TP.cz + v); return Math.hypot(a[12] - p.x, a[14] - p.z) < d; };
 
@@ -38,12 +39,12 @@ function here(m) {
 }
 // the doorways' stone (photographs): under the grey skin it has weathered amber in tall patches, and long branching cracks run down it, dark, between lens-shaped flakes
 function amber(m, k) {
-  const prev = m.onBeforeCompile, ck = m.customProgramCacheKey, at = 'c *= 0.9 + 0.2 * s3.a;';
+  const prev = m.onBeforeCompile, ck = m.customProgramCacheKey, at = '/*hadish*/';
   m.onBeforeCompile = (sh, r) => { prev(sh, r); if (!sh.fragmentShader.includes(at)) throw new Error('tripylon-stone: the shared stone has changed its shape'); sh.fragmentShader = sh.fragmentShader.replace(at, at + `
           { vec4 a1 = TN(gp * vec2(0.34, 0.07) + 0.63, 0.34), a2 = TN(gp * vec2(0.42, 0.028) + 0.27, 0.42), a3 = TN(gp * vec2(2.1, 0.7) + 0.19, 2.1);
-            float am = up * smoothstep(0.4, 0.62, a1.r * 0.6 + a1.b * 0.4) * ${k.toFixed(2)}; c = mix(c, dot(c, vec3(0.34, 0.4, 0.26)) * vec3(1.28, 0.97, 0.64), am * 0.75);
+            float am = up * smoothstep(0.4, 0.62, a1.r * 0.6 + a1.b * 0.4) * ${k.toFixed(2)}; c = mix(c, dot(c, vec3(0.34, 0.4, 0.26)) * vec3(1.2, 0.975, 0.74), am * 0.55);
             float w = 0.010 + gF * 0.35, wob = 0.05 * a3.r, v1 = abs(fract((a2.r + wob) * 4.0) - 0.5) * 0.25, vn1 = 1.0 - smoothstep(0.0, w, v1), v2 = 1.0 - smoothstep(0.0, w * 0.8, abs(a2.b + wob - 0.55));
-            float ve = up * max(vn1 * smoothstep(0.42, 0.58, a1.g), v2) * (1.0 - smoothstep(0.008, 0.035, gF)) * (0.4 + 0.6 * ${k.toFixed(2)}); c *= 1.0 - 0.6 * ve; c = mix(c, c * vec3(1.1, 0.92, 0.75), ve * 0.6); }`); };
+            float ve = up * max(vn1 * smoothstep(0.42, 0.58, a1.g), v2) * (1.0 - smoothstep(0.008, 0.035, gF)) * (0.4 + 0.6 * ${k.toFixed(2)}); c *= 1.0 - 0.38 * ve; c = mix(c, c * vec3(1.08, 0.94, 0.8), ve * 0.4); }`); };
   m.customProgramCacheKey = () => ck.call(m) + '-amber' + k; return m;
 }
 export const stone = (o = {}) => { const m = here(HDS.stone(o)); return o.amber && !o.fresh ? amber(m, o.amber) : m; }, ground = (mode, p) => here(HDS.ground(mode, p)), lit = (m, o) => here(HDS.lit(m, o));

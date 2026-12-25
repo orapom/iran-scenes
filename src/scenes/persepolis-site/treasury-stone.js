@@ -14,7 +14,8 @@ export const NLR = HDS.NLD;                  // lamps (the shared shader loops o
 const SIZE = 4096, HALF = 128, FAR = 420;    // the map's size and depth are the shared shader's own (its bias rests on them)
 export const trU = { ...sunUniforms(NLR, [1.0, 0.56, 0.25]),
   trLb: { value: Array.from({ length: NLR }, () => new Vector4(-1e4, 1e4, -1e4, 1e4)) } };   // each lamp's own room, terrace x0, x1, z0, z1: walls stop its light
-const PIC = sunPicture({ u: trU, size: SIZE, half: HALF, far: FAR, centre: () => toSite(141, 0, 272) });
+const PIC = sunPicture({ u: trU, size: SIZE, half: HALF, far: FAR, centre: () => toSite(141, 0, 272),
+  field: [{ box: [131, 173, yT - 1, yT + 9.2, 244, 334], floor: yT, roof: yT + 7.5, h: 0.6 }, { box: [T_AT[0] - 2, T_AT[0] + 78, yT - 1, yT + 12.6, T_AT[1] - 2, T_AT[1] + 134], floor: yT, roof: yT + 10, h: 0.8 }] });
 export const casts = PIC.casts, hook = PIC.hook;
 export const nearTo = (cam, x, z, d = 95) => { const a = cam.matrixWorld.elements, p = toSite(x, 0, z); return Math.hypot(a[12] - p.x, a[14] - p.z) < d; };
 
@@ -78,14 +79,14 @@ export const roomSoil = () => tint(soil(), 'room', 'c = mix(c, vec3(0.5, 0.39, 0
 // the caps: earth, lime and chopped straw, rough as a doormat, washed pale on top; the upright faces smoother and more ochre, stained at the foot
 // side: a tint of its own for the upright faces (the eastern wall is a duller brown than the low footings: photograph treasury/cm/07)
 export const capLook = (m, y = yT, side = [0.98, 0.93, 0.87]) => tint(m, 'cap' + f(y) + side.join('_'), `
-      { float up = smoothstep(0.25, 0.75, vWn.y); vec2 p9 = vWp.xz; vec4 r1 = ggSlow(p9, 0.61), r3 = ggSlow(p9, 0.053), r4 = ggSlow(p9, 0.27); float n9 = 1.0 - smoothstep(0.05, 0.4, fw);
-        // the coat's own grain, and where it has gone the lumpy crust of the core under it, a hand to an arm wide
-        vec4 r2 = ggFree(ggE, GGA * p9 / 2.6, r4.b, 0.6), r5 = ggFree(ggE, GGB * p9 / 9.0, r4.r, 0.7); float crustK = smoothstep(0.5, 0.62, r3.b * 0.65 + r4.a * 0.35), rk = (r2.b * 2.0 - 1.0) * 1.1 + (r5.b * 2.0 - 1.0) * (0.35 + 0.8 * crustK) * n9 + (r1.r - 0.5) * 0.16 * n9;
-        vec3 capC = mix(vec3(0.60, 0.485, 0.375), vec3(0.52, 0.405, 0.3), smoothstep(0.35, 0.7, r3.r * 0.6 + r4.b * 0.4)); capC = mix(capC, vec3(0.45, 0.35, 0.265), 0.6 * crustK) * (1.0 + rk); capC = mix(capC, vec3(0.65, 0.555, 0.45), 0.35 * smoothstep(0.55, 0.75, r4.g) * (1.0 - crustK));
-        vec3 sideC = c * vec3(${side.map(f).join(', ')}); float hf = vWp.y - (${f(y)}); sideC *= 1.0 - 0.22 * (1.0 - smoothstep(0.0, 0.3, hf)) * step(-0.4, hf);
-        // straw showing in the coat; the lip rubbed through to the darker mud here and there
-        { vec2 sq = mat2(0.6, 0.8, -0.8, 0.6) * vWp.xz; float st = max(smoothstep(0.71, 0.8, NZ(vWp.xz * vec2(1.3, 9.0)).r), smoothstep(0.71, 0.8, NZ(sq * vec2(9.0, 1.3)).b)) * (1.0 - smoothstep(0.004, 0.02, fw)); capC = mix(capC, vec3(0.8, 0.7, 0.5), 0.45 * st); float lipK = smoothstep(0.2, 0.55, vWn.y) * (1.0 - smoothstep(0.6, 0.92, vWn.y)); capC *= 1.0 - 0.3 * lipK * smoothstep(0.5, 0.68, r4.r * 0.6 + r1.g * 0.4); }
-        c = mix(sideC, capC, up); bump += ((r2.rg * 2.0 - 1.0) * 0.9 + (r5.rg * 2.0 - 1.0) * (0.4 + 0.9 * crustK) * n9) * up; }`);
+      { vec2 p9 = vWp.xz; vec4 r1 = ggSlow(p9 + vWp.y, 2.3); float up = smoothstep(0.2, 0.8, vWn.y + (r1.r - 0.5) * 0.7); vec4 r3 = ggSlow(p9, 0.053);
+        // pale straw-coloured crumbs of 1 to 4 cm, darker where the crust has come off in ragged pieces, washed paler along the crest (photographs treasury/cm/23, 29: contrast 27 % at 2 cm, 7 at 16)
+        vec4 k1 = sk(2.0, GGA * p9, 0.97, fw), k2 = sk(0.0, GGB * p9 + 0.3, 1.9, fw), k3 = sk(0.0, p9 + 0.7, 7.9, fw), k4 = sk(2.0, GGB * p9 + 0.6, 2.3, fw); vec4 k0 = sk(2.0, GGA * p9 + 0.2, 0.41, fw); float jg = (r1.g - 0.5) * 0.1, crustK = smoothstep(0.55, 0.6, k3.a + jg), rk = k1.b * 0.9 + k2.b * (0.45 + 0.9 * crustK) + k4.b * 0.4 + k0.b * 0.9 * nearK;
+        vec3 capC = vec3(0.665, 0.565, 0.465) * (0.94 + 0.12 * r3.r); capC = mix(capC, vec3(0.52, 0.415, 0.315), 0.6 * crustK) * clamp(1.0 + rk, 0.35, 1.45); capC = mix(capC, vec3(0.8, 0.7, 0.52), 0.4 * smoothstep(0.12, 0.26, max(k1.b, k0.b)) * nearK);
+        // the upright faces: the redder brown of a coat the sun does not bleach, stained at the foot; the lip rubbed through to the darker mud here and there
+        vec3 sideC = c * vec3(${side.map(f).join(', ')}) * 1.04; float hf = vWp.y - (${f(y)}); sideC *= 1.0 - 0.22 * (1.0 - smoothstep(0.0, 0.3, hf + jg)) * step(-0.4, hf);
+        { float lipK = smoothstep(0.2, 0.55, vWn.y) * (1.0 - smoothstep(0.6, 0.92, vWn.y)); capC *= 1.0 - 0.25 * lipK * smoothstep(0.52, 0.56, k2.a + jg); }
+        c = mix(sideC, capC, up); bump = mix(bump, k1.rg * 0.5 + k2.rg * (0.45 + 0.5 * crustK) + k4.rg * 0.3 + k0.rg * 0.4, up); }`);
 export const mudCap = () => capLook(ground('mud', {}, 'today'));
 // painted plaster and timber: a flat colour with the hand's unevenness: col [r, g, b]
 export const painted = (col, era = 'today', rough = 0.55) => { const m = ground('plaster', { foot: -90, top: 190 }, era); tint(m, 'paint' + col.join('_') + rough, `c = vec3(${col.map(f).join(', ')}) * (0.9 + 0.2 * NZ(q0()).r); rough = ${f(rough)};`); const p2 = m.onBeforeCompile; m.onBeforeCompile = (sh, r) => { p2(sh, r); sh.fragmentShader = sh.fragmentShader.replace('void main() {', 'vec2 q0() { return vWp.xz * 0.7 + vWp.yy * 0.45; }\nvoid main() {'); }; return m; };

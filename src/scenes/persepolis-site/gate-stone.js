@@ -14,6 +14,7 @@
 import { COAT_GLSL } from './stone-coat.js';
 import { MeshStandardMaterial, Color, Vector4, Matrix4 } from 'three';
 import { noiseTex, lampU, DAY_GLSL } from './stone.js';
+import { SKIN_GLSL, skinU } from './stone-skin.js';
 
 export const GLAMPS = 16;
 export const gateLampU = { gLampP: { value: Array.from({ length: GLAMPS }, () => new Vector4(0, -999, 0, 0)) }, gLampD: { value: Array.from({ length: GLAMPS }, () => new Vector4(0, 1, 0, 0.5)) },
@@ -87,7 +88,7 @@ export const LAT_GLSL = `
   float latH(vec2 q, float kind, out float dip) { dip = 0.0; return kind < 1.5 ? lockH(q) : kind < 2.5 ? wingH(vec2(q.x / 23.0, q.y), dip) : kind < 3.5 ? 0.5 + 0.5 * cos(q.y * 6.2832) : rosH(q); }
 `;
 const COMMON = `
-  uniform sampler2D nTex; uniform float gSeed; uniform float courseY[12];
+  uniform sampler2D nTex; uniform float gSeed; uniform float courseY[12];${SKIN_GLSL}
   varying vec3 vWp; varying vec3 vOp; varying vec3 vOn; varying vec3 vM0; varying vec3 vM1; varying vec3 vM2;
   #ifdef HAS_F
     varying vec4 vF; varying float vB;
@@ -168,7 +169,7 @@ export function gateMaterial(mode, opts = {}) {
   const m = new MeshStandardMaterial({ color: 0xffffff, roughness: 0.9, metalness: 0, ...(opts.params || {}) });
   const u = { nTex: { value: noiseTex() }, gSeed: { value: opts.seed ?? 1 }, courseY: { value: (opts.courses || []).concat(Array(12).fill(-99)).slice(0, 12) } };
   m.onBeforeCompile = (sh) => {
-    Object.assign(sh.uniforms, u, lampU, gateLampU);
+    Object.assign(sh.uniforms, u, lampU, gateLampU, skinU());
     sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>
       varying vec3 vWp; varying vec3 vOp; varying vec3 vOn; varying vec3 vM0; varying vec3 vM1; varying vec3 vM2;
       #ifdef HAS_F
@@ -206,7 +207,8 @@ export function gateMaterial(mode, opts = {}) {
       // the stone's plane for its grain: by the face's main axis in the object's frame
       vec3 an = abs(On); vec2 gp = an.x > an.y && an.x > an.z ? vOp.zy : an.z > an.y ? vOp.xy : vOp.xz;
       #ifdef MODE_CARVE
-        gp = vec2(vWp.x * 0.7 + vWp.z * 0.7, vWp.y);   // the figures: the jamb's own grain, continuous over the curves
+        // the figures: the side's or the front's plane, whichever the hide faces, passing into each other along a ragged line (one slanting plane for both drew the grain out into long level smears where a flank turns)
+        { float rg9 = NZ(vec2(vOp.x + vOp.z, vOp.y) * 1.3).r + NZ(vec2(vOp.x - vOp.z, vOp.y) * 4.1).g * 0.5 - 0.75; gp = an.y > 0.8 ? vOp.xz : an.x + rg9 * 0.5 > an.z ? vOp.zy + 3.1 : vOp.xy; }
       #endif
       gp += vec2(gSeed * 3.7, gSeed * 1.3);
       vec4 n1 = NZ(gp * 0.021), n2 = NZ(gp * 0.09 + 0.31), n3 = NZ(gp * 0.37 + 0.77), n4 = NZ(gp * vec2(0.11, 0.022) + 0.5), n5 = nearK > 0.0 ? NZ(gp * 1.7 + 0.13) : vec4(0.5);   // fine grain only close up
@@ -226,25 +228,33 @@ export function gateMaterial(mode, opts = {}) {
       // the faces like veins, mostly level; honey and rust stains in washes and runs below the beds; the lower parts greyer
       float bk = bid - 0.5, tone = 0.95 + 0.05 * bk + (n2.r - 0.5) * 0.14 + (n3.g - 0.5) * 0.1;
       vec3 c = vec3(0.585, 0.512, 0.415) * tone;
-      float hi = smoothstep(2.0, 9.0, vWp.y), flake = 0.0, vein = 0.0;
+      float hi = smoothstep(2.0, 9.0, vWp.y), flake = 0.0, vein = 0.0; vec2 skB = vec2(0.0);
       #ifndef FRESH
-      { vec4 s1 = NZ(gp * vec2(0.13, 0.3) + 0.17), s2 = NZ(gp * vec2(0.43, 0.9) + 0.63);
-        float sk = s1.r * 0.62 + s2.g * 0.38 + bk * 0.05 - 0.02 * hi, ew = 0.006 + 0.25 * fw;
-        float skin = smoothstep(0.49 - ew, 0.49 + ew, sk);                                     // the grey skin still on
-        flake = 1.0 - skin;
-        c = mix(c, vec3(0.455, 0.425, 0.38) * (0.92 + 0.16 * n3.b) * tone, skin * 0.8);
-        c = mix(c, vec3(0.34, 0.328, 0.31), smoothstep(0.6, 0.75, s1.b * 0.6 + n2.a * 0.4) * skin * 0.45);   // darker crust in patches
-        // the chipped edge of the skin, and finer cracks healed pale: thin lines, broken here and there
-        float ln = 1.0 - smoothstep(0.004, 0.022 + 0.3 * fw, abs(sk - 0.49)), ln2 = 1.0 - smoothstep(0.004, 0.013 + 0.3 * fw, abs(s1.a * 0.7 + s2.b * 0.3 - 0.5));
-        vein = max(ln * smoothstep(0.36, 0.5, n2.b), ln2 * smoothstep(0.5, 0.62, n1.a) * 0.8);
-        c = mix(c, vec3(0.74, 0.68, 0.585), vein * 0.7);
-        // honey and rust: broad washes on the flaked parts, runs down from the beds
-        float wash = smoothstep(0.48, 0.72, n4.r * 0.55 + n1.b * 0.45) * (0.35 + 0.65 * flake);
+      // (25 Dec 2026, beside cm-g02, cm-g03, cm-lamassus, fk-02, fl-sphinx1: what varies is crisp and small, stone-skin.js; the skin's edges are ragged and have no rim; before: outlined patches like camouflage, dots in a grid)
+      { vec4 k0 = sk(0.0, gp + 0.37, 1.31, fw), k1 = sk(1.0, gp, 0.93, fw), p1 = sk(0.0, gp * vec2(0.8, 1.15) + 4.1, 4.7, fw), p2 = sk(0.0, gp * vec2(1.0, 0.8) + 7.7, 1.9, fw), p3 = sk(1.0, gp * vec2(1.5, 0.5) + 1.3, 4.3, fw); float jag = (n5.g - 0.5) * 0.05 * nearK + (n3.b - 0.5) * 0.1;
+        // the grey skin, gone thin or off by steps
+        float skin = smoothstep(0.42, 0.5, p1.a + jag + bk * 0.1 - 0.02 * hi), thin = smoothstep(0.42, 0.55, p2.a - jag * 0.7); flake = 1.0 - skin;
+        c = vec3(0.565, 0.503, 0.412) * tone; vec3 gy = vec3(0.446, 0.449, 0.43) * (0.96 + 0.08 * n2.b) * tone; c = mix(c, gy, skin * (0.68 + 0.3 * thin)); c = mix(c, vec3(0.375, 0.365, 0.335), smoothstep(0.55, 0.66, p2.a * 0.5 + p1.a * 0.5 + jag) * skin * 0.4);
+        c *= clamp(1.0 + mix(k1.b, k0.b, 0.35 + 0.65 * flake) * (0.65 + 0.45 * flake) + p1.b * 0.3 + p2.b * 0.25, 0.45, 1.4); skB = (k1.rg * 0.10 + k0.rg * (0.07 + 0.16 * flake) + p1.rg * 0.06) * (1.0 - smoothstep(0.006, 0.05, fw));
+        // iron: upright runs of honey and rust from the beds down, stronger where the skin is off; whole blocks of the jambs' ends and outer faces gone orange (cm-allnations, fk-06, fk-12), the passages grey
+        float rn = NZ(vec2(gp.x * 0.43, gp.y * 0.05) + 0.37).r * 0.5 + NZ(vec2(gp.x * 1.7, gp.y * 0.08) + 0.7).g * 0.3 + NZ(vec2(gp.x * 5.9, gp.y * 0.13) + 0.1).b * 0.2, field9 = smoothstep(0.5, 0.64, NZ(vec2(gp.x * 0.13, gp.y * 0.07) + 0.83).g * 0.7 + n2.g * 0.3 + jag * 0.5), wash = max(smoothstep(0.5, 0.62, rn + jag * 0.4) * (0.35 + 0.4 * flake), field9 * (0.55 + 0.4 * rn + 0.2 * flake));
         #ifdef MODE_BLOCK
-          // the jambs' ends and outer faces: whole blocks gone honey-orange (cm-allnations, fk-06), the passages grey
-          wash = max(wash, smoothstep(0.42, 0.62, bid * 0.6 + n1.g * 0.4) * (0.3 + 0.7 * flake) * step(0.5, abs(On.x)));
+          wash = max(wash, smoothstep(0.42, 0.62, bid * 0.6 + n1.g * 0.4) * (0.45 + 0.35 * flake + 0.2 * thin) * step(0.5, abs(On.x)));
         #endif
-        c = mix(c, vec3(0.68, 0.455, 0.25) * (0.92 + 0.16 * n3.b), wash * 0.6);
+        c = mix(c, c * vec3(1.32, 0.985, 0.62), wash * 0.78);
+        // thin dark water runs, single and in bunches; a whitish film in tatters
+        { float w1 = NZ(vec2(gp.x * 2.3, gp.y * 0.045) + 0.55).b * 0.55 + NZ(vec2(gp.x * 7.1, gp.y * 0.07) + 0.21).r * 0.45; c *= 1.0 - 0.42 * smoothstep(0.54, 0.68, w1) * smoothstep(0.45, 0.6, n1.a * 0.6 + p3.a * 0.4) * (1.0 - abs(On.y)); }
+        c = mix(c, vec3(0.68, 0.65, 0.585), 0.3 * smoothstep(0.55, 0.61, p3.a + jag * 1.2) * smoothstep(-0.1, 0.1, k1.b + k0.b));
+        // cracks healed pale, the mark of this gate (cm-g02, cm-lamassus, fl-sphinx1): one connected net of long level cells, its lines wandering, thick and crumbly here, a hair or gone there; a dark hair in the middle of some
+        { vec2 q9 = vec2(gp.x * 1.25, gp.y * 2.4) + gSeed * 3.1; q9 += (vec2(NZ(gp * 0.047 + 0.2).r, NZ(gp * 0.047 + 0.6).g) - 0.5) * 1.5 + (vec2(NZ(gp * 0.21).b, NZ(gp * 0.21 + 0.4).r) - 0.5) * 0.36 + (vec2(NZ(gp * 1.1).r, NZ(gp * 1.1 + 0.3).b) - 0.5) * 0.07;
+          vec2 b9 = floor(q9), m1 = vec2(0.0), m2 = vec2(0.0); float d1 = 9.0, d2 = 9.0;
+          for (int i = 0; i < 9; i++) { vec2 o = vec2(float(i % 3) - 1.0, float(i / 3) - 1.0), u = b9 + o; vec2 r = u + 0.12 + 0.76 * vec2(h1(dot(u, vec2(1.0, 57.3))), h1(dot(u, vec2(41.7, 1.0)) + 9.0)) - q9; float d = dot(r, r);
+            if (d < d1) { d2 = d1; m2 = m1; d1 = d; m1 = r; } else if (d < d2) { d2 = d; m2 = r; } }
+          float e9 = dot(0.5 * (m1 + m2), normalize(m2 - m1 + 1e-5)) * 0.52;   // metres to the line between two cells, about
+          float on = smoothstep(0.38, 0.52, NZ(gp * 0.05 + 0.13).b * 0.7 + n3.g * 0.3), wd = (0.0015 + 0.02 * n3.a * n3.a * (0.5 + n5.g)) * on;
+          vein = (1.0 - smoothstep(wd * 0.35, wd + 0.003 + fw * 0.8, e9)) * min(1.0, wd / (fw * 0.6 + 1e-4)) * (0.65 + 0.7 * (p3.a - 0.2));
+          c *= 1.0 - 0.4 * smoothstep(0.5, 0.6, n2.a) * (1.0 - smoothstep(0.0008, 0.002 + fw * 0.7, e9)) * min(1.0, 0.002 / (fw + 1e-4)); }
+        c = mix(c, vec3(0.74, 0.71, 0.64), vein * 0.75);
       }
       #if defined(MODE_BLOCK) || defined(MODE_CARVE)
         // the jambs' broken outer parts honey-orange all over (fk-06, cm-g04); the breaks fresh and rough
@@ -261,7 +271,7 @@ export function gateMaterial(mode, opts = {}) {
         c = vec3(0.475, 0.438, 0.385) * (0.96 + 0.08 * bid) * (0.95 + 0.1 * n2.r);
         c = mix(c, vec3(0.39, 0.372, 0.345), smoothstep(0.5, 0.75, NZ(gp * vec2(0.05, 0.33) + 0.4).g) * 0.35);
         c = mix(c, vec3(0.6, 0.56, 0.5), (1.0 - smoothstep(0.002, 0.008 + 0.3 * fw, abs(n1.b * 0.6 + n3.g * 0.4 - 0.5))) * 0.22);
-        { float coatK = 0.0; ${COAT_GLSL((q) => `NZ(${q})`, 'gp', 'diffuse')} }
+        { float coatK = 0.0; ${COAT_GLSL((q) => `NZ(${q})`, 'gp', 'diffuse', 0.66, 'sk(1.0, gp, 0.93, fw).b * 0.4 + sk(1.0, gp * vec2(2.6, 0.34) + 0.4, 1.9, fw).b * 0.7 + sk(1.0, gp * vec2(1.7, 0.21) + 0.9, 3.7, fw).b * 0.5 - 0.14 * smoothstep(0.55, 0.7, sk(0.0, gp + 0.7, 2.3, fw).a)')} }
       #endif
       // streaks: run-off down the faces
       float streak = smoothstep(0.62, 0.9, NZ(vec2(gp.x * 0.35, vWp.y * 0.018) + 0.2).b);
@@ -270,9 +280,16 @@ export function gateMaterial(mode, opts = {}) {
       #endif
       float rough = 0.88;
       vec3 bumpN = vec3(0.0);   // perturbation of the normal in the object frame
+      #ifndef FRESH
+        #ifdef HAS_F
+        bumpN.xy = skB * 1.6;   // (the face's own frame)
+        #else
+        bumpN = an.x > an.y && an.x > an.z ? vec3(0.0, skB.y, skB.x) : an.z > an.y ? vec3(skB.x, skB.y, 0.0) : vec3(skB.x, 0.0, skB.y);
+        #endif
+      #endif
       // pits and fine grain close up
       vec2 pc = floor(gp * 11.0); float pd = length(fract(gp * 11.0) - 0.5 - (vec2(h2(pc + 1.3), h2(pc + 2.7)) - 0.5) * 0.5);
-      float pit = step(0.86, h2(pc + gSeed)) * smoothstep(0.16, 0.03, pd) * nearK;
+      float pr = 0.03 + 0.11 * fract(h2(pc + gSeed) * 17.0), pit = step(0.88, h2(pc + gSeed)) * (1.0 - smoothstep(pr * 0.5, pr, pd)) * nearK * nearK;
       #ifdef FRESH
       pit = 0.0;
       #endif
@@ -287,7 +304,7 @@ export function gateMaterial(mode, opts = {}) {
           c = mix(c, c * vec3(1.06, 1.02, 0.96), e * 0.35);
           float lineK = (1.0 - smoothstep(0.004, 0.004 + fw * 1.2, jd));
           // the beds (horizontal joints) read; the upright joints are tight and faint (photos from the NW and SW)
-          float jw = 0.12 + 0.88 * step(ev, eu);
+          float flat9 = step(0.8, abs(On.y)), jw = mix(0.12 + 0.88 * step(ev, eu), 0.9, flat9); lineK *= mix(1.0, min(1.0, 0.009 / (fw * 1.2 + 0.001)), flat9);   // a floor's joints are alike both ways, and thin out with distance (they stood as broken dashes)
           c *= 1.0 - (0.42 * lineK + 0.05 * (1.0 - smoothstep(0.0, 0.03 + fw, jd))) * jw;
           // the arris rounded: tilt the normal toward the nearer edge
           vec2 dir = eu < ev ? vec2(vF.x < vF.z - vF.x ? -1.0 : 1.0, 0.0) : vec2(0.0, vF.y < vF.w - vF.y ? -1.0 : 1.0);
@@ -315,11 +332,6 @@ export function gateMaterial(mode, opts = {}) {
           #else
           c = mix(c, vec3(0.66, 0.595, 0.5), 0.35 * (1.0 - smoothstep(0.002, chip * 1.6 + fw, dy)) * smoothstep(0.45, 0.6, n2.a * 0.5 + n3.a * 0.5)); c *= 1.0 - 0.42 * (1.0 - smoothstep(0.002, 0.002 + fw * 1.1, dy)); }   // the bed's edges chipped pale
           #endif
-      #endif
-      // cracks: thin dark lines where two noise fields meet, mostly upright
-      #ifndef FRESH
-      if (fw < 0.06) { float cr = abs(NZ(vec2(gp.x * 0.5, gp.y * 0.12) + 0.61).g - 0.5); float crk = (1.0 - smoothstep(0.0, 0.006 + fw * 0.6, cr)) * smoothstep(0.55, 0.7, n2.b);
-        c *= 1.0 - 0.45 * crk * (1.0 - smoothstep(0.01, 0.06, fw)); }
       #endif
       #ifdef HAS_REG
         // the carving: the pattern of the region, blended over the three planes of the figure's frame

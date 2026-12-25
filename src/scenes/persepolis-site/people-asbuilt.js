@@ -2,6 +2,8 @@
 // reliefs: Persians in long robes with fluted hats and lances held upright before them, on both sides of doorways and stairs; Medes in tunic and trousers with round felt caps; ushers with a staff leading the
 // first man of each delegation by the hand; attendants with towel, flask and dishes. Their numbers and places: a judgement (A). The throne stands empty: no king is made up here.
 // The figures, their pleated robes, fluted hats, felt caps, lances, shields, quivers and staffs are the shared library's (src/lib/people.js); only the dishes and vessels in their arms are put on here.
+import { nowField, FIELD_GLSL, FIELD_LIT } from './light-field.js';
+import { lampU } from './stone.js';
 import { Vector3, CylinderGeometry, Group, InstancedMesh, Matrix4, Object3D, SphereGeometry, Float32BufferAttribute, MeshStandardMaterial, Color } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { makePeople } from '../../lib/people.js';
@@ -52,7 +54,7 @@ const THINGS = {
   load2: () => paint(new CylinderGeometry(0.16, 0.16, 0.4, 14).rotateZ(Math.PI / 2).scale(1, 0.8, 0.9), '#93703a', (x) => (Math.abs(Math.abs(x) - 0.12) < 0.03 ? 0.6 : 1)).translate(0, 1.05, 0.33),
 };
 // a crowd's materials under a roof: the sun does not reach in (the library's figures know only the scene's lights); k: how much of sun and sky is left
-function indoors(root, k, tag) { root.traverse((o) => { const m = o.material; if (!m || m.isMeshBasicMaterial || m.userData.indoors) return; m.userData.indoors = tag; const prev = m.onBeforeCompile, ck = m.customProgramCacheKey; m.onBeforeCompile = (sh, r) => { prev?.call(m, sh, r); sh.fragmentShader = sh.fragmentShader.replace('#include <lights_fragment_end>', `#include <lights_fragment_end>\n reflectedLight.directDiffuse *= ${k[0].toFixed(3)}; reflectedLight.directSpecular *= ${k[0].toFixed(3)}; reflectedLight.indirectDiffuse *= ${k[1].toFixed(3)};`); }; m.customProgramCacheKey = () => (ck ? ck.call(m) : '') + tag; m.needsUpdate = true; }); }
+function indoors(root, k, tag) { root.traverse((o) => { const m = o.material; if (!m || m.isMeshBasicMaterial || m.userData.indoors) return; m.userData.indoors = tag; const prev = m.onBeforeCompile, ck = m.customProgramCacheKey; m.onBeforeCompile = (sh, r) => { prev?.call(m, sh, r); Object.assign(sh.uniforms, nowField, { taNight: lampU.lampK }); sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\nuniform float taNight;${FIELD_GLSL}`).replace('#include <lights_fragment_end>', `#include <lights_fragment_end>\n reflectedLight.directDiffuse *= ${k[0].toFixed(3)}; reflectedLight.directSpecular *= ${k[0].toFixed(3)}; reflectedLight.indirectDiffuse *= ${k[1].toFixed(3)};${FIELD_LIT}`); }; m.customProgramCacheKey = () => (ck ? ck.call(m) : '') + tag; m.needsUpdate = true; }); }
 export function peopleAsBuilt(era = 'today') {
   const root = new Group(); root.name = 'people-asbuilt'; if (era !== 'complete') return root;
   const small = phone(), all = places().filter((q, i) => !small || i % 5 < 3 || q.kind === 'usher' || q.kind === 'led'), crowds = [], v = toSite(0, 0, 0), o = new Object3D(), m4 = new Matrix4(); void m4;
@@ -66,12 +68,13 @@ export function peopleAsBuilt(era = 'today') {
     crowd.group.userData.noCollide = true; const g = new Group(); g.add(crowd.group, held); root.add(g); crowds.push({ crowd, g, lit, points }); 
   }
   const K = [null, [0.22, 0.8], [0.0, 0.62], [0.0, 0.62], null], shade = () => crowds.forEach((c) => { if (K[c.lit]) indoors(c.g, K[c.lit], '-in' + c.lit); }); shade();
-  root.userData.update = (t, dt, cam) => { for (const c of crowds) c.crowd.update(t, dt, cam); shade(); };
+  let had = false;   // where the room's own light is worked out (light-field.js) no even fill is needed
+  root.userData.update = (t, dt, cam) => { const f = nowField.lfK.value > 0.5; if (f !== had) { had = f; for (const c of crowds) c.fill?.(f ? 0.1 : 1); } for (const c of crowds) c.crowd.update(t, dt, cam); shade(); };
   // the figures of the near level, made one kind after another while nobody waits (each takes 10 to 30 ms, and a guard's whole watch came into view at once): the library makes one when a camera comes near, so one
   // is sent round, straight over each head at the near level's edge. Call it once a frame until it is done
   const eye = { position: new Vector3() }, over = (small ? 8 : 13) - 0.6; let c0 = 0, p0 = 0;
   root.userData.ahead = (t, cam) => { const c = crowds[c0]; if (!c) return true; const p = c.points[p0++]; if (p) { eye.position.set(p.x, p.y + 1 + over, p.z); c.crowd.update(t, 0, eye); c.crowd.update(t, 0, cam); } else { c0++; p0 = 0; } shade(); return false; };
-  root.userData.applyColors = (col, n) => { for (const c of crowds) { c.g.visible = c.lit < 3 || n < 0.5; c.crowd.applyColors(col, n); const w = n * (c.lit === 2 ? 0.2 : c.lit ? 0.2 : 0.07), day = (1 - n) * (c.lit === 2 || c.lit === 3 ? 0.2 : c.lit === 1 ? 0.05 : 0); c.crowd.setFill(w + day, w * 0.62 + day * 0.95, w * 0.34 + day * 0.86); } };
+  root.userData.applyColors = (col, n) => { for (const c of crowds) { c.g.visible = c.lit < 3 || n < 0.5; c.crowd.applyColors(col, n); const w = n * (c.lit === 2 ? 0.2 : c.lit ? 0.2 : 0.07), day = (1 - n) * (c.lit === 2 || c.lit === 3 ? 0.2 : c.lit === 1 ? 0.05 : 0); c.fill = (k) => c.crowd.setFill(w + day * k, w * 0.62 + day * k * 0.95, w * 0.34 + day * k * 0.86); c.fill(had ? 0.1 : 1); } };
   root.userData.count = all.length; return root;
 }
 export const meta = {

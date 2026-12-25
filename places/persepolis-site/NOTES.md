@@ -880,3 +880,26 @@ Tajvidi 1976, plan fig. 22 (p. 64), walls fig. 25 (p. 68). The printed plan was 
 **Found in the books, not built yet**, most visible first: red in the eyes and nostrils of the Hundred Columns' guardian bulls and in the Apadana lions' mouths (Nagel 2023, pp. 95-98, 161-168); the northern tomb's porch with white pillars (Sami p. 218); the southern tomb's door leaves with bands, bosses and a lock (pp. 255-257);
 the straight joint in the terrace's southern wall (Tajvidi pp. 56-63); a two-leaved gate and a road at the terrace's northern end (pp. 31 f.); hatches in the northern fortification's walls (Sami pp. 209-213); the guards' flasks, tub and basin (pp. 250-261); timber beams in pairs under every ceiling (Tajvidi pp. 178-184: only in building E);
 vaults inside narrow rooms (pp. 150-152: only in the mountain fort); kilns with blue pellets and bone pits (Matin pp. 10-18); houses under the terrace's northern foot (Nagel p. 178 n. 26).
+
+## Contrast by size
+Measured 25 Dec 2026 (spread of the logarithm of brightness in bands of one octave, per cent; `causes-tools/bands.py` of the work folder; the photographs' scale by eye from courses and railings, about 20 % either way).
+
+| Piece | 2 cm | 4 cm | 16 cm | 64 cm | Lab a, b | darker than 0.6 / brighter than 1.4 of the surroundings |
+|---|---|---|---|---|---|---|
+| Terrace wall in the sun, photograph cm-entrance01 | | 11.0 | 6.1 | 6.0 | 2.5, 13.6 | 7.7 / 5.6 % |
+| the same, cm-2009 | | 14.1 | 9.1 | 6.0 | 1.4, 14.3 | 7.0 / 3.7 % |
+| in shade beside the stair, cm-dblstair | 8.2 | 7.0 | 6.9 | 6.0 | 2.7, 7.1 | 7.0 / 3.7 % |
+| our wall until 25 Dec 2026 | 1.7 | 2.2 | 2.9 | 2.8 | 6.6, 21.1 | 1.2 / 0.0 % |
+| Tachara's pier, dressed flat, tachara/cm/24 | 3.2 | 2.2 | 1.1 | | 1.6, 13.7 | |
+| our Tachara stone | 1.3 | 1.5 | 2.2 | | 2.3, 12.0 | |
+
+Restorers' mud walls today, linear colour (25 Dec 2026, patches of two photographs): tops treasury/cm/29 0.74 0.62 0.54 (near) and 0.46 0.36 0.29 (long wall), cm/23 0.62 0.52 0.44; upright sides cm/29 0.21 0.13 0.07, cm/23 0.17 0.10 0.04. So blue against red is about 0.7 on top and 0.25 to 0.35 on the sides, and the top is two to four times as bright (light and white balance included).
+
+So a real face is strongest in the small and weaker in the large; ours had it the other way round (clouds). The terrace's stone follows the photographs since then (`stone-skin.js`, `stone.js`): blocks in every step between nearly flat and pitted
+all over (cm-entrance01), small ones set in, a few open joints and missing corners (cm-2009), stains and cracks that go over the joints (cm-dblstair, lv2-persepolis_terrace_w1). Which block is which, and where each crack runs, is ours.
+Light inside a hall by day without lamps: photograph treasury/oip/p590 (the rebuilt main hall, 1930s): a shaft is L 64 on the side of the light and L 15 on the other, the dark corner L 15, the wall by the door L 73.
+Worked out for the Tachara as built, 14:30 on 23 December, as a share of the open sky on level ground (`light-field.js`; plaster 0.6, floor 0.35, ground outside 0.5: ours): hall 0.7 %, its side rooms 0.1 %, portico 17 to 20 %.
+
+**Ours, not from a source (25 Dec 2026):** the trodden ways over the terrace and the Treasury's courts (straight between doors), how worn each floor is, and the colour of the lime floor (after remains at Bishapur, clay/bishapur-lime); the course of each healed crack on the Gate. The Gate's stone follows gate/cm-g02, cm-g03, cm-lamassus, fl-sphinx1, fk-02 and fk-12:
+grey skin on the passages and figures, honey to orange on the ends and outer faces, pale cracks in long level cells about 0.4 by 0.8 m.
+The same holds for the tombs (25 Dec 2026): which crack runs where, how far the soot reaches and how dim the chambers look to the eye are ours; that the vaults are sooted, light falls off from the door and the beds lie level is seen on the photographs in SOURCES.md.

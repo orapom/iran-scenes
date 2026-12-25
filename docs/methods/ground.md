@@ -11,6 +11,9 @@ court and hall of Bishapur, in copies of the scenes: **no scene uses it yet**).
 - What moved it, in order: skin per slab, joints from a plan, grit with real small shadows (+2.5 in the first hour); joints that change along their length, drifts, ragged wear (+0.5); taking away lines that looked drawn (+0.75 to 1 in one round).
 - From the air: grit and crust run together, slower and broader differences, or it reads as camouflage.
 
+**1b. The shared earth in a scene that has its own ground shader** (Persepolis, 25 Dec; 4.3/4.8 to 5.7/6.2, three blind judges): `groundMaterial(ctx, 'earth', { material: yourLitPlainMaterial, field })` for a court; for all other floors render the baked skin (`ground/bake.js`, `skin(R, 'earth')`) once into the
+format your shader already reads (there: lean, tone, kind) and change nothing else (`src/scenes/persepolis-site/ground-grain.js`, `packEarth`). Then halve the mid-size clouds: with better grain they are what one sees.
+
 **2. Take away what looks drawn:** hair cracks as loops, nets of dry cracks, curved straws, lines round patches. Judges name one such line before anything else.
 
 **3. One gravel and one earth for all open floors of a site** instead of five: the largest gain of a pass at Persepolis (land 5/6 to 6/6.5, courts 5.5/6.5 to 6.5/6.5; about 80 minutes; `src/scenes/persepolis-site/ground-grain.js`, `loose-ground.js`).
@@ -35,6 +38,8 @@ DIRECTION, not by depth, or they stack into a white band (narcissus plain 5/6 to
 (`src/scenes/carrier-wreck/water.js`). Cut the ground out under pools and rivers.
 
 **11. Bare clay mounds:** 26,000 drops of rain run down a height grid once at the start (0.1 s) give ribs and gullies that join; cut ledges AFTER the rain (`src/scenes/chogha-zanbil/erosion.js`).
+
+**12. Spots that repeat in a good earth or lime skin:** divide the picture by its own blurred copy (a high texture level, power 0.65), then lay your own map of use over it. Shared lime on a kept floor: dirt, bare patches and clouds down to a third, or it looks a mossy ruin. Persepolis as built 4.7/5.5 to 6.0/6.0.
 
 ## What did not work, and why
 - **Tuning colour and joints of a repeated paving:** seven passes, court and square stayed at 6/6.5 ("too clean", "uniform", "pink"). Beaten by point 1.

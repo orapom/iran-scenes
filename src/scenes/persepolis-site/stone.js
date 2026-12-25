@@ -12,6 +12,7 @@
 import { MeshStandardMaterial, Color, Vector3, Vector4, DataTexture, RGBAFormat, UnsignedByteType, RepeatWrapping, LinearFilter, LinearMipmapLinearFilter, RedFormat, HalfFloatType, ClampToEdgeWrapping, DataUtils } from 'three';
 import { rng } from '../../tex.js';
 import { ST as SR } from './frame.js';
+import { skinU, SKIN_GLSL } from './stone-skin.js';
 
 // ------------------------------------------------------------------ tileable noise, four channels
 function tnoise(seed) {
@@ -134,6 +135,13 @@ const COMMON = `
   // The fitted masonry (lv-persepolis-terrace-western-wall, -stones): level courses, each of its own height (0.6 to 1.5 m), upright joints, blocks 1.1 to 3.4 m long; here and there a bed steps up or down
   // where one block was cut to fit its neighbour. Returns (distance to the nearest joint in metres, direction toward it in (u, v)), the block's own random number in bid and its course in kk.
   float bedAt(float k, float col, float RH) { float n = h2(vec2(col * 1.37 + 3.1, k * 0.91 + wallSeed)); return (k + 0.46 * (h1(k * 1.31 + wallSeed + 7.7) - 0.5) + (n > 0.87 ? 0.15 : n < 0.1 ? -0.13 : 0.0) + 0.012 * (n - 0.5)) * RH; }
+  vec4 gBox;   // the block's own box: metres from its left end, its length, metres over its bed, its height
+  // a block now and then is two: patched in antiquity or by the restorers, set in beside or over a shorter one (photographs cm-entrance01, cm-2009)
+  void split(inout vec4 q, inout vec3 r, inout float bid, float share) {
+    if (fract(bid * 57.31 + 0.11) > share) return; float t = 0.28 + 0.44 * fract(bid * 23.7);
+    if (q.y > q.w * 1.3) { float c = t * q.y + (fract(bid * 31.3) - 0.5) * 0.06 * q.z, d = q.x - c; bid = fract(bid * 7.13 + (d > 0.0 ? 0.37 : 0.11)); if (abs(d) < r.x) r = vec3(abs(d), d < 0.0 ? 1.0 : -1.0, 0.0); q.xy = d > 0.0 ? vec2(d, q.y - c) : vec2(q.x, c); }
+    else { float c = t * q.w, d = q.z - c; bid = fract(bid * 9.71 + (d > 0.0 ? 0.53 : 0.19)); if (abs(d) < r.x) r = vec3(abs(d), 0.0, d < 0.0 ? 1.0 : -1.0); q.zw = d > 0.0 ? vec2(d, q.w - c) : vec2(q.z, c); }
+  }
   vec3 masonry(float u, float v, float RH, out float bid, out float kk) {
     float W = 4.3, cu = u / W, col = floor(cu), side = cu - col < 0.5 ? -1.0 : 1.0, nb = col + side, dc = (side < 0.0 ? cu - col : 1.0 - cu + col) * W;
     float k = floor(v / RH), b0 = bedAt(k, col, RH), b1 = bedAt(k + 1.0, col, RH);
@@ -143,6 +151,7 @@ const COMMON = `
     float c0 = HEAD(j), c1 = HEAD(j + 1.0); if (x < c0) { j -= 1.0; c1 = c0; c0 = HEAD(j); } else if (x >= c1) { j += 1.0; c0 = c1; c1 = HEAD(j + 1.0); }
     bid = h2(vec2(j * 1.31 + 0.7, k * 0.77 + wallSeed));
     float du = min(x - c0, c1 - x) * L, dv = min(hv, b1 - v); vec3 r = du < dv ? vec3(du, x - c0 < c1 - x ? -1.0 : 1.0, 0.0) : vec3(dv, 0.0, hv < b1 - v ? -1.0 : 1.0);
+    gBox = vec4((x - c0) * L, (c1 - c0) * L, hv, b1 - b0);
     if (dc < r.x && (v < bedAt(k, nb, RH) || v > bedAt(k + 1.0, nb, RH))) r = vec3(dc, side, 0.0);
     return r;
   }
@@ -167,7 +176,7 @@ export function stoneMaterial(mode = 'wall', opts = {}) {
   const u = { nTex: { value: noiseTex() }, stoneTone: { value: new Color(opts.tone ?? 0xffffff) }, wallSeed: { value: opts.seed ?? 0 } };
   const repair = (opts.repair ?? 0.025).toFixed(3);
   m.onBeforeCompile = (sh) => {
-    Object.assign(sh.uniforms, u, lampU);
+    Object.assign(sh.uniforms, u, lampU, skinU()); sh.uniforms.nightS9 = lampU.lampK;   // (its own name: a newly built wall keeps lampK 0, no floodlight)
     sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>
       varying vec3 vWp; varying vec3 vWn;
       #ifdef STEP_ATTR
@@ -184,7 +193,7 @@ export function stoneMaterial(mode = 'wall', opts = {}) {
       #ifdef MODE_WALL
         vTopY = aTop;
       #endif`);
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + COMMON + LAMP_GLSL)
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + COMMON + SKIN_GLSL + LAMP_GLSL + '\nuniform float nightS9;\n')
       .replace('#include <color_fragment>', `#include <color_fragment>
       vec3 Ng = normalize(vWn);
       // the face's own axes: T along it (horizontal), B up it (or along the terrace's south on a top face)
@@ -207,7 +216,7 @@ export function stoneMaterial(mode = 'wall', opts = {}) {
           if (x < c0) { j -= 1.0; c1 = c0; c0 = j + (h2(vec2(j, sn)) - 0.5) * 0.4; } else if (x >= c1) { j += 1.0; c0 = c1; c1 = j + 1.0 + (h2(vec2(j + 1.0, sn)) - 0.5) * 0.4; }
           ms = vec3(min(x - c0, c1 - x) * L, 0.0, 0.0); bid = h2(vec2(j, sn * 0.37 + wallSeed)); kk = sn; }
       #else
-        if (isFlat) ms = slabs(tp, bid); else ms = masonry(fu, fv, courseH, bid, kk);
+        gBox = vec4(1.0); if (isFlat) ms = slabs(tp, bid); else { ms = masonry(fu, fv, courseH, bid, kk); split(gBox, ms, bid, SPLIT); split(gBox, ms, bid, SPLIT * 0.6); }
       #endif
       float azR = abs(tp.y);
       bool parBand = !isFlat && tp.x < -6.6 && azR > 6.0 && azR < 36.8 && vWp.y > yLowG(azR) - 0.35;
@@ -231,54 +240,70 @@ export function stoneMaterial(mode = 'wall', opts = {}) {
       vec4 n1 = mix(NZ(RA * gp * 0.017 + wallSeed * 0.13, 0.017), NZ(RB * gp * 0.023 + 0.4, 0.023), 0.5) * 1.6 - 0.3, n2 = NZ(RB * gp * 0.11 + 0.31 + bo * 0.05, 0.11), n3 = NZ(RA * gp * 0.53 + 0.77 + bo, 0.53), n4 = mix(NZ(gp * vec2(0.13, 0.026) + 0.5, 0.13), NZ(gp * vec2(0.13, 0.026) + vec2(0.5 + 0.5 / 256.0, 0.5 + 1.3 / 256.0), 0.13), 0.5);   // run-off streaks: long and narrow, two taps so they stay soft
       vec4 n5 = NZ(RB * gp * 1.9 + bo * 0.3, 1.9), n6 = NZ(RA * gp * 0.45 + bo * 0.2, 0.45);
       ${mode === 'wall' ? `
-      // the wall's limestone: dark brown-grey, every block its own tone and its own lean toward grey or brown, a little lighter where the skin came off in shallow scales; nothing runs over the joints but water
-      float tone = 0.84 + 0.28 * fract(bid * 37.1) + (n3.g - 0.5) * 0.11 + (n6.r - 0.5) * 0.09 + (n5.r - 0.5) * 0.2 * (1.0 - smoothstep(0.004, 0.03, fw)) + (n1.g - 0.5) * 0.14;
-      float hue = clamp(fract(bid * 71.3) * 1.1 - 0.05 + (n3.a - 0.5) * 0.3, 0.0, 1.0);
+      // the wall's limestone, three skins side by side, a block wears one: dressed flat, grey-buff; pale, flaked and pitted all over; warm, half flaked. One tone a block, no clouds: what varies inside it is small and crisp (stone-skin.js)
+      float kd = fract(bid * 71.3), tone = 0.9 + 0.2 * fract(bid * 37.1);
       #ifdef FRESH
-        vec3 c = mix(vec3(0.31, 0.3, 0.285), vec3(0.335, 0.31, 0.27), hue) * (0.72 + 0.28 * tone);
+        vec4 s1 = sk(1.0, gp + bo, 1.15, gFw), s2 = sk(1.0, RA * gp + bo * 1.7, 3.7, gFw); float pit9 = 0.12;
+        vec3 c = mix(vec3(0.262, 0.254, 0.241), vec3(0.283, 0.264, 0.235), kd) * (0.965 + 0.07 * fract(bid * 37.1)) * (1.0 + s1.b * 0.7 + s2.b * 0.45);
       #else
-        vec3 c = mix(vec3(0.224, 0.208, 0.188), vec3(0.244, 0.203, 0.161), hue) * tone; if (fract(bid * 13.3) > 0.88) c = mix(c, vec3(0.31, 0.265, 0.215), 0.7);
-        // (photograph lv-persepolis-terrace-stones) over the buff stone lies a thin cool grey skin, torn open in patches as long as an arm; the stone under it warm, here and there flushed with iron; its face splits in short level cracks
-        { vec2 sk = gp * vec2(0.42, 0.62) + bo * 0.4; float s1 = NZ(sk, 0.62).r * 0.6 + NZ(sk * 3.7 + 0.3, 2.3).g * 0.4, open9 = smoothstep(0.43, 0.6, s1), fe = smoothstep(0.55, 0.72, n1.b * 0.4 + NZ(gp * vec2(0.21, 0.09) + 0.4, 0.21).g * 0.6);
-          c = mix(mix(c, vec3(dot(c, vec3(0.33, 0.45, 0.22))) * vec3(1.03, 1.0, 0.965) * 1.01, 0.38), c * vec3(1.03, 1.0, 0.97), open9); c = mix(c, vec3(0.30, 0.192, 0.118) * tone, 0.08 * fe * open9);
-          float mk9 = 1.0 - smoothstep(0.004, 0.02, fw), cr = NZ(gp * vec2(0.55, 3.4) + bo, 3.4).b, cl = (1.0 - smoothstep(0.0, 0.018 + fw * 2.0, abs(cr - 0.52))) * smoothstep(0.5, 0.62, NZ(gp * vec2(0.9, 1.3) + 0.8, 1.3).a); c *= 1.0 - 0.38 * cl * mk9; }
+        // how far a block is weathered runs from nearly flat to pitted all over, with every step between; and the weather goes over the joints: patches of crust gone, flushes of iron, a cool grey skin, dark damp stains, each with a ragged edge
+        vec4 w1 = sk(0.0, RB * gp * vec2(1.0, 0.8), 7.3, gFw), w2 = sk(0.0, RA * gp + 3.1, 4.9, gFw), w3 = sk(0.0, gp * vec2(1.35, 0.62) + 1.7, 9.7, gFw); float jag = (n5.r - 0.5) * 0.07 + (n3.g - 0.5) * 0.08;
+        float off9 = smoothstep(0.44, 0.58, w1.a + jag + 0.2 * (kd - 0.5)), pit9 = clamp(0.16 + 0.42 * kd * kd + 0.42 * off9 * (0.35 + 0.65 * kd), 0.0, 1.0);
+        vec4 s1 = mix(sk(1.0, gp + bo, 0.97, gFw), sk(0.0, gp + bo, 0.97, gFw), smoothstep(0.15, 0.5, pit9)), s2 = sk(0.0, RA * gp + bo * 1.7, 3.1, gFw);
+        vec3 c = mix(vec3(0.243, 0.226, 0.203), vec3(0.275, 0.256, 0.229), kd) * (0.93 + 0.14 * fract(bid * 37.1)) * (0.95 + 0.1 * off9);
+        c = mix(c, c * vec3(1.08, 0.94, 0.82), smoothstep(0.45, 0.6, w2.a + jag) * (0.35 + 0.5 * fract(bid * 13.3)));
+        c = mix(c, vec3(dot(c, vec3(0.33, 0.45, 0.22))) * vec3(0.99, 1.0, 1.0), smoothstep(0.5, 0.6, w3.a - jag) * 0.6);
+        c *= mix(vec3(1.0), vec3(0.7, 0.62, 0.6), smoothstep(0.57, 0.66, w2.a * 0.55 + w3.a * 0.45 + jag * 1.3) * 0.75);
+        c *= clamp(1.0 + s1.b * (0.55 + 0.55 * pit9) + s2.b * (0.25 + 0.5 * pit9), 0.3, 1.5);
+        // long cracks, through several blocks at once: a jagged line leaning a little, thin, here and there gaping
+        { float lx = fu / 4.7, li = floor(lx), h9 = h2(vec2(li, 3.7 + wallSeed)); if (h9 < 0.42) { float yy = vWp.y + 3.0 * h9, mid = 0.3 + 0.4 * h2(vec2(li, 8.1)) + (h2(vec2(li, 1.9)) - 0.5) * 0.09 * (vWp.y + 6.0), x9 = (fract(lx) - mid) * 4.7 + (vnz(vec2(yy * 0.9, li)) - 0.5) * 0.7 + (vnz(vec2(yy * 5.3, li + 4.0)) - 0.5) * 0.12 + (vnz(vec2(yy * 23.0, li + 9.0)) - 0.5) * 0.025;
+          float w9 = 0.0035 * smoothstep(0.35, 0.7, vnz(vec2(yy * 0.55, li + 2.0))) * (0.5 + 1.8 * vnz(vec2(yy * 3.0, li + 6.0))); c *= 1.0 - 0.72 * step(1e-4, w9) * (1.0 - smoothstep(w9, w9 + 0.002 + fw * 0.8, abs(x9))) * min(1.0, 0.25 + w9 / (fw * 0.6 + 1e-4)); } }
       #endif
-      float crust = smoothstep(0.55, 0.8, n3.b * 0.6 + n6.a * 0.4) * step(0.45, fract(bid * 5.3)); c = mix(c, vec3(0.115, 0.105, 0.095) * (0.85 + 0.3 * n5.b), crust * 0.2);
-      float flake = smoothstep(0.62, 0.7, n6.g * 0.65 + n3.r * 0.35) * step(fract(bid * 91.7), 0.4); c = mix(c, vec3(0.33, 0.265, 0.195) * (0.9 + 0.2 * n5.g), flake * 0.35);
+      float crust = smoothstep(0.55, 0.8, n3.b * 0.6 + n6.a * 0.4) * step(0.6, fract(bid * 5.3)); c = mix(c, vec3(0.115, 0.105, 0.095), crust * 0.03);
+      float flake = 0.0;
       // rain from the top edge: long narrow runs, rust where iron clamps and earth bled, black where water stays; each its own width and length, broken a little at every bed
-      float fall = max(vTopY - vWp.y, 0.0), ru = fu + 0.05 * sin(vWp.y * 1.9 + fu) + (n3.g - 0.5) * 0.06, below = step(0.02, fall);
-      float run = isFlat || fall > 14.5 ? 0.0 : below * (0.25 + 0.75 * smoothstep(0.42, 0.62, NZ(vec2(ru * 0.029 + 0.7, 0.13), 0.029).b)) * mix(1.0, 0.45, step(abs(tp.y), 37.0)) * (1.0 - smoothstep(0.35, 1.0, fall / (1.2 + 13.0 * NZ(vec2(ru * 0.071, 0.31), 0.071).g * NZ(vec2(ru * 0.37, 0.77), 0.37).r)));
+      float fall = max(vTopY - vWp.y, 0.0), ru = fu + (n3.g - 0.5) * 0.08, below = step(0.02, fall);
+      float run = isFlat || fall > 14.5 ? 0.0 : below * (0.1 + 0.9 * smoothstep(0.45, 0.66, NZ(vec2(ru * 0.017 + 0.7, 0.13), 0.017).b)) * mix(1.0, 0.5, step(abs(tp.y), 37.0)) * (1.0 - smoothstep(0.35, 1.0, fall / (2.0 + 24.0 * NZ(vec2(ru * 0.071, 0.31), 0.071).g * NZ(vec2(ru * 0.37, 0.77), 0.37).r)));
       if (run > 0.01) { float r1 = NZ(vec2(ru * 0.19 + 0.13, vWp.y * 0.006), 0.19).r * 0.55 + NZ(vec2(ru * 0.83, vWp.y * 0.013 + 0.4), 0.83).g * 0.45, r2 = NZ(vec2(ru * 0.23 + 0.61, vWp.y * 0.005 + 0.7), 0.23).b * 0.55 + NZ(vec2(ru * 1.07 + 0.2, vWp.y * 0.017), 1.07).a * 0.45;
-      c = mix(c, vec3(0.235, 0.152, 0.098) * (0.8 + 0.4 * n5.g) * (0.8 + 0.4 * tone), run * smoothstep(0.52, 0.72, r1) * 0.56); c = mix(c, vec3(0.055, 0.05, 0.046), run * smoothstep(0.54, 0.72, r2) * 0.56); }
+      c = mix(c, c * vec3(1.0, 0.80, 0.63), run * smoothstep(0.38, 0.8, r1) * 0.6); c = mix(c, c * 0.32, run * smoothstep(0.58, 0.78, r2) * 0.65); }
       c *= 1.0 - 0.3 * run * (1.0 - smoothstep(0.0, 0.9, fall));
       // small square holes in rows under some beds, where clamps were dug out
-      float hole = 0.0; if (HOLES && fw < 0.12 && !isFlat) { float hx = fu / 1.27, hi = floor(hx), hp = h2(vec2(hi, kk * 1.7)), rowK = step(0.72, h2(vec2(floor(fu / 17.0), kk + 2.2))) * step(0.48, hp); vec2 hd = abs(vec2((fract(hx) - 0.2 - 0.6 * h2(vec2(hi + 0.3, kk))) * 1.27, fv - bedAt(kk + 1.0, floor(fu / 4.3), courseH) + 0.17 + 0.08 * hp)); float hs = 0.035 + 0.045 * h2(vec2(kk, hi + 4.4)); hole = rowK * (1.0 - smoothstep(hs - fw * 0.5, hs + fw * 0.5, max(hd.x, hd.y * 0.8))); }
+      float hole = 0.0; if (HOLES && fw < 0.12 && !isFlat) { float hx = fu / 1.27, hi = floor(hx), hp = h2(vec2(hi, kk * 1.7)), rowK = step(0.72, h2(vec2(floor(fu / 17.0), kk + 2.2))) * step(0.48, hp); vec2 hd = abs(vec2((fract(hx) - 0.2 - 0.6 * h2(vec2(hi + 0.3, kk))) * 1.27, fv - bedAt(kk + 1.0, floor(fu / 4.3), courseH) + 0.17 + 0.08 * hp)); hd += s1.b * 0.03; float hs = 0.035 + 0.045 * h2(vec2(kk, hi + 4.4)); hole = rowK * (1.0 - smoothstep(hs - fw * 0.5, hs + fw * 0.5, max(hd.x, hd.y * 0.8))); }
       c *= 1.0 - 0.8 * hole;
-      // the skin itself: rain-pitted, rough as a rasp
-      if (fw < 0.03) { vec2 g7 = RA * gp + bo; float a7 = vnz(g7 * 31.0), b7 = vnz(g7 * 83.0 + 7.1), c7 = vnz(g7 * 11.0 + 3.3), n7 = 1.0 - smoothstep(0.006, 0.028, fw), f7 = 1.0 - smoothstep(0.003, 0.012, fw); c *= 1.0 + (c7 - 0.5) * 0.24 * n7 + (a7 - 0.5) * 0.34 * n7 + (b7 - 0.5) * 0.4 * f7 - 0.42 * smoothstep(0.7, 0.88, a7 * 0.6 + c7 * 0.4) * n7; }
+      // joints: hair-thin and dark where the stones still touch; some upright ones stand open, ragged; here and there a corner is gone, a black wedge under the next bed
+      { float op = 0.0; if (HOLES && !parBand) { float rj = s1.b * 0.05, j1 = step(fract(bid * 41.7), 0.14) * (0.006 + 0.05 * pow(fract(bid * 87.1), 2.5)) * smoothstep(-0.2, 0.7, gBox.z / gBox.w), rt = gBox.y - gBox.x, tp9 = gBox.w - gBox.z; op = step(1e-4, j1) * (1.0 - smoothstep(j1 - fw * 0.5, j1 + fw * 0.5 + 0.004, rt + rj));
+          float wd = 0.05 + 0.14 * pow(fract(bid * 19.9), 2.0); op = max(op, step(fract(bid * 63.9), 0.13) * (1.0 - smoothstep(wd - fw, wd + fw, rt * 0.8 + tp9 + rj * 2.0))); }
+        c *= 1.0 - 0.86 * op; }
       // in the stair's niche: the walls behind the flights shaded low down (the trench between parapet and wall), the
       // outer parapet of restored, paler blocks
       if (!isFlat && abs(tp.y) < 36.8) {
         float ntx = Ng.x * CT - Ng.z * ST, az = abs(tp.y);
-        if (ntx < -0.9 && tp.x > -0.3 && tp.x < 0.4) c *= mix(0.6, 1.0, smoothstep(0.0, 3.2, vWp.y - yLowG(az) + 0.3));
-        if (ntx < -0.9 && tp.x > 7.2 && tp.x < 8.0) c *= mix(0.62, 1.0, smoothstep(0.0, 3.2, vWp.y - yUpG(az) + 0.3));
+        float night9 = clamp(nightS9 / 0.95, 0.0, 1.0);   // by day the sunlit ground throws light into the stair's recess; by moonlight nothing does, and its depth shows
+        if (ntx < -0.9 && tp.x > -0.3 && tp.x < 0.4) c *= mix(mix(0.82, 0.6, night9), 1.0, smoothstep(0.0, mix(1.2, 3.2, night9), vWp.y - yLowG(az) + 0.3));
+        if (ntx < -0.9 && tp.x > 7.2 && tp.x < 8.0) c *= mix(mix(0.82, 0.62, night9), 1.0, smoothstep(0.0, mix(1.2, 3.2, night9), vWp.y - yUpG(az) + 0.3));
         if (ntx > 0.9 && tp.x < 1.1) c *= mix(0.66, 1.0, smoothstep(0.0, 2.4, vWp.y - yUpG(az) + 0.3));
         // the recessed faces of the niche (the inner wall behind the lower flights, the back wall): they see less sky
         // and take the sun at a slant through the opening; darker and greyer than the outer face, as every plaza
         // photo shows, so the parapet's line stands against them
-        if (ntx < -0.9 && tp.x > -0.3) c *= vec3(0.74, 0.73, 0.75) * mix(0.9, 1.0, smoothstep(-8.0, -1.0, vWp.y));
+        if (ntx < -0.9 && tp.x > -0.3) c *= mix(vec3(0.84), vec3(0.7, 0.69, 0.72), night9);
       }
       float foot = smoothstep(1.4, 0.0, vWp.y - footY);
       c = mix(c, c * vec3(0.92, 0.84, 0.74), foot * 0.6);` : `
       // the flat stones and the steps: grey-brown limestone, each its own tone and lean
-      float tone = 0.9 + 0.16 * fract(bid * 37.1) + (n2.r - 0.5) * 0.16 + (n3.g - 0.5) * 0.12 + (n5.r - 0.5) * 0.12 * (1.0 - smoothstep(0.004, 0.02, fw));
-      float hue = clamp(fract(bid * 71.3) * 0.8 + (n1.g - 0.5) * 0.9, 0.0, 1.0);
-      vec3 c = mix(vec3(0.3, 0.285, 0.265), vec3(0.335, 0.285, 0.225), hue) * tone;
+      #ifdef FRESH
+        const float WR = 0.0;
+      #else
+        const float WR = 1.0;
+      #endif
+      vec4 s1 = mix(sk(1.0, gp + bo, 0.97, gFw), sk(0.0, gp + bo, 0.97, gFw), WR * (0.25 + 0.5 * fract(bid * 71.3))), s2 = sk(0.0, RA * gp + bo, 3.1, gFw), w2 = sk(0.0, RB * gp + 3.1, 4.9, gFw);
+      float tone = 0.92 + 0.13 * fract(bid * 37.1) + s1.b * (0.5 + 0.35 * WR) + s2.b * 0.4 * WR;
+      float hue = clamp(fract(bid * 71.3) * 0.7 + WR * 0.5 * smoothstep(0.44, 0.58, w2.a + (n3.g - 0.5) * 0.08), 0.0, 1.0);
+      vec3 c = mix(vec3(0.3, 0.285, 0.265), vec3(0.325, 0.287, 0.24), hue) * tone;
       float run = smoothstep(0.42, 0.9, n4.r) * (0.4 + 0.6 * n2.b);
       float crust = smoothstep(0.42, 0.78, n1.b * 0.55 + n2.a * 0.3 + run * 0.35 + (fract(bid * 5.3) - 0.5) * 0.2);
-      c = mix(c, vec3(0.19, 0.18, 0.165) * (0.85 + 0.3 * n3.b), crust * 0.46);
+      c = mix(c, vec3(0.19, 0.18, 0.165), crust * 0.14 * WR);
       float flake = smoothstep(0.66, 0.8, n2.g * 0.7 + n3.r * 0.3) * (1.0 - crust * 0.5);
-      c = mix(c, vec3(0.43, 0.36, 0.27) * (0.9 + 0.2 * n5.g), flake * 0.55);`}
+      c = mix(c, vec3(0.43, 0.37, 0.29), flake * 0.18 * WR);`}
       ${mode === 'step' ? `
       // the walking line of each flight: dark and dusty from the feet, the stone polished; the ends keep the crust
       float walk = smoothstep(0.5, 2.4, vStep.y) * smoothstep(0.5, 2.4, flightW - vStep.y);
@@ -288,16 +313,16 @@ export function stoneMaterial(mode = 'wall', opts = {}) {
       if (rep) c = mix(c, vec3(0.37, 0.335, 0.285) * (0.9 + 0.16 * n3.r + (n2.g - 0.5) * 0.14 + (n5.g - 0.5) * 0.1) * (1.0 - 0.22 * run), 0.4);   // a restored block: cut new, paler and cleaner, the same stone's grain and a little run-off
       // joints: fitted hair-thin with no mortar; what shows is the broken arris, chipped back unevenly, the fresh
       // break a little paler, and a fine shadow line only close up
-      float chip = (rep ? 0.008 : 0.008 + ${mode === 'wall' ? '0.045' : '0.07'} * smoothstep(0.35, 0.85, n3.b * 0.6 + n5.r * 0.4)) ${mode === 'step' ? '* 0.6' : ''};
+      float chip = (rep ? 0.008 : ${mode === 'wall' ? '0.009 + 0.012 * n3.b' : '0.008 + 0.07 * smoothstep(0.35, 0.85, n3.b * 0.6 + n5.r * 0.4)'}) ${mode === 'step' ? '* 0.6' : ''};
       float edge = 1.0 - smoothstep(0.0, chip + fw * 0.7, jd);
-      c = mix(c, c * vec3(1.05, 1.03, 0.99), edge * 0.2);
+      ${mode === 'wall' ? '' : 'c = mix(c, c * vec3(1.05, 1.03, 0.99), edge * 0.2);'}
       float line = (1.0 - smoothstep(0.002, 0.002 + fw, jd)) * (1.0 - smoothstep(0.002, 0.008, fw));
       c *= 1.0 - 0.5 * line - 0.1 * (1.0 - smoothstep(0.0, 0.02 + fw, jd)) * (1.0 - smoothstep(0.015, 0.06, fw));
       // small pits and dark speckle, laid off per block
       vec2 pc = floor(gp * 9.0 + bo); float pr0 = h2(pc), pd = length(fract(gp * 9.0 + bo) - 0.5 - (vec2(h2(pc + 1.3), h2(pc + 2.7)) - 0.5) * 0.6);
       float pit = step(0.84, pr0) * smoothstep(0.08 + 0.14 * h2(pc + 5.1), 0.02, pd) * (1.0 - smoothstep(0.003, 0.01, fw));
       c *= 1.0 - 0.45 * pit;
-      diffuseColor.rgb *= c * stoneTone * 1.85; const float SHADE9 = ${mode === 'wall' ? '1.8' : '1.0'};
+      diffuseColor.rgb *= c * stoneTone * 1.85; float SHADE9 = ${mode === 'wall' ? 'mix(2.7, 1.8, clamp(nightS9 / 0.95, 0.0, 1.0))' : '1.0'};
       float rough = 0.93 - 0.05 * flake ${mode === 'step' ? '- 0.25 * walk' : ''};`)
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = rough;')
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
@@ -305,21 +330,21 @@ export function stoneMaterial(mode = 'wall', opts = {}) {
         float pr = chip * 1.5 + 0.006;
         float x = clamp(jd / pr, 0.0, 1.0), slope = (1.0 - x) * (1.0 - x) * 2.2;          // steepest at the joint
         vec2 g = -ms.yz * slope * 0.55 * (1.0 - smoothstep(0.03, 0.15, fw));
-        float e = 0.15;
+        ${mode === 'wall' ? `g += (s1.rg * 0.9 + (mat2(0.866, -0.5, 0.5, 0.866) * s2.rg) * 0.7) * (0.14 + 0.62 * pit9);` : `g += (s1.rg * 0.8 + (mat2(0.866, -0.5, 0.5, 0.866) * s2.rg) * 0.5 * WR) * (0.12 + 0.3 * WR); float e = 0.15;
         float q0 = n3.r + n2.g * 0.6;
         float qu = NZ(RA * (gp + vec2(e, 0.0)) * 0.53 + 0.77 + bo, 0.53).r + NZ(RB * (gp + vec2(e, 0.0)) * 0.11 + 0.31 + bo * 0.05, 0.11).g * 0.6;
         float qv = NZ(RA * (gp + vec2(0.0, e)) * 0.53 + 0.77 + bo, 0.53).r + NZ(RB * (gp + vec2(0.0, e)) * 0.11 + 0.31 + bo * 0.05, 0.11).g * 0.6;
-        g += vec2(qu - q0, qv - q0) / e * 0.08 * (1.0 - smoothstep(0.03, 0.12, fw));
+        g += vec2(qu - q0, qv - q0) / e * 0.02 * (1.0 - smoothstep(0.03, 0.12, fw));
         float r0 = n5.r, ru = NZ(RB * (gp + vec2(0.03, 0.0)) * 1.9 + bo * 0.3, 1.9).r, rv = NZ(RB * (gp + vec2(0.0, 0.03)) * 1.9 + bo * 0.3, 1.9).r;
-        g += vec2(ru - r0, rv - r0) / 0.03 * 0.03 * (1.0 - smoothstep(0.003, 0.012, fw));
+        g += vec2(ru - r0, rv - r0) / 0.03 * 0.03 * (1.0 - smoothstep(0.003, 0.012, fw));`}
         vec3 Nw = normalize(Ng - T * g.x - B * g.y);
         normal = normalize((viewMatrix * vec4(Nw, 0.0)).xyz);
       }`)
       .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
-        reflectedLight.indirectDiffuse += material.diffuseColor * shadeFill(normalize((vec4(normal, 0.0) * viewMatrix).xyz)) * SHADE9;
+        reflectedLight.indirectDiffuse += material.diffuseColor * shadeFill(normalize((vec4(normal, 0.0) * viewMatrix).xyz)) * SHADE9${mode === 'wall' ? ' * vec3(1.06, 0.99, 0.9)' : ''};
         if (lampK > 0.001) reflectedLight.directDiffuse += material.diffuseColor * lampCol * washAt(vWp, normal) * lampK;`);
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
-      uniform float footY; uniform float flightW; uniform float courseH;\n#ifdef FRESH\n#define HOLES false\n#else\n#define HOLES true\n#endif`);
+      uniform float footY; uniform float flightW; uniform float courseH;\n#ifdef FRESH\n#define HOLES false\n#define SPLIT 0.12\n#else\n#define HOLES true\n#define SPLIT 0.42\n#endif`);
     sh.uniforms.footY = { value: opts.footY ?? -11.8 }; sh.uniforms.flightW = { value: 6.9 }; sh.uniforms.courseH = { value: opts.courseH ?? 1.2 };
   };
   m.defines = { ['MODE_' + mode.toUpperCase()]: 1 };
