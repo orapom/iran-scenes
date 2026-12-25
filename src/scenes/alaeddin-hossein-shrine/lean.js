@@ -1,0 +1,37 @@
+// One shader for materials that differ only in numbers. The scene's own patches (light pools, wear, glaze, mirror glass) write
+// their numbers into the shader's text, so each material was a program of its own to compile: some 200 more than there are kinds
+// of surface. Here the finished text of a patch is the program's key, and those numbers that differ between materials of one kind
+// go in as uniforms: which ones they are stands in lean-table.js (made by make-lean.mjs from the scene itself; a number missing
+// there only means a program more, never another picture). Each material's patch runs once, its result is kept for the compiler.
+import { ShaderLib } from 'three';
+import { TABLE } from './lean-table.js';
+
+const ID = { MeshStandardMaterial: 'physical', MeshPhysicalMaterial: 'physical', MeshLambertMaterial: 'lambert', MeshBasicMaterial: 'basic' };
+// a number with a point, with its sign where that is a sign and no minus; none in preprocessor lines, constants and names
+const NUM = /#[^\n]*|\bconst\b[^;]*;|(?:(?<=[(,=*/?:<>]\s*)-)?(?<![\w.])(?:\d+\.\d*|\.\d+)(?:e[+-]?\d+)?(?![\w.])/g;
+const skip = (s) => s[0] === '#' || s[0] === 'c';
+export const bare = (src) => src.replace(NUM, (s) => (skip(s) ? s : '~'));
+export const numbers = (src) => (src.match(NUM) || []).filter((s) => !skip(s));
+export const hash = (s) => { let a = 5381, b = 52711; for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); a = (a * 33) ^ c; b = (b * 31 + c) | 0; } return (a >>> 0).toString(36) + (b >>> 0).toString(36); };
+const seen = new WeakSet(), keys = new Map();   // the finished text -> a short name
+export const LOG = [];   // for make-lean.mjs (?lean=log)
+const log = typeof location !== 'undefined' && location.search.includes('lean=log');
+
+function lift(src, name) {
+  const at = TABLE[hash(bare(src))]; if (!at) return [src, null];
+  const want = new Set(at), vals = []; let i = -1;
+  const out = src.replace(NUM, (s) => { if (skip(s)) return s; i++; if (!want.has(i)) return s; vals.push(parseFloat(s)); return `${name}[${vals.length - 1}]`; });
+  return [`uniform float ${name}[${vals.length}];\n${out}`, vals];
+}
+export function lean(root) {
+  root.traverse((o) => { for (const m of [].concat(o.material || [])) {
+    if (seen.has(m) || !ID[m.type] || !Object.hasOwn(m, 'onBeforeCompile')) continue; seen.add(m);
+    const f = m.onBeforeCompile; let R = null;
+    const run = (r) => { const L = ShaderLib[ID[m.type]], sh = { uniforms: {}, vertexShader: L.vertexShader, fragmentShader: L.fragmentShader }; f.call(m, sh, r);
+      if (log) LOG.push([m.name || m.type, sh.vertexShader, sh.fragmentShader]);
+      const [v, a] = lift(sh.vertexShader, 'uLv'), [g, b] = lift(sh.fragmentShader, 'uLf'); if (a) sh.uniforms.uLv = { value: a }; if (b) sh.uniforms.uLf = { value: b };
+      const text = `${v}\n//\n${g}`; let key = keys.get(text); if (!key) keys.set(text, key = `shrine-${keys.size}`); return { v, g, key, uniforms: sh.uniforms }; };
+    m.onBeforeCompile = function (sh, r) { R ||= run(r); Object.assign(sh.uniforms, R.uniforms); sh.vertexShader = R.v; sh.fragmentShader = R.g; };
+    m.customProgramCacheKey = () => (R ||= run()).key;
+  } });
+}

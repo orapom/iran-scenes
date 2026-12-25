@@ -714,3 +714,22 @@ METHOD: before relighting a face by night, look for a dusk photo of that very si
 11:37 P25 PUBLISHED eb6e524f fourth step; live page looked at: west face by night, opening view by day, gilt door, phone by night: sound, no console errors
 11:37 P25 own pictures, build and server removed; drawings nobody has passed stay in this worktree only
 P25 complete
+11:48 ORCHESTRATOR: new section in the brief: The phone counts as much as the desktop (owner, 25 Dec). Read it before pass 26 begins; first our double permission sheet (53 MB).
+12:06 P26 begun; review after pass 25 read (33 parts)
+12:09 ORCHESTRATOR: READ NOW, before any other step of pass 26: the brief's section is new: PASS 26: LIGHTNESS FIRST. The owner's phone was measured: 53 s stop on going in, our script 30 ms in every frame even standing. That is the main work of this pass; new parts and the review's points wait. Agree with the shared worker through for-alaeddin-hossein-shrine.md.
+12:16 P26 permission sheet: one for both frames, fine one only within 8 m; minaret shaft measured anew (13 columns), niches as bowls, open lantern; next: check strip, porch bays
+12:24 P26 porch bays: vault in two tones with scallops, paler dado, the shut wooden door with pierced flowers (mh-04, bl09, dh-porch-tile); next: iwan's marble
+12:26 P26 iwan's marble whiter with rust veins, its dado rose (dh-gold-door, bl11); next: what stands round the court (mh-01, mh-16)
+12:30 P26 court: two 15 m trees beside the tower, the orange tree from the plant library
+12:31 P26 read LIGHTNESS FIRST; new parts stop here; order: per-frame script, matrices, slices of ensure/reveal
+12:52 P26 lean.js: one shader for materials that differ only in numbers: programs 333 -> 239 inside, 137 -> 110 in the set view; pictures the same (12 spots, day and night, only clouds differ)
+12:58 P26 idle.js, far city and houses in tiles, cars by place, phone's own cull cell: built, unseen list being made anew
+13:02 ORCHESTRATOR: the owner wants good results for less use: see the paragraph in PASS 26 of the brief (own checks first, judges only for real steps, one worker at a time).
+13:14 P26 warm.js: later parts built in small steps, going in waits with the view running; heaviest steps: side iwans' three relief sheets 3 s
+13:18 P26 going in: longest stop 8.2 -> 0.4 s, script standing 39 -> 25 ms (cpu/4), before the new unseen list; list runs
+13:52 P26 unseen list made, culling exact; jumps, walk, then measures and judges
+14:22 P26 checks passed (culling, 85 jumps, walk); judges ja1 ja2 run; phone-weight old/new runs
+14:32 P26 phone-weight twice, old/new: first step 60-69 -> 48 s, stop on the way in 13-16 -> 2-2.9 s, programs 390 -> 250; muqarnas recoloured after judges; pixel check runs
+14:57 P26 found by same-view: trees' shadows lost by idle.js (shadow sets stand at count 0), fixed; shaft lozenges fuller; pixel check again, then judges jb on minarets
+15:19 METHOD: going in without a standstill: docs/methods/speed.md (steps, shared programs, picture comparison; trap: shadow sets at count 0)
+15:38 P26 publishing first step (staged copy without the five unpassed drawings)

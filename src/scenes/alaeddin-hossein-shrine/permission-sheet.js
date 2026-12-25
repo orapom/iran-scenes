@@ -1,7 +1,7 @@
 // The framed permission to enter (اذن دخول): one printed sheet that hangs at two places, in a brown wooden frame beside the great iwan's door (os0571) and in a silver one beside the gilt door of a side iwan (eitaa-336-1).
 // Laid out after eitaa-336-1 flattened by the frame's four corners; its proportion (1 : 1.43) by the sun of the heading, which is round. 13 lines of vocalised naskh (letters/permission.js), every name of God red, the
 // heading drawn after the photo (letters/permission-head.draw). The Persian translation between the green rules is too small to be read on any photo: an even pale line. The sun's small round text is not read: a plain blue disc.
-import { CanvasTexture, Mesh, MeshStandardMaterial, RepeatWrapping, SRGBColorSpace } from 'three';
+import { CanvasTexture, Mesh, MeshStandardMaterial, RepeatWrapping, SRGBColorSpace, Vector3 } from 'three';
 import { draw } from '../../lib/script/ink.js';
 import { later } from '../../lib/ready.js';
 import { box, face, quads } from './kit.js';
@@ -60,10 +60,25 @@ export function write(g, s, T, D) {                  // T: letters/permission.js
   });
   g.restore();
 }
-function sheet(k) {
-  const W = Math.round(2000 * k), c = document.createElement('canvas'); c.width = W; c.height = Math.round(W * H / 1000); const g = c.getContext('2d'), s = W / 1000; paint(g, s);
-  const t = new CanvasTexture(c); t.colorSpace = SRGBColorSpace; t.anisotropy = 8;
-  later(Promise.all([import('./letters/permission.js'), import('./letters/permission-head.js')]).then(([T, D]) => { write(g, s, T, D); t.needsUpdate = true; }), 'permission to enter'); return t;
+// One sheet for both frames, in two sizes: from afar a small one (700 pixels broad: more than a screen gives it at 8 m), and the fine one, 2000 broad and 29 MB on the card, only while an eye is
+// within 8 m of either frame; past 14 m it is let go of. The letters are fetched within 45 m.
+const NEAR = 8, FAR = 14, ASK = 45; let one = null;
+function canvasOf(px, words) {
+  const c = document.createElement('canvas'); c.width = px; c.height = Math.round(px * H / 1000); const g = c.getContext('2d'), s = px / 1000; paint(g, s); if (words) write(g, s, ...words);
+  const t = new CanvasTexture(c); t.colorSpace = SRGBColorSpace; t.anisotropy = 8; return t;
+}
+function sheetMaterial(fine, small) {
+  const far = canvasOf(small), m = new MeshStandardMaterial({ map: far, roughness: 0.3, emissive: '#ffffff', emissiveMap: far, emissiveIntensity: 0.2 }), eye = new Vector3(), at = new Map(), PAUSE = 20000; let words = null, asked = false, near = null, busy = false, last = 0;
+  const put = (t) => { m.map = m.emissiveMap = t; }, drop = () => { if (near) { put(far); near.dispose(); near.image.width = near.image.height = 1; near = null; } }, watch = () => setTimeout(() => { if (!near) return; if (performance.now() - last > PAUSE) drop(); else watch(); }, 5000);   // let go also when nobody has seen it from near for a while
+  const come = () => { busy = true; later(new Promise((ok) => setTimeout(() => { near = canvasOf(fine, words); put(near); busy = false; last = performance.now(); watch(); ok(); }, 0)), 'permission to enter'); };
+  m.name = 'permission-sheet';
+  m.onBeforeRender = (r, scene, cam, geometry, o) => {
+    if (!cam.isPerspectiveCamera || !o) return; if (!geometry.boundingSphere) geometry.computeBoundingSphere();
+    if (!at.has(o)) at.set(o, geometry.boundingSphere.center.clone().applyMatrix4(o.matrixWorld)); eye.setFromMatrixPosition(cam.matrixWorld); const d = Math.min(...[...at.values()].map((c) => c.distanceTo(eye))); if (d < FAR) last = performance.now();
+    if (d < ASK && !asked) { asked = true; later(Promise.all([import('./letters/permission.js'), import('./letters/permission-head.js')]).then((L) => { words = L; write(far.image.getContext('2d'), small / 1000, ...L); far.needsUpdate = true; }), 'permission to enter'); }
+    if (words && d < NEAR && !near && !busy) come(); else if (near && d > FAR) drop();
+  };
+  return m;
 }
 // the frame: across it, from the outer edge inward: [share of its breadth, height before the wall, colour]; a row of beads on its outer and inner edge
 const PROFILE = [[0, 0.004], [0.02, 0.03], [0.16, 0.036], [0.24, 0.028], [0.5, 0.04], [0.74, 0.03], [0.86, 0.026], [1, 0.014]];
@@ -73,10 +88,10 @@ function gilding(o) {
   for (const y of [11, 118]) { g.fillStyle = o.dark; g.fillRect(0, y - 8, 32, 16); for (const x of [8, 24]) { g.fillStyle = o.bead; g.beginPath(); g.arc(x, y, 6.4, 0, 7); g.fill(); g.fillStyle = 'rgba(255,250,240,0.55)'; g.beginPath(); g.arc(x - 1.6, y - 2, 2.2, 0, 7); g.fill(); } }
   const t = new CanvasTexture(c); t.flipY = false; t.colorSpace = SRGBColorSpace; t.wrapS = RepeatWrapping; t.anisotropy = 4; return t;
 }
-// hung on a wall that looks to +z, its middle at x, y: a list of [material, geometry]. o: { frame: 'silver' | 'brown', w: breadth in metres, k: fineness of the canvas (1: 2000 pixels broad) }
-export function permissionFrame(x, y, z, { frame = 'silver', w = SHEET[0], k = 1 } = {}) {
-  const h = w * H / 1000, u = w / 1000, X = (v) => x + (v - 500) * u, Y = (v) => y + (H / 2 - v) * u, t = sheet(k), L = LOOK[frame], b = IN[0] * u, Q = [];
-  const m = new MeshStandardMaterial({ map: t, roughness: 0.3, emissive: '#ffffff', emissiveMap: t, emissiveIntensity: 0.2 }), f = new MeshStandardMaterial({ map: gilding(L), roughness: 0.42, metalness: L.metal }); m.name = 'permission-sheet'; f.name = `permission-frame-${frame}`;
+// hung on a wall that looks to +z, its middle at x, y: a list of [material, geometry]. o: { frame: 'silver' | 'brown', w: breadth in metres, phone: a smaller fine sheet }
+export function permissionFrame(x, y, z, { frame = 'silver', w = SHEET[0], phone = false } = {}) {
+  const h = w * H / 1000, u = w / 1000, X = (v) => x + (v - 500) * u, Y = (v) => y + (H / 2 - v) * u, L = LOOK[frame], b = IN[0] * u, Q = [];
+  const m = one ??= sheetMaterial(phone ? 1200 : 2000, phone ? 420 : 700), f = new MeshStandardMaterial({ map: gilding(L), roughness: 0.42, metalness: L.metal }); f.name = `permission-frame-${frame}`;
   const C = [[-1, -1], [1, -1], [1, 1], [-1, 1]], at = ([p, q], [d, e]) => [x + p * (w / 2 - d * b), y + q * (h / 2 - d * b), z + e];
   C.forEach((p, i) => { const q = C[(i + 1) % 4], n = [[0, -1], [1, 0], [0, 1], [-1, 0]][i], len = i % 2 ? h : w; for (let j = 0; j + 1 < PROFILE.length; j++) { const A = PROFILE[j], B = PROFILE[j + 1], dz = B[1] - A[1], dd = (B[0] - A[0]) * b, l = Math.hypot(dz, dd), r = (e, o) => o * e[0] * b / 0.018, g = len / 0.018; Q.push([at(p, A), at(q, A), at(q, B), at(p, B), [n[0] * dz / l, n[1] * dz / l, dd / l], [[0, A[0]], [g, A[0]], [g - r(B, 1), B[0]], [r(B, 1), B[0]]]]); } });
   return [[m, face([[X(IN[0]), Y(IN[3])], [X(IN[2]), Y(IN[3])], [X(IN[2]), Y(IN[1])], [X(IN[0]), Y(IN[1])]], [], { u0: x - w / 2, su: w, v0: y - h / 2, sv: h }).translate(0, 0, z + 0.014)], [f, quads(Q)], [f, box(x - w / 2, x + w / 2, y - h / 2, y + h / 2, z, z + 0.004)]];

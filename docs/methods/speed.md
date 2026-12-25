@@ -77,6 +77,11 @@ panels too: a strip 1 mm wide left beside a cut-out shuts a way and shows in no 
 - Explore mode reads solids when it starts: hidden parts are not there, until they are shown near the visitor (25 Dec 2026). Walls thicker than a cell pair are hollow for the walk: hang level unseen plates through the mass
   (`src/scenes/persepolis-site/walk-mass.js`). A map jump or a landing no longer ends in such a hollow (`src/explore-mass.js`, 25 Dec 2026), so a scene needs the plates only for eyes put there by hand. Instanced sets swapped by hand want an unseen solid of their own.
 
+**Going in without a standstill (Shrine of Sayyid Ala al-Din Husayn, 25 Dec 2026).** On a slowed phone view the longest stop on the way in fell from 13 to 16 s to 2 to 3 s, the first step from 60 to 69 s to 48 s, programs from 390 to 250; no pixel changed.
+- Build later parts in steps of some milliseconds a frame, sheet by sheet and then part by part (`warm.js` of that scene), and let explore's `arriving` wait for them with the view going on.
+- Many patched materials differ only in numbers baked into the shader text. Lift the numbers into uniforms and give materials with the same text one program key (`lean.js`, its table made by `make-lean.mjs`).
+- **Compare pictures of the old and the new build at a dozen spots after every such step.** Leaving out instanced meshes with count 0 took the trees' shadows away: their shadow sets stand at 0 and fill in `onBeforeShadow`. Nothing else had noticed.
+
 ## What did not work, and why
 - **Building the inside when the visitor enters:** 3.8 to 10.1 s of standstill.
 - **Taking night lamps out by `visible`:** the first change to night recompiles everything, 11.7 s under load. The `if` does the same without it.

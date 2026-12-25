@@ -38,7 +38,7 @@ Grades: A published, B from a map or satellite picture, C solved from photos, D 
 |---|---|---|---|---|
 | 13 | Distance between the axes | 28.1 m | B | satellite, outline |
 | 14 | Height | 30.0 m to the finial, balcony at 23.1 m | C | court2007, c2015-masjed |
-| 15 | Shaft | 2.64 m across at the foot, 2.48 at the top; **twelve** yellow lozenges round (29.2 degrees apart on dh-west-above and dh-front-night2; until pass 13: 14), a repeat 0.69 x 0.52 m | C | c2015-minaret, dh-west-above, dh-front-night2 |
+| 15 | Shaft | 2.64 m across at the foot, 2.48 at the top; **thirteen** yellow lozenges round (corrected in pass 26, row P26-1: twelve and 0.69 x 0.52 m until then), a repeat 0.60 x 0.537 m | C | c2015-minaret, dh-west-above, dh-front-night2 |
 | 15a | Muqarnas under the balcony | twelve times round (28.5 degrees between the foot panels): a ring of flat panels, white flowers on navy; deep dark cells with hanging tongues between them; 24 niches by turns proud with a golden shield and set back with white scrolls (corrected in pass 5; before: 14, 14 and 24) | C | c2015-minaret, c2018 |
 | 16 | Balcony | twelve columns, eave 5.1 m across | C | c2015-minaret |
 
@@ -826,3 +826,14 @@ Scale: the bay's width of 2.64 m, 322 px a metre on dh-front-low2 (5472 px). Thi
 | P25-21 | Side faces by night | cool white light on tile and lettering, green lamps in both upper galleries, bright white iwan; the halls' wing pale and cool from a white floodlight at its eave. The film of March 2020 shows orange sodium light on this side instead: the newer kind of lamp is built. The east face is lit the same way by analogy (C) | B west, C east | os1183, v-kwn93s7-30; against it v-v718k04-43.5 |
 | P25-22 | Side iwans' doors, beaten sheet | leaves and roses crowded without bare ground, single sprigs 9 to 18 cm across; hollows brown, crests nearly white where they give back the sky; the middle column beaten like the leaves; enamels a soft mid blue | B | eitaa-336-1 |
 | P25-23 | East court, asphalt and yard gate | the dark band ends in a crumbling line with a dustier lip; the yard's gate has two leaves of ribbed sheet on a welded frame. Colour by the satellite, form of the leaves ordinary (D: no picture from near) | C, D | satellite, v-v7203t2-155 |
+
+## Pass 26
+| # | Fact | Value | Grade | Source |
+|---|---|---|---|---|
+| P26-1 | Minarets' shaft, lozenges | columns of yellow lozenges 27.25 to 27.9 degrees apart: 13 round; one repeat 43 px high where the shaft is 205 px broad: 0.537 m; a lozenge 0.53 of the repeat broad and 0.72 high: 0.32 x 0.39 m, with full round shoulders and a drawn-in tip; the navy ones edged white; the vine between dense and heavy | B | c2015-minaret, measured row by row |
+| P26-2 | Minarets' muqarnas | niches hollowed like bowls, all on deep blue; the lowest with a brown heart in a white scroll, the top ones by turns a golden shield and white scrolls; bright turquoise edges and lips, undersides grey green with ochre triangles and pale stars | B | dh-minaret-east-up (5472 px, daylight), c2018 |
+| P26-3 | Minarets' lantern | open: one sees through between the posts; a middle post, a ring of tubes with red and green bulbs, a ceiling lit red by night | B (open), C (rest) | c2015-minaret, enlarged; c2018 |
+| P26-4 | Porch, inner bays | the lower openings are closed by a dark wooden door with a fan and panels pierced with flowers; vault ochre round the crown, blue-grey and white further down, a hem of twelve scallops with black and white teeth | B | mh-04, bl09, dh-porch-tile |
+| P26-5 | Great iwan's marble | whitish grey with rust veins; its dado rose | B | dh-gold-door, bl11 |
+| P26-6 | Trees beside the clock tower | two broad crowns about 15 m tall rise behind the court's west wall, one lower beside them; an orange tree 5.4 m tall inside the gate | C, by sight lines | mh-16, mh-01, bl08, nd22 |
+| P26-7 | Permission to enter | one text in both frames (the porch, the west iwan): one drawing now serves both | - | P25 rows on the frame |

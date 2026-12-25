@@ -37,7 +37,8 @@ function bark() {
   BARK = tex(c); return BARK;
 }
 // the trees between the shopping building and Hosseini street, off the satellite picture
-const WEST = [[-54.5, 62.8, 9, 'pine'], [-47.4, 60.4, 8, 'ash'], [-43.4, 71.4, 8.4, 'pine'], [-54.3, 81, 9.6, 'ash'], [-48, 88.8, 9.2, 'pine'], [-53.6, 94, 8.6, 'pine'], [-42.6, 95, 8.8, 'ash'], [-51.4, 102, 9, 'pine'], [-54.8, 73, 8, 'ash'], [-53.9, 25.4, 8.6, 'ash'], [-49.3, 30.3, 7.6, 'locust'], [-46, 81, 7.8, 'locust']];
+// (the two that rise beside the clock tower, 15 m: mh-16 and mh-01, their height by the sight lines from the court; NOTES.md P26-6)
+const WEST = [[-54.5, 62.8, 9, 'pine'], [-47.4, 60.4, 8, 'ash'], [-43.4, 71.4, 15.4, 'ash'], [-54.3, 81, 9.6, 'ash'], [-48, 88.8, 9.2, 'pine'], [-53.6, 94, 8.6, 'pine'], [-42.6, 95, 8.8, 'ash'], [-51.4, 102, 9, 'pine'], [-54.8, 73, 8, 'ash'], [-53.9, 25.4, 15, 'ash'], [-49.3, 30.3, 10.5, 'locust'], [-46, 81, 7.8, 'locust']];
 // the seminary's garden (ap-seminary-1, ap-seminary-2): one great dark broadleaf tree west of the pool, evergreens like orange trees in both beds
 const GARDEN = [[-52.4, -1.2, 9.6, 'ash', 1.2], [-52.6, -9.2, 5.8, 'orange', 1], [-43.75, -5.6, 7.0, 'orange', 0.86], [-43.8, 0.4, 6.4, 'orange', 0.9]];
 export function build(ctx) {

@@ -20,6 +20,7 @@ import { build as verse } from './verse-of-light.js';
 import { medallions } from './medallions.js';
 import { pierSigns } from './pier-signs.js';
 import { permissionFrame } from './permission-sheet.js';
+import { porchDoors } from './porch-door.js';
 
 export const meta = {
   id: 'alaeddin-hossein-shrine/front', name: { fa: 'نمای جنوبی و ایوان', en: 'The front and its iwan' },
@@ -53,8 +54,7 @@ function half(M) {   // the right half, face at z = 0
   const zb = PORTICO.z0 - F.z, xe = PORTICO.x1, XW = 0.4, dw = { x: F.bays[0], w: STAIR.door.w, y0: 0.02, spring: 2.05, apex: 2.65 }, xm = 6.75, D5 = -T - zb, SP = 4.35, AP = 5.5;
   const rib = (o, z, w = 0.13, d = 0.07, f = (g) => g, bead = false) => { B.add(M.pBrick, f(moulding(arch({ ...o, y0: Math.max(o.y0 ?? 0, t) }, 14), w, d).translate(0, 0, z))); B.add(bead ? M.pBead : M.edging, f(moulding(arch({ ...o, y0: Math.max(o.y0 ?? 0, t), w: o.w + 2 * w, apex: o.apex + w * 1.15 }, 14), bead ? 0.07 : 0.05, 0.012).translate(0, 0, z))); };   // brick, and round it a thin line of pale dots (bl09)
   B.add(M.pGrid, face([[I.hw, 0], [xm - XW, 0], [xm - XW, 5.5], [I.hw, 5.5]], [arch(dw)]).translate(0, 0, zb));
-  { const blind = { x: dw.x, w: 2.3, y0: t, spring: 3.3, apex: 4.75 }; rib(blind, zb, 0.13, 0.09, undefined, true); rib({ ...dw, y0: t }, zb, 0.1, 0.05, undefined, true); B.add(M.pCourse, reveal(arch(dw), zb, zb - 0.15, false));
-    const x = dw.x - dw.w / 2 + 0.03; B.add(M.wood, box(x - 0.025, x + 0.025, 0.03, 2.0, zb - 1.2, zb - 0.16)); for (const [a, b] of [[0.25, 0.8], [0.95, 1.7]]) B.add(M.soffit, box(x - 0.032, x + 0.032, a, b, zb - 1.1, zb - 0.28)); }   // its leaf standing open on the stair (stairs.js)
+  { const blind = { x: dw.x, w: 2.3, y0: t, spring: 3.3, apex: 4.75 }; rib(blind, zb, 0.13, 0.09, undefined, true); rib({ ...dw, y0: t }, zb, 0.1, 0.05, undefined, true); B.add(M.pCourse, reveal(arch(dw), zb, zb - 0.15, false)); }   // the door itself: porch-door.js
   B.add(M.pStone, box(I.hw, dw.x - 0.66, 0, t, zb, zb + 0.06)); B.add(M.pStone, box(dw.x + 0.66, xm, 0, t, zb, zb + 0.06));
   { const turn = (g) => g.rotateY(-Math.PI / 2).translate(xe, 0, zb); B.add(M.pUnder, turn(face([[0, t], [0, AP], [D5, AP], [D5, t]]))); rib({ x: D5 / 2, w: D5 - 0.7, y0: t, spring: 3.0, apex: 4.15 }, 0, 0.13, 0.08, turn); B.add(M.pStone, box(xe - 0.05, xe, 0, t, zb, -T)); }
   B.add(M.pMix, face([[I.hw, 0], [xe, 0], [xe, 5.5], [I.hw, 5.5]], lows.map((o) => arch({ ...o, x: I.hw + xe - o.x }))).rotateY(Math.PI).translate(I.hw + xe, 0, -T));   // the back of the front wall
@@ -80,7 +80,7 @@ function half(M) {   // the right half, face at z = 0
   // the frame of brick that parts the wall into its storeys: a post at either end, pale dots beside it, a second narrow field toward the back wall
   for (const x of [1.98, 5.36]) { B.add(M.pBrick, back(box(x, x + 0.13, t, 7.7, 0, 0.1))); B.add(M.edging, back(box(x < 3 ? x - 0.06 : x - 0.06, x, t, 7.55, 0, 0.014))); } B.add(M.pBrick, back(box(0.42, 1.98, 4.68, 4.8, 0, 0.08))); B.add(M.pBrick, back(box(0.42, 1.98, 5.36, 5.48, 0, 0.08))); B.add(M.iwanAmber, back(face([[0.42, 4.8], [0.42, 5.36], [1.92, 5.36], [1.92, 4.8]]).translate(0, 0, 0.02)));   // a yellow panel under the rail (bl09)
   { const R = new Bag(); rail(R, M, u.x, u.w, u.y0, u.y0 + 0.85, -0.08); for (const [m, L] of R.m) for (const g of L) B.add(m, back(g)); }
-  B.add(M.pStone, back(box(0, w.x - w.w / 2 + 0.01, 0, t, -0.03, 0.05))); B.add(M.pStone, back(box(w.x + w.w / 2 - 0.01, D, 0, t, -0.03, 0.05)));
+  B.add(M.iwanDado, back(box(0, w.x - w.w / 2 + 0.01, 0, t, -0.03, 0.05))); B.add(M.iwanDado, back(box(w.x + w.w / 2 - 0.01, D, 0, t, -0.03, 0.05)));
   // the reveal of the iwan's own arch
   edge(B, M, { x: 0, w: I.hw * 2, y0: 0, spring: I.spring, apex: I.apex });
   void turn; return B;
@@ -125,7 +125,7 @@ export function build(ctx) {
   const back = I.back + 0.02, win = { x: 0, w: 1.17, y0: 3.82, spring: 5.5, apex: 6.12 }, A2 = { x: 0, w: 4.2, y0: 0, spring: 7.1, apex: 9.5, pow: 1.9 }, zr = back + 0.42, big = arch({ x: 0, w: I.hw * 2, y0: 0, spring: I.spring, apex: I.apex }, 16);
   B.add(M.iwan, face([[-I.hw, 0], [-1.08, 0], [-1.08, 3.05], [1.08, 3.05], [1.08, 0], [I.hw, 0], ...big.slice(1, -1).reverse()], [arch(win)]).translate(0, 0, back));
   { const sill = 5.12, w = win.w / 2; B.add(M.zigzag, moulding([[-w + 0.075, sill - 0.03], [w - 0.075, sill - 0.03], [w - 0.075, win.y0 + 0.075], [-w + 0.075, win.y0 + 0.075]], 0.075, 0.004, true).translate(0, 0, back - 0.098)); B.add(M.winStar, face(arch({ ...win, y0: sill }), [], { v0: sill }).translate(0, 0, back - 0.1)); B.add(M.winMoss, face([[-w, win.y0], [w, win.y0], [w, sill], [-w, sill]], [], { v0: sill }).translate(0, 0, back - 0.1)); B.add(M.edging, box(-w, w, sill - 0.03, sill + 0.03, back - 0.1, back - 0.085)); B.add(M.pBrick, moulding(arch(win), 0.13, 0.07).translate(0, 0, back)); B.add(M.edging, moulding(arch({ ...win, w: win.w + 0.26, apex: win.apex + 0.14 }), 0.1, 0.012).translate(0, 0, back)); B.add(M.brick, reveal(arch(win), back, back - 0.12)); }
-  { B.add(M.iwan, face(big, [arch({ ...A2, y0: 0.001 }, 16)]).translate(0, 0, zr)); B.add(M.pBrick, moulding(arch({ ...A2, y0: F.tile0 }, 16), 0.13, 0.1).translate(0, 0, zr)); B.add(M.blueRope, moulding(arch({ ...A2, w: A2.w + 0.26, apex: A2.apex + 0.15, y0: F.tile0 }, 16), 0.035, 0.12).translate(0, 0, zr)); { const A3 = { ...A2, w: A2.w - 0.36, apex: A2.apex - 0.28 }, zm = (zr + back) / 2; B.add(M.iwan, reveal(arch(A2, 16), zr, zm, false)); B.add(M.iwan, face(arch(A2, 16), [arch({ ...A3, y0: 0.002 }, 16)]).translate(0, 0, zm)); B.add(M.pBrick, moulding(arch({ ...A3, y0: F.tile0 }, 16), 0.12, 0.07).translate(0, 0, zm)); B.add(M.iwan, reveal(arch(A3, 16), zm, back, false)); } for (const s of [-1, 1]) { B.add(M.pStone, box(s > 0 ? A2.w / 2 - 0.02 : -I.hw, s > 0 ? I.hw : -A2.w / 2 + 0.02, 0, F.tile0, back, zr + 0.04)); B.add(M.pStone, box(s > 0 ? 1.37 : -A2.w / 2, s > 0 ? A2.w / 2 : -1.37, 0, F.tile0, back, back + 0.05)); B.add(M.pStone, box(s > 0 ? A2.w / 2 - 0.2 : -A2.w / 2 - 0.01, s > 0 ? A2.w / 2 + 0.01 : -A2.w / 2 + 0.2, 0, F.tile0, back, (zr + back) / 2 + 0.05)); }
+  { B.add(M.iwan, face(big, [arch({ ...A2, y0: 0.001 }, 16)]).translate(0, 0, zr)); B.add(M.pBrick, moulding(arch({ ...A2, y0: F.tile0 }, 16), 0.13, 0.1).translate(0, 0, zr)); B.add(M.blueRope, moulding(arch({ ...A2, w: A2.w + 0.26, apex: A2.apex + 0.15, y0: F.tile0 }, 16), 0.035, 0.12).translate(0, 0, zr)); { const A3 = { ...A2, w: A2.w - 0.36, apex: A2.apex - 0.28 }, zm = (zr + back) / 2; B.add(M.iwan, reveal(arch(A2, 16), zr, zm, false)); B.add(M.iwan, face(arch(A2, 16), [arch({ ...A3, y0: 0.002 }, 16)]).translate(0, 0, zm)); B.add(M.pBrick, moulding(arch({ ...A3, y0: F.tile0 }, 16), 0.12, 0.07).translate(0, 0, zm)); B.add(M.iwan, reveal(arch(A3, 16), zm, back, false)); } for (const s of [-1, 1]) { B.add(M.iwanDado, box(s > 0 ? A2.w / 2 - 0.02 : -I.hw, s > 0 ? I.hw : -A2.w / 2 + 0.02, 0, F.tile0, back, zr + 0.04)); B.add(M.iwanDado, box(s > 0 ? 1.37 : -A2.w / 2, s > 0 ? A2.w / 2 : -1.37, 0, F.tile0, back, back + 0.05)); B.add(M.iwanDado, box(s > 0 ? A2.w / 2 - 0.2 : -A2.w / 2 - 0.01, s > 0 ? A2.w / 2 + 0.01 : -A2.w / 2 + 0.2, 0, F.tile0, back, (zr + back) / 2 + 0.05)); }
     // the vault: level tiers of green cells along either side, the same pointed section from the front arch to the rib of the back wall (worked out from mh-04's own perspective; until pass 18 it came down to the rear, wrongly)
     const z0 = F.z - F.wall, y0 = 6.5, top = I.apex - 0.03, high = (v) => y0 + (top - y0) * (1 - Math.pow(1 - v, 1.45));
     for (const s of [-1, 1]) B.add(M.hood, tiers((u, v) => { const y = high(v), t = Math.min(1, Math.max(0, (y - I.spring) / (top - I.spring))); return [s * ((I.hw - 0.02) * (1 - Math.pow(t, 1.9)) + 0.06 * Math.max(0, 1 - t * 25)), y, z0 + (zr - 0.05 - z0) * u]; }, 10, 10, 0.25, [0, 5.5, (F.z + back) / 2], (u, v) => high(v) < I.spring + 0.03)); }
@@ -135,7 +135,7 @@ export function build(ctx) {
   { const f = [[-1.26, 0.02], [-1.26, 3.67], [1.26, 3.67], [1.26, 0.02]]; B.add(M.pBrick, moulding(f, 0.11, 0.1).translate(0, 0, back)); const V = (x, y0, y1) => B.add(M.iwanEdge, face([[x, y0], [x + 0.11, y0], [x + 0.11, y1], [x, y1]], [], { u0: x }).translate(0, 0, back + 0.012)), L = (x0, x1, y) => B.add(M.iwanEdge, quads([[[x0, y, back + 0.012], [x1, y, back + 0.012], [x1, y + 0.11, back + 0.012], [x0, y + 0.11, back + 0.012], [0, 0, 1], [[0, x0], [0, x1], [0.11, x1], [0.11, x0]]]]));
     for (const s of [-1, 1]) { V(s > 0 ? 1.38 : -1.49, F.tile0, 3.9); V(s > 0 ? 0.73 : -0.84, 3.79, 5.6); V(s > 0 ? 1.74 : -1.85, F.tile0, 6.3); L(s > 0 ? 0.84 : -1.38, s > 0 ? 1.38 : -0.84, 3.79); } }
   doorway(B, M, back);
-  for (const [m, g] of permissionFrame(3.05, 2.72, PORTICO.z0 + 0.12, { frame: 'brown', w: 0.76, k: M.phone ? 0.5 : 1 })) B.add(m, g);   // the framed permission to enter hangs left of the pointed door in the inner bay east of the iwan (os0571)
+  for (const [m, g] of permissionFrame(3.05, 2.72, PORTICO.z0 + 0.12, { frame: 'brown', w: 0.76, phone: M.phone })) B.add(m, g);   // the framed permission to enter hangs left of the pointed door in the inner bay east of the iwan (os0571)
   iwanChandelier(B, M, 0, 4.35, F.z - 1.15, 9.7);
   // the gates of the iwan and the inner bays; the outer bays stand open, as in c2017-1
   gate(B, M, -I.hw, I.hw, 1.75, F.z - 0.45, 2); for (const s of [-1, 1]) gate(B, M, s * F.bays[0] - 1.3, s * F.bays[0] + 1.3, 1.6, F.z - 0.45, 1);
@@ -146,6 +146,7 @@ export function build(ctx) {
   // the floor of the porch and the iwan
   const floor = new Bag('front-floor'); floor.add(M.pFloor, box(-PORTICO.x1, PORTICO.x1, -0.06, PORTICO.y + 0.003, PORTICO.z0 - 0.4, F.z + 0.015)); floor.add(M.pFloor, box(-I.hw, I.hw, -0.06, PORTICO.y, I.back - 0.1, PORTICO.z0));
   const fl = floor.group(false); G.add(B.group((m) => ![M.led, M.globe, M.strands, M.band, M.names, M.brass].includes(m)), fl); G.userData.floors = [fl]; void U;
+  G.add(porchDoors(ctx, [-F.bays[0], F.bays[0]], { w: STAIR.door.w, y0: 0.02, spring: 2.05, apex: 2.65 }, PORTICO.z0 - 0.09));
   { const W = new Bag('gallery-floor'), ups = F.bays.map((x) => ({ x, w: F.bw, ...F.up })); for (const s of [-1, 1]) galleryFloor(W, M.plinth, ups, F.wall, s, F.z, STAIR.z1); const g = W.group(false); G.add(g); G.userData.upper = [g]; }
   { const V = verse(ctx); G.add(V); const on = V.userData.applyColors; G.userData.applyColors = (...q) => { shared(ctx).setLamps(U.uLamp.value); on?.(...q); }; }
   return G;

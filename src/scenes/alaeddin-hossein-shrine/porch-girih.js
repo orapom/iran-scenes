@@ -74,17 +74,20 @@ export function porchGirih(kind, k = 1) {
   return done(c, g, w, h, kind.length * 13 + 5);
 }
 // two small mosaics that fill the vault's kites
+// ochre round the crown, blue grey and white further down, both in stars about a hand apart (dh-porch-tile)
 function filling(kind) {
-  const s = 0.17, w = s * 2, h = s * H3 * 2, [c, g] = sheet(w, h, 700); g.fillStyle = kind ? C.yellow : '#31554a'; g.fillRect(0, 0, w, h);
-  stagger(g, w, h, s, kind ? [[C.black, C.yellow, C.green, null], ['#2a2450', C.yellow, C.wine, null]] : [[C.black, C.white, C.wine, C.green], ['#3c7a72', C.white, C.green, C.white]], (i, j) => (i + j) % 2, { gap: kind ? C.red : C.yellow, gap2: C.white, gap3: kind ? '#3c7a72' : C.white }); return [c, w, h];
+  const s = 0.118, w = s * 2, h = s * H3 * 2, [c, g] = sheet(w, h, 900); g.fillStyle = kind ? '#c9a03a' : '#7f97a6'; g.fillRect(0, 0, w, h);
+  stagger(g, w, h, s, kind ? [[C.black, '#d8b04a', C.green, null], ['#2a2a58', C.white, '#d8b04a', null]] : [['#2b3566', C.white, C.wine, C.white], ['#3f7a86', C.white, '#2b3566', C.white]], (i, j) => (i + j) % 2, { gap: kind ? '#ece6d4' : '#e9ebea', gap2: kind ? C.black : C.white, gap3: kind ? '#4c7f78' : '#5c8a74' }); return [c, w, h];
 }
 export function vaultNet(w, h, k = 1) {   // w across (along the arc), h along the vault, metres
   const [c, g] = sheet(w, h, 420 * k), F = [filling(0), filling(1)], px = c.width / w, pat = F.map(([s, a]) => { const p = g.createPattern(s, 'repeat'); p.setTransform(new DOMMatrix().scale(a / s.width)); return p; }); void px; g.fillStyle = '#31554a'; g.fillRect(0, 0, w, h);
   const n = 12, x0 = w / 2, y0 = h / 2, r = [0, 0.36, 0.74, 1.2, 1.78, 2.5, 3.4, 4.6], P = (q, i) => { const a = (i + (q % 2) / 2) / n * T; return [x0 + Math.sin(a) * r[q], y0 - Math.cos(a) * r[q]]; }, K = [];
   // kites from ring to ring: (q, i), the two of the next ring beside it, and the one over it
   for (let q = 1; q < r.length - 2; q++) for (let i = 0; i < n; i++) { const o = q % 2 ? 1 : 0; K.push([q, [P(q, i), P(q + 1, i + o), P(q + 2, i + 0), P(q + 1, i + o - 1)]]); }
-  g.lineJoin = 'miter'; for (const [q, L] of K) { g.beginPath(); for (const p of L) g.lineTo(...p); g.closePath(); g.fillStyle = pat[q % 2]; g.fill(); const m = [(L[0][0] + L[2][0] + L[1][0] + L[3][0]) / 4, (L[0][1] + L[2][1] + L[1][1] + L[3][1]) / 4], R = Math.hypot(L[1][0] - L[3][0], L[1][1] - L[3][1]) * 0.23; rosette(g, m[0], m[1], Math.min(R, 0.17), 12, q % 2 ? C.black : '#3c7a72', C.white, q % 2 ? C.wine : C.green, null); }
-  for (const [lw, col] of [[0.062, '#c0922c'], [0.045, C.black], [0.028, C.white], [0.009, C.black]]) { g.strokeStyle = col; g.lineWidth = lw; for (const [, L] of K) { g.beginPath(); for (const p of L) g.lineTo(...p); g.closePath(); g.stroke(); } }
+  g.lineJoin = 'miter'; for (const [q, L] of K) { g.beginPath(); for (const p of L) g.lineTo(...p); g.closePath(); g.fillStyle = pat[q < 3 ? 1 : 0]; g.fill(); const m = [(L[0][0] + L[2][0] + L[1][0] + L[3][0]) / 4, (L[0][1] + L[2][1] + L[1][1] + L[3][1]) / 4], R = Math.hypot(L[1][0] - L[3][0], L[1][1] - L[3][1]) * 0.23; rosette(g, m[0], m[1], Math.min(R, 0.13), 12, q % 2 ? C.black : '#33707a', C.white, q % 2 ? C.wine : C.green, null); }
+  for (const [lw, col] of [[0.046, '#b98f34'], [0.032, C.black], [0.02, C.white], [0.006, C.black]]) { g.strokeStyle = col; g.lineWidth = lw; for (const [, L] of K) { g.beginPath(); for (const p of L) g.lineTo(...p); g.closePath(); g.stroke(); } }
+  // where the ochre ends hangs a hem of scallops, a white line full of black teeth under each (dh-porch-tile)
+  for (let i = 0; i < n; i++) { const A = P(4, i), B2 = P(4, i + 1), m = [(A[0] + B2[0]) / 2, (A[1] + B2[1]) / 2], ux = m[0] - x0, uy = m[1] - y0, l = Math.hypot(ux, uy), Q = [m[0] + ux / l * 0.42, m[1] + uy / l * 0.42]; for (const [lw, col, dash] of [[0.07, C.black, []], [0.055, C.white, []], [0.045, C.black, [0.022, 0.024]]]) { g.strokeStyle = col; g.lineWidth = lw; g.setLineDash(dash); g.beginPath(); g.moveTo(...A); g.quadraticCurveTo(...Q, ...B2); g.stroke(); } g.setLineDash([]); }
   star(g, x0, y0, 0.4, 0.8, n, C.white); rosette(g, x0, y0, 0.36, n, C.turq, C.white, C.yellow, C.red); return done(c, g, w, h, 77);
 }
 // the buff brick of piers and arches: long stretchers in courses of 5.2 cm with a dark shadow and a thread of turquoise glaze in every bed joint, hardly any upright joints (dh-porch-tile)

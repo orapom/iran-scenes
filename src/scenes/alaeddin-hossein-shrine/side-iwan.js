@@ -43,7 +43,7 @@ function backWall(M, N, I, east, phone) {
   // the writing in the west one's left disc (its lower half behind the frame) and in the east one's right medallion (iwan-roundels.js); what the other two bear is not known
   if (east) put(prayer(I.x + 1.31, 3.96, z + 0.012, phone ? 0.6 : 1)); else put(ikhlas(I.x - hw + e / 2, WALL.disc, z + 0.012, phone ? 0.6 : 1));
   // west: the framed permission to enter on the left strip, before the lower half of the disc (336-1). East: a brown board of its breadth on either strip, what it bears is not to be made out (c2017-4, v-jKi5c)
-  if (!east) for (const q of permissionFrame(I.x - hw + e / 2, dado + brick + 0.92, z + 0.012, { frame: 'silver', w: 1.24, k: phone ? 0.5 : 0.9 })) put(q);
+  if (!east) for (const q of permissionFrame(I.x - hw + e / 2, dado + brick + 0.92, z + 0.012, { frame: 'silver', w: 1.24, phone })) put(q);
   else for (const s of [-1, 1]) { const x = I.x + s * (hw - e / 2); B.add(N.teakD, box(x - 0.42, x + 0.42, dado + brick + 0.04, dado + brick + 1.24, z, z + 0.045)); for (const [a, b, c, d] of [[-0.42, 0.42, 0.04, 0.1], [-0.42, 0.42, 1.18, 1.24], [-0.42, -0.36, 0.04, 1.24], [0.36, 0.42, 0.04, 1.24]]) B.add(N.boardA, box(x + a, x + b, dado + brick + c, dado + brick + d, z, z + 0.07)); }
   return B;
 }

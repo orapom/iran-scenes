@@ -3,7 +3,7 @@
 // square (pines, cypresses, a grove of broadleaves), placed after the satellite picture.
 import { BufferGeometry, Color, CylinderGeometry, DoubleSide, Float32BufferAttribute, Group, InstancedMesh, LatheGeometry, MeshStandardMaterial, Object3D, SphereGeometry, Vector2 } from 'three';
 import { rng } from '../../tex.js';
-import { makeShrubs } from '../../lib/plants.js';
+import { makeShrubs, makeTrees } from '../../lib/plants.js';
 import { trees3d } from '../pishkuh/trees.js';
 import './tub-thuja.js';
 import './young-palm.js';
@@ -39,7 +39,7 @@ const DIM = { value: 1 };
 const TRUNKS = [5.6, 3.2, 7.6];
 export const palmPlants = (L) => L.map(([x, z, h, s = 0.82], i) => { const kind = h < 2.9 ? 1 : h < 4.7 ? 0 : 2; return { species: 'date-palm', kind, x, z, s, y: Math.min(0, h - TRUNKS[kind] * s), rot: i * 2.1, straight: true }; });
 export function lowPlants(ctx, plants) {
-  const { U } = shared(ctx), L = makeShrubs(ctx, { plants, date: '2026-05-20', feet: false }); L.sunFrom(SUN_DIR); L.group.userData.noCollide = true;
+  const { U } = shared(ctx), L = makeShrubs(ctx, { plants, date: '2026-05-20', feet: false }); L.sunFrom(SUN_DIR); L.group.userData.noCollide = true; L.group.traverse((o) => { o.userData.grades = true; });
   // by night the square's few lamps leave the leaves darker than the moonlit sky would
   L.group.traverse((o) => { const m = o.material; if (!m?.isMeshLambertMaterial || m.userData.dim) return; m.userData.dim = true; const f = m.onBeforeCompile, k = m.customProgramCacheKey(); m.onBeforeCompile = (sh, r) => { f.call(m, sh, r); sh.uniforms.uDim = DIM; sh.fragmentShader = 'uniform float uDim;\n' + sh.fragmentShader.replace('#include <specularmap_fragment>', '#include <specularmap_fragment>\ndiffuseColor.rgb *= mix(vSelf.y * vSelf.y * 1.5, 1.0, uDim) * uDim;').replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
     if (uDim < 0.99) { vec3 wn = inverseTransformDirection(normal, viewMatrix); vec3 a = vec3(13.4, 9.0, 45.0) - vWp, b = vec3(-22.5, 9.0, 37.5) - vWp; float la = dot(a, a), lb = dot(b, b); totalEmissiveRadiance += diffuseColor.rgb / uDim * vec3(1.0, 0.86, 0.66) * (1.0 - uDim) * vSelf.y * (saturate(dot(wn, a) / sqrt(la) * 0.85 + 0.1) * 60.0 / (la + 40.0) + saturate(dot(wn, b) / sqrt(lb) * 0.85 + 0.1) * 60.0 / (lb + 40.0)); }   // the masts' light, from one side`); }; m.customProgramCacheKey = () => k + '-dim'; }); L.group.userData.posts = L.posts;
@@ -64,8 +64,10 @@ export function build(ctx) {
   for (const [x, z] of POTS.urns) near.push(mk('ball', x, z, 0.72, [0.1, 0.16, 0.06], 0.86)); for (const [x, z] of POTS.troughs) leaf.push(mk('bush', x - 0.3, z, 0.55, [0.2, 0.26, 0.09], 0.34), mk('bush', x + 0.3, z, 0.5, [0.22, 0.26, 0.1], 0.34));
   near.push(mk('cypress', 27.5, 47, 9.5, [0.1, 0.145, 0.075]), mk('cypress', 16.5, 46, 8, [0.1, 0.14, 0.07]), mk('pine', 21, 44, 9.8, [0.105, 0.135, 0.06]), mk('pine', 33, 41, 10, [0.105, 0.135, 0.06]), mk('cypress', -8, 90, 8.5, [0.1, 0.14, 0.07]), mk('cypress', 4.5, 81.1, 8.6, [0.075, 0.125, 0.06]), mk('cypress', 4.46, 81.14, 8.3, [0.07, 0.115, 0.055]), mk('cypress', 4.54, 81.08, 7.6, [0.08, 0.13, 0.06], 0.3), mk('cypress', 15, 92, 8, [0.1, 0.14, 0.07]), mk('pine', -47, 28.6, 10, [0.105, 0.135, 0.06]));
   for (const [x, z, h] of [[10, 60, 5.5], [14, 61, 6.5], [19, 60, 5.5], [15, 63.6, 6], [19, 65.4, 6], [24, 44, 6]]) leaf.push(mk(r() < 0.5 ? 'ash' : 'locust', x, z, h, [R(0.15, 0.2), R(0.2, 0.25), 0.08]));
-  leaf.push(mk('bush', 6.6, 44.3, 1.3, [0.2, 0.25, 0.09], 0.5), mk('bush', 9.8, 44.4, 1.5, [0.18, 0.24, 0.08], 0.5), mk('bush', 12.8, 41, 1.3, [0.2, 0.25, 0.09], 0.5), mk('ash', -3.2, 32.2, 5.4, [0.1, 0.17, 0.05]), mk('ash', -3.05, 32.05, 4.9, [0.12, 0.19, 0.055]), mk('bush', -3.2, 32.1, 3.6, [0.09, 0.15, 0.045], 2.0));   // the orange tree inside the gate, dense and 5.3 m tall (bl08, nd22)
-  B2.add(M.stub, new CylinderGeometry(0.1, 0.14, 2.4, 9).translate(-3.1, 1.2, 32.1));
+  leaf.push(mk('bush', 6.6, 44.3, 1.3, [0.2, 0.25, 0.09], 0.5), mk('bush', 9.8, 44.4, 1.5, [0.18, 0.24, 0.08], 0.5), mk('bush', 12.8, 41, 1.3, [0.2, 0.25, 0.09], 0.5));
+  // the orange tree inside the gate, a dense dark dome 5.4 m tall (bl08, nd22, mh-01, mh-16): the plant library's
+  const wood = makeTrees(ctx, { date: '2026-05-20', trees: [{ species: 'orange', x: -3.1, z: 32.1, h: 5.4, kind: 1, rot: 0.6 }] }); wood.sunFrom(SUN_DIR); wood.group.traverse((o) => { o.userData.noCollide = o.userData.grades = true; const m = o.material; if (!m?.isMeshLambertMaterial || m.userData.dim) return; m.userData.dim = true;   // by night as dark as the palms beside it
+    const f = m.onBeforeCompile, k = m.customProgramCacheKey(); m.onBeforeCompile = (sh, r) => { f.call(m, sh, r); sh.uniforms.uDim = DIM; sh.fragmentShader = 'uniform float uDim;\n' + sh.fragmentShader.replace('#include <specularmap_fragment>', '#include <specularmap_fragment>\ndiffuseColor.rgb *= uDim;').replace('#include <opaque_fragment>', 'outgoingLight *= uDim;\n#include <opaque_fragment>'); }; m.customProgramCacheKey = () => k + '-dim2'; }); G.add(wood.group);
   // shrubs fill the raised bed and hide the palms' trunks (bl07, bl08)
   for (const [x, z, h, y] of [[5.4, 40.6, 2.3, 0.4], [6.9, 43.6, 2.5, 0.4], [7.4, 40.4, 2.1, 0.4], [9.7, 42.9, 2.4, 0.4], [10.2, 40.6, 2.2, 0.4], [12.3, 42.6, 2.5, 0.4], [13.2, 40.3, 2.2, 0.4], [11.6, 44.5, 1.5, 0.4], [5.6, 44.4, 1.7, 0.4]]) leaf.push(mk('bush', x, z, h, [R(0.13, 0.19), R(0.19, 0.25), 0.07], y));
   // the tall pine by the right mast: a bare leaning trunk and a broad open crown (bl07)
@@ -74,6 +76,6 @@ export function build(ctx) {
   for (const [x, z, h] of [[4.5, 81.1, 8.6], [-8, 90, 8.5], [15, 92, 8]]) B2.add(M.coreGreen, new CylinderGeometry(0.05, h * 0.04, h * 0.8, 12).translate(x, h * 0.53, z)); for (const [x, z, h] of [[-8, 90, 8.3], [15, 92, 7.8]]) for (const e of [-0.05, 0.05]) near.push(mk('cypress', x + e, z - e, h * (1 - Math.abs(e)), [0.075, 0.125, 0.06], e > 0 ? 0.3 : 0)); G.add(B2.group());
   N.plant(G, near, sun); T.plant(G, leaf, sun);
   // by night the masts' lamps touch the crowns
-  const crowns = new Set(); G.traverse((o) => { if (o.material?.isMeshLambertMaterial) crowns.add(o.material); }); G.userData.applyColors = (col, n, sky) => { low.userData.applyColors(col, n, sky); const l = U.uLamp.value; for (const m of crowns) { m.emissive.set('#6f7a3c'); m.emissiveMap = m.map; m.emissiveIntensity = 0.13 * l; } };
-  G.userData.update = (t, dt, camera) => { low.userData.update(t, dt, camera); if (!ctx.STILL) N.uniforms.uTime.value = T.uniforms.uTime.value = t; }; void U; void SphereGeometry; return G;
+  const crowns = new Set(); G.traverse((o) => { if (o.material?.isMeshLambertMaterial) crowns.add(o.material); }); G.userData.applyColors = (col, n, sky) => { low.userData.applyColors(col, n, sky); wood.applyColors(col, n, sky); const l = U.uLamp.value; for (const m of crowns) { m.emissive.set('#6f7a3c'); m.emissiveMap = m.map; m.emissiveIntensity = 0.13 * l; } };
+  G.userData.update = (t, dt, camera) => { low.userData.update(t, dt, camera); wood.update(t, dt, camera); if (!ctx.STILL) N.uniforms.uTime.value = T.uniforms.uTime.value = t; }; void U; void SphereGeometry; return G;
 }

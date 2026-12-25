@@ -7,6 +7,7 @@ import { latticeSheet } from './zarih-lattice.js';
 import { Color, DoubleSide, MeshBasicMaterial, MeshStandardMaterial, Vector2 } from 'three';
 import { mirrorMaterial } from '../../lib/shrine/mirror.js';
 import { marblePaving } from '../../lib/shrine/marble.js';
+import { timed } from './warm.js';
 import { shared } from './context.js';
 import * as MS from './mirror-sheets.js';
 import * as TP from './tomb-panels.js';
@@ -29,7 +30,7 @@ const CACHE = new WeakMap();
 export function inside(ctx) {
   let I = CACHE.get(ctx); if (I) return I;
   const C = shared(ctx), S = C.S, M = {}, lit = [], k = C.phone ? 0.5 : 1;
-  const lazy = (name, make) => Object.defineProperty(M, name, { get() { const v = make(); v.name = 'in-' + name; Object.defineProperty(M, name, { value: v }); return v; }, configurable: true, enumerable: true });
+  const lazy = (name, make) => Object.defineProperty(M, name, { get() { const v = timed('I', name, make); v.name = 'in-' + name; Object.defineProperty(M, name, { value: v }); return v; }, configurable: true, enumerable: true });
   // mirror: a painted pattern (which glass, which came) times the library's flashing glass
   // the light in the rooms, by place: warm round the great chandelier and the rooms' lamps, green round the lamp over the
   // zarih and the green tubes on the cornice; in the hall from the doors and windows, dying away up in the vaults
@@ -136,6 +137,6 @@ mir('hRib', (q) => MS.ribSheet(q), [1, 0.68], { own: true, glow: 0.13, glass: 0.
   for (const n of ['beads', 'beadsW', 'beadsG']) { const d = Object.getOwnPropertyDescriptor(M, n).get; Object.defineProperty(M, n, { get() { const v = d(); v.alphaTest = 0.04; v.transparent = true; v.depthWrite = false; Object.defineProperty(M, n, { value: v }); return v; }, configurable: true }); }
   { const d = Object.getOwnPropertyDescriptor(M, 'grille').get; Object.defineProperty(M, 'grille', { get() { const v = d(); v.normalMap = latticeSheet().normal; v.transparent = true; v.depthWrite = false; Object.defineProperty(M, 'grille', { value: v }); return v; }, configurable: true }); }
   for (const [n, k2] of [['repousse', 1.6]]) { const d = Object.getOwnPropertyDescriptor(M, n).get; Object.defineProperty(M, n, { get() { const v = relief(d(), k2); Object.defineProperty(M, n, { value: v }); return v; }, configurable: true }); }
-  I = { C, S, M, k, phone: C.phone, track: (m) => lit.push(m), light(l) { for (const m of lit) { if (m.userData.in) m.emissiveIntensity = m.userData.in[0] + (m.userData.in[1] - m.userData.in[0]) * l; if (m.userData.pair) m.color.copy(m.userData.pair[0]).lerp(m.userData.pair[1], l); } } };
+  I = { C, S, M, k, phone: C.phone, get count() { return lit.length; }, track: (m) => lit.push(m), light(l) { for (const m of lit) { if (m.userData.in) m.emissiveIntensity = m.userData.in[0] + (m.userData.in[1] - m.userData.in[0]) * l; if (m.userData.pair) m.color.copy(m.userData.pair[0]).lerp(m.userData.pair[1], l); } } };
   CACHE.set(ctx, I); return I;
 }

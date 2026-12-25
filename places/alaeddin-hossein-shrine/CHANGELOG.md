@@ -2,6 +2,25 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-25: pass 26, first step: lighter on a phone; minarets, the porch's doors, the orange tree
+- **Reviewed by:** two judges who did not know which was new, twelve places live against new: 4.69 / 5.90 before, 5.04 / 6.25 after (realism / accuracy; `reviews/2026-12-25-pass26-judged.md`, the minarets a second time: from near and by night better, from the court beside a photo at dusk the old one still preferred).
+- **Phone, before and after** (`tools/phone-weight.mjs`, slowed processor, busy machine, two runs each in turn):
+  | | before | after |
+  |---|---|---|
+  | from "explore" to the first step | 60 and 69 s | 48 and 48 s |
+  | longest stop on the way in | 13.0 and 16.3 s | 2.0 and 2.9 s |
+  | triangles while walking | 1154k and 1809k | 618k and 426k |
+  | programs | 388 and 391 | 248 and 251 |
+  | first picture | 13.9 and 21.6 s | 25.9 and 14.4 s (follows the machine's load, not the build) |
+  | textures | 847 to 864 MB | 852 to 866 MB (unchanged: the shared compression will do this) |
+  | script a frame, standing (processor at a quarter, middle of three runs in turn) | set view 45, hall 28, east court 35, court 57, tomb 28 ms | set view 35, hall 24, east court 33, court 56, tomb 29 ms: no gain in court and tomb yet |
+- **How, nothing of it visible:** later parts are built in small steps while the view goes on (`warm.js`); materials that differ only in numbers share one program (`lean.js`); nothing is updated in hidden parts, lamps' round only when hour or sky changed (`idle.js`); cars, city and far trees in groups that are left out when out of sight; the unseen lists made anew, with a phone's tall opening view of its own.
+- **Proof:** the same twelve places before and after, day and night: beyond clouds, birds and the changed minarets no difference. The check found one loss before it went live (the trees' shadows on the ground), mended. Culling exact (at most 30 of a million pixels), all jumps and the whole walk as before.
+- **Minarets:** thirteen columns of full, pointed yellow lozenges instead of twelve blunt ones, a lantern one sees through, muqarnas hollow and blue. **Porch:** the wooden doors of the inner bays, its vault's rings. **Great iwan:** whiter marble. **Trees:** an orange tree with branches and leaves in place of a ball, two crowns behind the clock tower at their height.
+- **The permission to enter** is drawn once for both frames, in full sharpness only for who stands before it.
+- **Frame times** (chip, 2560x1600): opening view 5.6 ms by day, 6.0 by night, as before.
+- **Left:** script time while standing in the court and the tomb; textures and buffers are still over the phone budget; one long stop while the page opens (shared engine, being mended); tiles without gloss or wear, blank dado slabs. `briefs/HANDOVER.md`.
+
 ## 2026-12-25: pass 25, fourth and last step: the side faces by night, beaten gold, the east court's asphalt
 - **Reviewed by:** two judges who did not know which was new, seven places live against new: 4.0 / 4.4 before, 4.6 / 5.4 after (realism / accuracy; `reviews/2026-12-25-pass25-night-gold-judged.md`).
 - **By night:** the east and west faces and the halls' wings stand in cool white light instead of brown dusk, their long bands are legible, a green lamp burns in each upper gallery, light falls out of the iwans on the stone (os1183; the east face by analogy).

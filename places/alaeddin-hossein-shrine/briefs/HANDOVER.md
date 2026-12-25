@@ -1,3 +1,11 @@
+# After pass 26, first step: what the next pass finds
+**Lightness (owner's first wish, never paid for with quality).** Files: `lean.js` + `lean-table.js`, `warm.js` + `warm-table.js` (both tables made by `make-lean.mjs <served build>`; run it again when materials change, then build), `idle.js`, `cull.js`, `unseen.js` (by `make-unseen.mjs`, about 45 min, no build meanwhile).
+- Trap: plants' shadow sets stand at count 0 and fill in `onBeforeShadow`; plants that change their mesh with distance carry `userData.grades` and stay out of the unseen lists.
+- Prove every step with `same-view.mjs` (shared, phone-light) at twelve spots, old build against new, day and night: it found what no other check did.
+- Still heavy: textures 850 MB and buffers 230 MB (the shared worker's src/fit compresses; ask whether it lets far ones go before doing it here), court 430 draws (visitors 409k, pigeons 216k triangles), front 69 draws, minarets 38.
+**Next construction:** tile gloss and wear, blank dado slabs in porch and iwan (the photo's are rose and veined), brick wall by the clock tower without its arches (mh-16), side porticos' frames, zarih's gold and cornice.
+
+---
 # After pass 25: what the next pass finds
 Pass 25 is finished: d76da7bb, 00161c20, eacf6dd4, eb6e524f and the closing records. Facts NOTES.md P25-1 to P25-23; judges and readers `reviews/2026-12-25-pass25-*.md`.
 
