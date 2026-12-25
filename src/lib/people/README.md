@@ -91,6 +91,8 @@ paving round them, so dark clothes keep their shape instead of reading as cut-ou
 
 ## Draped figures
 
+**Off by default since 26 Dec 2026** (the owner: the faces have become very bad): the figures made in the page are drawn. `?draped=1` in the address, or `makePeople({ draped: true })`, shows the draped ones. On again when the faces are mended.
+
 Within `lod.near`, people in `shirt`, `manteau`, `chador` and `chadorWhite` who `stand`, `walk` or have `handsFront` are drawn from figures sculpted
 and draped beforehand (`draped/`; made by `tools/people/`: head and hands as volumes, clothes cut as flat patterns, sewn and let fall by a cloth
 simulation; no photograph, no likeness, no model from elsewhere). Everybody else, children, and everybody farther stay the figures made in the page.

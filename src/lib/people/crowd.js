@@ -43,6 +43,7 @@ const CHILD_POSES = new Set(['walk', 'stand', 'sitCross', 'sitLedge', 'prayStand
 const ARMS_OUT = new Set(['armsFolded', 'holdBag', 'phoneUp', 'talk', 'walkHoldBag']);
 const NEEDS_PROP = new Set(['sitLedge', 'lean', 'leanWall']);   // only at points a scene gives (a ledge, a railing)
 
+const DRAPED = typeof location !== 'undefined' && /[?&]draped=1\b/.test(location.search);   // off since 26 Dec 2026: the owner found the faces bad (grey, blotched skin, staring eyes); on again when they are mended
 const OLD = { oldman: BODIES.oldman.H / BODIES.man.H, oldwoman: BODIES.oldwoman.H / BODIES.woman.H };   // (a draped figure is an adult's: smaller for the old)
 const isChador = (of) => /chador/i.test(of), hash = (n) => { const x = Math.sin(n * 127.1 + 11.7) * 43758.5453; return x - Math.floor(x); };
 const phone = () => typeof innerWidth !== 'undefined' && Math.min(innerWidth, innerHeight) < 500;
@@ -81,7 +82,7 @@ export function makePeople(opts = {}) {
   // under a roof: true, how much of sun and sky gets in ({ sun, sky, at }), or where (x, y, z) => 0..1 (in the crowd's own coordinates); a point may say its own `indoors`: 0..1
   const inn = o.indoors, roofAt = typeof inn === 'function' ? inn : inn?.at, roof = !!inn || !!o.points?.some((p) => p.indoors);
   const mat = peopleMaterial(false, null, { folds: o.folds !== false, roof }), matFar = peopleMaterial(true, mat.userData.uniforms, { roof }), group = new Group(); group.name = 'people'; const setIndoors = (sun = 0, sky = 0.75) => mat.userData.uniforms.uRoof.value.set(sun, sky); setIndoors(inn?.sun, inn?.sky);
-  const veiled = o.draped !== false && !o.onMove, drapedMats = new Map(); mat.userData.uniforms.uPx = { value: 0.001 };
+  const veiled = (o.draped ?? DRAPED) && !o.onMove, drapedMats = new Map(); mat.userData.uniforms.uPx = { value: 0.001 };
   const recs = [], life = o.stance !== false, own = !!o.onMove && o.stance !== true;   // own: a scene dresses them itself; the arms may differ, the body keeps to its place
 
   // ------------------------------------------------------------ who
