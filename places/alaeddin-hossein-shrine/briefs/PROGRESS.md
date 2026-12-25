@@ -739,3 +739,8 @@ P25 complete
 16:06 P26 direction-aware culling (cells cut finer, eight directions; people's groups too), minarets joined, empty sets left out: list being made; porticos: twisted cable, plain turquoise edging, denser scrolls (ls27, bl14) built
 16:58 SHARED: src/lib/sky/grade.js dyes rooms too: toward sunset (17:00) and in the blue hour every lit material inside a building takes the hour's colour, lamps or not: silver turns brown, white shirts orange (our zarih, 17:00 beside 12:00; other scenes with rooms surely alike, reviews taken with theme=day do not see it). Ours: src/scenes/alaeddin-hossein-shrine/indoors.js lets a fifth in for the materials and people of the rooms. Suggestion: the same as a shared call, or a uniform that explore sets when the visitor is under a roof
 17:33 P26 publishing second step
+17:34 P26 PUBLISHED a3fb4366 second step (culling by direction, rooms' own light at evening, zarih cornice and gold, portico cable); judge 5 of 5 for the new
+17:38 P26 handover written
+17:41 P26 fresh worker, from handover 2: profile of the standing script in the court and tomb (src/fit not live yet)
+17:46 P26 found: of 2368 objects in the parts not one ever moves by its matrix, yet three goes over them each frame (9 to 11 of 32 to 43 ms standing, cpu/4); doing: still parts keep their matrices (woken by childadded), draws sorted by program
+18:43 P26 still parts: walking 18.4 -> 10.7 ms, standing 28.6 -> 22.2 (phone-weight), pictures the same; publishing third step

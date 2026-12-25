@@ -12,7 +12,7 @@ import { skipDark } from './alaeddin-hossein-shrine/light-skip.js';
 import { LOG as WARM, steps } from './alaeddin-hossein-shrine/warm.js';
 import { LOG, lean } from './alaeddin-hossein-shrine/lean.js';
 import { boxes, culler, named } from './alaeddin-hossein-shrine/cull.js';
-import { changed, emptyOut, hooksOf } from './alaeddin-hossein-shrine/idle.js';
+import { changed, emptyOut, hooksOf, stiller } from './alaeddin-hossein-shrine/idle.js';
 import { barkOf } from './bagh-e-nazar/barks.js';
 import { atlas } from './bagh-e-nazar/foliage/atlas.js';
 import { NORTH, VIEW, inHall } from './alaeddin-hossein-shrine/plan.js';
@@ -26,7 +26,7 @@ function* build(ctx) {   // (a pause after each sheet and part: the engine opens
   // the inside is built a moment after the first frames (or at once when one looks or walks in), so the opening view is quick
   // and the first step inside does not stall (built only on entry, it stopped the page for 4-10 s)
   const first = PARTS.map((p) => p.meta.id).filter((id) => !LATER.includes(id)), B = { out: {}, times: {} }, P = B.out, sheets = { S: C.M, I: () => inside(ctx).M }; yield;
-  yield* steps(ALONE ? sel.want : first, sheets, (id) => { const L = buildParts(PARTS, { ctx }, [id]); Object.assign(P, L.out); Object.assign(B.times, L.times); }); for (const o of Object.values(P)) root.add(o); skipDark(root); lean(root);
+  yield* steps(ALONE ? sel.want : first, sheets, (id) => { const L = buildParts(PARTS, { ctx }, [id]); Object.assign(P, L.out); Object.assign(B.times, L.times); }); const calm = stiller(); for (const o of Object.values(P)) { root.add(o); calm.keep(o); } skipDark(root); lean(root);
   let hooks = hooksOf(root), done = false; const moved = changed(), empty = emptyOut(), night = (col, n, sky) => { C.S.setNight(n, sky); hooks.applyColors(col, n, sky); C.S.dress(root, n); C.setLamps(C.U.uLamp.value); if (done || ALONE) inside(ctx).light(C.U.uLamp.value); };
   if (ALONE) {
     const metas = sel.main.map((id) => PARTS.find((p) => p.meta.id === id).meta), st = stage(ctx, { metas, groundY: -0.05, view: [0.5, 0.25], night: (col, n) => night(col, n) });
@@ -53,7 +53,7 @@ function* build(ctx) {   // (a pause after each sheet and part: the engine opens
   // the inside is drawn only for an eye near enough to see it; the real eye is read from a speck drawn every frame (explore mode moves the camera after update)
   const eye = new Vector3(...VIEW.pos), gaze = new Vector3(), speck = new Mesh(new BufferGeometry().setAttribute('position', new Float32BufferAttribute(new Float32Array(9), 3)), new MeshBasicMaterial({ colorWrite: false, depthWrite: false }));
   speck.frustumCulled = false; speck.userData.noCollide = true; speck.onBeforeRender = (r, s, c) => { if (c.isPerspectiveCamera) { eye.setFromMatrixPosition(c.matrixWorld); c.getWorldDirection(gaze); } }; scene.add(speck); if (P.visitors) P.visitors.userData.eye = eye;
-  const AROUND = ['arcade', 'shops', 'court-things', 'streets', 'traffic', 'east-court', 'east-yard', 'car-parks', 'back-grounds', 'yard-trees']; const POSTS = []; let frames = 0; const more = (id) => { const L = buildParts(PARTS, { ctx }, [id]); Object.assign(P, L.out); Object.assign(B.times, L.times); for (const o of Object.values(L.out)) { o.visible = false; root.add(o); skipDark(o); lean(o); floors.push(...(o.userData.floors || [])); } };
+  const AROUND = ['arcade', 'shops', 'court-things', 'streets', 'traffic', 'east-court', 'east-yard', 'car-parks', 'back-grounds', 'yard-trees']; const POSTS = []; let frames = 0; const more = (id) => { const L = buildParts(PARTS, { ctx }, [id]); Object.assign(P, L.out); Object.assign(B.times, L.times); for (const o of Object.values(L.out)) { o.visible = false; root.add(o); calm.keep(o); skipDark(o); lean(o); floors.push(...(o.userData.floors || [])); } };
   // in small steps (warm.js), some milliseconds a frame, so the page never stands still; who goes in meanwhile waits for them with the view going on (`arriving`)
   const work = steps(LATER, sheets, more), all = (ms) => { const t = performance.now(); do if (work.next().done) return true; while (performance.now() - t < ms); return false; }; let come; const arrived = new Promise((f) => { come = f; });
   const ensure = () => { if (done) return; all(Infinity); done = true; come(); cull.ready(); POSTS.push(...P.traffic.userData.posts, ...P['yard-trees'].userData.posts); P.traffic.userData.eye = P.pilgrims.userData.eye = P.seminary.userData.garden.userData.eye = eye; shade(); hooks = hooksOf(root); delete root.userData.shrineMats; renderer.shadowMap.needsUpdate = true; if (last_) night(...last_); };
@@ -83,7 +83,7 @@ function* build(ctx) {   // (a pause after each sheet and part: the engine opens
       tall = !cam0 && cam.aspect < 0.8 && !cam.userData.visitor; if (!cam0 && tall) { const d = [cam.position.x - VIEW.pos[0], cam.position.y - VIEW.pos[1], cam.position.z - VIEW.pos[2]]; cam.position.set(-2 + d[0], 3.2 + d[1], 90 + d[2]); cam.lookAt(-0.3, 13.4, 0); }   // a phone's tall frame: from the far side of the square, so that both minarets stand in it
       if (!done && (cam0 || (++frames > 8 && frames % 2 === 0 && all(6)))) ensure(); if (cam0) { eye.copy(cam.position); cam.getWorldDirection(gaze); } show(); room = cam0 ? indoor : room + (indoor - room) * Math.min(1, dt * 2.5); { const o = open(), y0 = yard; yard = cam0 ? o : yard + (o - yard) * Math.min(1, dt * 1.6); if (y0 !== yard) hemi(); }
       { const u = C.uGal.value; u.x = cam0 ? gal : u.x + (gal - u.x) * Math.min(1, dt * 3); }
-      if (done) place(dt); hooks.update(t, dt, cam);
+      calm.next(); if (done) place(dt); hooks.update(t, dt, cam);
     },
     applyColors(col, n, sky) {
       last_ = [col, n, sky];

@@ -2,6 +2,14 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-25: pass 26, third step: a third less script on a phone while walking, no picture changed
+- **Found by a profile:** the parts hold some 2350 objects and not one of them ever moves by its own matrix (people, birds, cloth and leaves move in shaders and lists), yet all were gone over for every picture: a quarter to a third of the script.
+- **How:** each part keeps its places once they are worked out (`stiller()` in `idle.js`); a text that is fetched later wakes its part, and one part a picture is gone over anyway, in turn.
+- **Script a frame** (`tools/phone-weight.mjs`, slowed processor, old and new in turn): walking 18.4 to 10.7 ms, turning 19.5 to 12.3, after jumps 21.1 to 13.1, standing 28.6 to 22.2 (an earlier pair is left out: the old build lost its graphics context in it). By spot, two runs each in turn: hall 19 and 21 to 12 and 13 ms, east court 21 and 35 to 11 and 15, tomb 17 and 24 to 8 and 15; set view and court show no gain above the noise of a busy machine.
+- **Proof:** every object's place compared with one worked out afresh, eight spots, day and night: none wrong. The same picture before and after by day at six places (0.02 % of points differ by more than 2 of 255, birds and clouds). By night twelve places were compared with the dropped sorting (below) still in: beyond clouds and birds only its two strips differed.
+- **Tried and dropped:** drawing program after program instead of material after material: no gain to be measured, and two mirror strips that lie on one another changed places.
+- **Left:** the court (351 draws, 0.97 M triangles); textures and buffers; the long stop while the page opens (both in the shared worker's next publish).
+
 ## 2026-12-25: pass 26, second step: only what lies in sight is drawn; rooms keep their own light; the zarih's cornice, the porticos' cable
 - **Reviewed by:** one judge who did not know which was new, five places old against new: the new one preferred in all five; 4.2 / 5.2 before, 4.7 / 6.0 after (realism / accuracy; `reviews/2026-12-25-pass26-second-judged.md`).
 - **Drawn on a phone's view, before and after** (draws / thousand triangles): set view 316/784, 278/804; start of the walk 458/1379, 358/1120; square 413/1153, 317/955; court 457/1784, 377/1729; tomb 255/713, 176/562; great hall 187/1032, 165/915; east court 218/766, 149/546; street 535/1519, 375/1317.

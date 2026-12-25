@@ -24,3 +24,14 @@ export function emptyOut() {
     for (const [o, fills] of list) { const n = o.isInstancedMesh ? o.count : o.geometry.instanceCount; if (n === 0 && !(fills && whole)) o.layers.disable(0); else o.layers.enable(0); }
   };
 }
+// Not one of the 2400 objects of the parts ever moves by its own matrix (people, birds, cloth and leaves move in their shaders and lists), yet
+// three goes over all of them for every picture: a quarter to a third of the script while one stands. So a part that has its places keeps
+// them, until something is hung into it (a text that was fetched); and one part a picture is gone over anyway, in turn.
+export function stiller() {
+  const parts = []; let turn = 0;
+  const watch = (o, wake) => o.traverse((c) => { if (c.userData.watched) return; Object.defineProperty(c.userData, 'watched', { value: true }); c.addEventListener('childadded', (e) => { wake(); watch(e.child, wake); }); });
+  return {
+    keep(part) { const own = part.updateMatrixWorld, S = { due: 2 }; parts.push(S); watch(part, () => { S.due = 2; }); part.updateMatrixWorld = function () { if (S.due <= 0) return; S.due--; own.call(this, true); }; },   // (`force` tells nothing: the scene itself forces its children at every picture)
+    next() { if (parts.length) parts[turn++ % parts.length].due = 1; },
+  };
+}
