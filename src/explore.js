@@ -123,6 +123,10 @@ export function explorer(ctx, cfg) {
   const buildGrid = () => work(cur);
   function readSolids() { cur.job = null; work(cur); }   // (a half-read one may have begun before the change)
 
+  // the ground of a grid as it was drawn, before solids raised some of it: all of it, or one cell
+  function drawn(G) { if (!G.raised) return G.H; const h = G.H.slice(), { at, was } = G.raised; for (let i = 0; i < at.length; i++) h[at[i]] = was[i]; return h; }
+  function drawnAt(G, q) { if (!G.raised) return G.H[q]; const { at, was } = G.raised; let a = 0, b = at.length; while (a < b) { const m = (a + b) >> 1; if (at[m] < q) a = m + 1; else b = m; } return at[a] === q ? was[a] : G.H[q]; }
+
   function* gridSteps(L, job) {
     const t0 = performance.now(), ver = L.ver;
     if (L.terrain) { L.box = null; L.G = { ver, terrain: L.terrain, B: L.bounds, nx: 0, nz: 0, cell: 0, ms: 0, tris: 0, sig: signature(L), checked: t0 }; return; }
@@ -193,7 +197,7 @@ export function explorer(ctx, cfg) {
       for (let i = 0; i < nx; i++) { const x = gx0 + (i + 0.5) * cell; let inn = false; for (const v of xs) if (x > v) inn = !inn; if (!inn) blk[j * nx + i] = 2; }
       if (late(job)) { rest(); yield; on(); }
     }
-    const g = { ver, nx, nz, cell, gx0, gz0, H0: H, H, blk, sig: -1 }; rest();
+    const g = { ver, nx, nz, cell, gx0, gz0, H, blk, sig: -1, raised: null, get H0() { return drawn(this); } }; rest();   // (H0: made on asking)
     yield* solidSteps(L, g, job, what);
     g.ms = Math.round(spent + g.readMs); L.G = g; L.box = box;
     if (cfg.debug) console.log('explore grid', L.id, nx, 'x', nz, 'cell', cell.toFixed(3), g.ms, 'ms', job.rush ? '' : `(ahead, in ${Math.round(performance.now() - t0)} ms)`);
@@ -216,7 +220,7 @@ export function explorer(ctx, cfg) {
   const NEAR = 30, lb = new Box3(), sv = new Vector3();
   function shownLater(L) {
     const { G } = L; if (!G?.read || G.terrain) return false;
-    const { nx, nz, cell, gx0, gz0, H0, blk } = G;
+    const { nx, nz, cell, gx0, gz0, blk } = G;
     for (const o of solidsNow(L).all) {
       if (G.read.has(o)) continue;
       if (o.isInstancedMesh) { if (!o.boundingBox) o.computeBoundingBox(); } else if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
@@ -231,7 +235,7 @@ export function explorer(ctx, cfg) {
       if (Math.hypot(Math.max(i0 - pi, 0, pi - i1), Math.max(j0 - pj, 0, pj - j1)) * cell > NEAR || y0 > pos.y + NEAR || y1 < pos.y - NEAR) continue;
       const a0 = Math.max(1, Math.floor(i0)), a1 = Math.min(nx - 2, Math.floor(i1)), b0 = Math.max(1, Math.floor(j0)), b1 = Math.min(nz - 2, Math.floor(j1)), da = Math.max(1, (a1 - a0) >> 5), db = Math.max(1, (b1 - b0) >> 5);
       for (let j = b0; j <= b1; j += db) for (let i = a0; i <= a1; i += da) {
-        const q = j * nx + i, h = H0[q]; if (h !== h || blk[q] || y0 > h + HEAD || y1 < h + 0.05) continue;
+        const q = j * nx + i, h = drawnAt(G, q); if (h !== h || blk[q] || y0 > h + HEAD || y1 < h + 0.05) continue;
         if (!(blk[q - 1] || blk[q + 1] || blk[q - nx] || blk[q + nx])) return true;
       }
     }
@@ -243,7 +247,7 @@ export function explorer(ctx, cfg) {
   function* solidSteps(L, G, job, { sig, all } = solidsNow(L, job.had)) {
     let spent = 0, t1 = performance.now(); const rest = () => { spent += performance.now() - t1; }, on = () => { t1 = performance.now(); };
     if (G.terrain) { G.sig = sig; G.checked = performance.now(); return; }
-    const { nx, nz, cell, gx0, gz0, H0 } = G, H = new Float32Array(H0.length), blk = new Uint8Array(H0.length), inv = 1 / cell;
+    const { nx, nz, cell, gx0, gz0 } = G, H0 = drawn(G), H = new Float32Array(H0.length), blk = new Uint8Array(H0.length), inv = 1 / cell;
     for (let k = 0; k < blk.length; k += 1 << 15) { const e = k + (1 << 15); H.set(H0.subarray(k, e), k); for (let q = k, l = Math.min(e, blk.length); q < l; q++) if (G.blk[q] > 1) blk[q] = G.blk[q]; if (late(job)) { rest(); yield; on(); } }
     const mark = (i, j) => { if (i >= 0 && j >= 0 && i < nx && j < nz && blk[j * nx + i] === 0) blk[j * nx + i] = 1; };
     const tri = solidsOnGrid({ nx, nz, cell, H0, H, blk }, { step: STEP, head: HEAD, upper: L !== LV[0] });   // each triangle, cell by cell (explore-solids.js)
@@ -274,6 +278,10 @@ export function explorer(ctx, cfg) {
     }
     const some = []; for (let i = 0, n = H.length, d = Math.max(1, Math.floor(n / 20000)); i < n; i += d) { if (Number.isFinite(H[i])) some.push(H[i]); if ((i & 1023) < d && late(job)) { rest(); yield; on(); } }
     G.low = lowPart(some);   // (for lowest(), while it is at hand)
+    // of the ground as it was drawn only the cells are kept that a solid has raised (two whole grids were 100 MB and more in a large place)
+    let k = 0, room = 4096, at = new Uint32Array(room), old = new Float32Array(room);
+    for (let q = 0, n = H.length; q < n; q++) { const a = H0[q], h = H[q]; if (a !== h && (a === a || h === h)) { if (k === room) { const x = new Uint32Array(room *= 2), y = new Float32Array(room); x.set(at); y.set(old); at = x; old = y; } at[k] = q; old[k++] = a; } if ((q & 65535) === 65535 && late(job)) { rest(); yield; on(); } }
+    G.raised = { at: at.slice(0, k), was: old.slice(0, k) };
     rest(); G.readMs = spent; G.H = H; G.blk = blk; G.sig = sig; G.read = new WeakSet(all); G.tris = tris; G.checked = performance.now();
   }
 
@@ -302,22 +310,25 @@ export function explorer(ctx, cfg) {
   function ahead(dt) {
     if (!AHEAD || (idleT += dt) < 3) return;
     const L = LV.find((l) => isReady(l) && (l.job || old(l))) || unmade(camera.position.x, camera.position.z, camera.position.y + 1, (l) => cfg.ahead || plain(l));
-    if (L) { work(L, 3); return; }
-    if (idleT > 6 && looked < 20) { idleT = 3; looked++; for (const l of LV) if (l.G && isReady(l) && signature(l) !== l.G.sig) { work(l, 3); return; } }
+    const ms = Math.min(12, Math.max(3, dt * 120));   // (a slow picture leaves room for more)
+    if (L) { work(L, ms); return; }
+    if (idleT > 6 && looked < 20) { idleT = 3; looked++; for (const l of LV) if (l.G && isReady(l) && signature(l) !== l.G.sig) { work(l, ms); return; } }
   }
   // the button's way in: the view goes on while the grid and the shaders are made ready (a few seconds at the very most),
   // then enter(). enter() itself goes in at once and finishes whatever is missing in one stop.
   let starting = null;
-  const frame = () => new Promise((r) => requestAnimationFrame(r));
+  // while somebody waits for it, the work gets as long as one picture takes, and half as long again: ten of 90 ms on a slow phone was a minute and more
+  let bit = 10, seen = 0;
+  const frame = () => new Promise((r) => requestAnimationFrame((n) => { if (seen && n > seen) bit = Math.min(80, Math.max(10, (n - seen - bit) * 1.5)); seen = n; r(); }));
   // the grids of the floors round at() and the shaders, a few ms a frame; false when `off()` says to give up
   // (`arriving`: a place still being fetched is waited for, as long as `arriveMax` says; asleep, the scene's update() is run for the place meanwhile)
   async function prepare(at, off, level) {
     const spot = at(), ask = asked(cfg, [spot.x, spot.y, spot.z], typeof level === 'function' ? level() : level);
     if (ask) { const s = watch(ask.ready), t = performance.now(); while (!s.done && performance.now() - t < MOST * 1000) { await frame(); if (off()) return false; api.tick?.(at()); } }
-    const t0 = performance.now(), L = first();
-    if (!L.G || L.job || old(L) || signature(L) !== L.G.sig) while (!work(L, 10)) { await frame(); if (off()) return false; }
-    for (let l; (l = unmade(at().x, at().z, at().y + 1, () => true));) while (!work(l, 10)) { await frame(); if (off()) return false; }
-    for (const l of LV) if (isReady(l) && old(l) && near(l, at().x, at().z, -Infinity, at().y + 1)) while (!work(l, 10)) { await frame(); if (off()) return false; }
+    const t0 = performance.now(), L = first(); seen = 0; bit = 10;
+    if (!L.G || L.job || old(L) || signature(L) !== L.G.sig) while (!work(L, bit)) { await frame(); if (off()) return false; }
+    for (let l; (l = unmade(at().x, at().z, at().y + 1, () => true));) while (!work(l, bit)) { await frame(); if (off()) return false; }
+    for (const l of LV) if (isReady(l) && old(l) && near(l, at().x, at().z, -Infinity, at().y + 1)) while (!work(l, bit)) { await frame(); if (off()) return false; }
     if (ctx.warm) { let ok = false; ctx.warm(scene, true).then(() => { ok = true; }); while (!ok && performance.now() - t0 < 6000) { await frame(); if (off()) return false; } }
     return !off();
   }
@@ -522,7 +533,7 @@ export function explorer(ctx, cfg) {
     },
     place(x, z, level) { if (!G) return false; const L = level != null && LV.find((l) => l.id === level && isReady(l)); if (L) use(L); const h = hAt(x, z); if (Number.isNaN(h) || !free(x, z, h) || walled(x, z)) return false; pos.set(x, h + EYE, z); floor = floorAt(x, z); return true; },
     walledAt: (x, z) => !!G && walled(x, z),   // in the middle of a wall?
-    heightAt: (x, z) => (G ? hAt(x, z) : NaN), cellAt: (x, z) => { const c = G && !G.terrain ? cellOf(x, z) : -1; return c < 0 ? null : { h: G.H[c], h0: G.H0[c], blk: G.blk[c] }; }, freeAt: (x, z) => (G ? free(x, z, hAt(x, z)) : false),
+    heightAt: (x, z) => (G ? hAt(x, z) : NaN), cellAt: (x, z) => { const c = G && !G.terrain ? cellOf(x, z) : -1; return c < 0 ? null : { h: G.H[c], h0: drawnAt(G, c), blk: G.blk[c] }; }, freeAt: (x, z) => (G ? free(x, z, hAt(x, z)) : false),
     // what is at (x, z) for someone whose feet are at height y, on whichever floor is nearest: { level, h: the ground there, solid } (tools/check-crowd.mjs)
     probe(x, z, y) {
       if (!G) return null; let best = null;

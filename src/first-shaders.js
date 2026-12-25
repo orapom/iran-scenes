@@ -7,8 +7,11 @@
 //   - the shadow map comes first, from everything that casts: a plain depth shader for each way an object is drawn, or the
 //     object's own `customDepthMaterial`; that pass knows no fog;
 //   - later shaders (what is hidden or behind the camera) are src/warm.js's work; it finds these made.
+//   - ahead(camera), for a page with a loading bar (src/pages/loading.js): the same asked for before the first drawing, and then waited for without
+//     stopping the page: shaders until the driver has them (4 to 10 s in one piece on a first visit), then large pictures and shapes handed over a
+//     few at a time. The first drawing finds all of it there.
 // `warm: false` in what build() returns turns both off.
-import { Frustum, Matrix4, MeshDepthMaterial, WebGLRenderTarget, FrontSide, BackSide, DoubleSide, PCFShadowMap, PCFSoftShadowMap, VSMShadowMap } from 'three';
+import { Frustum, Matrix4, Scene, MeshBasicMaterial, MeshDepthMaterial, WebGLRenderTarget, FrontSide, BackSide, DoubleSide, PCFShadowMap, PCFSoftShadowMap, VSMShadowMap } from 'three';
 import { kind } from './warm.js';
 
 const OTHER = { [FrontSide]: BackSide, [BackSide]: FrontSide, [DoubleSide]: DoubleSide };   // the side drawn into a shadow map
@@ -16,10 +19,10 @@ const list = (l) => ({ traverse: (f) => l.forEach(f), traverseVisible() {} });
 const as = (o, m) => Object.create(o, { material: { value: m } });   // the same object with this one material
 
 export function firstShaders({ renderer, scene }) {
-  const draw = renderer.render, extra = []; let depth = 0, done = false;
+  const draw = renderer.render, extra = []; let depth = 0, done = false, asked = false, shown = [];
   function first(s, camera) {   // stands in for renderer.render until the scene has been drawn on the screen once
     if (done) return draw.call(renderer, s, camera);
-    if (!depth && s === scene && !scene.overrideMaterial) try { ask(camera); } catch (e) { console.warn('first shaders:', e); }
+    if (!asked && !depth && s === scene && !scene.overrideMaterial) try { ask(camera); } catch (e) { console.warn('first shaders:', e); }
     depth++; try { return draw.call(renderer, s, camera); } finally { if (!--depth && s === scene && !renderer.getRenderTarget()) stop(); }
   }
   function stop() { if (done) return; done = true; if (renderer.render === first) renderer.render = draw; for (const m of extra) m.dispose(); extra.length = 0; }
@@ -51,7 +54,7 @@ export function firstShaders({ renderer, scene }) {
       renderer.setRenderTarget(was); into.dispose();
     }
     renderer.compile(list(all), camera, scene);
-    renderer.getContext().flush();
+    renderer.getContext().flush(); shown = all;
   }
 
   // the depth shaders, chosen as three.js chooses them (WebGLShadowMap): one material for all plain things, whose shader is
@@ -79,5 +82,37 @@ export function firstShaders({ renderer, scene }) {
     }
     return out;
   }
-  return { stop };
+
+  const frame = () => new Promise((r) => requestAnimationFrame(r)), later = () => new Promise((r) => setTimeout(r));
+  async function ahead(camera) {
+    const gl = renderer.getContext(); if (done || asked || !gl.getExtension('KHR_parallel_shader_compile')) return;
+    let t = performance.now(); const rest = async () => { if (performance.now() - t > 12) { await later(); t = performance.now(); } return done || gl.isContextLost(); };
+    for (let round = 0, t1 = 0; round < 3 && (!round || t1 > 400); round++) {   // (parts that came during a long wait are asked for as well)
+     const t0 = performance.now(); try { ask(camera); } catch (e) { console.warn('first shaders:', e); return; } asked = true; await later(); t = performance.now();
+     for (let left = renderer.info.programs.filter((p) => !p.__asked); left.length;) {
+      const wait = []; for (const p of left) { if (!p.program) continue; if (!p.isReady()) { wait.push(p); continue; } p.getUniforms(); p.getAttributes(); p.__asked = true; if (await rest()) return; }
+      left = wait; if (left.length) { await frame(); t = performance.now(); if (done || gl.isContextLost()) return; }
+     }
+     t1 = performance.now() - t0;
+    }
+    const pics = new Set(), take = (v) => { if (v?.isTexture && !v.isRenderTargetTexture && !v.isVideoTexture && v.version > 0 && v.image) pics.add(v); };
+    for (const { material: m } of shown) { Object.values(m).forEach(take); for (const u of Object.values(renderer.properties.get(m).uniforms || {})) take(u?.value); }
+    for (const v of pics) { try { renderer.initTexture(v); } catch { /* it is handed over when it is drawn, as ever */ } if (await rest()) return; }
+    await shapes(camera, rest);
+  }
+  // three.js hands a shape over when it is first drawn: large ones are drawn here one by one, plain, into a picture of one point
+  async function shapes(camera, rest) {
+    const big = [], known = new Set();
+    scene.traverseVisible((o) => { const g = o.geometry; if (!o.isMesh || !g || known.has(g) || o.isSkinnedMesh || Object.hasOwn(o, 'onBeforeRender') || o.onBeforeRender !== Object.getPrototypeOf(Scene.prototype).onBeforeRender) return; known.add(g);
+      let n = 0; for (const a of Object.values(g.attributes)) n += (a.isInterleavedBufferAttribute ? a.data.array : a.array)?.byteLength || 0; if (n > 1e6) big.push(o); });
+    if (!big.length) return; const one = new Scene(), plain = new MeshBasicMaterial(), into = new WebGLRenderTarget(1, 1); one.matrixWorldAutoUpdate = false; one.overrideMaterial = plain;
+    for (const o of big) {
+      const alone = Object.create(o, { children: { value: [] }, frustumCulled: { value: false } }); one.children = [alone];
+      const was = renderer.getRenderTarget(), sm = renderer.shadowMap.enabled; renderer.shadowMap.enabled = false; renderer.setRenderTarget(into);
+      try { draw.call(renderer, one, camera); } catch (e) { console.warn('first shapes:', e); break; } finally { renderer.setRenderTarget(was); renderer.shadowMap.enabled = sm; }
+      if (await rest()) break;
+    }
+    one.children = []; plain.dispose(); into.dispose();
+  }
+  return { stop, ahead };
 }

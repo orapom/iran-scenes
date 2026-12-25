@@ -23,6 +23,7 @@ import { nightSky } from './sky.js';
 import { behind, sceneSkyRadius } from './lib/sky/behind.js';
 import { warmUp } from './warm.js';
 import { firstShaders } from './first-shaders.js';
+import { fitFor } from './fit.js';
 import { later, pending, ready as allReady } from './lib/ready.js';
 
 // The two palettes. Scenes read these as `col.*` (three.js Colors) and get `night` easing 0 (day) → 1 (night).
@@ -42,9 +43,9 @@ export function mount(host, sceneDef, opts) { const it = mountSteps(host, sceneD
 export async function mountSoon(host, sceneDef, opts, off = () => false) {   // off(): true when it is not wanted any more (then null)
   const it = mountSteps(host, sceneDef, opts);
   for (;;) {
-    const t = performance.now(); let r; do r = it.next(); while (!r.done && performance.now() - t < 8);
+    const t = performance.now(); let r; do r = it.next(); while (!r.done && performance.now() - t < (opts.soon?.slice || 8));
     if (r.done) return r.value;
-    await new Promise((f) => requestAnimationFrame(f)); if (off()) { it.return(); return null; }
+    await (opts.soon?.slice ? globalThis.scheduler?.yield?.() ?? new Promise((f) => setTimeout(f)) : new Promise((f) => requestAnimationFrame(f))); if (off()) { it.return(); return null; }
   }
 }
 
@@ -77,7 +78,7 @@ function* mountSteps(host, sceneDef, opts = {}) {
   }
 
   // ------------------------------------------------------------------ the sky
-  const scene = new Scene();
+  const scene = new Scene(), fit = fitFor(renderer, scene, opts);   // (fit.js: what a phone can carry)
   const camera = new PerspectiveCamera(42, 1, 0.1, 1200);
   scene.fog = new Fog(new Color(), 30, 330);
   const skyMat = new ShaderMaterial({
@@ -121,6 +122,7 @@ function* mountSteps(host, sceneDef, opts = {}) {
   // ------------------------------------------------------------------ the place
   const eras = Array.isArray(sceneDef.eras) && sceneDef.eras.length ? sceneDef.eras.slice() : null;
   const era = eras ? (eras.includes(opts.era) ? opts.era : eras[0]) : undefined;
+  let first = null;
   let warm = null;   // ctx.warm(object): a promise, kept once a part made later has its shaders (show it then, and nothing stops)
   const own = sharedState(sceneDef.shared); own.claim();   // (shared-state.js)
   let place, made = false;
@@ -148,7 +150,7 @@ function* mountSteps(host, sceneDef, opts = {}) {
   const halfW = (z) => Math.tan(MathUtils.degToRad(camera.fov / 2)) * (cross.camZ - z) * camera.aspect;
 
   const ray = new Raycaster(), ndc = new Vector2(9, 9), ptr = { x: 0, y: 0, tx: 0, ty: 0, on: false };
-  const onMove = (e) => { const b = cv.getBoundingClientRect(); ndc.set((e.clientX - b.left) / b.width * 2 - 1, -((e.clientY - b.top) / b.height) * 2 + 1); ptr.tx = MathUtils.clamp(ndc.x, -1, 1); ptr.ty = MathUtils.clamp(ndc.y, -1, 1); ptr.on = true; };
+  const onMove = (e) => { const b = host.getBoundingClientRect(); ndc.set((e.clientX - b.left) / b.width * 2 - 1, -((e.clientY - b.top) / b.height) * 2 + 1); ptr.tx = MathUtils.clamp(ndc.x, -1, 1); ptr.ty = MathUtils.clamp(ndc.y, -1, 1); ptr.on = true; };
   const onLeave = () => { ptr.on = false; ptr.tx = ptr.ty = 0; };
   addEventListener('pointermove', onMove); document.addEventListener('mouseleave', onLeave);
 
@@ -163,7 +165,7 @@ function* mountSteps(host, sceneDef, opts = {}) {
     const px = zm.tx + sx / zm.tz, py = zm.ty + sy / zm.tz;
     zm.tz *= f; clampZ(); zm.tx = px - sx / zm.tz; zm.ty = py - sy / zm.tz; clampZ(); kick();
   }
-  const rel = (e) => { const b = cv.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; };
+  const rel = (e) => { const b = host.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; };
   const onWheel = (e) => {
     e.preventDefault();
     const d = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY;
@@ -336,9 +338,10 @@ function* mountSteps(host, sceneDef, opts = {}) {
   }
   const ro = new ResizeObserver(resize); ro.observe(host);
 
-  const look = new Vector3();
+  const look = new Vector3(); let part = 1;   // the part of the canvas drawn into (fit/size.js): the rest hangs out of the host's top and right
+  function showPart(s) { part = s; const w = s === 1 ? '100%' : `${100 / s}%`; host.style.overflow = 'hidden'; Object.assign(cv.style, s === 1 ? { inset: '0', width: w, height: w } : { inset: 'auto auto 0 0', width: w, height: w, maxWidth: 'none' }); sky.setPixelRatio(renderer.getPixelRatio() * s); }
   function render(t, dt) {
-    own.claim();
+    const t1 = performance.now(); own.claim();
     applyColors(dt);
     ptr.x += (ptr.tx - ptr.x) * Math.min(1, dt * 2.5); ptr.y += (ptr.ty - ptr.y) * Math.min(1, dt * 2.5);
     const pz = 1 / zm.z;
@@ -349,11 +352,13 @@ function* mountSteps(host, sceneDef, opts = {}) {
     if (!ext) for (const c of clouds) { c.position.x += c.userData.v * dt; if (c.position.x > 330) c.position.x = -330; }
     placeFlock(); placeBodies(t);
     for (let i = arts.length; i--;) { const [o, art] = arts[i]; if (o.visible) art.finish(); painted(i); }
-    renderer.setViewport(0, 0, W, H); renderer.clear();
+    if (fit) { const s = fit.size.now(camera, dt); if (s !== part) showPart(s); }
+    renderer.setViewport(0, 0, W * part, H * part); renderer.clear();
     easeZoom(dt); const zoomed = zm.z > 1.0005;
     if (zoomed) camera.setViewOffset(W, H, zm.x, zm.y, W / zm.z, H / zm.z);
     renderer.render(scene, camera);
     if (zoomed) camera.clearViewOffset();
+    if (fit) { fit.frame(); fit.size.done(performance.now() - t1); }
   }
 
   function painted(i) { if (!arts[i][1].ready) return; arts[i][2].needsUpdate = true; arts.splice(i, 1); }   // (a mirror may have drawn it empty)
@@ -391,7 +396,7 @@ function* mountSteps(host, sceneDef, opts = {}) {
   renderer.compile({ traverse() {}, traverseVisible() {} }, camera, scene);
   if (place.warm !== false && opts.warm !== false) {
     warm = warmUp({ renderer, scene, camera, prepare: (o) => ext?.prepare?.(o) });   // shaders of what is not drawn yet, ahead of need (warm.js)
-    firstShaders({ renderer, scene });   // those of the first picture, all together (first-shaders.js)
+    first = firstShaders({ renderer, scene });   // those of the first picture, all together (first-shaders.js)
   }
   ready = true; setTimeout(paintAhead, 700);
   resize();
@@ -399,9 +404,10 @@ function* mountSteps(host, sceneDef, opts = {}) {
   kick();
 
   const api = {
-    canvas: cv, renderer, scene, sky, keeps: !!sceneDef.shared, eras, era, warm, clock: ext?.clock || null, skyState: ext?.state || null,
+    canvas: cv, renderer, scene, sky, fit, keeps: !!sceneDef.shared, eras, era, warm, clock: ext?.clock || null, skyState: ext?.state || null,
     pending, get ready() { return allReady(); },   // parts still on their way, by name; a promise kept when there are none (lib/ready.js)
     setTheme: (th) => setTheme(th, false),
+    firstReady: () => (dead ? null : first?.ahead(camera)),   // what the first picture needs, made ready without stopping the page (first-shaders.js)
     // asleep: nothing is drawn, and it is out of the page (opts.asleep: made so); awake again it fades in on top
     // sleep(true, true): the last picture stays in the page
     sleep(on, stay) {
@@ -418,7 +424,7 @@ function* mountSteps(host, sceneDef, opts = {}) {
     takeZoom(o) { Object.assign(zm, o); kick(); },
     frame() { const a = performance.now(); stepFlock(1 / 60); render(t, 1 / 60); renderer.getContext().readPixels(0, 0, 1, 1, renderer.getContext().RGBA, renderer.getContext().UNSIGNED_BYTE, new Uint8Array(4)); return performance.now() - a; },
     destroy() {
-      dead = true; own.release(); place.gone?.(); warm?.stop(); if (raf) cancelAnimationFrame(raf); ro.disconnect(); ext?.dispose();
+      dead = true; own.release(); place.gone?.(); fit?.dispose(); warm?.stop(); if (raf) cancelAnimationFrame(raf); ro.disconnect(); ext?.dispose();
       removeEventListener('pointermove', onMove); document.removeEventListener('mouseleave', onLeave); document.removeEventListener('visibilitychange', onVis);
       removeEventListener('pointermove', onDrag); removeEventListener('pointerup', onUp); removeEventListener('pointercancel', onUp); removeEventListener('keydown', onKey);
       for (const g of ['gesturestart', 'gesturechange']) document.removeEventListener(g, noGesture);

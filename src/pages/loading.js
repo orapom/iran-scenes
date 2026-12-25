@@ -10,7 +10,7 @@ const frame = () => new Promise((r) => requestAnimationFrame(() => r()));
 // Call around the first show(): `await loading.track(() => show(...))`.
 export async function track(fn) {
   if (!L || L.stage === 'done') return fn();
-  const tb = L.tDl ?? now();
+  const tb = L.tDl ?? now(); L.told = true;   // (site/scene.html: this script says itself when the scene is there)
   await frame();   // let the stage line paint before a build blocks the page
   let v;
   try { v = await fn(); } catch (e) { fail(e); throw e; }
@@ -27,7 +27,7 @@ export async function track(fn) {
   await frame();
   L.setStage('first');
   L.to((e.dl + e.build + 0.9 * e.first) / (e.dl + e.build + e.first), e.first);
-  if (hold) r.render = draw;
+  if (hold) { await frame(); await v.firstReady?.(); r.render = draw; }   // (one round of update() first: it says what is shown)
   // the engine draws in the next animation frame (its callback is asked for before ours); one more and it is on screen
   await frame(); await frame();
   await firstView();   // writing that stands in the opening view (src/lib/ready.js), a few seconds at most
@@ -43,7 +43,7 @@ function finish(record) {
   if (finished) return; finished = true;   // a second call (two paths reach the end) would touch the removed overlay
   L.setStage('done'); L.to(1, 160);
   const el = document.getElementById('ld');
-  if (record && !document.hidden) save();
+  if (record && !document.hidden && !L.again) save();   // (coming back to one's place takes longer than an opening: not the time to expect)
   // a moment for the bar to fill, then fade
   if (el) setTimeout(() => { el.classList.add('out'); setTimeout(() => el.remove(), 340); }, 170);
   if (new URLSearchParams(location.search).get('debug') === '1') {

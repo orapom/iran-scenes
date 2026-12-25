@@ -47,6 +47,7 @@ if (!ownSky) { theme = themeOf(clock.get()); applyTheme(theme); }
 
 // a scene may name its own eras: `eraNames: { complete: { fa: 'حدود ۱۹۲۷', en: 'c. 1927' } }` beside `eras`
 const ERA_NAME = { today: { fa: 'امروز', en: 'Today' }, complete: { fa: 'کامل', en: 'Complete' }, ...(await LOADERS[id]()).default.eraNames };
+let keepTime = null;   // the time chosen, into the address at once (reopen() below)
 const ui = document.createElement('div'); ui.className = 'ui';
 let paintEra = () => {};
 if (embed) document.body.classList.add('embed');
@@ -71,6 +72,7 @@ else {
   else tb.onclick = () => clock.jump(theme === 'night' ? 'day' : 'night', !matchMedia('(prefers-reduced-motion: reduce)').matches);
   let urlT = 0;
   const keepUrl = (s) => { const u = new URL(location.href); u.searchParams.set('time', s.time); u.searchParams.set('date', s.date); u.searchParams.delete('theme'); if (s.clouds && s.clouds !== 'fair') u.searchParams.set('clouds', s.clouds); else u.searchParams.delete('clouds'); weatherToQuery(u, s.weather); history.replaceState(history.state, '', u.href.replace(/%3A/g, ':')); };
+  keepTime = () => { if (urlT) { clearTimeout(urlT); keepUrl(clock.get()); } };
   if (!ownSky) timeControl(ui, clock, { moments: own.moments, onChange(s, why) {
     const th = themeOf(s); if (th !== theme) { theme = th; applyTheme(theme); paint(); }
     if (why === 'tick' || why === 'tween' || why === 'drag') return;
@@ -104,11 +106,36 @@ else {
 const live = new Set();
 let view = null, seq = 0, mapOf = null, xpButtons = null, kept = null, keptT = 0;
 async function mountEra(e) {
-  const v = await show(stage, id, { theme, era: e, sky: ownSky ? null : clock, debug });   // ?sky=0: the old two-look sky (to compare)
-  if (v) { live.add(v); shown(v); }
+  const v = await show(stage, id, { theme, era: e, sky: ownSky ? null : clock, debug, free: true, soon: { off: () => false, slice: 40 } });   // (in slices, so that the loading bar goes on) ?sky=0: the old two-look sky (to compare)
+  if (v) { v.sleep(false); live.add(v); shown(v); if (back?.at && v.explore) await returnTo(v, back.at); if (v.fit) v.canvas.addEventListener('webglcontextlost', (x) => { x.preventDefault(); if (live.has(v)) lost(); }); }
   return v;
 }
 function shown(v) { view = v; if (debug) { window.__view = v; if (v.explore) window.__explore = v.explore; } }
+// A phone (view.fit, src/fit.js) carries one state of a place at a time, and keeps its pictures and shapes on the graphics card alone: there the other
+// state, or a card that has let go of everything (another app wanted the memory), means opening the page again, with the visitor in the same place.
+const PLACE = 'iran-scenes.place';
+function reopen() {
+  keepTime?.(); const a = view?.explore?.state === 'on' ? view.explore.at() : null;
+  try { sessionStorage.setItem(PLACE, JSON.stringify({ id, t: Date.now(), at: a && { p: a.p.toArray(), yaw: a.yaw, pitch: a.pitch, fly: a.fly, level: a.level } })); } catch { /* no storage: it opens at the set view */ }
+  // the last picture stays, dimmed, behind the loading bar until the new one is there (site/scene.html)
+  try {
+    const c = view?.canvas; if (c && !view.renderer.getContext().isContextLost()) {
+      view.frame(); const k = document.createElement('canvas'), f = Math.min(1, 1100 / Math.max(c.width, c.height)); k.width = c.width * f; k.height = c.height * f;
+      k.getContext('2d').drawImage(c, 0, 0, k.width, k.height); sessionStorage.setItem('iran-scenes.last', JSON.stringify({ id, t: Date.now(), url: k.toDataURL('image/jpeg', 0.8) }));
+    }
+  } catch { /* no room for it: the plain loading page */ }
+  location.reload();
+}
+const back = (() => { try { const b = JSON.parse(sessionStorage.getItem(PLACE)); sessionStorage.removeItem(PLACE); return b?.id === id && Date.now() - b.t < 120000 ? b : null; } catch { return null; } })();
+// the visitor's place is made ready under the loading bar (its floors, its shaders), so that the page opens there and never at the set view first
+async function returnTo(v, a) {
+  const [x, y, z] = a.p, p = { x, y, z }, at = { ...a, p }, t = performance.now();
+  try { if (await v.explore.prepare(() => p, () => performance.now() - t > 40000, () => a.level)) { v.explore.stay(at, true); back.at = null; } } catch (e) { console.warn('explore:', e); }   // (else it flies there, below)
+}
+function lost() {
+  if (numbers) return; const go = () => { if (!document.hidden) { document.removeEventListener('visibilitychange', go); if (!back || performance.now() > 60000) reopen(); } };   // (not again and again)
+  document.addEventListener('visibilitychange', go); go();
+}
 const drop = (v) => { if (live.delete(v)) v.destroy(); };
 // The other era is made while the one shown goes on (one can walk about in it meanwhile): its parts in slices, its walking
 // grid and its shaders ahead; then it fades in with the visitor in the same place. The era left sleeps for a while, so that
@@ -144,6 +171,7 @@ function setEra(e) {
   const u = new URL(location.href);
   if (era === first) u.searchParams.delete('era'); else u.searchParams.set('era', era);
   history.replaceState(history.state, '', u);
+  if (view?.fit) { ui.querySelector('.era').classList.add('era-busy'); reopen(); return; }
   change().catch((err) => { console.error(err); ui.querySelector('.era').classList.remove('era-busy'); });
 }
 
@@ -154,6 +182,7 @@ if (v0 && !embed) xpButtons = exploreButtons(ui.querySelector('.tr'), () => view
 // ?at=x,y,z,yaw,pitch,fly (metres, radians; y left empty: on foot): straight to a spot in explore mode; the treasury's cards lead to a thing this way
 const spot = q.get('at')?.split(',').map((v) => (v === '' ? null : Number(v)));
 if (v0?.explore && spot?.length >= 3 && spot.every((v) => v === null || Number.isFinite(v))) requestAnimationFrame(() => v0.explore.goto(spot.slice(0, 3), spot[3] || 0, spot[4] || 0, spot[5] ? { fly: true } : {}));
+if (v0?.explore && back?.at) requestAnimationFrame(() => v0.explore.goto(back.at.p, back.at.yaw, back.at.pitch, { fly: back.at.fly, level: back.at.level }));
 // the site map (src/lib/sitemap/README.md): a button and a corner map for a scene that has `sitemap` beside `build`;
 // ?map=mini|full opens it; M toggles the full map. Loaded only for those scenes; nothing changes for the others.
 const sm = (await LOADERS[id]()).default.sitemap;

@@ -26,10 +26,13 @@
 (function () {
   var el = document.getElementById('ld'), bar = el.querySelector('.ld-bar span'), pc = el.querySelector('.pc');
   var id = document.body.dataset.place, K = 'iran-scenes.load', now = function () { return performance.now(); };
+  // a phone that opens the page again (another state of the place, src/pages/scene.js reopen()): the picture one left stays behind the bar
+  var again = false; try { var last = JSON.parse(sessionStorage.getItem('iran-scenes.last')); sessionStorage.removeItem('iran-scenes.last');
+    if (last && last.id === id && Date.now() - last.t < 60000) { again = true; el.classList.add('again'); el.style.backgroundImage = 'linear-gradient(rgba(12,14,20,.42),rgba(12,14,20,.42)),url(' + last.url + ')'; } } catch (e) {}
   var H = {}; try { H = JSON.parse(localStorage.getItem(K)) || {}; } catch (e) {}
   var h = H[id] || {}, avg = H._avg || {};
   // est: each stage's expected time (ms); got: how much of it is done, in the same ms
-  var L = window.__ld = { t0: now(), K: K, H: H, id: id, p: 0, stage: 'dl', est: { dl: h.dl || 1500, build: h.build || avg.build || 1500, first: h.first || avg.first || 400 }, got: { dl: 0, build: 0, first: 0 }, bytes: 0 };
+  var L = window.__ld = { again: again, t0: now(), K: K, H: H, id: id, p: 0, stage: 'dl', est: { dl: h.dl || 1500, build: h.build || avg.build || 1500, first: h.first || avg.first || 400 }, got: { dl: 0, build: 0, first: 0 }, bytes: 0 };
   var STAGES = { dl: ['Downloading', 'در حال دریافت'], build: ['Building the scene', 'در حال ساخت صحنه'], first: ['Preparing light and shaders', 'آماده‌سازی نور و سایه'], done: ['Ready', 'آماده'] };
   L.frac = function () { var e = L.est, g = L.got; return (g.dl + g.build + g.first) / (e.dl + e.build + e.first); };
   // move the bar to fraction p over ms (a CSS transition runs on the compositor, so it keeps moving while a build blocks
@@ -112,7 +115,7 @@
       var s = document.createElement('script'); s.type = 'module'; s.src = entry;
       s.onerror = function () { L.fail(new Error('could not load ' + entry)); };
       // safety: the module has run, the scene is on screen, but no one said so (an older page script): close anyway
-      s.onload = function () { setTimeout(function () { if (L.stage !== 'build' && L.stage !== 'first' || L.failed || !document.querySelector('canvas')) return;
+      s.onload = function () { setTimeout(function () { if (L.stage !== 'build' && L.stage !== 'first' || L.failed || L.told || !document.querySelector('canvas')) return;
         L.setStage('done'); L.to(1, 160); el.classList.add('out'); setTimeout(function () { el.remove(); }, 340); }, 8000); };
       document.body.appendChild(s);
     }); });

@@ -21,7 +21,7 @@ async function card(say, again) {
 }
 
 const mem = () => { const n = M.N; return { tex: n.tex, texN: n.texN, texMax: n.texMax, buf: n.buf, bufN: n.bufN, bufMax: n.bufMax, rb: n.rb, heap: n.heap, heapMax: n.heapMax, prog: n.prog, sent: n.sent, lost: n.lost }; };
-function note() { if (!r || r.done) return; r.lived = performance.now(); r.mem = mem(); const c = view?.canvas; if (c) r.canvas = `${c.width}x${c.height}`; let w = null; for (const [t, ms] of M.frames) if (!w || ms > w.ms) w = { t, ms }; for (const l of M.long) if (!w || l.ms > w.ms) w = l; r.stop = w; write(id, r); }
+function note() { if (!r || r.done) return; r.lived = performance.now(); r.mem = mem(); const c = view?.canvas; if (c) r.canvas = `${c.width}x${c.height}${view.fit?.size.step ? `, moving in ${[1, 0.85, 0.72][view.fit.size.step]} of it` : ""}`; let w = null; for (const [t, ms] of M.frames) if (!w || ms > w.ms) w = { t, ms }; for (const l of M.long) if (!w || l.ms > w.ms) w = l; r.stop = w; write(id, r); }
 
 // before the scene: a run that was cut off is shown first
 export async function before(place) {
