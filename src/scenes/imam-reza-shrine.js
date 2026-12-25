@@ -8,6 +8,7 @@
 import { BufferGeometry, Color, DirectionalLight, Float32BufferAttribute, FogExp2, Group, MathUtils, Mesh, MeshBasicMaterial, PCFShadowMap, PlaneGeometry, Vector3 } from 'three';
 import { partHooks } from '../lib/part.js';
 import { BOUNDS, COURTS, DOORS, HALLS, MINARETS, NORTH, VIEW } from './imam-reza-shrine/plan.js';
+import { ROOMS } from './imam-reza-shrine/rooms.js';
 import { mats } from './imam-reza-shrine/kit/mats.js';
 import { courtyard } from './imam-reza-shrine/kit/court.js';
 import { hall } from './imam-reza-shrine/kit/hall.js';
@@ -81,7 +82,7 @@ function build(ctx) {
   if (DEBUG) { window.__irs = { look: (a) => { look = a; }, scene, P, T, sun, eye, K, courts, halls, info: renderer.info, buildMs: Math.round(performance.now() - t0) }; console.log('imam-reza-shrine build', window.__irs.buildMs, 'ms', JSON.stringify(T)); }
   return {
     camera: { pos: new Vector3(...VIEW.pos), look: new Vector3(...VIEW.look), fov: VIEW.fov },
-    sky: { heading: NORTH, lim: 3, bortle: 4 },
+    sky: { heading: NORTH, lim: 3, bortle: 4, rooms: ROOMS },
     flock: { yMin: -60, yMax: -50, zMin: -70, zMax: -20 },   // the shared flock out of sight: the shrine's own pigeons fly here
     update(t, dt, cam) {
       if (look) { cam.position.set(look[0], look[1], look[2]); cam.lookAt(look[3], look[4], look[5]); if (look[6] && cam.fov !== look[6]) { cam.fov = look[6]; cam.updateProjectionMatrix(); } eye.copy(cam.position); }

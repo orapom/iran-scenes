@@ -4,6 +4,11 @@ One entry per round of work, newest first. Add the entry in the same commit as t
 Times are from the build logs in `briefs/`; which pass went into which commit is inferred from the commit times and
 the files each commit adds. The scene had no uncommitted changes when this folder was made.
 
+## 2026-12-25: rooms keep their own light
+- The halls round the tomb, worked out from the plan's walls and doors; before sunset silver and marble turned orange, in the blue hour the people turned blue. The rooms and their openings: `rooms.js` in the scene's folder, used by the shared sky (`src/lib/sky/rooms.js`).
+- Reviewed by: two blind Opus 5.6 judges, live beside new (light and colour only); the new one better in every pair, a court unchanged.
+- Checked: noon, sun 3 degrees up, blue hour, night, inside, from the court and from the air; phone size; no console errors.
+
 ## 2026-12-24: the shadows go with the sun
 - The light that throws the shadows stands where the real sun stands at the clock's hour, by night the moon (`src/lib/sun-light.js`). Before, it followed the drawn sun, which is turned into the picture: it stood in the south-south-west all morning.
 - Baked and left: the small mirror pictures in the gold (their sun stands still).
