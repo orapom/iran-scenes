@@ -7,6 +7,7 @@ import { CanvasTexture, LinearMipmapLinearFilter, RepeatWrapping, SRGBColorSpace
 import { tilePainter } from '../../lib/shrine/tiles.js';
 import { arab, girih, shamsa, shamsaPts } from '../../lib/shrine/ornament.js';
 import { rng } from '../../tex.js';
+import { brickFace } from './brick-face.js';
 import { COL, starLattice } from './sheet-front.js';
 import { GLYPHS, TEXTS } from './letters/paths.js';
 
@@ -61,7 +62,7 @@ export function insideSheet(kind, px = 512) {
 export function brickSheet(px = 512) { const P = tilePainter({ W: px, H: px, w: 1.0, h: 1.04, seed: 7 }); const { g } = P, R = rng(43), c = px / 16, l = px / 4, j = Math.max(1, px / 200);   // bricks 25 cm long in courses of 6.5 cm, each course half a brick on (ap-mosque-1)
   g.fillStyle = '#a58c62'; g.fillRect(0, 0, px, px); for (let i = 0; i < 16; i++) for (let q = 0; q < 4; q++) { const v = 0.87 + R() * 0.2, w = R() * 10, x = q * l + (i % 2 ? l / 2 : 0); g.fillStyle = `rgb(${205 * v | 0},${(181 - w * 0.4) * v | 0},${(133 - w) * v | 0})`; for (const X of [x, x - px]) { g.fillRect(X + j / 2, i * c + j / 2, l - j, c - j); g.save(); g.fillStyle = 'rgba(255,240,205,0.16)'; g.fillRect(X + j / 2, i * c + j / 2, l - j, j); g.restore(); } for (let n = 0; n < 5; n++) { g.fillStyle = `rgba(${R() < 0.6 ? '96,70,40' : '240,222,180'},${0.08 + R() * 0.14})`; g.fillRect((x + R() * l * 0.8) % px, i * c + j + R() * (c - 3 * j), 2 + R() * 9, 1 + R() * 2); } } return P.texture(true); }
 // a moulding's brick on end: pieces 5.2 cm along (v), the full strip wide (u), a thread of blue glaze in every joint (bl09, bl14)
-export function moldSheet() { const n = 20, q = 32, [c, g] = canvas(64, n * q), R = rng(13); for (let i = 0; i < n; i++) { const v = 0.88 + R() * 0.2, y = i * q; g.fillStyle = `rgb(${208 * v | 0},${188 * v | 0},${145 * v | 0})`; g.fillRect(0, y, 64, q); for (let j = 0; j < 14; j++) { g.fillStyle = `rgba(${R() < 0.6 ? '110,84,50' : '248,236,206'},0.13)`; g.fillRect(R() * 60, y + 8 + R() * 20, 2 + R() * 8, 1 + R() * 2); } const s = g.createLinearGradient(0, y, 0, y + 11); s.addColorStop(0, 'rgba(58,44,30,0.7)'); s.addColorStop(1, 'rgba(58,44,30,0)'); g.fillStyle = s; g.fillRect(0, y, 64, 11); g.fillStyle = '#5a98a0'; g.fillRect(0, y, 64, 3.4); g.fillStyle = 'rgba(255,246,220,0.22)'; g.fillRect(0, y + q - 3, 64, 3); } return tex(c); }
+export function moldSheet() { return brickFace(128, 640, 20, { metres: 0.26 }); }
 void shamsaPts;
 // the gold doors (ts03, bl19): one leaf, pale blue and gold with three medallions; the tympanum; the pierced window
 export function doorSheet(kind) {

@@ -23,7 +23,7 @@ left. The eye is 3.2 m up so that the entrance cabins hide less of the lower arc
 | Part | File(s) | How |
 |---|---|---|
 | plan, frame, sizes | `plan.js`, `PLAN.md` | OpenStreetMap outline, nine solved photos |
-| front, iwan, porch | `front.js`, `facade.js`, `sheet-front.js`, `tile-fields.js`, `medallions.js` | one half built and mirrored; painted tile, raised brick lines |
+| front, iwan, porch | `front.js`, `dado.js` (stone foot), `brick-face.js`, `tile-pieces.js` (mosaic piece by piece), `facade.js`, `sheet-front.js`, `tile-fields.js`, `medallions.js` | one half built and mirrored; painted tile, raised brick lines |
 | side faces | `sides.js`, `sheet-side.js`, `tile-fields-side.js`, `side-band.js` (east: sura 76; west: sura 62) | the east face, mirrored for the west |
 | inside the side iwans and galleries | `side-iwan.js`, `iwan-vault.js`, `tile-fields-inside.js`; back walls `iwan-wall.js`, gilt doors `iwan-gold-door.js`, round texts `iwan-roundels.js` | v-jKi5c-126.4, c2017-4 at 8320 px, bl18 (east); eitaa-336-1 (west); each iwan its own wall; built after the first frames |
 | minarets | `minaret.js`, `minarets.js`, `minaret-foot.js`, `minaret-tiles.js`, `muqarnas.js` | lathe; three tiers of hollow blue niches with hanging blocks, thirteen columns of lozenges round the shaft (c2015-minaret, dh-minaret-east-up), pierced balcony, open lantern |

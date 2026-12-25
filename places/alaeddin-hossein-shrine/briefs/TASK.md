@@ -7,6 +7,27 @@ PLAN.md, PARTS.md, CHANGELOG.md, briefs/PROGRESS.md here and the review named in
 Patterns: src/scenes/imam-ali-shrine* (a whole shrine from src/lib/shrine, with its site map), nasir-al-mulk*
 (a Shiraz building), persepolis-site (parts registry).
 
+## PASS 28: THE FIRST STEP, before any new part (25 Dec 2026, 22:45; the owner's own phone)
+Measured by the owner after passes 26 and 27 and the shared light version (whole file: ~/p/iran-scenes-work/phone-light/owner-phone-8-shrine-light.txt):
+| | before | now |
+|---|---|---|
+| walking / turning | 8 / 17 fps | 22 / 42 fps |
+| script a frame, walking | 38 ms | 15 ms |
+| **first step after "explore"** | 93 s | **102 s, one stop of 15.3 s** |
+| worst stop at a jump | | 6.7 s |
+| **standing after a jump** | | **3 fps, script 77 ms, 427 draws, 969k triangles** |
+The Mac's emulation did not show this (it said 48 s, then less). So: judge by WHAT IS WAITED FOR, not by seconds on the Mac.
+**Seen in the code (check it):** `ground()` and `solids()` both call `reveal()`, which calls `ensure()`: `all(Infinity)` builds every part of the whole place; `solids()` names nearly all parts, and the walking grid is one piece over all bounds. So the first step in the court waits for tomb, halls, letters, mirrors and the whole street.
+**Goal:** the first step in the court needs only the court's floor, the walls and things to bump into near by (some 25 m), and what the eye already sees. Everything else comes while one walks, nearest first, in slices of a few ms.
+1. Log on the way in what is waited for: every part built, grid square read, program compiled, texture sent, with its order and size. Put the list (before) into NOTES.md.
+   Count the BYTES fetched after "explore" too: the phone's browser reported a line of only 0.4 Mbit/s at the first measurement (owner-phone-1.txt; a rough value), where every megabyte costs some 20 s and the Mac shows nothing. Test once with the line slowed. What the first step needs must be small and asked for first.
+2. The walking grid in squares round the visitor, in a worker, as Bishapur does (107 -> 0.1 s there; origin/main 3a130a40, `src/scenes/bishapur/world/walk-tiles.js`: `terrain`, `update(eye)`, `need(p)`, `gone()`). Read it whole first. Ours has more: upper floor and roof (`levels`), stairs, indoor floors, the 85 jumps. Ask in for-alaeddin-hossein-shrine.md whether it moves to src/lib for both; don't copy it silently and don't change explore.js.
+3. `ground`/`solids` give only parts that are there; a part that comes later brings its floor and solids with it. **Nobody may walk through a wall or fall because a part is late:** until a square is read there is no way into it, and a door into a hall not yet built stays shut for that moment.
+4. Jumps: build and read the target's surroundings first, then go; the rest after.
+5. Standing after a jump at 3 fps: find what still runs then (parts being built, everything revealed at once, shaders, uploads) and slice it by frame time, not by a fixed number a frame.
+**Proof, as always:** same-view at the twelve spots, day and night; culling; all jumps; the whole walk through every room and floor, also a fast one straight after the first step and one with late parts held back on purpose; desktop as before. Publish each safe gain at once, with counts of what is waited for, before and after, in the CHANGELOG. The shared worker (phone-light) does what `prepare()` waits for, shader compiling and texture encoding: write one line there before starting on each thing.
+When this is live, tell PROGRESS.md in one line "FIRST STEP LIVE", so that the owner can measure again.
+
 ## PASS 26: LIGHTNESS FIRST, before any new part (the owner, 25 Dec 2026)
 "its almost impossible to explore imamzadeh on my phone, are we working on speed and heavyness enough? are we doing this without lowering the quality?"
 The owner's own phone (Android, Mali-G68, 8 GB; whole text `~/p/iran-scenes-work/phone-light/owner-phone-1.txt`): first picture 22 s; first step 93 s after "explore", one stop of 52.9 s in it; walking 8 frames a second; OUR SCRIPT 28 to 38 ms of every frame, 30 even standing still; 970 MB of textures in 681, 6740 buffers, 364 programs. That is what to bring down. The review's points and new parts come after.
@@ -20,6 +41,7 @@ The owner's own phone (Android, Mali-G68, 8 GB; whole text `~/p/iran-scenes-work
 6. The permission to enter drawn twice (53 MB): begun; finish it.
 **How it is proved, each step:** `node tools/phone-weight.mjs` (the shared measure, on origin/main) or `.work/phone/weigh.mjs`, old and new in turn, script time per frame while standing apart; desktop by day and by night, set view and rooms: pixel difference 0 or below the grain of moving things; day to night and back; jumps on the map, sudden turns; walking still works everywhere. Publish each gain by itself as it passes. Numbers before and after into the CHANGELOG. From now on no pass raises them: something heavy in, something as heavy out.
 **Good results for less use (the owner, 25 Dec 13:10: "i want good results on lower usage and lighter version of scenes"):** look for faults yourself first (numbers, pixel difference, photo beside picture); call judges only for a real step, with ready pairs, a short fixed form and nothing else to do; long output into files; one worker at a time. A step that is proved by a pixel difference of 0 needs no judge. Sacred texts keep their blind reader always.
+**Judges are called bare (25 Dec, measured: same marks, 45 % less):** put the pictures, the photos and QUESTION.md in one folder and run `~/p/iran-scenes-work/judge.sh <folder> [out file]`, one judge a call, two judges as before. QUESTION.md holds all the judge has to know (what each picture is, the marks' scale, the form of the answer) and never which one is new or an earlier mark. What is saved goes into more rounds, never into fewer judges or photos. If a bare judge seems weaker (vague, misses what you see yourself), write it in PROGRESS.md. The blind readers of sacred texts stay as they are.
 **Never paid for with quality:** letters, shapes, colours, light and the desktop picture stay as they are; at phone size two blind judges see no loss.
 
 ## NOW ONLY TEXTS (done as far as pictures go in passes 24 and 25; waits behind lightness) (the owner, 25 Dec 2026, 00:12: "are you fixing texts?")
@@ -39,7 +61,7 @@ Bring src/lib/ground.js up to origin/main first. Compare yourself, live against 
 
 ## An experiment on the texts, pass 24 (orchestrator, 25 Dec 2026; stop it and say why if it costs quality)
 Read ~/p/iran-scenes-work/experiment/README.md. Two of its ideas, for the texts only:
-1. Shorter runs. When your conversation nears about 250,000 tokens and a band is published or safely put by, write `briefs/HANDOVER.md`: done, measures with sources, decisions and why, what failed, open faults, files, next step, the 5-10 pictures to look at again. Add "P24 handover written" to PROGRESS.md and end your run WITHOUT the line "P24 complete": the runner starts a fresh worker within minutes. It reads HANDOVER.md, opens the original photos itself, never draws from words alone. At most five handovers in a pass (the runner stops after eight runs).
+1. Handover when the marks stand still, not as a rule (measured 25 Dec: compaction at about 370,000 tokens does no harm). When you do hand over, first publish the band or put it safely by, then write `briefs/HANDOVER.md`: done, measures with sources, decisions and why, what failed, open faults, files, next step, the 5-10 pictures to look at again. Add "P24 handover written" to PROGRESS.md and end your run WITHOUT the line "P24 complete": the runner starts a fresh worker within minutes. It reads HANDOVER.md, opens the original photos itself, never draws from words alone. At most five handovers in a pass (the runner stops after eight runs).
    Your size: `python3 ~/p/iran-scenes-work/experiment/size.py`, after each finished band. Long command output goes to a file; print only the lines you need. Pictures, readers, judges and gates stay as many as now.
 2. Two judges. Before and after: the same pictures of the texts beside the originals, two separate claude-work Opus 5.6 workers that are not told which is which nor earlier scores; note both and the mean in the review. No fewer photos, gates or views than now. Live stays unless the new one is at least as good in realism and accuracy.
 At the end: cost by cost.py and one honest line in its results.csv.

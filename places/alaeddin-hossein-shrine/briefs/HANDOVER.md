@@ -1,3 +1,13 @@
+# After pass 28: what the next pass finds
+Pass 28 is finished in one published step: porch and great iwan (stone foot, brick, mosaic piece by piece, star net), side porticos' panels, seminary's corners, mosque's brick. CHANGELOG has the numbers; facts NOTES.md P28-1 to P28-8; judges `reviews/2026-12-25-pass28-judged.md` (new nearer in 12 of 12).
+**Two points of the opening review that are no faults:** the near-black `front-2-night` and `minarets-1-night` came from a computer without memory (drawn sheets empty): take such a picture again before searching the scene. The seminary's south-east corner is closed on the newest photo (eitaa-1474-1, May 2025).
+**Lightness, still over the budget:** textures 515 to 540 MB (256), programs 258 (120), buffers 171 to 175 MB (160), first picture 9.3 s at a quarter of the processor, 351 draws standing. `getImageData` over a finished sheet costs a fetch from the card: never while the phone's visitor waits.
+**Next construction:** porticos' stone (smooth, too beige: `dadoSheet` could serve them too); coping on the porch's right-hand piers; iwan's turquoise border (`flowerBorder`) and marble veins; mosque's brick bolder courses; mirror glass grainy (great hall, south hall); museum's objects; long walls' lozenges (irantarh-2); clock tower's foot.
+**Texts open:** small square Kufic name over the seminary's corner openings (P28-6); long walls' band, west face: a near photo is needed (asked of the owner).
+**Culling:** the west iwan's yellow tile is dropped wrongly for some eyes in the strip behind the building (180 of a million points, `west-strip`, -33.6, 1.54, -27.07): mended by the next full `make-unseen.mjs` run.
+**Score spots, only to be reported:** as after pass 27. **Kept out of the site:** the five unpassed drawings (`stage.sh`).
+
+---
 # After pass 27: what the next pass finds
 Pass 27 is finished: 911e7c4e (great hall overhead, tomb's dome, pier halls' ceiling) and a small second step with the closing records. CHANGELOG has the numbers; facts NOTES.md P27-1 to P27-6; judge `reviews/2026-12-25-pass27-judged.md`.
 **Lightness first, still:** phone, explore mode: textures about 470 to 515 MB (budget 256), programs 238 (120), buffers 162 to 175 MB (160), longest stop 1.5 to 3 s on a busy machine (0.7), 351 draws standing in the court. The live shared src/fit is taken in. A glass that differs from another only in numbers costs no program: keep it so (`crisp()` in mirror-glass.js), then run `make-lean.mjs` and build.

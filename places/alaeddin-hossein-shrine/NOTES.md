@@ -854,3 +854,15 @@ Scale: the bay's width of 2.64 m, 322 px a metre on dh-front-low2 (5472 px). Thi
 | P27-4 | Pier halls, middle ceiling | ground pale silver to lilac; middle medallion eight-lobed, the outer two lying lozenges; bunches in the corners; a chain of small flowers along the edge between lilac lines | B | dh-hall-two |
 | P27-5 | Dial of the clock | compared again with os1986 and 3164-1: right as it is | B | os1986, 3164-1 |
 | P27-6 | Halls' long outer walls, band | thuluth on two levels, about 21 px high on the only picture: not legible; stays plain | D | irantarh-2 |
+
+## Pass 28
+| # | Fact | Value | Grade | Source |
+|---|---|---|---|---|
+| P28-1 | Porch and great iwan, foot of the walls | sawn slabs of fine-grained buff stone about 0.8 m broad, now and then a faint rust cloud; coping about 0.11 m high with a small lip; above it one course of bricks on end (0.12 m) with a turquoise joint between each two, then the tile. Colour in shade (95, 84, 72), lit (200, 196, 190) | B (form), C (measures) | dh-permission-frame, dh-porch-tile, dh-gold-door |
+| P28-2 | Brick of the porch | every brick its own tone, grainy and pitted, edges worn; turquoise joint about 5 mm, uneven. In shade green 0.90 and blue 0.70 of the red | B | dh-permission-frame, dh-porch-tile |
+| P28-3 | Cut mosaic | pieces of one colour differ a little from each other; a fine dark seam round each | B | dh-permission-frame, dh-porch-tile, dh-gold-door |
+| P28-4 | Great iwan's back wall, star net | five-sided fields between the rosettes: radius 43 mm (from the net itself; 42 on the photo), five rounded yellow pieces, pale blue between, a rose five-sided heart; white kites round them. The photo is a blended exposure, too vivid: colours taken calmer, after mh-04 | B (drawing), C (colours) | dh-gold-door, mh-04 |
+| P28-5 | Seminary, both cut corners | three-lobed rim of plaster round a field sunk about 0.13 m; round-topped opening 1.24 x 2.45 m; panel of square Kufic from 3.2 m up. South-east corner: closed with brick 0.6 m deep, a small grille in it (May 2025), though open and dark on an older photo; north-east: a way through | B, depths C | dh-seminary-corner, ap-seminary-1 (older); eitaa-1474-1 (May 2025) |
+| P28-6 | Seminary, a small square Kufic name in the plaster over both corner openings | set on its point, about 30 px on the best photo: not read; left out. Tried: dh-seminary-corner enlarged, eitaa-1474-1 enlarged, ap-seminary-1 | D | the same |
+| P28-7 | Mosque's outside | brick greyer and more rose than the porch's (green 0.95, blue 0.83 of the red, under the film's cast); spandrels deep navy with fine scrolls | C | ap-mosque-1 |
+| P28-8 | Side porticos, great panels | small white and pale rose flowers close together on thin dark stems wound in circles; a slim plum palmette over the disc, a white three-cornered one under it (about 0.4 m, with a small flower in it), white cloud bands in the lower corners, one more above each; under the yellow border a dark slip and a course of bricks on end over the stone | B (form), C (measures) | bl14 (960 px), ls27 |

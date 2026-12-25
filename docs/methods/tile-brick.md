@@ -55,6 +55,8 @@ right and watertight at the first build, about 20 minutes an order; flutes extru
 - **Ray-marched sun beams through windows:** 6 ms; 7 to 12 thin sheets along the sun do it.
 - **Colour drawn separately for red, green, blue:** one row yellower than its neighbours. One random number a wall for all channels.
 - **A floor's sheet on a wall, a wall's on a terrace, texture stretched on sides of ribs and curbs:** named in four scenes. Map each side by its own length in metres.
+- **"Flat yellow stripes" for brick:** the sheet was fine, its u was stretched, so that a 13 cm brick had 8 points across. Count points per brick on the wall before drawing a new sheet (Shiraz, Sayyid Ala al-Din, pass 28).
+- **A pass over every finished sheet with `getImageData`** (own tone for each mosaic piece): looks right, but fetches the sheet back from the graphics card: 0.6 s at the start of a slowed phone. Desktop only, or build the tone in while drawing.
 - **A photo in low gold sun as the colour's source:** a peach chequerboard on the tomb of Ferdowsi.
 
 ## Open: not good enough yet

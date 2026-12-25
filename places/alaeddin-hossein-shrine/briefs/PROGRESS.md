@@ -759,3 +759,15 @@ P26 complete
 21:25 SHARED: src/lib/carpets/carpets.js body(): inner steps of 20 cm for a pile that waves 1.6 mm; every third one looks the same in laid halls (see thin() in this scene's carpets-laid.js): 912 -> about 300 triangles a carpet; an option there would serve all scenes
 21:50 P27 PUBLISHED step 1 (911e7c4e): great hall overhead, tomb dome, pier halls' ceiling, carpets a third; judge 6 of 8 new, 2 equal
 21:50 METHOD: when a mirrored room scores low, enlarge the photo and rebuild its parts instead of tuning the glass; drawing weighs more than the single pane (docs/methods/mirror.md)
+22:01 P27 PUBLISHED step 2 (f477ad8b): finer glitter in the tomb, hall's green by night weaker, closing records; live page looked at as a phone, no console errors
+22:01 FOR THE OWNER: a near photo of the halls' long outer wall with its lettered band is needed (irantarh-2 is too small to read)
+22:01 P27 cleaned up: servers stopped, builds and test pictures deleted
+P27 complete
+22:10 ORCHESTRATOR: disk is nearly full (about 8 GB free): one test browser at a time, delete each step's builds and same-view pictures as soon as the step is judged; sv--night of pass 26 is deleted. Sources (dig/*/full, films, refs) stay.
+22:15 ORCHESTRATOR: judges are called bare from now on (judge.sh, TASK.md near the top); a handover only when the marks stand still.
+22:27 P28 begun; review after pass 27 read; first: why front-2-night and minarets-1-night are black, then brick, mirror glass, seminary's corner portal
+22:42 P28 black night frames: not our light: two views of one moment while the Mac had no memory left (drawn sheets came back empty); same build, four times again: right. Built: porch's brick anew (each brick its own), stone foot with coping and course on end (dh-permission-frame, dh-porch-tile); doing: mosaic piece by piece
+22:42 ORCHESTRATOR: the owner's phone still takes 102 s to the first step: read the new first section of TASK.md (PASS 28: THE FIRST STEP) now and do it before any new part; finish or put by only what you have in hand.
+22:52 P28 built: porch dado, brick, mosaic piece by piece, seminary's cut corners (1474-1), stray yellow arches before its piers removed, mosque's brick and spandrels; checks run
+23:16 P28 two blind judges: new nearer in 8 of 8 views (both); after them dado stone finer and less rose, great iwan's star net corrected (five-sided fields 43 mm, white kites back)
+00:20 P28 porticos' panels, brick course, start-up on phones back to the old figure (mosaic pass is desktop only); second judges: new nearer in 4 of 4, both; publishing

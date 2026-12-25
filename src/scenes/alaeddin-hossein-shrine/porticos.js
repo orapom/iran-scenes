@@ -32,7 +32,8 @@ function bay(M, z0, z1, o = {}) {   // one vaulted bay between z0 (south) and z1
     if (open) { for (const [a, b] of [[-L / 2, d.x - d.w / 2], [d.x + d.w / 2, L / 2]]) T.add(M.stone, box(a, b, 0, DADO, -0.02, 0.04)); T.add(M.brickIn, reveal(arch(d), 0, -0.35, false)); T.add(M.pane, face(arch(d), [], { su: 0.32, sv: 0.4 }).translate(0, 0, -0.34)); T.add(M.turq, moulding(arch({ ...d, y0: DADO }), 0.06, 0.03));
       T.add(M.dark, box(-0.95, -0.05, 1.72, 3.0, 0.02, 0.06)); T.add(M.notice, face(rect(-0.89, -0.11, 1.78, 2.94), [], { u0: -0.89, su: 0.78, v0: 1.78, sv: 1.16 }).translate(0, 0, 0.062)); }
     else { const w = MURAL.w, y = DADO + 0.12; T.add(M.mural, face(rect(-w / 2, w / 2, y, y + MURAL.h), [], { u0: -w / 2, su: w, v0: y, sv: MURAL.h }).translate(0, 0, 0.012)); T.add(M.stone, box(-L / 2, L / 2, 0, DADO, -0.02, 0.04)); }
-    for (const [p, q] of open ? [[-L / 2, d.x - d.w / 2 - 0.06], [d.x + d.w / 2 + 0.06, L / 2]] : [[-L / 2, L / 2]]) { T.add(M.brickIn, box(p, q, DADO, DADO + 0.075, 0, 0.045)); T.add(M.turq, box(p, q, DADO + 0.075, DADO + 0.105, 0, 0.03)); }
+    // over the stone a course of bricks on end, then a turquoise slip (bl14, ls27)
+    for (const [p, q] of open ? [[-L / 2, d.x - d.w / 2 - 0.06], [d.x + d.w / 2 + 0.06, L / 2]] : [[-L / 2, L / 2]]) { const c = box(p, q, DADO, DADO + 0.094, 0, 0.035), u = c.attributes.uv, v = c.attributes.position; for (let i = 0; i < u.count; i++) u.setXY(i, v.getY(i) - DADO, v.getX(i)); T.add(M.brickIn, c); T.add(M.turq, box(p, q, DADO + 0.094, DADO + 0.122, 0, 0.03)); }
     place(S, T, s > 0 ? -Math.PI / 2 : Math.PI / 2, s > 0 ? A.x1 : A.x0, zm); }
   return S;
 }

@@ -8,6 +8,7 @@
 //  'dark', 'olive'  the upper galleries (dh-front-low): navy and bottle-green ten-rayed stars 0.15 m apart on a close net of small white stars and ochre
 //  vaultNet() the star vault (dh-girih-vault, dh-porch-night): kites of small mosaic between ribs of white, black and ochre lines, opening from a star at the crown; once over a whole vault
 import { rng } from '../../tex.js';
+import { brickFace } from './brick-face.js';
 import { canvas, tex } from './sheets.js';
 
 export const meta = {
@@ -91,10 +92,5 @@ export function vaultNet(w, h, k = 1) {   // w across (along the arc), h along t
   star(g, x0, y0, 0.4, 0.8, n, C.white); rosette(g, x0, y0, 0.36, n, C.turq, C.white, C.yellow, C.red); return done(c, g, w, h, 77);
 }
 // the buff brick of piers and arches: long stretchers in courses of 5.2 cm with a dark shadow and a thread of turquoise glaze in every bed joint, hardly any upright joints (dh-porch-tile)
-export function buffCourse() {
-  const W = 512, H = 640, n = 16, q = H / n, [c, g] = canvas(W, H), R = rng(91);
-  for (let i = 0; i < n; i++) { const o = i % 2 ? 0.5 : 0; for (let b = -1; b < 3; b++) { const v = 0.9 + R() * 0.17, y = i * q, x = (b + o) * W / 2; g.fillStyle = `rgb(${204 * v | 0},${184 * v | 0},${140 * v | 0})`; g.fillRect(x, y, W / 2 + 1, q); g.fillStyle = 'rgba(120,96,58,0.35)'; g.fillRect(x, y, 1.5, q); } for (let j = 0; j < 60; j++) { g.fillStyle = `rgba(${R() < 0.6 ? '120,92,52' : '246,232,200'},${0.06 + R() * 0.12})`; g.fillRect(R() * W, i * q + 7 + R() * (q - 10), 4 + R() * 26, 1 + R() * 2); }
-    const s = g.createLinearGradient(0, i * q, 0, i * q + 11); s.addColorStop(0, 'rgba(62,46,30,0.75)'); s.addColorStop(1, 'rgba(62,46,30,0)'); g.fillStyle = s; g.fillRect(0, i * q, W, 11); g.fillStyle = '#4e9aa4'; g.fillRect(0, i * q, W, 4.6); }
-  const t = tex(c); t.repeat.set(1 / 0.6, 1 / (n * 0.052)); return t;
-}
+export function buffCourse() { const n = 16, t = brickFace(384, 640, n, { across: 2, metres: 0.6, seed: 91 }); t.repeat.set(1 / 0.6, 1 / (n * 0.052)); return t; }
 export function build() { return porchGirih('grand'); }

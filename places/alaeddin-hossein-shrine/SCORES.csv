@@ -653,3 +653,35 @@ time,commit,pass,when,part,era,realism,accuracy,built_pct,reviewer,method,tool,m
 2026-12-25T20:54,f77a03c2,26,after,great-hall,today,6,7,92,claude-opus-5-6,none,,0,mirror vaults grainy without geometric ribs
 2026-12-25T20:54,f77a03c2,26,after,north-hall-from-pass-17,today,4.5,4.5,70,claude-opus-5-6,none,,0,no photo; bare flat walls and ceiling
 2026-12-25T20:54,f77a03c2,26,after,museum-from-pass-20,today,5.5,7,90,claude-opus-5-6,none,,0,stretched wall texture and simple exhibits
+2026-12-25T22:26,f477ad8b,27,after,whole,today,6,7,95,claude-opus-5-6,none,,0,coarse dome pattern and plastic paving and pots
+2026-12-25T22:26,f477ad8b,27,after,front,today,5.5,7.5,95,claude-opus-5-6,none,,0,front-2-night almost black
+2026-12-25T22:26,f477ad8b,27,after,great-iwan,today,6,7,95,claude-opus-5-6,none,,0,brick reads as flat yellow stripes
+2026-12-25T22:26,f477ad8b,27,after,porch-galleries,today,5.5,6,90,claude-opus-5-6,none,,0,flat vector-like tiles and bare dado
+2026-12-25T22:26,f477ad8b,27,after,minarets,today,5.5,7.5,95,claude-opus-5-6,none,,0,minarets-1-night unlit and dome without pattern
+2026-12-25T22:26,f477ad8b,27,after,dome,today,6.5,7.5,95,claude-opus-5-6,none,,0,turquoise band at the base too thin and pale
+2026-12-25T22:26,f477ad8b,27,after,east-face,today,6,7,90,claude-opus-5-6,none,,0,text boards and wing cartouches blank
+2026-12-25T22:26,f477ad8b,27,after,west-face,today,5.5,6.5,85,claude-opus-5-6,none,,0,long stretch of frieze blank
+2026-12-25T22:26,f477ad8b,27,after,court,today,6.5,7,90,claude-opus-5-6,none,,0,billboard and office block behind tower missing
+2026-12-25T22:26,f477ad8b,27,after,square,today,6,7,90,claude-opus-5-6,none,,0,plastic figures and too clean paving
+2026-12-25T22:26,f477ad8b,27,after,clock-tower,today,6,7,90,claude-opus-5-6,none,,0,billboard missing and base too bare
+2026-12-25T22:26,f477ad8b,27,after,tomb-chamber,today,6.5,7,90,claude-opus-5-6,none,,0,mirror shards coarse and green light dull
+2026-12-25T22:26,f477ad8b,27,after,zarih,today,6,7.5,95,claude-opus-5-6,none,,0,gold pale and plastic
+2026-12-25T22:26,f477ad8b,27,after,south-hall,today,6,6.5,90,claude-opus-5-6,none,,0,mirror work reads as speckle noise
+2026-12-25T22:26,f477ad8b,27,after,side-porticos,today,5.5,7,90,claude-opus-5-6,none,,0,floral tiles too large and flat
+2026-12-25T22:26,f477ad8b,27,after,mosque-outside,today,6,7,95,claude-opus-5-6,none,,0,brick too yellow and spandrels too bright
+2026-12-25T22:26,f477ad8b,27,after,mosque-inside,today,5.5,5,85,claude-opus-5-6,none,,0,flat light and no photo to check
+2026-12-25T22:26,f477ad8b,27,after,north-hall,today,6,5.5,85,claude-opus-5-6,none,,0,repeated screens and no photo to check
+2026-12-25T22:26,f477ad8b,27,after,seminary,today,6,6.5,90,claude-opus-5-6,none,,0,corner portal walled up instead of open
+2026-12-25T22:26,f477ad8b,27,after,library,today,6,7,90,claude-opus-5-6,none,,0,uniform books and shadowless light
+2026-12-25T22:26,f477ad8b,27,after,museum,today,2,1,90,claude-opus-5-6,none,,0,camera outside so museum not visible
+2026-12-25T22:26,f477ad8b,27,after,observatory-roofs,today,6,7,90,claude-opus-5-6,none,,0,repeated brick pattern and spotless dome
+2026-12-25T22:26,f477ad8b,27,after,precinct-air,today,6,7,90,claude-opus-5-6,none,,0,city of repeated plain boxes
+2026-12-25T22:26,f477ad8b,27,after,east-court,today,6,6.5,85,claude-opus-5-6,none,,0,empty uniform paving and textless frieze
+2026-12-25T22:26,f477ad8b,27,after,streets,today,6.5,5.5,75,claude-opus-5-6,none,,0,square-side street with columns and shops not shown
+2026-12-25T22:26,f477ad8b,27,after,car-park,today,6.5,6.5,90,claude-opus-5-6,none,,0,cars with black glass and plain bodies
+2026-12-25T22:26,f477ad8b,27,after,texts,today,6,7.5,80,claude-opus-5-6,none,,0,red roof letters flat with ragged edges
+2026-12-25T22:26,f477ad8b,27,after,pier-halls,today,6,7,90,claude-opus-5-6,none,,0,wood panel fills half of pier-halls-3-day
+2026-12-25T22:26,f477ad8b,27,after,long-walls,today,6,7,90,claude-opus-5-6,none,,0,blue frieze panels have no text
+2026-12-25T22:26,f477ad8b,27,after,great-hall,today,6,7,90,claude-opus-5-6,none,,0,mirror work too white and noisy
+2026-12-25T22:26,f477ad8b,27,after,north-hall-from-pass-17,today,5,4,70,claude-opus-5-6,none,,0,plain bare hall and no photo to check
+2026-12-25T22:26,f477ad8b,27,after,museum-from-pass-20,today,5.5,7,90,claude-opus-5-6,none,,0,simple objects and stretched wall texture

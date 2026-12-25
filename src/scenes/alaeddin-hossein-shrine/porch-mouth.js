@@ -5,6 +5,7 @@
 import { CylinderGeometry } from 'three';
 import { arch, box, face, moulding, quads, reveal } from './kit.js';
 import { FRONT, PORTICO } from './plan.js';
+import { dadoTop } from './dado.js';
 
 export const meta = {
   id: 'alaeddin-hossein-shrine/porch-mouth', name: { fa: 'دهانهٔ رواق‌ها و طاقچهٔ کاشی', en: 'The mouths of the porticos and their tiled brackets' },
@@ -19,7 +20,7 @@ export function mouth(B, M, east) {
   B.add(M.pWall, face([[xi, 0], [xe, 0], [xe, 5.5], [xi, 5.5]], [hole]).translate(0, 0, zb)); B.add(M.pCourse, reveal(hole, zb + 0.05, zb - 0.32, false));
   B.add(M.pBrick, moulding(A, 0.2, 0.1).translate(0, 0, zb)); B.add(M.edging, moulding(arch({ ...o, w: o.w + 0.4, apex: o.apex + 0.24 }, 16), 0.05, 0.012).translate(0, 0, zb));
   // the pier: two flats of brick and between them the strip of stars, on a pale marble foot (bl14, right)
-  { const p1 = l0, p0 = l0 - (east ? 0.74 : 0.78), y1 = 4.35, m = (p0 + p1) / 2; for (const [a, b, d] of [[p0, m - 0.16, 0.07], [m + 0.16, p1, 0.07]]) B.add(M.pCourse, box(a, b, t, y1, zb, zb + d)); B.add(M.pStar, face([[m - 0.15, t + 0.12], [m - 0.15, y1 - 0.06], [m + 0.15, y1 - 0.06], [m + 0.15, t + 0.12]], [], { u0: m - 0.15 }).translate(0, 0, zb + 0.03)); B.add(M.pCourse, box(p0, p1, y1, y1 + 0.08, zb, zb + 0.09)); B.add(M.pStone, box(p0 - 0.03, p1 + 0.0, 0, t + 0.06, zb, zb + 0.1)); if (p0 - 0.03 > xi) B.add(M.pStone, box(xi, p0 - 0.03, 0, t, zb, zb + 0.06)); }
+  { const p1 = l0, p0 = l0 - (east ? 0.74 : 0.78), y1 = 4.35, m = (p0 + p1) / 2; for (const [a, b, d] of [[p0, m - 0.16, 0.07], [m + 0.16, p1, 0.07]]) B.add(M.pCourse, box(a, b, t, y1, zb, zb + d)); B.add(M.pStar, face([[m - 0.15, t + 0.12], [m - 0.15, y1 - 0.06], [m + 0.15, y1 - 0.06], [m + 0.15, t + 0.12]], [], { u0: m - 0.15 }).translate(0, 0, zb + 0.03)); B.add(M.pCourse, box(p0, p1, y1, y1 + 0.08, zb, zb + 0.09)); const foot = (a, b, d) => { B.add(M.pStone, box(a, b, 0, t, zb, zb + d)); for (const [k, g] of dadoTop(a, b, t, zb, zb + d)) B.add(k === 'stone' ? M.pStone : M.pBrick, g); }; foot(p0 - 0.03, p1, 0.1); if (p0 - 0.03 > xi) foot(xi, p0 - 0.03, 0.06); }
   bracket(B, M, east ? 8.32 : 11.75, east ? 10.02 : xe, zb, zb + (east ? 1.15 : 1.95), Q.under, Q.spring);
 }
 function bracket(B, M, x0, x1, z0, z1, y0, y1) {
