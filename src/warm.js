@@ -3,7 +3,7 @@
 // while the opening view goes on. Without this each is made when it is first drawn, and the page stands still meanwhile.
 // The engine starts it for every scene, a second after the first frames; nothing is drawn, shown or hidden by it.
 //   - one new shader at most is begun in a frame and AHEAD at once are in the making (the graphics driver makes them
-//     beside the page: KHR_parallel_shader_compile; where that is missing nothing is done and all is as before);
+//     beside the page: KHR_parallel_shader_compile, or shader-wait.js in its place);
 //   - parts that a scene adds later are found by looking again every second or so;
 //   - a part made when one comes near: `ctx.warm(part).then(() => { part.visible = true; })` in the scene: shown once it is ready;
 //   - `warm: false` in what build() returns turns it off; `object.userData.noWarm = true` leaves an object and all in it out.

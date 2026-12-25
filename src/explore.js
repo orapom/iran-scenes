@@ -33,7 +33,7 @@
 // A move is allowed when the ground under the body's ring rises or falls by less than `step` and nothing blocks it;
 // otherwise it slides along the wall. No head bob; gentle damping on walking and looking. Flying goes through everything (owner,
 // 23 Dec 2026): walls, roofs and hills; only the ends of the world hold it: a little beyond the bounds, `fly.maxY`, the lowest ground.
-import { Vector3, Quaternion, Euler, Matrix4, MathUtils, OrthographicCamera, WebGLRenderTarget, NearestFilter, Color, Box3, Raycaster } from 'three';
+import { Vector3, Quaternion, Euler, Matrix4, MathUtils, OrthographicCamera, WebGLRenderTarget, NearestFilter, Color, Box3, Raycaster, Sphere } from 'three';
 import { solidsOnGrid, levelOf } from './explore-solids.js';
 import { inMass } from './explore-mass.js';
 import { asked, watch, waiter } from './explore-wait.js';
@@ -87,14 +87,15 @@ export function explorer(ctx, cfg) {
   // it is false the floor does not exist. `stale()`, put on that object, says that what it lists has changed.
   const says = (L) => { const r = L.src.ready; return r == null || !!(typeof r === 'function' ? r.call(L.src) : r); };
   let air = null, low = null, lowOf = '', remade = false;
+  const quit1 = (j) => { try { j?.it?.return?.(); } catch { /* it is running: it ends by itself */ } };   // a half-made grid given up lets go of its picture on the card
   function stale(L) {
     const { src } = L; for (const k of ['ground', 'solids', 'posts', 'terrain']) L[k] = src[k]; L.bounds = src.bounds ?? cfg.bounds; L.cell = src.cell ?? cfg.cell;
-    L.ver++; L.job = null; air = null;   // (a half-made grid is of what was there before)
+    L.ver++; quit1(L.job); quit1(L.near); L.job = L.near = null; air = null;   // (a half-made grid is of what was there before)
   }
   for (const L of LV) { L.ver = 0; L.late = false; L.here = says(L); L.stale = () => stale(L); if (Object.isExtensible(L.src)) L.src.stale = L.stale; }
   const isReady = (L) => {
     const r = says(L); if (r === L.here) return r; L.here = r;
-    if (r) { L.late = state === 'on'; stale(L); } else { L.job = L.G = L.box = null; if (L === cur) remade = true; }
+    if (r) { L.late = state === 'on'; stale(L); } else { quit1(L.job); quit1(L.near); L.job = L.near = L.G = L.box = null; if (L === cur) remade = true; }
     return r;
   };
   const old = (L) => !!L.G && L.G.ver !== undefined && L.G.ver !== L.ver;
@@ -116,17 +117,42 @@ export function explorer(ctx, cfg) {
   // work on floor L's grid (or on reading its solids again) for `ms`; true when it is done. No ms: finish it now.
   function work(L, ms = Infinity) {
     const j = L.job || (L.job = { rush: false, until: 0, it: null }); if (!j.it) { j.whole = old(L); j.it = L.G && !j.whole ? solidSteps(L, L.G, j) : gridSteps(L, j); }
-    j.rush = ms === Infinity; j.until = performance.now() + ms;
-    try { do { if (j.it.next().done) { if (L.job === j) L.job = null; if (L === cur) { G = L.G; if (j.whole || j.had) remade = true; } return true; } } while (j.rush); } catch (e) { if (L.job === j) L.job = null; throw e; }
+    j.rush = ms === Infinity; const t0 = performance.now(); j.until = t0 + ms;
+    try { do { if (j.it.next().done) { if (L.job === j) L.job = null; if (L === cur) { G = L.G; if (j.whole || j.had) remade = true; } return true; } } while (j.rush); } catch (e) { if (L.job === j) L.job = null; throw e; } finally { globalThis.__took?.(`floor ${L.id ?? 0} ${j.what || 'grid'}`, performance.now() - t0); }
     return false;
   }
   const buildGrid = () => work(cur);
-  function readSolids() { cur.job = null; work(cur); }   // (a half-read one may have begun before the change)
+  // A large floor is made in two steps: first a patch of it round where somebody is, or is going, then the whole of it while they walk (107 s before the
+  // first step on a phone when the whole came first, 25 Dec 2026). A patch has the very cells of the whole grid; it counts as old (`ver` -1), so that the
+  // whole one is made as after any change, a few ms a frame, and one patch follows another meanwhile, before its edge is reached.
+  const HALF = 42, LARGE = 130, EDGE = 14;   // metres: half a patch's side, how wide a floor is made so, how near to its edge the next one is begun
+  const large = (L) => { if (L.terrain) return false; if (L.wideOf !== L.bounds) { L.wideOf = L.bounds; const X = L.bounds.map((p) => p[0]), Z = L.bounds.map((p) => p[1]); L.wide = Math.max(Math.max(...X) - Math.min(...X), Math.max(...Z) - Math.min(...Z)) > LARGE; } return L.wide; };
+  // is (x, z) on L's grid, `m` metres and more from an edge that is only the patch's?
+  function covers(L, x, z, m = 3) {
+    const g = L.G, P = g?.patch; if (!g) return false; if (!P) return true; const a = x * C - z * S - g.gx0, b = x * S + z * C - g.gz0;
+    return (P.whole[0] || a >= m) && (P.whole[1] || a <= g.nx * g.cell - m) && (P.whole[2] || b >= m) && (P.whole[3] || b <= g.nz * g.cell - m);
+  }
+  const lacks = (L, x, z) => !L.G || !covers(L, x, z);
+  // floor L round (x, z) for `ms` (no ms: now); true when one can stand there on what is true now. `again`: anew, though there is one (2: only its solids)
+  function round(L, x, z, ms = Infinity, m = 3, again = 0) {
+    if (!large(L)) return work(L, ms);
+    if (!again && !L.near && L.G && (L.G.patch ? L.G.now === L.ver && covers(L, x, z, m) : !old(L))) return true;
+    let j = L.near; if (j && (j.ver !== L.ver || Math.hypot(j.at[0] - x, j.at[1] - z) > HALF - m)) { quit1(j); j = null; }   // (things came, or they have gone elsewhere)
+    if (!j) j = L.near = { at: [x, z], ver: L.ver, had: L.G?.patch && L.G.read, it: null, rush: false, until: 0 }; if (!j.it) { if (again === 2 && L.G?.patch && L.G.now === L.ver) j.had = L.G.read; j.it = again === 2 && L.G?.patch && L.G.now === L.ver ? solidSteps(L, L.G, j) : gridSteps(L, j); }
+    const t0 = performance.now(); j.rush = ms === Infinity; j.until = t0 + ms;
+    try {
+      do { const q = j.it.next(); if (!q.done) continue; if (L.near === j) L.near = null; const was = L.G, g = q.value || was; if (was && !was.patch && !old(L)) return true;   // (the whole one was quicker)
+        L.G = g; if (L === cur) { G = g; if (was && (was === g || was.sig !== g.sig || was.now !== g.now)) remade = true; } return true; } while (j.rush);
+    } catch (e) { if (L.near === j) L.near = null; throw e; } finally { globalThis.__took?.(`floor ${L.id ?? 0} patch ${j.what || 'grid'}`, performance.now() - t0); }
+    return false;
+  }
+  function readSolids() { quit1(cur.job); cur.job = null; work(cur); }   // (a half-read one may have begun before the change)
 
   // the ground of a grid as it was drawn, before solids raised some of it: all of it, or one cell
   function drawn(G) { if (!G.raised) return G.H; const h = G.H.slice(), { at, was } = G.raised; for (let i = 0; i < at.length; i++) h[at[i]] = was[i]; return h; }
   function drawnAt(G, q) { if (!G.raised) return G.H[q]; const { at, was } = G.raised; let a = 0, b = at.length; while (a < b) { const m = (a + b) >> 1; if (at[m] < q) a = m + 1; else b = m; } return at[a] === q ? was[a] : G.H[q]; }
 
+  const soon = () => !!starting || (state === 'on' && !!wait.on);   // somebody stands waiting: before the first step, or on the way to a place not there yet
   function* gridSteps(L, job) {
     const t0 = performance.now(), ver = L.ver;
     if (L.terrain) { L.box = null; L.G = { ver, terrain: L.terrain, B: L.bounds, nx: 0, nz: 0, cell: 0, ms: 0, tris: 0, sig: signature(L), checked: t0 }; return; }
@@ -136,11 +162,17 @@ export function explorer(ctx, cfg) {
     const ground = groundOf(L); scene.updateMatrixWorld(true);
     const B = L.bounds.map(([x, z]) => [x * C - z * S, x * S + z * C]);
     let cell = L.cell ?? 0.125;
-    const gx0 = Math.min(...B.map((p) => p[0])) - 1, gx1 = Math.max(...B.map((p) => p[0])) + 1;
-    const gz0 = Math.min(...B.map((p) => p[1])) - 1, gz1 = Math.max(...B.map((p) => p[1])) + 1;
+    let gx0 = Math.min(...B.map((p) => p[0])) - 1, gx1 = Math.max(...B.map((p) => p[0])) + 1;
+    let gz0 = Math.min(...B.map((p) => p[1])) - 1, gz1 = Math.max(...B.map((p) => p[1])) + 1;
     const maxTex = Math.min(4096, renderer.capabilities.maxTextureSize);
     cell = Math.max(cell, (gx1 - gx0) / maxTex, (gz1 - gz0) / maxTex);
-    const nx = Math.ceil((gx1 - gx0) / cell), nz = Math.ceil((gz1 - gz0) / cell), N = nx * nz;
+    let nx = Math.ceil((gx1 - gx0) / cell), nz = Math.ceil((gz1 - gz0) / cell), patch = null;
+    if (job.at) {   // only a patch of it, on the same cells
+      const cut = (c, a, n) => { const k = MathUtils.clamp((c - a) / cell, 0, n), i0 = Math.max(0, Math.floor(k - HALF / cell)), i1 = Math.min(n, Math.ceil(k + HALF / cell)); return [i0, i1 - i0, i0 === 0, i1 === n]; };
+      const a = cut(job.at[0] * C - job.at[1] * S, gx0, nx), b = cut(job.at[0] * S + job.at[1] * C, gz0, nz);
+      patch = { whole: [a[2], a[3], b[2], b[3]] }; gx0 += a[0] * cell; gz0 += b[0] * cell; nx = a[1]; nz = b[1];
+    }
+    const N = nx * nz;
 
     // the height field: the ground objects seen from straight above, their world height packed in 24 bits
     const box = new Box3(); for (const o of ground) box.expandByObject(o);
@@ -154,15 +186,16 @@ export function explorer(ctx, cfg) {
     // asking for the ground and the solids may build and show things, and a scene may show its insides to a camera that looks
     // straight down (scene.onBeforeRender), all to be hidden again in the next frame: what counts is noted here and now
     scene.onBeforeRender(renderer, scene, cam, rt);
-    const what = solidsNow(L), todo = [], lods = new Map(); for (const o of ground) o.traverse((m) => {
+    const what = solidsNow(L, job.at ? job.had || null : null), todo = [], lods = new Map(); for (const o of ground) o.traverse((m) => {
       if (!m.isMesh) return; const up = [];   // the mesh and all it hangs under, if it is to be seen (of a LOD the same level every time)
       for (let p = m; p; p = p.parent) { if (p.parent?.isLOD ? (levelOf(p.parent, lods, true) || p) !== p : !p.visible) return; up.push(p); }
       const mats = [].concat(m.material).filter((q) => q?.visible); if (!mats.length) return; up.push(...mats);   // (a scene may hide its insides by their materials: the frames between would hide them again)
       todo.push([m, up]);
     });
+    job.what = 'drawing';
     const px = new Uint8Array(N * 4); let clear = true, n = 2;
     try {
-      if (!job.rush) for (const _ of shadersOf(ctx, mat, cam, rt)) { rest(); yield; on(); if (job.rush) break; }
+      if (!job.rush) for (const _ of shadersOf(ctx, mat, cam, rt, soon)) { rest(); yield; on(); if (job.rush) break; }
       while (todo.length || clear) {   // a few of them at a time (their geometry may be going to the graphics card for the first time)
         const some = todo.splice(0, job.rush ? todo.length : n), t2 = performance.now(), hid = new Set(), hooks = [];
         for (const [m, up] of some) { m.layers.enable(LAYER);
@@ -178,7 +211,8 @@ export function explorer(ctx, cfg) {
         n = performance.now() - t2 < 2 ? Math.min(256, n * 2) : Math.max(1, n >> 1);
         if (late(job)) { rest(); yield; on(); }
       }
-      for (const _ of readBack(renderer, rt, nx, nz, px, () => job.rush)) { rest(); yield; on(); }
+      job.what = 'heights';
+      for (const _ of readBack(renderer, rt, nx, nz, px, () => job.rush, soon)) { rest(); yield; on(); }
     } finally { rt.dispose(); }
     // screen right is +gx, screen up is -gz: image row 0 (the bottom) is the largest gz
     const H = new Float32Array(N);
@@ -197,10 +231,11 @@ export function explorer(ctx, cfg) {
       for (let i = 0; i < nx; i++) { const x = gx0 + (i + 0.5) * cell; let inn = false; for (const v of xs) if (x > v) inn = !inn; if (!inn) blk[j * nx + i] = 2; }
       if (late(job)) { rest(); yield; on(); }
     }
-    const g = { ver, nx, nz, cell, gx0, gz0, H, blk, sig: -1, raised: null, get H0() { return drawn(this); } }; rest();   // (H0: made on asking)
+    const g = { ver: patch ? -1 : ver, now: ver, patch, nx, nz, cell, gx0, gz0, H, blk, sig: -1, raised: null, get H0() { return drawn(this); } }; rest();   // (H0: made on asking)
     yield* solidSteps(L, g, job, what);
-    g.ms = Math.round(spent + g.readMs); L.G = g; L.box = box;
-    if (cfg.debug) console.log('explore grid', L.id, nx, 'x', nz, 'cell', cell.toFixed(3), g.ms, 'ms', job.rush ? '' : `(ahead, in ${Math.round(performance.now() - t0)} ms)`);
+    g.ms = Math.round(spent + g.readMs); L.box = box; if (!patch) L.G = g;
+    if (cfg.debug) console.log('explore grid', L.id, patch ? 'patch' : '', nx, 'x', nz, 'cell', cell.toFixed(3), g.ms, 'ms', job.rush ? '' : `(ahead, in ${Math.round(performance.now() - t0)} ms)`);
+    return g;
   }
 
   function solidsNow(L, had = null) {   // the meshes that count now (and those of `had`, a set, still listed, though hidden by now)
@@ -247,17 +282,20 @@ export function explorer(ctx, cfg) {
   function* solidSteps(L, G, job, { sig, all } = solidsNow(L, job.had)) {
     let spent = 0, t1 = performance.now(); const rest = () => { spent += performance.now() - t1; }, on = () => { t1 = performance.now(); };
     if (G.terrain) { G.sig = sig; G.checked = performance.now(); return; }
+    job.what = 'solids';
     const { nx, nz, cell, gx0, gz0 } = G, H0 = drawn(G), H = new Float32Array(H0.length), blk = new Uint8Array(H0.length), inv = 1 / cell;
     for (let k = 0; k < blk.length; k += 1 << 15) { const e = k + (1 << 15); H.set(H0.subarray(k, e), k); for (let q = k, l = Math.min(e, blk.length); q < l; q++) if (G.blk[q] > 1) blk[q] = G.blk[q]; if (late(job)) { rest(); yield; on(); } }
     const mark = (i, j) => { if (i >= 0 && j >= 0 && i < nx && j < nz && blk[j * nx + i] === 0) blk[j * nx + i] = 1; };
     const tri = solidsOnGrid({ nx, nz, cell, H0, H, blk }, { step: STEP, head: HEAD, upper: L !== LV[0] });   // each triangle, cell by cell (explore-solids.js)
-    const v = new Vector3(), mi = new Matrix4(), mw = new Matrix4();
+    const v = new Vector3(), mi = new Matrix4(), mw = new Matrix4(), ball = new Sphere(), P0 = G.patch;
+    // does the ball round it (in the world of m) reach into the patch?
+    const reaches = (o, m) => { if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere(); ball.copy(o.geometry.boundingSphere).applyMatrix4(m); const { center: c, radius: r } = ball; if (!(r >= 0)) return true; const a = c.x * C - c.z * S - gx0, b = c.x * S + c.z * C - gz0; return a > -r && a < nx * cell + r && b > -r && b < nz * cell + r; };
     let tris = 0;
     for (const o of all) {
-      const pos = o.geometry.attributes.position, idx = o.geometry.index, nv = pos.count;
+      const pos = o.geometry.attributes.position, idx = o.geometry.index, nv = pos.count; if (P0 && late(job)) { rest(); yield; on(); } if (P0 && !o.isInstancedMesh && !reaches(o, o.matrixWorld)) continue;
       const inst = o.isInstancedMesh ? o.count : 1;
       for (let k = 0; k < inst; k++) {
-        mw.copy(o.matrixWorld); if (o.isInstancedMesh) { o.getMatrixAt(k, mi); mw.multiply(mi); }
+        mw.copy(o.matrixWorld); if (o.isInstancedMesh) { o.getMatrixAt(k, mi); mw.multiply(mi); if (P0 && !reaches(o, mw)) { if ((k & 255) === 255 && late(job)) { rest(); yield; on(); } continue; } }
         const P = new Float32Array(nv * 3);   // grid i, y, grid j (fractional cells)
         for (let a = 0; a < nv; a++) {
           v.fromBufferAttribute(pos, a).applyMatrix4(mw); P[a * 3] = (v.x * C - v.z * S - gx0) * inv; P[a * 3 + 1] = v.y; P[a * 3 + 2] = (v.x * S + v.z * C - gz0) * inv;
@@ -295,7 +333,7 @@ export function explorer(ctx, cfg) {
   const hidden = (o) => { for (let p = o; p; p = p.parent) if (!p.visible && !p.parent?.isLOD) return true; return false; };
   const veiled = (l) => [l.ground, typeof l.solids === 'function' && plain(l) ? l.solids() : l.solids].some((q) => Array.isArray(q) && q.some((o) => o && hidden(o)));
   const partly = (l) => state === 'off' && veiled(l);
-  const unmade = (x, z, y, ask, far = 0) => LV.find((l) => !l.G && isReady(l) && (l === first() || (first().G && ask(l) && !partly(l) && (l.id === cfg.startLevel || [[0, 0], [far, 0], [-far, 0], [0, far], [0, -far]].some(([a, b]) => near(l, x + a, z + b, -Infinity, y))))));
+  const unmade = (x, z, y, ask, far = 0) => LV.find((l) => lacks(l, x, z) && isReady(l) && (l === first() || (first().G && ask(l) && !partly(l) && (l.id === cfg.startLevel || [[0, 0], [far, 0], [-far, 0], [0, far], [0, -far]].some(([a, b]) => near(l, x + a, z + b, -Infinity, y))))));
   // while exploring: the nearest floor without its grid within `far` metres, not over one's head (one of which the scene still hides something waits until one is there)
   function coming(far) {
     let best = null, bd = far; if (!first().G) return first();
@@ -308,7 +346,7 @@ export function explorer(ctx, cfg) {
   }
   let idleT = 0, looked = 0;
   function ahead(dt) {
-    if (!AHEAD || (idleT += dt) < 3) return;
+    if (!AHEAD || starting || (idleT += dt) < 3) return;
     const L = LV.find((l) => isReady(l) && (l.job || old(l))) || unmade(camera.position.x, camera.position.z, camera.position.y + 1, (l) => cfg.ahead || plain(l));
     const ms = Math.min(12, Math.max(3, dt * 120));   // (a slow picture leaves room for more)
     if (L) { work(L, ms); return; }
@@ -326,9 +364,10 @@ export function explorer(ctx, cfg) {
     const spot = at(), ask = asked(cfg, [spot.x, spot.y, spot.z], typeof level === 'function' ? level() : level);
     if (ask) { const s = watch(ask.ready), t = performance.now(); while (!s.done && performance.now() - t < MOST * 1000) { await frame(); if (off()) return false; api.tick?.(at()); } }
     const t0 = performance.now(), L = first(); seen = 0; bit = 10;
-    if (!L.G || L.job || old(L) || signature(L) !== L.G.sig) while (!work(L, bit)) { await frame(); if (off()) return false; }
-    for (let l; (l = unmade(at().x, at().z, at().y + 1, () => true));) while (!work(l, bit)) { await frame(); if (off()) return false; }
-    for (const l of LV) if (isReady(l) && old(l) && near(l, at().x, at().z, -Infinity, at().y + 1)) while (!work(l, bit)) { await frame(); if (off()) return false; }
+    if (large(L) || !L.G || L.job || old(L) || signature(L) !== L.G.sig) while (!round(L, at().x, at().z, bit)) { await frame(); if (off()) return false; }
+    for (let l; (l = unmade(at().x, at().z, at().y + 1, () => true));) while (!round(l, at().x, at().z, bit)) { await frame(); if (off()) return false; }
+    for (const l of LV) if (isReady(l) && old(l) && near(l, at().x, at().z, -Infinity, at().y + 1)) while (!round(l, at().x, at().z, bit)) { await frame(); if (off()) return false; }
+    globalThis.__took?.('way in: floors', performance.now() - t0);
     if (ctx.warm) { let ok = false; ctx.warm(scene, true).then(() => { ok = true; }); while (!ok && performance.now() - t0 < 6000) { await frame(); if (off()) return false; } }
     return !off();
   }
@@ -349,7 +388,7 @@ export function explorer(ctx, cfg) {
   // ------------------------------------------------------------------ lookups (world x, z)
   const cellOf = (x, z) => { const i = Math.floor((x * C - z * S - G.gx0) / G.cell), j = Math.floor((x * S + z * C - G.gz0) / G.cell); return i < 0 || j < 0 || i >= G.nx || j >= G.nz ? -1 : j * G.nx + i; };
   const inB = (x, z) => { const B = G.B; let c = false; for (let a = 0, b = B.length - 1; a < B.length; b = a++) if ((B[a][1] > z) !== (B[b][1] > z) && x < B[b][0] + (B[a][0] - B[b][0]) * (z - B[b][1]) / (B[a][1] - B[b][1])) c = !c; return c; };
-  const hAt = (x, z) => { if (G.terrain) return inB(x, z) ? G.terrain.height(x, z) : NaN; const q = cellOf(x, z); return q < 0 ? NaN : G.H[q]; };
+  const hAt = (x, z) => { if (G.terrain) return inB(x, z) ? G.terrain.height(x, z) ?? NaN : NaN; const q = cellOf(x, z); return q < 0 ? NaN : G.H[q]; };
   const RING = Array.from({ length: 8 }, (_, k) => [Math.cos(k / 8 * TAU), Math.sin(k / 8 * TAU)]);
   // can the body stand at (x, z), coming from ground height `from`? (also: inside the bounds and not in a solid)
   function free(x, z, from) {
@@ -392,7 +431,7 @@ export function explorer(ctx, cfg) {
   function levelBelow(x, z, y) {
     let best = null, bh = -Infinity, low = null, lh = Infinity;
     for (const L of LV) {
-      if (L !== LV[0] && !near(L, x, z, -Infinity, y + 1)) continue; if (!there(L)) { want(L); continue; }
+      if (L !== LV[0] && !near(L, x, z, -Infinity, y + 1)) continue; if (!there(L)) { want(L); continue; } if (L.G?.patch && !covers(L, x, z, 0)) continue;
       const h = on(L, () => hAt(x, z)); if (Number.isNaN(h)) continue;
       if (h <= y + 0.6 && h > bh) { bh = h; best = L; } if (h < lh) { lh = h; low = L; }
     }
@@ -464,7 +503,7 @@ export function explorer(ctx, cfg) {
   const AIR = () => { if (!air) { const P = LV.flatMap((l) => l.bounds), xs = P.map((p) => p[0]), zs = P.map((p) => p[1]), B = [Math.min(...xs), Math.min(...zs), Math.max(...xs), Math.max(...zs)], m = Math.max(25, 0.1 * Math.max(B[2] - B[0], B[3] - B[1])); air = [B[0] - m, B[1] - m, B[2] + m, B[3] + m]; } return air; };
   const lowPart = (h) => (h.length ? h.sort((p, q) => p - q)[Math.floor(h.length * 0.005)] : Infinity);
   function lowest() {
-    const key = LV.map((l) => (l.G ? `${l.G.sig ?? 1}/${l.G.ver}` : 0)).join(); if (key === lowOf) return low;
+    const key = LV.map((l) => (l.G ? `${l.G.sig ?? 1}/${l.G.ver}/${l.G.patch ? `${l.G.gx0},${l.G.gz0}` : ''}` : 0)).join(); if (key === lowOf) return low;
     lowOf = key; low = Infinity; const B = AIR();
     for (const L of LV) {
       if (!L.G) continue; if (L.G.terrain && L.G.low === undefined) { const h = []; for (let a = 0; a <= 60; a++) for (let b = 0; b <= 60; b++) { const y = L.G.terrain.height(B[0] + (B[2] - B[0]) * a / 60, B[1] + (B[3] - B[1]) * b / 60); if (Number.isFinite(y)) h.push(y); } L.G.low = lowPart(h); }
@@ -485,7 +524,7 @@ export function explorer(ctx, cfg) {
   // the same for the people of the scene (src/lib/people/avoid.js), from the floors whose grids are made already, whether one explores or not
   scene.userData.walkAt = (x, z, y) => {
     let h = NaN, solid = false; const was = G;
-    for (const L of LV) { if (!L.G || L.job || !L.here) continue; G = L.G; const c = G.terrain ? -1 : cellOf(x, z); if (!G.terrain && (c < 0 || G.blk[c] === 2)) continue; const q = G.terrain ? hAt(x, z) : G.H[c]; if (Number.isNaN(q) || (!Number.isNaN(h) && Math.abs(q - y) >= Math.abs(h - y))) continue; h = q; solid = G.terrain ? !!G.terrain.blocked?.(x, z, q) : G.blk[c] === 1; }
+    for (const L of LV) { if (!L.G || (L.job && !L.G.patch) || !L.here) continue; G = L.G; const c = G.terrain ? -1 : cellOf(x, z); if (!G.terrain && (c < 0 || G.blk[c] === 2)) continue; const q = G.terrain ? hAt(x, z) : G.H[c]; if (Number.isNaN(q) || (!Number.isNaN(h) && Math.abs(q - y) >= Math.abs(h - y))) continue; h = q; solid = G.terrain ? !!G.terrain.blocked?.(x, z, q) : G.blk[c] === 1; }
     G = was; return Number.isNaN(h) || Math.abs(h - y) > 1.5 ? null : { h, solid };
   };
 
@@ -496,9 +535,9 @@ export function explorer(ctx, cfg) {
     enter, exit, start, prepare, quit, toggle() { if (starting) stopStart(); else if (state === 'on') exit(); else start(); },
     setFly(b) {
       if (state !== 'on' || fly === !!b) return;
-      const need = () => MANY && unmade(pos.x, pos.z, pos.y + 0.2, () => true);
+      const need = () => (MANY || large(LV[0])) && unmade(pos.x, pos.z, pos.y + 0.2, () => true);
       if (!b && !wait.on && need()) {   // landing on a floor without its grid: it is made in slices first, while one hovers
-        wait.hold(null, function* (over) { for (let l; !over() && (l = need());) while (!work(l, 10)) yield; }, () => { requestAnimationFrame(() => api.setFly(false)); return true; }); return;
+        wait.hold(null, function* (over) { for (let l; !over() && (l = need());) while (!round(l, pos.x, pos.z, 10)) yield; }, () => { requestAnimationFrame(() => api.setFly(false)); return true; }); return;
       }
       fly = !!b;
       noEdge(); if (fly) { seeAround(); lift = Math.max(0, Math.min(FLY_MAX - pos.y, floor + FLY_UP - pos.y)); }
@@ -549,7 +588,7 @@ export function explorer(ctx, cfg) {
     if (starting) { starting.off = true; starting = null; }
     for (const l of LV) isReady(l);
     if (state === 'off') { cur = first(); G = cur.G; remade = false; }
-    if (!G) buildGrid(); else if (soft === true) { if (!cur.job && (old(cur) || signature() !== G.sig)) work(cur, 4); } else if (cur.job || old(cur) || signature() !== G.sig) readSolids();
+    if (large(cur) && (!G || G.patch || old(cur))) { round(cur, camera.position.x, camera.position.z); G = cur.G; if (soft !== true) remade = false; } else if (!G) buildGrid(); else if (soft === true) { if (!cur.job && (old(cur) || signature() !== G.sig)) work(cur, 4); } else if (cur.job || old(cur) || signature() !== G.sig) readSolids();
     if (state === 'off') {
       pos.copy(camera.position);
       const d = new Vector3(0, 0, -1).applyQuaternion(camera.quaternion);
@@ -577,18 +616,18 @@ export function explorer(ctx, cfg) {
     if (state !== 'on' || !G) return false;
     const L = LV.find((l) => l.id === o.level), ask = asked(cfg, [p[0], p[1] ?? null, p[2]], o.level);
     if (!ask && !(L && isReady(L) && !there(L))) {
-      wait.stop(); const need = () => (L && isReady(L) ? !L.G && L : MANY && p[1] != null && unmade(p[0], p[2], p[1] + 1, () => true));
+      wait.stop(); const need = () => (L && isReady(L) ? lacks(L, p[0], p[2]) && L : MANY && p[1] != null ? unmade(p[0], p[2], p[1] + 1, () => true) : large(first()) && lacks(first(), p[0], p[2]) && first());
       if (!need()) return jump(p, y, pt, o);
       keys.clear(); vel.set(0, 0, 0); push = 0; lift = 0;   // a floor's grid is missing: made in slices, a moment later one is on the way
-      wait.hold(null, function* (over) { for (let l; !over() && (l = need());) while (!work(l, 10)) yield; }, (cut) => state === 'on' && jump(p, y, pt, { ...o, cut }));
+      wait.hold(null, function* (over) { for (let l; !over() && (l = need());) while (!round(l, p[0], p[2], 10)) yield; }, (cut) => state === 'on' && jump(p, y, pt, { ...o, cut }));
       return true;
     }
     // still being fetched or built: the picture is veiled until it is there (explore-wait.js)
     keys.clear(); vel.set(0, 0, 0); push = 0; lift = 0;
     wait.hold(ask, function* (over) {
       while (L && !isReady(L) && !over()) yield;
-      if (L && isReady(L)) while ((!L.G || old(L)) && !work(L, 10)) yield;
-      for (let l; !over() && (l = unmade(p[0], p[2], p[1] ?? Infinity, () => true));) while (!work(l, 10)) yield;
+      if (L && isReady(L)) while ((lacks(L, p[0], p[2]) || old(L)) && !round(L, p[0], p[2], 10)) yield;
+      for (let l; !over() && (l = unmade(p[0], p[2], p[1] ?? Infinity, () => true));) while (!round(l, p[0], p[2], 10)) yield;
       if (ctx.warm && !over()) { let ok = false; const t0 = performance.now(); ctx.warm(scene, true).then(() => { ok = true; }); while (!ok && performance.now() - t0 < 4000) yield; }
     }, (cut) => state === 'on' && jump(p, y, pt, { ...o, cut }));
     return true;
@@ -597,9 +636,9 @@ export function explorer(ctx, cfg) {
     let [x, yy, z] = p;
     if (MANY) use(LV.find((l) => l.id === o.level && isReady(l)) || (yy == null ? first() : levelBelow(x, z, yy)));
     let h = hAt(x, z);
-    const wantFly = o.fly ?? (yy != null && !Number.isNaN(h) && yy - h > EYE + 2.5);
-    if (!wantFly && (Number.isNaN(h) || !free(x, z, h) || walled(x, z))) { const f = nearestFree(x, z); if (!f) return false; [x, z] = f; h = hAt(x, z); }
-    if (Number.isNaN(h)) h = yy ?? pos.y;
+    const wantFly = o.fly ?? (yy != null && Number.isFinite(h) && yy - h > EYE + 2.5);
+    if (!wantFly && (!Number.isFinite(h) || !free(x, z, h) || walled(x, z))) { const f = nearestFree(x, z); if (!f) return false; [x, z] = f; h = hAt(x, z); }
+    if (!Number.isFinite(h)) h = yy ?? pos.y - EYE;   // (a floor may answer nothing at all: the place must not become no number for good)
     const to = new Vector3(x, wantFly ? Math.min(FLY_MAX, yy) : h + EYE, z);
     let dy = (y - yaw) % TAU; if (dy > Math.PI) dy -= TAU; if (dy < -Math.PI) dy += TAU;
     const d = pos.distanceTo(to);
@@ -765,6 +804,12 @@ export function explorer(ctx, cfg) {
     if (state !== 'on') return;
     cam.position.copy(pos); cam.quaternion.setFromEuler(eul.set(pitch, yaw, 0, 'YXZ')); cam.updateMatrixWorld();
   }
+  // while floors are there in patches only: the one whose patch is to be made anew now (its edge is near, or things came or are shown now that stand in the way)
+  let patchT = 0, due = null;
+  function patchDue(dt) {
+    due = LV.find((q) => q.near && isReady(q)); if (due) return 1; due = LV.find((q) => q.G?.patch && isReady(q) && (q.G.now !== q.ver || !covers(q, pos.x, pos.z, EDGE)) && (q === cur || near(q, pos.x, pos.z, pos.y - 4, pos.y + 1))); if (due) return 1;
+    if (!cur.G?.patch || (patchT += dt) < 2) return 0; patchT = 0; due = cur; return signature() !== cur.G.sig || (!fly && shownLater(cur)) ? 2 : 0;
+  }
   function update(t, dt, cam) { moving = state === 'on'; try { step(t, dt, cam); } finally { moving = false; } }
   function step(t, dt, cam) {
     if (state === 'off') { ahead(dt); return; }
@@ -775,10 +820,12 @@ export function explorer(ctx, cfg) {
     if (glide) return glideStep(dt, cam);
     for (const l of LV) isReady(l); if (remade && !wait.on) { settle(); if (glide) return glideStep(dt, cam); }
     if (wanted && (wanted.G || !isReady(wanted))) wanted = null;
-    const busy = wanted || LV.find((l) => l.job) || LV.find(old); checkT += dt; soonT += dt;
-    if (busy) { if (work(busy, busy === wanted ? 8 : 4) && fly) seeAround(); }   // parts that came or changed are read a bit each frame
+    const next = wait.on ? 0 : patchDue(dt), busy = wanted || LV.find((l) => l.job) || LV.find(old); checkT += dt; soonT += dt;
+    if (next) round(due, pos.x + MathUtils.clamp(vel.x * 1.5, -9, 9), pos.z + MathUtils.clamp(vel.z * 1.5, -9, 9), 8, 3, next);
+    else if (busy && busy === wanted && large(busy)) { if (round(busy, pos.x, pos.z, 8) && fly) seeAround(); }
+    else if (busy) { if (work(busy, busy === wanted ? 8 : 4) && fly) seeAround(); }   // parts that came or changed are read a bit each frame
     else if (checkT > 2) { checkT = 0; if (signature() !== G.sig) work(cur, 4); else if (!fly && shownLater(cur)) readLater(cur); }
-    else if (MANY && soonT > 0.3) { soonT = 0; const l = coming(12 + 1.5 * Math.hypot(vel.x, vel.z)); if (l) work(l, 4); }   // (so are floors one comes near)
+    else if (MANY && soonT > 0.3) { soonT = 0; const l = coming(12 + 1.5 * Math.hypot(vel.x, vel.z)); if (l) round(l, pos.x, pos.z, 4); }   // (so are floors one comes near)
     // looking: eased toward where the pointer put it
     const kl = 1 - Math.exp(-dt * 22); yaw += (tYaw - yaw) * kl; pitch += (tPitch - pitch) * kl;
     // where the input wants to go

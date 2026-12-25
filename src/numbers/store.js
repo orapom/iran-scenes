@@ -27,6 +27,8 @@ export function runText(id, r) {
   if (r.error) o.push(`!! error: ${r.error}`);
   o.push(`first picture ${s1(r.first)} (scripts ${s1(r.scripts)}), first step ${s1(r.step)} after "explore"; longest stop ${Math.round(r.stop?.ms || 0)} ms at ${s1(r.stop?.t)}; canvas ${r.canvas || '?'}`);
   for (const [k, v] of Object.entries(r.phases || {})) o.push(`${k}: ${r1(v.fps)} fps, frame ${r1(v.ms)} / p95 ${r1(v.p95)} / worst ${r1(v.worst)} ms, script ${r1(v.js)}, gpu ${r1(v.gpu)}, over 50 ms ${Math.round(v.over50 * 100)}%, draws ${Math.round(v.draws)}, tris ${Math.round(v.tris / 1000)}k`);
-  const m = r.mem; if (m) o.push(`textures ${MB(m.tex)} (${m.texN}, most ${MB(m.texMax)}), buffers ${MB(m.buf)} (${m.bufN}, most ${MB(m.bufMax)}), targets ${MB(m.rb)}, heap ${MB(m.heap)} (most ${MB(m.heapMax)}), programs ${m.prog}, sent to gpu ${MB(m.sent)}, lost contexts ${m.lost}`);
+  const m = r.mem; if (m) o.push(`textures ${MB(m.tex)} (${m.texN}, most ${MB(m.texMax)}), buffers ${MB(m.buf)} (${m.bufN}, most ${MB(m.bufMax)}), targets ${MB(m.rb)}, heap ${MB(m.heap)} (most ${MB(m.heapMax)}), programs ${m.prog}, sent to gpu ${MB(m.sent)}, lost contexts ${m.lost}${m.pace ? `, pictures made small ${m.small}, ${Math.round(m.pace / 1000)}k points a picture` : ''}`);
+  for (const w of r.worst || []) o.push(`stop ${Math.round(w.ms)} ms at ${s1(w.t)}: ${w.by.map(([k, v]) => `${k} ${Math.round(v)}`).join(', ') || 'nothing named'}`);
+  if (r.sums) o.push(`time by kind: ${Object.entries(r.sums).sort((a, b) => b[1] - a[1]).slice(0, 14).map(([k, v]) => `${k} ${s1(v)}`).join(', ')}`);
   return o.join('\n');
 }

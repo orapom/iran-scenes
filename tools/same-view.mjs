@@ -6,13 +6,14 @@
 // Two runs of ONE build against each other give the noise of the method.
 import { chromium } from 'playwright'; import { mkdirSync, writeFileSync } from 'node:fs';
 const argv = process.argv.slice(2), val = (k, d) => (argv.includes(k) ? argv.splice(argv.indexOf(k), 2)[1] : d), flag = (k) => argv.includes(k) && !!argv.splice(argv.indexOf(k), 1);
-const phone = flag('--phone'), few = flag('--few'), time = flag('--night') ? '22:00' : '12:00', spots = +val('--spots', 8), at = val('--at'), query = val('--query', ''), queryOld = val('--query-old', ''), settle = +val('--settle', 6), [id, a, b, out] = argv;
+const phone = flag('--phone'), few = flag('--few'), bare = flag('--no-parallel'), time = flag('--night') ? '22:00' : '12:00', spots = +val('--spots', 8), at = val('--at'), query = val('--query', ''), queryOld = val('--query-old', ''), settle = +val('--settle', 6), [id, a, b, out] = argv;
 if (!out) { console.log('node tools/same-view.mjs <id> <old url> <new url> <out folder>'); process.exit(2); } mkdirSync(out, { recursive: true });
 const R = Math.PI / 180, given = at?.split(';').map((s) => s.split(',').map(Number)).map((v) => ({ pos: v.slice(0, 3), yaw: (v[3] || 0) * R, pitch: (v[4] || 0) * R }));
 const pics = [[], []]; let names = [];
 for (const [k, base] of [a, b].entries()) {
   const br = await chromium.launch({ channel: 'chrome', headless: true, args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'] });
   const p = await br.newPage({ ...(phone ? { viewport: { width: 412, height: 915 }, deviceScaleFactor: 2.625, isMobile: true, hasTouch: true } : { viewport: { width: 1280, height: 800 }, deviceScaleFactor: 2 }), reducedMotion: 'reduce' });
+  if (bare) await p.addInitScript(() => { const g = WebGL2RenderingContext.prototype, was = g.getExtension; g.getExtension = function (n) { return n === 'KHR_parallel_shader_compile' ? null : was.call(this, n); }; });   // --no-parallel: as on a Mali phone (src/shader-wait.js)
   p.on('pageerror', (e) => console.log(k ? 'NEW' : 'OLD', 'error', String(e).slice(0, 200))); p.on('console', (m) => { if (m.type() === 'error') console.log(k ? 'NEW' : 'OLD', 'console', m.text().slice(0, 200)); });
   // chance is the same in both runs
   await p.addInitScript(() => { let s = 7; Math.random = () => { s = (s * 16807) % 2147483647; return s / 2147483647; }; const n = Date.now; const t0 = n(); Date.now = () => 1.7e12 + (n() - t0) % 1; });

@@ -84,10 +84,13 @@ export function firstShaders({ renderer, scene }) {
   }
 
   const frame = () => new Promise((r) => requestAnimationFrame(r)), later = () => new Promise((r) => setTimeout(r));
-  async function ahead(camera) {
+  async function ahead(camera) { const gl = renderer.getContext(); gl.__waits?.all(true); try { await go(camera); } finally { gl.__waits?.all(false); } }
+  async function go(camera) {
     const gl = renderer.getContext(); if (done || asked || !gl.getExtension('KHR_parallel_shader_compile')) return;
     let t = performance.now(); const rest = async () => { if (performance.now() - t > 12) { await later(); t = performance.now(); } return done || gl.isContextLost(); };
+    const count = () => { let n = 0; scene.traverseVisible((o) => { if (o.material) n++; }); return n; }; let had = -1;
     for (let round = 0, t1 = 0; round < 3 && (!round || t1 > 400); round++) {   // (parts that came during a long wait are asked for as well)
+     const now = count(); if (now === had) break; had = now;   // (asking alone is a second or two on a phone)
      const t0 = performance.now(); try { ask(camera); } catch (e) { console.warn('first shaders:', e); return; } asked = true; await later(); t = performance.now();
      for (let left = renderer.info.programs.filter((p) => !p.__asked); left.length;) {
       const wait = []; for (const p of left) { if (!p.program) continue; if (!p.isReady()) { wait.push(p); continue; } p.getUniforms(); p.getAttributes(); p.__asked = true; if (await rest()) return; }

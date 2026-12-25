@@ -96,7 +96,6 @@ panels too: a strip 1 mm wide left beside a cut-out shuts a way and shows in no 
 **Still parts keep their places (same scene, 25 Dec 2026).** three goes over the matrices of every object for every picture, hidden ones too, and the scene forces all its children each time, so `matrixAutoUpdate = false` on the parts alone does not end it.
 - Look first which objects ever move (`position`, `quaternion`, `scale` before and after a walk): here none of 2350. Then give each part's root an `updateMatrixWorld` that returns at once; wake it on `childadded` anywhere below (texts that are fetched), and go over one part a picture in turn as a safety net (`stiller()` in that scene's `idle.js`).
 - Script walking 18.4 to 10.7 ms, standing 28.6 to 22.2 (slowed four times). Prove it by comparing every `matrixWorld` with one worked out afresh, at several spots, after texts have come.
-- **Shapes merged corner by corner** (three's `toNonIndexed` before `mergeGeometries`) held 5.8 M corners: 266.6 to 187.7 MB by drawing a corner once where place, normal and uv are equal to the last bit (compare only with the index it came from and the last five corners: no search), normals in 16 bits. Whatever cuts the shape by triangles must run first.
 - Sorting the opaque draws by program gave nothing measurable and made coincident faces change places.
 
 ### Phone (25 Dec 2026)
@@ -109,6 +108,11 @@ A phone's processor is about four to six times slower than the desk's and its pa
 - **A shadow picture nobody reads the colour of:** `target.userData = { depthOnly: true }` on a scene's own render target takes the colour off (a third to two thirds of its memory).
 - **Parts made when one comes near:** `nearPart(build, (camera) => near?)` of `src/parts.js` puts them in one queue, 10 ms a picture; `build` may be a generator. At Tang-e Tikab a jump into the park stood still for 12 s at a slowed
   processor (one part of 10.3 s, made in the first picture there), now 1.3 s, and the park grows while one looks (over the two jumps of `phone-weight.mjs`: 13.9 to 3.6 s). Mind: shadows are drawn anew when a part comes, and a still view (reduced motion) gets all at once.
+- **Test as a Mali phone:** many phones have no `KHR_parallel_shader_compile`, and what depends on it did nothing there, unseen on any computer. `phone-weight.mjs` hides it now (and the timer) at a processor slowed 6 times
+  (`--parallel`, `--cpu 4` for the old way: figures of before 26 Dec 2026 do not compare); `same-view.mjs --no-parallel`. `src/shader-wait.js` stands in for it by fences. In Chrome `useProgram()` waits for the link: never "to make sure".
+- **The way in:** a floor wider than 130 m is read first in a patch of 84 m round the visitor, the whole while they walk (`src/explore.js`, by itself). While somebody waits, the card is asked when its own job is done, not when the card is idle.
+  First step, same emulation, old/new: Persepolis 24-37 / 6.5 s. `arriving(pos)` holds the visitor as long as the scene says: give null where the floor and walls near by are there (the shrine waited 34 s for rooms nobody was in).
+- **What filled a stop:** the text of `/phone/` names the five longest stops by kind (shader, upload, read, scene update, floor...). Work names itself with `globalThis.__took?.('name', ms)`.
 - **Budget:** `src/numbers/budget.js`; every publish prints what is over it as a warning (`tools/check-phone.mjs`, from `docs/phone-weight.csv`). After a change of weight: `node tools/phone-weight.mjs <base url> <id> --csv docs/phone-weight.csv`.
 - **Same picture?** `node tools/same-view.mjs <id> <old url> <new url> <folder> [--phone] [--night]` compares two builds point by point at spots of the site map. Always run old against old as well: that is the noise. Look at the largest patch, not
   only at the share: a strip of writing lying on a floor was 0.2 % of the points, lost among grain, and two blind reviewers saw it.

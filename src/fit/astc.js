@@ -3,6 +3,7 @@
 // One block of 4 x 4 points: two end colours of 8 bits a channel along the line the colours lie on (principal axis, then one least-squares
 // step), 12 steps between them; where there is alpha two RGBA ends and 6 steps. Letters, plaster and brick lie on such a line. A block of more
 // colours (mosaic seen small) is cut in two, each part with a line of its own, when that comes nearer.
+const tile = (p) => Math.max(64, Math.min(SIDE, Math.floor(Math.sqrt(p) / 128) * 32));   // blocks on a side for p points at once
 const SIDE = 512;   // blocks at once: 2048 x 2048 points, 4 MB
 
 // the unquantised weight (0-64) of each code (trit * 2^bits + bits), as the standard says, and the codes in rising order
@@ -126,13 +127,13 @@ export function encoder(gl, G) {
     pbo = gl.createBuffer(); gl.bindBuffer(gl.PIXEL_PACK_BUFFER, pbo); gl.bufferData(gl.PIXEL_PACK_BUFFER, SIDE * SIDE * 16, gl.STREAM_COPY); gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null);
   }
   // `from` (w x h, n levels, srgb or not) as a new ASTC texture; a generator: it stops after each tile, so that a large one spreads over frames
-  function* encode(from, w, h, n, srgb) {
+  function* encode(from, w, h, n, srgb, points = () => 4e6) {
     const fmt = srgb ? 0x93D0 : 0x93B0, to = gl.createTexture(); let begun = false;
     try {
       for (let l = 0; l < n; l++) {
         const W = Math.max(1, w >> l), H = Math.max(1, h >> l), bw = Math.ceil(W / 4), bh = Math.ceil(H / 4);
-        for (let y = 0; y < bh; y += SIDE) for (let x = 0; x < bw; x += SIDE) {
-          things(); quiet(); store(); const P = program('enc'), tw = Math.min(SIDE, bw - x), th = Math.min(SIDE, bh - y);
+        const T = tile(points()); for (let y = 0; y < bh; y += T) for (let x = 0; x < bw; x += T) {
+          things(); quiet(); store(); const P = program('enc'), tw = Math.min(T, bw - x), th = Math.min(T, bh - y);
           G.call('activeTexture', gl.TEXTURE1); G.call('bindTexture', gl.TEXTURE_2D, pack); G.call('activeTexture', gl.TEXTURE0); gl.bindSampler?.(0, null);
           if (!begun) { G.call('bindTexture', gl.TEXTURE_2D, to); G.call('texStorage2D', gl.TEXTURE_2D, n, fmt, w, h); begun = true; }
           G.call('bindTexture', gl.TEXTURE_2D, from); gl.useProgram(P.p); gl.bindVertexArray(vao);
@@ -146,6 +147,16 @@ export function encoder(gl, G) {
       }
       begun = 'done'; return to;
     } finally { if (begun !== 'done') G.call('deleteTexture', to); }
+  }
+  // how many points this card makes small in a millisecond: tried once on 512 x 512 points of noise (the dearest there is), waiting for the answer
+  function speed() {
+    const S = 512, t = gl.createTexture(), px = new Uint8Array(S * S * 4), one = new Uint32Array(4); let x = 1; for (let i = 0; i < px.length; i++) { x = Math.imul(x, 1103515245) + 12345 | 0; px[i] = x >>> 16; }
+    things(); quiet(); store(); const P = program('enc'); G.call('activeTexture', gl.TEXTURE1); G.call('bindTexture', gl.TEXTURE_2D, pack); G.call('activeTexture', gl.TEXTURE0); gl.bindSampler?.(0, null);
+    G.call('bindTexture', gl.TEXTURE_2D, t); G.call('texStorage2D', gl.TEXTURE_2D, 1, gl.RGBA8, S, S); gl.bindBuffer(gl.PIXEL_UNPACK_BUFFER, null); G.call('texSubImage2D', gl.TEXTURE_2D, 0, 0, 0, S, S, gl.RGBA, gl.UNSIGNED_BYTE, px);
+    gl.useProgram(P.p); gl.bindVertexArray(vao); gl.uniform1i(P.u('src'), 0); gl.uniform1i(P.u('pack'), 1); gl.uniform1i(P.u('level'), 0); gl.uniform2i(P.u('from'), 0, 0); gl.uniform2i(P.u('size'), S, S); gl.uniform1i(P.u('srgb'), 0);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fbo); G.call('framebufferTexture2D', gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, target, 0); gl.drawBuffers([gl.COLOR_ATTACHMENT0]); gl.readBuffer(gl.COLOR_ATTACHMENT0); gl.viewport(0, 0, S / 4, S / 4); gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null);
+    const go = () => { const a = performance.now(); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.readPixels(0, 0, 1, 1, gl.RGBA_INTEGER, gl.UNSIGNED_INT, one); return performance.now() - a; };
+    go(); const ms = Math.min(go(), go()); G.call('deleteTexture', t); return S * S / Math.max(0.05, ms);
   }
   // asks the card how far twin `b` is from `a`; the answer comes some frames later: () => null while it is not there, then decibels (the worse of levels 0 and 1)
   let small = null;
@@ -169,5 +180,5 @@ export function encoder(gl, G) {
     gl.bindFramebuffer(gl.FRAMEBUFFER, fbo); G.call('framebufferTexture2D', gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0); gl.drawBuffers([gl.COLOR_ATTACHMENT0]); gl.viewport(0, 0, w, h); gl.drawArrays(gl.TRIANGLES, 0, 3);
     gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null); gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(px.buffer)); G.call('deleteTexture', t); return px;
   }
-  return { ready, encode, apart, read };
+  return { ready, encode, apart, read, speed };
 }

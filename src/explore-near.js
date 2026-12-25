@@ -32,7 +32,9 @@ export const heightOf = (px, s, y0, y1) => y0 + ((px[s] * 65536 + px[s + 1] * 25
 // gives true; a step a frame. A card that every picture keeps busy to the end never gets there: then the engine leaves out a picture or two
 // (`resting`, asked for each frame), or where it cannot, one wait it is. `now()`: true when it is wanted at once.
 const REST = new WeakMap(); export const resting = (renderer) => { const until = REST.get(renderer); if (!until) return false; if (performance.now() < until) return true; REST.delete(renderer); return false; };
-function* idle(renderer, f, now = () => false) {
+// `soon()`: somebody stands waiting for it: then it is asked as soon as what this very job asked of the card is done, a picture or two later (a card that is
+// never quiet cost 13 to 40 pictures each time, twice a floor: most of a minute before the first step on a phone, 25 Dec 2026).
+function* idle(renderer, f, now = () => false, soon = () => false) {
   const gl = renderer.getContext(); let frame = 0, dry = 0, sync = null, timer = 0, end = false, n = 0;
   const drop = () => { if (sync) gl.deleteSync(sync); sync = null; }, rest = (on) => { if (on) REST.set(renderer, performance.now() + 150); else REST.delete(renderer); };
   const run = (ms) => { dry = 0; end = !!f(ms); };
@@ -41,18 +43,20 @@ function* idle(renderer, f, now = () => false) {
     if (!sync) { sync = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); gl.flush(); } else if (gl.clientWaitSync(sync, 0, 0) !== gl.TIMEOUT_EXPIRED) { drop(); run(4); if (++n > 1 || end) rest(false); if (end) return; }
     timer = setTimeout(look, 1, k);
   }
+  let mine = gl.fenceSync?.(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); gl.flush();
   try {
     while (!end) {
       if (!gl.fenceSync || now()) { while (!f(Infinity)); break; }
+      if (soon()) { if (!mine || gl.getSyncParameter(mine, gl.SYNC_STATUS) === gl.SIGNALED) { run(12); if (end) break; } yield null; continue; }
       drop(); frame++; clearTimeout(timer); timer = setTimeout(look, 0, frame);
       yield null;
       if (!end && ++dry > 12) { if (dry > 40) run(8); else if (dry % 14 === 13) { n = 0; rest(true); } }
     }
-  } finally { end = true; rest(false); clearTimeout(timer); drop(); }
+  } finally { end = true; rest(false); clearTimeout(timer); drop(); if (mine) gl.deleteSync(mine); mine = null; }
 }
 
 // what was drawn into `rt` back into `out` (4 bytes a pixel) while the view goes on: first copied on the card, then fetched in strips
-export function* readBack(renderer, rt, nx, nz, out, now = () => false) {
+export function* readBack(renderer, rt, nx, nz, out, now = () => false, soon = () => false) {
   const gl = renderer.getContext(), size = nx * nz * 4, STRIP = 1 << 20;
   if (!gl.fenceSync || now()) { renderer.readRenderTargetPixels(rt, 0, 0, nx, nz, out); return; }
   const was = renderer.getRenderTarget(), pbo = gl.createBuffer(); let at = 0;
@@ -64,20 +68,20 @@ export function* readBack(renderer, rt, nx, nz, out, now = () => false) {
       const t0 = performance.now(); let more = ms > 4 ? 8 : 0; gl.bindBuffer(gl.PIXEL_PACK_BUFFER, pbo);   // (once it has waited, at least 8 strips)
       do { const n = ms === Infinity ? size - at : Math.min(STRIP, size - at); gl.getBufferSubData(gl.PIXEL_PACK_BUFFER, at, out, at, n); at += n; } while (at < size && (performance.now() - t0 < ms || --more > 0));
       gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null); return at >= size;
-    }, now);
+    }, now, soon);
   } finally { gl.deleteBuffer(pbo); }
 }
 
 // have the shaders of an override material made beside the page, for plain and for instanced meshes drawn into `rt`; false until
 // they are there (otherwise the first drawing waits for them, a tenth of a second and more)
-export function* shadersOf({ scene, renderer }, mat, cam, rt) {
+export function* shadersOf({ scene, renderer }, mat, cam, rt, soon) {
   if (!renderer.getContext().getExtension('KHR_parallel_shader_compile')) return;
   const g = new BufferGeometry(); for (const k of ['position', 'normal']) g.setAttribute(k, new Float32BufferAttribute(new Float32Array(9), 3));
   const two = [new Mesh(g, mat), new InstancedMesh(g, mat, 1)], was = renderer.getRenderTarget();
   renderer.setRenderTarget(rt); try { for (const o of two) renderer.compile({ traverse: (f) => f(o), traverseVisible() {} }, cam, scene); } finally { renderer.setRenderTarget(was); }
   const P = [...(renderer.properties.get(mat).programs?.values() || [])];
   for (let n = 0; n < 300 && P.some((p) => p.program && !p.isReady()); n++) yield false;
-  yield* idle(renderer, () => { const p = P.pop(); if (p?.program) p.getUniforms(); return !P.length; });
+  yield* idle(renderer, () => { const p = P.pop(); if (p?.program) p.getUniforms(); return !P.length; }, undefined, soon);
   two[1].dispose(); g.dispose();
 }
 

@@ -14,6 +14,20 @@ export function meter() {
   const P = globalThis.WebGL2RenderingContext?.prototype; if (!P) return null;
   const size = new WeakMap(), bound = new WeakMap();
   const of = (gl) => { let b = bound.get(gl); if (!b) { bound.set(gl, b = { unit: 0, t: {}, b: {}, r: null, mine: new Set() }); N.gl++; } return b; };
+  // where the time goes: each call of WebGL by kind (what a call waits for counts with it), and work that names itself (globalThis.__took(name, ms))
+  const KIND = { compileShader: 'shader', linkProgram: 'shader', getProgramParameter: 'shader', getShaderParameter: 'shader', getProgramInfoLog: 'shader', getShaderInfoLog: 'shader', getActiveUniform: 'shader', getActiveAttrib: 'shader', getUniformLocation: 'shader', getAttribLocation: 'shader',
+    texImage2D: 'upload', texSubImage2D: 'upload', texStorage2D: 'upload', texStorage3D: 'upload', compressedTexImage2D: 'upload', compressedTexSubImage2D: 'upload', bufferData: 'upload', bufferSubData: 'upload', generateMipmap: 'upload',
+    readPixels: 'read', getBufferSubData: 'read', clientWaitSync: 'read', finish: 'read', getError: 'read', checkFramebufferStatus: 'read', drawElements: 'draw', drawArrays: 'draw', drawElementsInstanced: 'draw', drawArraysInstanced: 'draw' };
+  const did = [], sums = {}; let slot = null;   // did: [start, kind or name, ms, named], what follows closely of one kind in one
+  const took = (k, t, ms, named) => { sums[k] = (sums[k] || 0) + ms; if (ms < 0.05) return; if (slot && slot[1] === k && !named && t - slot[0] < 50) { slot[2] += ms; return; } const x = [t, k, ms, !!named]; did.push(x); if (!named) slot = x; };
+  globalThis.__took = (name, ms) => took(name, performance.now() - ms, ms, true);
+  for (const [name, k] of Object.entries(KIND)) { const was = P[name]; if (was) P[name] = function (...a) { const t = performance.now(), r = was.apply(this, a); took(k, t, performance.now() - t); return r; }; }
+  // the n longest stops with what was done in each, most first
+  function worst(n = 5) {
+    const all = [...long.map((l) => [l.t, l.ms]), ...frames.map((f) => [f[0], f[1]])].filter((x) => x[1] > 100).sort((a, b) => b[1] - a[1]), out = [];
+    for (const [t, ms] of all) { if (out.length === n) break; if (out.some((o) => t < o.t + o.ms && o.t < t + ms)) continue; const by = {}; for (const [a, k, m] of did) if (a >= t - 5 && a < t + ms) by[k] = (by[k] || 0) + m; out.push({ t, ms, by: Object.entries(by).filter((x) => x[1] > 20).sort((x, y) => y[1] - x[1]).slice(0, 4) }); }
+    return out;
+  }
   const wrap = (name, f) => { const was = P[name]; if (was) P[name] = function (...a) { const r = was.apply(this, a); f(this, a, r); return r; }; };
   const put = (o, part, bytes, kind) => { if (!o) return; let s = size.get(o); if (!s) { size.set(o, s = { kind, parts: new Map(), sum: 0 }); N[`${kind}N`] !== undefined && N[`${kind}N`]++; } const d = bytes - (s.parts.get(part) || 0); s.parts.set(part, bytes); s.sum += d; N[kind] += d; };
   const drop = (o) => { const s = o && size.get(o); if (!s) return; N[s.kind] -= s.sum; if (N[`${s.kind}N`] !== undefined) N[`${s.kind}N`]--; size.delete(o); };
@@ -75,5 +89,5 @@ export function meter() {
     return { s: (b - a) / 1000, frames: f.length, fps: sum ? f.length / sum * 1000 : 0, ms: at(ms, 0.5), p95: at(ms, 0.95), worst: at(ms, 1), over50: sum ? ms.filter((x) => x > 50).reduce((s, x) => s + x, 0) / sum : 0,
       js: at(up(f.map((x) => x[2])), 0.5), gpu: g.length ? at(g, 0.5) : null, draws: at(up(f.map((x) => x[3])), 0.5), tris: at(up(f.map((x) => x[4])), 0.5) };
   }
-  return { N, frames, long, gpu, clock, between };
+  return { N, frames, long, gpu, clock, between, worst, sums };
 }

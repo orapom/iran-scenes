@@ -6,7 +6,7 @@
 import { chromium } from 'playwright'; import { loadavg } from 'node:os'; import { gzipSync } from 'node:zlib'; import { writeFileSync, appendFileSync, mkdirSync, existsSync } from 'node:fs';
 import { runText } from '../src/numbers/store.js'; import { over } from '../src/numbers/budget.js'; import { PLACES } from '../src/places.js';
 const argv = process.argv.slice(2), val = (k, d) => (argv.includes(k) ? argv.splice(argv.indexOf(k), 2)[1] : d), flag = (k) => argv.includes(k) && !!argv.splice(argv.indexOf(k), 1);
-const desk = flag('--desk'), night = flag('--night'), cpu = +val('--cpu', desk ? 1 : 4), ratio = +val('--ratio', desk ? 2 : 2.625), csv = val('--csv'), json = val('--json'), shot = val('--shot'), [base, which = 'all'] = argv;
+const desk = flag('--desk'), night = flag('--night'), keep = flag('--parallel'), cpu = +val('--cpu', desk ? 1 : 6), ratio = +val('--ratio', desk ? 2 : 2.625), csv = val('--csv'), json = val('--json'), shot = val('--shot'), [base, which = 'all'] = argv;
 if (!base) { console.log('node tools/phone-weight.mjs <base url> [ids|all]'); process.exit(2); }
 const ids = which === 'all' ? PLACES.filter((p) => p.built).map((p) => p.id) : which.split(','), all = {};
 if (shot) mkdirSync(shot, { recursive: true });
@@ -19,6 +19,8 @@ for (const id of ids) {
     const errors = []; let net = 0; const jobs = [];
     p.on('console', (m) => { if (m.type() === 'error') errors.push(m.text().slice(0, 200)); }); p.on('pageerror', (e) => errors.push(String(e).slice(0, 200)));
     p.on('response', (q) => jobs.push(q.body().then((x) => { net += /\.(js|html|css|json|svg)(\?|$)/.test(q.url()) || q.url().endsWith('/') ? gzipSync(x, { level: 6 }).length : x.length; }).catch(() => {})));
+    // many phones (Mali) have neither of these two: without KHR_parallel_shader_compile a shader is waited for, and all that lies before it on the card with it (--parallel leaves it)
+    if (!desk && !keep) await p.addInitScript(() => { const g = WebGL2RenderingContext.prototype, was = g.getExtension; g.getExtension = function (n) { return n === 'KHR_parallel_shader_compile' || n === 'EXT_disjoint_timer_query_webgl2' ? null : was.call(this, n); }; });
     if (cpu > 1) await (await p.context().newCDPSession(p)).send('Emulation.setCPUThrottlingRate', { rate: cpu });
     const load0 = loadavg()[0]; await p.goto(`${base}/${id}/?numbers=1&auto=1&date=2026-12-22&time=${night ? '22:00' : '12:00'}`);
     await p.waitForFunction(() => window.__numbers, null, { timeout: 470000, polling: 1000 });

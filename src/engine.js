@@ -25,6 +25,7 @@ import { warmUp } from './warm.js';
 import { firstShaders } from './first-shaders.js';
 import { fitFor } from './fit.js';
 import { later, pending, ready as allReady } from './lib/ready.js';
+import { shaderWait } from './shader-wait.js';
 
 // The two palettes. Scenes read these as `col.*` (three.js Colors) and get `night` easing 0 (day) → 1 (night).
 export const PALETTES = {
@@ -50,7 +51,8 @@ export async function mountSoon(host, sceneDef, opts, off = () => false) {   // 
 }
 
 function* mountSteps(host, sceneDef, opts = {}) {
-  const renderer = new WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'high-performance', preserveDrawingBuffer: !!opts.preserve });
+  const own_ = document.createElement('canvas'); own_.style.display = 'block'; shaderWait(own_);   // (shader-wait.js: shaders waited for without a stop on cards that cannot say when one is ready)
+  const renderer = new WebGLRenderer({ canvas: own_, antialias: true, alpha: false, powerPreference: 'high-performance', preserveDrawingBuffer: !!opts.preserve });
   // three.js asks each new shader for its error log, and the answer waits for all the card has to do (20 to 600 ms each): visitors are spared it; ?debug=1 (every test tool) and ?shaders=1 ask, ?shaders=0 never
   if (typeof location !== 'undefined') { const q = new URLSearchParams(location.search); renderer.debug.checkShaderErrors = (q.get('shaders') ?? q.get('debug')) === '1'; }
   const STILL = opts.still ?? matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -348,7 +350,7 @@ function* mountSteps(host, sceneDef, opts = {}) {
     camera.position.set(camBase.x + ptr.x * 0.9 * pz, camBase.y + ptr.y * 0.35 * pz + Math.sin(t * 0.13) * 0.08, camBase.z);
     look.set(lookBase.x + ptr.x * 2.2 * pz, lookBase.y + ptr.y * 1.2 * pz, lookBase.z); camera.lookAt(look);
     skyDome.position.copy(camera.position);
-    place.update(t, dt, camera); if (ext) ext.update(t, dt, camera); else sky.update(t, dt, night, camera);
+    const t3 = performance.now(); place.update(t, dt, camera); globalThis.__took?.('scene update', performance.now() - t3); if (ext) ext.update(t, dt, camera); else sky.update(t, dt, night, camera);
     if (!ext) for (const c of clouds) { c.position.x += c.userData.v * dt; if (c.position.x > 330) c.position.x = -330; }
     placeFlock(); placeBodies(t);
     for (let i = arts.length; i--;) { const [o, art] = arts[i]; if (o.visible) art.finish(); painted(i); }
@@ -358,7 +360,7 @@ function* mountSteps(host, sceneDef, opts = {}) {
     if (zoomed) camera.setViewOffset(W, H, zm.x, zm.y, W / zm.z, H / zm.z);
     renderer.render(scene, camera);
     if (zoomed) camera.clearViewOffset();
-    if (fit) { fit.frame(); fit.size.done(performance.now() - t1); }
+    if (fit) { const t4 = performance.now(); fit.frame(); globalThis.__took?.('fit', performance.now() - t4); fit.size.done(performance.now() - t1); }
   }
 
   function painted(i) { if (!arts[i][1].ready) return; arts[i][2].needsUpdate = true; arts.splice(i, 1); }   // (a mirror may have drawn it empty)
