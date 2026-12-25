@@ -2,6 +2,14 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-25: pass 25, second step: calmer mirror vaults, carpets' true tone, four small texts
+- **Reviewed by:** two judges who did not know which was new, 10 places live against new: 4.88 / 5.58 before, 4.95 / 5.70 after (realism / accuracy); mostly level, nowhere worse, the great hall by day better (`reviews/2026-12-25-pass25-mirrors-judged.md`).
+- **Mirror work:** glints of single panes, denser and in four tints; the great hall's vaults lose their tangle of white lines, their undersides are less black (`mirror-glass.js`, `inside.js`, `hall-vaults.js`).
+- **Carpets:** darker, as on the photos; the tints set earlier had never had any effect.
+- **Texts, each read back by somebody not told the words:** «سلام عليكم» on the canopy, «يا شافي» and «يا وافي» in the great hall, half a couplet on the zarih's door.
+- **Drawn but not shown, because a reader still found faults or has not read them:** west face 62:5 and its beginning, sura 112 round a star and «الصلوة نور المؤمن» of the side iwans, suras 109, 112 and 114 on the halls' south face, «يا راحم من استرحمه» on the front.
+- **Left:** the glass is still too light and even against the photos; the side iwans' back wall (turquoise tile, gold door; the framed permission belongs in the west one).
+
 ## 2026-12-25: pass 25, first step: mosque's doors, the porch's doorway, porticos, clock tower
 - **Review that opened the pass:** `reviews/2026-12-25-scores-after-pass24.md` (independent worker, 33 parts). Two judges who did not know which was new saw 11 places, live against new in random order: the new one better in all 11, by both.
 - **Mosque:** the three court doorways built anew after the photo (deep star lattice, flower board, wall lamps: `mosque-doors.js`); inside, the writing round the prayer niche is read (2:255 to 257 and the closing sentence) and its last metre drawn (`mihrab-words.js`).

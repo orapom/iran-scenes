@@ -79,8 +79,8 @@ export function build(ctx) {
   for (const shaft of [false, true]) { const S = new Bag(), at = zm.map((z, j) => [0, z, 0, j]).filter((q) => (q[3] === 0 || q[3] === 3) === shaft).map(([x, z]) => [x, z]), g = fanBay(S, M, SOUTH.bx, shaft); inst(S, at, G, 'fields'); many(g, M.hFans, at, G, 'fields'); }
   { const S = new Bag(); rib(S, M, side, RIB, true); inst(S, mid.flatMap((x, i) => (i === c ? [] : zs.map((z) => [x, z]))), G, 'ribs'); }
   { const S = new Bag(); rib(S, M, Q.bz, RIB, true); inst(S, xs.flatMap((x, i) => (i === c || i === c + 1 ? [] : zm.map((z) => [x, z, P / 2]))), G, 'ribs'); }
-  { const S = new Bag(), at = [xs[c], xs[c + 1]].flatMap((x) => zm.map((z) => [x, z, P / 2])); rib(S, M, Q.bz, WIDE, false); inst(S, at, G, 'ribs'); many(ribFans(Q.bz, WIDE), M.hFans, at, G, 'ribs'); }
-  { const S = new Bag(), at = zs.map((z) => [0, z]); rib(S, M, SOUTH.bx, RIB, false); inst(S, at, G, 'ribs'); many(ribFans(SOUTH.bx, RIB), M.hFans, at, G, 'ribs'); }
+  { const S = new Bag(), at = [xs[c], xs[c + 1]].flatMap((x) => zm.map((z) => [x, z, P / 2])); rib(S, M, Q.bz, WIDE, false); inst(S, at, G, 'ribs'); many(ribFans(Q.bz, WIDE), M.hRibFans, at, G, 'ribs'); }
+  { const S = new Bag(), at = zs.map((z) => [0, z]); rib(S, M, SOUTH.bx, RIB, false); inst(S, at, G, 'ribs'); many(ribFans(SOUTH.bx, RIB), M.hRibFans, at, G, 'ribs'); }
   const inner = xs.slice(1, -1).flatMap((x) => zs.slice(1, -1).map((z) => [x, z])), rim = xs.flatMap((x, i) => zs.slice(1).filter((z, j) => i > 0 && i < Q.nx && j + 1 === Q.nz).map((z) => [x, z]));
   { const S = new Bag(); capital(S, M, BEAM + 0.08, 0.4, Q.cap[0], Q.cap[1], 2, 5, M.hFacet); S.add(M.hRib, box(-0.45, 0.45, Q.cap[1], Q.cap[1] + 0.36, -0.45, 0.45)); inst(S, [...inner, ...rim], G, 'capitals'); }
   { const S = new Bag(); S.add(M.hFacet, box(-WIDE - 0.02, WIDE + 0.02, Q.cap[1], Q.cap[1] + 0.3, -0.47, 0.47)); inst(S, zs.flatMap((z) => [[xs[c], z], [xs[c + 1], z]]), G, 'capitals'); }

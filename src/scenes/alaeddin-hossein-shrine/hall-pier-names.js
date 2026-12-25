@@ -1,6 +1,6 @@
 // Names of God in blue on the piers of the great hall, four on a pier, one over the other, each in a plain field of small glass (the film of 2022, 242, 272 and 326 s; hanging-hall-mehr-006-34; dh-hall-doors): on the second pier from the middle bay «يا شافي، يا وافي، يا كافي، يا معافي»,
 // on the pier by the wall of sura 87 «يا قاضي، يا هادي، يا داعي، يا راضي», the same on both long sides; the piers between bear strapwork. The matching piers of the other half are read only on the north side (-11.27); those not read stay as they were.
-// The letters: letters/hall-pier-names.draw
+// The letters: letters/hall-pier-names.draw; shafi and wafi: letters/pier-shafi.draw, after os2129, os2034 and os1740
 import { shared } from './context.js';
 import { Group } from 'three';
 import { inscription } from '../../lib/script/inscription.js';
@@ -34,7 +34,7 @@ export function pierNames(ctx, G, zN, zS) {
   const S = new Bag('hall-name-fields'), mat = fieldMat(ctx);
   for (const { x, side, names } of PIERS) names.forEach((id, i) => {
     const y = SOUTH.dado + STEP[side].low + (names.length - 1 - i) * STEP[side].by, z = side > 0 ? zN : zS, g = face(OCT, [], { u0: -F.w / 2, su: F.w, v0: -F.h / 2, sv: F.h }); if (side < 0) g.rotateY(Math.PI); S.add(mat, g.translate(x, y, z + side * 0.005));
-    const m = inscription(ctx, { from: () => import('./letters/hall-pier-names.js'), id, look: 'painted', material: bayMats(ctx).ink, ground: null, shadow: false, ink: '#17389c', width: 0.5, height: 0.51, frame: [], near: 20 }); if (side < 0) m.rotation.y = Math.PI; m.position.set(x, y, z + side * 0.009); G.add(m);
+    const m = inscription(ctx, { from: () => (id === 'shafi' || id === 'wafi' ? import('./letters/pier-shafi.js') : import('./letters/hall-pier-names.js')), id, look: 'painted', material: bayMats(ctx).ink, ground: null, shadow: false, ink: '#17389c', width: 0.5, height: 0.51, frame: [], near: 20 }); if (side < 0) m.rotation.y = Math.PI; m.position.set(x, y, z + side * 0.009); G.add(m);
   });
   G.add(S.group(false));
 }

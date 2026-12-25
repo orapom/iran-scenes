@@ -7,6 +7,7 @@ import { canvas, tex } from './sheets.js';
 import { draw } from '../../lib/script/ink.js';
 import { nameLines } from './medallions.js';
 import WORDS from './letters/canopy.js';
+import SALAM from './letters/plate-salam.js';
 
 export const meta = {
   id: 'alaeddin-hossein-shrine/canopy', name: { fa: 'سایبان ورودی', en: 'The entrance canopy' },
@@ -16,14 +17,14 @@ export const meta = {
   budget: { tris: 3000 },
 };
 // the board across the gable (bl02, bl08): its foot level, its top along the roof; white letters on deep blue, 17:80, a round mark and a
-// leaf at each end, a small plate under the ridge whose words are too small to read (left plain)
+// leaf at each end, a small plate under the ridge: «سلام عليكم» in double lines, after os2122 (letters/plate-salam.draw)
 export const BOARD = { y0: 2.72, y1: 3.86, w: 8.4 };
 export function fasciaSheet(k = 1) {
   const W = Math.round(2048 * k), H = Math.round(W * (BOARD.y1 - BOARD.y0) / BOARD.w), z = W / BOARD.w, [c, g] = canvas(W, H); g.fillStyle = '#39484e'; g.fillRect(0, 0, W, H); const q = g.createLinearGradient(0, 0, 0, H); q.addColorStop(0, 'rgba(8,24,34,0.5)'); q.addColorStop(1, 'rgba(90,110,120,0.16)'); g.fillStyle = q; g.fillRect(0, 0, W, H);
   draw(g, nameLines(WORDS), 'canopy', 0, H - 0.5874 * z, W, 0.5874 * z, { ink: '#dfe2e2' });   // the board's own line, drawn after os2095 (letters/canopy.draw)
   g.strokeStyle = g.fillStyle = '#dfe6e2'; g.lineWidth = 0.012 * z; g.strokeRect(-9, H - 0.035 * z, W + 18, 99);
   for (const s of [-1, 1]) { const x = W / 2 + s * (W / 2 - 0.42 * z), m = H - 0.27 * z; for (const r of [0.115, 0.085, 0.05]) { g.beginPath(); g.arc(x, m, r * z, 0, 7); g.stroke(); } for (let i = 0; i < 10; i++) { const a = i / 10 * 6.283; g.beginPath(); g.moveTo(x + Math.cos(a) * 0.05 * z, m + Math.sin(a) * 0.05 * z); g.lineTo(x + Math.cos(a) * 0.115 * z, m + Math.sin(a) * 0.115 * z); g.stroke(); } g.beginPath(); g.moveTo(x - s * 0.15 * z, m); g.quadraticCurveTo(x - s * 0.24 * z, m - 0.08 * z, x - s * 0.33 * z, m); g.quadraticCurveTo(x - s * 0.24 * z, m + 0.08 * z, x - s * 0.15 * z, m); g.stroke(); }
-  g.fillStyle = '#d8dcd6'; g.fillRect(W / 2 - 0.27 * z, H - 0.86 * z, 0.54 * z, 0.22 * z); return tex(c, false);
+  { const x = W / 2 - 0.27 * z, y = H - 0.869 * z, a = 0.54 * z, b = 0.238 * z, q = g.createLinearGradient(0, y, 0, y + b), T = nameLines(SALAM); q.addColorStop(0, '#c3b096'); q.addColorStop(1, '#e0e3e1'); g.fillStyle = q; g.fillRect(x, y, a, b); draw(g, T, 'plate-salam', x, y, a, b, { ink: '#948c81' }); draw(g, T, 'plate-salam-in', x, y, a, b, { ink: '#c8c6bd' }); } return tex(c, false);
 }
 export const CANOPY = { x0: -12.6, x1: -4.2, z0: 33, z1: 37.6, eave: 3.02, ridge: 3.72 };
 export function canopy(B, M) {

@@ -691,3 +691,11 @@ P24 complete
 07:49 P25 porticos' tile (spiral-field.js), navy curtain, tower's dial and strip built; judges next
 08:11 P25 search report read (.work/p25/search/FOUND.md: 47, 64, 70, 143, 152, 176, 190, 193, 194 now legible); drawers d64 d70 dnames d194 and mend1 (tower strip, niche band after the blind reader) at work; two judges on the 11 pairs
 08:41 P25 first step checked: opening view day, night, phone; culling, jumps, walk; frame times level with live; both bands read back; publishing
+08:43 P25 first step published d76da7bb; judges 4.2/4.7 to 4.8/5.7 (reviews/2026-12-25-pass25-judged.md); d64 and dnames drawn, readers read3 and read4 at work; d70 and d194 still drawing
+08:43 P25 handover written
+08:45 P25 second run begun from HANDOVER.md
+SHARED: src/lib/carpets/surface.js: the shader sets diffuseColor.rgb = c, so a tint on the material (m.color) does nothing; alaeddin's tints were dead for two passes. Suggest diffuseColor.rgb = c * diffuse (default white: no change for others).
+SHARED: src/treasury/left-out.js: line for `alaeddin-hossein-shrine/board` can go (the part is gone); the reason given for `mosque-mihrab` ("band still without its words") is out of date: its words are read, the last metre is drawn.
+SHARED: tools/check-texts.mjs --drawings asks about the damma of «الله» in 112:1, as if it were the basmala's «الله» (false alarm).
+METHOD: mirror work: single coloured glints and less contrast between frames and ground help a hall seen far (+0.5); in small rooms four judges saw no difference. More of the same tuning is not worth it: next try a dark ground with a few very bright, sharp points.
+09:42 P25 second run: judges on the mirrors 4.88/5.58 to 4.95/5.70; readers read7 (west-jumua) and read8 (iwan pieces) still name faults: not shown; d70 done (109, 112, 114 drawn, 113 only its left end); culling, jumps, walk, frame times, day, night, phone sound; publishing

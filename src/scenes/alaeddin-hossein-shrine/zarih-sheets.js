@@ -4,6 +4,9 @@
 // (the metal dull and dark in the hollows, worn bright on the crests).
 import { rng } from '../../tex.js';
 import { canvas, tex } from './sheets.js';
+import { draw } from '../../lib/script/ink.js';
+import { nameLines } from './medallions.js';
+import PLATE from './letters/plate-doorway.js';
 import { FIELD, LEAF, OUTLINE } from './zarih-door.js';
 
 // a height painter over a w x h metre sheet, y up
@@ -74,7 +77,7 @@ export function doorsSheet(k = 1) {
   const [w, h] = DOOR, P = heights(Math.round(740 * k), Math.round(1259 * k), w, h, 62), { g, X, Y, u } = P, NAVY = [], C = LEAF; P.stipple(20000 * k);
   P.garden(60, 0.018, 0.036, (x, y, r) => C.some((c) => Math.abs(x - c) < 0.115 && [[0.055, 0.305], [0.415, 1.065], [1.175, 1.425]].some(([a, b]) => y > a + r * 0.4 && y < b - r * 0.4)));
   for (const c of C) { for (const x of [c - 0.165, c + 0.165]) for (let i = 0; i < 46; i++) { P.petal(x, 0.03 + i * 0.0312, 1.57 + (i % 2 ? 0.7 : -0.7), 0.034, 0.012, 225, 74); } for (const [x0, x1] of [[c - 0.205, c + 0.205], [c - 0.13, c + 0.13]]) for (const x of [x0, x1]) P.ridge(x, 0.012, x, h - 0.012, 0.012); for (const y of [0.05, 0.31, 0.41, 1.07, 1.17, 1.43]) P.ridge(c - 0.13, y, c + 0.13, y, 0.012); for (const y of [0.012, h - 0.012]) P.ridge(c - 0.205, y, c + 0.205, y, 0.014);
-    for (const y of [0.36, 1.12]) { g.fillStyle = 'rgb(120,120,120)'; g.beginPath(); g.roundRect(X(c - 0.118), Y(y + 0.034), 0.236 * u, 0.068 * u, 0.02 * u); g.fill(); for (const [v, b] of [[45, 0.01], [240, 0.004]]) { g.strokeStyle = `rgb(${v},${v},${v})`; g.lineWidth = b * u; g.stroke(); } }      // four small gilt plates with a line of raised nastaliq each: not read whole on any picture, so plain (letters/zarih-door-low-notes.txt)
+    for (const y of [0.36, 1.12]) { g.fillStyle = 'rgb(120,120,120)'; g.beginPath(); g.roundRect(X(c - 0.118), Y(y + 0.034), 0.236 * u, 0.068 * u, 0.02 * u); g.fill(); for (const [v, b] of [[45, 0.01], [240, 0.004]]) { g.strokeStyle = `rgb(${v},${v},${v})`; g.lineWidth = b * u; g.stroke(); } if (y > 1 && c > w / 2) draw(g, nameLines(PLATE), 'plate-doorway', X(c - 0.108), Y(y + 0.037), 0.216 * u, 0.074 * u, { ink: 'rgb(250,250,250)' }); }      // four small gilt plates with a line of raised nastaliq each: the right upper one read on os2201, «از شوق نظر هر که بر این در دارد» (letters/plate-doorway.draw); the others not read whole on any picture, so plain (letters/zarih-door-low-notes.txt)
     // the great winding rim round the middle field
     for (const s of [-1, 1]) P.stem(Array.from({ length: 40 }, (_, i) => { const t = i / 39; return [c + s * (0.06 + 0.05 * Math.abs(Math.sin(t * Math.PI * 3))), 0.43 + t * 0.62]; }), 0.006, 220);
     for (const [y, a, b, o] of [[FIELD.upper, 0.105, 0.1, 'round'], [FIELD.middle, 0.1035, 0.1375, 'tall'], [FIELD.lower, 0.105, 0.1, 'round'], [0.985, 0.048, 0.05], [0.525, 0.048, 0.05]]) NAVY.push([c, y, a, b, o]); }
