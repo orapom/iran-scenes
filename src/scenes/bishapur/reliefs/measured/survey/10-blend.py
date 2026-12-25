@@ -1,0 +1,4 @@
+import numpy as np,cv2; from shade0 import shade
+c=.0035; U0,V1=-.30,4.95; a0,a1,b0,b1=3.2,8.0,.75,3.72; Z=np.load('face_gentle.npz')['H'].astype(np.float32); x=np.load('joint_mid.npz')['H'].astype(np.float32); s=(slice(int((V1-b1)/c),int((V1-b1)/c)+x.shape[0]),slice(int((a0-U0)/c),int((a0-U0)/c)+x.shape[1])); H=Z[s]; h,w=H.shape; gf=lambda a,t:cv2.GaussianBlur(a.astype(np.float32),(0,0),t)
+P=[(3.36,.86),(3.33,2.0),(3.42,2.15),(3.42,3.5),(4.3,3.52),(4.42,3.69),(4.62,3.69),(4.75,3.54),(5.72,3.50),(5.75,3.2),(6.2,3.0),(6.62,3.02),(6.98,3.05),(7.12,2.75),(7.10,2.45),(7.02,1.9),(7.02,.86)]
+r=np.zeros((h,w),np.uint8); cv2.fillPoly(r,[np.array([[(u-a0)/c,(b1-v)/c] for u,v in P],np.int32)],1); R=np.clip(gf(r,9)*1.4-.2,0,1); e=R*(1-R)*4+1e-4; off=gf((H-x)*e,30)/gf(e,30); t=cv2.bilateralFilter(cv2.medianBlur(x,3),5,.003,1.4); Z[s]=H*(1-R)+(t+np.clip(off,-.015,.015))*R; np.savez('face2.npz',H=Z,cell=c)

@@ -322,7 +322,16 @@ Places are millimetres on the panel laid flat: x from its left edge as one looks
 - **Standard, banner, inscription:** none seen.
 
 <a id="relief-ii"></a>
-## Relief II (relief-2 pass 1)
+## Relief II (relief-2 passes 1 and 2)
+**Measured, pass 2 (25 Dec 2026; B, our own measurement):** today's face as heights, 4 mm a point, from eighteen photos of 2005-2025 solved together (SOURCES.md, rows `rel2-...`, with b083, b091, f159, f163; steps in `src/scenes/bishapur/reliefs/measured/survey/README.md`).
+- **Size:** the carved field came out 12.70 x 4.61 m in the first frame, both 1.9 % over the published 12.46 x 4.52 (A): one factor mends both, so the published proportion is confirmed; the absolute size is the published one.
+- **Depth:** 13 to 18 cm between the ground and the front of the figures; the report has "up to 13 cm" (A). The ~0.35 m of pass 1 was too deep.
+- **Check:** b083 and b091 had no part in the first solution; on the finished face they fit within 3.5 mm (median), light and shade agree 0.65 and 0.64.
+- **Not seen by any photo:** the stone under the blank slab over the king; what the shade in the upper right and the water streaks in the lower left hide is weak.
+- **Rock:** brow, cheek, corner and shelf measured for about 1.3 m outwards from ten photos; farther out the scene's own cliff.
+- **270:** made out of the measured face, its losses filled, it scored 4/4.5 and 4/5.5: worn stone smoothed does not look freshly cut. So it is the carving of pass 1, set flatter (0.62 of its depth); faces, dress of the upper right men and the lower riders are ours (D).
+
+The places below were read in pass 1:
 All places are metres on the panel: u from its left edge as one looks at it, v up from its lower edge; 12.46 x 4.52 (A). Read off nineteen photos (b038, b083, b091, b095, f159, f163, r01-r13) that were
 laid on one another by matched points and flattened onto the panel; they agree within a few cm, b095 less well at its right end (C).
 
@@ -333,7 +342,7 @@ laid on one another by matched points and flattened onto the panel; they agree w
 - **Left (C):** upper row five riders 0.56 m apart and the forepart of a sixth horse. The lower row is almost washed away: five riders and a sixth horse are assumed after the upper one (D).
 - **Right (C):** upper row 3 + 3 men, then uncarved ground; lower row three men in hoods, three ring bearers, three with staves (Livius: barsoms) and a shield. The upper right lies in shade or is worn on every photo: dress and arms there are D.
 - **Damage (C, f159, f163, r01, r08):** a crack from (0, 2.50) down to (4.56, 0.20), a second at the lower left; holes at (3.88, 3.32), (5.8-6.5, 3.1-3.3) in a rotted hollow, (10.2, 1.70), (9.18, 2.55) and smaller; white and dark runs down the left end; feet at the right worn off.
-- **Depths:** the first excavator gives "up to 13 cm" (report I p. 55, A; found 24 Dec 2026). The scene's figures stand out up to ~0.35 m, ledges 0.13-0.30 m, judged by their shadows (D): too deep by that measure.
+- **Depths:** the first excavator gives "up to 13 cm" (report I p. 55, A). Pass 1 judged up to ~0.35 m by the shadows (D), too deep; replaced by the measurement above.
 - **The year 270:** the same carving without the damage. No source for paint was found, so none is shown. The fine writing between the horse's head and the kneeling man in b083 is **not modern**, as we first wrote: it is a late Sasanian visitor's text (BŠm), read by MacKenzie in 1983 ([transliteration](https://sites.uci.edu/sasanika/sapur-ii-inscription-bisapur-bsm/)); place and script on b083 agree (24 Dec 2026). It belongs in today's state, not in 270. Not drawn yet.
 
 <a id="relief-iii"></a>

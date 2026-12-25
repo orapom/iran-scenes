@@ -4,6 +4,17 @@ One entry per round of work, newest first. Add the entry in the same commit as t
 Commit hashes are on `origin/main` (git log of `src/scenes/bishapur.js` and `src/scenes/bishapur/`). Times are local
 (+03:30), from the build logs.
 
+## 2026-12-25: Relief II measured in visitors' photos (relief-2, pass 2)
+- **Today, new** (`gorge/relief-2.js`, `reliefs/measured/`): the panel is no longer modelled by eye. Eighteen photos were solved together and the stone measured, a height every 4 mm: every man, horse, crack and hole where it is, 13 to 18 cm deep instead of up to 35. Colours are laid on by hand; no photo is in it.
+- **The rock round it, both states** (`gorge/relief-2-rock.js`): brow, cheek, broken upper right corner and shelf measured in ten photos.
+- **270** (`gorge/relief-2-whole.js`): the earlier carving, set flatter in the measured rock.
+- **A different way:** measured instead of sculpted; two photos in slanting sun, kept out at first, checked the result to 3.5 mm. How, and what went wrong first: `reliefs/measured/survey/README.md`.
+- **Tried and left:** 270 made from the measured face with its losses filled (4/4.5, then 4/5.5).
+- **Removed:** the sculpted face of today, `reliefs/relief-2-today.js`; it is in the history.
+- **Checked:** all fixed spots of the scene in both states, day and night, console clean; 19 of 19 map jumps in each state, phone day, night and 270, part viewer, all on the final build. Frame times on a busy machine 13 to 24 ms at 1600x1000, over the 6 ms target; no before/after pair measured.
+- **Reviewed by** Opus, not the builder, realism/accuracy, before -> four versions: relief II today 6/6.5 -> 5/6, 5.5/6.5, 5.5/6.5, **5.5/6.5**; 270 5.5/6 -> 4/4.5, 4/5.5, 4.5/6, **5/6**; whole today 5.5/6 -> 5.5/6, 5.5/6.5, 5.5/6, 5.5/6.5; whole 270 4.5/5 -> 5/5, 5/5.5, 4.5/5, 5/5.5. **The scores of the relief did not rise.** A blind comparison by another judge, old beside new, took the new one: today clearly better in realism and by far in accuracy, 270 slightly better in both. Files: `2026-12-25-0042-opus-before.md`, `-0258-`, `-0406-`, `-0416-`, `-0432-opus-after.md`, `-0436-opus-comparison.md`.
+- **Left, worst first:** (1) edges too black and hard in the scene's light, faces and lower left riders hard to read; (2) figures of 270 puffy and alike, to be cut anew over the measured outlines; (3) the brow lumpy, not the broad streaked one of f159; (4) the late Sasanian text (BŠm) not drawn. Outside this part: ball-like bushes and a smooth river bed in the gorge.
+
 ## 2026-12-25: The madrasa of the 4th-5th century AH on its measured plan (islamic-madrasa, pass 1)
 - **Read whole:** the later excavator's guide (Sarfaraz, 60 pages of scan), with his plan of the madrasa and his account of it: NOTES.md, "What the excavator's guide says".
 - **Found:** beside the four measured elevations of 2017 (UNESCO's maps, sheet 62) stands a small plan that is a measured one too, in vector lines; two photos in the nomination text nobody had used: the madrasa from the air and its SE front. The sheet's scale bar is wrong 2.5 times; its written levels give the true scale, and with it the excavator's 11.70 m court comes out at 11.73.

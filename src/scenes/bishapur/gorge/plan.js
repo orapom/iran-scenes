@@ -11,7 +11,7 @@ const sat = (v) => (v < 0 ? 0 : v > 1 ? 1 : v), sm = (a, b, v) => { const t = sa
 const unit = (x, z) => { const l = Math.hypot(x, z); return [x / l, z / l]; };
 export const RELIEFS = [
   { id: 1, bank: 's', at: [944, -282], n: unit(0.62, -0.78), w: 9.2, h: 5.7, sill: 1.0, back: 1.0, hollow: 0 },
-  { id: 2, bank: 's', at: [1054, -183], n: unit(0.1, -0.995), w: 12.46, h: 4.52, sill: 0.7, back: 1.5, hollow: 0.25 },
+  { id: 2, bank: 's', at: [1053.88, -181.81], n: unit(0.1, -0.995), w: 12.46, h: 4.52, sill: 0.7, back: 0.3, hollow: 0, wide: [0.6, 0.6] },   // flat, as measured; the rock round it, up to 3 m before it, is measured too (relief-2-rock.js)
   { id: 3, bank: 'n', at: [950, -454], n: unit(-0.62, 0.78), w: 9.2, h: 7.3, sill: 2.4, back: 1.3, hollow: 2.1, wide: [0.9, 0.55],
     // the hollow as measured across the chord (21 photos joined into one model, NOTES.md "Relief III"): not a circle, a rounded wedge; metres behind the panel's plane
     curve: [0.07, -0.24, -0.54, -0.83, -1.09, -1.33, -1.55, -1.74, -1.90, -2.02, -2.11, -2.16, -2.16, -2.13, -2.05, -1.94, -1.81, -1.64, -1.45, -1.23, -1.01, -0.76, -0.51, -0.25], lean: 0.0466 },

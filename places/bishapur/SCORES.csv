@@ -460,3 +460,23 @@ time,commit,pass,when,part,era,realism,accuracy,built_pct,reviewer,method,tool,m
 2026-12-25T00:18,b406c304+,islamic-madrasa 1,after,whole,today,5.5,6,85,claude-opus-5-6,none,,,striped white-edged mountains and cut-out bushes
 2026-12-25T00:18,b406c304+,islamic-madrasa 1,after,whole,complete,4.5,5,75,claude-opus-5-6,none,,,town of smooth repeated boxes
 2026-12-25T00:18,b406c304+,islamic-madrasa 1,after,madrasa,today,6,7,95,claude-opus-5-6,one measured plan and four elevations taken off as vector lines and laid on solved photo cameras; masonry stone by stone,code,41,stones and plaster look moulded from near
+2026-12-25T00:42,b71d5b3c,relief-2-2,before,whole,today,5.5,6,90,claude-opus-5-6,none,,,blob bushes and smooth river bed in the gorge
+2026-12-25T00:42,b71d5b3c,relief-2-2,before,whole,complete,4.5,5,80,claude-opus-5-6,none,,,blank box houses and open square where the ruin has walls
+2026-12-25T00:42,b71d5b3c,relief-2-2,before,relief-2,today,6,6.5,95,claude-opus-5-6,none,,,inflated soft figures with cartoon faces
+2026-12-25T00:42,b71d5b3c,relief-2-2,before,relief-2,complete,5.5,6,95,claude-opus-5-6,none,,,figures look like plasticine not cut stone
+2026-12-25T02:58,b71d5b3c+,relief-2-2,after,whole,today,5.5,6,85,claude-opus-5-6,none,,,cut-out plants and smeared wall tops
+2026-12-25T02:58,b71d5b3c+,relief-2-2,after,whole,complete,5,5,75,claude-opus-5-6,none,,,generic box houses with one clean plaster
+2026-12-25T02:58,b71d5b3c+,relief-2-2,after,relief-2,today,5,6,85,claude-opus-5-6,face and rock measured in visitors photos,own stereo and shading solver,144,kneeling emperor and faces melted
+2026-12-25T02:58,b71d5b3c+,relief-2-2,after,relief-2,complete,4,4.5,70,claude-opus-5-6,face and rock measured in visitors photos,own stereo and shading solver,144,worn forms smoothed and lower left row copied
+2026-12-25T04:06,b71d5b3c+,relief-2-2,after,whole,today,5.5,6.5,85,claude-opus-5-6,none,,,cut-out bushes and swirling rock read as game assets
+2026-12-25T04:06,b71d5b3c+,relief-2-2,after,whole,complete,5,5.5,75,claude-opus-5-6,none,,,blank plaster boxes and doll-like people
+2026-12-25T04:06,b71d5b3c+,relief-2-2,after,relief-2,today,5.5,6.5,95,claude-opus-5-6,face and rock measured in visitors photos; middle scene also from two photos in slanting sun,own stereo and shading solver,190,horse foreleg and kneeling emperor melt into one slab
+2026-12-25T04:06,b71d5b3c+,relief-2-2,after,relief-2,complete,4,5.5,80,claude-opus-5-6,face and rock measured in visitors photos; middle scene also from two photos in slanting sun,own stereo and shading solver,190,fresh carving still eroded beside blank flat panels
+2026-12-25T04:16,b71d5b3c+,relief-2-2,after,whole,today,5.5,6,90,claude-opus-5-6,none,,,cut-out bushes and hard-edged foliage in the gorge
+2026-12-25T04:16,b71d5b3c+,relief-2-2,after,whole,complete,4.5,5,75,claude-opus-5-6,none,,,plain toy-like houses and figures with clean flat walls
+2026-12-25T04:16,b71d5b3c+,relief-2-2,after,relief-2,today,5.5,6.5,95,claude-opus-5-6,face and rock measured in visitors photos; middle scene also from two photos in slanting sun,own stereo and shading solver,200,smeared and melted carving with lost faces and limbs
+2026-12-25T04:16,b71d5b3c+,relief-2-2,after,relief-2,complete,4.5,6,95,claude-opus-5-6,earlier whole carving set flatter in the measured rock,code,200,doll-like cloned figures in a smooth clay-like stone
+2026-12-25T04:32,b71d5b3c+,relief-2-2,after,whole,today,5.5,6.5,85,claude-opus-5-6,none,,,cut-out ball bushes and smooth river bed in the gorge
+2026-12-25T04:32,b71d5b3c+,relief-2-2,after,whole,complete,5,5.5,75,claude-opus-5-6,none,,,clean box houses and doll-like people
+2026-12-25T04:32,b71d5b3c+,relief-2-2,after,relief-2,today,5.5,6.5,90,claude-opus-5-6,face and rock measured in visitors photos; middle scene also from two photos in slanting sun; finer grain and more slanting light,own stereo and shading solver,215,embossed look with black grooves and lost faces
+2026-12-25T04:32,b71d5b3c+,relief-2-2,after,relief-2,complete,5,6,90,claude-opus-5-6,earlier whole carving set flatter in the measured rock,code,215,cloned puffy clay-like figures
