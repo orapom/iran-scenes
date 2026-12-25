@@ -18,7 +18,8 @@ Budget and tools: [GUIDE.md](../GUIDE.md), chapter 10. How this book works: [MET
 - Do not draw what cannot be seen. Triangles of merged meshes sorted into 15 m cells: street of the Arg 5.7 to 3.4 ms (`src/scenes/arg-karim-khan/view-cull.js`). Lists of hidden meshes a room or
   court, found with occlusion queries (`src/scenes/alaeddin-hossein-shrine/cull.js`, `make-unseen.mjs`,
   4 minutes): 1,008,000 to 572,000 triangles. Look straight up too; make the lists last.
-- Light that adds nothing (lamps by day, faces turned away) still costs: one `if` round RE_Direct (`light-skip.js`, same scene): -0.7 to -1.4 ms, same picture.
+- Light that adds nothing still costs. Dark or far lamps: every scene leaves them out since 25 Dec 2026 (`src/dark-lights.js`: 0.07 to 0.4 ms less by night in six scenes, nothing by day, same picture).
+  Faces turned away as well: one `if` round RE_Direct in the scene (`light-skip.js`, alaeddin): -0.7 to -1.4 ms; not where leaves let light through.
 - Many lamps: bake a wash at the start (night 7.2-8.3 to 5.7-6.1 ms), or the nearest ten from a pool ([light.md](light.md)).
 - Far copies of every mesh over 2,500 triangles, made in a worker, swapped only while drawing: 4.63 to 2.24 million, 0.18 % of pixels differ (`src/scenes/persepolis-site/far.js`).
 - Seen through a door only what the door shows: Najaf's chamber 754,000 to 359,000 triangles, Mecca's plazas 21 to 13 ms (`src/scenes/masjid-al-haram/halls/outlines.js`). From the air leave out what
@@ -69,7 +70,7 @@ panels too: a strip 1 mm wide left beside a cut-out shuts a way and shows in no 
 - `addUpdateRange` on a DataTexture (r187) wrote only the first row of each range.
 - Faces turned the wrong way are invisible, not black: undersides of vault ribs were missing for 25 passes. Look at each new building from outside, above and below.
 - A patch without its own `customProgramCacheKey` shares another material's program. A power of a value just below zero gives black specks.
-- Two faces in one plane flicker (found in many scenes): 2 to 3 cm of cover. Repeated things (chandeliers, ceiling squares) laid on a grid cut through walls: cut them back by the wall's own outline and test by numbers.
+- Two faces in one plane flicker (found in many scenes; `node tools/check-planes.mjs <id> <url>` lists them, 25 Dec 2026): 2 to 3 cm of cover. Repeated things (chandeliers, ceiling squares) laid on a grid cut through walls: cut them back by the wall's own outline and test by numbers.
 - Lines finer than a pixel break into dashes: widen them to the pixel (`fwidth`) and pale them by the same share.
 - Thin brass merged into one mesh (lamp chains) smears dark blotches in the shadow map: `castShadow = false`. A strip of sun under every ceiling is the shadow's bias.
 - Seeded chance numbers: put new things last, or everything after them moves.

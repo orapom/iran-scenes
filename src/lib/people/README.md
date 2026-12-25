@@ -178,6 +178,7 @@ Looked at: Persepolis, the Apadana's stairs and the Treasury's relief, and the g
 - On far people a chador's edge round the face is a few facets.
 
 ## Changes
+- 2026-12-25: shoes have roughness 0.62 (0.42 before): they shone like varnish in low sun. A few pixels in the set views.
 - 2026-12-22: outfits `ihram` and `thobe`, palette `haram` (Masjid al-Haram), option `orbit` (walkers circle a centre). Additive; no existing caller changes.
 - 2026-12-22: `ihram` as worn in tawaf (idtiba: the right shoulder bare) when walking or standing, over both shoulders in
   the other poses; arms and shins now drawn (they were missing). New outfit `ihramCovered` (both shoulders covered: the
