@@ -12,16 +12,18 @@ export function read(text, unit = 0.0002) {
 }
 // The map: field [x0, y0, x1, y1] in metres (y down), px: pixels a metre, nib: the cut's breadth at the face, metres. Red: depth, 0..1; green: what `marks(g)` paints (mortar, wear).
 // worn(stroke) -> 0..1: how much of the cut is left
-export function cutMap(strokes, field, { px = 1500, nib = 0.0046, worn = () => 1, marks, rub } = {}) {
+// (in slices of some ms: it is painted while the scene is on show) -> a promise
+export async function cutMap(strokes, field, { px = 1500, nib = 0.0046, worn = () => 1, marks, rub } = {}) {
   const [x0, y0, x1, y1] = field, w = Math.round((x1 - x0) * px), h = Math.round((y1 - y0) * px), mk = () => { const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d', { willReadFrequently: true }); g.fillStyle = '#000'; g.fillRect(0, 0, w, h); g.setTransform(px, 0, 0, px, -x0 * px, -y0 * px); g.lineCap = g.lineJoin = 'round'; return g; };
+  let T = performance.now(); const rest = async () => { if (performance.now() - T > 6) { await new Promise((f) => setTimeout(f, 0)); T = performance.now(); } };
   const a = mk(), N = 6; a.globalCompositeOperation = 'lighten';
   // a chisel's cut: broad where it was struck, running out thin at the end, never quite even
   const swell = (p, w, f, j) => { const Q = []; for (let i = 0; i < p.length; i += 2) Q.push([p[i], p[i + 1]]); if (Q.length === 2) Q.splice(1, 0, [(Q[0][0] + Q[1][0]) / 2, (Q[0][1] + Q[1][1]) / 2]); const n = Q.length;
     for (let i = 0; i < n - 1; i++) { const a0 = Q[Math.max(0, i - 1)], b = Q[i], c = Q[i + 1], d0 = Q[Math.min(n - 1, i + 2)]; for (let t = 0; t < 1; t += 0.25) { const at = (u, q) => { const u2 = u * u, u3 = u2 * u; return 0.5 * (2 * b[q] + (c[q] - a0[q]) * u + (2 * a0[q] - 5 * b[q] + 4 * c[q] - d0[q]) * u2 + (3 * b[q] - a0[q] - 3 * c[q] + d0[q]) * u3); }, z = (i + t) / (n - 1), e = Math.sin(j * 7.3 + z * 9) * 0.13 + Math.sin(j * 3.1 + z * 23) * 0.07; a.lineWidth = Math.max(0.0004, w * (1.12 - 0.42 * z + e) * f); a.beginPath(); a.moveTo(at(t, 0), at(t, 1)); a.lineTo(at(t + 0.25, 0), at(t + 0.25, 1)); a.stroke(); } } };
-  for (let i = 0; i < N; i++) for (const [j, s] of strokes.entries()) { const k = worn(s), t = (i + 1) / N, v = Math.round(255 * t * k); if (k <= 0) continue; a.strokeStyle = `rgb(${v},${v},${v})`; swell(s.p, nib * (0.8 + 0.2 * k), 1 - (t - 1 / N) * 0.95, j); }
+  for (let i = 0; i < N; i++) for (const [j, s] of strokes.entries()) { const k = worn(s), t = (i + 1) / N, v = Math.round(255 * t * k); if (k <= 0) continue; a.strokeStyle = `rgb(${v},${v},${v})`; swell(s.p, nib * (0.8 + 0.2 * k), 1 - (t - 1 / N) * 0.95, j); if (!(j & 7)) await rest(); }
   if (rub) { a.globalCompositeOperation = 'source-over'; rub(a); }
   const A = a.getImageData(0, 0, w, h).data; let B = null; if (marks) { const b = mk(); marks(b); B = b.getImageData(0, 0, w, h).data; }
-  const d = new Uint8Array(w * h * 2); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = (y * w + x) * 4, j = ((h - 1 - y) * w + x) * 2; d[j] = A[i]; if (B) d[j + 1] = B[i]; }
+  const d = new Uint8Array(w * h * 2); for (let y = 0; y < h; y++) { if (!(y & 31)) await rest(); for (let x = 0; x < w; x++) { const i = (y * w + x) * 4, j = ((h - 1 - y) * w + x) * 2; d[j] = A[i]; if (B) d[j + 1] = B[i]; } }
   const t = new DataTexture(d, w, h, RGFormat, UnsignedByteType); t.unpackAlignment = 1; t.magFilter = LinearFilter; t.minFilter = LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 8; t.needsUpdate = true; return t;
 }
 // The stone `mat` with the map on it. where: GLSL that sets `wS` (metres along the line, to the reader's right), `wY` (metres down) and `wOn` (0 or 1) from vWP, a point in the mesh's own frame;

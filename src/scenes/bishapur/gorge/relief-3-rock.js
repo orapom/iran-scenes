@@ -39,7 +39,7 @@ export async function rock(frame, bounce = noBounce(), base = -3.5, ground = nul
   const G = new R.constructor(); G.name = 'relief-3-stone'; G.add(R); G.userData = { update: (...a) => R.userData.update(...a), load: () => R.userData.load('near') };
   if (!ground) return G;
   const { G: E, sheet } = await sheets(frame, { bounce, sun: 1, name: 'relief-3-earth', skin: 1 }); G.add(E);
-  sheet(130, 60, (a, b) => {   // the trodden pale earth at its foot, falling away into the road's own ground
+  await sheet(130, 60, (a, b) => {   // the trodden pale earth at its foot, falling away into the road's own ground
     const u = -8 + a * 25.2, d = 3.4 + b * 7.5, p = frame.at(u, 0, d), e = sm(0, 0.12, a) * sm(1, 0.88, a) * sm(1, 0.65, b), v = Math.min(ground(p[0], p[2]), base + 0.3); return { u, d, v: v - 0.12 + e * (0.20 + (f3(u * 0.7, d * 0.7, 12, 4) - 0.5) * 0.16 + 0.35 * sm(0.45, 0, b)), c: mottle([1.05, 0.98, 0.84], u, d, 1), m: [u + 8, d], ao: 0.95 };
   }, true, 'relief-3-ground', 0.6);
   return G;

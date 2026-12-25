@@ -5,13 +5,14 @@
 // One tile is 3.2 m square. Each look has a picture of colour (its relief in the alpha channel) and one of slopes; the relief also shapes the
 // walls themselves (walls.js). Which look shows where is the walls' colour attribute's fourth number: 0 laid, 1 core, on to 2: core
 // under the worn gypsum coat the insides of niches still have (f280).
+import { made } from '../ahead/made.js';
 import { DataTexture, RGBAFormat, RepeatWrapping, SRGBColorSpace, LinearFilter, LinearMipmapLinearFilter, MeshStandardMaterial, Color, ShaderChunk } from 'three';
 import { rng, noise2, fbm } from '../../../tex.js';
 
 export const TILE = 3.2;
 export const meta = { id: 'bishapur/rooms-rubble', name: { fa: 'لاشه‌سنگ با ملات گچ و خاک', en: 'Rubble in gypsum and earth mortar' }, kind: 'material', place: 'bishapur', made: 'code', size: { w: 3.2, d: 0.05, h: 3.2 }, sources: ['b023', 'b041', 'b049', 'b070', 'f280', 'NOTES.md#round-the-columns'], budget: { tris: 13000 } };
 const cl = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
-let SET = null;
+let SET = null; const SIDE = 768; export const pixels = { laid: () => paint(SIDE, false, 9107), core: () => paint(SIDE, true, 9207) };   // (worked out in a worker when there is time: ../ahead/)
 function paint(S, core, seed) {
   const r = rng(seed), n1 = noise2(seed + 1, 32), n2 = noise2(seed + 2, 128), px = S / TILE, H = new Float32Array(S * S), T = new Float32Array(S * S * 3), wr = (v) => ((v % S) + S) % S;
   for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {   // the mortar: lumpy, with grit, eaten back deep between the laid stones
@@ -49,13 +50,17 @@ function paint(S, core, seed) {
     N[i * 4] = (-dx / l * 0.5 + 0.5) * 255; N[i * 4 + 1] = (-dy / l * 0.5 + 0.5) * 255; N[i * 4 + 2] = (1 / l * 0.5 + 0.5) * 255; N[i * 4 + 3] = 255;
     for (let c = 0; c < 3; c++) R[i * 4 + c] = enc(cl(T[i * 3 + c] * a)); R[i * 4 + 3] = cl(H[i]) * 255;
   }
+  return { R, N, H };
+}
+function dress({ R, N, H }, S) {
+  const wr = (v) => ((v % S) + S) % S, at = (x, y) => H[wr(y) * S + wr(x)];
   const tex = (d, srgb) => { const t = new DataTexture(d, S, S, RGBAFormat); if (srgb) t.colorSpace = SRGBColorSpace; t.wrapS = t.wrapT = RepeatWrapping; t.anisotropy = 8; t.magFilter = LinearFilter; t.minFilter = LinearMipmapLinearFilter; t.generateMipmaps = true; t.needsUpdate = true; return t; };
   // the relief at (u, v) in tiles, softened to the walls' own mesh
   const relief = (u, v) => { const X = Math.floor(u * S), Y = Math.floor(v * S); return (at(X, Y) * 2 + at(X + 7, Y) + at(X - 7, Y) + at(X, Y + 7) + at(X, Y - 7)) / 6; };
   return { map: tex(R, true), normalMap: tex(N, false), relief };
 }
-export function rubble(S = 768) {
-  if (SET) return SET; const A = paint(S, false, 9107), B = paint(S, true, 9207);
+export function rubble() {
+  if (SET) return SET; const A = dress(made('laid', pixels.laid), SIDE), B = dress(made('core', pixels.core), SIDE);
   return (SET = { map: A.map, normalMap: A.normalMap, mapB: B.map, normalB: B.normalMap, relief: (u, v, k = 0) => (k <= 0 ? A.relief(u, v) : k >= 1 ? B.relief(u, v) : A.relief(u, v) * (1 - k) + B.relief(u, v) * k) });
 }
 // bounce: the warm light thrown back by the sunlit ground (set by day and night)

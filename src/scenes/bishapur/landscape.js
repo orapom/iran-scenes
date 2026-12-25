@@ -19,7 +19,7 @@ import { rng } from '../../tex.js';
 import { inStreet, digDist, dugLook, heap, digNorth } from './dig.js';
 import { growth } from './rooms/turf.js';
 import { rubble } from './rooms/rubble-tex.js';
-import { groundY, fbm, RIVER, RIVER0, CAM, demAt, mountainMask, bedCoord, TPATCH, PPATCH, FINE } from './site.js';
+import { groundY, fbm, RIVER, RIVER0, CAM, demAt, mountainMask, bedCoord, TPATCH, PPATCH, FINE, templeHole } from './site.js';
 import { DEM } from './dem.js';
 import { SHEETS, STEP as SHEET_STEP, relief } from './mountains/relief.js';
 import { mountainLook } from './mountains/look.js';
@@ -126,7 +126,7 @@ function lookOf(x, z, y, slope, curv, out) {
 
 // ------------------------------------------------------------------ terrain grids
 // in slices of some 7 ms (bishapur.js builds one state while the other is shown)
-function* grid(x0, x1, z0, z1, step, drop, heightAt, detail) {
+function* gridArrays(x0, x1, z0, z1, step, drop, heightAt, detail, bare) {
   const nx = Math.round((x1 - x0) / step) + 1, nz = Math.round((z1 - z0) / step) + 1;
   const pos = new Float32Array(nx * nz * 3), col = new Float32Array(nx * nz * 3), rk = new Float32Array(nx * nz * 2), bed = new Float32Array(nx * nz);
   const H = new Float32Array(nx * nz); let t = performance.now(); const late = () => performance.now() - t > 7;
@@ -145,11 +145,12 @@ function* grid(x0, x1, z0, z1, step, drop, heightAt, detail) {
     const k = j * nx + i, x = x0 + i * step, z = z0 + j * step, y = H[k];
     const hx = at(i + 1, j) - at(i - 1, j), hz = at(i, j + 1) - at(i, j - 1);
     const slope = Math.min(1, Math.hypot(hx, hz) / (2 * step));
+    if (bare && bare[k] && slope > 0.12) { pos[k * 3] = x; pos[k * 3 + 1] = y - drop; pos[k * 3 + 2] = z; col[k * 3] = C.foot.r; col[k * 3 + 1] = C.foot.g; col[k * 3 + 2] = C.foot.b; rk[k * 2] = ROCKY.rock; rk[k * 2 + 1] = ROCKY.ao; continue; }   // (bare mountain: all of its look is the sheet's own picture)
     // concavity over ~3 cells (positive in hollows and gullies, negative on ridges and ledge edges)
     const r = Math.max(1, Math.round(12 / step));
     const curv = Math.max(-1, Math.min(1, ((at(i + r, j) + at(i - r, j) + at(i, j + r) + at(i, j - r)) / 4 - y) / (r * step) * 2.5));
     pos[k * 3] = x; pos[k * 3 + 1] = y - drop; pos[k * 3 + 2] = z;
-    const L = detail && slope > 0.12 && scree(x, z) <= 0 && gorgeWeight(x, z) <= 0 && mountainMask(demAt(x, z)) > 0.96 ? ROCKY : groundLook(x, z, y, slope, curv, c);   // (bare mountain: all of its look is the sheet's own picture)
+    const L = detail && slope > 0.12 && isBare(x, z) ? ROCKY : groundLook(x, z, y, slope, curv, c);   // (bare mountain: all of its look is the sheet's own picture)
     if (L === ROCKY) c.copy(C.foot);
     col[k * 3] = c.r; col[k * 3 + 1] = c.g; col[k * 3 + 2] = c.b;
     rk[k * 2] = L.rock; rk[k * 2 + 1] = L.ao; bed[k] = L.rock > 0.01 ? detail ? 0 : bedCoord(x, y + drop * 0, z) : L.plain ? -1 : 0;   // (-1: the plain's fields, drawn in the shader)
@@ -159,10 +160,15 @@ function* grid(x0, x1, z0, z1, step, drop, heightAt, detail) {
     const a = j * nx + i, b = a + 1, d = a + nx, e = d + 1;
     idx[q++] = a; idx[q++] = d; idx[q++] = b; idx[q++] = b; idx[q++] = d; idx[q++] = e;
   }
+  const g = new BufferGeometry(); g.setAttribute('position', new BufferAttribute(pos, 3)); g.setIndex(new BufferAttribute(idx, 1)); g.computeVertexNormals();
+  return { pos, col, rk, bed, idx, nor: g.attributes.normal.array };
+}
+const isBare = (x, z) => scree(x, z) <= 0 && gorgeWeight(x, z) <= 0 && mountainMask(demAt(x, z)) > 0.96;
+function laid({ pos, col, rk, bed, idx, nor }) {
   const g = new BufferGeometry();
-  g.setAttribute('position', new Float32BufferAttribute(pos, 3)); g.setAttribute('aCol', new Float32BufferAttribute(col, 3));
-  g.setAttribute('aRock', new Float32BufferAttribute(rk, 2)); g.setAttribute('aBed', new Float32BufferAttribute(bed, 1));
-  g.setIndex(new Uint32BufferAttribute(idx, 1)); g.computeVertexNormals();
+  g.setAttribute('position', new BufferAttribute(pos, 3)); g.setAttribute('aCol', new BufferAttribute(col, 3));
+  g.setAttribute('aRock', new BufferAttribute(rk, 2)); g.setAttribute('aBed', new BufferAttribute(bed, 1));
+  g.setAttribute('normal', new BufferAttribute(nor, 3)); g.setIndex(new BufferAttribute(idx, 1));
   return g;
 }
 
@@ -395,51 +401,73 @@ ${sheet ? mountainLook(sheet.box) : `
   return mat;
 }
 
-export function* land(groundTex, noise, renderer) {
-  const mat = terrainMaterial(groundTex, noise), band = terrainMaterial(groundTex, noise, true); if (mat.userData.shade) band.userData.shade = mat.userData.shade;
-  const inside = (x, z, x0, x1, z0, z1, m) => x > x0 + m && x < x1 - m && z > z0 + m && z < z1 - m;
-  const NR = [-60, 380, -280, 170], MR = [-900, 3400, -2700, 1700];
-  // round the columns, today: the digs in a patch of their own, three squares to one of the ring's, its edge on the ring's own lines
-  const DQ = [-36, 36, -49, 35], dug = !STATE.complete, inDig = (x, z) => dug && x > DQ[0] + 0.1 && x < DQ[1] - 0.1 && z > DQ[2] + 0.1 && z < DQ[3] - 0.1;
-  const near = new Mesh(yield* grid(NR[0], NR[1], NR[2], NR[3], 1.5, 0, groundY), mat);
-  if (dug) { const p = near.geometry.attributes.position; for (let i = 0; i < p.count; i++) if (inDig(p.getX(i), p.getZ(i))) p.setY(i, p.getY(i) - 7); }   // (lowered once its shading is worked out, or the seam shows as a dark line)
-  const dig = dug ? new Mesh(yield* grid(...DQ, 0.5, 0, (x, z) => {
+// what the land is worked out from: each piece by its name, so that a worker can make them (ahead/): { near(), dig(), mid(), far(), ne(), se(), 'fine-0'() ... },
+// generators that give a grid's arrays (ne, se: the smooth land under the two mountains' sheets, whose beds are laid on it on the graphics card)
+const inside = (x, z, x0, x1, z0, z1, m) => x > x0 + m && x < x1 - m && z > z0 + m && z < z1 - m;
+const NR = [-60, 380, -280, 170], MR = [-900, 3400, -2700, 1700];
+// round the columns, today: the digs in a patch of their own, three squares to one of the ring's, its edge on the ring's own lines
+const DQ = [-36, 36, -49, 35];
+// well under what is seen (before the gorge's S wall the raw data, the wall smeared out over its scree, stands far too high)
+const under = (x, z) => demAt(x, z) - 40 - (x > 1000 && x < 2000 && z > -340 && z < 340 ? 160 : 0);
+const inCrag = (x, z) => inside(x, z, ...SHEETS.ne, 22) || inside(x, z, ...SHEETS.se, 22);
+const FINES = [[TPATCH, 0.5, FINE, templeHole], ...PPATCH.map((B, i) => [B, 2, i < 2 ? FINE : B, null])];
+export const landWork = {
+  near: () => gridArrays(NR[0], NR[1], NR[2], NR[3], 1.5, 0, groundY),
+  dig: () => gridArrays(...DQ, 0.5, 0, (x, z) => {
     const on = (v, a, b) => Math.abs(v - a) < 0.01 || Math.abs(v - b) < 0.01, mix2 = (v, o, F) => { const a = o + Math.floor((v - o) / 1.5 + 1e-4) * 1.5, k = (v - a) / 1.5; return F(a) * (1 - k) + F(a + 1.5) * k; };
     return on(x, DQ[0], DQ[1]) ? mix2(z, NR[2], (q) => groundY(x, q)) : on(z, DQ[2], DQ[3]) ? mix2(x, NR[0], (q) => groundY(q, z)) : groundY(x, z);
-  }), mat) : null;
+  }),
+  mid: () => gridArrays(MR[0], MR[1], MR[2], MR[3], 10, 0.3, (x, z) => inside(x, z, NR[0], NR[1], NR[2], NR[3], 12) ? groundY(x, z) - 4 : inCrag(x, z) ? under(x, z) : inside(x, z, ...SHEETS.se, 9) && z < 0 ? groundY(x, z) - 3 : groundY(x, z)),
+  far: () => gridArrays(DEM.x0, DEM.x0 + DEM.dx * (DEM.nx - 1), DEM.z0, DEM.z0 + DEM.dz * (DEM.nz - 1), 40, 2.5,
+    // (hidden under the mid ring: the raw data well below is enough there)
+    (x, z) => inside(x, z, MR[0], MR[1], MR[2], MR[3], 45) ? under(x, z) : groundY(x, z)),
+  ne: () => smooth('ne'), se: () => smooth('se'),
+  ...Object.fromEntries(FINES.map(([B, step, out, hole], i) => ['fine-' + i, () => fineArrays(B, step, out, hole)])),
+};
+export const landNames = (whole) => Object.keys(landWork).filter((k) => !(whole && k === 'dig'));
+function* smooth(id) {
+  const B = SHEETS[id], S = SHEET_STEP, nx = (B[1] - B[0]) / S + 1, nz = (B[3] - B[2]) / S + 1, H = new Float32Array(nx * nz).fill(NaN), at = (i, j) => H[j * nx + i]; let t = performance.now();
+  // the land every 10 m, between the points where it is smooth; every 5 m by the gorge, its scarp and the fortress's hill
+  const sharp = (x, z) => gorgeWeight(x, z) > 0 || inHill(x, z) || (x > 1000 && x < 1980 && offScarp(x, z) < 1);
+  for (let j = 0; j < nz; j++) { for (let i = 0; i < nx; i++) { const x = B[0] + i * S, z = B[2] + j * S; if ((!(i & 1) && !(j & 1)) || sharp(x, z)) H[j * nx + i] = groundY(x, z); } if (performance.now() - t > 7) { yield; t = performance.now(); } }
+  const four = (a, b, c, d) => (a === a && d === d ? (9 * (b + c) - a - d) / 16 : (b + c) / 2);
+  for (let j = 0; j < nz; j += 2) for (let i = 1; i < nx; i += 2) if (at(i, j) !== at(i, j)) H[j * nx + i] = four(i > 2 ? at(i - 3, j) : NaN, at(i - 1, j), at(i + 1, j), i < nx - 3 ? at(i + 3, j) : NaN);
+  for (let j = 1; j < nz; j += 2) for (let i = 0; i < nx; i++) if (at(i, j) !== at(i, j)) H[j * nx + i] = four(j > 2 ? at(i, j - 3) : NaN, at(i, j - 1), at(i, j + 1), j < nz - 3 ? at(i, j + 3) : NaN);
+  yield; const base = new Float32Array(nx * nz * 2), bare = new Uint8Array(nx * nz); t = performance.now();
+  for (let j = 0; j < nz; j++) { for (let i = 0; i < nx; i++) { const x = B[0] + i * S, z = B[2] + j * S, k = j * nx + i, e = Math.min(x - B[0], B[1] - x, z - B[2], B[3] - z); base[k * 2] = H[k]; base[k * 2 + 1] = sat((e - 26) / 60) * sat(mountainMask(demAt(x, z)) * 9) * offScarp(x, z) * (1 - 0.7 * scree(x, z)); bare[k] = isBare(x, z) ? 1 : 0; } if (performance.now() - t > 7) { yield; t = performance.now(); } }
+  return { H, base, bare };
+}
+
+// the land but for the two mountains' sheets, which need the graphics card: `mountains(renderer)` of what it gives lays them, in steps too.
+// piece(name): a generator that gives a piece's arrays, made in a worker or here (ahead/index.js)
+export function* land(groundTex, noise, piece = (k) => landWork[k]()) {
+  const mat = terrainMaterial(groundTex, noise), band = terrainMaterial(groundTex, noise, true); if (mat.userData.shade) band.userData.shade = mat.userData.shade;
+  const dug = !STATE.complete, inDig = (x, z) => dug && x > DQ[0] + 0.1 && x < DQ[1] - 0.1 && z > DQ[2] + 0.1 && z < DQ[3] - 0.1;
+  const near = new Mesh(laid(yield* piece('near')), mat);
+  if (dug) { const p = near.geometry.attributes.position; for (let i = 0; i < p.count; i++) if (inDig(p.getX(i), p.getZ(i))) p.setY(i, p.getY(i) - 7); }   // (lowered once its shading is worked out, or the seam shows as a dark line)
+  const dig = dug ? new Mesh(laid(yield* piece('dig')), mat) : null;
   // the two mountains seen from the city: sheets of their own with their beds, ravines and shrubs (mountains/)
-  const lifts = [], crags = []; for (const id of ['ne', 'se']) crags.push(yield* mountain(id));
-  function* mountain(id) {
-    const B = SHEETS[id], S = SHEET_STEP, nx = (B[1] - B[0]) / S + 1, nz = (B[3] - B[2]) / S + 1, H = new Float32Array(nx * nz).fill(NaN), at = (i, j) => H[j * nx + i]; let t = performance.now();
-    // the land every 10 m, between the points where it is smooth; every 5 m by the gorge, its scarp and the fortress's hill
-    const sharp = (x, z) => gorgeWeight(x, z) > 0 || inHill(x, z) || (x > 1000 && x < 1980 && offScarp(x, z) < 1);
-    for (let j = 0; j < nz; j++) { for (let i = 0; i < nx; i++) { const x = B[0] + i * S, z = B[2] + j * S; if ((!(i & 1) && !(j & 1)) || sharp(x, z)) H[j * nx + i] = groundY(x, z); } if (performance.now() - t > 7) { yield; t = performance.now(); } }
-    const four = (a, b, c, d) => (a === a && d === d ? (9 * (b + c) - a - d) / 16 : (b + c) / 2);
-    for (let j = 0; j < nz; j += 2) for (let i = 1; i < nx; i += 2) if (at(i, j) !== at(i, j)) H[j * nx + i] = four(i > 2 ? at(i - 3, j) : NaN, at(i - 1, j), at(i + 1, j), i < nx - 3 ? at(i + 3, j) : NaN);
-    for (let j = 1; j < nz; j += 2) for (let i = 0; i < nx; i++) if (at(i, j) !== at(i, j)) H[j * nx + i] = four(j > 2 ? at(i, j - 3) : NaN, at(i, j - 1), at(i, j + 1), j < nz - 3 ? at(i, j + 3) : NaN);
-    yield; const base = new Float32Array(nx * nz * 2);
-    for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) { const x = B[0] + i * S, z = B[2] + j * S, k = j * nx + i, e = Math.min(x - B[0], B[1] - x, z - B[2], B[3] - z); base[k * 2] = H[k]; base[k * 2 + 1] = sat((e - 26) / 60) * sat(mountainMask(demAt(x, z)) * 9) * offScarp(x, z) * (1 - 0.7 * scree(x, z)); }
+  const lifts = [];
+  function* mountain(renderer, id) {
+    const { H, base, bare } = yield* piece(id), B = SHEETS[id], S = SHEET_STEP, nx = (B[1] - B[0]) / S + 1, nz = (B[3] - B[2]) / S + 1;
     yield; const R = yield* relief(renderer, id, base, Math.max(innerWidth, innerHeight) < 1000 ? 1024 : 2048), idx = (x, z) => Math.round((z - B[2]) / S) * nx + Math.round((x - B[0]) / S), m = terrainMaterial(groundTex, noise, false, { map: R.map, box: B }); if (mat.userData.shade) m.userData.shade = mat.userData.shade;
     const lift = (x, z) => { if (x < B[0] || x > B[1] || z < B[2] || z > B[3]) return 0; const u = (x - B[0]) / S, v = (z - B[2]) / S, i = Math.min(nx - 2, Math.floor(u)), j = Math.min(nz - 2, Math.floor(v)), a = u - i, b = v - j, k = j * nx + i, D = R.D; return (D[k] * (1 - a) + D[k + 1] * a) * (1 - b) + (D[k + nx] * (1 - a) + D[k + nx + 1] * a) * b; }; lifts.push(lift);
-    const o = new Mesh(yield* grid(...B, S, 0, (x, z) => H[idx(x, z)], (x, z) => R.D[idx(x, z)]), m); o.name = 'mountain-' + id; return o;
+    const o = new Mesh(laid(yield* gridArrays(...B, S, 0, (x, z) => H[idx(x, z)], (x, z) => R.D[idx(x, z)], bare)), m); o.name = 'mountain-' + id; o.receiveShadow = true; return o;
   }
-  // well under what is seen (before the gorge's S wall the raw data, the wall smeared out over its scree, stands far too high)
-  const under = (x, z) => demAt(x, z) - 40 - (x > 1000 && x < 2000 && z > -340 && z < 340 ? 160 : 0);
-  const inCrag = (x, z) => inside(x, z, ...SHEETS.ne, 22) || inside(x, z, ...SHEETS.se, 22);
   // each coarser ring sinks well under the finer one where they overlap, so it never pokes through on slopes
   // (under the temple's fine patch, temple.js, the nodes inside sink; its edge nodes stay where the patch meets them)
   const inPatch = (x, z) => [FINE, PPATCH[PPATCH.length - 1]].some((B) => x > B[0] + 1 && x < B[1] - 1 && z > B[2] + 1 && z < B[3] - 1);
-  const mid = new Mesh(yield* grid(MR[0], MR[1], MR[2], MR[3], 10, 0.3, (x, z) => inside(x, z, NR[0], NR[1], NR[2], NR[3], 12) ? groundY(x, z) - 4 : inCrag(x, z) ? under(x, z) : inside(x, z, ...SHEETS.se, 9) && z < 0 ? groundY(x, z) - 3 : groundY(x, z)), mat);
+  const mid = new Mesh(laid(yield* piece('mid')), mat);
   { const p = mid.geometry.attributes.position; for (let i = 0; i < p.count; i++) if (inPatch(p.getX(i), p.getZ(i))) p.setY(i, p.getY(i) - 9); }   // (once its shading is worked out, as at the dig: else the ring's edge was lit as a slope, a straight seam at x 430)
-  const far = new Mesh(yield* grid(DEM.x0, DEM.x0 + DEM.dx * (DEM.nx - 1), DEM.z0, DEM.z0 + DEM.dz * (DEM.nz - 1), 40, 2.5,
-    // (hidden under the mid ring: the raw data well below is enough there)
-    (x, z) => inside(x, z, MR[0], MR[1], MR[2], MR[3], 45) ? under(x, z) : groundY(x, z)), mat);
+  const far = new Mesh(laid(yield* piece('far')), mat);
   // the rings' land up the valley, E of the seam with the cave's finer land (world/valley.js), is drawn by meshes of its own, so that it can give way
   const east = new Group(); east.name = 'land-east'; for (const m of [mid, far]) east.add(partEast(m, m === far ? 40 : 10));
-  for (const m of [near, mid, far, ...crags, ...(dig ? [dig] : [])]) m.receiveShadow = true;
+  const meshes = [near, ...(dig ? [dig] : []), mid, far]; for (const m of [...meshes, ...east.children]) m.receiveShadow = true;
   mid.castShadow = true;
-  for (const m of east.children) m.receiveShadow = true;
-  return { lift: (x, z) => lifts.reduce((m, f) => m + f(x, z), 0), east, meshes: [near, ...crags, ...(dig ? [dig] : []), mid, far], mat, band, mid, near, dig, MR, NR };
+  // the temple's fine patch of ground and the coarser ones beside it
+  const fine = []; for (let i = 0; i < FINES.length; i++) { const m = new Mesh(laid(yield* piece('fine-' + i)), mat); m.receiveShadow = true; fine.push(m); }
+  function* mountains(renderer) { const crags = []; for (const id of ['ne', 'se']) crags.push(yield* mountain(renderer, id)); meshes.splice(1, 0, ...crags); return crags; }
+  return { lift: (x, z) => lifts.reduce((m, f) => m + f(x, z), 0), east, meshes, mountains, fine, mat, band, mid, near, dig, MR, NR };
 }
 
 // takes the cells that the cave's land covers out of a ring and gives them back as a mesh over the same points
@@ -457,7 +485,7 @@ function partEast(ring, step) {
 // OUT: the outline whose edge meets the ring, when several patches lie side by side in one (the seams between them are
 // drawn on 2 m steps from both sides, so they close)
 // hole(x, z): true where the ground is cut away
-export function* fineGround(B, step0, mat, OUT = B, hole = null) {
+function* fineArrays(B, step0, OUT = B, hole = null) {
   const n0 = Math.round((B[1] - B[0]) / step0), step = (B[1] - B[0]) / n0, near = (a, b) => Math.abs(a - b) < 0.02;
   const gy = (x, z) => {
     if (OUT !== B) for (const e of [B[0], B[1]]) if (near(x, e) && !near(e, OUT[0]) && !near(e, OUT[1])) { const a = Math.floor(z / 2 + 1e-4) * 2, k = z / 2 - a / 2; return groundY(e, a) * (1 - k) + groundY(e, a + 2) * k; }
@@ -469,13 +497,12 @@ export function* fineGround(B, step0, mat, OUT = B, hole = null) {
     const X = B[0] + i0 * 10, Z = B[2] + j0 * 10, h = (a, b) => groundY(X + a * 10, Z + b * 10) - 0.3;
     return (h(0, 0) * (1 - u) + h(1, 0) * u) * (1 - v) + (h(0, 1) * (1 - u) + h(1, 1) * u) * v;
   };
-  const m = new Mesh(yield* grid(B[0], B[1], B[2], B[3], step, 0, (x, z) => {
+  const A = yield* gridArrays(B[0], B[1], B[2], B[3], step, 0, (x, z) => {
     const d = Math.min(x - OUT[0], OUT[1] - x, z - OUT[2], OUT[3] - z), w = Math.min(1, Math.max(0, (d - 0.5) / 7));
     return w >= 1 ? gy(x, z) : ring(x, z) * (1 - w) + gy(x, z) * w;
-  }), mat);
-  if (hole) { const p = m.geometry.attributes.position, I = m.geometry.index.array, o = [], out = new Uint8Array(p.count); for (let i = 0; i < p.count; i++) out[i] = hole(p.getX(i), p.getZ(i)) ? 1 : 0; for (let i = 0; i < I.length; i += 3) if (!out[I[i]] && !out[I[i + 1]] && !out[I[i + 2]]) o.push(I[i], I[i + 1], I[i + 2]); m.geometry.setIndex(new BufferAttribute(new Uint32Array(o), 1)); }
-  m.receiveShadow = true;
-  return m;
+  });
+  if (hole) { const p = A.pos, I = A.idx, o = [], out = new Uint8Array(p.length / 3); for (let i = 0; i < out.length; i++) out[i] = hole(p[i * 3], p[i * 3 + 2]) ? 1 : 0; for (let i = 0; i < I.length; i += 3) if (!out[I[i]] && !out[I[i + 1]] && !out[I[i + 2]]) o.push(I[i], I[i + 1], I[i + 2]); A.idx = new Uint32Array(o); }
+  return A;
 }
 
 // ------------------------------------------------------------------ the river: a ribbon of water along the bed

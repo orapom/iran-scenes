@@ -25,7 +25,7 @@ export async function rock(frame, bounce, base = -2.3) {
   const { G, sheet } = await sheets(frame, { bounce, sun: 1, name: 'relief-5-rock', skin: 1 });
   // the brow
   const over = [[-0.05, 0], [0.35, 0.0], [0.80, 0.0], [1.14, 0.02], [1.30, 0.20], [1.36, 0.62], [1.44, 1.15], [1.56, 1.8], [1.60, 2.5], [1.2, 3.1], [-0.6, 3.5]], alongOver = way(over);
-  sheet(290, 84, (a, b) => {
+  await sheet(290, 84, (a, b) => {
     const u = -2.6 + a * 17, arch = Math.sqrt(Math.max(0, 1 - ((u - 6.56) / 0.47) ** 2)) * 0.46 + 0.10 * sm(0.95, 0.4, Math.abs(u - 6.56)), [d0, v0] = spline(over, b), in0 = sm(0.42, 0.30, b), out = sm(0.24, 0.42, b), V = 5.50 - 0.05 * sm(7, 9.6, u) + 0.08 * sm(2.6, 0.4, u);
     const end = sm(-2.6, -1.0, u) * sm(14.4, 13.0, u), edge = Math.min(end, sm(1, 0.8, b));
     const rift = great(u, V + v0) * out;
@@ -36,24 +36,24 @@ export async function rock(frame, bounce, base = -2.3) {
   }, false, 'relief-5-brow', 0.8);
   // the pier at the left, from the channel's bed up: its inner side in shadow, its face bellied out
   const round = [[-0.06, 0.44], [0.26, 0.42], [0.60, 0.34], [0.92, 0.20], [1.14, -0.06], [1.26, -0.6], [1.30, -1.4], [1.15, -2.4], [0.5, -3.7]], alongRound = way(round);
-  sheet(104, 92, (a, b) => {
+  await sheet(104, 92, (a, b) => {
     const v = 1.66 + b * 4.5, [d0, u0] = spline(round, a), cut = sm(0.36, 0.26, a), n = rough(v + 4, u0, d0) * sm(0.05, 0.36, a) * 0.62, belly = 1 + 0.20 * Math.sin(Math.PI * Math.min(1, b * 1.05)) - 0.10 * b, hole = pits(u0 + 3, v, d0) * sm(0.3, 0.5, a), under = sm(0.10, 0.0, b);
     const stain = stains(u0, v, 31), warm = sm(0.5, 0.7, n3(v * 0.6, u0 * 0.5, 12)); let c = tone(tone(GREY, WARM, warm * 0.5), DARK, stain * 0.7); c = tone(c, [0.42, 0.42, 0.44], cut * 0.8);
     return { u: u0 - 0.05 * sm(3, 0.5, v) + n * 0.16 * (1 - cut), v: v + n * 0.12 + 0.10 * under * n3(u0 * 2, 1, 1), d: d0 * belly * (1 - 0.35 * under * (1 - cut)) + n * (1 - cut) - hole, c: mottle(c, u0 + d0, v, 8), m: [7 - alongRound(a), v], ao: mix(0.66, 1, sm(0, 0.3, a)) * (1 - 0.5 * under) * (1 - hole * 3) };
   }, true, 'relief-5-pier', 0.8);
   // the bed of the channel under the pier: a level cut going on to the left
   const bed = [[0.62, 0.96], [0.42, 0.98], [0.16, 1.02], [0.08, 1.18], [0.12, 1.46], [0.36, 1.68], [0.74, 1.76], [1.1, 1.74]], alongBed = way(bed);
-  sheet(60, 34, (a, b) => { const u = -4.2 + a * 4.68, [d0, v0] = spline(bed, b), n = (f3(u * 1.1, v0 * 2, 5, 4) - 0.5) * 0.22; return { u, v: v0 + n * 0.3, d: d0 + n + 0.15 * sm(0.2, -0.6, u) * sm(0.2, 0.6, b), c: tone([0.96, 0.82, 0.64], DARK, sm(0.45, 0.8, b) * 0.6), m: [u + 5, alongBed(b)], ao: mix(0.95, 0.5, sm(0.2, 0.7, b)) }; }, false, 'relief-5-bed', 0.5);
+  await sheet(60, 34, (a, b) => { const u = -4.2 + a * 4.68, [d0, v0] = spline(bed, b), n = (f3(u * 1.1, v0 * 2, 5, 4) - 0.5) * 0.22; return { u, v: v0 + n * 0.3, d: d0 + n + 0.15 * sm(0.2, -0.6, u) * sm(0.2, 0.6, b), c: tone([0.96, 0.82, 0.64], DARK, sm(0.45, 0.8, b) * 0.6), m: [u + 5, alongBed(b)], ao: mix(0.95, 0.5, sm(0.2, 0.7, b)) }; }, false, 'relief-5-bed', 0.5);
   // the right side: a shallow cut face, then the cliff itself, standing farther out towards the foot
   const edge = [[-0.06, 9.62], [0.18, 9.64], [0.40, 9.70], [0.62, 9.95], [0.95, 10.6], [1.14, 11.6], [1.22, 12.8], [1.05, 13.9], [-0.3, 15.2]], alongEdge = way(edge);
-  sheet(110, 104, (a, b) => {
+  await sheet(110, 104, (a, b) => {
     const v = -0.35 + b * 6.6, [d0, u0] = spline(edge, a), low = sm(3.4, 0.3, v), n = rough(u0, v, 7) * sm(0.05, 0.4, a) * 0.52, cleft = great(u0, v), hole = pits(u0, v, 2) * sm(0.3, 0.6, a) * 0.7;
     const stain = stains(u0, v, 13), pale = sm(0.40, 0.65, n3(u0 * 0.5, v * 0.5, 17)); let c = tone(tone(GREY, PALE, pale), DARK, stain * 0.6 * (1 - low * 0.5)); c = tone(c, [0.28, 0.26, 0.24], cleft * 0.85);
     return { u: u0 + 0.10 * low * sm(0.4, 0, a) + n * 0.12, v: v + n * 0.1, d: d0 * mix(1.25, 1, sm(5, 3, v)) + low * 0.34 * sm(0.02, 0.5, a) + n - cleft * 0.55 - hole, c: mottle(c, u0, v, 3), m: [alongEdge(a), v + 1], ao: mix(0.72, 1, sm(0, 0.3, a)) * (1 - 0.6 * cleft) * (1 - hole * 3) };
   }, false, 'relief-5-edge', 0.7);
   // under the drawn sheet, down to the ground: dark and broken at the left, a pale worn slope at the right; at both ends it stands up to the ledge
   const foot = [[0.30, 0.10], [0.47, 0.04], [0.54, -0.16], [0.60, -0.6], [0.72, -1.15], [0.98, base * 0.76], [1.5, base * 0.94], [2.5, base - 0.25]], alongFoot = way(foot);
-  sheet(220, 74, (a, b) => {
+  await sheet(220, 74, (a, b) => {
     const u = -4.2 + a * 17.6, [d0, v0] = spline(foot, b), left = sm(5.02, 4.84, u + 0.08 * (n3(v0 * 3, 2, 9) - 0.5)), right = sm(9.15, 9.75, u), pale = sm(4.4, 6.4, u + 0.6 * (n3(v0 * 1.4, 2, 3) - 0.5)), top = sm(0.42, 0.0, b), k = sm(0.02, 0.18, b), n = rough(u, v0, d0) * k;
     const stain = stains(u, v0 * 1.4, 5), warm = sm(0.5, 0.72, n3(u * 0.4, v0 * 0.7, 51)), slope = pale * sm(-0.3, base * 0.7, v0) * 0.55; let c = tone(tone([0.84, 0.77, 0.68], WARM, warm * 0.4), DARK, stain * 0.85); c = tone(c, LAND, 1 - sm(-4.2, -1.8, u) * sm(13.4, 11.4, u)); c = tone(c, tone([1.62, 1.50, 1.28], [1.05, 0.94, 0.78], stain * 0.6), pale);
     return { u, v: v0 + top * (0.22 + left * 0.56 + right * 0.8) + n * 0.25, d: Math.max(d0 + slope + right * 0.12 * top + n * mix(0.36, 0.46, pale) * mix(1, 0.4, top) + 0.10 * sm(0.0, 0.12, b), top > 0.02 ? 0.45 : 0), c: mottle(c, u, v0, d0), m: [u + 5, 3.2 - alongFoot(b)], ao: mix(0.86, 1, sm(0, 0.2, b)) };
@@ -65,7 +65,7 @@ export async function rock(frame, bounce, base = -2.3) {
 export async function bare(frame, bounce, base = -2.3) {
   const { G, sheet } = await sheets(frame, { bounce, sun: 1, name: 'relief-5-uncut', skin: 1 });
   const prof = [[2.7, base - 0.25], [1.9, base * 0.85], [1.42, -0.9], [1.24, 0.2], [1.16, 1.5], [1.36, 2.8], [1.66, 4.2], [1.92, 5.6], [2.02, 7.0], [1.85, 8.1], [1.1, 8.9], [-0.9, 9.3]], along = way(prof);
-  sheet(250, 176, (a, b) => {
+  await sheet(250, 176, (a, b) => {
     const u = -4.4 + a * 18.6, [d0, v0] = spline(prof, b), side = sm(-4.4, -3.4, u) * sm(14.2, 13.2, u), n = rough(u + 40, v0, 1) + (f3(u * 0.22, v0 * 0.28, 5, 3) - 0.5) * 1.0, line = (c, w, bend) => Math.pow(sm(w, 0, Math.abs(u - c - (v0 - 3) * bend - 0.35 * Math.sin(v0 * 0.8 + c))), 1.6);
     const crack = great(u, v0) + line(3.1, 0.12, 0.22) * 0.5 * sm(0.3, 0.6, n3(v0, 1, 1)) + line(7.8, 0.10, -0.16) * 0.45 * sm(0.3, 0.6, n3(v0, 5, 1)), hole = pits(u, v0, 2) * 0.8, stain = stains(u, v0, 9), pale = sm(0.45, 0.68, n3(u * 0.42, v0 * 0.4, 23)), warm = sm(0.5, 0.7, n3(u * 0.5, v0 * 0.5, 53)) * sm(3, 0.5, v0), seep = sm(0.60, 0.74, n3(u * 1.9, v0 * 0.22, 15)) * sm(0.35, 0.55, b);
     let c = tone(tone(tone(GREY, PALE, pale), WARM, warm * 0.45), DARK, stain * 0.65); c = tone(tone(c, [1.12, 1.10, 1.05], seep * 0.35), [0.26, 0.24, 0.22], Math.min(0.85, crack));

@@ -82,6 +82,13 @@ panels too: a strip 1 mm wide left beside a cut-out shuts a way and shows in no 
 - Many patched materials differ only in numbers baked into the shader text. Lift the numbers into uniforms and give materials with the same text one program key (`lean.js`, its table made by `make-lean.mjs`).
 - **Compare pictures of the old and the new build at a dozen spots after every such step.** Leaving out instanced meshes with count 0 took the trees' shadows away: their shadow sets stand at 0 and fill in `onBeforeShadow`. Nothing else had noticed.
 
+**A whole landscape by cells (Bishapur, 25 Dec 2026; `src/scenes/bishapur/far/`).** 49 phone views: 5.56 to 1.67 million triangles on average; the gorge 13.2 to 4.2 ms on the graphics card, the opening view only 14.3 to 13.5.
+- A mesh as one index in cells, each with levels made in a worker; the geometry's groups name the cells of this frame. Swap in `scene.onBeforeRender`, back in `onAfterRender`: walk, rays and parts see the mesh whole.
+- Let the first buffers go (`geometry.dispose()`) once the cells have corners of their own: 214 to 136 MB.
+- Grass thinned to every k-th blade, k times as wide, shows as soon as a blade is wider than about 2 pixels; at 6.6 all blind judges saw it. Mending it cost 0.2 M triangles.
+- **Leave out only what is under ONE pixel, on a phone too:** a limit of 2.2 took the battlements off a far fortress. A far copy that is light already stays whole. One judge of three saw it, the numbers did not: look at every single vote.
+- Walking floor in squares round the visitor, read by a worker: first step 5.1 to 0.1 s. Where two sheets of floor meet, a cell's middle can fall into the hairline between them: fill slits one cell wide.
+
 ## What did not work, and why
 - **Building the inside when the visitor enters:** 3.8 to 10.1 s of standstill.
 - **Taking night lamps out by `visible`:** the first change to night recompiles everything, 11.7 s under load. The `if` does the same without it.
@@ -91,4 +98,4 @@ panels too: a strip 1 mm wide left beside a cut-out shuts a way and shows in no 
 
 ## Open: not good enough yet
 - Few scenes were measured on a quiet machine; the shrine in Shiraz stood there at 8.1 ms a frame (5.4 on the graphics card), Bishapur at 13 to 20. An empty page takes 2.3 to 2.8.
-- `light-skip.js`, `far.js`, `view-cull.js` and `walk-mass.js` each live in one scene, `slices.js` in two versions.
+- `light-skip.js`, two kinds of far levels (`persepolis-site/far.js`, `bishapur/far/`), `view-cull.js`, `walk-mass.js` and `bishapur/world/walk-tiles.js` each live in one scene, `slices.js` in two versions.

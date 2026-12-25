@@ -41,13 +41,17 @@ function grassMat(plain) {
   m.customProgramCacheKey = () => 'bsp-meadow' + plain; return m;
 }
 // free(x, z): how well things grow there, 0 where the ground is built on, trodden or planted by another part; y(x, z): the ground as it is drawn
-export function build({ free = () => 1, y = groundY } = {}) {
+// far: ../far/index.js, which draws the squares in sight, the farther ones with fewer blades; K's copies are kept here, square by square
+export function build({ free = () => 1, y = groundY, far } = {}) {
   const r = mulberry(771), G = new Group(), o = new Object3D(), c = new Color(), zero = new Matrix4().makeScale(0, 0, 0), blades = grassMat(false), stone = grassMat(true); G.name = 'meadow';
   // per square: how many at most, the shape
   const K = [['turf', 190, tuft(r, 44, 0.04, 0.17, 1.0, 0.0042, 0.36, true), blades], ['stalks', 22, tuft(r, 22, 0.16, 0.5, 0.42, 0.0021, 0.12), blades], ['weeds', 20, herb(r, 130), blades], ['flowers', 12, heads(r, 9), blades], ['stones', 24, rockGeo(r, 1), stone], ['pebbles', 30, rockGeo(r, 0), stone]];
-  const R = Math.ceil(REACH / CELL), max = (2 * R + 1) ** 2, slots = [], where = new Map(), M = K.map(([name, n, g, m]) => { const im = new InstancedMesh(g, m, n * max); im.name = 'meadow-' + name; im.instanceMatrix.setUsage(DynamicDrawUsage); im.setColorAt(0, c); im.instanceColor.setUsage(DynamicDrawUsage); for (let i = 0; i < im.count; i++) im.setMatrixAt(i, zero); im.frustumCulled = false; im.receiveShadow = true; im.userData.noCollide = true; G.add(im); return im; }); for (let i = max - 1; i >= 0; i--) slots.push(i);
+  const R = Math.ceil(REACH / CELL), max = (2 * R + 1) ** 2, slots = [], where = new Map(), M = K.map(([name, n, g, m]) => {
+    const im = new InstancedMesh(g, m, 1); im.name = 'meadow-' + name; im.setMatrixAt(0, zero); im.setColorAt(0, c); im.instanceMatrix.setUsage(DynamicDrawUsage); im.frustumCulled = false; im.receiveShadow = true; im.userData.noCollide = im.userData.whole = true; G.add(im);
+    return far.add({ like: im, mats: new Float32Array(n * max * 16), cols: new Float32Array(n * max * 3), cells: Array.from({ length: max }, (_, i) => ({ a: i * n, n: 0, x: 0, y: 0, z: 0, r: CELL * 0.75 + 0.6, s: name === 'stones' ? 0.2 : name === 'pebbles' ? 0.045 : 1.3 })) });
+  }); for (let i = max - 1; i >= 0; i--) slots.push(i);
   const plant = (slot, ci, cj) => {
-    const q = mulberry(((ci + 4000) * 8009 + cj + 4000) >>> 0), n = K.map(() => 0), put = (k, x, z, s, sy, tilt, col, up = 0) => { const i = slot * K[k][1] + n[k]; if (n[k] >= K[k][1]) return; n[k]++; o.position.set(x, y(x, z) + up, z); o.rotation.set((q() - 0.5) * tilt, q() * 6.283, (q() - 0.5) * tilt); o.scale.set(s, sy, s); o.updateMatrix(); M[k].setMatrixAt(i, o.matrix); M[k].setColorAt(i, c.setRGB(...col)); };
+    const q = mulberry(((ci + 4000) * 8009 + cj + 4000) >>> 0), n = K.map(() => 0), put = (k, x, z, s, sy, tilt, col, up = 0) => { const i = slot * K[k][1] + n[k]; if (n[k] >= K[k][1]) return; n[k]++; o.position.set(x, y(x, z) + up, z); o.rotation.set((q() - 0.5) * tilt, q() * 6.283, (q() - 0.5) * tilt); o.scale.set(s, sy, s); o.updateMatrix(); o.matrix.toArray(M[k].mats, i * 16); c.setRGB(...col).toArray(M[k].cols, i * 3); };
     const place = () => [(ci + q()) * CELL, (cj + q()) * CELL], b = () => 0.72 + q() * 0.55, tone = (a, k) => a.map((v) => v * k);
     const cx = (ci + 0.5) * CELL, cz = (cj + 0.5) * CELL; let any = 0; for (const [dx, dz] of [[0, 0], [2, 2], [-2, 2], [2, -2], [-2, -2]]) any = Math.max(any, free(cx + dx, cz + dz)); 
     if (any > 0) {
@@ -56,16 +60,15 @@ export function build({ free = () => 1, y = groundY } = {}) {
       for (let i = 0; i < 38; i++) { const [x, z] = place(), g = free(x, z), f = fbm(x * 0.11 + 31, z * 0.11, 2); if (g <= 0 || f < 0.36 + q() * 0.22) continue; const s = 0.6 + q() * q() * 1.7, sy = s * (0.6 + q() * 0.6), a = n[2]; put(2, x, z, s, sy, 0.3, tone(q() < 0.75 ? [0.2, 0.3, 0.085] : [0.33, 0.37, 0.15], b()), -0.01); if (n[2] > a && q() < 0.6) { const h = q(); put(3, x, z, s, sy, 0, h < 0.7 ? [0.92, 0.72, 0.09] : h < 0.88 ? [0.85, 0.85, 0.78] : [0.75, 0.06, 0.03]); } }
       for (let i = 0; i < 80; i++) { const [x, z] = place(), g = free(x, z), f = fbm(x * 0.075 + 2, z * 0.075, 3) + (fbm(x * 0.4, z * 0.4 + 8, 2) - 0.5) * 0.4; if (g <= 0 || f < 0.40 + q() * 0.18) continue; const k = i < 32 ? 4 : 5, s = k === 4 ? 0.05 + Math.pow(q(), 3) * 0.24 : 0.018 + q() * 0.035; put(k, x, z, s, s * (0.75 + q() * 0.4), 0.7, tone([0.86, 0.72, 0.53], 0.62 + q() * 0.5), s * 0.08); }
     }
-    K.forEach(([, m], k) => { for (let i = n[k]; i < m; i++) M[k].setMatrixAt(slot * m + i, zero); M[k].instanceMatrix.addUpdateRange(slot * m * 16, m * 16); M[k].instanceMatrix.needsUpdate = true; M[k].instanceColor.addUpdateRange(slot * m * 3, m * 3); M[k].instanceColor.needsUpdate = true; });
+    for (const [k, v] of M.entries()) { const e = v.cells[slot]; e.n = n[k]; e.x = cx; e.y = y(cx, cz); e.z = cz; v.changed(slot); }
   };
-  for (const m of M) { m.instanceMatrix.onUpload(() => m.instanceMatrix.clearUpdateRanges()); m.instanceColor.onUpload(() => m.instanceColor.clearUpdateRanges()); }
   let todo = [], ai = NaN, aj = NaN;
   G.userData = {
     get busy() { return todo.length > 0; },
     near(cam, ms = 3) {
       const p = cam.position, i0 = Math.floor(p.x / CELL), j0 = Math.floor(p.z / CELL);
       if (i0 !== ai || j0 !== aj) {
-        ai = i0; aj = j0; for (const [k, s] of where) { const [i, j] = k.split(',').map(Number); if (Math.abs(i - i0) > R || Math.abs(j - j0) > R) { where.delete(k); slots.push(s); } }
+        ai = i0; aj = j0; for (const [k, s] of where) { const [i, j] = k.split(',').map(Number); if (Math.abs(i - i0) > R || Math.abs(j - j0) > R) { where.delete(k); slots.push(s); for (const v of M) { v.cells[s].n = 0; v.changed(s); } } }
         todo = []; for (let i = -R; i <= R; i++) for (let j = -R; j <= R; j++) if (Math.hypot(i, j) * CELL < REACH + 3 && !where.has((i0 + i) + ',' + (j0 + j))) todo.push([i0 + i, j0 + j, i * i + j * j]); todo.sort((a, b) => b[2] - a[2]);
       }
       const t = performance.now(); while (todo.length && performance.now() - t < ms) { const [i, j] = todo.pop(), s = slots.pop(); if (s === undefined) { todo = []; break; } where.set(i + ',' + j, s); plant(s, i, j); }

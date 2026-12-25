@@ -4,6 +4,32 @@ One entry per round of work, newest first. Add the entry in the same commit as t
 Commit hashes are on `origin/main` (git log of `src/scenes/bishapur.js` and `src/scenes/bishapur/`). Times are local
 (+03:30), from the build logs.
 
+## 2026-12-25: Lighter for phones and desktops, the picture kept (phone-light, pass 1)
+- **Only what is in sight, and only as fine as a pixel shows** (`far/`, new): land, cliffs, walls and reliefs are drawn cell by cell, cells out of sight or turned away left out, farther ones at lighter levels; stones, tufts and crowns likewise, small sets of one shape in one draw. The levels are made in a worker after the opening view stands. `?far=0` turns it off for comparing.
+- **First step** (`world/walk-tiles.js`, new): the town's floor for walking was one grid of 4096 x 2023 cells, made before the first step. Now a worker reads squares of 25.6 m round the visitor.
+- **Opening** (`ahead/`, new): pictures and land are worked out by up to three workers, the rest is built in slices before the page mounts it. The rock round the reliefs and the madrasa are made in short stretches on arrival.
+- **Measured** with `tools/phone-weight.mjs` (phone size, processor slowed 4 times, one run each, straight after each other, load 14 to 20; the graphics card is this computer's):
+
+| | live before | now |
+|---|---|---|
+| first picture | 21.0 s | 10.4 s |
+| first step after "explore" | 5.1 s | 0.1 s |
+| longest stop | 17.6 s | 1.2 s (1.9 and 2.2 s in two earlier runs) |
+| triangles: opening / walking | 4.08 / 6.51 M | 3.14 / 1.73 M |
+| graphics time: opening / walking | 10.1 / 11.0 ms | 9.8 / 5.6 ms |
+| script a frame, walking | 4.8 ms | **6.0 ms** |
+| buffers / textures, most | 163 / 236 MB | 139 / 205 MB |
+| page memory, most | 502 MB | **586 MB** (470 to 539 in earlier runs) |
+| over the net | 6.3 MB | **7.3 MB** |
+
+- **Dearer than before:** the bold numbers. **Still over the phone budget:** triangles (0.9 M) and the longest stop (0.7 s). The opening view gained little on the graphics card. Standing right after a far jump stays slow in both versions, about 20 frames a second for half a minute at this slowed processor, while gorge, river bank and valley are built.
+- **Not confirmed on a real phone.** The owner's phone measured the old version at 8 to 12 frames a second; only a new run there (`/phone/` on the site) can say what this gives.
+- **Desktop**, graphics card at 2560x1600, live / new by turns, least of all frames, busy machine: opening 14.3 / 13.5 ms, at the columns 11.3 / 7.2, in the gorge 13.2 / 4.2, before relief I 17.4 / 4.8. The 6 ms target is met in the gorge, not at the opening or the columns.
+- **Same picture?** Desktop: 178 fixed spots, both states, day and night, live against new by numbers, the most different ones by eye: sway, clouds, people and wind only. That sweep was made before the last mends, which touch phones, the far fortress and the walk. Phone: 49 spots by numbers on the final pictures, and three rounds with three blind judges, which found two real faults, both mended: far grass too few and too thick blades (9 to 11 of 24 views worse), and the far fortress of 270 without its battlements. Last round, 8 views: 24 of 24 "same". File: `2026-12-25-1650-opus-comparison.md`.
+- **No scores this time:** the pass was not to change the picture, so the usual review with scores before and after was left out, and `SCORES.csv` has no new rows.
+- **Checked:** 161 of 161 map jumps today, 156 of 156 in 270; walks through the temple, mosque and bath as on the live version, after a mend: a hairline between two sheets of floor had half shut the temple's stair in 270. Cave page day, night and 270, part viewer, console clean. The whole town was not walked.
+- **Left, worst first:** (1) the opening view, 3.1 M triangles; (2) building gorge, bank and valley when one stands far from them; (3) the first sight of people (their shader and picture array, 0.9 and 0.6 s without a shader cache), which sits in the shared library; (4) the ground's and rock's shaders were not made cheaper; (5) some 77 harmless warnings "already non-indexed" at the opening.
+
 ## 2026-12-25: Relief I measured in 17 visitors' photos, 270 carved anew (relief-1, pass 2)
 - **Today, new** (`gorge/relief-1.js`, `reliefs/measured/build1.py`): the face is no longer drawn by eye. Seventeen photos from 1976 to 2024 solved together (0.36 pixels), a height every 4 mm: rump, torn cloth, hollow and crack, Philip, the scarves, Gordian are where they are and as deep as they are. Stains and colours laid on by hand; no photo is in it.
 - **The panel's true shape:** 9.20 m between its cut sides, 5.25 m high at the right and 5.5 m at the left (5.7 before), leaning back 3.0 degrees (upright before).

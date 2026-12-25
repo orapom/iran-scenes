@@ -18,8 +18,9 @@ const N = (a, b) => { const o = MAD.at(0, 0), p = MAD.at(a, b); return [p[0] - o
 const foot = (x, z) => { const [u, v] = MAD.to(x, z); return Math.min(madGround(u, v)[0], u < 1 ? FLOOR + along(FOOT.sw, v) : u > 27 ? FLOOR + along(FOOT.ne, v) : v < 1 ? FLOOR + along(FOOT.nw, u) : v > 24.9 ? FLOOR + along(FOOT.se, u) : FLOOR) - 0.3; };
 let list = null; export const walls = () => list ||= pieces().map((p) => ({ ...p, q: p.q.map(([u, v]) => MAD.at(u, v)) }));
 
-export function lay(S) {
+export function* lay(S) {
   for (const p of walls()) {
+    yield;
     const { q, open } = p, sd = q[0][0] % 13, at2 = (s, t) => [0, 1].map((k) => (q[0][k] * (1 - s) + q[1][k] * s) * (1 - t) + (q[3][k] * (1 - s) + q[2][k] * s) * t), rag = p.tidy ? 0.05 : p.cap === 0 ? 0.01 : 0.13;
     const H = (s, t) => { const [x, z] = at2(s, t); return FLOOR + p.top(s, t) + (fbm(x * 1.1 + 3, z * 1.1, 2) - 0.5) * rag * 2; };
     [[(f) => [f, 0], 0, 1], [(f) => [1, f], 1, 2], [(f) => [1 - f, 1], 2, 3], [(f) => [0, 1 - f], 3, 0]].forEach(([f, a, b], i) => {
@@ -33,7 +34,7 @@ export function lay(S) {
     if (!p.over && p.cap !== 0 || p.over) S.top((s, t) => { const [x, z] = at2(s, t); return [x, H(s, t) - 0.04, z]; }, Math.hypot(q[1][0] - q[0][0], q[1][1] - q[0][1]), Math.hypot(q[3][0] - q[0][0], q[3][1] - q[0][1]), p.tidy ? { many: 10, big: 0.1, rim: 0.9 } : { many: 17, big: 0.27, rim: 0.7 });
   }
   // ---- the corner towers: drums of small squared stones standing free to the ground (u-nom-75-madrasa-air)
-  for (const [u, v, h] of Object.values(TOWERS)) drum(S, u, v, TOWER_R, () => FLOOR + h, (x, z) => foot(x, z) - 0.2, 0, 6.2832);
+  yield; for (const [u, v, h] of Object.values(TOWERS)) drum(S, u, v, TOWER_R, () => FLOOR + h, (x, z) => foot(x, z) - 0.2, 0, 6.2832);
   // ---- the minaret's foot: closed up to its slot's sill, open there towards the outside
   const m = MINARET, a0 = Math.asin(m.slot / m.r), top = () => FLOOR + m.top; drum(S, m.u, m.v, m.r, () => FLOOR + m.sill, (x, z) => foot(x, z) - 0.2, a0, a0 * 2); drum(S, m.u, m.v, m.r, top, () => FLOOR + 0.3, a0, 6.2832 - 2 * a0, m.core);
   { const c = Math.cos(a0) * m.r, y0 = () => FLOOR + m.sill; for (const s of [-1, 1]) S.face(c, (q) => [...MAD.at(m.u + c - q, m.v + s * m.slot), ...N(0, -s)], y0, top, { style: 'small', step: 0.3, seed: 3 + s });

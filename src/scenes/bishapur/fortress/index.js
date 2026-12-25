@@ -63,7 +63,7 @@ export function* far(ctx = {}) {
   const whole = ctx.era === 'complete', G = new Group(), g = masses(whole, 1.7); let q; while (!(q = g.next()).done) if (Math.random() < 0.15) yield; const B = q.value; for (const r of B.roofs) if (r.lintel) lint(B, r);
   const m = new MeshStandardMaterial({ color: new Color(...(whole ? [0.6, 0.505, 0.375] : [0.35, 0.3, 0.24])), roughness: 1, vertexColors: true }), b = m.userData.bounce = { value: new Color(0, 0, 0) };
   lit(m, b, true);
-  const M = new Mesh(B.geometry(), m); M.name = 'fortress-far'; G.add(M); if (whole) { G.add(merlons(B.merl, m)); G.add(roofMesh(B.roofs)); } G.name = 'fortress-far'; G.traverse((o) => { o.userData.noCollide = true; }); G.userData.mat = m; return G;
+  const M = new Mesh(B.geometry(), m); M.name = 'fortress-far'; G.add(M); if (whole) { G.add(merlons(B.merl, m)); G.add(roofMesh(B.roofs)); } G.name = 'fortress-far'; G.traverse((o) => { o.userData.noCollide = o.userData.whole = true; });   /* (whole: it is the far level itself, ../far/ takes nothing more from it) */ G.userData.mat = m; return G;
 }
 export function* steps(ctx = {}) {
   const whole = ctx.era === 'complete', G = new Group(), r = mulberry(91), o = new Object3D(), c = new Color(); G.name = 'fortress'; stoneSet(); yield;

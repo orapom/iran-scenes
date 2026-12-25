@@ -1,0 +1,83 @@
+// Things set up many times (stones, tufts, crowns) drawn cell by cell: the copies of the cells in sight are laid one after another into the buffers of a few meshes of our own, one for each level of
+// detail, and only when the eye has turned or moved out of what was laid down last. The set itself (an InstancedMesh of the scene) stays as it was made, for the walk, the rays and its own part.
+import { BufferAttribute, BufferGeometry, DynamicDrawUsage, InstancedBufferAttribute, InstancedMesh, Matrix4, Sphere, Vector3 } from 'three';
+import { ask } from './jobs.js';
+
+const ball = new Sphere(), M = new Matrix4(), v = new Vector3(), AWAY = 0.8, SPARE = 1.5;   // (AWAY: a level is laid down a little before it is allowed; SPARE: how many times too much may lie there)
+const tris = (g) => (g.index ? g.index.count : g.attributes.position.count) / 3;
+
+// mats, cols: 16 and 3 numbers a copy. cells: [{ a: first copy, n, x, y, z, r, s: its largest copy's scale }], in the world. shapes: [{ g, size }]: a level serves where `size` metres (at scale 1) are less than a pixel (the first: 0)
+// least: what is smaller than that (metres at scale 1) is not drawn at all once it is under a pixel
+export class SetView {
+  constructor({ like, mats, cols, cells, shapes, least = 0, root }) {
+    Object.assign(this, { like, mats, cols, cells, shapes, least, root, dirty: true, tris: 0, laid: new Int8Array(cells.length).fill(-1), need: new Int8Array(cells.length), wait: 0, eye: new Vector3(), dir: new Vector3(), shaded: false, tiny: 1 });
+    this.views = shapes.map(() => null); this.weights = shapes.map((s) => tris(s.g));
+  }
+  levels(shapes) { this.shapes = shapes; this.views.length = shapes.length; for (let l = 1; l < shapes.length; l++) this.views[l] ??= null; this.weights = shapes.map((s) => tris(s.g)); this.dirty = true; this.wait = 0; }
+  changed(i) { this.dirty = true; this.laid[i] = -2; }   // (a cell planted anew: laid down with the next ones, a few pictures later)
+  level(p, d, s = 1) { const e = p * d / s; if (this.least && this.least < e * this.tiny) return -1; let l = 0; while (l + 1 < this.shapes.length && this.shapes[l + 1].size < e) l++; return l; }
+  settle(S) {
+    this.tiny = S.tiny;   // (left out only when under a pixel, on a phone as well: a row of battlements is many small things)
+    const { cells, laid, need } = this, cast = S.shade && this.like.castShadow; let short = this.dirty && --this.wait <= 0, want = 0, have = 0;
+    for (let i = 0; i < cells.length; i++) {
+      const c = cells[i]; let l = -1; if (c.on === false) { if (laid[i] >= 0) short = true; } else if (c.n) { ball.center.set(c.x, c.y, c.z); ball.radius = c.r; if (S.sight.intersectsSphere(ball) || (cast && S.shade.intersectsSphere(ball))) l = this.level(S.px, Math.max(0, Math.hypot(c.x - S.eye.x, c.y - S.eye.y, c.z - S.eye.z) - c.r), c.s); }
+      need[i] = l; if (l >= 0) { want += c.n * this.weights[l]; if (laid[i] === -1 || laid[i] > l) short = true; } if (laid[i] >= 0) have += c.n * this.weights[laid[i]];
+    }
+    // (too much lies there: one set a picture is laid anew, and only if the eye has gone on or turned since, or it was laid for the shadows as well)
+    if (short || (have > want * SPARE + 5000 && S.free > 0 && ((this.shaded && !S.shade) || this.eye.distanceToSquared(S.eye) > 9 || this.dir.dot(S.dir) < 0.95))) { if (!short) S.free--; this.lay(S); have = this.tris; this.eye.copy(S.eye); this.dir.copy(S.dir); this.shaded = !!cast; } return want ? have : 0;
+  }
+  // what is in sight now and a little round it
+  lay(S) {
+    const { cells, laid, need, shapes } = this, cast = S.shade && this.like.castShadow, count = shapes.map(() => 0); this.tris = 0; this.dirty = false; this.wait = 8;
+    for (let i = 0; i < cells.length; i++) {
+      const c = cells[i]; let l = -1; if (c.n && c.on !== false) { ball.center.set(c.x, c.y, c.z); ball.radius = c.r + 1; if (need[i] >= 0 || S.wide.intersectsSphere(ball) || (cast && S.shade.intersectsSphere(ball))) { l = this.level(S.px, Math.max(0, Math.hypot(c.x - S.eye.x, c.y - S.eye.y, c.z - S.eye.z) - c.r) * AWAY, c.s); if (l < 0 && need[i] >= 0) l = need[i]; } }
+      laid[i] = l; if (l >= 0) { count[l] += c.n; this.tris += c.n * this.weights[l]; }
+    }
+    for (let l = 0; l < shapes.length; l++) {
+      if (!count[l]) { if (this.views[l]) this.views[l].count = 0; continue; } const o = this.room(l, count[l]), A = o.instanceMatrix.array, B = o.instanceColor?.array; let k = 0;
+      for (let i = 0; i < cells.length; i++) { if (laid[i] !== l) continue; let { a, n } = cells[i]; while (i + 1 < cells.length && laid[i + 1] === l && cells[i + 1].a === a + n) n += cells[++i].n; A.set(this.mats.subarray(a * 16, (a + n) * 16), k * 16); if (B) B.set(this.cols.subarray(a * 3, (a + n) * 3), k * 3); k += n; }
+      o.count = k; for (const [t, s] of [[o.instanceMatrix, 16], [o.instanceColor, 3]]) if (t) { t.clearUpdateRanges(); t.addUpdateRange(0, k * s); t.needsUpdate = true; }
+    }
+  }
+  room(l, n) {
+    let o = this.views[l]; if (o && o.instanceMatrix.count >= n) return o; if (o) { this.root.remove(o); o.dispose(); }
+    const total = this.mats.length / 16, cap = Math.min(total, Math.ceil(n * 1.4) + 8), L = this.like; o = new InstancedMesh(this.shapes[l].g, L.material, 0); o.instanceMatrix = new InstancedBufferAttribute(new Float32Array(cap * 16), 16).setUsage(DynamicDrawUsage); if (this.cols) o.instanceColor = new InstancedBufferAttribute(new Float32Array(cap * 3), 3).setUsage(DynamicDrawUsage);
+    o.name = L.name; o.userData.noCollide = o.userData.far = true; o.frustumCulled = false; o.matrixAutoUpdate = false; o.visible = false; o.castShadow = L.castShadow; o.receiveShadow = L.receiveShadow; o.renderOrder = L.renderOrder; if (L.customDepthMaterial) o.customDepthMaterial = L.customDepthMaterial;
+    this.root.add(o); this.views[l] = o; return o;
+  }
+  show(on) { for (const o of this.views) if (o) { o.visible = on && o.count > 0; if (on) { o.layers.mask = this.like.layers.mask; if (o.material !== this.like.material) o.material = this.like.material; } } }
+  gone() { for (const o of this.views) if (o) { this.root.remove(o); o.dispose(); } for (const s of this.shapes.slice(1)) { for (const k of Object.keys(s.g.attributes)) if (s.g.attributes[k] === this.shapes[0].g.attributes[k]) s.g.deleteAttribute(k); s.g.dispose(); } }   // (what a level shares with the shape itself stays)
+}
+
+// levels of one small shape, its sizes at scale 1. soft: how much more than other things grass may be simplified (what it covers stays the same). -> [{ g, size }]
+export async function shapesOf(g, soft = 1) {
+  const out = [{ g, size: 0 }]; if (tris(g) < 16) return out;
+  if (g.attributes.uv && g.attributes.aT) {      // (a crown of cards with a twig on each)
+    const T = {}; for (const [k, a] of Object.entries(g.attributes)) T[k] = [a.array, a.itemSize]; if (!g.index || !(T.position[0] instanceof Float32Array)) return out;
+    const r = await ask('thinCards', { A: T, I: g.index.array, ks: [1, 2, 4] }); let last = tris(g);
+    for (const t of r?.list || []) { const m = t.index.length / 3; if (m > last * 0.8) continue; const q = new BufferGeometry(); for (const [k, a] of Object.entries(g.attributes)) q.setAttribute(k, k === 'position' ? new BufferAttribute(t.position, 3) : a); q.setIndex(new BufferAttribute(t.index, 1)); out.push({ g: q, size: t.size }); last = m; } return out; }
+  if (g.attributes.aT) {
+    const T = g.attributes, r = [T.position, T.normal, T.aT].every((a) => a?.array instanceof Float32Array && !a.isInterleavedBufferAttribute) ? await ask('thinBlades', { pos: T.position.array, nor: T.normal.array, aT: T.aT.array, I: g.index ? g.index.array : null, ks: [1, 2, 4, 8] }) : null; let last = tris(g);
+    for (const [i, t] of (r?.list || []).entries()) { const k = 1 << i, n = t.aT.length / 3; if (n < 4 || n > last * 0.75) continue; const q = new BufferGeometry(); for (const [name, a, s] of [['position', t.pos, 3], ['normal', t.nor, 3], ['aT', t.aT, 1]]) q.setAttribute(name, new BufferAttribute(a, s)); out.push({ g: q, size: Math.max(t.bend, k > 1 ? t.wide * k : 0) / soft }); last = n; } return out; }
+  if (!g.boundingBox) g.computeBoundingBox(); const e = g.boundingBox.getSize(v).length(), A = {}; for (const [k, a] of Object.entries(g.attributes)) { if (!(a.array instanceof Float32Array) || a.isInterleavedBufferAttribute) return out; A[k] = [a.array, a.itemSize]; }
+  let last = tris(g); for (const f of [0.035, 0.08, 0.16, 0.3]) {
+    const r = await ask('lightShape', { A, I: g.index ? g.index.array : null, c: e * f, keep: 0.7 * last / tris(g) }); if (!r) continue;
+    const q = new BufferGeometry(); for (const [k, [a, s]] of Object.entries(r.A)) q.setAttribute(k, new BufferAttribute(a, s)); q.setIndex(new BufferAttribute(r.index, 1)); out.push({ g: q, size: e * f }); last = r.index.length / 3; if (last < 12) break;
+  }
+  return out;
+}
+
+// an InstancedMesh of the scene, its copies sorted by cells of the ground, large and small ones apart (each size gives way at its own distance: one big stone does not hold a thousand pebbles in full)
+export async function setCells(m, root, soft, wish = 90) {
+  const g = m.geometry, n = m.count, W = m.matrixWorld; if (!g.boundingSphere) g.computeBoundingSphere(); const bs = g.boundingSphere, X = new Float32Array(n * 4); let big = 0, x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
+  for (let i = 0; i < n; i++) { m.getMatrixAt(i, M); M.premultiply(W); const s = M.getMaxScaleOnAxis(); v.copy(bs.center).applyMatrix4(M); X[i * 4] = v.x; X[i * 4 + 1] = v.y; X[i * 4 + 2] = v.z; X[i * 4 + 3] = bs.radius * s; big = Math.max(big, s); if (s > 0) { x0 = Math.min(x0, v.x); x1 = Math.max(x1, v.x); z0 = Math.min(z0, v.z); z1 = Math.max(z1, v.z); } }
+  const shapes = await shapesOf(g, soft); if (m.geometry !== g || m.count !== n) return null;
+  const side = Math.max(4, Math.sqrt(Math.max(1, (x1 - x0) * (z1 - z0)) / Math.max(1, n / wish)), Math.max(x1 - x0, z1 - z0) / 60), nx = Math.floor((x1 - x0) / side) + 1, box = new Map();
+  for (let i = 0; i < n; i++) { if (!X[i * 4 + 3]) continue; const a = Math.floor((X[i * 4] - x0) / side), b = Math.floor((X[i * 4 + 2] - z0) / side), k = (b * nx + (b & 1 ? nx - 1 - a : a)) * 4 + Math.min(3, Math.max(0, Math.floor(Math.log2(big / (X[i * 4 + 3] / bs.radius)) * 1.25))); if (!box.has(k)) box.set(k, []); box.get(k).push(i); }
+  const mats = new Float32Array(n * 16), cols = m.instanceColor ? new Float32Array(n * 3) : null, cells = []; let a = 0;
+  for (const k of [...box.keys()].sort((p, q) => p - q)) {
+    const L = box.get(k), lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9]; for (const i of L) for (let c = 0; c < 3; c++) { lo[c] = Math.min(lo[c], X[i * 4 + c]); hi[c] = Math.max(hi[c], X[i * 4 + c]); } const x = (lo[0] + hi[0]) / 2, y = (lo[1] + hi[1]) / 2, z = (lo[2] + hi[2]) / 2; let r = 0, s = 0;
+    L.forEach((i, j) => { m.getMatrixAt(i, M); M.premultiply(W); M.toArray(mats, (a + j) * 16); if (cols) cols.set(m.instanceColor.array.subarray(i * 3, i * 3 + 3), (a + j) * 3); r = Math.max(r, Math.hypot(X[i * 4] - x, X[i * 4 + 1] - y, X[i * 4 + 2] - z) + X[i * 4 + 3]); s = Math.max(s, X[i * 4 + 3] / bs.radius); }); cells.push({ a, n: L.length, x, y, z, r, s }); a += L.length;
+  }
+  return new SetView({ like: m, mats, cols, cells, shapes, least: bs.radius * 1.6, root });
+}

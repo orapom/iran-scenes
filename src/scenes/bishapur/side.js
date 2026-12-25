@@ -5,10 +5,12 @@
 // lit from the right; by night only the moon and a few village lights. Two states: 'today' (the ruin) and 'complete' (as built under Shapur I, ~270 AD).
 // It draws into a group of its own (`stage.root`) and says what light it wants (`stage.city`); the world mixes that with the cave's and owns the sun.
 import { Vector3, Color, MathUtils, Mesh, MeshStandardMaterial, InstancedMesh, SphereGeometry, Object3D } from 'three';
-import { CAM as C0, groundY, templeHole, TPATCH, PPATCH, FINE, PALACE, GRID } from './site.js';
+import { CAM as C0, groundY, PALACE, GRID } from './site.js';
 import { stoneDetail, groundDetail, noiseTex, leafTex } from './tex.js';
 import { stoneMat } from './mats.js';
-import { land, river, trees, cover, fineGround, WIND, LEAFLIT } from './landscape.js';
+import { land, landNames, landWork, river, trees, cover, WIND, LEAFLIT } from './landscape.js';
+import { ahead, inSlices } from './ahead/index.js';
+import { rng as seeded } from '../../tex.js';
 import { ashlarMat } from './ashlar-material.js';
 import { columns } from './columns.js';
 import { city } from './city.js';
@@ -36,29 +38,26 @@ import { build as southScarp } from './gorge/scarp.js';
 import { neighbours } from './neighbours/gate.js';
 import { arch } from './arch/gate.js';
 import { far as fortressFar } from './fortress/index.js';
+import { walkTiles } from './world/walk-tiles.js';
 
 // the sun (by night the moon) over the SE mountain, right of the columns: bearing ~102°, ~17.5° up (a spring morning)
 const SUN_NDC = [0.62, 0.70];
 export const SUN_DIR = new Vector3(0.933, 0.301, 0.198).normalize();
 
-// in steps: while one state is shown the other is made beside it, a few ms at a time (src/engine.js mountSoon)
-export function* build(ctx, stage) {
-  const t0 = performance.now();
-  const { renderer, rng } = ctx, scene = stage.root, OUT = stage.city, real = ctx.scene;
-  const rnd = rng(2661);
-  const aspect = 1.6, vfov = 2 * Math.atan(Math.tan(MathUtils.degToRad(C0.hfov / 2)) / aspect) * 180 / Math.PI;
-  const CAM = { pos: new Vector3(C0.x, C0.y, C0.z), look: new Vector3(C0.lookX, C0.lookY, C0.lookZ), fov: vfov };
-  const era = ctx.era === 'complete' ? 'complete' : 'today', whole = era === 'complete'; STATE.complete = whole;
+const BOUNDS = [[-70, -70], [-70, 60], [250, 60], [700, -110], [700, -325], [640, -345], [470, -350], [330, -335], [140, -230]];
+// what of a state needs neither the renderer nor the view: its pictures, land, columns, town, temple and palace. The page of the place makes it before it
+// mounts the scene (`opening`, ../bishapur.js), in slices, with workers for the arithmetic (ahead/); otherwise it is made as part of build()
+function* parts(era, STILL, A) {
+  const whole = era === 'complete'; STATE.complete = whole; const rng = seeded;
   const TM = {}; let tl = performance.now(); const mark = (k) => { const n = performance.now(); TM[k] = Math.round(n - tl); tl = n; };
 
+  for (const k of ['stone', 'ground', 'noise', 'leaf']) if (A) yield* A.wait(k);
   const stone = stoneDetail(512); yield; const groundT = groundDetail(1024); yield; const noise = noiseTex(512); yield; const leaf = leafTex(256); mark('tex'); yield;
-  const L = yield* land(groundT, noise, renderer); for (const m of L.meshes) stage.land.add(m); stage.east.add(L.east); const FG = [yield* fineGround(TPATCH, 0.5, L.mat, FINE, templeHole)]; for (const [i, B] of PPATCH.entries()) FG.push(yield* fineGround(B, 2, L.mat, i < 2 ? FINE : B)); scene.add(...FG); scene.add(river()); const SCARP = southScarp({ detail: stone, noise }); stage.land.add(SCARP); mark('land'); yield;
   // the landscape draws from its own random stream; the main stream skips what pass 1's landscape took from it, so
   // the ruins placed after it (city.js) stay where they are
   const rndL = rng(2662);
-  const TREES = trees(rndL, leaf); for (const m of TREES) scene.add(m); mark('trees'); yield;
-  for (const m of cover(rndL, stoneMat(stone, '#cbbfa6', { scale: 1.6, roughness: 0.9 }), whole ? free : null)) scene.add(m); mark('cover'); yield;
-  for (let i = 0; i < 201772; i++) rnd();
+  const TREES = trees(rndL, leaf), first = [...TREES]; mark('trees'); yield;
+  first.push(...cover(rndL, stoneMat(stone, '#cbbfa6', { scale: 1.6, roughness: 0.9 }), whole ? free : null)); mark('cover'); yield;
 
   // stone: the columns' pale cream limestone (b023, b127), the rubble's greyer buff with gypsum mortar (b049, b057),
   // the temple's ashlar warm pale (b042, f272), the hall's white gypsum floor (b014)
@@ -69,29 +68,56 @@ export function* build(ctx, stage) {
   const ashlar = templeStone(stone, noise, whole ? 0.18 : 1);
   // the palace: its face stones, its gypsum (floors, coats, the complete state's walls), the painted stucco
   const palStone = faceStoneMat(stone);
-  const floorM = gypsumFloor(stone, ctx.era !== 'complete');
+  const floorM = gypsumFloor(stone, !whole);
   const plaster = stoneMat(stone, '#f7f3ec', { scale: 0.7, roughness: 0.95, amp: 0.4, bump: 0.3, vertexColors: true, bounce: true });
-  const coat = era === 'complete' ? null : coatMat(stone);
+  const coat = whole ? null : coatMat(stone);
   const paint = stoneMat(stone, '#f6f2ea', { scale: 1.3, roughness: 0.92, amp: 0.3, bump: 0.1, vertexColors: true, bounce: true });
   if (whole) { litByLamps(colStone); litByLamps(colBase); }
-  const COL = columns(colStone, colBase, era); scene.add(COL);
+  if (A) for (const k of ['laid', 'core']) yield* A.wait(k);
+  const COL = columns(colStone, colBase, era);
   // the king's statue: a finer, closer-grained piece of the same limestone, without the shafts' pits (they broke up his face)
-  const kingStone = whole ? litByLamps(stoneMat(stone, '#f3e6d0', { scale: 3.2, roughness: 0.85, amp: 0.4, bump: 0.3, vertexColors: true, bounce: true })) : null; if (whole) COL.getObjectByName('king-statue').children[0].material = kingStone; mark('columns'); yield;
+  const kingStone = whole ? litByLamps(stoneMat(stone, '#f3e6d0', { scale: 3.2, roughness: 0.85, amp: 0.4, bump: 0.3, vertexColors: true, bounce: true })) : null; if (whole) COL.getObjectByName('king-statue').children[0].material = kingStone; mark('columns'); yield;yield;
   // the city's rubble stones: pale limestone, each stone's tone from its instance colour
   const rubbleStone = stoneMat(stone, '#efe3ce', { scale: 1.5, roughness: 0.93, amp: 0.55, bounce: true });
   // the houses' plaster (complete): gypsum and earth over rubble, buff to cream, each house its own tone
   const townM = whole ? townPlaster(stoneDetail(256, 0), noise) : null, archM = whole ? townPlaster(stoneDetail(256, 0), noise, true) : null;
-  const BOUNDS = [[-70, -70], [-70, 60], [250, 60], [700, -110], [700, -325], [640, -345], [470, -350], [330, -335], [140, -230]];
-  const CITY = whole ? yield* completeCity(townM, leaf, BOUNDS, ctx.STILL) : yield* city(rubbleStone, ctx.rng(2663)); scene.add(CITY); mark('city'); yield;
-  const CG = Math.cos(GRID), SG = Math.sin(GRID), T = temple(ashlar, era); scene.add(T); const TIN = T.getObjectByName('temple-inner'), TPOS = T.position.clone();
+  const CITY = whole ? yield* completeCity(townM, leaf, BOUNDS, STILL) : yield* city(rubbleStone, rng(2663)); mark('city'); yield;
+  const T = temple(ashlar, era);
+  mark('temple'); yield;
+  // the land last: its grids are being worked out meanwhile
+  const L = yield* land(groundT, noise, A ? function* (k) { return (yield* A.get(k)) || (yield* landWork[k]()); } : undefined), FG = L.fine, RIVER = river(); mark('land'); yield;
+  const SCARP = southScarp({ detail: stone, noise }); mark('scarp'); yield;
+  const TURF = turf(FG, groundT, [L.near, L.mid], era === 'today'); yield;
+  const P = yield* palace({ turf: TURF.userData.mat, detail: stone, stone: palStone, floor: floorM, plaster, coat, ashlar, paint }, era); mark('palace'); yield;
+  if (A) for (const k of ['ne', 'se']) yield* A.wait(k);   // (laid by build(), on the graphics card)
+
+  return { TM, stone, groundT, noise, leaf, TREES, first, colStone, colBase, ashlar, palStone, floorM, plaster, coat, paint, COL, kingStone, rubbleStone, townM, archM, CITY, T, L, FG, RIVER, SCARP, TURF, P };
+}
+
+// in steps: while one state is shown the other is made beside it, a few ms at a time (src/engine.js mountSoon)
+const OPENS = {};   // the state made ahead, taken by the first build() that wants it
+export async function opening(era) {
+  const whole = era === 'complete', A = ahead(whole, landNames(whole));
+  try { OPENS[era] = await inSlices(parts(era, matchMedia('(prefers-reduced-motion: reduce)').matches, A)); } finally { A.end(); }
+}
+export function* build(ctx, stage) {
+  const t0 = performance.now();
+  const { renderer, rng } = ctx, scene = stage.root, OUT = stage.city, real = ctx.scene;
+  const rnd = rng(2661);
+  const aspect = 1.6, vfov = 2 * Math.atan(Math.tan(MathUtils.degToRad(C0.hfov / 2)) / aspect) * 180 / Math.PI;
+  const CAM = { pos: new Vector3(C0.x, C0.y, C0.z), look: new Vector3(C0.lookX, C0.lookY, C0.lookZ), fov: vfov };
+  const era = ctx.era === 'complete' ? 'complete' : 'today', whole = era === 'complete'; STATE.complete = whole;
+  let R = OPENS[era]; delete OPENS[era]; if (!R) { const A = ahead(whole, landNames(whole)); try { R = yield* parts(era, ctx.STILL, A); } finally { A.end(); } }
+  const { TM, stone, groundT, noise, leaf, TREES, first, colStone, colBase, ashlar, palStone, floorM, plaster, coat, paint, COL, kingStone, rubbleStone, townM, archM, CITY, T, L, FG, RIVER, SCARP, TURF, P } = R;
+  let tl = performance.now(); const mark = (k) => { const n = performance.now(); TM[k] = Math.round(n - tl); tl = n; };
+  yield* L.mountains(renderer); for (const m of L.meshes) stage.land.add(m); stage.east.add(L.east); stage.land.add(SCARP); mark('mountains'); yield;
+  scene.add(...FG, RIVER, ...first, COL, CITY, T, TURF, P);
+  for (let i = 0; i < 201772; i++) rnd();
+  const CG = Math.cos(GRID), SG = Math.sin(GRID), TIN = T.getObjectByName('temple-inner'), TPOS = T.position.clone();
   // the temple's corridor and stair only from close by (checked as each frame is drawn: explore mode moves the camera
   // after the scene's update)
   const prevBR = real.onBeforeRender;
   real.onBeforeRender = (r, s, cam, rt) => { if (!rt) TIN.visible = cam.position.distanceTo(TPOS) < 60; prevBR.call(real, r, s, cam, rt); };
-  mark('temple'); yield;
-  const TURF = turf(FG, groundT, [L.meshes[0], L.meshes[L.meshes.length - 2]], era === 'today'); scene.add(TURF);
-  const P = yield* palace({ turf: TURF.userData.mat, detail: stone, stone: palStone, floor: floorM, plaster, coat, ashlar, paint }, era); scene.add(P); mark('palace'); yield;
-
   // today's village lights by night: houses along the road E and SE and at Bishapur village by the river (W of the city)
   const lampG = new SphereGeometry(0.5, 6, 4), lampM = new MeshStandardMaterial({ color: whole ? 0x8a5a3c : 0x000000, emissive: new Color(1.0, 0.72, 0.42), emissiveIntensity: 0, fog: true });
   const lampsAt = [];
@@ -148,9 +174,16 @@ export function* build(ctx, stage) {
   const WE = west({ era, detail: stone, camera: ctx.camera, mid: L.mid, land: L.mat }, { scene, real, renderer, onshow: () => { sunAt = -1; } });
 
   // the bushes of the field and what grows and lies at the visitor's feet (bishapur/plain/)
-  const PLAIN = plain({ era, trees: TREES.filter((m) => m.name === 'field-crowns'), list: TREES.list, camera: ctx.camera, land: L }, { scene, real, renderer });
+  const PLAIN = plain({ era, trees: TREES.filter((m) => m.name === 'field-crowns'), list: TREES.list, camera: ctx.camera, land: L, far: stage.far }, { scene, real, renderer });
 
   if (/[?&]debug=1/.test(location.search)) window.__bsp = { groundY, GORGE, RB, NB, AR, BR, WE, PLAIN, scene, P, CITY, CAM, TM, buildMs: Math.round(performance.now() - t0), sun, tris: () => renderer.info.render.triangles };
+
+  TIN.userData.walk = true;   // (counts for the walk though it is hidden from afar)
+  const SOLIDS = () => [COL, ...NB.solids(), ...AR.solids(), ...(whole ? CITY.userData.solids() : [CITY]), ...P.userData.solids(), T.getObjectByName('temple-walls'), TIN, T.getObjectByName('temple-carved')].filter(Boolean);
+  // the rough ground, off the land's own points (where a square is not read yet)
+  const roughOf = (m, [x0, x1, z0, z1], s) => { const p = m.geometry.attributes.position, nx = Math.round((x1 - x0) / s) + 1; return (x, z) => (x < x0 || x >= x1 || z < z0 || z >= z1 ? NaN : p.getY(Math.floor((z - z0) / s) * nx + Math.floor((x - x0) / s))); }, rNear = roughOf(L.near, L.NR, 1.5), rMid = roughOf(L.mid, L.MR, 10);
+  const WALK = walkTiles({ turn: GRID, bounds: BOUNDS, posts: whole ? CITY.userData.posts : [], open: [[TPOS.x, TPOS.z, 32]], rough: (x, z) => { const y = rNear(x, z); return y === y ? y : rMid(x, z) + 0.3; }, solids: SOLIDS,
+    ground: () => [() => [...L.meshes, ...FG], () => GORGE.ground(), () => RB.ground(), () => NB.ground(), () => AR.ground(), () => T.getObjectByName('temple-ground'), () => P.userData.ground()] });
 
   const K = {
     shadeNight: new Color(7.0, 10.2, 22.5), shadeRuin: new Color(0.95, 1.25, 2.3), leafDay: new Color(0.3, 0.25, 0.2), leafNight: new Color(0.012, 0.016, 0.034),
@@ -170,15 +203,16 @@ export function* build(ctx, stage) {
     // explore mode (src/explore.js): the site from the columns to the palace and the museum by the river, the grid
     // laid on the palace grid (so its cells line up with the temple's doors and corridor); the ground the land, the temple's fine patch and its floors, corridor and
     // stair; the ruins, the columns and the temple's walls solids. The temple's passages lie under the ground: a floor of their own (`court`, as on the site map), with the court and the stair on both
+    // the town's floor is read square by square round the visitor, in a worker (world/walk-tiles.js)
     walk: {
-      bounds: BOUNDS,
-      ground: () => [...L.meshes, ...FG, GORGE.ground(), ...RB.ground(), ...NB.ground(), ...AR.ground(), T.getObjectByName('temple-ground'), ...P.userData.ground()].filter(Boolean),
+      bounds: BOUNDS, terrain: WALK.terrain, tiles: WALK,
       levels: [{ id: 'court', bounds: [[-20, -18.5], [23, -18.5], [23, 10.6], [-20, 10.6]].map(([a, b]) => [TPOS.x + a * CG + b * SG, TPOS.z - a * SG + b * CG]), ground: () => [T.getObjectByName('temple-ground')], solids: () => { TIN.visible = true; return [T.getObjectByName('temple-walls'), TIN, T.getObjectByName('temple-carved')]; } }, GORGE.level, RB.level],   // the gorge: its ground worked out, no grid (gorge/gate.js)
-      solids: () => { TIN.visible = true; return [COL, ...NB.solids(), ...AR.solids(), ...(whole ? CITY.userData.solids() : [CITY]), ...P.userData.solids(), T.getObjectByName('temple-walls'), TIN, T.getObjectByName('temple-carved')].filter(Boolean); },
-      posts: whole ? CITY.userData.posts : [],
+      solids: SOLIDS,
     },
     flock: { yMin: 40, yMax: 90, zMin: -120, zMax: -20 },
+    gone() { WALK.gone(); },
     update(t, dt, camera, on = true) {
+      WALK.update(camera.position);
       WIND.value = t;
       const dp = camera.position.distanceTo(MIDS[1]); P.userData.near(camera); TURF.userData.near(camera); P.userData.update(t, dt, camera);
       if (whole) { if (!ctx.STILL) uMove.value = t; CITY.userData.near(camera); CITY.userData.people?.update(t, dt, camera); pickLamps(camera); }

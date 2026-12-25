@@ -27,12 +27,12 @@ export async function rock(frame, bounce = noBounce(), base = -1.1, ground = nul
   const { G: E, sheet } = await sheets(frame, { bounce, sun: -1, name: 'relief-1-earth', skin: 1 }); G.add(E);
   // the top of the shelf: the eye of the survey, little more than a metre over it, saw it nearly edge on, so the two pictures above would be drawn out into fur there. Here it is a sheet of its own at the
   // measured heights, its worn, trodden skin laid on by the place
-  sheet(300, 70, (a, b) => {
+  await sheet(300, 70, (a, b) => {
     const u = -0.25 + a * 10.5, d = 0.06 + b * (line(EDGE, u) - 0.32), e = Math.min(sm(0, 0.06, a), sm(1, 0.95, a), sm(1, 0.86, b)), w = f3(u * 0.8, d * 1.1, 41, 4), damp = sm(0.48, 0.64, f3(u * 1.7, d * 3.1, 17, 3)) * sm(0.6, 0.2, b), grey = sm(0.44, 0.62, f3(u * 0.6 + 3, d * 0.9, 9, 3)), dark = sm(0.58, 0.70, f3(u * 1.3, d * 2.1, 23, 3)), k = 1 - 0.25 * damp - 0.12 * grey - 0.18 * dark;
     return { u, d, v: line(TOP, u) + 0.16 * sm(0.3, -0.2, u) + 0.035 - 0.22 * (1 - e) + (w - 0.5) * 0.06 * e, c: mottle([0.80 * k, 0.87 * k, 0.98 * k], u, d, 1), m: [u + 8, d], ao: 0.55 + 0.45 * sm(0, 0.3, b) };
   }, true, 'relief-1-shelf', 0.2);
   if (!ground) return G;
-  sheet(130, 60, (a, b) => {   // gravel and dry earth at its foot, falling away into the road's own ground
+  await sheet(130, 60, (a, b) => {   // gravel and dry earth at its foot, falling away into the road's own ground
     const u = -6 + a * 21.5, d = 2.2 + b * 5.5, p = frame.at(u, 0, d), e = sm(0, 0.12, a) * sm(1, 0.88, a) * sm(1, 0.6, b), v = Math.min(ground(p[0], p[2]), base + 0.3); return { u, d, v: v - 0.12 + e * (0.18 + (f3(u * 0.7, d * 0.7, 12, 4) - 0.5) * 0.14 + 0.25 * sm(0.35, 0, b)), c: mottle([1.0, 0.97, 0.90], u, d, 1), m: [u + 8, d], ao: 0.95 };
   }, true, 'relief-1-ground', 0.6);
   return G;

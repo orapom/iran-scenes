@@ -37,19 +37,22 @@ export async function sheets({ at, right, out }, { bounce = noBounce(), sun = -1
         .replace('void main() {', `void main() { { vec3 a = dFdx(vWp), b = dFdy(vWp); vec2 c = dFdx(vM), d = dFdy(vM); stK = smoothstep(1.25, 1.9, length(cross(a, b)) / max(abs(c.x * d.y - c.y * d.x), 1e-9)); vec3 n = normalize(cross(a, b)); float along = dot(vWp, uR), deep = dot(vWp, uF), flatF = step(abs(dot(n, uR)), .7); uvW = mix(vec2(deep, vWp.y), vec2(along, deep + vWp.y * .6), flatF) / uT.xy; }`);
     }; mat.customProgramCacheKey = () => key + '-calm' + calm; }
   const R = new Vector3(right[0], 0, right[1]), F = new Vector3(out[0], 0, out[1]);
-  const sheet = (nu, nv, f, flip, id, relief = 1) => {
+  // a sheet is laid in short stretches, the page's own work goes on between them
+  let t0 = 0; const rest = async () => { if (performance.now() - t0 > 7) { await new Promise((r) => setTimeout(r)); t0 = performance.now(); } };
+  const sheet = async (nu, nv, f, flip, id, relief = 1) => {
     const n = (nu + 1) * (nv + 1), P = new Float32Array(n * 3), C = new Float32Array(n * 3), T = new Float32Array(n * 2), M = new Float32Array(n * 2), A = new Float32Array(n * 3), B = new Float32Array(n * 3), N = [], I = [];
-    for (let j = 0, k = 0; j <= nv; j++) for (let i = 0; i <= nu; i++, k++) { const q = f(i / nu, j / nv); P.set(at(q.u, q.v, q.d), k * 3); C.set(q.c.map((x, i) => skin ? x * q.ao * BASE[i] : x * q.ao * LIFT[kind][i]), k * 3); N.push(q); }
+    for (let j = 0, k = 0; j <= nv; j++, await rest()) for (let i = 0; i <= nu; i++, k++) { const q = f(i / nu, j / nv); P.set(at(q.u, q.v, q.d), k * 3); C.set(q.c.map((x, i) => skin ? x * q.ao * BASE[i] : x * q.ao * LIFT[kind][i]), k * 3); N.push(q); }
     for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) { const a = j * (nu + 1) + i, b = a + nu + 1; flip ? I.push(a, b, a + 1, a + 1, b, b + 1) : I.push(a, a + 1, b, b, a + 1, b + 1); }
     const g = new BufferGeometry(), o = new Vector3(), c = new Vector3(), up = new Vector3(); g.setAttribute('position', new Float32BufferAttribute(P, 3)); g.setIndex(new Uint32BufferAttribute(I, 1)); g.computeVertexNormals(); const nor = g.attributes.normal;
     {   // the pictures are laid by the sheet's true length each way, or they would be drawn out into fur where it is steep; the lengths are evened out over their neighbours first, so that no row runs ahead of the next
       const W = nu + 1, len = (a, b) => Math.hypot(P[a * 3] - P[b * 3], P[a * 3 + 1] - P[b * 3 + 1], P[a * 3 + 2] - P[b * 3 + 2]), even = (L) => { for (const [d, m, q] of [[1, W, nv + 1], [W, nv + 1, W], [1, W, nv + 1], [W, nv + 1, W]]) { const o = L.slice(), step = d === 1 ? W : 1; for (let r = 0; r < q; r++) for (let i = 0; i < m; i++) { let s = 0, c = 0; for (let e = -7; e <= 7; e++) { const k = i + e; if (k >= 0 && k < m) { s += o[r * step + k * d]; c++; } } L[r * step + i * d] = s / c; } } return L; };
-      const X = new Float32Array(n), Y = new Float32Array(n); for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) { const k = j * W + i; X[k] = len(k, i ? k - 1 : k + 1); Y[k] = len(k, j ? k - W : k + W); } even(X); even(Y);
+      const X = new Float32Array(n), Y = new Float32Array(n); for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) { const k = j * W + i; X[k] = len(k, i ? k - 1 : k + 1); Y[k] = len(k, j ? k - W : k + W); } await rest(); even(X); await rest(); even(Y); await rest();
       const mu = nu >> 1, mv = nv >> 1, at0 = N.map((q) => q.m), du = Math.sign(at0[nu][0] - at0[0][0]) || 1, dv = Math.sign(at0[nv * W][1] - at0[0][1]) || 1;
       for (let j = 0; j <= nv; j++) { let s = at0[mv * W + mu][0]; for (let i = mu; i <= nu; i++) { if (i > mu) s += du * X[j * W + i]; N[j * W + i].m = [s, 0]; } s = at0[mv * W + mu][0]; for (let i = mu - 1; i >= 0; i--) { s -= du * X[j * W + i + 1]; N[j * W + i].m = [s, 0]; } }
       for (let i = 0; i <= nu; i++) { let s = at0[mv * W + mu][1]; for (let j = mv; j <= nv; j++) { if (j > mv) s += dv * Y[j * W + i]; N[j * W + i].m[1] = s; } s = at0[mv * W + mu][1]; for (let j = mv - 1; j >= 0; j--) { s -= dv * Y[(j + 1) * W + i]; N[j * W + i].m[1] = s; } }
     }
     for (let k = 0; k < n; k++) {
+      if (!(k & 511)) await rest();
       o.fromBufferAttribute(nor, k); const side = Math.abs(o.dot(R)), [u, v] = N[k].m; c.copy(side > 0.75 ? F : R); if (side > 0.75 && o.dot(R) > 0) c.negate(); c.addScaledVector(o, -c.dot(o)).normalize(); up.crossVectors(o, c).normalize();
       c.toArray(A, k * 3); up.toArray(B, k * 3); T.set([u / TW, v / TH], k * 2); M.set([u, v], k * 2); const h = U.height(fr(u / TW), fr(v / TH)) * (skin ? relief * 0.3 : relief); for (let m = 0; m < 3; m++) P[k * 3 + m] += o.getComponent(m) * h;
     }
@@ -57,7 +60,7 @@ export async function sheets({ at, right, out }, { bounce = noBounce(), sun = -1
     if (skin) { g.setAttribute('position', new Float32BufferAttribute(P, 3)); g.setAttribute('color', new Float32BufferAttribute(C, 3)); g.setAttribute('uv', new Float32BufferAttribute(T, 2)); g.computeVertexNormals();
       // hollows are dark with lichen and see little sky, edges are worn pale: read off the sheet's own shape at two sizes
       const nn = g.attributes.normal, col = g.attributes.color, W = nu + 1, X = (i, j) => (Math.min(nv, Math.max(0, j)) * W + Math.min(nu, Math.max(0, i))) * 3;
-      for (let j = 0, k = 0; j <= nv; j++) for (let i = 0; i <= nu; i++, k++) {
+      for (let j = 0, k = 0; j <= nv; j++, await rest()) for (let i = 0; i <= nu; i++, k++) {
         let q = 1; for (const [e, s] of [[3, 0.06], [9, 0.18]]) { const a = X(i - e, j), b = X(i + e, j), c = X(i, j - e), d = X(i, j + e); let h = 0; for (let m = 0; m < 3; m++) h += ((P[a + m] + P[b + m] + P[c + m] + P[d + m]) / 4 - P[k * 3 + m]) * nn.getComponent(k, m); q *= 1 - Math.max(-0.25, Math.min(0.55, h / s * 0.7)); }
         col.setXYZ(k, col.getX(k) * q, col.getY(k) * q, col.getZ(k) * q);
       }
@@ -68,5 +71,5 @@ export async function sheets({ at, right, out }, { bounce = noBounce(), sun = -1
   return { G, sheet };
 }
 export async function build() {   // a flat piece of it, for the part viewer
-  const { G, sheet } = await sheets({ at: (u, v, d) => [u - 3, v, d], right: [1, 0], out: [0, 1] }); sheet(90, 45, (a, b) => ({ u: a * 6, v: b * 3, d: 0, c: [1, 1, 1], ao: 1, m: [a * 6, b * 3] }), false, 'rock-sheet'); return G;
+  const { G, sheet } = await sheets({ at: (u, v, d) => [u - 3, v, d], right: [1, 0], out: [0, 1] }); await sheet(90, 45, (a, b) => ({ u: a * 6, v: b * 3, d: 0, c: [1, 1, 1], ao: 1, m: [a * 6, b * 3] }), false, 'rock-sheet'); return G;
 }

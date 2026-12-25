@@ -16,7 +16,7 @@ const field = () => eyeField('II', () => import('../reliefs/measured/relief-2-su
 // at(u, v, d), right, out: as in rock-sheet.js; base: the ground before it over the panel's foot; ground(x, z): its height there
 export async function rock(frame, bounce, base = -0.7, ground = null) {
   const at = await field(), { G, sheet } = await sheets(frame, { bounce, sun: -1, name: 'relief-2-rock', skin: 1 });
-  sheet(460, 264, (a, b) => {
+  await sheet(460, 264, (a, b) => {
     let [u, v, d] = at(a, b);
     d = Math.max(d, -1 + 1.48 * Math.max(sm(0.05, -0.05, v), sm(4.45, 4.55, v), sm(0.02, -0.08, u), sm(12.44, 12.54, u)));   // (over the lip the cliff keeps round its opening)
     const rim = Math.min(sm(0, 0.06, a), sm(1, 0.94, a), sm(1, 0.92, b)), inside = sm(0, 0.12, Math.min(u + 0.02, 12.48 - u, v + 0.02, 4.54 - v)) * sm(0.2, 0.05, d); d = mix(-1.2, d, rim);
@@ -27,7 +27,7 @@ export async function rock(frame, bounce, base = -0.7, ground = null) {
     c = tone(c, SHELF, low * 0.9); c = tone(c, DARK, low * sm(0.62, 0.72, n3(u * 0.6, d * 0.8, 61)) * 0.7);
     return { u: u + n * 0.1, v: v + n * 0.35, d: d + n - hole, c: mottle(c, u, v, d), m: [u + 8, v + d * 0.7 + 3], ao: (1 - 0.68 * under) * (1 - 0.3 * sm(0.5, 0.1, d) * side) * (1 - hole * 3) };
   }, false, 'relief-2-surround', 0.8);
-  if (ground) sheet(130, 56, (a, b) => {   // the trodden pale ground before it, falling away into the road's own gravel
+  if (ground) await sheet(130, 56, (a, b) => {   // the trodden pale ground before it, falling away into the road's own gravel
     const u = -3.6 + a * 19.7, d = 1.7 + b * 6.2, p = frame.at(u, 0, d), e = sm(0, 0.10, a) * sm(1, 0.90, a) * sm(1, 0.72, b), v = Math.min(ground(p[0], p[2]), base); return { u, d, v: v - 0.10 + e * (0.19 + (f3(u * 0.8, d * 0.8, 12, 4) - 0.5) * 0.12), c: mottle(SOIL, u, d, 1), m: [u + 8, d], ao: 0.95 };
   }, true, 'relief-2-ground', 0.6);
   return G;
