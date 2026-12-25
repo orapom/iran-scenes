@@ -164,7 +164,7 @@ function build(ctx) {
     update(t, dt, frameCamera) {
       // In portrait, step back down the avenue so its trunks and clipped hedges
       // frame the front on both sides (img-05).
-      frameCamera.translateZ(11.5 * (1 - MathUtils.smoothstep(frameCamera.aspect, 0.47, 0.68)));
+      if (!frameCamera.userData.visitor) frameCamera.translateZ(11.5 * (1 - MathUtils.smoothstep(frameCamera.aspect, 0.47, 0.68)));
       water.update(t);
       plants.update(t);
       visitors.update(t, dt, frameCamera);

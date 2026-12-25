@@ -85,7 +85,7 @@ function build(ctx) {
     flock: { yMin: -60, yMax: -50, zMin: -70, zMax: -20 },   // the shared flock out of sight: the shrine's own pigeons fly here
     update(t, dt, cam) {
       if (look) { cam.position.set(look[0], look[1], look[2]); cam.lookAt(look[3], look[4], look[5]); if (look[6] && cam.fov !== look[6]) { cam.fov = look[6]; cam.updateProjectionMatrix(); } eye.copy(cam.position); }
-      else if (cam.aspect < 1) { cam.position.x += 6; cam.position.z += 9; cam.lookAt(-4.5, 17, 0); if (cam.fov !== 80) { cam.fov = 80; cam.updateProjectionMatrix(); } }
+      else if (cam.aspect < 1 && !cam.userData.visitor) { cam.position.x += 6; cam.position.z += 9; cam.lookAt(-4.5, 17, 0); if (cam.fov !== 80) { cam.fov = 80; cam.updateProjectionMatrix(); } }
       // what is drawn: from the ground, the court the eye is in and its neighbours; from the air, all outsides, no insides
       const up = eye.y > 13, high = eye.y > 40, inEn = dist(COURTS[0].rect, eye) < 1; hero.visible = up || dist(COURTS[0].rect, eye) < 45; for (const k of ['visitors', 'pigeons', 'sillPlants', 'carpets', 'tombWindow']) P[k].visible = !high; P.floor.userData.mirror = inEn && eye.y < 12;
       courts.forEach((o, i) => { o.visible = up || dist(COURTS[i].rect, eye) < (inEn ? 1 : 42); });

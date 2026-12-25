@@ -188,8 +188,8 @@ return { camera, flock, update, applyColors,
 - **The camera in `update(t, dt, camera)`** (22 Dec 2026): while exploring it stands where the visitor is (as last drawn)
   and looks where they look, so level of detail, `near()`, shadows that follow and the like just work; before, it was
   always at the set view. In the set view and on the flight back to it, it is the set view's camera, as ever. A phone's
-  own framing done there (moving `camera`) does not move the visitor, but do it after everything that reads the camera,
-  and skip it when the camera is far from the set view. A scene that reads the eye itself as the frame is drawn
+  own framing done there (moving `camera`) does not move the visitor, but what reads the camera after it would follow a wrong eye:
+  skip it while `camera.userData.visitor` is true (25 Dec 2026: someone is out exploring). A scene that reads the eye itself as the frame is drawn
   (`onBeforeRender`) keeps working; one that compares that eye with update()'s camera to tell whether anyone is walking
   asks for the set view with `updateFrom: 'set'` (`masjid-al-haram`, `hormuz-island` and `sabalan` get it without asking).
   Check: `node tools/check-explore-update.mjs <base url> <out dir> <ids> [--night] [--mobile]`: both ways side by side.

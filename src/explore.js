@@ -53,7 +53,8 @@ export function withExplore(def, hook) {
     const up = r.update;
     // the engine has just put the camera at the set view: while exploring, the scene's update() gets it where the visitor
     // is (level of detail, near(), shadows that follow); whatever the scene then does to it does not move the visitor
-    r.update = (t, dt, cam) => { if (ctl.updateFrom === 'visitor') ctl.put(cam); if (up) up(t, dt, cam); ctl.update(t, dt, cam); };
+    // (`cam.userData.visitor`: true then, so that a scene leaves its framing for tall screens to the set view)
+    r.update = (t, dt, cam) => { cam.userData.visitor = ctl.updateFrom === 'visitor' && ctl.state === 'on'; if (ctl.updateFrom === 'visitor') ctl.put(cam); if (up) up(t, dt, cam); ctl.update(t, dt, cam); };
     r.exploring = () => (ctl.state !== 'on' ? 0 : ctl.moved ? 2 : 1);   // the sky (src/lib/sky.js): on foot the sun and the moon at their true places; 2: at once
     r.resting = () => resting(ctx.renderer);   // (the engine leaves this picture out: the card is to come to the end of its work, explore-near.js)
     hook.ctl = ctl;

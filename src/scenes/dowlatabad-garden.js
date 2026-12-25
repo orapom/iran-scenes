@@ -91,7 +91,7 @@ function build(ctx) {
     flock: { yMin: 26, yMax: 50, zMin: -150, zMax: -80 },
     update(t, dt, camera) {
       // a tall screen steps back along the pool, so the pines still frame the pavilion (c02, c34)
-      camera.position.z += 18 * (1 - MathUtils.smoothstep(camera.aspect, 0.5, 0.95));
+      if (!camera.userData.visitor) camera.position.z += 18 * (1 - MathUtils.smoothstep(camera.aspect, 0.5, 0.95));
       water.update(t); crowd.update(t, dt, camera); for (const h of hooks) h.update(t, dt, camera);
       const cz2 = S.eye.z > 24 ? Math.round((S.eye.z - 30) / 30) * 30 : mid.z; if (cz2 !== at.z) { at.z = cz2; light.fit(area()); }
     },

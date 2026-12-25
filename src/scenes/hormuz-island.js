@@ -138,6 +138,7 @@ function build(ctx) {
   // ---- the ground tiles follow the eye (explore moves the camera after our update: read it as the sea is drawn)
   const eye = new Vector3(), setEye = new Vector3(), seen = new Vector3(1e9, 0, 0), dir = new Vector3(); let eyeOn = false, seenYaw = 9, seenWide = null;
   water.mesh.onBeforeRender = (r, s, cam) => { if (cam.isPerspectiveCamera) { eye.copy(cam.position); eyeOn = true; } };
+  const walker = { position: eye };   // (update()'s camera stands at the set view: the people are to see the visitor)
   function follow(camera, all) {
     setEye.copy(camera.position); if (!eyeOn || all) eye.copy(setEye);
     const roam = eye.distanceTo(setEye) > 3, p = roam ? eye : setEye;
@@ -186,7 +187,7 @@ function build(ctx) {
     update(t, dt, camera) {
       U.uTime.value = t; water.update(t); nightView(camera);
       if (first) { first = false; T('land', () => follow(camera, true)); if (dbg) console.log('hormuz-island start-up', Math.round(performance.now() - t0), 'ms', JSON.stringify(times), JSON.stringify(land.stats())); }
-      const roam = follow(camera, false); if (built.update(eye, roam, t, dt, camera)) stale = true; aimLight(eye, roam); folk.update(t, dt, camera);
+      const roam = follow(camera, false); if (built.update(eye, roam, t, dt, camera)) stale = true; aimLight(eye, roam); folk.update(t, dt, roam ? walker : camera);
       if (!glareDone) dimGlare();
       lit.material.uniforms.uTime.value = t; lit.material.uniforms.uPx.value = renderer.getPixelRatio();
     },

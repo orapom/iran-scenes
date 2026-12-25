@@ -79,7 +79,7 @@ function build(ctx) {
     flock: { yMin: -60, yMax: -50, zMin: -70, zMax: -20 },     // the shared flock out of sight: the shrine's own pigeons fly here
     update(t, dt, cam) {
       if (look) { cam.position.set(look[0], look[1], look[2]); cam.lookAt(look[3], look[4], look[5]); if (look[6] && cam.fov !== look[6]) { cam.fov = look[6]; cam.updateProjectionMatrix(); } eye.copy(cam.position); }
-      else if (cam.aspect < 0.8) {   // a phone's tall frame: the raised view from the north-east corner instead (photos a07, n13), so both minarets and the dome stand in it
+      else if (cam.aspect < 0.8 && !cam.userData.visitor) {   // a phone's tall frame: the raised view from the north-east corner instead (photos a07, n13), so both minarets and the dome stand in it
         const dx = cam.position.x - VIEW.pos[0], dy = cam.position.y - VIEW.pos[1], dz = cam.position.z - VIEW.pos[2];
         cam.position.set(49.5 + dx * 0.5, 20 + dy, -33 + dz); cam.lookAt(13.5, 14.5, -1);
       }
