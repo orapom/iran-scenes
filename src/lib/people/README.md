@@ -1,7 +1,8 @@
 # People
 
 One procedural people library for every scene: real proportions, layered clothes, poses, plausible skin and hair,
-lit like everything else by day and by night, instanced so a crowd is cheap. Nothing is loaded from files.
+lit like everything else by day and by night, instanced so a crowd is cheap. Everything is made in the page, except the near figures
+of present-day dress ("Draped figures" below), whose files are made by our own scripts.
 
 ```js
 import { makePeople, makePerson } from '../lib/people.js';
@@ -88,6 +89,21 @@ paving round them, so dark clothes keep their shape instead of reading as cut-ou
 - **Materials**: one physical material near (cloth sheen, so a black chador keeps its folds, never flat black) and a
   standard one far; colours, roughness and sheen per vertex slot from each person's own colours.
 
+## Draped figures
+
+Within `lod.near`, people in `shirt`, `manteau`, `chador` and `chadorWhite` who `stand`, `walk` or have `handsFront` are drawn from figures sculpted
+and draped beforehand (`draped/`; made by `tools/people/`: head and hands as volumes, clothes cut as flat patterns, sewn and let fall by a cloth
+simulation; no photograph, no likeness, no model from elsewhere). Everybody else, children, and everybody farther stay the figures made in the page.
+- Seven postures (`m-hang`, `m-clasp`, `m-walk`, `f-hang`, `f-clasp`, `f-walk`, `f-chador`), each also mirrored, in two levels: close about 30 000 triangles
+  and 210 to 280 KB, near about 9 000 and 74 to 97 KB. A file is a module, fetched the first time somebody dressed so comes within `lod.near` + 12 m;
+  until it is here, or if it fails, the old figure is drawn. A scene without such people near loads nothing.
+- Each person's own: skin, hair, beard and iris, shape of nose, jaw, cheeks and chin, mood, how much hair is left, age's lines, stripes, prints and borders.
+  Hair and beard are strands grown in the page when the file is unpacked (`hair.js`), so they cost no download; half as many on a phone.
+- Under a chador, and with a (near) black scarf as at shrines, all hair is covered by a headband; with other scarves some shows at the front.
+- What each corner sees of the sky is baked (a share and nine numbers), turned with the figure. The walk is the shared gait with soft weights at knee, elbow and hip.
+- `makePeople({ draped: false })` keeps the old figures. They also stay with `onMove`, `load`, `fixed` or `feet`, and where a scene alters an outfit's `shape` or `parts`.
+- To change them: `tools/people/README.md`. Blind, against the figures made in the page (two judges, ten views from 1.5 to 12 m, day and night): realism 2.65 to 4.42, accuracy 3.17 to 5.40.
+
 ## Cost
 
 Near people (within `lod.near`) are instanced meshes per geometry with the detailed material; everyone further away is
@@ -96,6 +112,9 @@ in one `BatchedMesh` (one multi-draw call) with per-person data in a small float
 2560×1600): about +0.55 ms a frame (minimum of repeated runs; the machine was shared, so noisy). A crowd seen from
 close (`view=crowd`, many people within 15 m) costs more (~1.5–2 ms): keep the near ring small in scenes.
 Geometries are built once per body+outfit+pose+level and cached across scenes.
+
+Draped figures, 24 in view at 1925x1203 x 1.33 on an M3 Pro: at the close level 3.5 ms more than the old ones (0.15 ms each; scenes draw only the few nearest so), at
+the near level 0.4 ms less.
 
 ## Test bench
 
@@ -171,6 +190,8 @@ Looked at: Persepolis, the Apadana's stairs and the Treasury's relief, and the g
 
 ## Known limits (next steps)
 
+- Draped figures: faces still like a doll's from 1.5 m (skin patchy in raking sun, wiry hairs at the forehead, beard like a pad, chin deep in the collar); the shirt's hem
+  flares stiffly in a stride and the coat creases at the waist; one cut of each garment; `coatW`, `tshirt`, `jacket`, seated and praying people are not draped yet.
 - Hair is a layer with strands drawn on it, not single hairs at the outline; few hair styles, no open women's hair but the girl's ponytail.
 - Expressions are slight (a small smile, a frown, by person); one bone structure under all faces; eyelids do not close; the eyes do not go ahead of a turning head.
 - Cloth is shaped, not simulated: folds do not change as someone walks, only swing with the legs.
@@ -178,6 +199,7 @@ Looked at: Persepolis, the Apadana's stairs and the Treasury's relief, and the g
 - On far people a chador's edge round the face is a few facets.
 
 ## Changes
+- 2026-12-26: near people in shirt, manteau and chador who stand or walk are sculpted and draped figures (`draped/`, see "Draped figures"). No call changes; `draped: false` keeps the old ones. New outfit `underRobe` (close-fitting) for scenes that dress people in meshes of their own, as Susa's court robes: a `thobe` came through them.
 - 2026-12-25: shoes have roughness 0.62 (0.42 before): they shone like varnish in low sun. A few pixels in the set views.
 - 2026-12-22: outfits `ihram` and `thobe`, palette `haram` (Masjid al-Haram), option `orbit` (walkers circle a centre). Additive; no existing caller changes.
 - 2026-12-22: `ihram` as worn in tawaf (idtiba: the right shoulder bare) when walking or standing, over both shoulders in

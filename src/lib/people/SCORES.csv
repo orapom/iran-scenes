@@ -110,3 +110,5 @@ time,commit,pass,when,part,era,realism,accuracy,built_pct,reviewer,method,tool,m
 2026-12-25T04:00,sleeves,7,after,plaza 15 m,today,6.25,6.5,100,claude-opus-5-6 x2,refine,code,,
 2026-12-25T04:00,before-sleeves,7,before,plaza 15 m night,today,6.5,6.5,100,claude-opus-5-6 x2,refine,code,,
 2026-12-25T04:00,sleeves,7,after,plaza 15 m night,today,6.5,6.5,100,claude-opus-5-6 x2,refine,code,,
+2026-12-26T01:50,before-draped,8,before,near 1.5-12 m day and night,today,2.65,3.17,100,claude-opus-5-6 x2,refine,code,,
+2026-12-26T01:50,draped,8,after,near 1.5-12 m day and night,today,4.42,5.40,100,claude-opus-5-6 x2,rebuild,blender,,doll-like faces and wiry hair near

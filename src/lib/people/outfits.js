@@ -14,6 +14,7 @@ export const OUTFITS = {
   ihram: { bodies: { man: 0.8, oldman: 0.2 }, parts: ['izar', 'rida', 'sandals'] },                              // the pilgrim's two white cloths: wrap and shoulder cloth
   ihramCovered: { bodies: { man: 0.8, oldman: 0.2 }, parts: ['izar', 'rida', 'ridaBoth', 'sandals'] },            // the same with both shoulders covered: everywhere but in tawaf
   thobe: { bodies: { man: 0.75, oldman: 0.25 }, parts: ['robe', 'cap'] },                             // ankle-length robe and skullcap
+  underRobe: { bodies: { man: 1 }, parts: ['longsleeve', 'trousers', 'cap'] },                          // close-fitting, for scenes that put a robe of their own over a person (give the person stance: false)
   thobeTurban: { bodies: { man: 0.6, oldman: 0.4 }, parts: ['robe', 'turban'] },                      // the same with a wound head cloth
   kameez: { bodies: { man: 0.75, oldman: 0.25 }, parts: ['kameez', 'trousers', 'cap'] },              // knee-long loose shirt over loose trousers, skullcap
   // ancient dress, by name only (Elamite, about 1250 BC): see the README's changes

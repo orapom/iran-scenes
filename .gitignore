@@ -13,3 +13,4 @@ places/*/refs/*
 # Python cache files
 __pycache__/
 *.pyc
+tools/people/out/

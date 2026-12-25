@@ -9,21 +9,9 @@ import { GAIT_GLSL } from './gait.js';
 import { STANCE_GLSL } from './stance.js';
 import { MeshPhysicalMaterial, MeshStandardMaterial, DoubleSide, Color, ShaderChunk, Vector2 } from 'three';
 
-const VERT_HEAD = /* glsl */`
-attribute vec2 aSlot; attribute vec3 aFeat; attribute vec4 aSwing;
-#ifdef USE_BATCHING
-uniform highp sampler2D uPData;
-vec4 iC0, iC1, iP0, iP1;
-#else
-attribute vec4 iC0; attribute vec4 iC1; attribute vec4 iP0; attribute vec4 iP1;
-#endif
-uniform float uTime;
-varying vec3 vCol; varying vec3 vCol2; varying vec4 vMisc; varying vec3 vFeat; varying vec3 vObj; varying vec4 vP1; varying vec4 vInk;
-#ifdef PEOPLE_ROOF
-uniform vec2 uRoof; varying vec2 vRoof;
-#endif
-vec3 unpackRGB(float f) { f = min(floor(f + 0.5), 16777215.0); float r = floor(f / 65536.0); f -= r * 65536.0; float g = floor(f / 256.0); float b = f - g * 256.0; return pow(vec3(r, g, b) / 255.0, vec3(2.2)); }
-// each person's own face on the shared head: nose, jaw, cheeks, chin, brow a few millimetres fuller or flatter, and a full beard's thickness
+// (also for the draped figures: draped/material.js)
+export const UNPACK_GLSL = /* glsl */`vec3 unpackRGB(float f) { f = min(floor(f + 0.5), 16777215.0); float r = floor(f / 65536.0); f -= r * 65536.0; float g = floor(f / 256.0); float b = f - g * 256.0; return pow(vec3(r, g, b) / 255.0, vec3(2.2)); }`;
+export const FACE_GLSL = /* glsl */`// each person's own face on the shared head: nose, jaw, cheeks, chin, brow a few millimetres fuller or flatter, and a full beard's thickness
 float pHash(float n) { return fract(sin(n) * 43758.5453) * 2.0 - 1.0; }
 float pFace(vec3 f, vec4 p) {
   if (dot(f, f) < 1e-6 || f.z < -0.03) return 0.0; float n = floor(p.w * 97.0) * 1.37 + 1.0, ax = abs(f.x), fr = smoothstep(0.0, 0.03, f.z), d = 0.0;
@@ -49,7 +37,23 @@ vec3 pMood(vec3 f, vec4 p) {
   o.x += f.x * 0.10 * pHash(n + 18.0) * exp(-pow((f.y + 0.063) / 0.012, 2.0)) * (1.0 - smoothstep(0.03, 0.05, ax));
   return o + vec3(sx * c * 0.0024 * max(s, 0.0), c * 0.0036 * s + w * 0.0016 * b * (0.6 + 0.4 * smoothstep(0.045, 0.01, ax)), -c * 0.0016 * max(s, 0.0));
 }
-vec3 fwdRotN(vec3 n, float a) { float c = cos(a), s = sin(a); return vec3(n.x, c * n.y + s * n.z, -s * n.y + c * n.z); }
+vec3 fwdRotN(vec3 n, float a) { float c = cos(a), s = sin(a); return vec3(n.x, c * n.y + s * n.z, -s * n.y + c * n.z); }`;
+
+const VERT_HEAD = /* glsl */`
+attribute vec2 aSlot; attribute vec3 aFeat; attribute vec4 aSwing;
+#ifdef USE_BATCHING
+uniform highp sampler2D uPData;
+vec4 iC0, iC1, iP0, iP1;
+#else
+attribute vec4 iC0; attribute vec4 iC1; attribute vec4 iP0; attribute vec4 iP1;
+#endif
+uniform float uTime;
+varying vec3 vCol; varying vec3 vCol2; varying vec4 vMisc; varying vec3 vFeat; varying vec3 vObj; varying vec4 vP1; varying vec4 vInk;
+#ifdef PEOPLE_ROOF
+uniform vec2 uRoof; varying vec2 vRoof;
+#endif
+${UNPACK_GLSL}
+${FACE_GLSL}
 ${GAIT_GLSL}${STANCE_GLSL}`;
 const VERT_NORMAL = /* glsl */`
 #ifdef USE_BATCHING
@@ -324,7 +328,7 @@ void RE_Direct_Skin(const in IncidentLight l, const in vec3 P, const in vec3 N, 
 `;
 
 // under a roof (option indoors): what reaches a figure of the sun and moon, and of the light of the sky, by person; lamps are left as they are
-const roofed = (f) => f.replace('#include <lights_fragment_begin>', ShaderChunk.lights_fragment_begin.replace('getDirectionalLightInfo( directionalLight, directLight );', '$&\n\t\tdirectLight.color *= vRoof.x;'))
+export const roofed = (f) => f.replace('#include <lights_fragment_begin>', ShaderChunk.lights_fragment_begin.replace('getDirectionalLightInfo( directionalLight, directLight );', '$&\n\t\tdirectLight.color *= vRoof.x;'))
   .replace('#include <lights_fragment_end>', 'irradiance = inHall(irradiance) * vRoof.y;\n#include <lights_fragment_end>\nreflectedLight.indirectSpecular *= vRoof.y;').replace('vec3 amb = ambientLightColor + uFill * 2.0;', 'vec3 amb = ambientLightColor;').replace('  reflectedLight.indirectDiffuse += amb /', '  amb = inHall(amb) * vRoof.y + uFill * 2.0;\n  reflectedLight.indirectDiffuse += amb /');
 
 // folds: also the fine folds of the clothes, drawn per pixel (for people seen from close; off by default)

@@ -2,7 +2,7 @@
 // drawn as instanced meshes (one per body+outfit+pose+variant and level of detail), walkers moving and swinging their
 // limbs, and a soft contact shadow under everyone. See README.md for the API.
 import {
-  Group, InstancedMesh, InstancedBufferAttribute, BatchedMesh, DataTexture, RGBAFormat, FloatType, Matrix4, Quaternion, Vector3, Euler, PlaneGeometry, MeshBasicMaterial, CanvasTexture,
+  Group, InstancedMesh, InstancedBufferAttribute, BatchedMesh, DataTexture, RGBAFormat, FloatType, Matrix4, Quaternion, Vector2, Vector3, Euler, PlaneGeometry, MeshBasicMaterial, CanvasTexture,
 } from 'three';
 import { rng } from '../../tex.js';
 import { personGeometry } from './figure.js';
@@ -17,6 +17,7 @@ import { makeAvoid } from './avoid.js';
 import { sunShadows } from './shadow.js';
 import { peopleMaterial } from './material.js';
 import { split } from './sides.js';
+import { drapable, drapedAs, drapedAt, drapedMaterial, news, own as ownCopy } from './draped/index.js';
 import { armsOf, packStance, stanceOf, stands, strolls } from './stance.js';
 
 const CACHE = new Map();
@@ -27,6 +28,7 @@ export function geometryFor(body, outfit, pose, lod, variant = 0, feet = '') {  
   return g;
 }
 
+const size = new Vector2();
 const pickW = (r, w) => { const e = Object.entries(w).filter(([, v]) => v > 0); let t = e.reduce((s, [, v]) => s + v, 0) * r(); for (const [k, v] of e) if ((t -= v) <= 0) return k; return e[e.length - 1][0]; };
 const pickA = (r, a) => a[Math.floor(r() * a.length) % a.length];
 const pack = (hex) => { const h = String(hex).replace('#', ''); return parseInt((h.length === 3 ? h.replace(/./g, '$&$&') : h).padEnd(6, '0').slice(0, 6), 16); };
@@ -41,6 +43,7 @@ const CHILD_POSES = new Set(['walk', 'stand', 'sitCross', 'sitLedge', 'prayStand
 const ARMS_OUT = new Set(['armsFolded', 'holdBag', 'phoneUp', 'talk', 'walkHoldBag']);
 const NEEDS_PROP = new Set(['sitLedge', 'lean', 'leanWall']);   // only at points a scene gives (a ledge, a railing)
 
+const OLD = { oldman: BODIES.oldman.H / BODIES.man.H, oldwoman: BODIES.oldwoman.H / BODIES.woman.H };   // (a draped figure is an adult's: smaller for the old)
 const isChador = (of) => /chador/i.test(of), hash = (n) => { const x = Math.sin(n * 127.1 + 11.7) * 43758.5453; return x - Math.floor(x); };
 const phone = () => typeof innerWidth !== 'undefined' && Math.min(innerWidth, innerHeight) < 500;
 
@@ -78,6 +81,7 @@ export function makePeople(opts = {}) {
   // under a roof: true, how much of sun and sky gets in ({ sun, sky, at }), or where (x, y, z) => 0..1 (in the crowd's own coordinates); a point may say its own `indoors`: 0..1
   const inn = o.indoors, roofAt = typeof inn === 'function' ? inn : inn?.at, roof = !!inn || !!o.points?.some((p) => p.indoors);
   const mat = peopleMaterial(false, null, { folds: o.folds !== false, roof }), matFar = peopleMaterial(true, mat.userData.uniforms, { roof }), group = new Group(); group.name = 'people'; const setIndoors = (sun = 0, sky = 0.75) => mat.userData.uniforms.uRoof.value.set(sun, sky); setIndoors(inn?.sun, inn?.sky);
+  const veiled = o.draped !== false && !o.onMove, drapedMats = new Map(); mat.userData.uniforms.uPx = { value: 0.001 };
   const recs = [], life = o.stance !== false, own = !!o.onMove && o.stance !== true;   // own: a scene dresses them itself; the arms may differ, the body keeps to its place
 
   // ------------------------------------------------------------ who
@@ -122,7 +126,8 @@ export function makePeople(opts = {}) {
     if (isChador(of) && !/^(hold|walk)(Child|Parent)$/.test(pose)) { if (p.variant === undefined && o.variants > 1) rec.variant = rec.variant % 2 + 2 * Math.floor(n * 4); if (p.scale === undefined) { rec.wide = 0.92 + 0.13 * hash(n * 91); if (!POSES[pose]?.floor) rec.lean = [(hash(n * 57) - 0.4) * 0.05, (hash(n * 33) - 0.5) * 0.05]; } }
     // not so for whoever a scene hangs things of its own on (they would stay behind)
     rec.live = life && p.stance !== false && !p.load && !p.fixed && (stands(pose) || (rec.walking && strolls(pose)));
-    if (life && p.stance !== false && !p.load && !p.fixed && pose === 'stand' && p.variant === undefined) rec.shown = armsOf(of, body, hash(recs.length * 8.3 + o.seed * 4.1));
+    if (life && p.stance !== false && !p.load && !p.fixed && pose === 'stand' && p.variant === undefined) { const u = hash(recs.length * 8.3 + o.seed * 4.1); rec.shown = veiled && !rec.feet && drapable(of, body) && !isChador(of) ? (u < 0.6 ? 'stand' : 'handsFront') : armsOf(of, body, u); }
+    if (veiled && !rec.feet && !p.load && !p.fixed && p.draped !== false) rec.as = drapedAs(of, body, rec.shown || pose, hash(recs.length * 2.9 + o.seed * 5.3), hash(recs.length * 9.7 + o.seed * 1.1));
     MADE.add(rec.colors); recs.push(rec); return rec;
   };
 
@@ -214,9 +219,17 @@ export function makePeople(opts = {}) {
   const meshes = new Map(), cap = new Map();
   const fine = (lod) => lod === 'near' || lod === 'close';
   const keyOf = (r, lod) => `${r.body}|${r.outfit}|${lod === 'dot' ? r.pose : r.shown || r.pose}|${fine(lod) || isChador(r.outfit) ? r.variant : 0}|${lod}${r.feet && `|${r.feet}`}`;
-  for (const r of recs) { const k = keyOf(r, 'near'); cap.set(k, (cap.get(k) || 0) + 1); }
+  const asKey = (r) => `${r.as.name}|${r.as.mirror ? 1 : 0}|${r.as.veil}`;
+  for (const r of recs) for (const k of [keyOf(r, 'near'), r.as && asKey(r)]) if (k) cap.set(k, (cap.get(k) || 0) + 1);
   const ATTRS = [['iC0', 4], ['iC1', 4], ['iP0', 4], ['iP1', 4]];
   const geoOf = (key) => { const [body, outfit, pose, variant, lod, feet] = key.split('|'); return geometryFor(body, outfit, pose, lod, +variant, feet); };
+  function drapedMesh(r, d) {
+    const key = `${asKey(r)}|${d.lod}`; if (meshes.has(key)) return meshes.get(key);
+    const geo = ownCopy(d.g), n = Math.min(cap.get(asKey(r)), d.lod === 'close' && !lodFixed ? closeMax + 1 : Infinity), dm = drapedMaterial(d.g.userData.meta, mat.userData.uniforms, { roof, hair: d.lod === 'close' && !r.as.veil, veil: r.as.veil }); drapedMats.set(key, dm);
+    for (const [name, sz] of ATTRS) geo.setAttribute(name, new InstancedBufferAttribute(new Float32Array(n * sz), sz));
+    const mesh = new InstancedMesh(geo, dm, n); mesh.count = 0; mesh.frustumCulled = false; mesh.name = key; mesh.onBeforeRender = (gl, _s, cam) => { gl.getDrawingBufferSize(size); mat.userData.uniforms.uPx.value = 2 / (cam.projectionMatrix.elements[5] * size.y); };
+    group.add(mesh); split(mesh).onBeforeRender = mesh.onBeforeRender; const M = { mesh, list: [], meta: d.g.userData.meta }; meshes.set(key, M); return M;
+  }
   function meshOf(r, lod) {
     const key = keyOf(r, lod);
     if (meshes.has(key)) return meshes.get(key);
@@ -247,7 +260,7 @@ export function makePeople(opts = {}) {
   function writeMatrix(r) {
     q4.setFromAxisAngle(UP, r.rot); if (r.lean) q4.multiply(qL.setFromEuler(eL.set(r.lean[0], 0, r.lean[1]))); v3.set(r.x, r.y, r.z); s3.setScalar(r.scale); if (r.wide) { s3.x *= r.wide; s3.z *= 0.5 + 0.5 * r.wide; } m4.compose(v3, q4, s3);
     if (r.bid !== undefined) batch.setMatrixAt(r.bid, m4);
-    if (fine(r.lod)) { r.M.mesh.setMatrixAt(r.idx, m4); r.M.mesh.instanceMatrix.needsUpdate = true; }
+    if (fine(r.lod)) { if (r.M.meta && OLD[r.body]) m4.scale(s3.setScalar(OLD[r.body])); r.M.mesh.setMatrixAt(r.idx, m4); r.M.mesh.instanceMatrix.needsUpdate = true; }
   }
   const legLenOf = (r) => geoOf(keyOf(r, tiers[0] || lodFixed || 'near')).userData.legLen;
   const roofOf = (r) => (roof ? Math.round(15 * Math.min(1, Math.max(0, +(r.indoors ?? (roofAt ? roofAt(r.x, r.y, r.z) : !!inn))))) : 0);
@@ -259,7 +272,8 @@ export function makePeople(opts = {}) {
       r.phase, r.rate, live, L, c.beard, c.hairAmt, (BODIES[r.body].sex === 'f' ? 1 : 0) + ({ older: 2, child: 4 }[BODIES[r.body].age] || 0), c.eye];
   }
   function writeNear(r) {
-    const g = r.M.mesh.geometry, d = personData(r);
+    const g = r.M.mesh.geometry, d = personData(r), mt = r.M.meta;
+    if (mt && r.live && !r.walking && !/walk/.test(r.as.name)) d[10] = packStance({ ...r.stance, amt: r.stance.amt * 0.3, yaw: r.stance.yaw - mt.yaw });   // (these were draped with the weight on one leg and the head turned already)
     ATTRS.forEach(([name], k) => { const at = g.attributes[name]; at.array.set(d.slice(k * 4, k * 4 + 4), r.idx * 4); at.needsUpdate = true; });
     writeMatrix(r);
   }
@@ -268,7 +282,8 @@ export function makePeople(opts = {}) {
     pdata.set(personData(r), r.bid * 16); writeMatrix(r);
   }
   function setLod(r, lod) {
-    if (r.lod === lod) return;
+    const d = fine(lod) && r.as ? drapedAt(r.as, lod) : null, dk = d ? d.lod : ''; if (d === false) r.as = null;
+    if (r.lod === lod && (r.dk || '') === dk) return; r.dk = dk;
     if (fine(r.lod)) {   // out of its instanced mesh: the last one takes its place
       const M = r.M, last = M.list.pop();
       if (last !== r) { M.list[r.idx] = last; last.idx = r.idx; writeNear(last); }
@@ -276,7 +291,7 @@ export function makePeople(opts = {}) {
     }
     r.lod = lod;
     if (fine(lod)) {
-      const M = meshOf(r, lod); r.M = M; r.idx = M.list.length; M.list.push(r); M.mesh.count = M.list.length; writeNear(r);
+      const M = d ? drapedMesh(r, d) : meshOf(r, r.as ? (lodFixed || 'near') : lod); r.M = M; r.idx = M.list.length; M.list.push(r); M.mesh.count = M.list.length; writeNear(r);
       if (batch) batch.setVisibleAt(r.bid, false);
     } else if (lod === 'none') { if (batch) batch.setVisibleAt(r.bid, false); }
     else if (batch) { batch.setGeometryIdAt(r.bid, geoIds.get(keyOf(r, lod))); batch.setVisibleAt(r.bid, true); writeMatrix(r); }
@@ -284,7 +299,7 @@ export function makePeople(opts = {}) {
   const camPos = new Vector3(); let haveCam = false, lastCam = new Vector3(1e9, 0, 0), lodClock = 0;
   if (o.camera) { camPos.copy(o.camera.isVector3 ? o.camera : o.camera.position); haveCam = true; }
   // the few nearest are drawn in full; such a figure takes some 30 ms to make, so one new one at a time
-  const ready = (r) => CACHE.has(`${r.body}|${r.outfit}|${r.shown || r.pose}|close|${r.variant}${r.feet && `|${r.feet}`}`); let waiting = false;
+  const ready = (r) => !!r.as || CACHE.has(`${r.body}|${r.outfit}|${r.shown || r.pose}|close|${r.variant}${r.feet && `|${r.feet}`}`); let waiting = false;
   function assignLod(first) {
     const close = []; waiting = false;
     for (const r of recs) {
@@ -294,6 +309,7 @@ export function makePeople(opts = {}) {
         else {
           const d = Math.hypot(r.x - camPos.x, r.y + 1 - camPos.y, r.z - camPos.z), h = fine(r.lod) ? 1 : -1, h2 = r.lod === 'tiny' ? -1 : 1, h3 = r.lod === 'dot' || r.lod === 'none' ? -1 : 1;
           lod = d < lodNear + h ? 'near' : d < lodFar + h2 * 2 ? 'far' : d < lodDot + h3 * 2 ? 'tiny' : d < lodMax + h3 ? 'dot' : 'none';
+          if (r.as && d < lodNear + 12) drapedAt(r.as, d < lodClose + 3 ? 'close' : 'near');   // on its way before it is needed
           if (d < lodClose + (r.lod === 'close' ? 0.5 : 0)) close.push([d, r]);
         }
       }
@@ -301,11 +317,11 @@ export function makePeople(opts = {}) {
     }
     close.sort((a, b) => a[0] - b[0]); let made = first ? -1 : 0;
     for (const [, r] of close.slice(0, closeMax)) { if (!ready(r)) { if (made > 0) { waiting = true; if (r.lod === 'close') r.want = 'close'; continue; } made++; } r.want = 'close'; }
-    for (const r of recs) if (r.want !== 'close' && r.lod !== r.want) setLod(r, r.want);   // first those who leave, to make room
+    for (const r of recs) if (r.want !== 'close') setLod(r, r.want);   // first those who leave, to make room
     for (const r of recs) if (r.want === 'close') setLod(r, 'close');
-    lastCam.copy(camPos); if (laid) layTablets();
+    lastCam.copy(camPos); heard = news.count; if (laid) layTablets();
   }
-  let laid = false; assignLod(true);
+  let laid = false, heard = 0; assignLod(true);
 
   // contact shadows
   let shadows = null;
@@ -359,6 +375,7 @@ export function makePeople(opts = {}) {
   function update(t, dt = 1 / 60, camera) {
     tNow = t; if (!o.still) mat.userData.uniforms.uTime.value = t;
     if (camera && !lodFixed) { camPos.copy(camera.position); if (!haveCam || camPos.distanceToSquared(lastCam) > 0.25 || waiting) { haveCam = true; assignLod(); } }
+    if (heard !== news.count) assignLod();
     if (o.still) return;
     const known = avoid.on(t);
     if (known && !settled) { settled = true; const was = o.onMove && recs.map((r) => [r.x, r.y, r.z]); if (avoid.settle()) { if (area) placeFollowers(); recs.forEach((r, i) => { if (r.follow) r.y = avoid.y(r, o.ground(r.x, r.z), 9); writeMatrix(r); writeShadow(r, i); cast?.write(r, i); if (was && (was[i][0] !== r.x || was[i][1] !== r.y || was[i][2] !== r.z)) o.onMove(r, i, was[i]); }); layTablets(); } }
@@ -393,7 +410,7 @@ export function makePeople(opts = {}) {
     setSun(dir, strength = 1) { cast?.setSun(dir, strength); },
     setLOD(cam) { camPos.copy(cam.isVector3 ? cam : cam.position); haveCam = true; assignLod(); },
     stats() { let tris = 0, draws = 0; for (const m of group.children) if (m.isInstancedMesh && m.count && m !== shadows && m !== tablets && m !== cast?.mesh) { draws++; const g = m.geometry; tris += ((g.index ? g.index.count : g.attributes.position.count) / 3) * m.count; } if (batch) { draws++; for (const r of recs) if (!fine(r.lod) && r.lod !== 'none') tris += geoOf(keyOf(r, r.lod)).index.count / 3; } return { people: recs.length, draws, tris: Math.round(tris), near: recs.filter((r) => fine(r.lod)).length }; },
-    dispose() { for (const m of group.children) { if (m.isInstancedMesh || m.isBatchedMesh) m.geometry.dispose(); } ptex.dispose(); mat.dispose(); matFar.dispose(); shadows?.material.dispose(); group.removeFromParent(); },
+    dispose() { for (const m of group.children) { if (m.isInstancedMesh || m.isBatchedMesh) m.geometry.dispose(); } ptex.dispose(); mat.dispose(); matFar.dispose(); for (const m of drapedMats.values()) m.dispose(); shadows?.material.dispose(); group.removeFromParent(); },
   };
   globalThis.__crowds?.push(api);   // (only when a check script has asked for them: tools/check-crowd.mjs)
   return api;

@@ -2,6 +2,10 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-26: the court robes closed (by the people library's work)
+- The shared `thobe` worn under the robes came through sleeves, chest and skirt in grey and brown patches near. Under them people now wear the library's close-fitting `underRobe`, and stand
+  without the library's bends (`stance: false`), so robe and body keep together. Looked at by day in the east court, the porch and the hall, and by night. Reviewer: the maker's own eyes only.
+
 ## 2026-12-23: pass 13, after the twelfth independent review
 - **What was missing:** `reviews/2026-12-23-opus-12.md`, section 0. Added: the north-western part of the residence with its fourth, small court (c108 and
   the satellite view; its rooms are inferred); the long wall through the Gate of Darius, as far as the platform goes (height inferred); the
