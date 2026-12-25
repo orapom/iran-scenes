@@ -17,7 +17,7 @@ import { barkOf } from './bagh-e-nazar/barks.js';
 import { atlas } from './bagh-e-nazar/foliage/atlas.js';
 import { NORTH, VIEW, inHall } from './alaeddin-hossein-shrine/plan.js';
 
-function build(ctx) {
+function* build(ctx) {   // (a pause after each sheet and part: the engine opens the scene in slices)
   const t0 = performance.now(), { scene, renderer, camera, lights } = ctx, q = new URLSearchParams(location.search), DEBUG = q.get('debug') === '1';
   scene.fog = new FogExp2(ctx.col.sky3.clone(), 0.00022); camera.near = 0.15; camera.far = 9000;
   const PQ = partsQuery(q), sel = PQ.ids ? resolveParts(PARTS, PQ.ids, PQ.solo) : null, ALONE = !!(sel && sel.main.length);
@@ -25,7 +25,8 @@ function build(ctx) {
   const C = shared(ctx), root = new Group(); root.name = 'alaeddin-hossein-shrine'; scene.add(root);
   // the inside is built a moment after the first frames (or at once when one looks or walks in), so the opening view is quick
   // and the first step inside does not stall (built only on entry, it stopped the page for 4-10 s)
-  const first = PARTS.map((p) => p.meta.id).filter((id) => !LATER.includes(id)), B = buildParts(PARTS, { ctx }, ALONE ? sel.want : first), P = B.out; for (const o of Object.values(P)) root.add(o); skipDark(root); lean(root);
+  const first = PARTS.map((p) => p.meta.id).filter((id) => !LATER.includes(id)), B = { out: {}, times: {} }, P = B.out, sheets = { S: C.M, I: () => inside(ctx).M }; yield;
+  yield* steps(ALONE ? sel.want : first, sheets, (id) => { const L = buildParts(PARTS, { ctx }, [id]); Object.assign(P, L.out); Object.assign(B.times, L.times); }); for (const o of Object.values(P)) root.add(o); skipDark(root); lean(root);
   let hooks = hooksOf(root), done = false; const moved = changed(), empty = emptyOut(), night = (col, n, sky) => { C.S.setNight(n, sky); hooks.applyColors(col, n, sky); C.S.dress(root, n); C.setLamps(C.U.uLamp.value); if (done || ALONE) inside(ctx).light(C.U.uLamp.value); };
   if (ALONE) {
     const metas = sel.main.map((id) => PARTS.find((p) => p.meta.id === id).meta), st = stage(ctx, { metas, groundY: -0.05, view: [0.5, 0.25], night: (col, n) => night(col, n) });
@@ -54,7 +55,7 @@ function build(ctx) {
   speck.frustumCulled = false; speck.userData.noCollide = true; speck.onBeforeRender = (r, s, c) => { if (c.isPerspectiveCamera) { eye.setFromMatrixPosition(c.matrixWorld); c.getWorldDirection(gaze); } }; scene.add(speck); if (P.visitors) P.visitors.userData.eye = eye;
   const AROUND = ['arcade', 'shops', 'court-things', 'streets', 'traffic', 'east-court', 'east-yard', 'car-parks', 'back-grounds', 'yard-trees']; const POSTS = []; let frames = 0; const more = (id) => { const L = buildParts(PARTS, { ctx }, [id]); Object.assign(P, L.out); Object.assign(B.times, L.times); for (const o of Object.values(L.out)) { o.visible = false; root.add(o); skipDark(o); lean(o); floors.push(...(o.userData.floors || [])); } };
   // in small steps (warm.js), some milliseconds a frame, so the page never stands still; who goes in meanwhile waits for them with the view going on (`arriving`)
-  const work = steps(LATER, { S: C.M, I: () => inside(ctx).M }, more), all = (ms) => { const t = performance.now(); do if (work.next().done) return true; while (performance.now() - t < ms); return false; }; let come; const arrived = new Promise((f) => { come = f; });
+  const work = steps(LATER, sheets, more), all = (ms) => { const t = performance.now(); do if (work.next().done) return true; while (performance.now() - t < ms); return false; }; let come; const arrived = new Promise((f) => { come = f; });
   const ensure = () => { if (done) return; all(Infinity); done = true; come(); cull.ready(); POSTS.push(...P.traffic.userData.posts, ...P['yard-trees'].userData.posts); P.traffic.userData.eye = P.pilgrims.userData.eye = P.seminary.userData.garden.userData.eye = eye; shade(); hooks = hooksOf(root); delete root.userData.shrineMats; renderer.shadowMap.needsUpdate = true; if (last_) night(...last_); };
   // a phone's tall opening view is taken from outside the street gate, which would hide the shrine: there it is left out, until one walks
   let tall = false; const walking = () => !tall || eye.distanceTo(PHONE) > 3, PHONE = new Vector3(-2, 3.2, 90);
@@ -69,6 +70,8 @@ function build(ctx) {
     for (const k of AROUND) P[k].visible = out; // the set view sees none of these, on the widest screens either (measured part by part)
     P.observatory.visible = P['roof-plant'].visible = out && !(e.z > 14 && e.y < 9); P.rooms.visible = P.library.visible = true; P.stairs.visible = Math.abs(e.x) < 14 && e.z > 3 && e.z < 40 && e.y < 24; P.seminary.visible = out; const by = (o, r) => { const b = o.userData.box; o.visible = !!b && e.x > b[0] - r && e.x < b[1] + r && e.y < b[3] + 6 && e.z > b[4] - r && e.z < b[5] + r; }; for (const o of P.rooms.children) { by(o, o.name === 'north-hall' ? (e.z < -38 ? 20 : 0) : 22); if (o.name !== 'north-hall' && !out) o.visible = false; } for (const o of P.library.children) if (o.userData.box) by(o, 24);
     { const set = Math.abs(e.x + 4.2) < 1.4 && e.z > 76 && e.z < 78 && gaze.z < -0.97; if (set) for (const k of ['traffic', 'back-grounds', 'east-court', 'car-parks', 'yard-trees', 'streets', 'city', 'seminary', 'kilim']) P[k].visible = false; for (const g of P.visitors.userData.away) g.visible = !set; } };
+  // what cannot be seen from here, this way, is left out: settled with the eye of the very picture being drawn, so nothing comes a frame late
+  const at = new Vector3(), way = new Vector3(); scene.onBeforeRender = (r, s, c, target) => { if (target || !c.isPerspectiveCamera) return; const whole = renderer.shadowMap.needsUpdate; empty(P, whole); if (q.has('allseen')) return; at.setFromMatrixPosition(c.matrixWorld); c.getWorldDirection(way); cull.see(at, whole, way, c, tall); };
   const ms = Math.round(performance.now() - t0); if (DEBUG) { window.__alaeddin = { lean: LOG, warm: WARM, scene, P, times: B.times, ms, sun, C, cull, named, boxes, camera, rule: (e, t) => { eye.copy(e); if (t !== undefined) tall = !!t; show(); }, info: renderer.info, renderer, get mats() { return inside(ctx).M; }, probe: () => import('./alaeddin-hossein-shrine/room-probe.js') }; console.log('alaeddin-hossein-shrine build', ms, 'ms', JSON.stringify(B.times)); }
   // away from the front court the eye opens to the shade: there one looks at sides the sun does not reach (daylight pictures of the court and the town: v-v7203t2-155, v-vwb408k-105.2)
   const open = () => { const e = eye; return done && !indoor && (e.y > 18 || (e.x > 20 && e.z < 34) || (e.z < -10 && e.x > -36)) ? 1 : 0; }, hemi = () => { const k = C.U.uLamp.value; lights.hemi.intensity = MathUtils.lerp(1.05 + 0.95 * yard, 0.42, k) * (1 - 0.62 * room); };
@@ -78,9 +81,9 @@ function build(ctx) {
     update(t, dt, cam) {
       if (cam0) { cam.position.set(cam0[0], cam0[1], cam0[2]); cam.lookAt(cam0[3], cam0[4], cam0[5]); if (cam0[6] && cam.fov !== cam0[6]) { cam.fov = cam0[6]; cam.updateProjectionMatrix(); } }
       tall = !cam0 && cam.aspect < 0.8 && !cam.userData.visitor; if (!cam0 && tall) { const d = [cam.position.x - VIEW.pos[0], cam.position.y - VIEW.pos[1], cam.position.z - VIEW.pos[2]]; cam.position.set(-2 + d[0], 3.2 + d[1], 90 + d[2]); cam.lookAt(-0.3, 13.4, 0); }   // a phone's tall frame: from the far side of the square, so that both minarets stand in it
-      if (!done && (cam0 || (++frames > 8 && frames % 2 === 0 && all(6)))) ensure(); if (cam0) { eye.copy(cam.position); cam.getWorldDirection(gaze); } show(); if (!q.has('allseen')) cull.see(eye, renderer.shadowMap.needsUpdate, gaze, tall); room = cam0 ? indoor : room + (indoor - room) * Math.min(1, dt * 2.5); { const o = open(), y0 = yard; yard = cam0 ? o : yard + (o - yard) * Math.min(1, dt * 1.6); if (y0 !== yard) hemi(); }
+      if (!done && (cam0 || (++frames > 8 && frames % 2 === 0 && all(6)))) ensure(); if (cam0) { eye.copy(cam.position); cam.getWorldDirection(gaze); } show(); room = cam0 ? indoor : room + (indoor - room) * Math.min(1, dt * 2.5); { const o = open(), y0 = yard; yard = cam0 ? o : yard + (o - yard) * Math.min(1, dt * 1.6); if (y0 !== yard) hemi(); }
       { const u = C.uGal.value; u.x = cam0 ? gal : u.x + (gal - u.x) * Math.min(1, dt * 3); }
-      if (done) place(dt); hooks.update(t, dt, cam); empty(P);
+      if (done) place(dt); hooks.update(t, dt, cam);
     },
     applyColors(col, n, sky) {
       last_ = [col, n, sky];

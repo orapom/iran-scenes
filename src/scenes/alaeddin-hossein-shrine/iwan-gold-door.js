@@ -1,6 +1,7 @@
 // The gilt doors at the back of the two side iwans (eitaa-336-1, near; c2017-4, from afar): a pointed opening in a twisted roll of turquoise glaze, all of it lined with beaten brass: a tympanum of leaves and
 // peonies over a thin lintel, a strip on either side, two leaves parted by a turned column. On each leaf a cross and a long cartouche of blue enamel, below them a tall lobed shield. The east one's tympanum has
 // a small even pattern (c2017-4, v-jKi5c). The leaves' lower third is on no picture: the shield goes on in the same way (C).
+import { cable } from './porticos-kit.js';
 import { LatheGeometry, Vector2 } from 'three';
 import { rng } from '../../tex.js';
 import { inside } from './inside.js';
@@ -52,7 +53,7 @@ export function tympanumSheet(k = 1, even = false) {
 // z: the wall it stands before; x: its middle
 export function goldDoor(B, M, N, x, z, east) {
   const o = { ...DOOR, x }, t = (g, d) => g.translate(0, 0, z + d), ty = arch({ ...o, y0: LINTEL }, 16), hw = DOOR.w / 2;
-  B.add(east ? N.iwTymE : N.iwTymW, t(face(ty, [], { u0: x - hw, su: TYM[0], v0: LINTEL, sv: TYM[1] }), 0.03)); B.add(N.rope, t(moulding(arch(o, 16), 0.12, 0.13), 0)); B.add(N.gold, t(moulding(arch({ ...o, w: DOOR.w - 0.05, apex: DOOR.apex - 0.04 }, 16), 0.03, 0.09), 0));
+  B.add(east ? N.iwTymE : N.iwTymW, t(face(ty, [], { u0: x - hw, su: TYM[0], v0: LINTEL, sv: TYM[1] }), 0.03)); B.add(N.cable, t(cable(arch(o, 16), 0.12), 0.07)); B.add(N.gold, t(moulding(arch({ ...o, w: DOOR.w - 0.05, apex: DOOR.apex - 0.04 }, 16), 0.03, 0.09), 0));
   B.add(N.ledgeDark, box(x - hw, x + hw, 0.02, LINTEL, z, z + 0.025)); B.add(N.gold, box(x - hw, x + hw, LINTEL - 0.03, LINTEL + 0.05, z, z + 0.11));
   for (const s of [-1, 1]) { const a = x + s * 0.055, b = a + s * LEAF[0], [l, r] = s < 0 ? [b, a] : [a, b]; B.add(N.iwLeaf, t(face([[l, 0.03], [r, 0.03], [r, LINTEL], [l, LINTEL]], [], { u0: l, su: LEAF[0], v0: 0.03, sv: LEAF[1] }), 0.05)); const e = x + s * hw, [p, q] = s < 0 ? [e, b] : [b, e]; for (let i = 0; i < 2; i++) { const y0 = 0.02 + i * 1.3, y1 = i ? LINTEL : y0 + 1.3; B.add(N.iwTymW, t(face([[p, y0], [q, y0], [q, y1], [p, y1]], [], { u0: x - hw + (i ? 0.7 * s : 0.4 * s), su: TYM[0], v0: y0, sv: TYM[1] }), 0.035)); } B.add(N.gold, box(Math.min(b, b + s * 0.03), Math.max(b, b + s * 0.03), 0.02, LINTEL, z, z + 0.085)); }
   const col = new LatheGeometry([[0.055, 0], [0.055, 0.12], [0.034, 0.17], [0.03, 0.5], [0.042, 0.55], [0.03, 0.6], [0.03, 1.9], [0.046, 1.96], [0.03, 2.02], [0.03, 2.36], [0.055, 2.46], [0.055, 2.58]].map(([r, y]) => new Vector2(r, y)), 14).translate(x, 0.02, z + 0.075); { const q = col.attributes.uv; for (let i = 0; i < q.count; i++) q.setXY(i, 0.3 + q.getX(i) * 0.11, q.getY(i) * 1.84); } B.add(N.iwTymW, col);   // beaten like the leaves

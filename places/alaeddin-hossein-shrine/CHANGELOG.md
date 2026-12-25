@@ -2,6 +2,16 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-25: pass 26, second step: only what lies in sight is drawn; rooms keep their own light; the zarih's cornice, the porticos' cable
+- **Reviewed by:** one judge who did not know which was new, five places old against new: the new one preferred in all five; 4.2 / 5.2 before, 4.7 / 6.0 after (realism / accuracy; `reviews/2026-12-25-pass26-second-judged.md`).
+- **Drawn on a phone's view, before and after** (draws / thousand triangles): set view 316/784, 278/804; start of the walk 458/1379, 358/1120; square 413/1153, 317/955; court 457/1784, 377/1729; tomb 255/713, 176/562; great hall 187/1032, 165/915; east court 218/766, 149/546; street 535/1519, 375/1317.
+- **Script a frame** (`tools/phone-weight.mjs`, slowed processor, two runs each in turn, busy machine): walking 25.6 and 29.9 ms before, 22.8 and 26.8 after; standing 38.7 and 37.9 before, 37.3 and 43.9 after: **no gain while standing**. Going in 27.6 and 34.0 s before, 27.9 and 31.8 after. Textures 886 to 935 MB before, 871 to 909 after. The longest stop while the page opens (8 to 9 s) is as it was: `build()` now runs in slices, but only the coming shared engine makes use of them.
+- **How:** the unseen lists know eight directions round the eye, in cells cut finer, with people's groups in them (`cull.js`, `make-unseen.mjs`); judged by the camera of the very picture drawn (`scene.onBeforeRender`); empty shadow sets only in frames that draw the shadow map; both minaret shafts one mesh. Proof: 135 cells with 8 eyes each; what it missed (thin gratings, the tent, up to 844 of a million pixels) is always drawn now, after which the eastern cells miss 16 pixels at most. By night twelve places are as before but for people, cars and the porticos.
+- **Rooms by the evening** (`indoors.js`): the sky's colour of the hour dyed the rooms as well: from about 16:30 silver was brown and white shirts orange inside the shrine. Only a fifth of it gets in now.
+- **Zarih:** its cornice is a full round swelling (bl17, rf00) instead of a dark slanted board; gold paler and less orange, the silver plinth grey, a faint light from the mirrors in the hollows.
+- **Porticos** (ls27, bl14): a twisted cable round the doorway, plain turquoise edging on the other arches, scrolls about twice as dense, swirls in the clouds.
+- **Left:** script while standing; textures and buffers over the phone budget (shared compression to come); the zarih's posts are too dark and its door enamels too dark a blue; mirrors round it too dark, without the photo's green gleam; portico tile without glaze.
+
 ## 2026-12-25: pass 26, first step: lighter on a phone; minarets, the porch's doors, the orange tree
 - **Reviewed by:** two judges who did not know which was new, twelve places live against new: 4.69 / 5.90 before, 5.04 / 6.25 after (realism / accuracy; `reviews/2026-12-25-pass26-judged.md`, the minarets a second time: from near and by night better, from the court beside a photo at dusk the old one still preferred).
 - **Phone, before and after** (`tools/phone-weight.mjs`, slowed processor, busy machine, two runs each in turn):

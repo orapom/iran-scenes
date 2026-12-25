@@ -2,7 +2,8 @@
 // manteau and scarf, men in shirts and jackets, families; in the inner court, through the way in and over the square,
 // a few sitting on the benches' edge of the bed. None stands close to the opening camera.
 import { Group } from 'three';
-import { makePeople } from '../../lib/people.js';
+import { makePeople as make } from '../../lib/people.js';
+import { takes } from './cull.js';
 import { shared } from './context.js';
 
 export const meta = {
@@ -12,6 +13,7 @@ export const meta = {
   sources: ['src/lib/people/README.md', 'reference photos nd22, nd10, fk3, bl18 (SOURCES.md)'],
   budget: { tris: 150000 },
 };
+const makePeople = (o) => { const s = make(o); takes(s.group, o); return s; };
 export function build(ctx) {
   const { U } = shared(ctx), common = { palette: 'shrine', lod: { near: 10, far: 28 }, still: ctx.STILL, groups: { family: 0.12, pair: 0.25 } }, w = { walk: 0.62, stand: 0.36, phone: 0.02 };
   const sets = [
@@ -33,6 +35,6 @@ export function build(ctx) {
   // two at the water coolers of the east court, one drinking on the court's side, one on the south side
   sets.push(makePeople({ ...common, lod: { near: 15, far: 42 }, seed: 33, points: [[44.35, -4.5, Math.PI / 2, 'stand'], [45.5, -3.3, Math.PI, 'stand']].map(([x, z, rot, pose], i) => ({ x, y: 0.02, z, rot, pose, seed: i + 60 })), move: false }));
   const G = new Group(); G.name = meta.id; for (const s of sets) G.add(s.group); G.userData.away = [4, 5, 6, 7, sets.length - 1].map((i) => sets[i].group);   // those no eye in the set view can see
-  G.userData.update = (t, dt, camera) => { for (const s of sets) s.update(t, dt, G.userData.eye ? { position: G.userData.eye } : camera); };
+  let n = 0; G.userData.update = (t, dt, camera) => { n++; for (const s of sets) if (!s.group.userData.unseen || (n + s.group.id) % 12 === 0) s.update(t, dt, G.userData.eye ? { position: G.userData.eye } : camera); };
   G.userData.applyColors = (col, night) => { const l = U.uLamp.value; for (const s of sets) { s.applyColors(col, night); s.setFill?.(0.34 * l, 0.32 * l, 0.28 * l); } }; return G;
 }

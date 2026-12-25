@@ -11,7 +11,7 @@ import { SIDE } from './plan.js';
 import { Bag, arch, box, face, mirrorX, moulding, quads, reveal } from './kit.js';
 import { place, rect, strip } from './inner-kit.js';
 import { globe, white } from './crystal.js';
-import { DADO, cove, crossArch } from './porticos-kit.js';
+import { DADO, cable, cove, crossArch } from './porticos-kit.js';
 import { byThePier, shoeDesk, shoeStore } from './shoe-desk.js';
 import { porchCarpets } from './carpets-laid.js';
 import { MURAL } from './portico-sheets.js';
@@ -29,16 +29,16 @@ function bay(M, z0, z1, o = {}) {   // one vaulted bay between z0 (south) and z1
   const S = new Bag(), L = z0 - z1, zm = (z0 + z1) / 2; S.add(M.sun, cove(W, L, A.h, A.rise).translate(X, 0, z0));
   // the walls: fine grey scrolls; on a closed wall one great panel with its medallion; the outer wall of the north bay has an arched window instead and a framed notice (ls27)
   for (const s of [-1, 1]) { const T = new Bag(), h = A.h, open = s > 0 && o.window, d = { x: L / 2 - 1.0, w: 0.95, y0: 0.0, spring: 2.35, apex: 2.95 }; T.add(M.greyt, face(rect(-L / 2, L / 2, DADO, h), open ? [arch({ ...d, y0: DADO })] : []));
-    if (open) { for (const [a, b] of [[-L / 2, d.x - d.w / 2], [d.x + d.w / 2, L / 2]]) T.add(M.stone, box(a, b, 0, DADO, -0.02, 0.04)); T.add(M.brickIn, reveal(arch(d), 0, -0.35, false)); T.add(M.pane, face(arch(d), [], { su: 0.32, sv: 0.4 }).translate(0, 0, -0.34)); T.add(M.rope, moulding(arch({ ...d, y0: DADO }), 0.06, 0.03));
+    if (open) { for (const [a, b] of [[-L / 2, d.x - d.w / 2], [d.x + d.w / 2, L / 2]]) T.add(M.stone, box(a, b, 0, DADO, -0.02, 0.04)); T.add(M.brickIn, reveal(arch(d), 0, -0.35, false)); T.add(M.pane, face(arch(d), [], { su: 0.32, sv: 0.4 }).translate(0, 0, -0.34)); T.add(M.turq, moulding(arch({ ...d, y0: DADO }), 0.06, 0.03));
       T.add(M.dark, box(-0.95, -0.05, 1.72, 3.0, 0.02, 0.06)); T.add(M.notice, face(rect(-0.89, -0.11, 1.78, 2.94), [], { u0: -0.89, su: 0.78, v0: 1.78, sv: 1.16 }).translate(0, 0, 0.062)); }
     else { const w = MURAL.w, y = DADO + 0.12; T.add(M.mural, face(rect(-w / 2, w / 2, y, y + MURAL.h), [], { u0: -w / 2, su: w, v0: y, sv: MURAL.h }).translate(0, 0, 0.012)); T.add(M.stone, box(-L / 2, L / 2, 0, DADO, -0.02, 0.04)); }
-    for (const [p, q] of open ? [[-L / 2, d.x - d.w / 2 - 0.06], [d.x + d.w / 2 + 0.06, L / 2]] : [[-L / 2, L / 2]]) { T.add(M.brickIn, box(p, q, DADO, DADO + 0.075, 0, 0.045)); T.add(M.rope, box(p, q, DADO + 0.075, DADO + 0.105, 0, 0.03)); }
+    for (const [p, q] of open ? [[-L / 2, d.x - d.w / 2 - 0.06], [d.x + d.w / 2 + 0.06, L / 2]] : [[-L / 2, L / 2]]) { T.add(M.brickIn, box(p, q, DADO, DADO + 0.075, 0, 0.045)); T.add(M.turq, box(p, q, DADO + 0.075, DADO + 0.105, 0, 0.03)); }
     place(S, T, s > 0 ? -Math.PI / 2 : Math.PI / 2, s > 0 ? A.x1 : A.x0, zm); }
   return S;
 }
 function doorway(M) {   // the way into the south hall: a rope arch, a gilt tympanum and jambs (ls27)
   const S = new Bag(), D = A.door, x = D.x - X, w = D.w, big = { x, w: 2.6, y0: 0, spring: 2.95, apex: 3.98 }, h = 2.75;
-  S.add(M.yellow, face(rect(-W / 2, W / 2, 0, A.h), [arch({ ...big, y0: 0.001 }, 14)])); S.add(M.rope, moulding(arch({ ...big, y0: DADO }, 14), 0.2, 0.1)); S.add(M.rope, reveal(arch(big, 14), 0, -0.3, false));
+  S.add(M.yellow, face(rect(-W / 2, W / 2, 0, A.h), [arch({ ...big, y0: 0.001 }, 14)])); S.add(M.cable, cable(arch({ ...big, y0: DADO }, 14), 0.2)); S.add(M.turq, reveal(arch(big, 14), 0, -0.3, false));
   for (const s of [-1, 1]) { const c = x + s * 1.36; S.add(M.pear, face(rect(c - 0.21, c + 0.21, 3.86, 4.28), [], { u0: c - 0.21, su: 0.42, v0: 3.86, sv: 0.42 }).translate(0, 0, 0.012)); }
   // the gilt tympanum with its turquoise drop, raised rims set with blue-grey cartouches, slim turned columns beside the opening
   const ty = arch({ ...big, y0: h + 0.1 }, 14); S.add(M.tymp, face(ty, [], { u0: x - big.w / 2, su: big.w, v0: h + 0.1, sv: big.w }).translate(0, 0, -0.29)); const ins = (m) => arch({ x, w: big.w - 2 * m, y0: 0, spring: big.spring, apex: big.apex - m * 1.3 }, 14);
@@ -49,7 +49,7 @@ function doorway(M) {   // the way into the south hall: a rope arch, a gilt tymp
   return S;
 }
 export function build(ctx) {
-  const { M } = inside(ctx), H = new Bag('portico'), E = new Bag(), V = new Bag(), G = new Group(), I = SIDE.iwan, a = I.z + I.hw, b = I.z - I.hw, at = { x: SIDE.x - SIDE.iwan.d + 1.7 - X, w: 2.7 }, m = { tile: M.navyt, rope: M.rope, stone: M.stone, spot: M.roundel }; G.name = 'porticos';
+  const { M } = inside(ctx), H = new Bag('portico'), E = new Bag(), V = new Bag(), G = new Group(), I = SIDE.iwan, a = I.z + I.hw, b = I.z - I.hw, at = { x: SIDE.x - SIDE.iwan.d + 1.7 - X, w: 2.7 }, m = { tile: M.navyt, turq: M.turq, stone: M.stone, spot: M.roundel }; G.name = 'porticos';
   place(H, bay(M, A.z0 - 0.01, a + 0.34), 0, 0, 0); place(H, bay(M, b - 0.34, A.z1, { window: true }), 0, 0, 0); place(H, crossArch({ ...m, spot: null }, W, A.h, A.spring, A.apex, 0.34, { ...at, skip: 1 }), 0, X, a + 0.34); place(H, crossArch(m, W, A.h, A.spring, A.apex, 0.34, { ...at, skip: 0 }), 0, X, b); place(H, doorway(M), 0, X, A.z1);
   shoeDesk(V, M); shoeStore(E, M, A.z0 - 0.02); byThePier(V, M, 9.35, 8.05);
   globe(H, M, X, 3.45, 4.9, A.h + A.rise - 0.02); globe(H, M, X, 3.45, -5.9, A.h + A.rise - 0.02);

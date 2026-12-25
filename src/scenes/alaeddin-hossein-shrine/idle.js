@@ -15,12 +15,12 @@ export function changed() {
     if (same) return false; was.set(now); n0 = count; left = 15; return true;
   };
 }
-// (the trees' shadow sets are left alone: they stand at 0 and are filled only while the shadow map is drawn, `onBeforeShadow`)
+// (the trees' shadow sets stand at 0 too, and are filled only while the shadow map is drawn, `onBeforeShadow`: they are handed over in just those pictures, `whole`)
 // by the layers, which nothing else in the scene uses for these meshes, so that `visible` stays the parts' own
 export function emptyOut() {
   let list = [], frame = 0; const KEYS = ['visitors', 'pilgrims', 'pigeons', 'traffic', 'yard-trees', 'palms', 'square'];
-  return (P) => {
-    if (frame++ % 40 === 0) { list = []; for (const k of KEYS) P[k]?.traverse((o) => { if ((o.isInstancedMesh || o.geometry?.isInstancedBufferGeometry) && !Object.hasOwn(o, 'onBeforeShadow')) list.push(o); }); }
-    for (const o of list) { const n = o.isInstancedMesh ? o.count : o.geometry.instanceCount; if (n === 0) o.layers.disable(0); else o.layers.enable(0); }
+  return (P, whole) => {
+    if (frame++ % 40 === 0) { list = []; for (const k of KEYS) P[k]?.traverse((o) => { if (o.isInstancedMesh || o.geometry?.isInstancedBufferGeometry) list.push([o, Object.hasOwn(o, 'onBeforeShadow')]); }); }
+    for (const [o, fills] of list) { const n = o.isInstancedMesh ? o.count : o.geometry.instanceCount; if (n === 0 && !(fills && whole)) o.layers.disable(0); else o.layers.enable(0); }
   };
 }

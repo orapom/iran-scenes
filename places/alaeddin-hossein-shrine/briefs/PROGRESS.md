@@ -733,3 +733,9 @@ P25 complete
 14:57 P26 found by same-view: trees' shadows lost by idle.js (shadow sets stand at count 0), fixed; shaft lozenges fuller; pixel check again, then judges jb on minarets
 15:19 METHOD: going in without a standstill: docs/methods/speed.md (steps, shared programs, picture comparison; trap: shadow sets at count 0)
 15:38 P26 publishing first step (staged copy without the five unpassed drawings)
+15:39 P26 PUBLISHED e0f31bbd first step (lightness of going in, minarets, porch doors, orange tree); next: script time in the court and tomb
+15:42 P26 handover written
+15:46 P26 fresh worker, from handover 1: build() in slices for the shared opening, then fewer draws in the court
+16:06 P26 direction-aware culling (cells cut finer, eight directions; people's groups too), minarets joined, empty sets left out: list being made; porticos: twisted cable, plain turquoise edging, denser scrolls (ls27, bl14) built
+16:58 SHARED: src/lib/sky/grade.js dyes rooms too: toward sunset (17:00) and in the blue hour every lit material inside a building takes the hour's colour, lamps or not: silver turns brown, white shirts orange (our zarih, 17:00 beside 12:00; other scenes with rooms surely alike, reviews taken with theme=day do not see it). Ours: src/scenes/alaeddin-hossein-shrine/indoors.js lets a fifth in for the materials and people of the rooms. Suggestion: the same as a shared call, or a uniform that explore sets when the visitor is under a roof
+17:33 P26 publishing second step

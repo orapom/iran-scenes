@@ -82,6 +82,9 @@ panels too: a strip 1 mm wide left beside a cut-out shuts a way and shows in no 
 - Many patched materials differ only in numbers baked into the shader text. Lift the numbers into uniforms and give materials with the same text one program key (`lean.js`, its table made by `make-lean.mjs`).
 - **Compare pictures of the old and the new build at a dozen spots after every such step.** Leaving out instanced meshes with count 0 took the trees' shadows away: their shadow sets stand at 0 and fill in `onBeforeShadow`. Nothing else had noticed.
 
+**Occlusion lists that know the way one looks (same scene, 25 Dec 2026).** Lists per cell of what can never be seen from it save more when each mesh carries one bit for each eighth of the round: 12 to 32 % fewer draws on a phone's view, walking script about 10 % less, none while standing.
+- Make them from eight upright pictures and one up, one down per eye, then a second round of eyes in between; test with the camera of the very picture drawn (`scene.onBeforeRender`), not with last frame's.
+- Check with random eyes. Gratings and slatted cloths show through gaps a hand wide, now here, now there: leave them out of the lists.
 **A whole landscape by cells (Bishapur, 25 Dec 2026; `src/scenes/bishapur/far/`).** 49 phone views: 5.56 to 1.67 million triangles on average; the gorge 13.2 to 4.2 ms on the graphics card, the opening view only 14.3 to 13.5.
 - A mesh as one index in cells, each with levels made in a worker; the geometry's groups name the cells of this frame. Swap in `scene.onBeforeRender`, back in `onAfterRender`: walk, rays and parts see the mesh whole.
 - Let the first buffers go (`geometry.dispose()`) once the cells have corners of their own: 214 to 136 MB.

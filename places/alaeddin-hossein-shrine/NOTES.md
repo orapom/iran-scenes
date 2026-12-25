@@ -837,3 +837,8 @@ Scale: the bay's width of 2.64 m, 322 px a metre on dh-front-low2 (5472 px). Thi
 | P26-5 | Great iwan's marble | whitish grey with rust veins; its dado rose | B | dh-gold-door, bl11 |
 | P26-6 | Trees beside the clock tower | two broad crowns about 15 m tall rise behind the court's west wall, one lower beside them; an orange tree 5.4 m tall inside the gate | C, by sight lines | mh-16, mh-01, bl08, nd22 |
 | P26-7 | Permission to enter | one text in both frames (the porch, the west iwan): one drawing now serves both | - | P25 rows on the frame |
+| P26-8 | Zarih's cornice | one round swelling between the frieze and the lettered band, 0.26 m high, widest a little above its middle, beaten with palmettes 0.31 m apart | B | bl17, rf00, bl12 |
+| P26-9 | Zarih's colours | mean of bl17: door leaf 133,109,75; cornice 137,105,72; silver posts 112,104,98; plinth 100,85,76 (sRGB, neutral lamplight) | B | bl17 |
+| P26-10 | Portico arches | the doorway's arch carries a twisted cable in turquoise; the others a plain turquoise edging | B | ls27, bl14 |
+| P26-11 | West of the court | the brick building behind the cabins and the crowns behind the wall stand in the scene and show from where mh-16 was taken (about x 20, z 14); the blue hoarding is gone since January 2026 (P25-7) | B | mh-16, mh-01 |
+| P26-12 | East face, left board | a poem of ten lines; legible only in pieces («هزار مرتبه», «شکست بال و پرم», «زیر بار گناهان شکسته شد کمرم», «دعای بی اثرم»); two web searches did not find it; stays without letters | D | bl18 enlarged |
