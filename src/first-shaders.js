@@ -28,7 +28,8 @@ export function firstShaders({ renderer, scene }) {
   function stop() { if (done) return; done = true; if (renderer.render === first) renderer.render = draw; for (const m of extra) m.dispose(); extra.length = 0; }
   renderer.render = first;
 
-  function ask(camera) {
+  function ask(camera) { const t = performance.now(); try { asking(camera); } finally { globalThis.__took?.('first shaders asked for', performance.now() - t); } }
+  function asking(camera) {
     scene.updateMatrixWorld(); if (!camera.parent) camera.updateMatrixWorld();
     const seen = new Frustum().setFromProjectionMatrix(new Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse), camera.coordinateSystem, camera.reversedDepth);
     const all = [], back = [], known = new Map(), was = renderer.getRenderTarget(); let mirror = false;

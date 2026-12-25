@@ -113,11 +113,11 @@ A phone's processor is about four to six times slower than the desk's and its pa
 - **The way in:** a floor wider than 130 m is read first in a patch of 84 m round the visitor, the whole while they walk (`src/explore.js`, by itself). While somebody waits, the card is asked when its own job is done, not when the card is idle.
   First step, same emulation, old/new: Persepolis 24-37 / 6.5 s. `arriving(pos)` holds the visitor as long as the scene says: give null where the floor and walls near by are there (the shrine waited 34 s for rooms nobody was in).
 - **What filled a stop:** the text of `/phone/` names the five longest stops by kind (shader, upload, read, scene update, floor...). Work names itself with `globalThis.__took?.('name', ms)`.
+  26 Dec: the one long stop while opening is **the scene's own `build`** (cpu/6: Kazerun 12.6 s in one step, Nazar 6.2 s, Chogha Zanbil 3.1 s), not shaders: make it a generator and `yield` between and inside parts; no shared code can cut it.
+- **`/phone/`** also has each scene without the light layer (`&fit=0`; `phone-weight.mjs --query fit=0`), a fixed speed test at the start and end of a run (a hot phone shows itself), and the switch of state as last step.
 - **Budget:** `src/numbers/budget.js`; every publish prints what is over it as a warning (`tools/check-phone.mjs`, from `docs/phone-weight.csv`). After a change of weight: `node tools/phone-weight.mjs <base url> <id> --csv docs/phone-weight.csv`.
 - **Same picture?** `node tools/same-view.mjs <id> <old url> <new url> <folder> [--phone] [--night]` compares two builds point by point at spots of the site map. Always run old against old as well: that is the noise. Look at the largest patch, not
   only at the share: a strip of writing lying on a floor was 0.2 % of the points, lost among grain, and two blind reviewers saw it.
-- **`geometry.dispose()` on a shape you keep loses it on phones** (Bishapur, 25 Dec 2026: 72 shapes all zeros): `src/fit/arrays.js` lets the page's copy go some seconds later and can no longer read it back from the card. Before such a
-  dispose touch `attribute.array` and set `attribute.__back = 2` (`src/scenes/bishapur/far/index.js`, `stay`), until the shared code sees to it.
 - **Tried and taken out:** working out the places of still things only now and then. In groups inside groups the turns never met, and new things stayed at the origin; it had saved 0.02 to 0.5 ms a picture.
 
 ## What did not work, and why

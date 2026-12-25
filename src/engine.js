@@ -44,7 +44,7 @@ export function mount(host, sceneDef, opts) { const it = mountSteps(host, sceneD
 export async function mountSoon(host, sceneDef, opts, off = () => false) {   // off(): true when it is not wanted any more (then null)
   const it = mountSteps(host, sceneDef, opts);
   for (;;) {
-    const t = performance.now(); let r; do r = it.next(); while (!r.done && performance.now() - t < (opts.soon?.slice || 8));
+    const t = performance.now(); let r; do { const t1 = performance.now(); r = it.next(); globalThis.__took?.('scene build', performance.now() - t1); } while (!r.done && performance.now() - t < (opts.soon?.slice || 8));
     if (r.done) return r.value;
     await (opts.soon?.slice ? globalThis.scheduler?.yield?.() ?? new Promise((f) => setTimeout(f)) : new Promise((f) => requestAnimationFrame(f))); if (off()) { it.return(); return null; }
   }

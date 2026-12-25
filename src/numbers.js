@@ -4,10 +4,11 @@
 import { meter } from './numbers/meter.js';
 import { read, write, device, deviceText, runText } from './numbers/store.js';
 import { copy } from './numbers/copy.js';
+import { speed } from './numbers/speed.js';
 
 const q = new URLSearchParams(location.search), auto = q.get('auto') === '1';   // auto: a test tool drives, nothing is asked
 const M = meter(), wait = (ms) => new Promise((r) => setTimeout(r, ms)), frame = () => new Promise((r) => requestAnimationFrame(r));
-let r = null, id = '', view = null, box = null;
+let skew = 0, r = null, id = '', view = null, box = null;
 
 const CSS = `.nums{position:fixed;left:12px;right:12px;top:64px;z-index:60;max-width:520px;margin:auto;padding:12px 14px;border-radius:14px;background:#0f1417f2;color:#eef2ee;font:14px/1.6 system-ui,sans-serif;box-shadow:0 6px 30px #0008}
 .nums.small{right:auto;max-width:200px;padding:6px 10px;font-size:12px;pointer-events:none}.nums p{margin:0 0 8px}.nums textarea{width:100%;height:34vh;box-sizing:border-box;font:11px/1.45 ui-monospace,monospace;background:#0006;color:inherit;border:1px solid #fff3;border-radius:8px;padding:8px}
@@ -22,19 +23,23 @@ async function card(say, again) {
 
 const mem = () => { const n = M.N; return { tex: n.tex, texN: n.texN, texMax: n.texMax, buf: n.buf, bufN: n.bufN, bufMax: n.bufMax, rb: n.rb, heap: n.heap, heapMax: n.heapMax, prog: n.prog, sent: n.sent, lost: n.lost, pace: view?.fit?.pics?.stat.pace, small: view?.fit?.pics?.stat.small }; };
 let told = 0;
-function note() { if (!r || r.done) return; r.lived = performance.now(); r.mem = mem(); const c = view?.canvas; if (c) r.canvas = `${c.width}x${c.height}${view.fit?.size.step ? `, moving in ${[1, 0.85, 0.72][view.fit.size.step]} of it` : ""}`; let w = null; for (const [t, ms] of M.frames) if (!w || ms > w.ms) w = { t, ms }; for (const l of M.long) if (!w || l.ms > w.ms) w = l; r.stop = w; if (performance.now() - told > 5000 || r.phase === 'end') { told = performance.now(); r.worst = M.worst(); r.sums = { ...M.sums }; } write(id, r); }
+function note() { if (!r || r.done || r.phase === 'state') return; r.lived = performance.now(); r.mem = mem(); const c = view?.canvas; if (c) r.canvas = `${c.width}x${c.height}${view.fit?.size.step ? `, moving in ${[1, 0.85, 0.72][view.fit.size.step]} of it` : ""}`; let w = null; for (const [t, ms] of M.frames) if (!w || ms > w.ms) w = { t, ms }; for (const l of M.long) if (!w || l.ms > w.ms) w = l; r.stop = w; if (performance.now() - told > 5000 || r.phase === 'end') { told = performance.now(); r.worst = M.worst(); r.sums = { ...M.sums }; } write(id, r); }
 
 // before the scene: a run that was cut off is shown first
 export async function before(place) {
-  id = place; const last = read()[id];
+  id = place + (q.get('fit') === '0' ? ' without the light layer' : ''); const last = read()[id];
+  // the switch of state opens a phone's page anew: the run goes on here (its last step, below)
+  if (last && !last.done && last.phase === 'state' && Date.now() - last.state.at < 300000) { r = last; setInterval(note, 500); return; }
   if (last && !last.done && !auto) await card('این صحنه دفعهٔ پیش نیمه‌کاره بسته شد. لطفاً این متن را کپی کنید و بفرستید. · Last time this scene was cut off: please copy this text.', true);
-  r = { when: Date.now(), phase: 'loading', phases: {}, scripts: performance.now(), done: false }; note(); setInterval(note, 500);
+  const t = performance.now(), s = speed(); skew = performance.now() - t;   // (its time is not the page's)
+  r = { when: Date.now(), phase: 'loading', phases: {}, scripts: t, speed: [s], done: false }; note(); setInterval(note, 500);
   addEventListener('error', (e) => { r.error ??= String(e.message).slice(0, 200); });
 }
 
 const press = (code, on) => dispatchEvent(new KeyboardEvent(on ? 'keydown' : 'keyup', { code, key: code === 'KeyW' ? 'w' : code, bubbles: true }));
 export async function run(getView, map) {
-  view = getView(); r.first = performance.now(); if (!view) { r.error = 'no WebGL'; r.done = true; write(id, r); return; }
+  view = getView(); if (view && r.phase === 'state') { await arrived(); return end(); }
+  r.first = performance.now() - skew; if (!view) { r.error = 'no WebGL'; r.done = true; write(id, r); return; }
   M.clock(view.renderer); const p = panel('small');
   const phase = async (name, say, f) => { r.phase = name; p.textContent = say; note(); await frame(); const a = performance.now(); await f(); r.phases[name] = M.between(a, performance.now()); note(); };
   const x = view.explore, turn = async (s, rate, walk) => {   // walking on and looking round, `rate` radians a second
@@ -54,9 +59,23 @@ export async function run(getView, map) {
         if (!to.length) await turn(6, 0.5, true);
       });
       await phase('standing', 'پایان: ایستاده…', () => wait(5000));
+      const other = document.querySelector('.era button[aria-checked="false"]');   // a place with two states: the switch, where one stands
+      if (other) {
+        note(); r.mem = mem(); const i = x.info(); r.phase = 'state'; r.state = { at: Date.now(), from: view.era, pos: i.pos, before: r.stop }; p.textContent = 'حالت دیگر…'; write(id, r); await frame(); const was = view, t0 = performance.now(); other.click();
+        while (getView() === was && performance.now() - t0 < 120000) await frame();   // (on a phone the page is gone by now)
+        view = getView(); await arrived(t0);
+      }
     }
   } catch (e) { r.error ??= String(e).slice(0, 200); }
-  r.phase = 'end'; note(); r.done = true; write(id, r); window.__numbers = r;
+  end();
+}
+// the other state is there: how long it took, the longest stop meanwhile, how far one was moved, what is in memory now
+async function arrived(from = 0) {
+  const s = r.state; s.ms = Date.now() - s.at; for (let n = 0; n < 40 && view.explore?.state !== 'on'; n++) await wait(100); await wait(4000); let w = 0; for (const [t, ms] of M.frames) if (t >= from) w = Math.max(w, ms); for (const l of M.long) if (l.t >= from) w = Math.max(w, l.ms);
+  const i = view.explore?.info(); s.to = view.era; s.stop = w; s.moved = i?.state === 'on' ? Math.hypot(...i.pos.map((v, k) => v - s.pos[k])) : null; s.mem = mem();
+}
+function end() {
+  const p = panel('small'); if (r.phase !== 'state') { r.phase = 'end'; note(); } r.speed?.push(speed()); r.done = true; write(id, r); window.__numbers = r;
   if (!auto) card('تمام شد. لطفاً متن را کپی کنید و بفرستید. · Done: please copy the text and send it.', false); else p.remove();
 }
 export { M };
