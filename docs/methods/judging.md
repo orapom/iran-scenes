@@ -35,6 +35,13 @@ were too high; "the repeat is too large" was wrong when
 counted (carpets, galleries). Measure on the largest photo first. Take a small odd remark as a lead: "stray letter", "scraps", "black spikes" were real faults that every check had passed. Log each
 finding CONFIRMED or REJECTED with the photo: some are wrong (12 flutes for 20), and a rejected one comes back unless the CHANGELOG says so.
 
+**7. Call the judge bare: the same marks for 45 % less** (measured 25 Dec 2026, three calls against three, the same 63 pictures: 0.22 instead of 0.40 cost units, same marks, as many faults named).
+A plain `claude -p` carries some 50 thousand tokens of rules and services before it opens the first picture. Bare:
+`FORCE_PROMPT_CACHING_5M=1 claude -p "<brief>" --model claude-opus-5-6 --tools "Read,Glob" --allowedTools "Read,Glob" --setting-sources project,local --strict-mcp-config`,
+or `tools/work/judge.sh <folder with the pictures and QUESTION.md>`. The brief must then hold everything the judge has to know. Reviewers were 38 to 58 % of a run's cost: put the saving into more rounds, never into fewer judges or
+pictures. Also from that trial (two jobs, ten blind-judged runs, so hints): marks followed the number of rounds of review and mending more than the way a conversation was cut; one left to grow to
+900 thousand tokens was not worth its price, compaction at about 370 thousand did no harm; a handover to a fresh worker won on birds and lost on farm animals; pass on the mean of three judges, not on one lucky mark.
+
 - "Visible or not?" in numbers: render with a part hidden and shown and count changed pixels (`src/scenes/masjid-al-haram/unseen.js`). A part alone, turned, by day and night on `/parts/` shows holes,
   black discs and blank reliefs that the scene hides.
 
