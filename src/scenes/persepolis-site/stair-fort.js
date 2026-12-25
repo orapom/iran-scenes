@@ -13,6 +13,7 @@ import { gateLampU } from './gate-stone.js';
 import { WEST } from './edge-light.js';
 import { put } from './mudworks.js';
 import { pierFace } from './pier-face.js';
+import { Slots, slotLook } from './pier-slot.js';
 
 const FOOT = -1.2, EDGE = -0.05, e = 0.04;   // e: a finger before the stone parapets of the stair's niche and of the terrace's edge, which the wall takes in; EDGE: over the stone the wall stands on its upper edge, elsewhere it goes into the ground
 export const TOP = 10;
@@ -22,7 +23,7 @@ export const RUNS = [
   { p: [[-10.6 - e, 44.7], [17.4, 44.7], [17.4, 28.1], [29.5, 28.1], [29.5, 16.3], [22.6, 16.3], [22.6, 10.6], [ST.xUp1 - e, 10.6], [ST.xUp1 - e, ST.zEnd - e], [-9 - e, ST.zEnd - e], [-9 - e, 42 - e], [-10.6 - e, 42 - e]], gate: [4, 5], out: [6, 7, 8, 9, 11], on: [7, 8, 9, 10, 11] },
 ];
 export function stairFort(era = 'today') {
-  const site = terraceGroup('fort-stair'); if (era !== 'complete') return site; const w = new SB(), slot = new SB();
+  const site = terraceGroup('fort-stair'); if (era !== 'complete') return site; const w = new SB(), slot = new Slots();
   for (const { p, gate, out: O, on } of RUNS) {
     const P = p.map(([x, z]) => new Vector2(x, z)), turn = ShapeUtils.area(P) > 0 ? 1 : -1, T = ShapeUtils.triangulateShape(P, []);
     for (const [a, b, c] of T) w.q([p[a][0], TOP, p[a][1]], [p[b][0], TOP, p[b][1]], [p[c][0], TOP, p[c][1]], [p[c][0], TOP, p[c][1]], [0, 1, 0], 0.5, 0);
@@ -38,7 +39,7 @@ export function stairFort(era = 'today') {
     });
   }
   const own = { casts: (o) => { o.castShadow = o.receiveShadow = true; }, hook: () => {} };   // it stands in the scene's own sun shadow, beside the gate, in the gate's plaster
-  WEST.also(put(site, own, w, gateGroundMaterial('plaster', { foot: 0, top: TOP }), 'fort-stair-whole')); put(site, own, slot, gateGroundMaterial('beam', { color: 0x2a221b }), 'fort-stair-loopholes', { casts: false, noCollide: true });
+  WEST.also(put(site, own, w, gateGroundMaterial('plaster', { foot: 0, top: TOP }), 'fort-stair-whole')); put(site, own, slot, slotLook(gateGroundMaterial('plaster', { foot: 0, top: TOP })), 'fort-stair-slots', { casts: false, noCollide: true });
   site.updateMatrixWorld(true); gateLampU.gToT.value.copy(site.matrixWorld).invert();   // the plaster asks where the gate's red room is; the gate sets the same, but seen alone this part has no gate
   site.userData.tris = w.tris; return site;
 }

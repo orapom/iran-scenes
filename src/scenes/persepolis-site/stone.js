@@ -232,15 +232,19 @@ export function stoneMaterial(mode = 'wall', opts = {}) {
       vec4 n5 = NZ(RB * gp * 1.9 + bo * 0.3, 1.9), n6 = NZ(RA * gp * 0.45 + bo * 0.2, 0.45);
       ${mode === 'wall' ? `
       // the wall's limestone: dark brown-grey, every block its own tone and its own lean toward grey or brown, a little lighter where the skin came off in shallow scales; nothing runs over the joints but water
-      float tone = 0.82 + 0.3 * fract(bid * 37.1) + (n3.g - 0.5) * 0.2 + (n6.r - 0.5) * 0.16 + (n5.r - 0.5) * 0.24 * (1.0 - smoothstep(0.004, 0.03, fw)) + (n1.g - 0.5) * 0.14;
+      float tone = 0.84 + 0.28 * fract(bid * 37.1) + (n3.g - 0.5) * 0.11 + (n6.r - 0.5) * 0.09 + (n5.r - 0.5) * 0.2 * (1.0 - smoothstep(0.004, 0.03, fw)) + (n1.g - 0.5) * 0.14;
       float hue = clamp(fract(bid * 71.3) * 1.1 - 0.05 + (n3.a - 0.5) * 0.3, 0.0, 1.0);
       #ifdef FRESH
         vec3 c = mix(vec3(0.31, 0.3, 0.285), vec3(0.335, 0.31, 0.27), hue) * (0.72 + 0.28 * tone);
       #else
-        vec3 c = mix(vec3(0.21, 0.194, 0.175), vec3(0.238, 0.19, 0.143), hue) * tone; if (fract(bid * 13.3) > 0.88) c = mix(c, vec3(0.3, 0.255, 0.205), 0.7);
+        vec3 c = mix(vec3(0.224, 0.208, 0.188), vec3(0.244, 0.203, 0.161), hue) * tone; if (fract(bid * 13.3) > 0.88) c = mix(c, vec3(0.31, 0.265, 0.215), 0.7);
+        // (photograph lv-persepolis-terrace-stones) over the buff stone lies a thin cool grey skin, torn open in patches as long as an arm; the stone under it warm, here and there flushed with iron; its face splits in short level cracks
+        { vec2 sk = gp * vec2(0.42, 0.62) + bo * 0.4; float s1 = NZ(sk, 0.62).r * 0.6 + NZ(sk * 3.7 + 0.3, 2.3).g * 0.4, open9 = smoothstep(0.43, 0.6, s1), fe = smoothstep(0.55, 0.72, n1.b * 0.4 + NZ(gp * vec2(0.21, 0.09) + 0.4, 0.21).g * 0.6);
+          c = mix(mix(c, vec3(dot(c, vec3(0.33, 0.45, 0.22))) * vec3(1.03, 1.0, 0.965) * 1.01, 0.38), c * vec3(1.03, 1.0, 0.97), open9); c = mix(c, vec3(0.30, 0.192, 0.118) * tone, 0.08 * fe * open9);
+          float mk9 = 1.0 - smoothstep(0.004, 0.02, fw), cr = NZ(gp * vec2(0.55, 3.4) + bo, 3.4).b, cl = (1.0 - smoothstep(0.0, 0.018 + fw * 2.0, abs(cr - 0.52))) * smoothstep(0.5, 0.62, NZ(gp * vec2(0.9, 1.3) + 0.8, 1.3).a); c *= 1.0 - 0.38 * cl * mk9; }
       #endif
-      float crust = smoothstep(0.55, 0.8, n3.b * 0.6 + n6.a * 0.4) * step(0.45, fract(bid * 5.3)); c = mix(c, vec3(0.115, 0.105, 0.095) * (0.85 + 0.3 * n5.b), crust * 0.4);
-      float flake = smoothstep(0.62, 0.7, n6.g * 0.65 + n3.r * 0.35) * step(fract(bid * 91.7), 0.4); c = mix(c, vec3(0.31, 0.245, 0.18) * (0.9 + 0.2 * n5.g), flake * 0.5);
+      float crust = smoothstep(0.55, 0.8, n3.b * 0.6 + n6.a * 0.4) * step(0.45, fract(bid * 5.3)); c = mix(c, vec3(0.115, 0.105, 0.095) * (0.85 + 0.3 * n5.b), crust * 0.2);
+      float flake = smoothstep(0.62, 0.7, n6.g * 0.65 + n3.r * 0.35) * step(fract(bid * 91.7), 0.4); c = mix(c, vec3(0.33, 0.265, 0.195) * (0.9 + 0.2 * n5.g), flake * 0.35);
       // rain from the top edge: long narrow runs, rust where iron clamps and earth bled, black where water stays; each its own width and length, broken a little at every bed
       float fall = max(vTopY - vWp.y, 0.0), ru = fu + 0.05 * sin(vWp.y * 1.9 + fu) + (n3.g - 0.5) * 0.06, below = step(0.02, fall);
       float run = isFlat || fall > 14.5 ? 0.0 : below * (0.25 + 0.75 * smoothstep(0.42, 0.62, NZ(vec2(ru * 0.029 + 0.7, 0.13), 0.029).b)) * mix(1.0, 0.45, step(abs(tp.y), 37.0)) * (1.0 - smoothstep(0.35, 1.0, fall / (1.2 + 13.0 * NZ(vec2(ru * 0.071, 0.31), 0.071).g * NZ(vec2(ru * 0.37, 0.77), 0.37).r)));
@@ -293,7 +297,7 @@ export function stoneMaterial(mode = 'wall', opts = {}) {
       vec2 pc = floor(gp * 9.0 + bo); float pr0 = h2(pc), pd = length(fract(gp * 9.0 + bo) - 0.5 - (vec2(h2(pc + 1.3), h2(pc + 2.7)) - 0.5) * 0.6);
       float pit = step(0.84, pr0) * smoothstep(0.08 + 0.14 * h2(pc + 5.1), 0.02, pd) * (1.0 - smoothstep(0.003, 0.01, fw));
       c *= 1.0 - 0.45 * pit;
-      diffuseColor.rgb *= c * stoneTone * 1.85;
+      diffuseColor.rgb *= c * stoneTone * 1.85; const float SHADE9 = ${mode === 'wall' ? '1.8' : '1.0'};
       float rough = 0.93 - 0.05 * flake ${mode === 'step' ? '- 0.25 * walk' : ''};`)
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = rough;')
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
@@ -312,7 +316,7 @@ export function stoneMaterial(mode = 'wall', opts = {}) {
         normal = normalize((viewMatrix * vec4(Nw, 0.0)).xyz);
       }`)
       .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
-        reflectedLight.indirectDiffuse += material.diffuseColor * shadeFill(normalize((vec4(normal, 0.0) * viewMatrix).xyz));
+        reflectedLight.indirectDiffuse += material.diffuseColor * shadeFill(normalize((vec4(normal, 0.0) * viewMatrix).xyz)) * SHADE9;
         if (lampK > 0.001) reflectedLight.directDiffuse += material.diffuseColor * lampCol * washAt(vWp, normal) * lampK;`);
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
       uniform float footY; uniform float flightW; uniform float courseH;\n#ifdef FRESH\n#define HOLES false\n#else\n#define HOLES true\n#endif`);

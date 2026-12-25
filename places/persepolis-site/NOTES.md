@@ -535,7 +535,7 @@ Columns: **Then** = built by, page. **Later** = changed or reused. **T / C** = s
 | Unfinished tomb | `tomb-unfinished`; `tomb-quarry` | Darius III, p. 43; s. p. 107 | - | yes / unfinished | same in both |
 | Hall on the southern plain | `south-3`; `south-houses-hall` | Darius I or early Xerxes by its red floors, p. 55, fig. 14 | footings restored | yes / yes | sixteen columns and three porticoes since 23 Dec (we had twelve and none); its court with the stepped parapets: `south-court.js` since 24 Dec |
 | Other buildings there | `south-1` `south-2` `south-4`; `south-houses-stores` `south-houses-house` `south-houses-pavilion` | dug later; no report read: **date unknown**. Kept because the report gives the area to Darius and Xerxes (p. 55) | footings restored | yes / yes | named so on the map |
-| Buildings B, D, G | `south-b` `south-d` `south-g` | Xerxes (Tajvidi, O) | dug 1968-73, under earth again | no / yes since 24 Dec | until then on the map as "buried, not dug, unknown" (`south-5`, `south-6`: they were B and G) |
+| Buildings B, D, G | `south-b` `south-d` `south-g` | Xerxes (Tajvidi, O) | dug 1968-73, today melted ridges (25 Dec) | faint / yes since 24 Dec | until then on the map as "buried, not dug, unknown" (`south-5`, `south-6`: they were B and G) |
 | Plain west of the terrace | `plaza` `avenue` `forecourt-n` `forecourt-s` `west-road` `photo-spot`; `ground` `town` `trees` `people` | unknown; low mounds, p. 55 | all modern | yes / soil, scrub, fields as a guess ("The plain as built") | the emptiness is not knowledge: a label says so |
 | Visitors' and other buildings of today | `visitor-*` `ticket-office` `hotel` `hotel-garden` `show-stand` `west-pavilion` `office-*` `car-shed` `south-yard` `south-old-wall` `south-garden` `south-pool` `south-grove` `south-gateway`; `west-today` `south-today` | - | modern | yes / no | modern |
 | Tent city and its woods | `tent-*` `honour-tent` `dining-tent` `pine-wood-*`; `west-tent-city` `west-woods` | - | woods from 1961, tents 1971 | yes / no | modern |
@@ -799,8 +799,19 @@ The pages were read again on 24 Dec 2026 before anything was changed. "Report" =
 The shade: fig. 68 B "approximates" the wall. Read off the plate and corrected by its paper it is about sRGB 183/184/162; ours is a step lighter, for a plate on yellowed paper darkens (ours). The quarter's walls a little greener, as their report says "green".
 The coat's unevenness, runs and stains: ours. Roof tops are earth, not coat.
 
-**The wall's face.** Piers 2.86 m wide every 5.50 to 5.55 m, a blind slot like an arrow in each (10 to 16 cm wide, 1.30 to 1.50 m high), recesses 35 cm deep and "less than 5 meters high", a niche of three steps in each: M for the Treasury (Report pp. 158 f., fig. 69 A). The report takes it as the
-clue to "the facades of other Persepolitan structures". So it now stands on the southern wall, the wall round the Great Stairway and the northern edge's western stretch (T by the report's word; `pier-face.js`). The dug stretches, the northern bastion and the eastern tower, have plain faces and keep them. The upper row of arrow slots is ours.
+**The wall's face.** Piers 2.86 m wide every 5.50 to 5.55 m, a blind slot like an arrow in each ("The slots" below), recesses 35 cm deep and "less than 5 meters high", a niche of three steps in each: M for the Treasury (Report pp. 158 f., fig. 69 A). The report takes it as the
+clue to "the facades of other Persepolitan structures". So it now stands on the southern wall, the wall round the Great Stairway and the northern edge's western stretch (T by the report's word; `pier-face.js`). The dug stretches, the northern bastion and the eastern tower, have plain faces and keep them. The upper row of slits is ours.
+
+### The slots
+| Where | Fact | Grade, from | Ours |
+|---|---|---|---|
+| Treasury, middle of every pier | like an arrow, HEAD UP; 10 to 16 cm wide, 1.30 to 1.50 m high, cut 50 to 57 cm deep, blind; the foot slopes, its outer edge level with the niches' sill or a little over | M: report 1953, p. 158 | - |
+| The same, drawn | shaft 13 cm, head about 22 cm wide (off the drawing) and 29.5 cm high, 1.33 m of upright shaft, sloping foot 25.5 cm: 1.88 m from lip to point; 53 cm deep | M: fig. 69 A, 1:40; seen in fig. 74 D, E | so built (`pier-slot.js`); the text's 1.30 to 1.50 m fits the upright shaft alone |
+| Inside of it | - | nothing told | the wall's own coat, without paint |
+| Upper row, high on the walls | - | no page has them | A: plain narrow slits; on the walls nobody has dug only |
+| Mountain fort, outside | loopholes in the recesses, many (p. 191: nearly all) stopped with stone and other stuff in antiquity; ochre within, to darken them against sight from outside | M: Tajvidi pp. 189, 191; NO shape given | plain slits 16 cm wide, 1.35 m high (A), most stopped with rubble, the rest open and ochre |
+| Mountain fort, inside | narrow niches shaped like an arrow, about 1 m over the floor, like those on the buildings east of the Treasury; some painted ochre; ornament or for weapons (O) | M: Tajvidi pp. 189, 191 | in the corridor and both rooms, two in three painted; 1.05 m high, 30 cm deep (A) |
+| Colour of the fort's rooms | the green plaster is "the same" as on the terrace and in the southern quarter | M: Tajvidi p. 189 | one greenish grey for all three (24 Dec: the fort and southern quarter were greener) |
 
 **Carved stone.** A thin whitish coat on the dark stone, laid by hand (`stone-coat.js`):
 
@@ -824,11 +835,11 @@ Tajvidi 1976, pp. 188-213; measures off his plan fig. 136 are ours (10 %, scale 
 | Corridor | runs in the middle, 1.40 m at its door, then over a metre wider; bends with the ridge; floor slopes with the hill | M: pp. 189, 192 | 2.2 m wide |
 | Section | walls about 2.5 to 3 m on both sides, 7 to 8 m in all | ours off fig. 136 | 7.6 m |
 | Outer face | pilasters and recesses "like teeth", 2.3 m wide and apart, 0.6 to 1 m deep; slits in the recesses, seats of masonry between pilasters | M: pp. 189, 191; sizes ours off the plan | 0.8 m deep |
-| Slits | filled with stones in antiquity, left as shallow niches, some painted ochre red inside | M: pp. 189, 191; that it was under Xerxes: O | all shown filled and red, like arrows (the inner ones are described so) |
+| Slits | filled with stones in antiquity, left as shallow niches, some painted ochre red inside | M: pp. 189, 191; that it was under Xerxes: O | "The slots" above |
 | Outside | "plastered with white gypsum, with ornament in ochre colour, so that it would tell of its greatness from afar" | M: p. 191 | WHICH ornament is not told: a band under the merlons is ours |
 | Rooms | long vaulted rooms side by side in towers on the outer side; green clay walls; flat roof over the vaults | M: pp. 189-192, 200-204; flat top O | towers 13.5 m broad every 28 m after the dug three; one dug stretch is hollow (after rooms 7 and 8) |
 | Vaults | barrel vaults of mud brick, flattened arches over doors, one pointed arch between rooms 7 and 8 | M: pp. 200-204, figs 158-164 | round barrels; the pointed arch and the stepped vault not built |
-| Height | the eastern walls higher than the western; nothing else told | M; - | 6.2 m, towers about 9 m |
+| Height | the eastern walls higher than the western; nothing else told | M; - | about 6.2 m over the highest ground across the wall, towers 2.6 m more; the tops run with the slope; a breast wall under the merlons |
 
 ### The southern quarter
 Tajvidi 1976, plan fig. 22 (p. 64), walls fig. 25 (p. 68). The printed plan was laid over the satellite by the four buildings standing on both (A, C, E, H): they fit within 1 to 2 m, its southern half moved 5 m north. H fits room for room.
@@ -845,6 +856,14 @@ Tajvidi 1976, plan fig. 22 (p. 64), walls fig. 25 (p. 68). The printed plan was 
 | Three steps down | wall 1 from east to west, face to the south, 1.40 m thick, over 2 m high in the west; wall 2 from north to south just east of D; wall 3 toothed, west of B | M: pp. 72-82, fig. 25 | the ground stands 0.8 and 1.7 m over the lowest part (`south-levels.js`); their lines to 3 m; the pool's 4 m deeper ground not built |
 | Lanes vaulted | "very probably" | O: p. 144 | not built |
 | Date | Xerxes, one plan, work until Darius III | O: pp. 77, 170, 185 f. | A is early Darius I after the dig of 2018: both on the map |
+
+### The southern quarter today (25 December 2026)
+| Thing | Fact | Grade, from | Ours |
+|---|---|---|---|
+| B, D, G | low ridges of melted walls still show, B clearest, G under dense scrub | M that they show: newsletter 19 of the site's base, the picture from the south; faint on the satellite | walls after the plan of 1976, sunk here and there, a hand to a knee high |
+| Track | about 5 m wide, pale, straight along the terrace's own axis from the road southward, between B and G in the west and A in the east | M: the same picture; satellite, 1 m | its points read off the satellite and moved 3 m south as the houses are |
+| Grove, store yard, single trees | a row of dark evergreens at z 505 to 540, a concrete yard with a white-roofed shed and stacks of white panels | M: satellite | heights, kinds (pine), the shed's walls |
+| Porticoes of building A as built | the floors lay above the ground outside | follows from the levels (pp. 72-82) | the low steps down |
 
 ### More from the library
 | Thing | Fact | Grade, from | Ours |

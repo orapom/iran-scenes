@@ -81,7 +81,7 @@ export function landH(x, z, complete = false) {
   { const R2 = Math.hypot(x + 2500, z * 0.8), rim = SS(R2, 9000, 14000);                   // the ranges round the plain, far off
     if (rim > 0) h += rim * (500 + 700 * ridged(nA, x / 2600, z / 2600, 3)) * (0.6 + 0.4 * fbm(nB, x / 5000, z / 5000, 2)); }
   if (complete) {
-    const apron = (1 - SS(Math.abs(z), 12, 35)) * SS(x, -80, -15);
+    const apron = (1 - SS(Math.abs(z), 12, 35)) * SS(x, -80, -15) * (1 - SS(x, 40, 90));   // level before the stair; it ends under the terrace (it used to run on eastward and cut a gorge through the mountain)
     if (z > 390 && z < 490 && x > -20 && x < 165) h -= 1.3 * Math.max(0, 1 - (((x - 72) / 62) ** 2 + ((z - 440) / 30) ** 2) * (0.55 + 1.1 * fbm(nB, x / 19, z / 19, 2)));   // the wet hollow south of the terrace (plain-plan.js, HOLLOW)
     return h + (ST.yPlain - h) * apron;
   }
@@ -191,6 +191,8 @@ export function groundMaterial(mode, complete = false) {
         // normal so they take light and shadow from the sun; the gullies come dark from the mesh (vertex colour).
         float lg = 0.65 * vnh(tp / 210.0) + 0.35 * vnh(tp / 80.0 + 2.9), md = 0.6 * vnh(tp / 55.0 + 3.7) + 0.4 * vnh(tp / 21.0 + 1.1), sm = vnh(tp / 11.0 + 7.3);
         float warp = (lg - 0.5) * 14.0 + (md - 0.5) * 4.0 + (sm - 0.5) * 1.2;
+        // (from near: the beds break off raggedly, block by block)
+        float nr9 = 1.0 - smoothstep(0.08, 0.5, fw); if (nr9 > 0.0) { vec2 bc = floor(tp / 1.7 + vnh(tp / 2.3) * 1.5); warp += nr9 * ((vnh(tp / 3.1 + 5.0) - 0.5) * 3.2 + (h2(bc) - 0.5) * 0.5 + (vnh(tp / 0.6) - 0.5) * 0.7); }
         float yb = vWp.y + tp.x * 0.03 + warp;
         // the thick beds
         float s1 = yb / 17.0, f1 = fract(s1), i1 = floor(s1), fw1 = fwidth(s1), aw1 = clamp(fw1 * 1.2, 0.004, 0.5), vis1 = 1.0 - smoothstep(0.15, 0.45, fw1);
@@ -224,14 +226,14 @@ export function groundMaterial(mode, complete = false) {
         if (lampK < 0.5) for (int k = 0; k < 2; k++) {   // (by night the mountain is too dark to show its grain: skipped)
           float cs = k == 0 ? 5.0 : 2.2; vec2 pq = tp / cs + float(k) * 31.7, pc = floor(pq);
           float pr = h2(pc), dens = (k == 0 ? 0.5 : 0.6) * (0.6 + 0.8 * scree + 0.5 * (1.0 - lg));
-          vec2 po = vec2(h2(pc + 1.3), h2(pc + 2.7)) * 0.6 + 0.2; float d = length(fract(pq) - po) * cs, rad = cs * (0.1 + 0.1 * h2(pc + 4.1));
+          vec2 po = vec2(h2(pc + 1.3), h2(pc + 2.7)) * 0.6 + 0.2; float d = length(fract(pq) - po) * cs, rad = cs * (0.1 + 0.1 * h2(pc + 4.1)); d *= 1.0 + nr9 * ((vnh(tp / (rad * 0.7) + pr * 9.0) - 0.5) * 1.5 + (vnh(tp / (rad * 0.25)) - 0.5) * 0.6);
           float sharp = 1.0 - smoothstep(rad - fw * 0.5, rad + fw * 0.5, d), avg = 3.14 * rad * rad / (cs * cs);
           dark = max(dark, step(pr, dens) * mix(sharp, avg * 4.0, smoothstep(rad * 0.6, rad * 2.5, fw)));
         }
-        rc *= 1.0 - 0.6 * clamp(dark, 0.0, 1.0);
+        rc *= 1.0 - mix(0.6, 0.2, nr9) * clamp(dark, 0.0, 1.0); rc = mix(rc, mix(fresh, weath, 0.45) * (0.75 + 0.5 * vnh(tp / 1.3 + 2.0)), nr9 * (cliff * 0.8 + cl2 * 0.3));
         // the grain of broken rock at the scale of a pixel or two (0.7-6 m here), crisp, each octave only while it
         // is bigger than a pixel, so it never sparkles
-        if (lampK < 0.5) { float gsum = 0.0, sc = 0.7;
+        if (lampK < 0.5) { float gsum = 0.0, sc = 0.7; if (nr9 > 0.0) gsum += nr9 * ((vnh(tp * vec2(5.3, 7.1)) - 0.5) * 0.5 * (1.0 - smoothstep(0.05, 0.2, fw)) + (vnh(tp * vec2(21.0, 17.0)) - 0.5) * 0.4 * (1.0 - smoothstep(0.015, 0.06, fw)));
           for (int k = 0; k < 3; k++) { gsum += (vnh(tp / sc + float(k) * 7.7) - 0.5) * smoothstep(fw * 0.6, fw * 1.6, sc); sc *= 2.6; }
           rc *= 1.0 + gsum * 0.55; }
         // the hollows and ribs from the mesh (the vertex colour carries them: gullies dark, ribs light)

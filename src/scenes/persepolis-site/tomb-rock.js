@@ -4,7 +4,7 @@
 //   cut     the walls of the cut and the two masses over the front: weathered hollows of all sizes, the pick's slanting flakes left only in patches; a grey-brown to near-black skin, rain's runs from the
 //           top edge down, uneven in width and length, tan and rust between them, orange where the rock has broken; a few joints with rounded lips, fewer thin veins, some of them rusty
 //   quarry  level beds and broken faces, short strokes of the tool in patches
-//   crypt   the chambers: pale, hewn, black with soot in the vaults
+//   crypt   the chambers: pale, smoothly dressed, black with soot in the vaults
 // Nothing repeats: each reading of the shared noise picture slides to another place of it from patch to patch (TN below), so its tile is never seen side by side with itself.
 const swap = (s, a, b) => { if (!s.includes(a)) throw new Error('tomb-rock: the shared stone has changed its shape: ' + a.slice(0, 50)); return s.replace(a, b); };
 const between = (s, a, z, b) => { const i = s.indexOf(a), j = s.indexOf(z, i); if (i < 0 || j < 0) throw new Error('tomb-rock: the shared stone has changed its shape: ' + a.slice(0, 50)); return s.slice(0, i) + b + s.slice(j + z.length); };
@@ -106,7 +106,9 @@ const LOOK = /* glsl */`
           #endif
           c = mix(c, vec3(0.53, 0.37, 0.21) * (0.7 + 0.45 * v), 0.6 * brk);
           #ifdef LOOK_CRYPT
-            c = mix(vec3(0.47, 0.395, 0.3), vec3(0.43, 0.32, 0.215), smoothstep(0.4, 0.7, m1.b * 0.5 + m2.r * 0.5)) * v; { float so = smoothstep(1.5, 2.9, tq.y + 1.2 * (m2.g - 0.5)) * 0.75 + 0.5 * smoothstep(-4.2, -6.6, tq.z) * smoothstep(0.9, 1.8, tq.y); so = max(so, 0.8 * smoothstep(0.62, 0.74, TN(vec2(rp.x * 0.35, rp.y * 0.03), 0.35).g) * smoothstep(0.4, 1.4, tq.y)); c = mix(c, vec3(0.055, 0.045, 0.036), clamp(so, 0.0, 0.88)); }
+            // (photograph tombs/cm/65: smoothly dressed, pale, warm below, a grey bloom of lime; the soot of old fires thickens softly toward the vault and hangs down in long veils; rust in thin threads)
+            v = mix(1.0, lum, 0.25) * (0.93 + 0.14 * m3.g); c = mix(vec3(0.49, 0.41, 0.31), vec3(0.45, 0.335, 0.225), smoothstep(0.35, 0.7, m1.b * 0.5 + m2.r * 0.5)); c = mix(c, vec3(0.47, 0.44, 0.385), 0.6 * smoothstep(0.45, 0.7, m1.g * 0.4 + m2.g * 0.4 + m3.r * 0.2)); c *= v;
+            { vec4 vl = TN(vec2(rp.x * 0.3, rp.y * 0.035 + 0.2), 0.3), v2 = TN(vec2(rp.x * 1.1, rp.y * 0.09), 1.1); float hang = 1.7 * (vl.g * 0.65 + v2.r * 0.35 - 0.5), so = 0.86 * smoothstep(0.7, 2.7, tq.y + hang + 0.5 * (m3.b - 0.5)) + 0.3 * smoothstep(-4.2, -6.6, tq.z) * smoothstep(0.7, 1.9, tq.y); c = mix(c, vec3(0.35, 0.19, 0.095) * v, 0.2 * smoothstep(0.52, 0.8, v2.b * 0.6 + vl.b * 0.4) * (1.0 - so)); c = mix(c, vec3(0.07, 0.056, 0.044) * (0.8 + 0.4 * m3.g), clamp(so, 0.0, 0.86)); }
           #endif
         #endif
         // what lies flat: swept, bleached, dust in the hollows; cracked
@@ -124,7 +126,7 @@ export function rockLook(f, kind, { rubble = false, edge = '16.0', runs = 1, dar
       vec2 hq = bend(vec2(dot(vWp, T0), dot(vWp, B0))); float he = max(0.009, gF * 0.9); gH = hewn(hq); vec2 hg = (vec2(hewn(hq + vec2(he, 0.0)), hewn(hq + vec2(0.0, he))) - gH) / he;` : ''}`);
   f = swap(f, 'diffuseColor.rgb *= c;', LOOK.replaceAll('EDGE', edge).replaceAll('RUNK', n(runs)).replaceAll('DARK', n(dark)).replaceAll('JOINTS', n(joints)).replaceAll('VEINS', n(veins)).replaceAll('CELLS', `vec2(${n(cells[0])}, ${n(cells[1])})`).replaceAll('TONE', n(tone)).replaceAll('CRUSTK', n(crusted)).replaceAll('CRUST', n(crust)).replace('#ifdef BAND', band ? '#if 1' : '#if 0').replaceAll('BAND', n(band)) + '\n diffuseColor.rgb *= c;');
   if (hew) f = between(f, 'float h0 = pick(gp);', 'g += (vec2(b.r, b.g) - 0.5) * 0.025;', `g += hg * ${kind === 'cut' ? '0.036' : '0.02'} * (1.0 - smoothstep(0.03, 0.12, gF)) * (1.0 - 0.85 * smoothstep(0.8, 0.97, Ng.y)); g += (vec2(fi.r, fi.b) - 0.5) * 0.4 * (1.0 - smoothstep(0.0012, 0.006, gF)); { vec4 j9 = TN(gp * 0.33 + 0.2, 0.33); g += (j9.rg - 0.5) * 0.3 * (1.0 - 0.85 * smoothstep(0.8, 0.97, Ng.y)); }`);
-  else f = swap(f, '(0.004 + 0.02 * rg) * nr;', '(0.004 + 0.02 * rg) * nr * (1.0 - 0.8 * smoothstep(0.8, 0.97, Ng.y));');
+  else f = swap(f, '(0.004 + 0.02 * rg) * nr;', `(0.004 + ${kind === 'crypt' ? '0.0035' : '0.02'} * rg) * nr * (1.0 - 0.8 * smoothstep(0.8, 0.97, Ng.y));`); if (kind === 'crypt') f = f.replace('* (0.1 + 0.35 * rg) * q', '* (0.1 + 0.1 * rg) * q').replace('* (0.035 + 0.4 * rg)', '* (0.035 + 0.05 * rg)');
   return `#define LOOK_${kind.toUpperCase()}\n${rubble ? '#define LOOK_RUBBLE\n' : ''}` + f;
 }
 export const meta = {

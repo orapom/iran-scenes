@@ -5,6 +5,34 @@ One entry per round of work, newest first. Add the entry in the same commit as t
 Commits are on `origin/main`; brief and log files are in `briefs/`, reviews in `reviews/`. Times are local, from the
 build logs.
 
+## 2026-12-25: the fourth review's ten worst (the worst five, step 3)
+What the ten were: `reviews/2026-12-25-opus-4.md`. In its order:
+- **1 Mountain fort:** the entry below; its corridor runs through its towers again.
+- **2 Unfinished tomb as built:** the carving is back. Its picture is shared by both states, but was handed to "today" alone.
+- **3 Plants in the air:** none over the tombs' cuts, none on the museum's floor.
+- **4 Building A's portico:** stands on a bank with low steps; one can walk in now.
+- **5 Tomb chambers today:** smoothly dressed walls, soot that thickens softly toward the vault, threads of rust (photograph tombs/cm/65); no more camouflage.
+- **6 Insides (in part):** the great hall on the plain is lit by its three doorways; the Gate's room is lighter.
+- **7 Southern quarter today:** B, D and G as melted ridges, the track, the grove, the store yard, thick scrub over G.
+- **8 The terrace's stone:** paler in the shade, a thin grey skin torn open over warm stone, level cracks (photograph lv-persepolis-terrace-stones); fewer dark clouds. Made calmer at the review: less orange, half the grey.
+- **9 Night as built:** the northern fort's outer faces no longer glow orange: the whole block had counted as indoors.
+- **10 Trees and mountain (in part):** pines and cypresses with fine needles that hold at a distance (`trees3d.js`); near rock without dots.
+- **Seen by the builder:** both states by day, opening view by day, evening and night and on the phone, state switch 5 of 5 without errors, walked into A and through the fort's corridor.
+- **Frame time:** beside the version live until now no difference beyond the noise of a busy machine (whichever page was measured second was slower).
+- **Reviewed by:** an independent reviewer (Opus 5.6, built none of it; Codex: unavailable), new beside live, both states, day and night, near views, phone, the list of parts compared. Mended on the way: the great hall on the plain glowed
+  orange-brown by night though no fire burns there (now moonlight through its doorways, and the flutes show); the northern fort's door mouths, and today its roofless footings, were lit as rooms with torches; blue-grey treads before building A;
+  rust in the northern tomb chamber halved. The terrace's stone went to two blind judges on four pairs: first version 4.4/4.9 against 4.7/5.2 for the live one (too orange), the calmer one 5.3/5.4 against 4.3/4.5.
+- **What the judges still see in the wall:** flat faces, joints thin as a ruler's line, the same small flecks again and again; no chipped edges, no cracks with depth.
+- **Left:** daylight in the Tachara, the Treasury, the Hundred Columns and the museum (6); moon shade on west faces (9); broken ledges on Kuh-e Rahmat, whose far bands are still level and even (10); hard shadow edges in the chambers; no new scores.
+
+## 2026-12-25: the arrow slots as they were dug, the fort's tops, no gorge (the worst five, steps 1 and 2)
+- **Arrow slots** (the owner asked why they are there): real recesses after the 1953 report's fig. 69 A, head up, 1.88 m from lip to point, 53 cm deep, the wall's coat inside, with the sun falling in as deep as it would (`pier-slot.js`, new). They were flat dark drawings. The upper row, for which no page has an arrow, is plain slits.
+- **The fort on the mountain:** outside plain slits, most stopped with stone, ochre within; the arrow-shaped niches are inside, in corridor and rooms, as Tajvidi says. Walls run with the slope: no steps in the red band, walls meet at the bends; a breast wall under the merlons.
+- **Mended:** the gorge beside the fort as built (the level ground before the Great Stairway ran on under the terrace and out through the mountain); the round black spots and flat dark patches of the rock seen from near, both states; one greenish grey for terrace, southern quarter and the fort's rooms; stone merlons that stuck out of the wall round the Great Stairway.
+- **Looked into:** the wall that "hangs over the slope" in the fourth review: that camera stood below the ground and looked up through it.
+- **Seen by the builder:** both states by day.
+- **Left:** sizes of the fort's slits and niches are ours; the slots' edges are sharper than those in fig. 74 E.
+
 ## 2026-12-24: a stone-cutters' yard, benches, a wall in the plain (library, steps 4 and 5)
 - **As built, new:** the stone-cutters' yard north of the Army Road with its two unfinished griffin capitals and a dog (`nw-workshop.js`); benches in building A's porticoes and along the sunk court; the block in hall C; the low stone wall 100 m west of the terrace.
 - **Mended:** the ibexes and leopards' court: the statues no longer seem to float (`contact-shade.js`).

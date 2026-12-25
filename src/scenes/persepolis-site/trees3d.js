@@ -78,25 +78,21 @@ function barkTexture() {
 let needleT = null;
 export function needleTexture() {
   if (needleT) return needleT;
-  // pine needles: dense tufts of long thin needles radiating from twig tips, in pale greys (the instance colour gives
-  // the green), with gaps between tufts; the cypress uses it too (its sprays read the same at this distance)
-  const S = 256, c = document.createElement('canvas'); c.width = c.height = S; const g = c.getContext('2d'), r = rng(915);
-  g.lineCap = 'round';
-  const tufts = [];
-  for (let k = 0; k < 34; k++) { const a = r() * 6.28, d = Math.pow(r(), 0.6) * S * 0.38; tufts.push([S / 2 + Math.cos(a) * d, S / 2 + Math.sin(a) * d]); }
-  g.strokeStyle = 'rgba(70,55,40,1)'; g.lineWidth = 2.2;
-  for (const [x, y] of tufts) { g.beginPath(); g.moveTo(S / 2 + (x - S / 2) * 0.4, S / 2 + (y - S / 2) * 0.4); g.lineTo(x, y); g.stroke(); }
-  for (const [x, y] of tufts) {
-    const n = 34 + Math.floor(r() * 16);
-    for (let k = 0; k < n; k++) {
-      const a = r() * 6.28, len = 10 + r() * 14, L = 110 + r() * 110;
-      const ex = x + Math.cos(a) * len, ey = y + Math.sin(a) * len * 0.85;
-      if (ex < 4 || ey < 4 || ex > S - 4 || ey > S - 4) continue;
-      g.strokeStyle = `rgb(${Math.round(L * 0.85)},${Math.round(L)},${Math.round(L * 0.8)})`; g.lineWidth = 1.1 + r() * 0.7;
-      g.beginPath(); g.moveTo(x, y); g.lineTo(ex, ey); g.stroke();
-    }
-  }
-  const t = new CanvasTexture(c); t.colorSpace = SRGBColorSpace; t.minFilter = LinearMipmapLinearFilter; t.anisotropy = 4; return (needleT = t);
+  // pine needles in pairs: thin, a finger long, out of the ends of many short twigs, all leaning the way their twig grows (they looked like broad leaves while they were few and thick); pale greys, the instance colour gives
+  // the green; the cypress uses it too. One card is about 1.7 m wide
+  const S = 512, c = document.createElement('canvas'); c.width = c.height = S; const g = c.getContext('2d'), r = rng(915), tufts = []; g.lineCap = 'round';
+  for (let k = 0; k < 96; k++) { const a = r() * 6.28, d = Math.pow(r(), 0.62) * S * 0.41; tufts.push([S / 2 + Math.cos(a) * d, S / 2 + Math.sin(a) * d * 0.94, a + (r() - 0.5) * 1.6]); }
+  g.strokeStyle = 'rgba(74,58,42,1)'; g.lineWidth = 2; for (const [x, y] of tufts) { g.beginPath(); g.moveTo(S / 2 + (x - S / 2) * 0.62, S / 2 + (y - S / 2) * 0.62); g.lineTo(x, y); g.stroke(); }
+  for (const pass of [0, 1]) for (const [x, y, dir] of tufts) for (let k = 0, n = pass ? 34 : 26; k < n; k++) {
+    const back = r() * 26, bx = x - Math.cos(dir) * back, by = y - Math.sin(dir) * back, a = dir + (r() - 0.5) * (pass ? 1.9 : 3.4), len = (pass ? 20 : 15) + r() * 20, L = (pass ? 125 : 70) + r() * 95, q = (r() - 0.5) * 7, ex = bx + Math.cos(a) * len, ey = by + Math.sin(a) * len; if (ex < 6 || ey < 6 || ex > S - 6 || ey > S - 6) continue;
+    g.strokeStyle = `rgb(${Math.round(L * 0.86)},${Math.round(L)},${Math.round(L * 0.78)})`; g.lineWidth = 1.15 + r() * 0.6; g.beginPath(); g.moveTo(bx, by); g.quadraticCurveTo((bx + ex) / 2 - Math.sin(a) * q, (by + ey) / 2 + Math.cos(a) * q, ex, ey); g.stroke(); }
+  const t = new CanvasTexture(c); t.colorSpace = SRGBColorSpace; t.minFilter = LinearMipmapLinearFilter; t.anisotropy = 4; t.generateMipmaps = false; t.mipmaps = evenMips(c, 0.42); return (needleT = t);
+}
+// smaller and smaller pictures of it in which as much stays solid as in the first (cut at alpha `cut`): thin needles would else vanish with the distance
+function evenMips(c0, cut) {
+  const out = [c0], solid = (d, k) => { let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i] * k > cut * 255) n++; return n / (d.length / 4); }, S0 = c0.width, want = solid(c0.getContext('2d').getImageData(0, 0, S0, S0).data, 1); let from = c0;
+  for (let S = S0 / 2; S >= 1; S /= 2) { const raw = document.createElement('canvas'); raw.width = raw.height = S; const g = raw.getContext('2d', { willReadFrequently: true }); g.drawImage(from, 0, 0, S, S); from = raw; const c = document.createElement('canvas'); c.width = c.height = S; const im = g.getImageData(0, 0, S, S), d = im.data; let lo = 1, hi = 6; for (let i = 0; i < 9; i++) { const k = (lo + hi) / 2; if (solid(d, k) < want) lo = k; else hi = k; } for (let i = 3; i < d.length; i += 4) d[i] = Math.min(255, d[i] * hi); c.getContext('2d').putImageData(im, 0, 0); out.push(c); }
+  return out;
 }
 
 function pineBark() {
@@ -215,8 +211,8 @@ export function trees3d(patchMist = () => {}) {
     // the cypress: a dense spire, flame-shaped, of many small clumps round a hidden stem
     const cypress = (t) => {
       const h = t.h, wind = [t.y, h, r() * 6.28], rb = h * 0.1 * (t.wk || 1);
-      wood.push({ a: new Vector3(t.x, t.y - 0.3, t.z), b: new Vector3(t.x, t.y + h * 0.9, t.z), r0: rb * 0.18, r1: 0, wind, col: [0.35, 0.3, 0.25] });
-      const N = Math.round(h * 10 * (t.wk || 1));
+      wood.push({ a: new Vector3(t.x, t.y - 0.3, t.z), b: new Vector3(t.x, t.y + h * 0.7, t.z), r0: rb * 0.12, r1: 0, wind, col: [0.35, 0.3, 0.25] });
+      const N = Math.round(h * 20 * (t.wk || 1));
       for (let k = 0; k < N; k++) {
         const f = 0.03 + 0.97 * Math.pow(r(), 0.85), rad = rb * Math.min(1, (f + 0.06) / 0.28) * Math.pow(1 - f, 0.75) * 1.15;
         const a = r() * 6.28, dd = rad * Math.sqrt(R(0.35, 1));
@@ -224,7 +220,7 @@ export function trees3d(patchMist = () => {}) {
         d.set(Math.cos(a), 0.35, Math.sin(a)).normalize();
         const k2 = (0.5 + 0.5 * dd / Math.max(0.1, rad)) * 0.6 * R(0.8, 1.12), sun = d.clone().multiplyScalar(0.55 / 0.6);
         q.setFromAxisAngle(up, r() * 6.28);
-        leaves.push({ p, s: Math.max(0.55, rad * 0.9) * R(0.75, 1.1), q: q.clone(), c: [t.tint[0] * k2, t.tint[1] * k2, t.tint[2] * k2], center: new Vector3(t.x, t.y + h * f, t.z), sun, wind: [...wind, r()], needle: true });
+        leaves.push({ p, s: Math.max(0.6, rad * 1.05) * R(0.75, 1.1), q: q.clone(), c: [t.tint[0] * k2, t.tint[1] * k2, t.tint[2] * k2], center: new Vector3(t.x, t.y + h * f, t.z), sun, wind: [...wind, r()], needle: true });
       }
     };
     for (const t of list) {

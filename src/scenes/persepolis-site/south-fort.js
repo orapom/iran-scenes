@@ -10,6 +10,7 @@ import { merlons } from './treasury-timber.js';
 import { SOUTH } from './edge-light.js';
 import { put } from './mudworks.js';
 import { pierFace } from './pier-face.js';
+import { Slots, slotLook } from './pier-slot.js';
 import { casts as shade } from './treasury-stone.js';   // its shadow on the Treasury's street
 import { casts as shade2 } from './hadish-stone.js';   // and on the low yards by the harem
 
@@ -23,7 +24,7 @@ export const STRETCH = [
   { k: 'wall', p: [[138.6, 344.6], [229, 344.6], [229, 348.6], [254, 347.6], [268.4, 341], [268.4, 350.6], [254, 353.7], [218.5, 354.2], [138.6, 355.2]], bare: [4, 8] },
 ];
 export function southFort(era = 'today') {
-  const site = terraceGroup('fort-south'); if (era !== 'complete') return site; const w = new SB(), slot = new SB();
+  const site = terraceGroup('fort-south'); if (era !== 'complete') return site; const w = new SB(), slot = new Slots();
   for (const { k, p, bare } of STRETCH) {
     const y = TOP[k], P = p.map(([x, z]) => new Vector2(x, z)), turn = ShapeUtils.area(P) > 0 ? 1 : -1, T = ShapeUtils.triangulateShape(P, []);
     for (const [a, b, c] of T) w.q([p[a][0], y, p[a][1]], [p[b][0], y, p[b][1]], [p[c][0], y, p[c][1]], [p[c][0], y, p[c][1]], [0, 1, 0], 0.5, 0);
@@ -37,7 +38,7 @@ export function southFort(era = 'today') {
   }
   // the ground in the step of the wall in the east, over the slope's foot
   const fl = new SB(); fl.grid((a, b) => [226 + 42.4 * a, -3.07 + 0.42 * b * Math.min(1, a * 2.5), 342.4 + 7 * b], 14, 4, [0, 1, 0], 0.5, 0); put(site, SOUTH, fl, SOUTH.ground('plaster', { foot: -50, top: 90, color: 0xe2d6c2 }), 'fort-south-ground', { casts: false, noCollide: true });
-  put(site, SOUTH, w, SOUTH.ground('plaster', { foot: -4.2, top: 9 }), 'fort-south-whole').traverse((o) => { if (o.isMesh) { shade(o); shade2(o); } }); put(site, SOUTH, slot, SOUTH.ground('beam', { color: 0x2a221b }), 'fort-south-loopholes', { casts: false, noCollide: true }); site.userData.tris = w.tris; return site;
+  put(site, SOUTH, w, SOUTH.ground('plaster', { foot: -4.2, top: 9 }), 'fort-south-whole').traverse((o) => { if (o.isMesh) { shade(o); shade2(o); } }); put(site, SOUTH, slot, slotLook(SOUTH.ground('plaster', { foot: -4.2, top: 9 })), 'fort-south-slots', { casts: false, noCollide: true }); site.userData.tris = w.tris; return site;
 }
 export const meta = {
   id: 'persepolis-site/south-fort', name: { fa: 'استحکامات جنوبی', en: 'The southern fortification' }, kind: 'building', place: 'persepolis-site', made: 'code',

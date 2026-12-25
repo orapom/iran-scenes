@@ -113,6 +113,14 @@ export const about = {
       en: '**The walls\' colour.** Almost every mud-brick wall of the palaces that was dug has a thin greenish-grey coat, outside as well as inside: the Treasury, the harem, the Apadana and the eastern fortification. The Gate, the Tachara, the Hadish, the Tripylon and the Hall of a Hundred Columns had no such find; they follow the others. White is attested for the garrison, the fort on the mountain and the Treasury\'s open court, and only those are white. The exact shade is a guess.',
     },
     {
+      fa: '**شیارهای پیکانی.** نقاشی یا نشانه نیستند. در میانهٔ هر جرز دیوار بیرونی خزانه شیاری به شکل پیکانِ رو به بالا یافتند، ۱۰ تا ۱۶ سانتی‌متر پهنا، بیش از نیم متر گودی و پشت بسته (گزارش ۱۹۵۳، ص ۱۵۸ و شکل ۶۹: اندازه‌گیری‌شده). کارشان را گزارش نمی‌گوید. روی دیوارهایی که کاویده نشده‌اند به پیروی از خزانه آمده‌اند (نظر همان گزارش). ردیف شکاف‌های سادهٔ بالای این دیوارها هیچ سندی ندارد و حدس ماست.',
+      en: '**The arrow-shaped slots.** They are neither painted nor signs. In the middle of every pier of the Treasury\'s outer wall the diggers found a slot like an arrow pointing up, 10 to 16 cm wide, over half a metre deep and closed behind (report of 1953, p. 158 and fig. 69: measured). What they were for the report does not say. On walls nobody has dug they follow the Treasury (the same report\'s opinion). The row of plain slits high on those walls has no evidence at all: our guess.',
+    },
+    {
+      fa: '**شکاف‌ها و تاقچه‌های باروی کوه.** تجویدی (۱۳۵۵، ص ۱۸۹ و ۱۹۱) بیرون بارو تیرکش‌هایی یافت که بیشترشان را در همان روزگار باستان با سنگ پر کرده بودند و درونشان اخرایی بود تا از بیرون تاریک دیده شود. شکلشان را نمی‌گوید؛ شکاف ساده حدس ماست. تاقچه‌های پیکانی‌شکل درون راهرو و اتاق‌ها بودند، حدود یک متر بالاتر از کف و بعضی به رنگ اخرا (یافتهٔ کاوش). اندازه‌هایشان از ماست.',
+      en: '**Slits and niches of the fort on the mountain.** Outside, Tajvidi (1976, pp. 189, 191) found loopholes, most of them stopped with stone already in antiquity and ochre within, so as to look dark from outside. He gives no shape; the plain slit is our guess. The niches shaped like arrows were INSIDE, in corridor and rooms, about a metre over the floor, some painted ochre (found by the dig). Their sizes are ours.',
+    },
+    {
       fa: '**آجرهای لعابی.** نوار گل‌ها بر بالای دیوارها از روی آجرهای لعابی شوش کشیده شده است. تکه‌هایی از آجر لعابی در تخت جمشید هم یافته‌اند، اما طرح کامل و جای دقیقش را نمی‌دانیم.',
       en: '**The glazed bricks.** The band of rosettes at the top of the walls is drawn after the glazed bricks of Susa. Pieces of glazed brick were found at Persepolis too, but the whole design and its exact place are not known.',
     },

@@ -15,6 +15,8 @@ For ruins and lost buildings. The plan itself: [place.md](place.md). Scores real
   a place estimated without it is the best check. Search old air photos before rebuilding what is gone
   ([sources.md](sources.md), point 7).
 - Persepolis' dating found two buildings later than its date, one missing fortification and modern things on the old map.
+- After every change to what two states share, compare the list of parts with the live version, in both states: meshes, triangles, materials, and whether each picture has reached the graphics card. Persepolis' unfinished
+  tomb lost its carving for a day: the picture it shares with today's state was handed to one state only and freed; meshes, triangles and materials were all the same as before, only the picture's state told it.
 
 ## What did not work, and why
 - **"Dug beside a Sasanian monument, so Sasanian":** Islamic rooms rebuilt as royal ones; then, once taken out, a bare square that looked known to be empty though its old layer was hardly dug.

@@ -167,13 +167,7 @@ export function greatStairway(M, complete = false) {
   if (complete) {
     const level = () => ST.yTop;
     parapetRun(gm, [0, -ST.zTop], [0, ST.zTop], level);
-    for (const s of [-1, 1]) {
-      const end = [[ST.xOut, s * ST.zEnd], [ST.xUp1, s * ST.zEnd]];
-      const back = [[ST.xUp1, s * ST.zTop], [ST.xUp1, s * ST.zEnd]];
-      if (s > 0) end.reverse(); else back.reverse();
-      parapetRun(gm, ...end, level);
-      parapetRun(gm, ...back, level);
-    }
+    // (at the niche's ends and back the mud-brick fortification stands on the stone's edge: stair-fort.js)
   }
   // the top of the inner wall at each end of the top landing, under the steps' first nosing
   const wall = shadowy(new Mesh(withTop(gw.build()), M.wall)), tops = shadowy(new Mesh(gt.build(), M.top)), mer = shadowy(new Mesh(gm.build(), M.wall));

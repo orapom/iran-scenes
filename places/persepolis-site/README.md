@@ -83,7 +83,7 @@ registry of parts (`parts.js`, `apadana.js`, the generic `src/parts.js`).
 | the Treasury's rooms as built | `treasury-stores.js`, `treasury-goods.js`, `treasury-statues.js`, `store-goods.js`, `harem-pegs.js` | each find in its room (NOTES.md, "The Treasury, room by room") |
 | the museum's show walls today | `museum-show.js`, `museum-small-finds.js`, `museum-panels.js` | after the base's round pictures |
 | the fort on the mountain | `mountain-wall.js` (line, today's bank), `mountain-fort.js` (as built) | corridor, towers, pilasters, one stretch with its vaulted inside (explore level `fort`) |
-| the face of undug mud-brick walls | `pier-face.js` | the Treasury's piers, arrow slots, stepped niches |
+| the face of undug mud-brick walls | `pier-face.js`, `pier-slot.js` | the Treasury's piers, stepped niches and arrow slots; the slots are real recesses 53 cm deep whose sunlight is worked out point by point (NOTES.md, "The slots") |
 | the whitish coat on carved stone | `stone-coat.js` | as built only |
 | the fence on the mountain | `mountain-fence.js` | today only |
 | the sunk court of the southern plain | `south-court.js` | parapet, four stairs, two ibexes and two leopards after the dig of 1934 |

@@ -5,11 +5,11 @@ import { inGravel } from './ground.js';
 import { edgeDist, inside, terraceGroup } from './frame.js';
 import { rnd, vn } from './tachara-geo.js';
 import { landY } from './kit.js';
-import { groundAt } from './tomb-land.js';
+import { groundAt, overCut } from './tomb-land.js';
 
 // [x0, x1, z0, z1, a hundred square metres carry]
 const ZONES = [[10, 300, -210, -46, 2.6], [-10, 420, -420, -210, 1.0], [292, 420, -46, 330, 1.1], [262, 330, 330, 420, 0.4]];
-const PLAIN = [[-118, 12, -380, -110, 0.9], [-60, 170, 366, 520, 0.7]], PLAIN_C = [[-430, 12, -760, -562, 1.9], [-34, 12, -380, 420, 0.7], [12, 260, 446, 580, 1.3]];   // the plain itself, today and as built
+const PLAIN = [[-118, 12, -380, -110, 0.9], [-60, 170, 366, 520, 0.7], [-82, -13, 600, 676, 6], [-90, -14, 500, 600, 1.8], [-1, 24, 560, 700, 1.6], [-90, 90, 700, 760, 1.4], [24, 200, 470, 590, 0.9]], PLAIN_C = [[-430, 12, -760, -562, 1.9], [-34, 12, -380, 420, 0.7], [12, 260, 446, 580, 1.3]];   // the plain itself, today (thick over the ruins of G: the satellite) and as built
 // a cushion: stiff thin twigs out of one root, a rounded dense heap; its light is the heap's
 export function cushion(seed, N = 150) {
   const r = rnd(seed), p = [], n = [], c = [], wd = Math.sqrt(150 / N); for (let i = 0; i < N; i++) {
@@ -27,7 +27,7 @@ export function scrubOn(site, spots, name, casts = true) {   // spots: [x, y, z,
   return site;
 }
 export function scrub(era = 'today') {
-  const C = era === 'complete', site = terraceGroup('mount-scrub'), r = rnd(9.4), L = []; for (const [x0, x1, z0, z1, k] of [...ZONES, ...(C ? PLAIN_C : PLAIN)]) { const n = (x1 - x0) * (z1 - z0) / 100 * k * 2; for (let i = 0; i < n; i++) { const x = x0 + r() * (x1 - x0), z = z0 + r() * (z1 - z0), q = r(); if (inside(x, z) || edgeDist(x, z) < (x < 12 ? 24 : 1.6) || (C ? x < 12 && Math.abs(z) < 7 : inGravel(x, z)) || vn(x * 0.045, z * 0.045, 4.4) * 0.7 + vn(x * 0.16, z * 0.16, 8.1) * 0.3 < 0.44 + 0.2 * r()) continue; if (x > 262 && x < 292 && z > 90) continue; L.push([x, (x > 205 ? groundAt : landY)(x, z, C) - 0.06, z, 0.16 + 0.62 * r() * r() + (q > 0.97 ? 0.5 : 0), r()]); } }
+  const C = era === 'complete', site = terraceGroup('mount-scrub'), r = rnd(9.4), L = []; for (const [x0, x1, z0, z1, k] of [...ZONES, ...(C ? PLAIN_C : PLAIN)]) { const n = (x1 - x0) * (z1 - z0) / 100 * k * 2; for (let i = 0; i < n; i++) { const x = x0 + r() * (x1 - x0), z = z0 + r() * (z1 - z0), q = r(); if (inside(x, z) || edgeDist(x, z) < (x < 12 ? 24 : 1.6) || (C ? x < 12 && Math.abs(z) < 7 : inGravel(x, z)) || vn(x * 0.045, z * 0.045, 4.4) * 0.7 + vn(x * 0.16, z * 0.16, 8.1) * 0.3 < 0.44 + 0.2 * r()) continue; if ((x > 262 && x < 292 && z > 90) || x > 292 && overCut(x, z)) continue; L.push([x, (x > 205 ? groundAt : landY)(x, z, C) - 0.06, z, 0.16 + 0.62 * r() * r() + (q > 0.97 ? 0.5 : 0), r()]); } }
   return scrubOn(site, L, 'north-scrub');
 }
 export const meta = {

@@ -24,7 +24,7 @@ export function southLevels(era, landY) {
   const flight = (x, z, dx, dz, wd, hi, lo) => { const n = Math.max(3, Math.round((hi - lo) / 0.17)), r = (hi - lo) / n; for (let i = 0; i < n; i++) { const a = i * 0.34, b = a + 0.36, y = hi - (i + 1) * r + r * 0.02; walk.at((s, h, d) => [x + dx * s - dz * d, h, z + dz * s + dx * d]); walk.box(a, b, lo - 0.4, y, -wd / 2, wd / 2, { skip: '-y' }); } };
   const y = (a, b) => landY(a, b, true); flight(17.6 + T - 0.05, 623, -1, 0, 2.2, y(25, 623) + 0.1, y(14, 623)); flight(-20, 669.4 - T + 0.05, 0, 1, 2.4, y(-20, 662) + 0.1, y(-20, 673));
   w.at((s, h, d) => [s, h, d]); walk.at((s, h, d) => [s, h, d]);
-  put(site, SOUTH, w, SOUTH.green ??= SOUTH.ground('plaster', { foot: -11, top: -4, color: 0xd6e6dc }), 'south-levels-walls'); put(site, SOUTH, walk, SOUTH.ground('plaster', { foot: -50, top: 90, color: 0xc3b496 }), 'south-levels-walk', { casts: false }); return site;
+  put(site, SOUTH, w, SOUTH.green ??= SOUTH.ground('plaster', { foot: -11, top: -4 }), 'south-levels-walls'); put(site, SOUTH, walk, SOUTH.ground('plaster', { foot: -50, top: 90, color: 0xc3b496 }), 'south-levels-walk', { casts: false }); return site;
 }
 export const meta = {
   id: 'persepolis-site/south-levels', name: { fa: 'دیوارهای پله‌پلهٔ برزن جنوبی', en: 'The stepped retaining walls of the southern quarter' }, kind: 'building-part', place: 'persepolis-site', made: 'code',

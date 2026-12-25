@@ -37,6 +37,8 @@ patch on the paving. Light first, then furniture: furnishing alone gave 0.5 at m
 ## What did not work, and why
 - **Night by eye without a photo:** Chogha Zanbil's fell from 7 to 4.5-5.5 in accuracy over passes 17 to 34; a photo already in the folder gave the answer. No photo at all: say so, build from moon, stars and dark ground, add no lamps.
 - **A flat tint for the night, one orange:** 25 % toward a 3000 K white is enough near by.
+- **"Under a roof" taken for "lit by fires":** at Persepolis every point counted as indoors got the torches' warm glow by night, so a hall without a fire, door mouths, a fort's outer walls and even today's roofless footings shone
+  orange. Keep the two apart: how much sky a point sees, and whether a fire burns in that room. A hall without one gets moonlight through its doorways.
 - **Lamps with halos and dark ground below:** rejected twice at Saadabad, once at Shazdeh.
 - **A mirror pool drawn by the clock:** black in every night picture. Count frames.
 - **Black smoke in separate puffs** (carrier wreck, ten reviews).

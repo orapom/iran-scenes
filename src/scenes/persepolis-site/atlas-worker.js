@@ -22,7 +22,8 @@ export async function atlasJob(which, args, A) {
   if (off) return false;
   try { if (!worker) { await (hiring ??= hire()); hiring = null; } } catch (e) { hiring = null; fail(e); } if (off || !worker) return false;
   clearTimeout(timer); const k = ++n, m = await new Promise((ok) => { jobs.set(k, ok); worker.postMessage({ n: k, which, args, small: paper.small }); }); if (!m) return false;
-  if (m.paint) A.paint.take(m.paint, (t) => feed(t, A.era, true), m.zip ?? undefined); A.tex.image.data.set(m.D); feed(A.tex, A.era, true); return true;
+  if (m.paint) A.paint.take(m.paint, (t) => feed(t, A.era, true), m.zip ?? undefined); A.tex.image.data.set(m.D); feed(A.tex, A.era, !A.both);   // (both: one picture for the two states, the unfinished tomb's: whichever view is awake takes it. Kept for "today" alone it never reached the state as built)
+  return true;
 }
 export const meta = {
   id: 'persepolis-site/atlas-worker', name: { fa: 'کارگر نقش‌برجسته‌ها', en: 'The reliefs\' worker' }, kind: 'material', place: 'persepolis-site', made: 'code', sources: ['places/persepolis-site/README.md#no-stops'],

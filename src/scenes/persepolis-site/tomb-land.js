@@ -81,8 +81,8 @@ export function groundAt(x, z, C = false) {
 }
 // ------------------------------------------------------------------ the site's own land goes under this one
 export function fitLand(land, front, C = false) {
-  land?.traverse((o) => { const p = o.geometry?.attributes?.position; if (!p || o.isInstancedMesh || o.userData.fitT) return; o.userData.fitT = true; const turned = o.parent?.name === 'near-land' || o.parent?.name === 'mountain-face', C = Math.cos(Math.PI * 21 / 180), S = Math.sin(Math.PI * 21 / 180); let n = 0;
-    for (let i = 0; i < p.count; i++) { let x = p.getX(i), z = p.getZ(i); if (!turned) { const a = x * C - z * S; z = x * S + z * C; x = a; } if (z < 14 || z > 920 || x < -40 || x > 542) continue;
+  land?.traverse((o) => { const p = o.geometry?.attributes?.position; if (!p || o.isInstancedMesh || o.userData.fitT) return; o.userData.fitT = true; const turned = o.parent?.name === 'near-land' || o.parent?.name === 'mountain-face', co = Math.cos(Math.PI * 21 / 180), S = Math.sin(Math.PI * 21 / 180); let n = 0;
+    for (let i = 0; i < p.count; i++) { let x = p.getX(i), z = p.getZ(i); if (!turned) { const a = x * co - z * S; z = x * S + z * co; x = a; } if (z < 14 || z > 920 || x < -40 || x > 542) continue;
       const k = share(x, z), E = x > 262 || z > 350; if (k <= 0 || !E || (z < 347 && inside(x, z) && x < 262)) continue; const y = p.getY(i), t = groundAt(x, z, C), low = 1.2 + 5 * ss(k, 0.02, 0.4); let q = t - low * Math.min(1, k * 14);
       // and well under the floors where the tombs are cut
       for (const id of ['N', 'S', 'U']) { const [u, w] = toTomb(id, x, z), m = COLLAR[id], far = turned ? 0 : 22; if (Math.abs(u) < 25 + far && w > -20 - far && w < (m.end ?? 27) + 14 + far) q = Math.min(q, TOMB[id].y0 + (id === 'U' ? 4.5 : TOMB[id].court - 4)); } p.setY(i, Math.min(y, q)); n++; }
@@ -111,6 +111,8 @@ export const COLLAR = { N: { u: [-28, 28], w: [-26, 62], end: 37 }, S: { u: [-26
 const inCollar = (x, z, m = 0) => { for (const id of ['N', 'S', 'U']) { const [u, w] = toTomb(id, x, z), k = COLLAR[id]; if (u > k.u[0] + m && u < k.u[1] - m && w > k.w[0] + m && w < k.w[1] - m) return true; } return false; };
 // the edge of the unfinished tomb's quarry: [left, right] of the middle at w (tomb-quarry.js builds what is inside)
 export const pit = (w) => [-(6.2 + 0.1 * w + 1.2 * ss(w, 6, 12)), 6.4 + 0.12 * w];
+// is (x, z) over a tomb's cut (its sides m wider), where the slope's height is only a thought?
+export const overCut = (x, z, m = 0.7) => { for (const i of ['N', 'S']) { const [u, w] = toTomb(i, x, z); if (w > 1.6 && w < COLLAR[i].end + 1) { const c = cut(i, w); if (u > c[0] - m && u < c[1] + m) return true; } else if (w > -2.5 && w <= 1.6 && Math.abs(u) < 11) return true; } const [u, w] = toTomb('U', x, z); if (w > -1.5 && w < 28) { const c = pit(w); if (u > c[0] - m && u < c[1] + m) return true; } return false; };
 export function tombLand(era = 'today') {
   const C = era === 'complete', site = terraceGroup('tomb-land'), L = new Land(C), S = 2.7;
   // the slope in strips, leaving out what the finer meshes round the tombs cover

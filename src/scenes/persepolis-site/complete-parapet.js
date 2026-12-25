@@ -32,13 +32,13 @@ export function freshMats() {
 
 // Work along local +z, with +x into the terrace. Transform the boxes together,
 // including their normals. Seat each merlon on its own length of coping.
-export function parapetRun(gb, a, b, yAt, depth = 0.7) {
+export function parapetRun(gb, a, b, yAt, depth = 0.7, skip = null) {   // skip(x, z): places that carry none (a mud-brick wall stands on them)
   const L = Math.hypot(b[0] - a[0], b[1] - a[1]);
   const ex = (b[0] - a[0]) / L, ez = (b[1] - a[1]) / L;
   const count = Math.max(1, Math.round(L / 0.95)), pitch = L / count;
   const local = new GB();
   for (let i = 0; i < count; i++) {
-    const u = (i + 0.5) * pitch;
+    const u = (i + 0.5) * pitch; if (skip?.(a[0] + ex * u, a[1] + ez * u)) continue;
     const h = (v) => yAt(a[0] + ex * v, a[1] + ez * v);
     const y = Math.max(h(i * pitch), h((i + 1) * pitch)) + 0.32;
     local.box(0, depth, Math.min(h(i * pitch), h((i + 1) * pitch)) - 0.045, y, i * pitch, (i + 1) * pitch, 'ny');

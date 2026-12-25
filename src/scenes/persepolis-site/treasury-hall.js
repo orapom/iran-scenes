@@ -12,6 +12,7 @@ import { STAIRS } from './treasury-walls.js';
 import { ground, lit, casts, hook, plasterWhole, ROOF } from './treasury-stone.js';
 import { HAREM_DOOR } from './street-rooms.js';
 import { taPlain } from './tachara-ground.js';
+import { ARROW, Slots, slotLook } from './pier-slot.js';
 import { NICHES, isApart, nicheCuts } from './harem-plan.js';
 
 const T = (r) => [r[0] + T_AT[0], r[1] + T_AT[0], r[2] + T_AT[1], r[3] + T_AT[1]], Y = (h) => yT + h, has = (r, x, z) => x > r[0] && x < r[1] && z > r[2] && z < r[3], mid = (r) => [(r[0] + r[1]) / 2, (r[2] + r[3]) / 2];
@@ -20,14 +21,14 @@ const HALLS = [[5.25, 72.2, 5.7, 29.6], [5.55, 42.4, 33.7, 74.1], [5.4, 28.75, 7
 const PORCH = [[52.0, 64.87, 47.42, 52.1], [52.0, 64.87, 67.5, 72.16], [47.16, 52.0, 53.1, 66.53], [64.87, 69.57, 53.1, 66.53], [57.4, 61.83, 98.01, 111.34], [51.5, 54.05, 88.11, 92.6], [28.9, 33.4, 112.4, 115.46]];
 export function treasuryHall(era = 'today') {
   const { site, g } = treasuryGroup('treasury-hall'); if (era !== 'complete') return site;
-  const wall = new SB(), wood = new SB(), roof = new SB(), steps = new SB();
+  const wall = new SB(), wood = new SB(), roof = new SB(), steps = new SB(), slots = new Slots();
   // ================================================================ the Treasury
   { const S = (r, h) => ({ r: T(r), y0: Y(-0.6), y1: Y(h) }), hallOf = (x, z) => HALLS.some((h) => has(h, x, z)), topOf = (r) => (hallOf(...mid(r)) ? HT.hall : HT.low), W = 77.6, L = 133.9;
     const adds = [S(T_OUT, HT.low), ...HALLS.map((h) => S(h, HT.hall)), S([0, W, 0, 2.3], HT.wall), S([0, W, L - 2.5, L], HT.wall), S([0, 2.2, 0, L], HT.wall), S([W - 2.3, W, 0, L], HT.wall)];
     const cuts = [...T_ROOMS.map((r) => ({ r: T(r), y0: Y(0), y1: Y(topOf(r)) })), ...[OPEN17, OPEN29, ...PORCH].map((r) => ({ r: T(r), y0: Y(0), y1: Y(HT.low) })), ...T_DOORS.map((r) => ({ r: T(r), y0: Y(0), y1: Y(HT.door) })), ...STAIRS.map((r) => ({ r: T(r), y0: Y(0), y1: Y(HT.low) }))];
     // the outer face: recess 5 m high, the stepped niche in it from half a metre up, the pier's slot; the old outer walls' niches inside the halls
     for (const [r, k] of T_RECESS) { if (k < 4) { cuts.push({ r: T(r), y0: Y(k === 0 ? 0.0 : 0.5), y1: Y(k === 0 ? 4.9 : 4.9 - k * 0.3) }); continue; }
-      cuts.push({ r: T(r), y0: Y(0.5), y1: Y(1.66) }); const u = r[1] - r[0] < 0.2, m = u ? (r[0] + r[1]) / 2 : (r[2] + r[3]) / 2; for (const [a, h0, h1] of [[0.125, 1.66, 1.74], [0.085, 1.74, 1.82], [0.045, 1.82, 1.9]]) cuts.push({ r: T(u ? [m - a, m + a, r[2], r[3]] : [r[0], r[1], m - a, m + a]), y0: Y(h0), y1: Y(h1) }); }   // the slot like an arrow
+      cuts.push({ r: T(r), y0: Y(0.5), y1: Y(0.5 + ARROW.h) }); const q = T(r), u = r[1] - r[0] < 0.3, m = u ? (q[0] + q[1]) / 2 : (q[2] + q[3]) / 2, far = u ? r[2] > L / 2 : r[0] > W / 2, f = u ? T_AT[1] + (far ? L : 0) : T_AT[0] + (far ? W : 0), s = far ? -1 : 1; slots.cut(u ? (a, y, d) => [m + a, y, f + s * d] : (a, y, d) => [f + s * d, y, m + a], Y(0.5), { shape: ARROW, wall }); }   // the slot like an arrow, let into a box cut out for it
     // openings under the halls' eaves, over the low roofs
     HALLS.forEach(([a, b, c, d]) => { for (let x = a + 4.2; x < b - 2; x += 5.53) for (const z of [[c - 0.1, c + 1.95], [d - 2.0, d + 0.1]]) cuts.push({ r: T([x - 0.5, x + 0.5, ...z]), y0: Y(8.2), y1: Y(9.1) }); for (let z = c + 4.2; z < d - 2; z += 5.53) for (const x of [[a - 0.1, a + 2.0], [b - 1.75, b + 0.1]]) cuts.push({ r: T([...x, z - 0.5, z + 0.5]), y0: Y(8.2), y1: Y(9.1) }); });
     shell(wall, cells(adds, cuts, { tol: 0.03 }), { skipUnder: Y(-0.5) });
@@ -55,7 +56,7 @@ export function treasuryHall(era = 'today') {
     const M = (x0, z0, x1, z1, y, n) => merlons(wall, x0, z0, x1, z1, y, n, { p: 0.95, h: 0.7, cope: 0.15 }); M(171.1, 199.4, 171.1, 247, Y(HM.low), [-1, 0]); M(24.9, 299.5, 24.9, 332.45, W, [1, 0]); M(24.9, 332.45, 76, 332.45, W, [0, -1]); M(76, 332.45, 76, 346.3, W, [1, 0]); M(76, 346.3, 139.9, 346.3, W, [0, -1]); M(139.9, 332.45, 139.9, 346.3, W, [-1, 0]); M(139.24, 232.75, 143.7, 232.75, Y(HM.low), [0, -1]); M(159.6, 232.75, 164.09, 232.75, Y(HM.low), [0, -1]);
     wood.box(143.6, 159.7, Y(HM.porch), Y(HM.porch + 0.34), 232.0, 232.4, { id: 0.3 }); roof.box(143.5, 159.8, Y(HM.porch + 0.34), Y(HM.low + 0.15), 231.9, 232.85, {}); }
   const P = (b, m, n, free) => { const o = new Mesh(b.build(), m); o.name = n; casts(o); hook(o); if (free) o.userData.noCollide = true; g.add(o); return o; };
-  P(wall, plasterWhole(), 'treasury-walls-whole'); P(wood, ground('beam', { color: 0xd8cfc6 }), 'treasury-ceilings', true); P(roof, ground('plaster', { foot: -50, top: 90, color: ROOF }), 'treasury-roofs', true); P(steps, ground('plaster', { foot: -50, top: 90, color: 0xc8c6b0 }), 'treasury-ramp', true); rosettes(g);
+  P(wall, plasterWhole(), 'treasury-walls-whole'); { const o = new Mesh(slots.build(), slotLook(plasterWhole())); o.name = 'treasury-slots'; o.userData.noCollide = true; hook(o); g.add(o); } P(wood, ground('beam', { color: 0xd8cfc6 }), 'treasury-ceilings', true); P(roof, ground('plaster', { foot: -50, top: 90, color: ROOF }), 'treasury-roofs', true); P(steps, ground('plaster', { foot: -50, top: 90, color: 0xc8c6b0 }), 'treasury-ramp', true); rosettes(g);
   site.userData.tris = wall.tris + wood.tris + roof.tris; return site;
 }
 // the painted frames of the northern court's doorways: sixteen-petalled rosettes, white and blue on blue between red and white triangles (the report's reconstruction in colour)

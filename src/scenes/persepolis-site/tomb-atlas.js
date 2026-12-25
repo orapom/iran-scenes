@@ -46,7 +46,7 @@ export function tombAtlas(id = 'N', era = 'today') {
   const C = era === 'complete', D = new Uint16Array(W * H * 2), tex = new DataTexture(D, W, H, RGFormat, HalfFloatType);
   tex.wrapS = tex.wrapT = ClampToEdgeWrapping; tex.magFilter = LinearFilter; tex.minFilter = LinearMipmapLinearFilter; tex.generateMipmaps = true; tex.anisotropy = 8;
   if (C) { const h = DataUtils.toHalfFloat(0.5); for (let i = 1; i < D.length; i += 2) D[i] = h; }
-  const A = ATL[K] = { tex, MX, MY, HS, id, era, ready: false, started: false };
+  const A = ATL[K] = { tex, MX, MY, HS, id, era, both: id === 'U', ready: false, started: false };
   A.start = async () => {
     if (A.started) return; A.started = true; performance.mark(`reliefs-tomb${id}-start`); if (await atlasJob('tomb', [id, era], A)) { A.ready = true; performance.mark(`reliefs-tomb${id}-ready`); return; }
     const F = new Float32Array(W * H), Q = new Uint8Array(W * H).fill(C ? 128 : 0), LUT = new Uint16Array(4097); for (let i = 0; i < 4097; i++) LUT[i] = DataUtils.toHalfFloat(i / 4096);

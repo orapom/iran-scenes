@@ -13,6 +13,8 @@ import { rng } from '../../tex.js';
 
 const BAND = 2.6; // depth of the top course band behind the face
 
+// the edge under the fortification round the Great Stairway (stair-fort.js): no stone parapet inside its mud brick
+const onFort = (x, z) => x < 8 && z > -45.5 && z < 44.8 && Math.abs(z) > 10;
 export function terrace(M, groundMat, complete = false) {
   const site = terraceGroup('terrace'), R = rng(455);
   const shadowy = (o) => { o.castShadow = true; o.receiveShadow = true; return o; };
@@ -31,7 +33,7 @@ export function terrace(M, groundMat, complete = false) {
     const L = Math.hypot(b[0] - a[0], b[1] - a[1]), ex = (b[0] - a[0]) / L, ez = (b[1] - a[1]) / L, nx = -ez, nz = ex; // along; outward n
     const l = (p, q, t) => [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t];
     const W = kind === 'w' || kind === 'f';
-    if (complete && kind === 'w') parapetRun(gw, a, b, topH);
+    if (complete && kind === 'w') parapetRun(gw, a, b, topH, 0.7, onFort);
     // the edge in blocks of the top course, 1.4-3.6 m; away from the restored front by the stairway some of the top
     // blocks are gone, leaving a ledge one course down and set back
     let d0 = 0, prev = null;

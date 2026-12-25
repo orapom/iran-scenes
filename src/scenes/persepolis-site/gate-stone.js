@@ -30,7 +30,7 @@ export const GATE_LAMP_GLSL = `${DAY_GLSL}  uniform vec4 gLampP[${GLAMPS}]; unif
     float pass = (1.0 - smoothstep(2.1, 2.4, abs(t.z))) * (1.0 - smoothstep(11.6, 11.9, t.y)) * (smoothstep(21.4, 21.9, t.x) * (1.0 - smoothstep(26.2, 26.8, t.x)) + smoothstep(51.0, 51.5, t.x) * (1.0 - smoothstep(56.0, 56.4, t.x)));
     float dW = length(vec2(t.x - 26.5, t.z) * vec2(1.0, 1.6)), dE = length(vec2(t.x - 51.25, t.z) * vec2(1.0, 1.6)), dS = length(vec2((t.x - 38.875) * 1.6, t.z - 12.375));
     float near = max(max(exp(-dW / 5.5), exp(-dE / 5.5)), exp(-dS / 4.5)) * (1.0 - 0.5 * smoothstep(6.0, 14.0, t.y));
-    return mix(1.0, mix(0.6, 1.0, 1.0 - abs(t.z) / 2.4), pass) * mix(1.0, 0.42 + 1.05 * near, hall);
+    return mix(1.0, mix(0.6, 1.0, 1.0 - abs(t.z) / 2.4), pass) * mix(1.0, 0.62 + 0.95 * near, hall);
   }
   // floodlights: position + power, aim + cos of the cone's edge; light falls off with distance squared, soft cone
   vec3 gateLamps(vec3 P, vec3 Nw) {

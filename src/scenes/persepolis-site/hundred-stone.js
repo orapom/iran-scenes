@@ -15,7 +15,8 @@ import { sunPicture, sunUniforms } from './sun-picture.js';
 export const NLH = 10;   // lamps a light (the Tachara's shader loops over as many)
 const COS = Math.cos(TURN).toFixed(6), SIN = Math.sin(TURN).toFixed(6), f = (x) => Number(x).toFixed(3);
 
-export function makeLight(name, { centre, half, size, far = 420, sky, doors = NO_DOORS, cube = null, tone = null, nightSky = 0.3, torches = null }) {
+export function makeLight(name, { centre, half, size, far = 420, sky, doors = NO_DOORS, cube = null, tone = null, nightSky = 0.3, torches = null, fires = '1.0' }) {   // fires: GLSL, how far a roofed point (p) is lit by a room's fires at night: 0 where no fire was, and near an outer door, where the moonlit sky comes in instead
+  const FIRES = fires === '1.0' ? '1.0' : `taFires(vWp)`;
   const u = sunUniforms(NLH, [1.0, 0.56, 0.25]), bias = 0.05 / far, PIC = sunPicture({ u, size, half, far, centre: () => toSite(...centre) });
   const GLSL = /* glsl */`
   uniform highp sampler2D taSh; uniform mat4 taM; uniform float taOn; uniform vec3 taSun; uniform float taNight; uniform vec4 taLp[${NLH}]; uniform vec4 taLd[${NLH}]; uniform vec3 taLc;
@@ -40,6 +41,7 @@ export function makeLight(name, { centre, half, size, far = 420, sky, doors = NO
     }
     return acc * taLc;
   }
+  ${fires === '1.0' ? '' : `float taFires(vec3 P) { vec3 p = taLoc(P); return ${fires}; }`}
   float taSky(vec3 P) {
     #ifdef TA_ROOF
       vec3 p = taLoc(P); ${sky}
@@ -57,7 +59,7 @@ export function makeLight(name, { centre, half, size, far = 420, sky, doors = NO
       // as built: this limestone dressed smooth and rubbed, less of a mirror than the Tachara's, its veins faint
       if (m.userData.fresh) sh.fragmentShader = sh.fragmentShader.replace('mix(0.16 + 0.06 * d.b, 0.85, rg)', 'mix(0.42 + 0.1 * d.b, 0.88, rg)').replace('c += 0.022 *', 'c += 0.006 *').replace('float fr = 0.035 + 0.6 *', 'float fr = 0.02 + 0.28 *');
       // under the roofs the moonlit sky the shared plaster adds at night does not reach
-      sh.fragmentShader = sh.fragmentShader.replace('if (taNight > 0.001) reflectedLight.directDiffuse', `{ float sk9 = taSky(vWp); if (sk9 != 1.0) reflectedLight.indirectDiffuse *= mix(1.0, ${f(nightSky)}, clamp(taNight, 0.0, 1.0)); ${nightSky < 0.2 ? 'if (sk9 != 1.0) reflectedLight.indirectDiffuse += material.diffuseColor * vec3(0.085, 0.052, 0.028) * clamp(taNight, 0.0, 1.0);' : ''} }\n      if (taNight > 0.001) reflectedLight.directDiffuse`);
+      sh.fragmentShader = sh.fragmentShader.replace('if (taNight > 0.001) reflectedLight.directDiffuse', `{ float sk9 = taSky(vWp); if (sk9 != 1.0) reflectedLight.indirectDiffuse *= mix(1.0, ${f(nightSky)}, clamp(taNight, 0.0, 1.0) * ${FIRES}); ${nightSky < 0.2 ? `if (sk9 != 1.0) reflectedLight.indirectDiffuse += material.diffuseColor * vec3(0.085, 0.052, 0.028) * clamp(taNight, 0.0, 1.0) * ${FIRES};` : ''} }\n      if (taNight > 0.001) reflectedLight.directDiffuse`);
       // instanced stones (the columns): the world place takes the instance's own matrix too
       sh.vertexShader = sh.vertexShader.replace('vWp = (modelMatrix * vec4(transformed, 1.0)).xyz; vWn = normalize(mat3(modelMatrix) * objectNormal);', `
         #ifdef USE_INSTANCING
@@ -68,6 +70,7 @@ export function makeLight(name, { centre, half, size, far = 420, sky, doors = NO
 `);
       sh.fragmentShader = sh.fragmentShader.slice(0, a) + GLSL + sh.fragmentShader.slice(sh.fragmentShader.indexOf('}', b) + 1);
       sh.fragmentShader = setDoors(sh.fragmentShader, doors);
+      if (fires !== '1.0') { const A = '(1.0 - 0.45 * taN.y) * clamp(taNight, 0.0, 1.0);'; if (!sh.fragmentShader.includes(A)) throw new Error('hundred-stone: the fires\' light has changed its shape'); sh.fragmentShader = sh.fragmentShader.replace(A, `(1.0 - 0.45 * taN.y) * clamp(taNight, 0.0, 1.0) * ${FIRES};`); }
     };
     m.customProgramCacheKey = () => ck.call(m) + '-' + name; return m;
   };

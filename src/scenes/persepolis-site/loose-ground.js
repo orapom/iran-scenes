@@ -16,6 +16,7 @@ import { WAYS } from './terrace-soil.js';
 import { toTerrace } from './frame.js';
 import { vn } from './tachara-geo.js';
 import { HC } from './hundred-plan.js';
+import { MUSEUM } from './treasury-plan.js';
 import { whenReady } from './ahead.js';
 
 const SOON = 60, R = 22, CELL = 4, MAXS = 2600, MAXT = 2200, ss = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
@@ -62,7 +63,7 @@ export function looseGround(roots) {
   const at = (x, z, key) => { let hit = false; for (const { W, by, k } of ready) { const L = by.get(key); if (!L) continue; for (let i = 0; i < L.length; i += 3) { const a = L[i] * 3, b = L[i + 1] * 3, c = L[i + 2] * 3, ax = W[a], az = W[a + 2], ux = W[b] - ax, uz = W[b + 2] - az, wx = W[c] - ax, wz = W[c + 2] - az, d = ux * wz - uz * wx; if (Math.abs(d) < 1e-9) continue; const px = x - ax, pz = z - az, s = (px * wz - pz * wx) / d, t = (ux * pz - uz * px) / d; if (s < 0 || t < 0 || s + t > 1) continue; const uy = W[b + 1] - W[a + 1], wy = W[c + 1] - W[a + 1], y = W[a + 1] + s * uy + t * wy; if (hit && y <= out[0]) continue; hit = true; out[0] = y; const f = d < 0 ? 1 : -1; out[1] = (uy * wz - uz * wy) * f; out[2] = Math.abs(d); out[3] = (ux * wy - uy * wx) * f; out[4] = k; } } return hit; };
   // what lies in one cell, always the same: [zone, kind, x, y, z, turn, size, tone, lean x, lean z]
   const fill = (i, j) => { const key = i * 65536 + j, L = []; let s = (Math.imul(i, 73856093) ^ Math.imul(j, 19349663)) >>> 0 || 1; const r = () => { s ^= s << 13; s >>>= 0; s ^= s >>> 17; s ^= s << 5; s >>>= 0; return s / 4294967296; }, A = CELL * CELL;
-    for (let n = 0; n < 1.7 * A * 2; n++) { const kind = n & 1, x = (i + r()) * CELL, z = (j + r()) * CELL, u = r(), size = r(), tone = r(), turn = r() * 6.283; if (!at(x, z, key)) continue; toTerrace(x, 0, z, v); const [y, nx, ny, nz, k] = out, l = Math.hypot(nx, ny, nz), Z = ZONES[k], patch = vn(v.x * 0.23, v.z * 0.23, 3 + kind) * 0.65 + vn(v.x * 0.9, v.z * 0.9, 8 + kind) * 0.35; if (ny / l < 0.72) continue;
+    for (let n = 0; n < 1.7 * A * 2; n++) { const kind = n & 1, x = (i + r()) * CELL, z = (j + r()) * CELL, u = r(), size = r(), tone = r(), turn = r() * 6.283; if (!at(x, z, key)) continue; toTerrace(x, 0, z, v); if (v.x > MUSEUM[0] && v.x < MUSEUM[1] && v.z > MUSEUM[2] - 1 && v.z < MUSEUM[3]) continue; const [y, nx, ny, nz, k] = out, l = Math.hypot(nx, ny, nz), Z = ZONES[k], patch = vn(v.x * 0.23, v.z * 0.23, 3 + kind) * 0.65 + vn(v.x * 0.9, v.z * 0.9, 8 + kind) * 0.35; if (ny / l < 0.72) continue;
       const d = Z[2 + kind](v.x, v.z) / 1.7 * (kind ? 2.6 * ss(0.44, 0.7, patch) : 0.35 + 1.5 * ss(0.4, 0.75, patch)); if (u > d) continue; L.push([k, kind, x, y, z, turn, kind ? 0.055 + 0.15 * size * size * (0.5 + patch) : 0.011 + 0.03 * size ** 3 + (size > 0.985 ? 0.07 : 0), tone, nx / l, nz / l]); }
     return L; };
   const lay = () => { const n = new Map(), ci = Math.floor(eye.x / CELL), cj = Math.floor(eye.z / CELL), c = Math.ceil(R / CELL); let made = 0, whole = true; for (const o of sets) if (o) { o.s.count = 0; o.g.count = 0; }
