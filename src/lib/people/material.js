@@ -89,7 +89,7 @@ vObj = position; vFeat = aFeat; vP1 = iP1;
   else if (slot < 1.5) { pk = iC0.y; rough = 0.6; sheen = 0.25; }
   else if (slot < 2.5) { pk = iC0.z; pk2 = iC0.x; rough = fract(ink); sheen = 0.6; }
   else if (slot < 3.5) { pk = iC0.w; rough = 0.86; sheen = 0.35; }
-  else if (slot < 4.5) { pk = iC1.x; rough = slot > 4.2 ? 0.92 : 0.42; sheen = slot > 4.2 ? 0.35 : 0.0; }
+  else if (slot < 4.5) { pk = iC1.x; rough = slot > 4.2 ? 0.92 : 0.62; sheen = slot > 4.2 ? 0.35 : 0.0; }
   else if (slot < 5.5) { pk = iC1.y; pk2 = iC0.z; rough = 0.8; sheen = 0.45; }
   else if (slot < 6.5) { pk = iC1.z; rough = 0.8; sheen = 0.3; }
   else if (slot < 7.5) { pk = -1.0; rough = slot < 6.7 ? 0.62 : slot > 7.2 ? 0.34 : 0.85; }
