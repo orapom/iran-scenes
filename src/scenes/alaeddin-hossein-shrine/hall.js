@@ -14,7 +14,7 @@ import { STAIR } from './rooms-plan.js';
 import { longWall } from './long-wall.js';
 import { portalWords } from './hall-portal.js';
 import { westWords, wingFace } from './hall-wing.js';
-import { WING_READ, wingBand } from './side-band.js';
+import { wingBand } from './side-band.js';
 
 export const meta = {
   id: 'alaeddin-hossein-shrine/hall', name: { fa: 'شبستان‌های پشت حرم (بیرون)', en: 'The great halls behind (outside)' },
@@ -49,6 +49,6 @@ export function build(ctx) {
   const G = new Group(); G.name = 'hall'; const rf = O.group((m) => m !== M.render); G.add(B.group((m) => m !== M.render), LW.group((m) => m !== M.render), rf);   // the long walls apart: from the square they are not seen, so not drawn
   { const m = westWords(ctx, kw); m.position.x -= SIDE.x; m.position.z += H.z0; G.add(m); } G.userData.roof = [rf];
   for (const s of [1, -1]) { const p = portalWords(ctx, s * (H.z0 - H.butt[1]), s > 0); p.rotation.y = s * Math.PI / 2; p.position.set(s > 0 ? H.xe : H.xw, 0, H.z0); G.add(p); }   // the words of the tall entrances, never mirrored
-  if (WING_READ) G.add(wingBand(ctx));
+  G.add(wingBand(ctx));
   return G;
 }

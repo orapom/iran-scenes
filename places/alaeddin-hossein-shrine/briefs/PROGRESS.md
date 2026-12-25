@@ -674,3 +674,6 @@ METHOD: nine drawers and nine readers in one run: 40 rows in 100 minutes, but th
 05:55 P24 mender done (insan-wing, jumua-west-half, pier-qahir mended; portal33, porch-sun, gift1 are the originals own way); last blind reader at work
 06:00 P24 reader: west band and ya Qahir sound; sura 76 on the halls: three sure faults left, mender mendM at work
 06:36 P24 mender and reader again on sura 76 of the halls: three other sure faults (tall dals, one ain); last mender goes over all 84 words
+06:32 P24 PUBLISHED e89bbce2 fourth step (some thirty texts); sura 76 on the halls held back, live letters stay there
+06:37 P24 live page of e89bbce2 looked at, day and night, nine spots: sound, no console errors
+07:02 P24 sura 76 on the halls read sound at last (five readers, four mendings), hung, looked at; publishing

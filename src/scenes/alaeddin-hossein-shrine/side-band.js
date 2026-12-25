@@ -10,8 +10,6 @@ import { canvas, tex } from './sheets.js';
 import { inscription } from '../../lib/script/inscription.js';
 import FAR from './letters/east-band.far.js';
 import WEST from './letters/jumua-west-half.far.js';
-import * as LETTERS from './letters/bands.js';
-import { draw } from '../../lib/script/ink.js';
 import WING from './letters/insan-wing.far.js';
 
 export const meta = {
@@ -31,12 +29,9 @@ export function sideBandSheet(k = 1) {
   return tex(c, false);
 }
 // the band on the halls' south face beside the east side: the verses before those (which words: proven by its long strokes, NOTES.md): ground and end panel only
-// the drawn band (wingBand) hangs only when it has been read back blind without a fault; until then the letters set from a typeface stand on the sheet
-export const WING_READ = false;
 export function wingBandSheet(k = 1) {
   const W = Math.round(3584 * k), h = Math.round(208 * k), [c, g] = canvas(W, h), P = tilePainter({ W, H: h, w: W / h, h: 1, seed: 7 }); arab(P, P.rect(0, 0, W / h, 1), { ground: '#1f2050', line: '#2f3570', cols: ['#383f82', '#2f3570', '#454c92'], rep: 0.4, weight: 0.8, grid: false }); g.drawImage(P.cv, 0, 0);
-  endPanel(g, W - W / 11.08 * 0.85, 0, W / 11.08 * 0.85, h, true);
-  if (!WING_READ) { const all = 11.08, l = LETTERS.LINES.insanh; g.save(); g.translate((all - 1.0 - l.w) / 2 * W / all, h * 0.03); g.scale(W / all, h / 0.66); draw(g, LETTERS, 'insanh', 0, 0, l.w, l.h, { ink: '#eef0f4', signs: '#b9bfdc', edge: ['#1f2050', 0.006] }); g.restore(); } return tex(c, false);      // the words stand before it (wingBand)
+  endPanel(g, W - W / 11.08 * 0.85, 0, W / 11.08 * 0.85, h, true); return tex(c, false);      // the words stand before it (wingBand)
 }
 // the long band's words, drawn stroke by stroke after the original (letters/insan.draw): 17.8 m from the corner of the halls to the panel of scrolls
 // the west face's band, sura 62: its end at the halls, 62:6 to 62:9 «آمنوا», drawn after the flat picture of 2020 (letters/jumua-west-half.draw); toward the minaret no picture shows the letters well enough: small flowers

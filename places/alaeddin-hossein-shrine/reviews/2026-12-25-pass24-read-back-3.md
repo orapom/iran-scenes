@@ -17,3 +17,4 @@ Readers (Opus 5.6) who drew nothing and were not told the texts read every drawi
 | «يا قاهر» | last letter mended to a plain ra; read again: sound |
 | 33:33, mud house; greetings of the portals | sound |
 | Sura 112, seminary | read; loose places are the tile's own on the film frame |
+| Sura 76:1 to 10, halls' south face | read by five readers, one after another, mended four times (tall dals, an open ain, eyes of ha, teeth, the first ra of «قمطريرا»); the last reading of the whole left one sure fault, the ra, and the stretch with the new ra was read again: sound |

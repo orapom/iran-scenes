@@ -15,6 +15,14 @@
 #   «منكم» the big ring of the mim is the tile's own (both photos: 2570 to 2800, y 700 to 930) and stays; the three leaves in it were ours and are gone. «يشرب» the ba begins with a plain tooth at 7097. «للكافرين» the dots of its ya 32 units left, off the lam.
 #   «سلاسلا»: the last alif added (8908,232 to 9223,708), as the Uthmani text writes the word (سَلَٰسِلَا۟; the simple text and this shrine's other bands: سلاسل). The photo shows no lam-alif there that can be told for sure: a second upright beside the lam (9145, y 30 to 330) belongs to no letter we could name; the slanting alif is ours.
 #   Scars in strokes where the old shapes had crossed them were healed («كان», «وأغلالا»); drops that came too near went, 18 or so new ones fill the gaps.
+# Mended by hand a third time after another blind reader (25 Dec 2026), all 84 words gone through. At every place the photo was looked at again and is too soft to show the letters: all shapes below are ours; no word added or left out.
+#   Dal, dhal: «أعتدنا», «الدهر», «مذكورا» short, a slanting head and a flat foot (before: an upright to the upper line with a bowl); «عباد» without its upturned end. The dot of the dhal of «مذكورا» at 13192,286.
+#   Ain: «فجعلناه» closed, with an eye (11620 to 11706, y 240 to 360); the caps of «أعتدنا» and «عينا» joined to their feet. Its last ha 16 units up, off the tooth of the nun.
+#   Mim: «بسم» and «الرحيم» a closed ring, before them the third tooth of the sin and the tooth of the ya; the dots of that ya now between the words' strokes, off the ra.
+#   Teeth: «يشربون» a third for the shin (8570), its three dots and the ba's dot apart; «الإنسان» twice three plain ones; «شيئا» drawn anew, off the kaf of «يكن»; «بصيرا», «وسعيرا», «تفجيرا», «وأسيرا» a tooth for the ya and after it a ra that runs down flat, without a riser; «مستطيرا» the ra from the base line; «للكافرين» ya and nun moved left (nun three quarters as broad), the ya's tooth out of the lam.
+#   Ra without upturned end: «الرحمن», «الرحيم», «الدهر», «للكافرين», «يشرب», «شره», «قمطريرا» (first), «الأبرار» (first); the last ra of «الأبرار» left of its alif, free of the lam-alif; the ra of «شكورا» a bow (it had the shape of a dal).
+#   Words apart: «منكم» / «شكورا», «من» / «نبتليه», «كان» / «شره» (the latter 28 units left, off the kaf), «يطعمون» / «مسكينا», «إن» / «يشربون». «على» of 76:1 drawn anew, 14060 to 14330, y 20 to 250; the photo's alif of «الإنسان» still crosses its base line.
+#   Dots moved to their own letters: «أتى», «بصيرا» (ba under its tooth), «تفجيرا» (jim 6388,546; ya 6190 and 6238), «يفجرونها» (nun 6222,672), «قمطريرا». The alif of «السبيل» ends at y 640, above the sin of «سميعا». Drops that came too near went, about 54 new ones fill the gaps.
 # word | source band @ its x there | breadth, height | base line | centre x
 word 32 1:1 بِسْمِ | kas@22302 | 0.8,0.72 | 890 | 14932
 word 33 1:1 اللَّهِ | insan-n2@18614 | 0.8,0.72 | 430 | 15244
@@ -165,3 +173,4 @@ hand 71 76:5 الْأَبْرَارَ
 ا | 8568,40 8590,250 8605,450 8622,560
 ل | 8472,40 8500,250 8520,450 8528,560 8505,620 8440,640
 ا(أ) | 8045,110 8090,165 8190,272 8300,385 8390,490 8455,565 8470,605 8440,640
+- The first ra of «قمطريرا» (76:10) drawn anew by hand as a joined, falling ra under the alif's foot; two filling signs beside it taken out.
