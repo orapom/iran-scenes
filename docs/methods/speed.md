@@ -92,6 +92,11 @@ panels too: a strip 1 mm wide left beside a cut-out shuts a way and shows in no 
 - **Leave out only what is under ONE pixel, on a phone too:** a limit of 2.2 took the battlements off a far fortress. A far copy that is light already stays whole. One judge of three saw it, the numbers did not: look at every single vote.
 - Walking floor in squares round the visitor, read by a worker: first step 5.1 to 0.1 s. Where two sheets of floor meet, a cell's middle can fall into the hairline between them: fill slits one cell wide.
 
+**Still parts keep their places (same scene, 25 Dec 2026).** three goes over the matrices of every object for every picture, hidden ones too, and the scene forces all its children each time, so `matrixAutoUpdate = false` on the parts alone does not end it.
+- Look first which objects ever move (`position`, `quaternion`, `scale` before and after a walk): here none of 2350. Then give each part's root an `updateMatrixWorld` that returns at once; wake it on `childadded` anywhere below (texts that are fetched), and go over one part a picture in turn as a safety net (`stiller()` in that scene's `idle.js`).
+- Script walking 18.4 to 10.7 ms, standing 28.6 to 22.2 (slowed four times). Prove it by comparing every `matrixWorld` with one worked out afresh, at several spots, after texts have come.
+- Sorting the opaque draws by program gave nothing measurable and made coincident faces change places.
+
 ## What did not work, and why
 - **Building the inside when the visitor enters:** 3.8 to 10.1 s of standstill.
 - **Taking night lamps out by `visible`:** the first change to night recompiles everything, 11.7 s under load. The `if` does the same without it.
