@@ -1,3 +1,14 @@
+# After pass 26: what the next pass finds
+Pass 26 is finished: e0f31bbd, a3fb4366, 390f0f52, 64ef61e2, f77a03c2 and the closing records. CHANGELOG has the numbers; facts NOTES.md P26-1 to P26-14.
+**Lightness first, still:**
+1. **The shared worker's src/fit was not live when the pass closed** (`~/p/iran-scenes-work/phone-light/PROGRESS.log`). Once it is: take it in, `tools/phone-weight.mjs` old and new in turn. It should bring textures (838 MB) down and end the stop of about 8 s while the page opens (our `build` is a generator already). Check that knitted shapes (Int16 normals of 4, an index) go through its arrays layer.
+2. Court: about 375 draws, 1.7 M triangles; four near pigeons alone 146k, pilgrims 29 draws seen through the open door. Then palms 19.6, yard trees 17.8, traffic 15.1 MB of shapes (shared plants and cars).
+3. The rooms' frame times when the machine is calm (README).
+**Traps found:** the scene forces every child's matrix at each picture, so `matrixAutoUpdate = false` alone gives nothing; whatever cuts a shape by its corners must run before `tight()`/`knit()` (kit.js); anything in a part that is ever to move by its own position needs its part left out of `stiller()` (idle.js); same-view pictures of the opening can differ by a part that has just arrived: take them twice; ports: `serve.mjs` refuses a port that is taken, read its answer before measuring.
+**Next construction:** zarih's enamel letters and gold (bl17); mirrors round it without the green gleam; tile gloss and wear; texts still open (tables below, unchanged). The `museum` score spot stands behind a wall: only to be reported.
+**Tools (`.work/p26/`):** `stand.mjs`, `matcheck.mjs`, `buf.mjs`, `same-view.mjs`, `drawn.mjs`, `dnd2.mjs` (day, night, day), `stage.sh` (run it with `zsh`, it is not executable, and look at the commit's file list after publishing).
+
+---
 # Pass 26, handover 2 (25 Dec 2026, 17:50): the second step is live, the pass goes on
 **Live:** a3fb4366 (CHANGELOG "pass 26, second step"; judge `reviews/2026-12-25-pass26-second-judged.md`, new preferred 5 of 5; NOTES.md P26-8 to P26-12). The working tree equals what is live except the five unpassed drawings, this file, work-p26.csv and PROGRESS.md.
 **Next, in this order:**

@@ -132,6 +132,8 @@ white); they belong to the building, so they stay. Inside, the lamps burn day an
 - No plan of the building was found; no source tells of a basement.
 
 ## Frame time
+Pass 26, closed 25 Dec 2026, 20:22 to 20:30, a busy machine (load 12 to 40, so only the chip's least counts), 2560x1600, milliseconds: opening view 5.1 by day, 5.8 by night, phone 2.4 and 2.6, gallery 4.9, roof 5.5, court 6.1. The rooms were taken at a load of 17 to 40 and are not settled (tomb 7.5, great hall 8.5, north hall 9.9, mosque 8.3, library 8.2, seminary 8.7): to be measured again when calm.
+On a phone (`tools/phone-weight.mjs`, slowed processor; before the pass's third step and after it): script a frame walking 18.4 to 10.7, standing 28.6 to 22.2; shapes on the card 266.6 to 187.7 MB; programs 390 before the pass, 254 after; textures 838 MB, unchanged. The page still stops once for about 8 s while it opens on that slowed processor.
 Pass 25, fourth step, 25 Dec 2026, load 7 to 12, in turn with the live version, the chip's least: opening view 5.3 by day (5.4) and 5.8 by night (5.8), before the west face by night 7.7 (7.8).
 Pass 24, fourth step, 25 Dec 2026, 05:46, load 5 to 14, in turn with the live version, the chip's least: opening view 5.3 by day (5.3) and 5.7 by night (5.7), court 8.1 (8.1), great hall 5.1 (5.0), tomb chamber 7.1 (7.0), east side 4.4 (4.4); whole frame 8 to 18 ms in both: no difference.
 

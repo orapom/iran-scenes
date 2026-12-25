@@ -96,6 +96,7 @@ panels too: a strip 1 mm wide left beside a cut-out shuts a way and shows in no 
 **Still parts keep their places (same scene, 25 Dec 2026).** three goes over the matrices of every object for every picture, hidden ones too, and the scene forces all its children each time, so `matrixAutoUpdate = false` on the parts alone does not end it.
 - Look first which objects ever move (`position`, `quaternion`, `scale` before and after a walk): here none of 2350. Then give each part's root an `updateMatrixWorld` that returns at once; wake it on `childadded` anywhere below (texts that are fetched), and go over one part a picture in turn as a safety net (`stiller()` in that scene's `idle.js`).
 - Script walking 18.4 to 10.7 ms, standing 28.6 to 22.2 (slowed four times). Prove it by comparing every `matrixWorld` with one worked out afresh, at several spots, after texts have come.
+- **Shapes merged corner by corner** (three's `toNonIndexed` before `mergeGeometries`) held 5.8 M corners: 266.6 to 187.7 MB by drawing a corner once where place, normal and uv are equal to the last bit (compare only with the index it came from and the last five corners: no search), normals in 16 bits. Whatever cuts the shape by triangles must run first.
 - Sorting the opaque draws by program gave nothing measurable and made coincident faces change places.
 
 ## What did not work, and why

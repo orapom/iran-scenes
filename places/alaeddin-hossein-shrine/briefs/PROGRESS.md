@@ -749,3 +749,7 @@ P25 complete
 19:32 P26 shapes knitted: 266.6 -> 187.7 MB on the card, pictures and walk the same; publishing fourth step
 19:38 P26 PUBLISHED 64ef61e2 fourth step; next: zarih's posts and enamels beside bl17, rf00; the unlooked-at things of handover 2
 20:06 P26 zarih: posts, enamels, ledge (judge 4 of 4 for the new, 5.0/4.8 -> 5.8/6.0); treasury pictures; publishing fifth step
+20:31 P26 PUBLISHED f77a03c2 fifth step (zarih, treasury pictures); day-night-day in one visit leaves nothing behind; frame times taken under load, rooms not settled
+20:31 METHOD: count what never changes before optimising it: 2350 objects, none ever moving, cost a third of the script; exact equal-corner knitting saved 79 MB without a pixel (docs/methods/speed.md, kit.js)
+20:31 P26 cleaned up: servers stopped, builds and test pictures deleted
+P26 complete
