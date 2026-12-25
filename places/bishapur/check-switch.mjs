@@ -9,7 +9,7 @@ const A = process.argv.slice(2), val = (k, d) => (A.includes(k) ? A.splice(A.ind
 const desk = flag('--desk'), early = flag('--early'), late = +val('--late', 0) * 1000, cpu = +val('--cpu', 1), only = val('--only')?.split(','), pics = val('--pics'), [base] = A; if (!base) { console.log('node places/bishapur/check-switch.mjs <base url>'); process.exit(2); }
 if (pics) mkdirSync(pics, { recursive: true });
 const NAMES = ['hall', 'iwan-ne', 'mosaic-iwan', 'west-hall', 'se-wing', 'temple-court', 'temple-corridor-nw', 'ruin-bath-3', 'ruin-w4', 'columns', 'madrasa', 'mosque-hall', 'baths', 'fort-keep', 'relief-2', 'cave-dome-hall'];
-const all = [...make('today').areas, ...make('complete').areas], spots = (only || NAMES).map((n) => ({ n, ...all.find((a) => a.id === n)?.goto })).filter((s) => s.pos); if (!only) spots.push({ n: 'field', pos: [300, null, -60], yaw: -1.2, pitch: 0, level: 'g' });
+const all = [...make('today').areas, ...make('complete').areas], spots = (only || NAMES).map((n) => ({ n, ...all.find((a) => a.id === n)?.goto })).filter((s) => s.pos); if (!only || only.includes('field')) spots.push({ n: 'field', pos: [300, null, -60], yaw: -1.2, pitch: 0, level: 'g' });
 const b = await chromium.launch({ channel: 'chrome', headless: true, args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'] }); let bad = 0; const seen = [];
 async function open(era) {
   const p = await b.newPage(desk ? { viewport: { width: 1280, height: 800 } } : { viewport: { width: 393, height: 705 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true }); p.on('pageerror', (e) => { bad++; console.log('ERROR', e.message); });
@@ -18,8 +18,9 @@ async function open(era) {
   await p.goto(`${base}/bishapur/?debug=1&date=2026-12-25&time=12:00&era=${era}`); await p.waitForFunction(() => window.__view?.explore && window.__setEra, null, { timeout: 200000 }); return p;
 }
 const calm = (p) => p.waitForFunction(() => { const w = window.__world, c = window.__calm ||= { t: 0 }; if (w?.busy || w?.FAR.busy) { c.t = 0; return false; } c.t ||= performance.now(); return performance.now() - c.t > 1500; }, null, { timeout: 12000, polling: 250 }).catch(() => {});
-const jump = async (p, s) => { await p.evaluate((s) => { window.__calm = null; window.__view.explore.goto(s.pos, s.yaw, s.pitch || 0, { level: s.level, fly: false }); }, s); await p.waitForTimeout(1500); await p.waitForFunction(() => !document.querySelector('.xp-veil'), null, { timeout: 90000 }).catch(() => {}); await p.waitForTimeout(2800); await calm(p); };
-const swap = async (p, to) => { await p.evaluate(([to, late]) => { window.__late = late; window.__calm = null; window.__setEra(to); }, [to, late]); await p.waitForFunction((to) => window.__view.era === to, to, { timeout: 240000 }); await p.waitForTimeout(1600); if (!late) await calm(p); };
+const clear = (p) => p.waitForFunction(() => ![...document.querySelectorAll('#stage [role=status]')].some((e) => +getComputedStyle(e).opacity > 0), null, { timeout: 90000 }).catch(() => {});   // ("... is being prepared")
+const jump = async (p, s) => { await p.evaluate((s) => { window.__calm = null; window.__view.explore.goto(s.pos, s.yaw, s.pitch || 0, { level: s.level, fly: false }); }, s); await p.waitForTimeout(1500); await p.waitForFunction(() => !document.querySelector('.xp-veil'), null, { timeout: 90000 }).catch(() => {}); await p.waitForTimeout(2800); await calm(p); await clear(p); };
+const swap = async (p, to) => { await p.evaluate(([to, late]) => { window.__late = late; window.__calm = null; window.__setEra(to); }, [to, late]); await p.waitForFunction((to) => window.__view.era === to, to, { timeout: 240000 }); await p.waitForTimeout(1600); if (!late) await calm(p); await clear(p); };
 // where one stands, and the first drawn face looking up straight under the eye (people left out)
 const stand = (p) => p.evaluate(() => {
   const v = window.__view, i = v.explore.info(), e = v.explore.camera.position; let best = Infinity, name = 'nothing';

@@ -161,6 +161,10 @@ export function* build(ctx, stage) {
   // the river along the city, its cut bank and the field behind it: likewise, and the way there on foot (bishapur/bank/)
   const RB = bank({ era, noise, land: L, camera: ctx.camera }, { scene, real, renderer, city: BOUNDS, low: CITY.userData.low });
 
+  // explore mode asks for these heights at any time, also while the other state is being made or was drawn last: each view answers from its own state
+  const mine = (f) => (...a) => { const s = STATE.complete; STATE.complete = whole; try { return f(...a); } finally { STATE.complete = s; } }, heightHere = mine(groundY);
+  for (const { terrain: q } of [GORGE.level, RB.level]) { q.height = mine(q.height); q.blocked = mine(q.blocked); }
+
   // the triumphal arch N of the rampart, its ruin or the whole of it (bishapur/arch/)
   const AR = arch({ era, detail: stone, camera: ctx.camera, town: archM }, { scene, real, renderer, onshow: () => { sunAt = -1; } });
 
@@ -197,7 +201,7 @@ export function* build(ctx, stage) {
   const turn = (t) => { tall = t; if (t) CAM.look.set(CAM.pos.x + Math.sin(H92) * 100, CAM.pos.y + 3.5, CAM.pos.z - Math.cos(H92) * 100); else CAM.look.copy(wide); };
   turn(innerWidth < innerHeight);
   return {
-    camera: CAM, groundY, detail: stone, take, leave() { lead = false; }, stale() { sunAt = -1; }, gorge: GORGE, bank: RB,
+    camera: CAM, groundY: heightHere, detail: stone, take, leave() { lead = false; }, stale() { sunAt = -1; }, gorge: GORGE, bank: RB,
     get busy() { return !!(GORGE.busy || RB.busy || NB.busy || AR.busy || BR.busy || WE.busy); },
     sky: { ndc: { get 0() { return tall ? 0.72 : SUN_NDC[0]; }, get 1() { return tall ? 0.6 : SUN_NDC[1]; } } },   // (bearing 102° in both)
     // explore mode (src/explore.js): the site from the columns to the palace and the museum by the river, the grid
