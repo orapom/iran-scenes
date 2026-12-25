@@ -685,3 +685,35 @@ time,commit,pass,when,part,era,realism,accuracy,built_pct,reviewer,method,tool,m
 2026-12-25T22:26,f477ad8b,27,after,great-hall,today,6,7,90,claude-opus-5-6,none,,0,mirror work too white and noisy
 2026-12-25T22:26,f477ad8b,27,after,north-hall-from-pass-17,today,5,4,70,claude-opus-5-6,none,,0,plain bare hall and no photo to check
 2026-12-25T22:26,f477ad8b,27,after,museum-from-pass-20,today,5.5,7,90,claude-opus-5-6,none,,0,simple objects and stretched wall texture
+2026-12-26T00:47,0919cd96,28,after,whole,today,6.5,7,93,claude-opus-5-6,none,,0,dome looks squat and day light too clean
+2026-12-26T00:47,0919cd96,28,after,front,today,6.5,7.5,95,claude-opus-5-6,none,,0,tiles read as flat print
+2026-12-26T00:47,0919cd96,28,after,great-iwan,today,6.5,7,93,claude-opus-5-6,none,,0,marble door surround too narrow and white
+2026-12-26T00:47,0919cd96,28,after,porch-galleries,today,6,6.5,88,claude-opus-5-6,none,,0,oversized flat tiles and black box props
+2026-12-26T00:47,0919cd96,28,after,minarets,today,6.5,7,95,claude-opus-5-6,none,,0,blocky muqarnas and orange lantern
+2026-12-26T00:47,0919cd96,28,after,dome,today,6.5,7.5,96,claude-opus-5-6,none,,0,harsh contrast and coarse octagon tiles
+2026-12-26T00:47,0919cd96,28,after,east-face,today,6,6.5,88,claude-opus-5-6,none,,0,blank cartouches and notice boards
+2026-12-26T00:47,0919cd96,28,after,west-face,today,5.5,6,80,claude-opus-5-6,none,,0,frieze partly blank
+2026-12-26T00:47,0919cd96,28,after,court,today,6.5,6.5,85,claude-opus-5-6,none,,0,tower billboard and brick block behind missing
+2026-12-26T00:47,0919cd96,28,after,square,today,6.5,7,90,claude-opus-5-6,none,,0,plastic people and trees
+2026-12-26T00:47,0919cd96,28,after,clock-tower,today,6,6.5,85,claude-opus-5-6,none,,0,base is a nearly blank box
+2026-12-26T00:47,0919cd96,28,after,tomb-chamber,today,6.5,7,90,claude-opus-5-6,none,,0,mirror work is noise not cut pattern
+2026-12-26T00:47,0919cd96,28,after,zarih,today,6.5,7,93,claude-opus-5-6,none,,0,pale flat gold and thin grille
+2026-12-26T00:47,0919cd96,28,after,south-hall,today,6,6.5,87,claude-opus-5-6,none,,0,flat grey mirrors and plastic wood
+2026-12-26T00:47,0919cd96,28,after,side-porticos,today,6,6.5,87,claude-opus-5-6,none,,0,clip-art flowers and blob calligraphy
+2026-12-26T00:47,0919cd96,28,after,mosque-outside,today,6.5,7,92,claude-opus-5-6,none,,0,brick too brown and dull
+2026-12-26T00:47,0919cd96,28,after,mosque-inside,today,5.5,5.5,80,claude-opus-5-6,none,,0,flat even light; no photo to check
+2026-12-26T00:47,0919cd96,28,after,north-hall,today,6,5.5,83,claude-opus-5-6,none,,0,repeated screens and stiff people; no photo to check
+2026-12-26T00:47,0919cd96,28,after,seminary,today,6,6.5,87,claude-opus-5-6,none,,0,oversized leaves and flat dado
+2026-12-26T00:47,0919cd96,28,after,library,today,6,7,88,claude-opus-5-6,none,,0,books too clean and light flat
+2026-12-26T00:47,0919cd96,28,after,museum,today,2,1,5,claude-opus-5-6,none,,0,frame shows no museum at all
+2026-12-26T00:47,0919cd96,28,after,observatory-roofs,today,6,6.5,87,claude-opus-5-6,none,,0,wall bricks far too large
+2026-12-26T00:47,0919cd96,28,after,precinct-air,today,6,6.5,87,claude-opus-5-6,none,,0,seminary roof reads as bare ground
+2026-12-26T00:47,0919cd96,28,after,east-court,today,6,6,82,claude-opus-5-6,none,,0,blank friezes and block benches
+2026-12-26T00:47,0919cd96,28,after,streets,today,6,5,65,claude-opus-5-6,none,,0,portal shops and signs missing
+2026-12-26T00:47,0919cd96,28,after,car-park,today,6.5,6,82,claude-opus-5-6,none,,0,generic box buildings around
+2026-12-26T00:47,0919cd96,28,after,texts,today,6.5,7.5,85,claude-opus-5-6,none,,0,simplified blurry ground behind the script
+2026-12-26T00:47,0919cd96,28,after,pier-halls,today,6,7,88,claude-opus-5-6,none,,0,mirrors grey and speakers plain black cubes
+2026-12-26T00:47,0919cd96,28,after,long-walls,today,6,6.5,87,claude-opus-5-6,none,,0,all frieze texts missing
+2026-12-26T00:47,0919cd96,28,after,great-hall,today,6.5,7,88,claude-opus-5-6,none,,0,noisy mirrors and blank blue friezes
+2026-12-26T00:47,0919cd96,28,after,north-hall-from-pass-17,today,4.5,4,55,claude-opus-5-6,none,,0,bare flat walls and ceiling; no photo to check
+2026-12-26T00:47,0919cd96,28,after,museum-from-pass-20,today,5.5,7,90,claude-opus-5-6,none,,0,simple objects and painted-looking floor

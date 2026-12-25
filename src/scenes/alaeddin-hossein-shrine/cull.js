@@ -37,12 +37,15 @@ export function reach(cam) {
   for (const x of [x0, x1]) for (const y of [y0, 0, y1]) { let d = Math.atan2(e[0] * x + e[4] * y - e[8], e[2] * x + e[6] * y - e[10]) - a; d -= Math.PI * 2 * Math.round(d / (Math.PI * 2)); lo = Math.min(lo, d); hi = Math.max(hi, d); }
   const m = a + (lo + hi) / 2, h = (hi - lo) / 2 + 0.04 + Math.PI / 8; let b = 0; for (let k = 0; k < 8; k++) { let d = k * Math.PI / 4 - m; d -= Math.PI * 2 * Math.round(d / (Math.PI * 2)); if (Math.abs(d) <= h) b |= 1 << k; } return b;
 }
+const AT = new Map(NAMES.map((n, i) => [n, i]));   // name -> its place in the lists
 export function culler(P) {
   let lists = null, now = null, way = 0; const off = [];
   const all = () => { for (const o of off) { o.visible = true; o.userData.unseen = false; } off.length = 0; now = null; };
   return {
     all, off,   // (off: for the checks)
-    ready() { const L = named(P), O = NAMES.map((n) => { const o = L.get(n); return o && !o.userData.grades && !THIN.test(n) ? o : null; }); lists = CELLS.map(({ box, look, tall, seen }) => { const T = []; O.forEach((o, i) => { const m = parseInt(seen.substr(i * 2, 2), 16); if (o && m !== 255 && !(box[1] > 10 && TENT.test(NAMES[i]))) T.push([o, m]); }); return { box, look, tall: !!tall, T }; }); },
+    // the lists of one part, as it comes; `ready`: all anew once everything stands (letters fetched meanwhile are in it)
+    add(id, part) { lists ||= CELLS.map(({ box, look, tall, seen }) => ({ box, look, tall: !!tall, seen, T: [] })); const L = named({ [id]: part }); for (const [n, o] of L) { const i = AT.get(n); if (i === undefined || o.userData.grades || THIN.test(n)) continue; for (const c of lists) { const m = parseInt(c.seen.substr(i * 2, 2), 16); if (m !== 255 && !(c.box[1] > 10 && TENT.test(n))) c.T.push([o, m]); } } all(); },
+    ready() { all(); lists = null; for (const [id, part] of Object.entries(P)) this.add(id, part); },
     // `tall`: a phone's set view, taken from further back with the street gate left out: a cell of its own
     // after the parts' own rules, right before the picture is drawn: `whole`, this one draws the shadow map too, which needs all of them
     see(e, whole, dir, cam, tall = false) {

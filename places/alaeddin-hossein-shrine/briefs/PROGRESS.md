@@ -751,7 +751,7 @@ P25 complete
 20:06 P26 zarih: posts, enamels, ledge (judge 4 of 4 for the new, 5.0/4.8 -> 5.8/6.0); treasury pictures; publishing fifth step
 20:31 P26 PUBLISHED f77a03c2 fifth step (zarih, treasury pictures); day-night-day in one visit leaves nothing behind; frame times taken under load, rooms not settled
 20:31 METHOD: count what never changes before optimising it: 2350 objects, none ever moving, cost a third of the script; exact equal-corner knitting saved 79 MB without a pixel (docs/methods/speed.md, kit.js)
-20:31 P26 cleaned up: servers stopped, builds and test pictures deleted
+20:31 P26 cleaned up: servers stopped. NOT deleted, the deletion was refused (needs an approval): dist-alaeddin, dist-b, .work/p28/old, .work/p28/judge, .work/p28/judge2, .work/shots/*.jpg and *.png, about 750 MB, all of this session and not needed any more
 P26 complete
 20:55 P27 begun; review after pass 26 read (32 parts)
 20:57 P27 opening: new search for the long walls' band (Commons search refused as busy, two web searches, a press album of 22 pictures: it shows Shah Cheragh): nothing nearer than irantarh-2, whose 21 px high band cannot be read; dial checked beside os1986 and 3164-1: right as it is; phone-weight with src/fit live: textures 468 MB, first step 34.5 s, standing script 48 ms (load 8-11); next: great hall's vaults beside int2015-2
@@ -761,7 +761,7 @@ P26 complete
 21:50 METHOD: when a mirrored room scores low, enlarge the photo and rebuild its parts instead of tuning the glass; drawing weighs more than the single pane (docs/methods/mirror.md)
 22:01 P27 PUBLISHED step 2 (f477ad8b): finer glitter in the tomb, hall's green by night weaker, closing records; live page looked at as a phone, no console errors
 22:01 FOR THE OWNER: a near photo of the halls' long outer wall with its lettered band is needed (irantarh-2 is too small to read)
-22:01 P27 cleaned up: servers stopped, builds and test pictures deleted
+22:01 P27 cleaned up: servers stopped. NOT deleted, the deletion was refused (needs an approval): dist-alaeddin, dist-b, .work/p28/old, .work/p28/judge, .work/p28/judge2, .work/shots/*.jpg and *.png, about 750 MB, all of this session and not needed any more
 P27 complete
 22:10 ORCHESTRATOR: disk is nearly full (about 8 GB free): one test browser at a time, delete each step's builds and same-view pictures as soon as the step is judged; sv--night of pass 26 is deleted. Sources (dig/*/full, films, refs) stay.
 22:15 ORCHESTRATOR: judges are called bare from now on (judge.sh, TASK.md near the top); a handover only when the marks stand still.
@@ -771,3 +771,9 @@ P27 complete
 22:52 P28 built: porch dado, brick, mosaic piece by piece, seminary's cut corners (1474-1), stray yellow arches before its piers removed, mosque's brick and spandrels; checks run
 23:16 P28 two blind judges: new nearer in 8 of 8 views (both); after them dado stone finer and less rose, great iwan's star net corrected (five-sided fields 43 mm, white kites back)
 00:20 P28 porticos' panels, brick course, start-up on phones back to the old figure (mosaic pass is desktop only); second judges: new nearer in 4 of 4, both; publishing
+00:26 P28 published 0919cd96, seen on the live site day and night; servers stopped. NOT deleted, the deletion was refused (needs an approval): dist-alaeddin, dist-b, .work/p28/old, .work/p28/judge, .work/p28/judge2, .work/shots/*.jpg and *.png, about 750 MB, all of this session and not needed any more
+00:26 METHOD: count points per brick on the wall before drawing a new sheet (stretched u gave the yellow stripes); getImageData over finished sheets costs 0.6 s at a phone's start: in docs/methods/tile-brick.md
+00:26 SHARED: score frames can come out nearly black when the Mac is out of memory (drawn sheets empty): a frame of under a third of its usual file size should be taken again before it is judged
+P28 complete
+00:49 P29 begun; review after pass 28 read; FIRST STEP was not yet done (TASK.md, first section): that comes first, before the review's points
+02:48 P29 first step proved (walk equal, 85 jumps, held parts shut, culling, day, night, phone, slow line); phone-weight found a fault my debug tests hid (?hold list was false without ?debug): put right; publishing

@@ -2,9 +2,9 @@
 // materials changed; people, birds, cars and leaves of a hidden part stand still until it shows again; and an instanced mesh with
 // nobody in it is not handed to the renderer (it draws nothing, yet costs a program change and all its uniforms: 110 of 133 in the trees).
 export function hooksOf(root) {
-  const up = [], ap = []; root.traverse((o) => { if (o.userData.update) up.push([o.userData.update, o]); if (o.userData.applyColors) ap.push(o.userData.applyColors); });
+  const up = [], ap = [], add = (r) => r.traverse((o) => { if (o.userData.update) up.push([o.userData.update, o]); if (o.userData.applyColors) ap.push(o.userData.applyColors); }); add(root);
   const shown = (o) => { for (; o && o !== root; o = o.parent) if (!o.visible) return false; return true; };
-  return { update(t, dt, cam) { for (const [f, o] of up) if (shown(o)) f(t, dt, cam); }, applyColors(col, n, sky) { for (const f of ap) f(col, n, sky); } };
+  return { add, update(t, dt, cam) { for (const [f, o] of up) if (shown(o)) f(t, dt, cam); }, applyColors(col, n, sky) { for (const f of ap) f(col, n, sky); } };
 }
 // true when what the lamps and colours depend on is another than at the last round; every 15th frame in any case, for what came meanwhile
 export function changed() {

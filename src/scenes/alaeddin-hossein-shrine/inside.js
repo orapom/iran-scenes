@@ -7,7 +7,7 @@ import { latticeSheet } from './zarih-lattice.js';
 import { Color, DoubleSide, MeshBasicMaterial, MeshStandardMaterial, Vector2 } from 'three';
 import { mirrorMaterial } from '../../lib/shrine/mirror.js';
 import { marblePaving } from '../../lib/shrine/marble.js';
-import { timed } from './warm.js';
+import { settle, timed } from './warm.js';
 import { shared } from './context.js';
 import * as HC from './hall-capital.js';
 import * as MS from './mirror-sheets.js';
@@ -32,7 +32,7 @@ const CACHE = new WeakMap();
 export function inside(ctx) {
   let I = CACHE.get(ctx); if (I) return I;
   const C = shared(ctx), S = C.S, M = {}, lit = [], k = C.phone ? 0.5 : 1;
-  const lazy = (name, make) => Object.defineProperty(M, name, { get() { const v = timed('I', name, make); v.name = 'in-' + name; indoors(v); Object.defineProperty(M, name, { value: v }); return v; }, configurable: true, enumerable: true });
+  const lazy = (name, make) => Object.defineProperty(M, name, { get() { const v = timed('I', name, make); v.name = 'in-' + name; indoors(v); settle(M, 'I', name, v); return v; }, configurable: true, enumerable: true });
   // mirror: a painted pattern (which glass, which came) times the library's flashing glass
   // the light in the rooms, by place: warm round the great chandelier and the rooms' lamps, green round the lamp over the
   // zarih and the green tubes on the cornice; in the hall from the doors and windows, dying away up in the vaults

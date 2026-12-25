@@ -866,3 +866,10 @@ Scale: the bay's width of 2.64 m, 322 px a metre on dh-front-low2 (5472 px). Thi
 | P28-6 | Seminary, a small square Kufic name in the plaster over both corner openings | set on its point, about 30 px on the best photo: not read; left out. Tried: dh-seminary-corner enlarged, eitaa-1474-1 enlarged, ap-seminary-1 | D | the same |
 | P28-7 | Mosque's outside | brick greyer and more rose than the porch's (green 0.95, blue 0.83 of the red, under the film's cast); spandrels deep navy with fine scrolls | C | ap-mosque-1 |
 | P28-8 | Side porticos, great panels | small white and pale rose flowers close together on thin dark stems wound in circles; a slim plum palmette over the disc, a white three-cornered one under it (about 0.4 m, with a small flower in it), white cloud bands in the lower corners, one more above each; under the yellow border a dark slip and a course of bricks on end over the stone | B (form), C (measures) | bl14 (960 px), ls27 |
+
+## What the first step waits for (pass 29)
+Measured on a phone page with the processor slowed six times. **Before:** all 24 late parts, in the order of the list; the dearest in ms: side-iwans 4923, zarih 4608, tomb 2518, porticos 2255,
+yard-trees 2233, seminary 1915, south-hall 1719, city 1408, traffic 1329, pier-hall 1262, rooms 798, library 609, nave 582, east-court 559, pilgrims 557, the others under 300 each; then the floor of the whole place.
+**Now:** the court with its walls (built for the opening view anyway), shops, car-parks, streets, city, and what is seen first from the spot (yard-trees, arcade, traffic, rooms, east-court); the floor of a patch near by.
+Which part makes which ground true, and what is looked at first from there, stands in `ZONES` of `arrive.js`: a new late part needs a row there. `?debug=1&hold=tomb,gate` keeps parts away for good, to check that
+their ground stays shut.

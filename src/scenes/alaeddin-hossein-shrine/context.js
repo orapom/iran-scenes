@@ -33,7 +33,7 @@ import { printSheet, signSheet } from './cabin-sheets.js';
 import { towerSheet } from './clock-tower.js';
 import { SIDE } from './plan.js';
 import { STAIR } from './rooms-plan.js';
-import { timed } from './warm.js';
+import { settle, timed } from './warm.js';
 import { pools, yardPools } from './night-pools.js';
 import { strandSheet } from './chandelier.js';
 import { domeSheet, glaze } from './dome-sheet.js';
@@ -82,7 +82,7 @@ export function shared(ctx) {
   const S = shrineShared(ctx, { sunDir: SUN_DIR, wallTop: 0.16, tile: '#7d8488', frame: '#cdb27c', floor: '#c4b096', gold: '#c99a3c', flood: '#ffd38a' }); tombEnv(ctx.renderer);
   if (ctx.standalone && ctx.col?.sky1) Object.defineProperty(S.U.uLamp, 'value', { get: () => Math.min(1, Math.max(0, 1.05 - ctx.col.sky1.b / 0.6)), set() {} });
   const phone = typeof innerWidth === 'number' && Math.min(innerWidth, innerHeight) < 600, k = phone ? 0.6 : 1, M = {}, made = [], plainOf = new Map();   // plainOf: each material's own shader patch, before the sky adds its grading
-  const lazy = (name, make) => Object.defineProperty(M, name, { get() { const v = timed('S', name, make); v.name = name; plainOf.set(name, [v.onBeforeCompile, v.customProgramCacheKey]); Object.defineProperty(M, name, { value: v }); made.push(v); return v; }, configurable: true, enumerable: true });
+  const lazy = (name, make) => Object.defineProperty(M, name, { get() { const v = timed('S', name, make); v.name = name; plainOf.set(name, [v.onBeforeCompile, v.customProgramCacheKey]); settle(M, 'S', name, v); made.push(v); return v; }, configurable: true, enumerable: true });
   // the floodlights stand low: their light is strongest near `y0`, falls to `lo` at `y1`, and lies a little uneven
   const pool = (m, y0, y1, lo, foot = 1.15) => { const bare = Object.hasOwn(m, 'onBeforeCompile') ? [m.onBeforeCompile, m.customProgramCacheKey()] : null; m.onBeforeCompile = (sh, rr) => { bare?.[0].call(m, sh, rr); sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vFl;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvFl = (modelMatrix * vec4(position, 1.0)).xyz;'); sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vFl;').replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
     { float fh = clamp((vFl.y - ${y0.toFixed(1)}) / ${(y1 - y0).toFixed(1)}, 0.0, 1.0); vec3 fv = normalize(vViewPosition); totalEmissiveRadiance *= mix(${foot.toFixed(2)}, 1.0, smoothstep(${(y0 - 1.2).toFixed(1)}, ${(y0 + 0.4).toFixed(1)}, vFl.y)) * mix(1.15, ${lo.toFixed(2)}, pow(fh, 0.8)) * (0.86 + 0.14 * sin(vFl.x * 1.05 + 0.6) * (1.0 - fh)) * (0.45 + 0.6 * clamp(dot(normal, fv), 0.0, 1.0)); }`); }; m.customProgramCacheKey = () => `alaeddin-pool-${y0}-${y1}-${lo}-${foot}${bare?.[1] ?? ''}`; return m; };

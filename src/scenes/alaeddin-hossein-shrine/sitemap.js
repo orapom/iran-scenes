@@ -13,7 +13,7 @@ import { BED, EAST_COURT, KIOSK, LONG, NORTH as BACK, PARK_E, PARK_E2, PARK_S, R
 import { CLOCK, EAST, FRONT, HALL, MINARET, MOSQUE, NORTH, ORIGIN, PORTICO, SIDE, WEST, HALL_RIM } from './plan.js';
 
 const box = (x0, x1, z0, z1) => [[x0, z0], [x1, z0], [x1, z1], [x0, z1]], round = (x, z, r, n = 16) => Array.from({ length: n }, (_, i) => [x + Math.cos(i / n * 6.2832) * r, z + Math.sin(i / n * 6.2832) * r]);
-const go = (x, z, yaw = 0, pitch = 0.12) => ({ pos: [x, null, z], yaw, pitch }), E = -Math.PI / 2, W = Math.PI / 2, S = Math.PI, P = 'alaeddin-hossein-shrine/', H = HALL, F = FRONT, s = SIDE.x, b = CLOCK.base, T = TOMB, R = ROOMS;
+const go = (x, z, yaw = 0, pitch = 0.12) => ({ pos: [x, null, z], yaw, pitch, level: 'g' }), E = -Math.PI / 2, W = Math.PI / 2, S = Math.PI, P = 'alaeddin-hossein-shrine/', H = HALL, F = FRONT, s = SIDE.x, b = CLOCK.base, T = TOMB, R = ROOMS;
 const PH = (e) => [[PIERS.x0, PIERS.zs], [PIERS.x1, PIERS.zs], [PIERS.x1, PIERS.zn], [PIERS.in0, PIERS.zn], [PIERS.in0, PIERS.rows[2] - PIERS.hp], [PIERS.x0, PIERS.rows[2] - PIERS.hp]].map(([x, z]) => [e * x, z]);
 const a = (id, fa, en, kind, floor, built, poly, o = {}) => ({ id, name: { fa, en }, kind, floor, built, poly, ...o });
 

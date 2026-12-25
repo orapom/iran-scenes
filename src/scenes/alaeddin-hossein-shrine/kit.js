@@ -31,15 +31,22 @@ export function tight(g) {
   for (const [k, a, w] of A) { const N = k === 'normal', W = N ? 4 : w, B = N ? new Int16Array(v * 4) : new Float32Array(v * w); for (let e = 0; e < v; e++) for (let q = 0; q < w; q++) { const x = a[at[e] * w + q]; B[e * W + q] = N ? Math.round(Math.max(-1, Math.min(1, x)) * 32767) : x; } g.setAttribute(k, new BufferAttribute(B, W, N)); }
   g.setIndex(new BufferAttribute(v < 65536 ? new Uint16Array(I) : I, 1)); return g;
 }
+// While a part is built in steps (warm.js), its bags are not merged at once: each mesh makes its shape when somebody first asks for it, at the
+// latest in a step of its own right after the part (half and more of a room's time goes into merging).
+export const LATE = { on: false, list: [] };
+function lateMesh(make, mat) {
+  const m = new Mesh(undefined, mat); Object.defineProperty(m, 'geometry', { configurable: true, enumerable: true, get() { const g = make(); m.geometry = g; return g; }, set(g) { Object.defineProperty(m, 'geometry', { value: g, writable: true, configurable: true, enumerable: true }); } });
+  LATE.list.push(m); return m;
+}
 export class Bag {
   constructor(name) { this.name = name; this.m = new Map(); }
   add(mat, geo, mx) { const g = plain(geo); if (mx) g.applyMatrix4(mx); if (!this.m.has(mat)) this.m.set(mat, []); this.m.get(mat).push(g); return this; }
   // cast: false (none), true (all), or a function of the material
   group(cast = true) {
-    const G = new Group(), one = new Map(); G.name = this.name || 'bag'; const put = (g, mat, c) => { const m = new Mesh(g, mat); m.castShadow = c; m.receiveShadow = true; G.add(m); };
-    for (const [mat, L] of this.m) { const c = typeof cast === 'function' ? cast(mat) : cast, f = mat.userData?.flat?.(); if (!f) { put(knit(L), mat, c); continue; }
+    const G = new Group(), one = new Map(); G.name = this.name || 'bag'; const put = (L, how, mat, c) => { const m = LATE.on ? lateMesh(() => knit(L, how), mat) : new Mesh(knit(L, how), mat); m.castShadow = c; m.receiveShadow = true; G.add(m); };
+    for (const [mat, L] of this.m) { const c = typeof cast === 'function' ? cast(mat) : cast, f = mat.userData?.flat?.(); if (!f) { put(L, undefined, mat, c); continue; }
       const k = `${f.name}${c}`, how = [[mat.color.r, mat.color.g, mat.color.b], [mat.roughness, mat.metalness]]; if (!one.has(k)) one.set(k, [f, c, [], []]); const o = one.get(k); for (const g of L) { o[2].push(g); o[3].push(how); } }
-    for (const [f, c, L, how] of one.values()) put(knit(L, how), f, c);   // all plain colours of a part are one mesh (context.js, `plainAll`)
+    for (const [f, c, L, how] of one.values()) put(L, how, f, c);   // all plain colours of a part are one mesh (context.js, `plainAll`)
     return G;
   }
 }

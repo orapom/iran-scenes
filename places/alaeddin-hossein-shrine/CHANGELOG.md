@@ -2,6 +2,15 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-26: pass 29, first step: the first step into the shrine no longer waits for all of it
+- **Reviewed by:** the review after pass 28 opened the pass (`reviews/2026-12-26-scores-after-pass28.md`, 32 parts). Nothing in this step changes a picture, so no judges: 26 views, day and night, laid over the old ones (only birds and clouds differ).
+- **What changed:** "Explore" used to build all 24 late parts (halls, tomb, seminary, library, roofs, streets, cars ...) before one could move. Now it waits for the ground one stands on, the walls within reach and what the eye sees first; the rest is built nearest first, a slice in each picture (`arrive.js`). A jump on the map builds its target first and lands when that stands.
+- **Nobody walks through a wall that is late:** ground whose part is not built yet is shut; it opens in the same moment as the part is seen.
+- **First step after the button**, phone page, processor slowed six times, no shaders in the background: 41.6 s before, 6.9 to 9.2 s now (own part and the shared near patch together); by `tools/phone-weight.mjs` (slowed four times, busy machine) 36.2 s on the live page, 8.1 s now. Stops on the way in: 144 before, 39 now; longest 1951 ms before, 627 ms now. Bytes fetched after the button: 0.07 MB before, 0.14 MB now; on a line of 400 kbit/s the step comes after 9.2 s.
+- **The price:** for the first half minute the rest is built while one walks: 8 pictures a second instead of 32 in that stretch, single stops up to 2.8 s with the processor slowed four times.
+- **Checked:** the walk over all three floors, 2.3 million squares, equal to the old one square by square; parts held back on purpose (tomb, seminary, rooms, stairs, library, streets, porticos, halls, gate, car parks, shops): no free square in any of them; 85 jumps of the map, all on target, also at a slowed processor in both orders; random eyes with and without culling (worst 33 of a million points); console by day and night, desktop and phone.
+- **Left:** the largest single slices (drawn sheets of the west iwan, tomb, yard trees, hall) cut finer.
+
 ## 2026-12-26: pass 28: the porch near by, brick and cut mosaic, the porticos' panels, the seminary's corners
 - **Reviewed by:** the review after pass 27 opened the pass (`reviews/2026-12-25-scores-after-pass27.md`, 32 parts); two judges who did not know which was new, eight pairs beside photos, then two more on four pairs after the repairs: new nearer in all twelve, all judges (`reviews/2026-12-25-pass28-judged.md`).
 - **Porch and great iwan:** stone foot with slabs, coping and a course of bricks on end over it (`dado.js`); it was a blank grey sheet. Brick by brick: own tone, grain, pits, uneven turquoise joint (`brick-face.js`); the "flat yellow stripes" came from a sheet stretched so far that a brick had 8 points across.
