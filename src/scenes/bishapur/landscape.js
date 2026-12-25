@@ -467,7 +467,7 @@ export function* land(groundTex, noise, piece = (k) => landWork[k]()) {
   // the temple's fine patch of ground and the coarser ones beside it
   const fine = []; for (let i = 0; i < FINES.length; i++) { const m = new Mesh(laid(yield* piece('fine-' + i)), mat); m.receiveShadow = true; fine.push(m); }
   function* mountains(renderer) { const crags = []; for (const id of ['ne', 'se']) crags.push(yield* mountain(renderer, id)); meshes.splice(1, 0, ...crags); return crags; }
-  return { lift: (x, z) => lifts.reduce((m, f) => m + f(x, z), 0), east, meshes, mountains, fine, mat, band, mid, near, dig, MR, NR };
+  return { lift: (x, z) => lifts.reduce((m, f) => m + f(x, z), 0), east, meshes, mountains, fine, mat, band, mid, near, dig, MR, NR, grids: [...fine.map((m, i) => [m, FINES[i][0], FINES[i][1]]), ...(dig ? [[dig, DQ, 0.5]] : []), [near, NR, 1.5]] };   // (grids: the finest first; where one lies, the coarser ones under it are sunk)
 }
 
 // takes the cells that the cave's land covers out of a ring and gives them back as a mesh over the same points

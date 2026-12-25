@@ -180,9 +180,9 @@ export function* build(ctx, stage) {
 
   TIN.userData.walk = true;   // (counts for the walk though it is hidden from afar)
   const SOLIDS = () => [COL, ...NB.solids(), ...AR.solids(), ...(whole ? CITY.userData.solids() : [CITY]), ...P.userData.solids(), T.getObjectByName('temple-walls'), TIN, T.getObjectByName('temple-carved')].filter(Boolean);
-  // the rough ground, off the land's own points (where a square is not read yet)
-  const roughOf = (m, [x0, x1, z0, z1], s) => { const p = m.geometry.attributes.position, nx = Math.round((x1 - x0) / s) + 1; return (x, z) => (x < x0 || x >= x1 || z < z0 || z >= z1 ? NaN : p.getY(Math.floor((z - z0) / s) * nx + Math.floor((x - x0) / s))); }, rNear = roughOf(L.near, L.NR, 1.5), rMid = roughOf(L.mid, L.MR, 10);
-  const WALK = walkTiles({ turn: GRID, bounds: BOUNDS, posts: whole ? CITY.userData.posts : [], open: [[TPOS.x, TPOS.z, 32]], rough: (x, z) => { const y = rNear(x, z); return y === y ? y : rMid(x, z) + 0.3; }, solids: SOLIDS,
+  // the rough ground, off the land's own points (where a square is not read yet): the finest sheet that lies there, for under it the coarser ones are sunk by 4 to 9 m
+  const roughOf = (m, [x0, x1, z0, z1], s) => { const p = m.geometry.attributes.position, nx = Math.round((x1 - x0) / s) + 1; return (x, z) => (x < x0 || x >= x1 || z < z0 || z >= z1 ? NaN : p.getY(Math.floor((z - z0) / s) * nx + Math.floor((x - x0) / s))); }, rFine = L.grids.map((g) => roughOf(...g)), rMid = roughOf(L.mid, L.MR, 10);
+  const WALK = walkTiles({ turn: GRID, bounds: BOUNDS, posts: whole ? CITY.userData.posts : [], open: [[TPOS.x, TPOS.z, 32]], rough: (x, z) => { for (const f of rFine) { const y = f(x, z); if (y === y) return y; } return rMid(x, z) + 0.3; }, solids: SOLIDS,
     ground: () => [() => [...L.meshes, ...FG], () => GORGE.ground(), () => RB.ground(), () => NB.ground(), () => AR.ground(), () => T.getObjectByName('temple-ground'), () => P.userData.ground()] });
 
   const K = {

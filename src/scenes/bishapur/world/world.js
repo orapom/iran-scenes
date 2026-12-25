@@ -36,7 +36,7 @@ export function* buildWorld(ctx, { home, side, load, shared }) {
   const other = fromCity ? 'cave' : 'city'; let asked = false, gen = null, made = null, last = null, failed = 0;
   function* rest() {      // (the modules are there)
     if (other === 'city') shared?.push(...HAVE.city.SHARED);
-    const s = yield* start(other, HAVE[other]); S[other] = s; if (last) s.applyColors(...last); yield;
+    const s = yield* start(other, HAVE[other]); S[other] = s; if (other === 'city') listen(); if (last) s.applyColors(...last); yield;
     claimed = true; if (first) { let r; while (!(r = first.it.next()).done) yield; take(r.value); first.f(); first = null; }
     valley = yield* HAVE.valley.join({ ctx, city: S.city, cave: S.cave, root: valleyRoot, made: parts }); take(valley.parts);
   }
@@ -78,16 +78,18 @@ export function* buildWorld(ctx, { home, side, load, shared }) {
   const CAVE = { id: 'cave', bounds: null, terrain: caveFloor }, WAY = { id: 'valley', bounds: VALLEY, terrain: { height: (x, z) => { const [a, b] = toCave(x, z); return b < 52 && b > -20 && a > -36 && a < 57 ? NaN : way.height(x, z); }, blocked: way.blocked } };      // (close under the mouth the cave's own floor alone holds one)
   CAVE.bounds = [[-22, -96], [21, -96], [22, -60], [24, -8], [56, -6], [58, 54], [-36, 54], [-34, 2], [-17, -2], [-19, -60]].map(([a, b]) => toWorld(a, b));
   const fly = { get speed() { return !near.moved || p.x < 1300 || near.mouth < 250 ? (near.mouth < 250 ? 9 : 11) : 11 + 34 * Math.min(smooth(p.x, 1300, 1800), smooth(near.mouth, 250, 700)); }, maxY: 760, up: fromCity ? 18 : 1.5 };
-  const body = { eye: 1.6, step: 0.5, head: 2.0, radius: 0.2, turn: GRID, fly, debug: /[?&]debug=1/.test(location.search) }; let explore;
+  const body = { arriveMax: 60, eye: 1.6, step: 0.5, head: 2.0, radius: 0.2, turn: GRID, fly, debug: /[?&]debug=1/.test(location.search) }; let explore, townFloor = null;
   // (a place in the town one is about to stand on: its squares of the floor are read first)
   const arriving = ([x, , z], level) => (level && level !== 'g' ? null : S.city?.walk.tiles.need(x, z) || null);
-  if (fromCity) explore = { ...body, ...H.walk, arriving, levels: [...H.walk.levels, WAY, CAVE] };
+  // (the square one stood on is read at last: explore mode looks again whether one can stand there; world/walk-tiles.js)
+  const listen = () => { S.city.walk.tiles.came = () => townFloor?.stale?.(); };
+  if (fromCity) { explore = townFloor = { ...body, ...H.walk, arriving, levels: [...H.walk.levels, WAY, CAVE] }; listen(); }
   else {
     // the city's own floors: rough until it is there, then its true ones
     const late = (k, id, bounds, rough) => ({ id, bounds, terrain: { height: (x, z) => { const l = S.city?.[k]?.level; if (l) return l.terrain.height(x, z); asks(x, z); return rough(x, z); }, blocked: (x, z, h) => !!S.city?.[k]?.level.terrain.blocked(x, z, h) } });
     const field = (x, z) => 0.0105 * x - 0.006 * z;
     const G = { id: 'g', bounds: CITY, terrain: { height: (x, z) => { if (S.city && joined) return S.city.walk.terrain.height(x, z); if (S.city) return S.city.groundY(x, z); asks(x, z); return field(x, z); }, blocked: (x, z) => !!S.city && joined && S.city.walk.terrain.blocked(x, z) }, solids: () => (S.city && joined ? S.city.walk.solids() : []) };
-    explore = { ...body, arriving, startLevel: 'cave', levelId: 'cave', bounds: CAVE.bounds, terrain: caveFloor, levels: [WAY, late('gorge', 'gorge', box(560, 1412, -590, -112), (x) => 6.9 + (x - 560) * 0.0066), late('bank', 'bank', box(-830, 590, -700, 760), field), G] };
+    townFloor = G; explore = { ...body, arriving, startLevel: 'cave', levelId: 'cave', bounds: CAVE.bounds, terrain: caveFloor, levels: [WAY, late('gorge', 'gorge', box(560, 1412, -590, -112), (x) => 6.9 + (x - 560) * 0.0066), late('bank', 'bank', box(-830, 590, -700, 760), field), G] };
   }
 
   const V = veil(renderer); let t0 = 0; const waits = () => {      // is what the visitor stands before still on its way?

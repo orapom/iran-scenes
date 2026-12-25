@@ -4,6 +4,13 @@ One entry per round of work, newest first. Add the entry in the same commit as t
 Commit hashes are on `origin/main` (git log of `src/scenes/bishapur.js` and `src/scenes/bishapur/`). Times are local
 (+03:30), from the build logs.
 
+## 2026-12-25, evening: the hall hung in the air after "Complete" (urgent mend)
+- **What was seen** (owner's phone): walking in the palace, then today -> complete, and one stood 9 m under the great hall, looking up through its floor (floors are drawn from above only).
+- **Why:** the ground, floors and walls were all there. Explore mode waits 20 s for the squares of the town's floor (`world/walk-tiles.js`, new in the pass before); on a slow phone they came later. No free place was found then, so the visitor was set flying; a tap on "walk" put them on the stand-in height, which was read off the land's 10 m ring, and that ring is sunk 9 m under the palace's fine ground.
+- **Mended:** the stand-in height is read off the finest sheet that lies there (`landscape.js` gives the list, `side.js` reads it). Who stands on a square not read yet stays on foot and can go on; once it is read, explore mode looks again for a place to stand. The wait is 60 s (`world/world.js`).
+- **Test kept:** `node places/bishapur/check-switch.mjs <base url>`: both ways, in the built interiors of both states, a drawn floor 1.4 to 1.9 m under the eye and the picture against the state opened directly; `--late 90` makes the squares come late, as on a slow phone; `--early` presses the switch at once.
+- **Checked before going live:** the owner's picture made again on purpose with late squares, then gone with the mend (squares 45 s and 90 s late). Both ways at phone size in the great hall, two iwans, the W hall, the SE wing, the temple's court and corridor, the fortress keep: on foot, floor 1.5 to 1.8 m under the eye. The other places, and the frames against the state opened directly, follow in the next entry.
+
 ## 2026-12-25: Lighter for phones and desktops, the picture kept (phone-light, pass 1)
 - **Only what is in sight, and only as fine as a pixel shows** (`far/`, new): land, cliffs, walls and reliefs are drawn cell by cell, cells out of sight or turned away left out, farther ones at lighter levels; stones, tufts and crowns likewise, small sets of one shape in one draw. The levels are made in a worker after the opening view stands. `?far=0` turns it off for comparing.
 - **First step** (`world/walk-tiles.js`, new): the town's floor for walking was one grid of 4096 x 2023 cells, made before the first step. Now a worker reads squares of 25.6 m round the visitor.

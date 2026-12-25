@@ -3,7 +3,8 @@
 // squares of 25.6 m: those round the visitor first, a ring further ahead as one walks. Given to explore mode as a floor that is a function (`terrain`).
 //   const W = walkTiles({ turn, bounds, ground: () => [thunks], solids: () => [...], posts, rough(x, z), open: [[x, z, r]] });
 //   W.terrain, W.update(eye) each frame, W.need(p) -> null (there) or a promise, W.gone()
-// Until a square is there: the rough height and no way in.
+// Until a square is there: the rough height, and no way in for one who walks up to it. Who stands in it already (a switch of state, a jump or a landing on a slow phone) stands on the rough height and may go
+// on; `came()` is called when it is read at last, so that explore mode finds them a place if a wall or a step is there.
 import { Box3, Matrix4, Vector3 } from 'three';
 import { solidsOnGrid } from '../../../explore-solids.js';
 
@@ -55,7 +56,7 @@ const seen = (o) => { for (let p = o; p; p = p.parent) if (!p.visible && !p.user
 
 export function walkTiles({ turn, bounds, ground, solids, posts = [], rough, open = [] }) {
   const C = Math.cos(turn), S = Math.sin(turn), F = bounds.map(([x, z]) => [x * C - z * S, x * S + z * C]), box = [Math.min(...F.map((p) => p[0])) - 1, Math.max(...F.map((p) => p[0])) + 1, Math.min(...F.map((p) => p[1])) - 1, Math.max(...F.map((p) => p[1])) + 1];
-  const tiles = new Map(), given = new WeakSet(), waits = [], key = (i, j) => i + ',' + j; let worker = null, making = null, told = false, t0 = 0, turnNo = 0, checked = 0, dead = false, rush = 0;
+  const tiles = new Map(), given = new WeakSet(), waits = [], key = (i, j) => i + ',' + j; let worker = null, making = null, told = false, t0 = 0, turnNo = 0, checked = 0, dead = false, rush = 0, eye = null, goal = null, bare = false;   // eye: where the visitor was last, goal: where they are about to stand, bare: on a square not read yet
   const made = () => { if (worker || dead) return; const url = URL.createObjectURL(new Blob([`(${reader.toString()})(${solidsOnGrid.toString()}, ${JSON.stringify({ CELL, N, STEP, HEAD, C, S, box, posts, open })});`], { type: 'text/javascript' })); worker = new Worker(url); URL.revokeObjectURL(url);
     worker.onmessage = ({ data: d }) => { const t = tiles.get(key(d.i, d.j)); if (!t || d.turn !== t.turn) return; t.H = d.H; t.blk = d.blk; for (let i = waits.length; i--;) if (waits[i].left.every(([a, b]) => tiles.get(key(a, b))?.H)) waits.splice(i, 1)[0].done(); };
     worker.onerror = (e) => { console.warn('walk:', e.message); for (const w of waits.splice(0)) w.done(); }; };
@@ -79,17 +80,22 @@ export function walkTiles({ turn, bounds, ground, solids, posts = [], rough, ope
   function later() {
     for (const o of solids()) if (o) for (const m of found(o)) { m.updateWorldMatrix(true, false); const R = inside(m); if (!hits(R)) { given.add(m); continue; } give(m, true); for (const t of tiles.values()) if (R[1] >= t.i * SIDE && R[0] <= (t.i + 1) * SIDE && R[3] >= t.j * SIDE && R[2] <= (t.j + 1) * SIDE) { t.turn = ++turnNo; worker.postMessage({ i: t.i, j: t.j, turn: turnNo }); } }
   }
+  // a square not read yet, or not even asked for: is it one that is to come, round the visitor or where a jump leads?
+  const coming = (x, z) => { const gx = x * C - z * S, gz = x * S + z * C; return gx > box[0] && gx < box[1] && gz > box[2] && gz < box[3] && (!eye || [eye, goal].some((p) => p && Math.hypot(x - p.x, z - p.z) < ROUND)); };
+  const shut = (x, z) => !!eye && !bare && Math.hypot(x - eye.x, z - eye.z) < 4;   // (one who walks on read ground does not step into it)
   const at = (x, z) => { const gx = x * C - z * S, gz = x * S + z * C, i = Math.floor(gx / SIDE), j = Math.floor(gz / SIDE), t = tiles.get(key(i, j)); if (!t) return null; t.q = Math.min(N - 1, Math.floor((gz - j * SIDE) / CELL)) * N + Math.min(N - 1, Math.floor((gx - i * SIDE) / CELL)); return t; };
   const near = (x, z) => x > box0[0] && x < box0[1] && z > box0[2] && z < box0[3], box0 = [Math.min(...bounds.map((p) => p[0])) - 40, Math.max(...bounds.map((p) => p[0])) + 40, Math.min(...bounds.map((p) => p[1])) - 40, Math.max(...bounds.map((p) => p[1])) + 40];
   return {
-    terrain: { height(x, z) { const t = at(x, z); return t?.H ? t.H[t.q] : t ? rough(x, z) : NaN; }, blocked(x, z) { const t = at(x, z); return !t?.H || t.blk[t.q] !== 0; } },
+    came: null,
+    terrain: { height(x, z) { const t = at(x, z); return t?.H ? t.H[t.q] : t || coming(x, z) ? rough(x, z) : NaN; }, blocked(x, z) { const t = at(x, z); return t?.H ? t.blk[t.q] !== 0 : !(t || coming(x, z)) || shut(x, z); } },
     // p: the eye. Some seconds after the opening the meshes are handed over, a little at a time; then the squares round the eye are made
     update(p) {
+      const was = bare; (eye ||= new Vector3()).copy(p); bare = near(p.x, p.z) && !at(p.x, p.z)?.H; if (was && !bare && near(p.x, p.z)) this.came?.();
       const now = performance.now(); t0 ||= now; if (dead) return; if (rush || now - t0 > 3000) work(rush ? 10 : 2); if (!told || !worker || !near(p.x, p.z)) return; for (const [i, j] of round(p.x, p.z, ROUND)) ask(i, j);
       if (performance.now() - checked > 1500) { checked = performance.now(); later(); const gx = p.x * C - p.z * S, gz = p.x * S + p.z * C; for (const [k, t] of tiles) if (t.H && Math.hypot((t.i + 0.5) * SIDE - gx, (t.j + 0.5) * SIDE - gz) > STAY) tiles.delete(k); }
     },
     need(x, z) {   // the squares round a place one is about to stand on
-      if (dead || !near(x, z)) return null; const L = round(x, z, 14).filter(([i, j]) => !((i + 1) * SIDE < box[0] || i * SIDE > box[1] || (j + 1) * SIDE < box[2] || j * SIDE > box[3])); if (!L.length || (told && L.every(([i, j]) => tiles.get(key(i, j))?.H))) return null;
+      if (dead || !near(x, z)) return null; goal = { x, z }; const L = round(x, z, 14).filter(([i, j]) => !((i + 1) * SIDE < box[0] || i * SIDE > box[1] || (j + 1) * SIDE < box[2] || j * SIDE > box[3])); if (!L.length || (told && L.every(([i, j]) => tiles.get(key(i, j))?.H))) return null;
       rush++; return new Promise((done) => { const end = () => { rush--; done(); }, go = () => { if (dead) { end(); return; } work(12); if (!told) { setTimeout(go, 0); return; } if (!worker) { end(); return; } for (const [i, j] of L) ask(i, j); if (L.every(([i, j]) => tiles.get(key(i, j))?.H)) end(); else waits.push({ left: L, done: end }); }; go(); });
     },
     get told() { return told; }, tiles, gone() { dead = true; worker?.terminate(); worker = null; for (const w of waits.splice(0)) w.done(); },

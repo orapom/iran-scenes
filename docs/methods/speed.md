@@ -75,6 +75,7 @@ panels too: a strip 1 mm wide left beside a cut-out shuts a way and shows in no 
 - Thin brass merged into one mesh (lamp chains) smears dark blotches in the shadow map: `castShadow = false`. A strip of sun under every ceiling is the shadow's bias.
 - Seeded chance numbers: put new things last, or everything after them moves.
 - Explore mode reads solids when it starts: hidden parts are not there, until they are shown near the visitor (25 Dec 2026). Walls thicker than a cell pair are hollow for the walk: hang level unseen plates through the mass
+- A stand-in used only while something loads is what slow phones really see: test it by making the real thing late (Bishapur's walk squares read in a worker: over 20 s on a phone, and the stand-in height lay 9 m too low, under the palace; `places/bishapur/check-switch.mjs --late 90`, 25 Dec 2026).
   (`src/scenes/persepolis-site/walk-mass.js`). A map jump or a landing no longer ends in such a hollow (`src/explore-mass.js`, 25 Dec 2026), so a scene needs the plates only for eyes put there by hand. Instanced sets swapped by hand want an unseen solid of their own.
 
 **Going in without a standstill (Shrine of Sayyid Ala al-Din Husayn, 25 Dec 2026).** On a slowed phone view the longest stop on the way in fell from 13 to 16 s to 2 to 3 s, the first step from 60 to 69 s to 48 s, programs from 390 to 250; no pixel changed.
