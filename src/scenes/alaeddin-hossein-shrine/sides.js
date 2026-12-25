@@ -1,6 +1,6 @@
 // The east and west faces (20 m deep, photos c2017-4, bl18, ts01): beside the minaret a blind panel with a flower
 // medallion in each storey, then a two-storey bay, the side iwan in dark blue tile with its pierced window, another
-// bay (the iwan and the galleries from inside: side-iwan.js, made a moment later). The west face has the same bays the other way round (dh-west-dusk, dh-west-day), the writing of its long band is not legible: scrolls.
+// bay (the iwan and the galleries from inside: side-iwan.js, made a moment later). The west face has the same bays the other way round (dh-west-dusk, dh-west-day); its long band is sura 62 (side-band.js, westBand).
 import { CylinderGeometry, Group } from 'three';
 import { SIDE } from './plan.js';
 import { shared } from './context.js';
@@ -38,6 +38,6 @@ function wall(M, west = false) {   // local x = 11.5 - z along the wall, the fac
 export function build(ctx) {
   const { M } = shared(ctx), S = SIDE, B = new Bag('sides'), t = (g, s) => g.rotateY(s * Math.PI / 2).translate(s * S.x, 0, 11.5);
   for (const [m, L] of wall(M, true).m) for (const g of L) B.add(m, t(mirrorX(g), -1)); for (const [m, L] of wall(M).m) for (const g of L) B.add(m, t(g, 1));
-  { const E = new Bag('side-band'); sideBand(E, M.sideBand); for (const [m, L] of E.m) for (const g of L) B.add(m, t(g, 1)); }   // the words, on the east only
+  { const E = new Bag('side-band'); sideBand(E, M.sideBand); for (const [m, L] of E.m) for (const g of L) { B.add(m, t(mirrorX(g), -1)); B.add(m, t(g, 1)); } }   // the bands' ground, the same on both faces; the words stand before it
   const G = new Group(); G.name = 'sides'; G.add(B.group((m) => ![M.globe, M.strands, M.sideBand].includes(m)), longBand(ctx), westBand(ctx), panels(ctx), bayWords(ctx)); return G;
 }

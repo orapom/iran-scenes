@@ -24,8 +24,8 @@ left. The eye is 3.2 m up so that the entrance cabins hide less of the lower arc
 |---|---|---|
 | plan, frame, sizes | `plan.js`, `PLAN.md` | OpenStreetMap outline, nine solved photos |
 | front, iwan, porch | `front.js`, `facade.js`, `sheet-front.js`, `tile-fields.js`, `medallions.js` | one half built and mirrored; painted tile, raised brick lines |
-| side faces | `sides.js`, `sheet-side.js`, `tile-fields-side.js`, `side-band.js` (east only) | the east face, mirrored for the west |
-| inside the side iwans and galleries | `side-iwan.js`, `iwan-vault.js`, `tile-fields-inside.js` | v-jKi5c-126.4, c2017-4 at 8320 px, bl18; built after the first frames |
+| side faces | `sides.js`, `sheet-side.js`, `tile-fields-side.js`, `side-band.js` (east: sura 76; west: sura 62) | the east face, mirrored for the west |
+| inside the side iwans and galleries | `side-iwan.js`, `iwan-vault.js`, `tile-fields-inside.js`; back walls `iwan-wall.js`, gilt doors `iwan-gold-door.js`, round texts `iwan-roundels.js` | v-jKi5c-126.4, c2017-4 at 8320 px, bl18 (east); eitaa-336-1 (west); each iwan its own wall; built after the first frames |
 | minarets | `minaret.js`, `minarets.js`, `minaret-foot.js`, `minaret-tiles.js`, `muqarnas.js` | lathe; one flaring dish with hollows, tongues and stars (v-jKi5c-94.8), pierced balcony |
 | upper galleries, stairs | `galleries.js`, `stairs.js` | dh-front-low, dh-front-low2, c2018, c2017-1; the stairs are grade D |
 | names on the front, signs on its piers | `medallions.js`, `pier-signs.js`, `letters/names.mjs`, `letters/signs.js` | read on c2017-1; mh-04, bl09 |
@@ -122,7 +122,7 @@ white); they belong to the building, so they stay. Inside, the lamps burn day an
 - The band on the halls' south face beside the east side carries 76:1-11 by deduction (NOTES.md): on the photo its words lie in glare.
 - Grade D outside: the halls' north and west walls, the mosque's east wall, three outer walls of the seminary, the building east of the mosque.
 - Ornament, not letters, because no photo shows them legibly: nine of the 42 names in the front's strips, three of its long panels, the shields of the side faces,
-  the west band, the halls' long bands and small panels, the jambs of the side iwans, the friezes inside, four of the enamels of the zarih's doors, eight of the twelve names in its flowers, the third of its gilt verses, its east side.
+  the middle of the west band, the halls' long bands and small panels, the jambs of the side iwans, the friezes inside, four of the enamels of the zarih's doors, eight of the twelve names in its flowers, the third of its gilt verses, its east side.
 - Left as plain tile, because not read: the middle of the seminary's corner panel and its eight olive fields, the fourfold name over the window of the dome's base; the short word over the seminary's corner arch is left out.
 - Library and museum: the shrine's film puts the museum "on the upper floor beside the library"; here both lie on a floor 1.9 m up, as the stair of mh-16 leads. Unsettled.
 - The square mixes the years 2017-2025 (NOTES.md, 67). The street gate's line is by the satellite picture, a metre or two unsure; on a tall phone screen it is left out of the opening view, which is taken from

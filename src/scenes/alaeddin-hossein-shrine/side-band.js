@@ -1,6 +1,7 @@
 // The inscriptions of the east face, read on photo c2017-4 at 8320 px (NOTES.md#inscriptions): the long band, sura al-Insan from the
 // middle of verse 11, where it comes round from the halls, to its end and «صدق الله العلي العظيم»; and in the three long panels the
-// end of sura as-Saffat. The west face is on no photo near enough, so its band stays plain ornament.
+// end of sura as-Saffat. The west face: westBand below.
+import { Group } from 'three';
 import { arab } from '../../lib/shrine/ornament.js';
 import { tilePainter } from '../../lib/shrine/tiles.js';
 import { Bag, face } from './kit.js';
@@ -9,7 +10,7 @@ import { HALL, SIDE } from './plan.js';
 import { canvas, tex } from './sheets.js';
 import { inscription } from '../../lib/script/inscription.js';
 import FAR from './letters/east-band.far.js';
-import WEST from './letters/jumua-west-half.far.js';
+import WEST from './letters/west-jumua.far.js';
 import WING from './letters/insan-wing.far.js';
 
 export const meta = {
@@ -24,7 +25,7 @@ function endPanel(g, x, y, w, h, right = false) { const P = tilePainter({ W: Mat
 const T0 = 1.12, T1 = 19.5, MID = (T0 + T1) / 2, H = 1024;
 export function sideBandSheet(k = 1) {
   const W = Math.round(4096 * k), h = Math.round(H / 3 * k), [c, g] = canvas(W, h * 3), ink = '#eef0f4', P = tilePainter({ W, H: h, w: W / h, h: 1, seed: 6 });
-  arab(P, P.rect(0, 0, W / h, 1), { ground: '#1f2050', line: '#2f3570', cols: ['#383f82', '#2f3570', '#454c92'], rep: 0.4, weight: 0.8, grid: false }); for (const i of [0, 1, 2]) g.drawImage(P.cv, 0, i * h);
+  arab(P, P.rect(0, 0, W / h, 1), { ground: '#1f2050', line: '#262b60', cols: ['#2b306a', '#262b60', '#2f3572'], rep: 0.4, weight: 0.8, grid: false }); for (const i of [0, 1, 2]) g.drawImage(P.cv, 0, i * h);
   endPanel(g, 0, h, h * 0.86, h);      // the words themselves stand before it, drawn after the original (longBand)
   return tex(c, false);
 }
@@ -34,10 +35,10 @@ export function wingBandSheet(k = 1) {
   endPanel(g, W - W / 11.08 * 0.85, 0, W / 11.08 * 0.85, h, true); return tex(c, false);      // the words stand before it (wingBand)
 }
 // the long band's words, drawn stroke by stroke after the original (letters/insan.draw): 17.8 m from the corner of the halls to the panel of scrolls
-// the west face's band, sura 62: its end at the halls, 62:6 to 62:9 «آمنوا», drawn after the flat picture of 2020 (letters/jumua-west-half.draw); toward the minaret no picture shows the letters well enough: small flowers
+// the west face's band, sura 62, drawn after the flat picture of 2020 and a night photo (letters/west-jumua.draw): from the halls to «بئس مثل القوم» (62:5), and at the minaret the basmala and the beginning of 62:1.
+// What lies between, 5.3 m, no picture shows word by word: plain ground
 export function westBand(ctx) {
-  const w = 8.592, m = inscription(ctx, { from: () => import('./letters/jumua-west-half.js'), far: WEST, id: 'jumua-west-half', look: 'tile', ink: '#eceef4', signs: '#a9b0d2', ground: '#1f2050', edge: ['#17183e', 0.0015], width: w, height: 0.7124, frame: [], near: 60, calm: 0.12, rough: 0.32, env: 0.4 }), [y0, y1] = SIDE.band;
-  m.rotation.y = -Math.PI / 2; m.position.set(-SIDE.x - 0.014, (y0 + y1) / 2, 11.5 - (T1 - 0.02 - w / 2)); return m;
+  const G = new Group(), [y0, y1] = SIDE.band; G.name = 'west-band'; for (const [id, w, z] of [['west-jumua-left', 10.679, 11.5 - (T1 - 0.02 - 10.679 / 2)], ['west-jumua-right', 1.828, 8.906]]) { const m = inscription(ctx, { from: () => import('./letters/west-jumua.js'), far: WEST, id, look: 'tile', ink: '#eceef4', signs: '#a9b0d2', ground: '#1f2050', edge: ['#17183e', 0.0015], width: w, height: 0.7124, frame: [], near: 60, calm: 0.12, rough: 0.32, env: 0.4 }); m.rotation.y = -Math.PI / 2; m.position.set(-SIDE.x - 0.014, (y0 + y1) / 2, z); G.add(m); } return G;
 }
 export function longBand(ctx) {
   const w = 17.8, m = inscription(ctx, { from: () => import('./letters/east-band.js'), far: FAR, id: 'insan', look: 'tile', ink: '#eceef4', signs: '#a9b0d2', ground: '#1f2050', edge: ['#17183e', 0.0015], width: w, height: 0.7124, frame: [], near: 60, calm: 0.12, rough: 0.32, env: 0.4 }), [y0, y1] = SIDE.band;

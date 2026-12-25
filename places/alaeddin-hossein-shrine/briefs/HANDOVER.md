@@ -1,5 +1,5 @@
 # Pass 25, handed over a second time (25 Dec 2026, about 09:50): go on here
-**Published:** first step d76da7bb (mosque's doors, porch, porticos, tower); second step "calmer mirror vaults ..." (see git log on origin/main): mirror tuning, carpets' tone, plate-salam, pier-shafi, plate-doorway. Facts NOTES.md P25-1 to P25-17; judges `reviews/2026-12-25-pass25-*.md`; inventory rows 47, 64, 70, 138, 152, 176, 190, 193, 194 brought up to date.
+**Published:** first step d76da7bb (mosque's doors, porch, porticos, tower); second step 00161c20 "calmer mirror vaults ..." (looked at live, console clean): mirror tuning, carpets' tone, plate-salam, pier-shafi, plate-doorway. Facts NOTES.md P25-1 to P25-17; judges `reviews/2026-12-25-pass25-*.md`; inventory rows 47, 64, 70, 138, 152, 176, 190, 193, 194 brought up to date.
 
 **Drawings that wait (not in the public repo, only in this worktree; none is wired):**
 | drawing | state | next |

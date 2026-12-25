@@ -1,5 +1,5 @@
 // The iwan in the middle of each side face, from inside (photos c2017-4, bl18; sizes PLAN.md#the-side-faces): a banded jamb, the ribbed dark
-// vault, the painted back wall with its pierced window over the door (tile-fields-inside.js), a green panel with an oval sun high on each side wall (iwan-vault.js), and
+// vault, the tiled back wall with its pierced window over the gilt door (iwan-wall.js, iwan-gold-door.js; each iwan its own), a green panel with an oval sun high on each side wall (iwan-vault.js), and
 // below it the wide arches by which the tiled portico runs through. Local frame as in sides.js: x along the wall, the face at z = 0.
 import { LUNETTE, backLine, lunetteLine, vault } from './iwan-vault.js';
 import { shared } from './context.js';
@@ -8,7 +8,11 @@ import { gate, sideGallery } from './facade.js';
 import { Bag, arch, box, face, mirrorX, moulding } from './kit.js';
 import { JAMB, feet, jamb, words } from './iwan-jamb.js';
 import { SIDE } from './plan.js';
-import { IWAN, WORDS } from './tile-fields-inside.js';
+import { WORDS } from './tile-fields-inside.js';
+import { DOOR, goldDoor } from './iwan-gold-door.js';
+import { EAST, WALL, WEST } from './iwan-wall.js';
+import { inside } from './inside.js';
+import { ikhlas, prayer } from './iwan-roundels.js';
 import { basmala } from './iwan-basmala.js';
 import { permissionFrame } from './permission-sheet.js';
 
@@ -22,24 +26,33 @@ export const meta = {
 export function sideIwan(B, M, I, T = JAMB.deep) {
   const S = SIDE, d = S.iwan.d, y5 = 5.05, hw = I.w / 2, back = -d; B.add(M.jamb, jamb(I, T).g); for (const g of feet(I, S.tile0)) B.add(M.jambFoot, g); for (const s of [-1, 1]) B.add(M.plinth, box(I.x + s * (hw - 0.012) - 0.012, I.x + s * (hw - 0.012) + 0.012, 0, S.tile0, -T - 0.02, 0.09));
   B.add(M.iwanVault, vault(I, T, d).translate(I.x, 0, 0));
-  B.add(M.iwanBack, face([[I.x - hw, 0], ...backLine(hw).map(([x, y]) => [I.x + x, y]), [I.x + hw, 0]], [], { u0: I.x - hw, su: IWAN.w, v0: 0, sv: IWAN.h }).translate(0, 0, back + 0.004)); B.add(M.plinth, box(I.x - hw, I.x + hw, 0, 1.1, back, back + 0.05));
-  const win = { x: I.x, ...IWAN.win }, dr = { x: I.x, ...IWAN.door };
-  B.add(M.shade, face(arch(win)).translate(0, 0, back + 0.02)); B.add(M.iwanLattice, face(arch(win), [], { u0: win.x - win.w / 2, su: win.w, v0: win.y0, sv: win.apex - win.y0 }).translate(0, 0, back + 0.09)); B.add(M.stripe, moulding(arch(win), 0.08, 0.12).translate(0, 0, back + 0.01));
-  B.add(M.wood, face(arch(dr)).translate(0, 0, back + 0.07)); B.add(M.stripe, moulding(arch(dr), 0.12, 0.1).translate(0, 0, back + 0.02)); for (const s of [-1, 1]) for (const [y0, y1] of [[0.3, 1.1], [1.3, 2.4]]) B.add(M.soffit, box(I.x + s * 0.55 - 0.36, I.x + s * 0.55 + 0.36, y0, y1, back + 0.07, back + 0.095)); B.add(M.gold, box(I.x - 0.05, I.x + 0.05, 1.1, 1.5, back + 0.07, back + 0.13));
   // both side walls open below in wide arches, set in a dull yellow field (bl18): the tiled portico runs through the iwan (porticos.js)
-  for (const s of [-1, 1]) { const sd = { x: s < 0 ? d - 1.7 : 1.7, w: 2.7, y0: 0, spring: 2.95, apex: 4.12 }; for (const [mt, q] of [[M.iwanYellow, face([[s < 0 ? T : 0, 0], [s < 0 ? d : d - T, 0], [s < 0 ? d : d - T, y5], [s < 0 ? T : 0, y5]], [arch({ ...sd, y0: 0.001 })])], [M.stripe, moulding(arch({ ...sd, y0: 1.62 }), 0.11, 0.06)], [M.plinth, box(sd.x - 1.45, sd.x - 1.35, 0, 1.62, 0, 0.04)], [M.plinth, box(sd.x + 1.35, sd.x + 1.45, 0, 1.62, 0, 0.04)], [M.stripe, box(s < 0 ? T : 0, s < 0 ? d : d - T, y5 - 0.05, y5 + 0.03, 0, 0.02)]]) { if (s < 0) { q.rotateY(Math.PI / 2).translate(I.x - hw, 0, 0); } else { q.translate(-d, 0, 0).rotateY(-Math.PI / 2).translate(I.x + hw, 0, 0); } B.add(mt, q); }
+  for (const s of [-1, 1]) { const sd = { x: s < 0 ? d - 1.7 : 1.7, w: 2.7, y0: 0, spring: 2.95, apex: 4.12 }; for (const [mt, q] of [[M.iwanYellow, face([[s < 0 ? T : 0, 0], [s < 0 ? d : d - T, 0], [s < 0 ? d : d - T, y5], [s < 0 ? T : 0, y5]], [arch({ ...sd, y0: 0.001 })])], [M.stripe, moulding(arch({ ...sd, y0: 1.62 }), 0.11, 0.06)], [M.plinth, box(sd.x - 1.45, sd.x - 1.35, 0, 1.62, 0, 0.04)], [M.plinth, box(sd.x + 1.35, sd.x + 1.45, 0, 1.62, 0, 0.04)], [M.plinth, s < 0 ? box(d - 0.36, d, 0, 1.62, 0, 0.03) : box(0, 0.36, 0, 1.62, 0, 0.03)], [M.stripe, box(s < 0 ? T : 0, s < 0 ? d : d - T, y5 - 0.05, y5 + 0.03, 0, 0.02)]]) { if (s < 0) { q.rotateY(Math.PI / 2).translate(I.x - hw, 0, 0); } else { q.translate(-d, 0, 0).rotateY(-Math.PI / 2).translate(I.x + hw, 0, 0); } B.add(mt, q); }
     // a navy roundel in each upper corner over the arch (bl14, ls27)
     for (const e of [-1, 1]) { const c = sd.x + e * 1.2, q = face([[c - 0.24, 4.24], [c - 0.24, 4.72], [c + 0.24, 4.72], [c + 0.24, 4.24]], [], { u0: c - 0.24, su: 0.48, v0: 4.24, sv: 0.48 }).translate(0, 0, 0.012); B.add(M.roundelOut, s < 0 ? q.rotateY(Math.PI / 2).translate(I.x - hw, 0, 0) : q.translate(-d, 0, 0).rotateY(-Math.PI / 2).translate(I.x + hw, 0, 0)); }
     // over it the tall green panel with its oval sun, up to the vault (v-jKi5c-126.4)
     { const L = d - T, P = lunetteLine(L).map(([z, y]) => [s < 0 ? T + z : L - z, y]), q = face(s < 0 ? P : P.reverse(), [], { u0: s < 0 ? T : 0, su: LUNETTE.w, v0: LUNETTE.y0, sv: LUNETTE.h }); B.add(M.iwanLunette, s < 0 ? q.rotateY(Math.PI / 2).translate(I.x - hw, 0, 0) : q.translate(-d, 0, 0).rotateY(-Math.PI / 2).translate(I.x + hw, 0, 0)); } }
   iwanChandelier(B, M, I.x, 3.9, -(T + d) / 2, 10.1); gate(B, M, I.x - hw, I.x + hw, 1.8, -0.4, 3); B.add(M.paving, box(I.x - hw, I.x + hw, -0.06, 0.023, -d, 0.015));
 }
+// the back wall, its door, dado, window and what hangs on it; east: true, else the west one; `I.x` its middle in the face's own frame
+function backWall(M, N, I, east, phone) {
+  const B = new Bag(), hw = I.w / 2, z = -SIDE.iwan.d, { win, dado, brick } = WALL, e = (east ? EAST : WEST).e, T = (g, d) => g.translate(0, 0, z + d), put = ([m, g]) => B.add(m, g), o = { x: I.x, ...win }, j = DOOR.w / 2 + 0.12;
+  B.add(east ? M.iwanBackE : M.iwanBackW, T(face([[I.x - hw, 0], ...backLine(hw).map(([x, y]) => [I.x + x, y]), [I.x + hw, 0]], [], { u0: I.x - hw, su: WALL.w, v0: 0, sv: WALL.h }), 0.004)); for (const s of [-1, 1]) { const a = I.x + s * j, b = I.x + s * hw; B.add(M.plinth, box(Math.min(a, b), Math.max(a, b), 0, dado, z, z + 0.05)); }
+  B.add(M.shade, T(face(arch(o)), 0.012)); B.add(M.iwanLattice, T(face(arch(o), [], { u0: o.x - o.w / 2, su: o.w, v0: o.y0, sv: o.apex - o.y0 }), 0.07)); goldDoor(B, M, N, I.x, z, east);
+  for (const s of [-1, 1]) put(basmala(I.x + s * (hw - e / 2), WALL.cloud, z + 0.012, phone ? 0.6 : 1));
+  // the writing in the west one's left disc (its lower half behind the frame) and in the east one's right medallion (iwan-roundels.js); what the other two bear is not known
+  if (east) put(prayer(I.x + 1.31, 3.96, z + 0.012, phone ? 0.6 : 1)); else put(ikhlas(I.x - hw + e / 2, WALL.disc, z + 0.012, phone ? 0.6 : 1));
+  // west: the framed permission to enter on the left strip, before the lower half of the disc (336-1). East: a brown board of its breadth on either strip, what it bears is not to be made out (c2017-4, v-jKi5c)
+  if (!east) for (const q of permissionFrame(I.x - hw + e / 2, dado + brick + 0.92, z + 0.012, { frame: 'silver', w: 1.24, k: phone ? 0.5 : 0.9 })) put(q);
+  else for (const s of [-1, 1]) { const x = I.x + s * (hw - e / 2); B.add(N.teakD, box(x - 0.42, x + 0.42, dado + brick + 0.04, dado + brick + 1.24, z, z + 0.045)); for (const [a, b, c, d] of [[-0.42, 0.42, 0.04, 0.1], [-0.42, 0.42, 1.18, 1.24], [-0.42, -0.36, 0.04, 1.24], [0.36, 0.42, 0.04, 1.24]]) B.add(N.boardA, box(x + a, x + b, dado + brick + c, dado + brick + d, z, z + 0.07)); }
+  return B;
+}
 // both faces' iwans and galleries, a part of its own: nothing of it is seen from the opening view, so it is made after the first frames
 export function build(ctx) {
   const { M } = shared(ctx), S = SIDE, W = new Bag(), B = new Bag('side-iwans'), u = (z) => 11.5 - z; sideIwan(W, M, { x: u(S.iwan.z), w: S.iwan.hw * 2, y0: 0.02, spring: S.iwan.spring, apex: S.iwan.apex }); for (const z of S.bays) sideGallery(W, M, { x: u(z), w: S.bw, ...S.up, rail: S.rail }, 0.9);
-  { const [w, h] = WORDS, x0 = u(S.iwan.z) - w / 2, y0 = 4.78 - h / 2, z = -S.iwan.d + 0.008; B.add(M.iwanWords, face([[x0, y0], [x0 + w, y0], [x0 + w, y0 + h], [x0, y0 + h]], [], { u0: x0, su: w, v0: y0, sv: h }).translate(0, 0, z).rotateY(Math.PI / 2).translate(S.x, 0, 11.5)); }
-  // of the same photos as that panel, so in the same iwan: the framed permission to enter left of the door, over the dado; a basmala in a cloud high on each strip (336-1)
-  { const x = u(S.iwan.z), hw = S.iwan.hw, z = -S.iwan.d, put = ([m, g]) => B.add(m, g.rotateY(Math.PI / 2).translate(S.x, 0, 11.5)); for (const q of permissionFrame(x - hw + 0.485, 1.82, z + 0.012, { frame: 'silver', w: 0.82, k: M.phone ? 0.5 : 0.8 })) put(q); for (const s of [-1, 1]) put(basmala(x + s * (hw - 0.485), 4.8, z + 0.012, M.phone ? 0.6 : 1)); }
+  // the back walls, each its own (iwan-wall.js); the greeting over the door is the east one's drawing: the west one's panel has the same words in another hand, seen only in part: empty
+  const N = inside(ctx).M; for (const s of [-1, 1]) for (const [m, L] of backWall(M, N, { x: s * u(S.iwan.z), w: S.iwan.hw * 2 }, s > 0, M.phone).m) for (const g of L) B.add(m, g.rotateY(s * Math.PI / 2).translate(s * S.x, 0, 11.5));
+  { const [w, h] = WORDS, x0 = u(S.iwan.z) - w / 2, y0 = 4.78 - h / 2, z = -S.iwan.d + 0.02; B.add(M.iwanWords, face([[x0, y0], [x0 + w, y0], [x0 + w, y0 + h], [x0, y0 + h]], [], { u0: x0, su: w, v0: y0, sv: h }).translate(0, 0, z).rotateY(Math.PI / 2).translate(S.x, 0, 11.5)); }
   // the lower walls: yellow on both sides (bl14, mh-04: west; bl18, v-jKi5c-126.4: east); the white field of ls27 (2018 or before) is seen on no newer picture
   for (const [m, L] of W.m) for (const g of L) for (const s of [-1, 1]) B.add(m, (s < 0 ? mirrorX(g) : g.clone()).rotateY(s * Math.PI / 2).translate(s * S.x, 0, 11.5)); const G = B.group((m) => m !== M.strands && m !== M.globe), o = { w: S.iwan.hw * 2, y0: 0.02, spring: S.iwan.spring, apex: S.iwan.apex }; for (const s of [-1, 1]) { const E = words(ctx, { ...o, x: s * u(S.iwan.z) }); E.rotation.y = s * Math.PI / 2; E.position.set(s * S.x, 0, 11.5); G.add(E); } return G;   // the same words on both sides: the west one's left foot is seen near on 2381-5, letter for letter as the east one's
 }

@@ -1,6 +1,7 @@
 // The materials of the inside, made on first use, apart from those of the outside so that the opening view pays nothing
 // for them: mirror mosaic in real patterns (star nets, scrolls, lozenges cut in glass, each piece flashing by its own
 // tilt), tile of the porticos, marble, gilding, cloth, carpets, wood, glass. Light inside is the lamps', day and night.
+import { leafSheet, tympanumSheet } from './iwan-gold-door.js';
 import { curtainSheet } from './portico-curtain.js';
 import { latticeSheet } from './zarih-lattice.js';
 import { Color, DoubleSide, MeshBasicMaterial, MeshStandardMaterial, Vector2 } from 'three';
@@ -124,7 +125,7 @@ mir('hRib', (q) => MS.ribSheet(q), [1, 0.68], { own: true, glow: 0.13, glass: 0.
   // tile of the porticos (bl14, ls27): vaults of turquoise and navy round a yellow sun, yellow and grey scroll walls, great wall medallions
   const T4 = { rough: 0.3, env: 0.16, day: 0.46, night: 0.55 }, F4 = { ...T4, per: [PS.FIELDS.per, PS.FIELDS.per] };
   std('sun', () => PS.sunVault(k), { ...T4, two: true }); std('mural', () => PS.mural(k), T4); std('yellow', () => PS.field('yellow', k), F4); std('greyt', () => PS.field('grey', k), F4); std('whitet', () => PS.field('white', k), F4); std('navyt', () => PS.field('navy', k), F4); std('roundel', () => PS.roundel(false, k), { ...T4, cut: true }); std('pear', () => PS.roundel(true, k), { ...T4, cut: true }); std('brickIn', () => moldSheet(), { rough: 0.7, per: [1, 1.04] }); std('notice', () => PS.noticeSheet(k), { rough: 0.6 });
-  beaten('tymp', PS.tympanum, null, { rough: 0.36 }); beaten('rim', PS.rimSheet, [0.13, 0.42], { rough: 0.36 });
+  beaten('tymp', PS.tympanum, null, { rough: 0.36 }); beaten('rim', PS.rimSheet, [0.13, 0.42], { rough: 0.36 }); { const o = { rough: 0.34, day: 0.13, night: 0.15 }; beaten('iwLeaf', leafSheet, null, o); beaten('iwTymE', (q) => tympanumSheet(q, true), null, o); beaten('iwTymW', (q) => tympanumSheet(q), null, o); }
   std('rope', () => PS.rope(), { rough: 0.25, env: 0.3, two: true, per: [1, 1] }); std('stone', () => PS.stoneSheet(k), { rough: 0.3, env: 0.2, day: 0.4, per: [PS.STONE, PS.STONE] });
   // glass and lamps
   const glow = (name, tex, day, night, o = {}) => lazy(name, () => { const m = new MeshBasicMaterial({ map: tex?.() || null, color: day, side: DoubleSide, toneMapped: true, ...o }); m.userData.pair = [new Color(day), new Color(night)]; lit.push(m); return m; });

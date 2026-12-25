@@ -26,7 +26,7 @@ export function cloud(k = 1) {
 }
 // its middle at x, y on a wall that looks to +z
 export function basmala(x, y, z, k = 1) {
-  if (!MAT) { const t = cloud(k); MAT = new MeshStandardMaterial({ map: t, alphaTest: 0.5, roughness: 0.4, emissive: '#ffffff', emissiveMap: t, emissiveIntensity: 0.1 }); MAT.name = 'iwan-basmala'; }
+  if (!MAT) { const t = cloud(k); MAT = new MeshStandardMaterial({ map: t, alphaTest: 0.5, roughness: 0.4, emissive: '#ffffff', emissiveMap: t, emissiveIntensity: 0.28 }); MAT.name = 'iwan-basmala'; }
   const w = W * K, h = H * K, x0 = x - w / 2, y0 = y - h / 2; return [MAT, face([[x0, y0], [x0 + w, y0], [x0 + w, y0 + h], [x0, y0 + h]], [], { u0: x0, su: w, v0: y0, sv: h }).translate(0, 0, z)];
 }
 export function build() { const [m, g] = basmala(0, 0, 0); return new Mesh(g, m); }

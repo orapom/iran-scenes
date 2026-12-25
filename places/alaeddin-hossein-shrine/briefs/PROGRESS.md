@@ -699,3 +699,9 @@ SHARED: src/treasury/left-out.js: line for `alaeddin-hossein-shrine/board` can g
 SHARED: tools/check-texts.mjs --drawings asks about the damma of «الله» in 112:1, as if it were the basmala's «الله» (false alarm).
 METHOD: mirror work: single coloured glints and less contrast between frames and ground help a hall seen far (+0.5); in small rooms four judges saw no difference. More of the same tuning is not worth it: next try a dark ground with a few very bright, sharp points.
 09:42 P25 second run: judges on the mirrors 4.88/5.58 to 4.95/5.70; readers read7 (west-jumua) and read8 (iwan pieces) still name faults: not shown; d70 done (109, 112, 114 drawn, 113 only its left end); culling, jumps, walk, frame times, day, night, phone sound; publishing
+09:52 P25 second step published 00161c20, looked at on the live page, console clean; server stopped, build and old pictures removed
+09:52 P25 handover written
+09:47 P25 third run begun from HANDOVER.md
+09:58 P25 three menders (m64 west band, miw iwan pieces, ms south face) on the main account; meanwhile the side iwans' back walls anew (iwan-wall.js, iwan-gold-door.js): measured on c2017-4 (east) and eitaa-336-1 (west): west strips are 1.3 m broad, east ones 0.95
+09:58 P25 side iwans' back walls and gilt doors built (iwan-wall.js, iwan-gold-door.js), vault and side panels turquoise; sura 112 (west) and the hadith on prayer (east) read back without fault (read9) and hung; m64 and ms still drawing
+10:40 P25 west band and iwan rounds read back (read9, read11), judges on iwans 4.0/3.9 to 4.7/5.5, door's arch pointed, unseen list anew, culling, jumps, walk, frame times, day, night, phone sound; publishing third step

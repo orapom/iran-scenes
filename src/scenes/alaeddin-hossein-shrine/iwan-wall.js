@@ -1,0 +1,85 @@
+// The back wall of the two side iwans, field by field: the east one after c2017-4 (8320 px), v-jKi5c-126.4 and eitaa-4996-1, the west one after eitaa-336-1. Alike in both: bright turquoise tile with navy stems wound
+// in circles, white and coloured blossoms and golden leaves; on either side a strip that rises past the panel over the door, with a yellow lobed crest, a violet cloud with the basmala and a navy disc in a ring of white
+// buds; over the door the navy panel between yellow ends; over that the navy lunette with two golden vases round the pierced window. East: strips 0.95 m broad, an eight-rayed star in the disc, white lobed medallions
+// over the door. West: strips 1.3 m broad, sura 112 in the disc, the framed permission to enter before its lower half, a navy crosslet on either side of the door's arch. The west one's upper half is on no near picture:
+// as the east one's (C). Heights: NOTES.md P25-18.
+import { tilePainter } from '../../lib/shrine/tiles.js';
+import { vase } from '../../lib/shrine/ornament.js';
+import { arch } from './kit.js';
+import { shared } from './context.js';
+import { flower } from './tile-fields.js';
+import { disc, khatai, lotus } from './khatai.js';
+import { spiralField } from './spiral-field.js';
+import { canvas, tex } from './sheets.js';
+import { tileMaterial } from '../../lib/shrine/tiles.js';
+import { rng } from '../../tex.js';
+import { DOOR } from './iwan-gold-door.js';
+
+export const meta = {
+  id: 'alaeddin-hossein-shrine/iwan-wall', name: { fa: 'دیوار تهٔ ایوان‌های کناری', en: "The side iwans' back walls" },
+  kind: 'material', place: 'alaeddin-hossein-shrine', made: 'code',
+  size: { w: 5.36, d: 0.02, h: 10.1 },
+  sources: ['reference photos c2017-4, v-jKi5c-126.4, eitaa-4996-1, eitaa-336-1 (SOURCES.md)', 'places/alaeddin-hossein-shrine/NOTES.md (P25-13, P25-14, P25-18)'],
+  budget: { tris: 0, textures: 3 },
+};
+const GOLD = '#e0b84e', IV = '#efece2', INK = '#1d2c52', TURQ = '#2f97a4', T = Math.PI * 2;
+export const WALL = { w: 5.36, h: 10.1, dado: 1.5, brick: 0.16, win: { w: 1.24, y0: 5.2, spring: 6.75, apex: 7.5 }, band: [4.55, 5.0], strip: 5.72, disc: 3.68, cloud: 4.5 };
+export const EAST = { e: 0.95, disc: 0.26 }, WEST = { e: 1.3, disc: 0.36 };
+const PAL = { ground: '#3c9fb6', stem: '#22407e', flowers: ['#f1eee6', '#f1eee6', '#e9e2d2'], hearts: ['#c2503e', '#d9ae4e', '#5a3f78', '#c2503e'], leaves: ['#e3b660', '#22407e', '#c98a48'], line: '#1b2c56', split: '#dcb060' };
+const line = (P, L, w, col) => { const { g, X, Y } = P; g.save(); g.strokeStyle = col; g.lineWidth = Math.max(0.8, w * (X(1) - X(0))); g.lineJoin = 'round'; g.beginPath(); L.forEach(([x, y]) => g.lineTo(X(x), Y(y))); g.stroke(); g.restore(); };
+const shape = (P, L, col, edge, w = 0.008) => { const { g, X, Y } = P; g.beginPath(); L.forEach(([x, y]) => g.lineTo(X(x), Y(y))); g.closePath(); g.fillStyle = col; g.fill(); if (edge) { g.strokeStyle = edge; g.lineWidth = Math.max(0.8, w * (X(1) - X(0))); g.lineJoin = 'round'; g.stroke(); } };
+// buds that stand out all round a disc: great ones of three white lobes over a red heart, small spears between them (336-1)
+function buds(P, x, y, r0, r1, n) {
+  const { g } = P, u = P.X(1) - P.X(0), d = (r1 - r0) * u; for (let i = 0; i < n * 2; i++) { const a = i / (n * 2) * T, big = i % 2 === 0, l = d * (big ? 1 : 0.68), b = d * (big ? 0.42 : 0.24); g.save(); g.translate(P.X(x), P.Y(y)); g.rotate(a + Math.PI / 2); g.translate(0, -r0 * u); g.fillStyle = '#f1eee6'; g.strokeStyle = INK; g.lineWidth = Math.max(0.8, 0.005 * u);
+    g.beginPath(); g.moveTo(-b * 0.75, 0); g.bezierCurveTo(-b * 1.5, -l * 0.3, -b * 1.1, -l * 0.55, -b * 0.45, -l * 0.55); g.bezierCurveTo(-b * 0.4, -l * 0.75, -b * 0.1, -l * 0.85, 0, -l); g.bezierCurveTo(b * 0.1, -l * 0.85, b * 0.4, -l * 0.75, b * 0.45, -l * 0.55); g.bezierCurveTo(b * 1.1, -l * 0.55, b * 1.5, -l * 0.3, b * 0.75, 0); g.closePath(); g.fill(); g.stroke();
+    if (big) { g.fillStyle = PAL.ground; g.beginPath(); g.ellipse(0, -l * 0.3, b * 0.62, l * 0.2, 0, 0, T); g.fill(); g.fillStyle = '#c2503e'; g.beginPath(); g.ellipse(0, -l * 0.3, b * 0.32, l * 0.12, 0, 0, T); g.fill(); } g.restore(); }
+}
+// the crest: a turquoise head of lobes in a yellow frame that comes down on both sides
+function crest(P, x0, x1, seed) {
+  const m = (x0 + x1) / 2, a = (x1 - x0) / 2, y1 = WALL.strip - 0.03, H = [[1, 4.62], [0.94, 4.7], [0.84, 4.78], [0.76, 4.9], [0.77, 5.1], [0.8, 5.22], [0.74, 5.33], [0.6, 5.36], [0.52, 5.4], [0.47, 5.5], [0.34, 5.55], [0.2, 5.56], [0.08, 5.6], [0, 5.66]];
+  const L = [...H.map(([x, y]) => [m - x * a, y]), ...H.slice(0, -1).reverse().map(([x, y]) => [m + x * a, y])], R = [[x0, y1], ...L, [x1, y1]];
+  khatai(P, P.rect(x0, 4.6, x1, y1), { ground: '#e3bd4a', stem: '#7a4a26', leaves: ['#7a4a26', '#f3ead2', '#b5542e'], flowers: [['#f3ead2', '#b5542e', '#7a4a26']], line: '#5a3820', rad: [0.035, 0.085], f: 0.016, w: 0.007, sym: 'x', grid: false, pts: R, seed }); line(P, L, 0.022, IV); line(P, L, 0.007, INK);
+}
+export function wallSheet(east, k = 1) {
+  const S = east ? EAST : WEST, { w, h, band, win } = WALL, P = tilePainter({ W: Math.round(1280 * k), H: Math.round(1280 * k * h / w), w, h, seed: 81 }), R = P.rect, c = w / 2, u = P.X(1) - P.X(0), { g } = P, e = S.e, half = c - e, A = (o, q = 0) => arch({ ...o, x: c, w: o.w + 2 * q, apex: o.apex + q * 1.25, y0: o.y0 }, 16);
+  const col = PAL, field = (r, o) => spiralField(P, r, { pal: 'turquoise', col, f: 0.022, gap: 0.105, w: 0.0085, closed: true, sym: 'x', ...o });
+  P.fill(R(0, 0, w, h), PAL.ground); field(R(0, 7.0, w, h), { seed: 11, r: [0.34, 0.26, 0.18, 0.12] });
+  // over the strips: tiers of small arched panels, two abreast (c2017-4)
+  for (const s of [-1, 1]) { const x0 = s < 0 ? 0.03 : w - e + 0.03, b = (e - 0.06) / 2; P.fill(R(x0, 5.76, x0 + 2 * b, 8.1), '#2c5f78'); for (const [y0, y1, v] of [[5.82, 6.75, 1], [6.8, 7.15, 0], [7.2, 8.05, 1]]) for (const q of [0, 1]) { const m = x0 + b * (q + 0.5), o = arch({ x: m, w: b - 0.08, y0, spring: y1 - (y1 - y0) * 0.24, apex: y1 }, 10); shape(P, o, '#27306a', IV, 0.018); g.save(); g.beginPath(); o.forEach(([x, y]) => g.lineTo(P.X(x), P.Y(y))); g.clip(); if (v) vase(P, m, y0 + 0.04, (y1 - y0) * 0.72, { col: IV, cols: [IV, GOLD, '#d98a76'], stem: '#7fc0c0' }); else flower(P, m, (y0 + y1) / 2, 0.075, 8, IV, GOLD, 1); g.restore(); } }
+  // the lunette: navy strewn with blossoms on turquoise stems, golden leaves, two vases
+  const lun = arch({ x: c, w: 2 * half - 0.05, y0: 5.08, spring: 6.75, apex: 8.6 }, 18), winD = (x, y) => { const d = Math.abs(x - c) - win.w / 2 - 0.2; return y < 7.0 ? d : Math.max(d, Math.hypot(x - c, (y - 6.9) * 0.9) - 0.84); }, lunIn = (x, y) => { const t = Math.max(0, Math.min(1, (y - 6.75) / 1.85)), b = (half - 0.02) * Math.pow(1 - Math.pow(t, 1.5), 0.75); return Math.min(b - Math.abs(x - c), winD(x, y), Math.hypot(x - c - Math.sign(x - c) * 0, 0) + 9); };
+  spiralField(P, R(c - half, 5.05, c + half, 8.65), { pal: 'navy', col: { ground: '#27306e', stem: '#4aa3ac', leaves: ['#d9a94a', '#4aa3ac', '#c2503e'], line: '#141a44', split: '#d9a94a' }, sym: 'x', closed: true, clip: lun, inside: lunIn, seed: 23, r: [0.3, 0.2, 0.13], f: 0.024, gap: 0.1, w: 0.008 });
+  const vx = Math.min(1.26, half - 0.3); for (const s of [-1, 1]) { const x = c + s * vx; g.fillStyle = 'rgba(39,48,110,0.8)'; g.beginPath(); g.ellipse(P.X(x), P.Y(5.62), 0.21 * u, 0.46 * u, 0, 0, T); g.fill(); vase(P, x, 5.2, 0.95, { col: GOLD, cols: [GOLD, IV, '#d97a4a'], stem: '#6fc0bc' }); flower(P, c + s * (half - 0.45), 7.45, 0.1, 8, GOLD, '#f6e6b4', 1); } flower(P, c, 8.2, 0.13, 8, GOLD, '#f6e6b4', 2); line(P, [...lun, lun[0]], 0.09, TURQ); line(P, lun, 0.02, INK);
+  // the window's pale border with small upright buds
+  { const o = A(win, 0.17), i = A(win, 0); shape(P, [[o[0][0], 5.05], ...o, [o[o.length - 1][0], 5.05]], '#dfe2ea', TURQ, 0.05); const m = A(win, 0.085); for (let j = 0, d = 0; j + 1 < m.length; j++) { const [a, b] = [m[j], m[j + 1]], l = Math.hypot(b[0] - a[0], b[1] - a[1]); for (; d < l; d += 0.105) { const x = a[0] + (b[0] - a[0]) * d / l, y = a[1] + (b[1] - a[1]) * d / l, q = Math.round((x + y) * 9.5) % 2; flower(P, x, y, 0.026, 5, q ? '#c2503e' : '#d9a94a', '#fff', 1); g.fillStyle = '#2f8a7e'; for (const t of [0.5, 2.6, 4.7]) { g.beginPath(); g.ellipse(P.X(x) + Math.cos(t) * 0.042 * u, P.Y(y) + Math.sin(t) * 0.042 * u, 0.015 * u, 0.007 * u, t, 0, T); g.fill(); } } d -= l; } line(P, i, 0.03, TURQ); line(P, i, 0.008, INK); }
+  // the panel over the door between two yellow ends
+  { const [y0, y1] = band, x0 = e + 0.05, x1 = w - x0; khatai(P, R(x0, y0, x1, y1), { ground: '#e3bd4a', stem: '#7a4a26', leaves: ['#7a4a26', '#f3ead2'], flowers: [['#f3ead2', '#b5542e', '#7a4a26']], line: '#5a3820', rad: [0.035, 0.085], f: 0.016, w: 0.007, sym: 'x', grid: false, seed: 9 });
+    const ym = (y0 + y1) / 2, hh = (y1 - y0) / 2 - 0.03, a = x0 + 0.3, b = x1 - 0.3, L = []; for (const [x, s] of [[b, 1], [a, -1]]) for (let i = 0; i <= 30; i++) { const t = (i / 30 - 0.5) * Math.PI * s * 1, v = Math.sin(t) * (s > 0 ? 1 : 1), q = Math.cos(t); L.push([x + s * 0.2 * q * (1 - 0.22 * Math.abs(Math.sin(t * 3))), ym - v * hh * (s > 0 ? 1 : -1) * (s > 0 ? 1 : 1)]); }
+    const T0 = L.slice(0, 31), T1 = L.slice(31), O = [...T0, ...(T1[0][1] < ym === T0[30][1] < ym ? T1 : T1.reverse())]; shape(P, O, '#20275e', IV, 0.022); g.save(); g.beginPath(); O.forEach(([x, y]) => g.lineTo(P.X(x), P.Y(y))); g.clip(); const Q = rng(9), D = []; for (let i = 0; i < 60; i++) { const x = a - 0.15 + i / 59 * (b - a + 0.3); g.strokeStyle = '#34707f'; g.lineWidth = 0.006 * u; const t0 = Q() * 6; g.beginPath(); g.arc(P.X(x), P.Y(ym + (i % 2 ? 0.1 : -0.1)), 0.075 * u, t0, t0 + 3); g.stroke(); } for (let i = 0; i < 5000 && D.length < 210; i++) { const x = a - 0.18 + Q() * (b - a + 0.36), y = y0 + 0.04 + Q() * (y1 - y0 - 0.08); if (D.some((p) => Math.hypot(p[0] - x, p[1] - y) < 0.062)) continue; D.push([x, y]); flower(P, x, y, 0.0135, 5, '#8f94bd', '#8a4a66', 1); } g.restore(); line(P, [...O, O[0]], 0.01, IV); }
+  // the door's field
+  { const r = R(e + 0.05, WALL.dado, w - e - 0.05, band[0] - 0.05), my = east ? 3.96 : 4.12, mx = east ? 1.31 : half - 0.38, mr = east ? 0.27 : 0.2, inside = (x, y) => { const t = Math.max(0, Math.min(1, (y - DOOR.spring) / (DOOR.apex + 0.16 - DOOR.spring))), b = (DOOR.w / 2 + 0.16) * (1 - Math.pow(t, DOOR.pow)); return Math.min(y > DOOR.apex + 0.16 ? Math.max(y - DOOR.apex - 0.16, Math.abs(x - c)) : Math.abs(x - c) - b, Math.hypot(Math.abs(x - c) - mx, y - my) - mr); };
+    field(r, { seed: 43, inside, r: [0.3, 0.22, 0.15, 0.1] }); line(P, [[r.x0, r.y0], [r.x0, r.y1], [r.x1, r.y1], [r.x1, r.y0]], 0.02, IV);
+    for (const s of [-1, 1]) { const x = c + s * mx; if (east) { disc(P, x, my, 0.25, '#e4e3dc', '#4a6a88', { n: 14, w: 0.012 }); khatai(P, R(x - 0.17, my - 0.17, x + 0.17, my + 0.17), { ground: '#e4e3dc', stem: '#3a4470', leaves: ['#3a4470', '#d9a94a'], flowers: [['#d9a94a', '#e4e3dc', '#3a4470']], line: '#3a4470', rad: [0.03, 0.06], f: 0.013, w: 0.007, sym: 'x', grid: false, seed: 5, pts: Array.from({ length: 40 }, (_, i) => [x + Math.cos(i / 40 * T) * 0.18, my + Math.sin(i / 40 * T) * 0.18]) }); }
+      else { const q = 0.17, a = 0.075, L = []; for (let i = 0; i < 4; i++) { const t = i * Math.PI / 2, C = Math.cos(t), Z = Math.sin(t); for (const [p, v] of [[q, -a - 0.03], [q, a + 0.03], [a + 0.045, a + 0.045]]) L.push([x + p * C - v * Z, my + p * Z + v * C]); } shape(P, L, '#23294f', INK, 0.012); for (const [t, l] of [[1.571, 0.135], [-1.571, 0.135], [0, 0.12], [Math.PI, 0.12]]) { g.save(); g.translate(P.X(x), P.Y(my)); g.rotate(-t); g.scale(l * u, l * u); g.strokeStyle = g.fillStyle = '#eceadf'; g.lineWidth = 0.085; g.lineCap = 'round'; for (const m of [-1, 1]) { g.beginPath(); g.moveTo(0.2, 0); g.bezierCurveTo(0.35, m * 0.45, 0.75, m * 0.55, 0.8, m * 0.3); g.bezierCurveTo(0.8, m * 0.12, 0.6, m * 0.12, 0.6, m * 0.24); g.stroke(); } g.beginPath(); g.ellipse(0.85, 0, 0.16, 0.08, 0, 0, T); g.fill(); g.restore(); } flower(P, x, my, 0.03, 4, '#eceadf', '#d9a94a', 1); } } }
+  // the strips
+  for (const s of [-1, 1]) { const x0 = s < 0 ? 0.05 : w - e + 0.02, x1 = x0 + e - 0.07, x = (x0 + x1) / 2, y = WALL.disc, r = S.disc, r1 = r * 1.48; field(R(x0, WALL.dado, x1, WALL.strip), { seed: 45, r: [0.26, 0.2, 0.14, 0.1], inside: (p, q) => Math.min(Math.hypot(p - x, q - y) - r1 - 0.02, Math.max(Math.abs(p - x) - 0.24, Math.abs(q - WALL.cloud) - 0.13)) }); crest(P, x0, x1, 4);
+    lotus(g, P.X(x), P.Y(5.2), 0.115 * u, 0, ['#f1eee6', '#e3bd4a', '#c2503e'], INK); shape(P, Array.from({ length: 48 }, (_, i) => { const a = i / 48 * T, q = 0.62 + 0.38 * Math.pow(Math.abs(Math.cos(a * 2)), 1.2); return [x + Math.cos(a) * 0.115 * q, 4.92 + Math.sin(a) * 0.085 * q]; }), '#4a2f5c', GOLD, 0.01); lotus(g, P.X(x), P.Y(y + r1 + 0.09), 0.06 * u, Math.PI, ['#e3bd4a', '#b5542e', '#f1eee6'], INK);
+    buds(P, x, y, r * 0.98, r1, east ? 12 : 16); disc(P, x, y, r, '#28306c', GOLD, { w: 0.012 }); if (east || s > 0) { g.fillStyle = IV; for (let i = 0; i < 8; i++) { g.save(); g.translate(P.X(x), P.Y(y)); g.rotate(i * Math.PI / 4); g.beginPath(); g.moveTo(0.018 * u, 0); g.lineTo(0.055 * u, -0.013 * u); g.lineTo(0.092 * u, 0); g.lineTo(0.055 * u, 0.013 * u); g.fill(); g.restore(); } } line(P, [[x0, WALL.dado], [x0, WALL.strip], [x1, WALL.strip], [x1, WALL.dado]], 0.016, IV); }
+  // turquoise mouldings between the fields, dark joints beside them; the course of glazed brick over the dado
+  const bar = (x0, y0, x1, y1) => { P.fill(R(x0, y0, x1, y1), TURQ); const v = x1 - x0 < y1 - y0; for (const q of [0, 1]) if (v) P.fill(R((q ? x1 : x0) - 0.005, y0, (q ? x1 : x0) + 0.005, y1), INK); else P.fill(R(x0, (q ? y1 : y0) - 0.005, x1, (q ? y1 : y0) + 0.005), INK); };
+  for (const x of [0.02, e, w - e, w - 0.02]) bar(x - 0.03, WALL.dado, x + 0.03, WALL.strip + 0.02); for (const y of [band[0] - 0.03, band[1] + 0.03]) bar(e, y - 0.03, w - e, y + 0.03); for (const x of [0, w - e]) bar(x, WALL.strip, x + e, WALL.strip + 0.05);
+  { const y0 = WALL.dado, y1 = y0 + WALL.brick; P.fill(R(0, y0, w, y1), '#6d6350'); const n = 70, Q = rng(3); for (let i = 0; i < n; i++) { const t = i % 2; g.globalAlpha = 0.86 + Q() * 0.14; P.fill(R(i / n * w + 0.004, y0 + 0.004, (i + 1) / n * w - 0.004, y1 - 0.004), t ? '#d2b268' : '#3f97a2'); } g.globalAlpha = 1; }
+  // each tile of 20 cm a little lighter or darker than its neighbour, thin joints
+  { const Q = rng(17), t = 0.2; for (let y = WALL.dado + WALL.brick; y < h; y += t) for (let x = 0; x < w; x += t) { const v = Q() - 0.5; g.fillStyle = v > 0 ? `rgba(255,250,235,${v * 0.12})` : `rgba(8,14,40,${-v * 0.16})`; g.fillRect(P.X(x), P.Y(y + t), t * u, t * u); g.fillStyle = 'rgba(20,26,44,0.3)'; g.fillRect(P.X(x), P.Y(y + t), Math.max(1, 0.003 * u), t * u); g.fillRect(P.X(x), P.Y(y + t), t * u, Math.max(1, 0.003 * u)); } }
+  return tex(P.cv, false);
+}
+// the pierced window: broad turquoise tendrils with pale edges, blossoms on them, the openings cut out (4996-1, c2017-4)
+export function latticeSheet(k = 1) {
+  const o = WALL.win, h = o.apex - o.y0, W = Math.round(560 * k), H = Math.round(W * h / o.w), [c, g] = canvas(W, H), u = W / o.w, X = (x) => W / 2 + x * u, Y = (y) => H - y * u, L = []; g.lineCap = g.lineJoin = 'round';
+  for (const s of [-1, 1]) { const add = (...p) => L.push(p.map((q, i) => (i % 2 ? Y(q) : X(s * q)))); for (const y of [0, 0.78, 1.56]) { add(0, y, 0.3, y - 0.04, 0.56, y + 0.1, 0.46, y + 0.34); add(0.46, y + 0.34, 0.38, y + 0.52, 0.16, y + 0.5, 0.18, y + 0.32); add(0.46, y + 0.34, 0.5, y + 0.6, 0.24, y + 0.72, 0, y + 0.78); add(0.18, y + 0.32, 0.2, y + 0.18, 0.34, y + 0.16, 0.33, y + 0.28); add(0.5, y + 0.2, 0.58, y + 0.16, 0.64, y + 0.05, 0.64, y - 0.02); add(0.46, y + 0.48, 0.56, y + 0.5, 0.62, y + 0.6, 0.64, y + 0.72); add(0, y + 0.36, 0.08, y + 0.4, 0.14, y + 0.42, 0.19, y + 0.36); } }
+  for (const [b, f] of [[0.088, '#dfe5e2'], [0.066, '#1f5f70'], [0.056, '#45a3b0']]) { g.strokeStyle = f; g.lineWidth = b * u; for (const p of L) { g.beginPath(); g.moveTo(p[0], p[1]); g.bezierCurveTo(...p.slice(2)); g.stroke(); } }
+  for (const y of [0, 0.78, 1.56, 2.3]) { for (const [r, f] of [[0.1, '#dfe5e2'], [0.085, '#45a3b0'], [0.05, '#f1eee6'], [0.022, '#c2503e']]) { g.fillStyle = f; g.beginPath(); g.ellipse(X(0), Y(y), r * u, r * 1.35 * u, 0, 0, T); g.fill(); } }
+  for (const p of L) for (const t of [0.3, 0.72]) { const q = 1 - t, x = q * q * q * p[0] + 3 * q * q * t * p[2] + 3 * q * t * t * p[4] + t * t * t * p[6], y = q * q * q * p[1] + 3 * q * q * t * p[3] + 3 * q * t * t * p[5] + t * t * t * p[7]; for (let i = 0; i < 6; i++) { g.fillStyle = '#f1eee6'; g.beginPath(); g.arc(x + Math.cos(i * 1.047) * 0.014 * u, y + Math.sin(i * 1.047) * 0.014 * u, 0.0085 * u, 0, T); g.fill(); } g.fillStyle = t < 0.5 ? '#c2503e' : '#d9a94a'; g.beginPath(); g.arc(x, y, 0.009 * u, 0, T); g.fill(); }
+  g.strokeStyle = '#45a3b0'; g.lineWidth = 0.07 * u; g.strokeRect(0, 0, W, H); return tex(c, false);
+}
+export function build(ctx) { const C = shared(ctx); return tileMaterial(C.S, wallSheet(true), null); }

@@ -2,6 +2,12 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-25: pass 25, third step: the side iwans' back walls and gilt doors, sura 62 on the west face
+- **Reviewed by:** two judges who did not know which was new, eight places live against new: 4.0 / 3.9 before, 4.7 / 5.5 after (realism / accuracy); the iwans better in every picture (`reviews/2026-12-25-pass25-iwans-judged.md`); blind readers for every text (`reviews/2026-12-25-pass25-read-back.md`).
+- **Side iwans:** each has its own back wall now, measured on the photos: bright turquoise tile, navy lunette with gilt vases round the pierced window, star discs and lobed medallions in the east, crosslets in the west (`iwan-wall.js`); beaten gilt doors with blue enamels in a pointed arch (`iwan-gold-door.js`) instead of plain brown ones. The framed permission to enter hangs in the west iwan, where it belongs.
+- **Texts after the originals:** sura 112 round a star (west iwan), «الصلوة نور المؤمن» (east iwan); on the west face 62:5 joined to 62:6 to 62:9, and at the minaret the basmala and the beginning of 62:1.
+- **Left:** 5.3 m of the west band are on no picture word by word: plain navy, seen from afar; the halls' south face, west wing (suras 109, 112, 114 drawn, not passed); the gold is too even; the west face too dark at night.
+
 ## 2026-12-25: pass 25, second step: calmer mirror vaults, carpets' true tone, four small texts
 - **Reviewed by:** two judges who did not know which was new, 10 places live against new: 4.88 / 5.58 before, 4.95 / 5.70 after (realism / accuracy); mostly level, nowhere worse, the great hall by day better (`reviews/2026-12-25-pass25-mirrors-judged.md`).
 - **Mirror work:** glints of single panes, denser and in four tints; the great hall's vaults lose their tangle of white lines, their undersides are less black (`mirror-glass.js`, `inside.js`, `hall-vaults.js`).
