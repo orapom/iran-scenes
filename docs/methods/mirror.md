@@ -28,6 +28,9 @@ power of your own on top: a hall went nearly black.
 
 Look at one piece alone, enlarged, before judging the wall: a sign error had cut every piece askew and nobody saw it in the glitter.
 
+- **When the glass is right and a room still scores low, look at the parts, not at the glass** (Shrine of Sayyid Ala al-Din Husayn, pass 27): enlarge the best photo, name every part one sees (rim, columns, net of squares, starred ribs) and build those;
+  the drawing of the cut must outweigh the single pane (mix the pane's light with that of its surroundings, about half, then multiply by the drawing). Blind: 6 of 8 spots better, 2 equal. Light in a dome seen from below: even it out, or it turns black.
+
 ## What did not work, and why
 - **Small tilted pyramids in dark and light pieces** (the older advice; `src/scenes/imam-reza-shrine/kit/aine.js`): better than a flat glittering texture, but without a real room in the glass judges
   wrote "wallpaper", "crumpled foil", "noise" through several rewrites. Beaten by point 2.

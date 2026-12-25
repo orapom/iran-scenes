@@ -8,7 +8,7 @@ import { SOUTH } from './inner-plan.js';
 import { AISLE } from './hall-south-wall.js';
 import { archAt } from '../../lib/shrine/arch.js';
 import { Bag, box, quads } from './kit.js';
-import { capital } from './inner-kit.js';
+import { CAP, WEB, capital } from './hall-capital.js';
 import { flames } from './crystal.js';
 import { even, facetGeometry, fans } from './crisp-mirror.js';
 
@@ -46,15 +46,15 @@ function surface(bx, x0, x1, r, yr, pw) {
   const nor = (a, f) => { const e = 0.006, c = norm(cross(sub(at(a + e, f), at(a - e, f)), sub(at(a, Math.min(1, f + 0.03)), at(a, Math.max(0, f - 0.03))))); return c[1] > 0 ? c.map((v) => -v) : c; };
   return { at, nor, cx, n };
 }
-const grid = (n, m, P, N0, uv) => { const V = [], N = [], U = []; for (let k = 0; k < m; k++) for (let i = 0; i < n; i++) for (const [a, b] of [[0, 0], [1, 0], [1, 1], [0, 0], [1, 1], [0, 1]]) { V.push(...P(i + a, k + b)); N.push(...N0(i + a, k + b)); U.push(...uv(i + a, k + b)); } const g = new BufferGeometry(); g.setAttribute('position', new Float32BufferAttribute(V, 3)); g.setAttribute('normal', new Float32BufferAttribute(N, 3)); g.setAttribute('uv', new Float32BufferAttribute(U, 2)); return g; };
+const grid = (n, m, P, N0, uv) => { const V = [], N = [], U = []; for (let k = 0; k < m; k++) for (let i = 0; i < n; i++) for (const [a, b] of [[0, 0], [1, 0], [1, 1], [0, 0], [1, 1], [0, 1]]) { V.push(...P(i + a, k + b)); N.push(...N0(i + a, k + b)); U.push(...uv(i + a, k + b, i)); } const g = new BufferGeometry(); g.setAttribute('position', new Float32BufferAttribute(V, 3)); g.setAttribute('normal', new Float32BufferAttribute(N, 3)); g.setAttribute('uv', new Float32BufferAttribute(U, 2)); return g; };
 const ring = (S, m, cx, y, r0, r1, h, n = 40) => { const L = []; for (let i = 0; i < n; i++) { const a = i / n * TAU, b = (i + 1) / n * TAU, p = (t, q, Y) => [cx + Math.cos(t) * q, Y, Math.sin(t) * q], l = r1 * TAU / n; L.push([p(a, r1, y), p(b, r1, y), p(b, r0, y), p(a, r0, y), [0, -1, 0], [[0, i * l], [0, i * l + l], [0.12, i * l + l], [0.12, i * l]]], [p(a, r0, y), p(b, r0, y), p(b, r0, y + h), p(a, r0, y + h), [-Math.cos(a), 0, -Math.sin(a)], [[0, i * l], [0, i * l + l], [0.1, i * l + l], [0.1, i * l]]]); } S.add(m, quads(L)); };
 // a side bay: pendentives of plain rows under a net of thin raised lines, and a smooth dome nearly as wide as the bay
 function domeBay(S, M, bx, h0, h1) {
   const x0 = bx / 2 - h0 - 0.09, x1 = bx / 2 - h1 - 0.09, r = Math.min((x0 + x1) / 2, Q.bz / 2 - RIB - 0.09) - 0.07, yr = Q.apex + 0.42, F = surface(bx, x0, x1, r, yr, 1.5), { at, nor, cx, n } = F, H = 0.86;
-  S.add(M.hRows, grid(n, 6, (i, k) => at(i / n, k / 6), (i, k) => nor(i / n, k / 6), (i, k) => [i / n * 12, k / 6 * 1.6]));
-  const net = [], w = 0.017; for (let j = 0; j < 16; j++) for (const d of [-1, 1]) { const L = Array.from({ length: 7 }, (_, k) => { const f = k / 6 * 0.98, a = (j + 0.5) / 16 + d * f * 0.1; return [at(a, f), nor(a, f)]; }); for (let k = 0; k < 6; k++) { const [p, np] = L[k], [q, nq] = L[k + 1], t = sub(q, p), l = Math.hypot(...t) || 1, s0 = norm(cross(t, np)).map((v) => v * w), s1 = norm(cross(t, nq)).map((v) => v * w), o = (v, nn, sd, e) => v.map((x, i) => x + nn[i] * 0.016 + sd[i] * e); net.push([o(p, np, s0, -1), o(q, nq, s1, -1), o(q, nq, s1, 1), o(p, np, s0, 1), np, [[0, k * l], [0, k * l + l], [0.05, k * l + l], [0.05, k * l]]]); } }
-  S.add(M.hCame, quads(net)); ring(S, M.hCame, cx, yr - 0.03, r - 0.06, r + 0.02, 0.08);
-  const cap = (k) => { const t = k / 8 * Math.PI / 2; return [Math.max(0.004, Math.cos(t)) * (r - 0.05), yr + 0.03 + Math.sin(t) * H, t]; }; S.add(M.hDome, grid(40, 8, (i, k) => { const [q, y] = cap(k), a = i / 40 * TAU; return [cx + Math.cos(a) * q, y, Math.sin(a) * q]; }, (i, k) => { const t = cap(k)[2], a = i / 40 * TAU; return norm([-Math.cos(a) * Math.cos(t) / r, -Math.sin(t) / H, -Math.sin(a) * Math.cos(t) / r]); }, (i, k) => { const [q, , t] = cap(k), a = i / 40 * TAU; void t; return [Math.cos(a) * (q + (8 - k) * 0.05), Math.sin(a) * (q + (8 - k) * 0.05)]; }));
+const web = (i, k, i0) => { const A = (i0 + 0.5) / n * TAU, sx = Math.sign(Math.cos(A)), sz = Math.sign(Math.sin(A)), p = at(i / n, k / 6), o = [cx + sx * (x0 + x1) / 2, Q.spring + 0.3, sz * (Q.bz / 2 - RIB - 0.09)], dx = (o[0] - p[0]) * sx, dz = (o[2] - p[2]) * sz, e = Math.hypot(dx, dz) || 1, s = Math.hypot(...sub(p, o)); return [(dx - dz) / e * s * 0.7071 / WEB.w, (dx + dz) / e * s * 0.7071 / WEB.h]; };   // unrolled from its capital: the way along the web, spread as it opens
+  S.add(M.hWeb, grid(n, 6, (i, k) => at(i / n, k / 6), (i, k) => nor(i / n, k / 6), web));   // the net and its strips are cut in the sheet, square for square (hall-capital.js)
+  ring(S, M.hCame, cx, yr - 0.03, r - 0.06, r + 0.02, 0.08);
+  const cap = (k) => { const t = k / 8 * Math.PI / 2; return [Math.max(0.004, Math.cos(t)) * (r - 0.05), yr + 0.03 + Math.sin(t) * H, t]; }; S.add(M.hDome, grid(36, 8, (i, k) => { const [q, y] = cap(k), a = i / 36 * TAU; return [cx + Math.cos(a) * q, y, Math.sin(a) * q]; }, (i, k) => { const t = cap(k)[2], a = i / 36 * TAU; return norm([-Math.cos(a) * Math.cos(t) / r, -Math.sin(t) / H, -Math.sin(a) * Math.cos(t) / r]); }, (i, k) => { const [q, , t] = cap(k), a = i / 36 * TAU; void t; return [Math.cos(a) * (q + (8 - k) * 0.05), Math.sin(a) * (q + (8 - k) * 0.05)]; }));
 }
 // a field of the middle aisle: fans round a roundel, or round a black shaft
 function fanBay(S, M, bx, shaft) {
@@ -82,8 +82,8 @@ export function build(ctx) {
   { const S = new Bag(), at = [xs[c], xs[c + 1]].flatMap((x) => zm.map((z) => [x, z, P / 2])); rib(S, M, Q.bz, WIDE, false); inst(S, at, G, 'ribs'); many(ribFans(Q.bz, WIDE), M.hRibFans, at, G, 'ribs'); }
   { const S = new Bag(), at = zs.map((z) => [0, z]); rib(S, M, SOUTH.bx, RIB, false); inst(S, at, G, 'ribs'); many(ribFans(SOUTH.bx, RIB), M.hRibFans, at, G, 'ribs'); }
   const inner = xs.slice(1, -1).flatMap((x) => zs.slice(1, -1).map((z) => [x, z])), rim = xs.flatMap((x, i) => zs.slice(1).filter((z, j) => i > 0 && i < Q.nx && j + 1 === Q.nz).map((z) => [x, z]));
-  { const S = new Bag(); capital(S, M, BEAM + 0.08, 0.4, Q.cap[0], Q.cap[1], 2, 5, M.hFacet); S.add(M.hRib, box(-0.45, 0.45, Q.cap[1], Q.cap[1] + 0.36, -0.45, 0.45)); inst(S, [...inner, ...rim], G, 'capitals'); }
-  { const S = new Bag(); S.add(M.hFacet, box(-WIDE - 0.02, WIDE + 0.02, Q.cap[1], Q.cap[1] + 0.3, -0.47, 0.47)); inst(S, zs.flatMap((z) => [[xs[c], z], [xs[c + 1], z]]), G, 'capitals'); }
+  { const S = new Bag(); const g = capital(S, M, Q.cap[0], Q.cap[1]), at = [...inner, ...rim]; void CAP; S.add(M.hRib, box(-0.45, 0.45, Q.cap[1], Q.cap[1] + 0.36, -0.45, 0.45)); inst(S, at, G, 'capitals'); many(g, M.hPrism, at, G, 'capitals'); }
+  { const S = new Bag(); S.add(M.hRib, box(-WIDE - 0.02, WIDE + 0.02, Q.cap[1], Q.cap[1] + 0.3, -0.47, 0.47)); inst(S, zs.flatMap((z) => [[xs[c], z], [xs[c + 1], z]]), G, 'capitals'); }
   { const S = new Bag(), y = 4.35, r = Math.PI * 2 / 3; S.add(M.white, new CylinderGeometry(0.014, 0.014, Q.cap[0] - y - 0.1, 5).translate(0, (Q.cap[0] + y) / 2, 0)); S.add(M.white, new CylinderGeometry(0.1, 0.12, 0.13, 12).translate(0, y, 0)); S.add(M.white, new CylinderGeometry(0.05, 0.02, 0.12, 8).translate(0, Q.cap[0] - 0.1, 0)); for (let i = 0; i < 3; i++) S.add(M.white, new BoxGeometry(0.13, 0.008, 0.56).translate(0, y - 0.016, 0.4).rotateY(i * r)); inst(S, inner.map(([x, z], i) => [x, z, i * 0.7]), G, 'fans'); }
   { const S = new Bag(); S.add(M.bulb, new CylinderGeometry(0.045, 0.045, 0.16, 8).translate(0, 5.0, 0)); S.add(M.white, new CylinderGeometry(0.03, 0.05, 0.07, 8).translate(0, 5.11, 0)); S.add(M.black, new CylinderGeometry(0.004, 0.004, 0.62, 3).translate(0, 5.45, 0)); inst(S, inner.map(([x, z]) => [x + 0.5, z + 0.5]), G, 'bulbs');
     // lit, each stands in a white bloom (the prayers photographed there; dh-hall-bays); by day they are off (int2015-2)

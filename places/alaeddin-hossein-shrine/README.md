@@ -50,7 +50,7 @@ left. The eye is 3.2 m up so that the entrance cabins hide less of the lower arc
 | halls' short south faces | `hall-wing.js`, `wing-chains.js` (pilasters, square Kufic), `wing-sheets.js` | c2017-4 (east), os2282 and os2095 (west) |
 | side iwans' arch from below | `iwan-jamb.js` | film site-2025-10-20 |
 | gold doorway's enamel, framed sheets | `portal-sheets.js` | dh-gold-door, bl11 |
-| great hall | `south-hall.js`, `hall-vaults.js`, `hall-south-wall.js`, `crisp-mirror.js` | vaults, ribs and capitals repeated |
+| great hall | `south-hall.js`, `hall-vaults.js`, `hall-capital.js` (capitals and the cut of webs, ribs, domes), `hall-south-wall.js`, `crisp-mirror.js` | vaults, ribs and capitals repeated |
 | mirror glass of all rooms | `mirror-glass.js`, `rooms-seen.js`, `rooms-seen/`, `room-probe.js`, `make-rooms-seen.mjs` | every pane looks into a picture of its own room, taken out of this scene; run the maker again after a greater change of a room |
 | curtain, furniture, people | `kilim.js`, `furnish.js`, `pilgrims.js` | shared people library |
 | mosque | `mosque.js`, `mosque-doors.js`, `mihrab-words.js`, `mosque-sheets.js`, `buildings.js` | mh-05, ap-mosque-1, ap-mosque-2 |

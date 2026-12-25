@@ -621,3 +621,35 @@ time,commit,pass,when,part,era,realism,accuracy,built_pct,reviewer,method,tool,m
 2026-12-25T12:05,eb6e524f,25,after,great-hall,today,6,7,85,claude-opus-5-6,none,,0,noisy mirror and crude muqarnas pendants
 2026-12-25T12:05,eb6e524f,25,after,north-hall-from-pass-17,today,5,4.5,60,claude-opus-5-6,none,,0,no photo; bare hall contradicts mirror hall
 2026-12-25T12:05,eb6e524f,25,after,museum-from-pass-20,today,5.5,7,85,claude-opus-5-6,none,,0,stretched wall grain and drawn floor veins
+2026-12-25T20:54,f77a03c2,26,after,whole,today,6.5,7.5,95,claude-opus-5-6,none,,0,paving too smooth and pink; tower hoarding missing
+2026-12-25T20:54,f77a03c2,26,after,front,today,6.5,7.5,97,claude-opus-5-6,none,,0,flat oversized tile florals and plastic figures
+2026-12-25T20:54,f77a03c2,26,after,great-iwan,today,6,7,95,claude-opus-5-6,none,,0,marble door surround too narrow and white
+2026-12-25T20:54,f77a03c2,26,after,porch-galleries,today,5.5,6.5,90,claude-opus-5-6,none,,0,tile patterns oversized and flat
+2026-12-25T20:54,f77a03c2,26,after,minarets,today,6.5,7.5,97,claude-opus-5-6,none,,0,muqarnas boxy and shallow
+2026-12-25T20:54,f77a03c2,26,after,dome,today,7,8,98,claude-opus-5-6,none,,0,turquoise ring thin and drum florals simplified
+2026-12-25T20:54,f77a03c2,26,after,east-face,today,6,7,90,claude-opus-5-6,none,,0,blank wing cartouches and notice boards
+2026-12-25T20:54,f77a03c2,26,after,west-face,today,5.5,6,85,claude-opus-5-6,none,,0,long blank gap in the frieze
+2026-12-25T20:54,f77a03c2,26,after,court,today,6.5,7,92,claude-opus-5-6,none,,0,tower hoarding missing and flat night trees
+2026-12-25T20:54,f77a03c2,26,after,square,today,6.5,7,93,claude-opus-5-6,none,,0,paving too clean without wear
+2026-12-25T20:54,f77a03c2,26,after,clock-tower,today,6,7,90,claude-opus-5-6,none,,0,pale clock dial and missing hoarding
+2026-12-25T20:54,f77a03c2,26,after,tomb-chamber,today,6,7,93,claude-opus-5-6,none,,0,mirror mosaic is noise and dome dark
+2026-12-25T20:54,f77a03c2,26,after,zarih,today,6.5,7.5,95,claude-opus-5-6,none,,0,lattice balls too small and silver dull
+2026-12-25T20:54,f77a03c2,26,after,south-hall,today,6,6.5,90,claude-opus-5-6,none,,0,mirror walls read as speckle
+2026-12-25T20:54,f77a03c2,26,after,side-porticos,today,6,7,90,claude-opus-5-6,none,,0,tile flowers too large and sparse
+2026-12-25T20:54,f77a03c2,26,after,mosque-outside,today,6,7.5,93,claude-opus-5-6,none,,0,spandrel medallions without script
+2026-12-25T20:54,f77a03c2,26,after,mosque-inside,today,5.5,5.5,85,claude-opus-5-6,none,,0,no photo; flat plastic surfaces
+2026-12-25T20:54,f77a03c2,26,after,north-hall,today,6,6,88,claude-opus-5-6,none,,0,no photo; stiff figures and repeated screens
+2026-12-25T20:54,f77a03c2,26,after,seminary,today,6,7,90,claude-opus-5-6,none,,0,arch under kufic panel walled up
+2026-12-25T20:54,f77a03c2,26,after,library,today,6,7,90,claude-opus-5-6,none,,0,uniform books and flat light
+2026-12-25T20:54,f77a03c2,26,after,museum,today,2,1,90,claude-opus-5-6,none,,0,frame does not show the room
+2026-12-25T20:54,f77a03c2,26,after,observatory-roofs,today,6,7,90,claude-opus-5-6,none,,0,tower tiles too large and unweathered
+2026-12-25T20:54,f77a03c2,26,after,precinct-air,today,6,7,92,claude-opus-5-6,none,,0,city of repeated boxes and blotchy ground
+2026-12-25T20:54,f77a03c2,26,after,east-court,today,6,6.5,88,claude-opus-5-6,none,,0,huge empty slabs and blank frieze
+2026-12-25T20:54,f77a03c2,26,after,streets,today,6.5,5.5,75,claude-opus-5-6,none,,0,columned gateway signs and shops not shown
+2026-12-25T20:54,f77a03c2,26,after,car-park,today,6.5,6.5,88,claude-opus-5-6,none,,0,boxy plain buildings around it
+2026-12-25T20:54,f77a03c2,26,after,texts,today,6.5,7.5,88,claude-opus-5-6,none,,0,scrollwork behind script faint or missing
+2026-12-25T20:54,f77a03c2,26,after,pier-halls,today,6,7,90,claude-opus-5-6,none,,0,ceiling darker and sparser than photo
+2026-12-25T20:54,f77a03c2,26,after,long-walls,today,6,7,88,claude-opus-5-6,none,,0,all inscription bands blank
+2026-12-25T20:54,f77a03c2,26,after,great-hall,today,6,7,92,claude-opus-5-6,none,,0,mirror vaults grainy without geometric ribs
+2026-12-25T20:54,f77a03c2,26,after,north-hall-from-pass-17,today,4.5,4.5,70,claude-opus-5-6,none,,0,no photo; bare flat walls and ceiling
+2026-12-25T20:54,f77a03c2,26,after,museum-from-pass-20,today,5.5,7,90,claude-opus-5-6,none,,0,stretched wall texture and simple exhibits

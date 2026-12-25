@@ -844,3 +844,13 @@ Scale: the bay's width of 2.64 m, 322 px a metre on dh-front-low2 (5472 px). Thi
 | P26-12 | East face, left board | a poem of ten lines; legible only in pieces («هزار مرتبه», «شکست بال و پرم», «زیر بار گناهان شکسته شد کمرم», «دعای بی اثرم»); two web searches did not find it; stays without letters | D | bl18 enlarged |
 | P26-13 | Zarih's posts, near | vase about 0.2 m high on a shell, then a scrolling stem with a many-petalled flower about every 0.105 m to and fro, leaves between, beads up both edges; ledge of brown veined stone; small door enamels pointed, taller than wide | B | bl17 (4000 px) |
 | P26-14 | Zarih, blue band with salmon plates | a printed cloth hung over the gilt verse plates on bl17, not part of the zarih | C | bl17 beside the gilt plates already read |
+
+## Pass 27
+| # | Fact | Value | Grade | Source |
+|---|---|---|---|---|
+| P27-1 | Great hall, capitals | square rim in gilt frames, half its squares dark; under it clusters of clear six-sided glass columns, four points a side, stepping in and down; a second rim at the foot, then the grille. Breadth 1.4 m at the rim, 0.96 m at the foot (by the bay) | B (form), C (measures) | int2015-2 enlarged |
+| P27-2 | Great hall, webs and ribs | webs: a net of squares on their points between pale double strips, each square cut its own way (three-sided pieces, frosted panes, amber slips, eight-rayed stars); ribs: rows of stars between gilt edges | B | int2015-2 enlarged |
+| P27-3 | Tomb, upper glass | dome vivid green and bright, its star net dark lines; under it silver with green and amber patches | B (drawing), C (brightness: a blended exposure) | dh-tomb-up, bl12, int2015-1 |
+| P27-4 | Pier halls, middle ceiling | ground pale silver to lilac; middle medallion eight-lobed, the outer two lying lozenges; bunches in the corners; a chain of small flowers along the edge between lilac lines | B | dh-hall-two |
+| P27-5 | Dial of the clock | compared again with os1986 and 3164-1: right as it is | B | os1986, 3164-1 |
+| P27-6 | Halls' long outer walls, band | thuluth on two levels, about 21 px high on the only picture: not legible; stays plain | D | irantarh-2 |

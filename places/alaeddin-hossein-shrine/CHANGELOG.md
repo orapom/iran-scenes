@@ -2,6 +2,17 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-25: pass 27, first step: the great hall overhead, the tomb's dome, the pier halls' ceilings
+- **Reviewed by:** the review after pass 26 opened the pass (`reviews/2026-12-25-scores-after-pass26.md`, 32 parts); one judge who did not know which was new, eight spots beside photos: new preferred in six, equal in two (`reviews/2026-12-25-pass27-judged.md`).
+- **Great hall:** the 50 hanging capitals built again after int2015-2 enlarged: gilt-framed rim of squares, clusters of clear six-sided glass columns stepping in and down, second rim at the foot, grille. Webs between the ribs carry the real net of squares, each cut its own way, unrolled from their capital; ribs with rows of stars; domes with their own star net (`hall-capital.js`).
+- **Tomb:** the dome over the chamber was nearly black from below; it is lit and green now and its star drawing can be read; upper walls less bottle green; vaults' cut panes differ in tone (dh-tomb-up, bl12).
+- **Pier halls:** the middle ceiling's ground is pale silver instead of black, its border a chain of flowers instead of a pink frame, its outer medallions lying lozenges (dh-hall-two); lace beams lighter.
+- **Glass:** the cut drawing now weighs more than the single pane (`read`), a facet can have a tone of its own (`vary`).
+- **Lightness, nothing heavier:** triangles drawn on a phone: great hall 336 to 304 thousand, tomb 123 to 106 (the laid carpets needed only a third of theirs). What differs between glasses is written as numbers: programs in explore mode 243 to 237. Weighed old and new in turn, busy machine: draws 351 and 351, textures 473 to 514 MB before, 470 to 477 after, buffers 163 and 164 MB before, 162 and 175 after; times too noisy to compare.
+- **Checked:** day and night, console, 85 jumps of the map, random eyes with and without culling (worst 118 of a million points, a porch carpet, put right).
+- **Not legible:** the long walls' band (tried again: Commons search refused as busy, two web searches, a press album of 22 pictures, irantarh-2 enlarged: 21 px high). A near photo of the halls' long outer wall is needed.
+- **Left:** tomb's lower walls (no gain this time); hall's arches still coarse, night too green; court's 351 draws, textures, the long stop while the page opens.
+
 ## 2026-12-25: pass 26, fifth step: the zarih's silver posts, enamels and stone ledge
 - **Reviewed by:** one judge who did not know which was new, four spots beside bl17 and rf00: the new one preferred in all four; 5.0 / 4.8 before, 5.8 / 6.0 after (realism / accuracy; `reviews/2026-12-25-pass26-zarih-judged.md`).
 - **Posts:** a stem in close scrolls out of a fluted vase on a shell, a flower of pointed petals in every bend, leaves in the gaps, beads up both edges, warm old silver (bl17); before, one thin vine on a near-black strip.

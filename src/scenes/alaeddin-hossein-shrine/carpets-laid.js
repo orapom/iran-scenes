@@ -9,13 +9,15 @@ import { inside } from './inside.js';
 export const meta = {
   id: 'alaeddin-hossein-shrine/carpets-laid', name: { fa: 'فرش‌های شبستان و روضه', en: 'The carpets of the hall and the tomb chamber' },
   kind: 'prop', place: 'alaeddin-hossein-shrine', made: 'code', size: { w: 48.6, d: 24, h: 0.011 },
-  sources: ['src/lib/carpets/SOURCES.md', 'places/alaeddin-hossein-shrine/NOTES.md#surfaces'], budget: { tris: 130000, textures: 1 },
+  sources: ['src/lib/carpets/SOURCES.md', 'places/alaeddin-hossein-shrine/NOTES.md#surfaces'], budget: { tris: 60000, textures: 1 },
 };
 const Y = FLOOR - 0.011;   // their pile ends level with the floor one walks on
 // deep: how far the salmon and rust of the chart, read under warm lamps, go to the madder they are by daylight (pano2014: madder borders round an aubergine oval)
 // tint: a share of the light, laid on at the end, for the carpets' own shader takes no notice of the material's colour
 const dyes = (m, k, tint = 1) => { const f = m.onBeforeCompile, key = m.customProgramCacheKey.bind(m); m.onBeforeCompile = (sh, r) => { f?.call(m, sh, r); sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>', `{ vec3 q = outgoingLight; float l = dot(q, vec3(0.3, 0.59, 0.11)), rd = smoothstep(1.28, 1.62, q.r / max(q.g, 1e-4)); q = mix(mix(vec3(l), q, 0.8) * vec3(0.98, 0.95, 1.04), q * vec3(1.02, 0.47, 0.56), rd * ${k.toFixed(2)}); outgoingLight = q * mix(0.6, 1.1, smoothstep(0.05, 0.36, l)) * ${tint.toFixed(3)}; }\n#include <opaque_fragment>`); }; m.customProgramCacheKey = () => key() + '-dyes' + k + '-' + tint; return m; };
-const lay = (ctx, light, rows, tint, deep) => { const G = new Group(); for (const r of rows) G.add(carpets(ctx, { design: 'fish-hall', rows: { y: Y, ...r }, unlit: true, dress: (m) => { return roomLit(deep ? dyes(m, deep, tint) : m, light); } })); G.traverse((o) => { o.userData.noCollide = true; }); return G; };
+// the library's pile waves by a millimetre and a half, in steps of 20 cm: on a floor of a hundred carpets steps of 60 cm look the same and weigh a third; the bound edge stays whole
+const thin = (g) => { const u = g.attributes.uv, N = u.count; let n = 1; while (n < N && u.getY(n) === u.getY(0)) n++; const m = N / n, keep = (k) => Array.from({ length: k }, (_, i) => i).filter((i) => i < 4 || i > k - 5 || (i - 3) % 3 === 0), A = keep(n), B = keep(m), I = []; for (let j = 0; j < B.length - 1; j++) for (let i = 0; i < A.length - 1; i++) { const a = B[j] * n + A[i], b = B[j] * n + A[i + 1], c = B[j + 1] * n + A[i], d = B[j + 1] * n + A[i + 1]; I.push(a, c, b, b, c, d); } g.setIndex(I); };
+const lay = (ctx, light, rows, tint, deep) => { const G = new Group(); for (const r of rows) G.add(carpets(ctx, { design: 'fish-hall', rows: { y: Y, ...r }, unlit: true, dress: (m) => { return roomLit(deep ? dyes(m, deep, tint) : m, light); } })); G.traverse((o) => { o.userData.noCollide = true; if (o.name === 'carpet') thin(o.geometry); }); return G; };
 // light through the seven bays of the glazed north wall and the ends' doors by day, a bulb under every second capital by night
 export function hallCarpets(ctx) {
   const { S } = inside(ctx), { x: X, z0, z1 } = SOUTH, win = [], lamp = [];

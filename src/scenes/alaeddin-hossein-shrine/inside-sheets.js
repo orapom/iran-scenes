@@ -40,11 +40,11 @@ export function bumps(t) {
 }
 // the underside of a hanging capital: a star lattice open to the dark above it (int2015-2)
 export function pierced(k = 1) { void k; const P = tilePainter({ W: 256, H: 256, w: 0.42, h: 0.42, seed: 72 }); girih(P, P.rect(0, 0, 0.42, 0.42), { ground: '#101214', line: '#c9c2ae', star: '#1a1d20', rep: 0.21, w: 0.022 }); return P.texture(true); }
-// the foot of a hanging capital in the great hall (dh-hall-up): a round grille of white tracery, twelve petals round a rosette, black behind, in a square of lilac glass with a gilt rim
+// the foot of a hanging capital in the great hall (dh-hall-up): a round grille of white tracery, twelve petals round a rosette, black behind, in a square of clear mirror (int2015-2 near: the violet of dh-hall-up is the colour of its lamps)
 export function rosette(k = 1) {
   const S = Math.round(512 * k), [c, g] = canvas(S, S), R = rng(77), X = (x, y) => [S / 2 + x * S / 2, S / 2 + y * S / 2], TAU = Math.PI * 2, line = (P, w, col) => { g.strokeStyle = col; g.lineWidth = w * S; g.beginPath(); P.forEach((q, i) => g[i ? 'lineTo' : 'moveTo'](...X(...q))); g.stroke(); }, circ = (x, y, r, w, col, fill) => { g.beginPath(); g.arc(...X(x, y), r * S / 2, 0, TAU); if (fill) { g.fillStyle = fill; g.fill(); } if (w) { g.strokeStyle = col; g.lineWidth = w * S; g.stroke(); } };
-  g.fillStyle = '#8f88a6'; g.fillRect(0, 0, S, S); for (let i = 0; i < 900; i++) { const v = 90 + R() * 130; g.fillStyle = `rgb(${v | 0},${v * 0.93 | 0},${Math.min(255, v * 1.12) | 0})`; g.fillRect(R() * S, R() * S, S / 40, S / 40); }
-  g.strokeStyle = '#b08a3c'; g.lineWidth = S * 0.035; g.strokeRect(S * 0.03, S * 0.03, S * 0.94, S * 0.94); g.strokeStyle = '#ece8dc'; g.lineWidth = S * 0.012; g.strokeRect(S * 0.062, S * 0.062, S * 0.876, S * 0.876);
+  g.fillStyle = '#8d8c8a'; g.fillRect(0, 0, S, S); for (let i = 0; i < 4; i++) { const x = i & 1 ? S : 0, y = i & 2 ? S : 0; for (const [a, b, v] of [[1, 0, 96], [0, 1, 186]]) { g.fillStyle = `rgb(${v + i * 9},${v + i * 9},${v + i * 8})`; g.beginPath(); g.moveTo(x, y); g.lineTo(S / 2, S / 2); g.lineTo(a ? S / 2 : x, b ? S / 2 : y); g.fill(); } } void R;
+  g.strokeStyle = '#c9b98e'; g.lineWidth = S * 0.02; g.strokeRect(S * 0.03, S * 0.03, S * 0.94, S * 0.94); g.strokeStyle = '#ece8dc'; g.lineWidth = S * 0.012; g.strokeRect(S * 0.062, S * 0.062, S * 0.876, S * 0.876);
   circ(0, 0, 0.8, 0.03, '#f1efe6', '#0b0c10'); const W = '#eeece4'; for (let i = 0; i < 12; i++) { const a = i * TAU / 12, p = (r, t) => [Math.cos(a + t) * r, Math.sin(a + t) * r]; line([p(0.1, 0), p(0.3, 0)], 0.016, W); circ(...p(0.41, 0), 0.11, 0.014, W); line([p(0.52, 0), p(0.62, 0.1), p(0.78, 0)], 0.014, W); line([p(0.52, 0), p(0.62, -0.1), p(0.78, 0)], 0.014, W); line([p(0.62, 0.1), p(0.62, TAU / 12 - 0.1)], 0.014, W); }
   circ(0, 0, 0.1, 0.014, W, '#d9d6cc'); circ(0, 0, 0.56, 0.012, '#c9a24a'); return tex(c, false);
 }

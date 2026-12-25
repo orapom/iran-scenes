@@ -753,3 +753,7 @@ P25 complete
 20:31 METHOD: count what never changes before optimising it: 2350 objects, none ever moving, cost a third of the script; exact equal-corner knitting saved 79 MB without a pixel (docs/methods/speed.md, kit.js)
 20:31 P26 cleaned up: servers stopped, builds and test pictures deleted
 P26 complete
+20:55 P27 begun; review after pass 26 read (32 parts)
+20:57 P27 opening: new search for the long walls' band (Commons search refused as busy, two web searches, a press album of 22 pictures: it shows Shah Cheragh): nothing nearer than irantarh-2, whose 21 px high band cannot be read; dial checked beside os1986 and 3164-1: right as it is; phone-weight with src/fit live: textures 468 MB, first step 34.5 s, standing script 48 ms (load 8-11); next: great hall's vaults beside int2015-2
+21:25 P27 built, not yet published: great hall overhead after int2015-2 (capitals of clear glass columns, webs, ribs, domes), tomb's dome and upper glass (dh-tomb-up), middle ceilings of the pier halls (dh-hall-two), carpets thinned to a third (hall 336k -> 304k triangles with the new capitals)
+21:25 SHARED: src/lib/carpets/carpets.js body(): inner steps of 20 cm for a pile that waves 1.6 mm; every third one looks the same in laid halls (see thin() in this scene's carpets-laid.js): 912 -> about 300 triangles a carpet; an option there would serve all scenes
