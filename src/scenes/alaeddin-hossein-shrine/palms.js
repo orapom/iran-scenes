@@ -3,7 +3,10 @@
 // square (pines, cypresses, a grove of broadleaves), placed after the satellite picture.
 import { BufferGeometry, Color, CylinderGeometry, DoubleSide, Float32BufferAttribute, Group, InstancedMesh, LatheGeometry, MeshStandardMaterial, Object3D, SphereGeometry, Vector2 } from 'three';
 import { rng } from '../../tex.js';
+import { makeShrubs } from '../../lib/plants.js';
 import { trees3d } from '../pishkuh/trees.js';
+import './tub-thuja.js';
+import './young-palm.js';
 import { shared, SUN_DIR } from './context.js';
 import { Bag, box } from './kit.js';
 import { tub } from './tubs.js';
@@ -19,7 +22,7 @@ export const TUBS = [[-9.4, 52.2, 1], [-3.8, 40.6, 0.8], [2.9, 53.2, 1.02], [-8.
 // tubs with clipped thuja beside the raised bed (bl08)
 export const THUJA = [[6.9, 47.9, 0.95], [8.6, 48.1, 0.95], [10.4, 48.2, 1], [12.3, 48.4, 1.05]];
 export const POTS = { urns: [[-13.3, 13.25], [-6.75, 13.2], [-2.95, 13.2], [2.95, 13.2], [6.75, 13.2], [13.3, 14.0]], troughs: [[-10.4, 14.6], [-4.8, 14.6], [4.8, 14.6], [10.4, 14.6], [15.2, 5.6], [15.2, -4.8]] };
-const PALMS = [[5.8, 42.2, 3.2], [8.6, 41.6, 2.1], [11, 43.6, 2.8]];
+const PALMS = [[5.8, 42.2, 3.9, 0.78], [8.6, 41.6, 2.8, 0.74], [11, 43.6, 3.5, 0.76]];
 
 // one frond: a bent midrib with narrow leaflets in a shallow V, 1 m long along +z, bending down
 export function frond(n = 84) {
@@ -31,24 +34,24 @@ export function frond(n = 84) {
 // leaves against the eye are left out: standing beside a tub one looks past them
 // a palm whose crown the eye stands in is left out whole; cutting single leaflets left loose tips hanging in the air
 export function frondMat() { const m = new MeshStandardMaterial({ vertexColors: true, side: DoubleSide, roughness: 0.62, color: '#6d8a4c' }); m.onBeforeCompile = (sh) => { sh.vertexShader = sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n{ vec3 cr = (modelViewMatrix * vec4(instanceMatrix[3].xyz, 1.0)).xyz; if (projectionMatrix[2][3] < -0.5 && dot(cr, cr) < 3.2) gl_Position = vec4(2.0, 2.0, 2.0, 1.0); }'); }; m.customProgramCacheKey = () => 'alaeddin-frond'; return m; }
-// grown date palms on their own trunks: [[x, z, trunk height], ...] (yard-trees.js)
-export function datePalms(ctx, L) {
-  const { M } = shared(ctx), G = new Group(), B = new Bag('date-trunks'), r = rng(5), R = (a, b) => a + (b - a) * r(), K = 64, im = new InstancedMesh(frond(64), frondMat(), L.length * K), o = new Object3D(), c = new Color(); let q = 0; G.name = 'date-palms';
-  for (const [x, z, h] of L) { const n = Math.round(h / 0.2); for (let i = 0; i < n; i++) { B.add(M.soffit, new CylinderGeometry(0.24, 0.21, 0.22, 9).rotateY(i).translate(x, i * 0.2 + 0.1, z)); for (let k = 0; k < 6; k++) { const a = (k + i * 0.5) / 6 * Math.PI * 2; B.add(i % 3 ? M.stub : M.soffit, new CylinderGeometry(0.03, 0.08, 0.24, 4).rotateX(0.55).translate(0, 0.14 + i * 0.2, 0.24).rotateY(a).translate(x, 0, z)); } }
-    for (let i = 0; i < K; i++) { const e = i / K, l = 2.7 * R(0.82, 1.08) * (0.7 + 0.3 * e); o.position.set(x, h + 0.05, z); o.rotation.set(0.82 - 2.2 * Math.pow(1 - e, 0.85) + R(-0.16, 0.16), i * 2.39996 + R(-0.35, 0.35), R(-0.25, 0.25), 'YXZ'); o.scale.set(l * R(0.75, 1.05), l * R(0.6, 1.35), l); o.updateMatrix(); im.setMatrixAt(q, o.matrix); c.setRGB(R(0.75, 1.08), R(0.82, 1.08), R(0.72, 1)).multiplyScalar(0.72 + 0.36 * (1 - e)); if (e > 0.93) c.setRGB(1.35, 1.05, 0.62); im.setColorAt(q++, c); } }
-  im.castShadow = im.receiveShadow = true; im.userData.noCollide = true; G.add(im, B.group()); return G;
+// grown date palms, leaflet by leaflet (the shared low plants): [[x, z, trunk height, scale], ...]; a palm with a shorter trunk stands deeper in the ground, so its lowest fronds lie on it
+const DIM = { value: 1 };
+const TRUNKS = [5.6, 3.2, 7.6];
+export const palmPlants = (L) => L.map(([x, z, h, s = 0.82], i) => { const kind = h < 2.9 ? 1 : h < 4.7 ? 0 : 2; return { species: 'date-palm', kind, x, z, s, y: Math.min(0, h - TRUNKS[kind] * s), rot: i * 2.1, straight: true }; });
+export function lowPlants(ctx, plants) {
+  const { U } = shared(ctx), L = makeShrubs(ctx, { plants, date: '2026-05-20', feet: false }); L.sunFrom(SUN_DIR); L.group.userData.noCollide = true;
+  // by night the square's few lamps leave the leaves darker than the moonlit sky would
+  L.group.traverse((o) => { const m = o.material; if (!m?.isMeshLambertMaterial || m.userData.dim) return; m.userData.dim = true; const f = m.onBeforeCompile, k = m.customProgramCacheKey(); m.onBeforeCompile = (sh, r) => { f.call(m, sh, r); sh.uniforms.uDim = DIM; sh.fragmentShader = 'uniform float uDim;\n' + sh.fragmentShader.replace('#include <specularmap_fragment>', '#include <specularmap_fragment>\ndiffuseColor.rgb *= mix(vSelf.y * vSelf.y * 1.5, 1.0, uDim) * uDim;').replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+    if (uDim < 0.99) { vec3 wn = inverseTransformDirection(normal, viewMatrix); vec3 a = vec3(13.4, 9.0, 45.0) - vWp, b = vec3(-22.5, 9.0, 37.5) - vWp; float la = dot(a, a), lb = dot(b, b); totalEmissiveRadiance += diffuseColor.rgb / uDim * vec3(1.0, 0.86, 0.66) * (1.0 - uDim) * vSelf.y * (saturate(dot(wn, a) / sqrt(la) * 0.85 + 0.1) * 60.0 / (la + 40.0) + saturate(dot(wn, b) / sqrt(lb) * 0.85 + 0.1) * 60.0 / (lb + 40.0)); }   // the masts' light, from one side`); }; m.customProgramCacheKey = () => k + '-dim'; }); L.group.userData.posts = L.posts;
+  L.group.userData.update = (t, dt, camera) => L.update(t, dt, camera); L.group.userData.applyColors = (col, n, sky) => { L.applyColors(col, n, sky); DIM.value = 1 - 0.55 * n; L.sunFrom(n > 0.5 && sky?.moonDir ? sky.moonDir : sky?.sunDir || SUN_DIR); }; void U; return L.group;
 }
+export const datePalms = (ctx, L) => lowPlants(ctx, palmPlants(L));
 export function build(ctx) {
   const { M, U } = shared(ctx), G = new Group(), r = rng(77), R = (a, b) => a + (b - a) * r(), B = new Bag('tubs'), B2 = new Bag('trunks'); G.name = 'palms';
   // the tubs (tubs.js), each with a young palm of its own size: a few upright fronds, no two alike
-  const F = []; TUBS.forEach(([x, z, s], i) => { tub(B, M, x, z, s, i * 0.7, z > 51); F.push([x, 1.2 * s, z, s * R(1.0, 1.35), 9 + Math.floor(r() * 7), R(0.85, 1.15), R(-0.16, 0.16)]); });
-  for (const [x, z, s] of THUJA) tub(B, M, x, z, s, x);
-  for (const [x, z, h] of PALMS) { const seg = Math.round(h / 0.18); for (let i = 0; i < seg; i++) { B.add(M.soffit, new CylinderGeometry(0.21, 0.19, 0.2, 9).rotateY(i).translate(x, 0.7 + i * 0.18, z)); for (let k = 0; k < 7; k++) { const a = (k + i * 0.5) / 7 * Math.PI * 2; B.add(i % 3 ? M.stub : M.soffit, new CylinderGeometry(0.035, 0.085, 0.24, 4).rotateX(0.55).translate(0, 0.72 + i * 0.18, 0.22).rotateY(a).translate(x, 0, z)); } } F.push([x, 0.7 + h, z, 2.55, 78]); }
-  const fg = frond(), n = F.reduce((a, f) => a + f[4], 0), mat = frondMat(), im = new InstancedMesh(fg, mat, n), o = new Object3D(), c = new Color(); let q = 0;
-  for (const [x, y, z, L, k, up, lean] of F) for (let i = 0; i < k; i++) { const e = i / k; let l = L * R(0.82, 1.08) * (0.7 + 0.3 * e); o.position.set(x, y - (1 - e) * 0.05, z);
-    if (up) { l = L * R(0.7, 1.15); o.rotation.set(-1.46 * up + 0.72 * Math.pow(e, 1.5) + (r() < 0.16 ? R(0.2, 0.55) : R(-0.1, 0.1)), i * 2.39996 + R(-0.5, 0.5), lean + R(-0.2, 0.2), 'YXZ'); o.scale.set(l * R(0.85, 1.1), l * R(0.6, 1.5), l); } else { o.rotation.set(0.82 - 2.2 * Math.pow(1 - e, 0.85) + R(-0.16, 0.16), i * 2.39996 + R(-0.35, 0.35), R(-0.25, 0.25), 'YXZ'); o.scale.set(l * R(0.75, 1.05), l * R(0.6, 1.35), l * (0.8 + 0.25 * Math.sin(e * 3))); }
-    o.updateMatrix(); im.setMatrixAt(q, o.matrix); c.setRGB(R(0.75, 1.08), R(0.82, 1.08), R(0.72, 1)); if (up) c.multiplyScalar(0.62); if (e > (up ? 0.94 : 0.93)) c.setRGB(1.2, 0.95, 0.58); else if (!up) c.multiplyScalar(0.72 + 0.36 * (1 - e)); im.setColorAt(q++, c); }
-  im.castShadow = true; im.receiveShadow = true; im.userData.noCollide = true; G.add(im);
+  const young = TUBS.map(([x, z, s], i) => { tub(B, M, x, z, s, i * 0.7, z > 51); return { species: 'young-palm', kind: i, x, z, y: 0.93 * s, s: s * R(0.92, 1.12), rot: r() * 6.28, straight: true }; });
+  const thuja = THUJA.map(([x, z, s], i) => { tub(B, M, x, z, s, x); return { species: 'tub-thuja', kind: i, x, z, y: 0.92 * s, rot: i * 1.7, straight: true }; }); thuja.push({ species: 'tub-thuja', kind: 3, x: 1.4, z: 82.2, y: 0.83, rot: 1 });
+  const low = lowPlants(ctx, [...young, ...thuja, ...palmPlants(PALMS).map((p) => ({ ...p, species: 'bed-palm' }))]); G.add(low);
   // the raised bed beside the gate, walled in pale stone
   B.add(M.render, box(4.6, 14.5, 0, 0.62, 38.9, 39.3)); B.add(M.render, box(4.6, 14.5, 0, 0.62, 45.2, 45.6)); B.add(M.render, box(4.6, 5.0, 0, 0.62, 38.9, 45.6)); B.add(M.render, box(14.1, 14.5, 0, 0.62, 38.9, 45.6)); B.add(M.soffit, box(4.9, 14.2, 0, 0.5, 39.2, 45.3));
   // urns with clipped cypress balls, troughs of shrubs, by the front
@@ -66,11 +69,11 @@ export function build(ctx) {
   // shrubs fill the raised bed and hide the palms' trunks (bl07, bl08)
   for (const [x, z, h, y] of [[5.4, 40.6, 2.3, 0.4], [6.9, 43.6, 2.5, 0.4], [7.4, 40.4, 2.1, 0.4], [9.7, 42.9, 2.4, 0.4], [10.2, 40.6, 2.2, 0.4], [12.3, 42.6, 2.5, 0.4], [13.2, 40.3, 2.2, 0.4], [11.6, 44.5, 1.5, 0.4], [5.6, 44.4, 1.7, 0.4]]) leaf.push(mk('bush', x, z, h, [R(0.13, 0.19), R(0.19, 0.25), 0.07], y));
   // the tall pine by the right mast: a bare leaning trunk and a broad open crown (bl07)
-  near.push(mk('locust', 17.2, 44.2, 7.6, [0.1, 0.14, 0.065], 3.4)); B2.add(M.stub, new CylinderGeometry(0.15, 0.21, 6.2, 9).rotateZ(-0.02).translate(17.15, 3.1, 44.2)); for (const [x, z, s] of THUJA) near.push(mk('cypress', x, z, 1.55 * s, [0.12, 0.19, 0.07], 0.86 * s)); near.push(mk('cypress', 1.4, 82.2, 1.5, [0.12, 0.19, 0.07], 0.8));   // the clipped orange tree inside the gate
+  near.push(mk('locust', 17.2, 44.2, 7.6, [0.1, 0.14, 0.065], 3.4)); B2.add(M.stub, new CylinderGeometry(0.15, 0.21, 6.2, 9).rotateZ(-0.02).translate(17.15, 3.1, 44.2));   // the clipped orange tree inside the gate
   // the street's conifers are dense and narrow (bl10): a dark core stands in it, so no light shows through
   for (const [x, z, h] of [[4.5, 81.1, 8.6], [-8, 90, 8.5], [15, 92, 8]]) B2.add(M.coreGreen, new CylinderGeometry(0.05, h * 0.04, h * 0.8, 12).translate(x, h * 0.53, z)); for (const [x, z, h] of [[-8, 90, 8.3], [15, 92, 7.8]]) for (const e of [-0.05, 0.05]) near.push(mk('cypress', x + e, z - e, h * (1 - Math.abs(e)), [0.075, 0.125, 0.06], e > 0 ? 0.3 : 0)); G.add(B2.group());
   N.plant(G, near, sun); T.plant(G, leaf, sun);
   // by night the masts' lamps touch the crowns
-  const crowns = new Set(); G.traverse((o) => { if (o.material?.isMeshLambertMaterial) crowns.add(o.material); }); G.userData.applyColors = () => { const l = U.uLamp.value; for (const m of crowns) { m.emissive.set('#6f7a3c'); m.emissiveMap = m.map; m.emissiveIntensity = 0.13 * l; } };
-  G.userData.update = (t) => { if (!ctx.STILL) N.uniforms.uTime.value = T.uniforms.uTime.value = t; }; void U; void SphereGeometry; return G;
+  const crowns = new Set(); G.traverse((o) => { if (o.material?.isMeshLambertMaterial) crowns.add(o.material); }); G.userData.applyColors = (col, n, sky) => { low.userData.applyColors(col, n, sky); const l = U.uLamp.value; for (const m of crowns) { m.emissive.set('#6f7a3c'); m.emissiveMap = m.map; m.emissiveIntensity = 0.13 * l; } };
+  G.userData.update = (t, dt, camera) => { low.userData.update(t, dt, camera); if (!ctx.STILL) N.uniforms.uTime.value = T.uniforms.uTime.value = t; }; void U; void SphereGeometry; return G;
 }

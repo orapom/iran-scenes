@@ -73,8 +73,8 @@ async function tiles(ctx, id, kind) {
 
 // ---- the long bands of the same shrine that hang in its side iwan and on its west wing, each with the colours it has there
 const BANDS = {
-  buruj: [() => import('../scenes/alaeddin-hossein-shrine/letters/buruj.js'), 16.416, 0.76, { look: 'tile', ink: '#eceae4', under: { red: '#a8322c' }, ground: '#1c1c3c', edge: ['#141430', 0.0012] }],
-  jumua: [() => import('../scenes/alaeddin-hossein-shrine/letters/jumua.js'), 7.352, 0.66, { look: 'tile', ink: '#f0eee8', signs: '#c9c6dc', ground: '#2b2670', edge: ['#1c1850', 0.0015] }],
+  buruj: [() => import('../scenes/alaeddin-hossein-shrine/letters/buruj2.js'), 17.6, 0.7583, { look: 'tile', ink: '#eceae4', under: { red: '#a8322c' }, ground: '#1c1c3c', edge: ['#141430', 0.0012] }],
+  jumua9: [() => import('../scenes/alaeddin-hossein-shrine/letters/jumua9.js'), 10.669, 0.66, { look: 'tile', ink: '#f0eee8', signs: '#c9c6dc', ground: '#2b2670', edge: ['#1c1850', 0.0015] }],
 };
 
 // one lettered board of its great hall, whole: the verse on its navy field, between its squares of flowers, in the border of slanting leaves (sheet: src/scenes/alaeddin-hossein-shrine/hall-bays.js)

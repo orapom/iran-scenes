@@ -14,7 +14,9 @@ import { prisms, rect } from './inner-kit.js';
 import { Bag, arch, box, face, mirrorX, moulding, reveal } from './kit.js';
 import { canvas, tex } from './sheets.js';
 import { roomLight } from './room-kit.js';
-import { withWords } from './written.js';
+import { draw } from '../../lib/script/ink.js';
+import HALL from './letters/hall-name.js';
+import { nameLines } from './medallions.js';
 
 export const meta = {
   id: 'alaeddin-hossein-shrine/hall-ends', name: { fa: 'دیوارهای شرقی و غربی شبستان امام رضا', en: "The great hall's two end walls" },
@@ -105,7 +107,8 @@ export function nameSheet(k = 1) {
   const W = Math.round(1536 * k), T = Math.round(W * NAME[1] / NAME[0]), [c, g] = canvas(W, T), R = rng(47), u = W / NAME[0], [w, h] = NAME; g.setTransform(u, 0, 0, u, W / 2, T / 2); g.fillStyle = '#d6d9dc'; g.fillRect(-w, -h, 2 * w, 2 * h); pieces(g, -w / 2, w / 2, -h / 2, h / 2, 0.05, R); boxed(g, -w / 2 + 0.012, w / 2 - 0.012, -h / 2 + 0.012, h / 2 - 0.012, GOLD, 0.014);
   const edge = (s) => [[0, 0], [0.09, 0.075], [0.13, 0.09], [0.16, 0.15], [0.25, 0.17], [0.3, 0.23], [0.42, h * 0.42]].map(([x, y]) => [s * (w / 2 - 0.05 - x), y]); const O = [...edge(-1).map(([x, y]) => [x, -y]), ...edge(1).reverse().map(([x, y]) => [x, -y]), ...edge(1), ...edge(-1).reverse()];
   g.save(); g.beginPath(); O.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.closePath(); g.clip(); const s = 0.115; for (let j = -3; j <= 3; j++) for (let i = -16; i <= 16; i++) { const x = (i + (j & 1) / 2) * s, y = j * s * 0.866; star(g, x, y, s * 0.5, 0.577, 6, null, '#c79a34', 0.005, 0.52); } g.restore(); poly(g, O, null, GOLD, 0.013); for (const e of [-1, 1]) for (const q of [-1, 1]) lines(g, [[[e * (w / 2 - 0.03), q * h * 0.42], [e * (w / 2 - 0.3), q * h * 0.42]]], '#b8892c', 0.006);
-  g.setTransform(1, 0, 0, 1, 0, 0); const t = tex(c, false); withWords(c, t, (g, say) => { g.setTransform(1, 0, 0, 1, 0, 0); say('hallname', W / 2, T * 0.5, W * 0.72, T * 0.66, '#0f7a45', 1.4); }); return t;
+  g.setTransform(1, 0, 0, 1, 0, 0); const t = tex(c, false); draw(g, nameLines(HALL), 'hall-name', W / 2 - 1.628 * u, T / 2 - 0.2907 * u, 3.256 * u, 0.5814 * u, { ink: '#0f7a45' });   // great nastaliq from end to end, drawn after dh-hall-end
+  return t;
 }
 
 // ---- one wall: x along it, its middle over the middle bay, looking to +z. o: { open: glazed doors under the leather (west) | curtains (east), words: the band's sura, name }

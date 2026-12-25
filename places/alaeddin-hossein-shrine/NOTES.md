@@ -771,3 +771,14 @@ Scale: the bay's width of 2.64 m, 322 px a metre on dh-front-low2 (5472 px). Thi
 | P23-34 | Back walls | edge of black and white squares; outer bay olive, wine and aqua rosettes 0.2 m apart; inner bay navy and white ones 0.17 m apart with flowers of aqua and rust in threes; the head of a low door in it | B | the same |
 | P23-35 | Vault | grey-blue, rings of rosettes about 0.15 m between radiating lines of white beads, a scalloped seam, greener corners with red eyes; the crown itself is on no picture | C, crown D | the same |
 
+### Pass 24, paving, tubs, side iwan
+| No | What | Measured | Grade | From |
+|---|---|---|---|---|
+| P24-40 | Paving | courses 0.4 to 0.8 m, slabs 0.4 to 1.2 m, joints a hair to 7 mm, light and dark by turns; one warm buff, about every tenth slab rosy, fewer cream and grey; a dull polish in low sun; laid by a plan of the shared ground, so no slab is that of a photo | B (kind), C (which slab where) | dh-court-paving-above, mh-16, bl08, nd22 |
+| P24-41 | Palm of a tub | tub's rim 1.4 m taken as the measure: crown about 2.4 m across, 1.3 m over the rim, butt 0.4 m thick and 0.35 m high set with cut stubs, ten to fifteen fronds of about 1.2 m, leaflets 0.25 to 0.3 m | C | bl07 |
+| P24-42 | Thujas of the tubs | four, 0.5 to 1.25 m high, 0.55 to 0.7 m broad, two like eggs, two drawn out to a tip | C | bl08 |
+| P24-43 | Tub's relief | swags about 0.4 m between bows, a rosette in each gap, a thin ring under them, a small foot | B | bl08, bl07 |
+| P24-44 | Permission to enter | printed sheet 1 : 1.43, 13 lines, the same print in the great iwan (brown frame) and beside a side iwan's door (silver frame); the translation under the lines and the round seal are not legible: thin lines, a plain disc; the lines are set in the library's naskh, a little heavier than the print | B, size C | eitaa 336-1, os0571 |
+| P24-45 | Basmala of the side iwan | cloud 0.38 x 0.205 m, ochre on violet, two eyes dark red; seen left or right of the door on one picture only, ours on both; about 4.8 m up | B, place C | eitaa 336-1 |
+| P24-46 | Greeting's panel | navy about 37,44,90; flowers 3.3 cm, lilac grey, dark red eye, about a hundred; stems turquoise | B | eitaa 4996-1 |
+| P24-47 | 58:11 in the great hall | the tile has a waw before «بما» (os1740, 40 averaged film frames); the edition has none: ours follows the edition | B | os1740 |

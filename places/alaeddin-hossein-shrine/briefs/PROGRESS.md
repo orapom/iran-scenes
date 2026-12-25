@@ -645,3 +645,14 @@ METHOD: several drawers at once in one worktree, each only its own letters/<id>*
 02:29 P24 second group wired: minarets' upper bands and foot, zarih north and west, sura 82, signs, flag, chamber's names, canopy, shields, screens' stars; seven blind readings done; machine load 30 to 110, so slow
 02:35 P24 two judges, blind: realism 4.4 to 5.5, accuracy 3.8 to 6.1 over twelve views; publishing the first step
 02:37 P24 PUBLISHED 07a2db5a first step
+02:46 P24 PUBLISHED 3f06f4ed second step (39:9); first step seen live by day and night: no errors (one 503 of the host, gone on the next try)
+02:46 P24 for the owner, one photo each, straight on and near: (1) the left end of the green-blue band on the wall of the great hall's name (what stands under «الله»); (2) the west face's long band, its half toward the minaret; (3) the plate with 58:11 (first word after «درجات»); (4) the plate with 47:33 in the first bay right of the amber one
+METHOD: blind readers who know the Quran recognise a sura after three words: ask them for faults of shape letter by letter, not for the words, and look each one up on the photo; about a third were the tile's own ways
+METHOD: before and after for two judges: same cameras on the live page and on the working version, order mixed; realism 4.4 to 5.5, accuracy 3.8 to 6.1; both judges within 0.3 of each other
+METHOD: nine drawers and nine readers in one run: 40 rows in 100 minutes, but their reports filled the main conversation to 700,000 tokens: at most four drawers a run, handover after them
+02:46 P24 cleaned: this run's pictures and arrays, dist-alaeddin, the server on 8233; kept: .work/p24 scripts, reading pictures of what is not shown yet
+02:46 P24 handover written
+02:48 P24 second run begun from HANDOVER.md
+03:05 P24 four drawers at work (62 west; 61:8, 58:11, 82, zarih north; 76 on the halls' east wing; side iwan's basmala, permission sheet, great hall's name). Meanwhile paving with src/lib/ground.js (court-ground.js), young palms and thujas of the tubs (young-palm.js, tub-thuja.js), tub relief after bl08; two blind judges at work
+03:21 P24 paving, palms, thujas, hall's name, permission sheet, basmala wired; four judges: better in every view (reviews/2026-12-25-pass24-paving-plants.md); two menders at work on what the readers found; publish waits for them
+03:32 P24 usage limit reached: agents stopped; third step being published, mended but unread letters put by in .work/p24/mended

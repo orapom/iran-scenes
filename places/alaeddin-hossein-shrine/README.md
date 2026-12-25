@@ -75,12 +75,15 @@ left. The eye is 3.2 m up so that the entrance cabins hide less of the lower arc
 | upper galleries' tiles | `gallery-girih.js` (each surface its own), `gallery-tiles.js` (dots) | dh-front-low, dh-front-low2 |
 | entrance cabins, canopy | `cabins.js`, `cabin-sheets.js`, `canopy.js`, `canopy-curtains.js` | grilles, signs, panels, trusses, clear curtains |
 | chandelier of the iwans, tubs, night light on the ground | `chandelier.js`, `tubs.js`, `night-pools.js` | bl09; bl07, bl08; nd15, c2018 |
-| dome's brickwork, paving | `dome-sheet.js`, `paving-sheet.js` | drawn brick by brick after c2015-dome; irregular slabs |
+| dome's brickwork | `dome-sheet.js` | drawn brick by brick after c2015-dome |
+| paving of court and square | `court-ground.js` | the shared ground, slab by slab; ways, wall feet and gratings from the plan |
+| tubs, their palms and thujas | `tubs.js`, `young-palm.js`, `tub-thuja.js` | bl07, bl08 |
+| permission to enter, basmala of the side iwan | `permission-sheet.js`, `iwan-basmala.js` | eitaa 336-1 |
 | observatory, what stands on the roofs | `observatory.js`, `observatory-room.js` (its lecture room, eitaa-2986-1), `roof-plant.js` | ap-observatory; satellite, ap-air-052, ap-air-262 |
 | court, square, entrance | `court.js` | strips, fence, benches, masts |
 | letters, strings of lamps | `roofline.js`, `letters/` | outlines shaped by `letters/bake.py` |
 | what stands on the square | `square.js`, `barriers.js`, `flags.js` (shared flags and wind) | bl08, nd15, nd22; photos of different years together |
-| street gate, setts, worn paving | `gate.js`, `gate-plan.js`, `setts-sheet.js` | bl10, bl01; places by the satellite picture |
+| street gate, setts | `gate.js`, `gate-plan.js`, `setts-sheet.js` | bl10, bl01; places by the satellite picture |
 | what is not worked out or drawn | `light-skip.js`, `cull.js`, `unseen.js`, `make-unseen.mjs` | run `make-unseen.mjs` again after any change of shapes |
 | the precinct's plan | `precinct-plan.js` | three satellite pictures under a metre grid |
 | east court, stone yard, long building | `east-court.js`, `east-yard.js`, `yard-kit.js`, `ground-sheets.js` | crooked outlines from above; look from night frames and drone frames |

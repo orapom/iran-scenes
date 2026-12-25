@@ -9,6 +9,8 @@ import { Bag, arch, box, face, mirrorX, moulding } from './kit.js';
 import { JAMB, feet, jamb, words } from './iwan-jamb.js';
 import { SIDE } from './plan.js';
 import { IWAN, WORDS } from './tile-fields-inside.js';
+import { basmala } from './iwan-basmala.js';
+import { permissionFrame } from './permission-sheet.js';
 
 export const meta = {
   id: 'alaeddin-hossein-shrine/side-iwan', name: { fa: 'ایوان‌های کناری و غرفه‌هایشان', en: 'The side iwans and their galleries' },
@@ -36,6 +38,8 @@ export function sideIwan(B, M, I, T = JAMB.deep) {
 export function build(ctx) {
   const { M } = shared(ctx), S = SIDE, W = new Bag(), B = new Bag('side-iwans'), u = (z) => 11.5 - z; sideIwan(W, M, { x: u(S.iwan.z), w: S.iwan.hw * 2, y0: 0.02, spring: S.iwan.spring, apex: S.iwan.apex }); for (const z of S.bays) sideGallery(W, M, { x: u(z), w: S.bw, ...S.up, rail: S.rail }, 0.9);
   { const [w, h] = WORDS, x0 = u(S.iwan.z) - w / 2, y0 = 4.78 - h / 2, z = -S.iwan.d + 0.008; B.add(M.iwanWords, face([[x0, y0], [x0 + w, y0], [x0 + w, y0 + h], [x0, y0 + h]], [], { u0: x0, su: w, v0: y0, sv: h }).translate(0, 0, z).rotateY(Math.PI / 2).translate(S.x, 0, 11.5)); }
+  // of the same photos as that panel, so in the same iwan: the framed permission to enter left of the door, over the dado; a basmala in a cloud high on each strip (336-1)
+  { const x = u(S.iwan.z), hw = S.iwan.hw, z = -S.iwan.d, put = ([m, g]) => B.add(m, g.rotateY(Math.PI / 2).translate(S.x, 0, 11.5)); for (const q of permissionFrame(x - hw + 0.485, 1.82, z + 0.012, { frame: 'silver', w: 0.82, k: M.phone ? 0.5 : 0.8 })) put(q); for (const s of [-1, 1]) put(basmala(x + s * (hw - 0.485), 4.8, z + 0.012, M.phone ? 0.6 : 1)); }
   // the lower walls: yellow on both sides (bl14, mh-04: west; bl18, v-jKi5c-126.4: east); the white field of ls27 (2018 or before) is seen on no newer picture
   for (const [m, L] of W.m) for (const g of L) for (const s of [-1, 1]) B.add(m, (s < 0 ? mirrorX(g) : g.clone()).rotateY(s * Math.PI / 2).translate(s * S.x, 0, 11.5)); const G = B.group((m) => m !== M.strands && m !== M.globe), o = { w: S.iwan.hw * 2, y0: 0.02, spring: S.iwan.spring, apex: S.iwan.apex }; for (const s of [-1, 1]) { const E = words(ctx, { ...o, x: s * u(S.iwan.z) }); E.rotation.y = s * Math.PI / 2; E.position.set(s * S.x, 0, 11.5); G.add(E); } return G;   // the same words on both sides: the west one's left foot is seen near on 2381-5, letter for letter as the east one's
 }

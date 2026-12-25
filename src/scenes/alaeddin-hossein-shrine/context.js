@@ -50,9 +50,9 @@ import { lunetteSheet, vaultSheet } from './iwan-vault.js';
 import { footSheet, jambSheet } from './iwan-jamb.js';
 import { fasciaSheet } from './canopy.js';
 import { carvedSheet, wordsSheet } from './gate.js';
-import { settsSheet, wornPaving } from './setts-sheet.js';
+import { settsSheet } from './setts-sheet.js';
 import { plasticSheet } from './canopy-curtains.js';
-import { pavingSheet, PAVE_PX } from './paving-sheet.js';
+import { courtPaving } from './court-ground.js';
 import { rng } from '../../tex.js';
 import { dots } from './gallery-tiles.js';
 import { facingSheet } from './facing-sheet.js';
@@ -129,7 +129,7 @@ export function shared(ctx) {
   stone('render', { face: { bed: 0.15, joint: 0.05, wear: 0.25 }, size: 512, panel: 4, slab: [1.33, 0.8], strip: 0.01, base: [0.95, 0.92, 0.86], dark: [0.8, 0.76, 0.7], seed: 63 }, 0.12);
   stone('basalt', { size: 512, panel: 2, slab: [0.4, 0.2], strip: 0.012, base: [0.2, 0.21, 0.22], dark: [0.1, 0.1, 0.1], seed: 64 }, 0.05);
   // the paving: travertine slabs, honey and pink, polished by feet (bl05, bl07, nd22); the outer square's are bigger
-  lazy('paving', () => wornPaving(pools(marbleMaterial(S, pavingSheet(phone ? PAVE_PX[1] : PAVE_PX[0]), { rough: 0.8, env: 0.36, envNight: 0.4 }), S), S)); M.paving.color.setScalar(1.36);
+  lazy('paving', () => courtPaving(ctx, S));
   stone('strip', { size: 256, panel: 4, slab: [1.33, 0.8], strip: 0.01, base: [0.93, 0.89, 0.81], dark: [0.84, 0.79, 0.71], seed: 63 }, 0); M.strip.color.setScalar(1.12); pools(M.strip, S);
   // every plain colour of a part is drawn in one go (Bag.group): colour, roughness and metal are read from the points
   const plainAll = (name, side) => lazy(name, () => { const m = new MeshStandardMaterial({ vertexColors: true, side }); m.onBeforeCompile = (sh) => { sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 aRM; varying vec2 vRM; varying vec3 vPw, vPn;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvRM = aRM; vPw = (modelMatrix * vec4(position, 1.0)).xyz; vPn = mat3(modelMatrix) * normal;'); sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec2 vRM; varying vec3 vPw, vPn; ${NOISE}`).replace('#include <color_fragment>', `#include <color_fragment>
@@ -139,7 +139,7 @@ export function shared(ctx) {
   flat('toothEdge', '#7d8a72', 0.4); flat('tin', '#4a322a', 0.55, { metalness: 0.25, side: DoubleSide }); flat('soffit', '#5a4030', 0.8); flat('roof', '#8b8579', 0.95); flat('wood', '#7c4326', 0.5); flat('railWood', '#6e5a55', 0.55); flat('dark', '#1d1f22', 0.25);
   // panes: they give back the court and the sky, darker by night
   lazy('glass', () => { const m = new MeshStandardMaterial({ color: '#8ea3ac', metalness: 0.62, roughness: 0.1, envMap: S.env.day, envMapIntensity: 0.55 }); Object.assign(m.userData, { shrineEnv: true, envDay: 0.55, envNight: 0.25 }); return m; });
-  glowing('gateIron', '#e2e4e2', 0.4, '#fff0d8', 0.3); M.gateIron.side = DoubleSide; flat('iron', '#c4c8c6', 0.45, { metalness: 0.35, side: DoubleSide }); glowing('pot', '#8b918d', 0.85, '#8a8478', 0.1); flat('stub', '#7a5a3a', 0.9); flat('urn', '#c9a873', 0.8); glowing('cabin', '#e9ebea', 0.6, '#ffe4c0', 0.2); flat('blue', '#24468c', 0.5); flat('concrete', '#a79d8c', 0.95); flat('concretePale', '#d2cfc3', 0.9); lazy('lane', () => yardPools(townGround({ polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 12 }), S)); lazy('asphalt', () => yardPools(new MeshStandardMaterial({ color: new Color('#77726a'), roughness: 0.98 }), S)); flat('green2', '#2f7a4c', 0.6);
+  glowing('gateIron', '#e2e4e2', 0.4, '#fff0d8', 0.3); M.gateIron.side = DoubleSide; flat('iron', '#c4c8c6', 0.45, { metalness: 0.35, side: DoubleSide }); glowing('pot', '#8b918d', 0.85, '#8a8478', 0.24); flat('stub', '#7a5a3a', 0.9); flat('urn', '#c9a873', 0.8); glowing('cabin', '#e9ebea', 0.6, '#ffe4c0', 0.2); flat('blue', '#24468c', 0.5); flat('concrete', '#a79d8c', 0.95); flat('concretePale', '#d2cfc3', 0.9); lazy('lane', () => yardPools(townGround({ polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 12 }), S)); lazy('asphalt', () => yardPools(new MeshStandardMaterial({ color: new Color('#77726a'), roughness: 0.98 }), S)); flat('green2', '#2f7a4c', 0.6);
   lazy('gold', () => goldMaterial(S, null, { color: 0xb88f68, rough: 0.36, env: 1.0, envNight: 0.6, flood: 0.34, sheen: 0.9, floodY: new Vector3(22, 8, 0.2), upMin: 0.5, key: 'cap' })); M.gold.side = DoubleSide;
   lazy('cupIn', () => { const m = pool(new MeshStandardMaterial({ color: new Color('#a9763a'), roughness: 0.6, side: DoubleSide, emissive: new Color('#ff3412'), emissiveIntensity: 0 }), 25.3, 23.0, 0.12); m.userData.glow = 0.62; return m; });
   lazy('neon', () => { const t = greeting(k), m = new MeshBasicMaterial({ map: t, alphaMap: null, transparent: true, color: '#b01f2c', side: DoubleSide, toneMapped: false }); m.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', 'diffuseColor.a *= smoothstep(0.12, 0.6, texture2D(map, vMapUv).a); if (diffuseColor.a < 0.02) discard;'); }; m.customProgramCacheKey = () => 'greeting-letters'; m.userData.basic = [new Color('#a81d2a'), new Color('#ff3a22')]; return m; });

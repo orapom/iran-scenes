@@ -19,7 +19,7 @@ import { iwanChandelier } from './chandelier.js';
 import { build as verse } from './verse-of-light.js';
 import { medallions } from './medallions.js';
 import { pierSigns } from './pier-signs.js';
-import { permission } from './written.js';
+import { permissionFrame } from './permission-sheet.js';
 
 export const meta = {
   id: 'alaeddin-hossein-shrine/front', name: { fa: 'نمای جنوبی و ایوان', en: 'The front and its iwan' },
@@ -135,7 +135,7 @@ export function build(ctx) {
   { const f = [[-1.26, 0.02], [-1.26, 3.67], [1.26, 3.67], [1.26, 0.02]]; B.add(M.pBrick, moulding(f, 0.11, 0.1).translate(0, 0, back)); const V = (x, y0, y1) => B.add(M.iwanEdge, face([[x, y0], [x + 0.11, y0], [x + 0.11, y1], [x, y1]], [], { u0: x }).translate(0, 0, back + 0.012)), L = (x0, x1, y) => B.add(M.iwanEdge, quads([[[x0, y, back + 0.012], [x1, y, back + 0.012], [x1, y + 0.11, back + 0.012], [x0, y + 0.11, back + 0.012], [0, 0, 1], [[0, x0], [0, x1], [0.11, x1], [0.11, x0]]]]));
     for (const s of [-1, 1]) { V(s > 0 ? 1.38 : -1.49, F.tile0, 3.9); V(s > 0 ? 0.73 : -0.84, 3.79, 5.6); V(s > 0 ? 1.74 : -1.85, F.tile0, 6.3); L(s > 0 ? 0.84 : -1.38, s > 0 ? 1.38 : -0.84, 3.79); } }
   doorway(B, M, back);
-  for (const [m, g] of permission(ctx, 3.2, 2.72, PORTICO.z0 + 0.12, M.phone ? 0.6 : 1)) B.add(typeof m === 'string' ? M.wood : m, g);   // the framed permission to enter hangs left of the pointed door in the inner bay east of the iwan (os0571)
+  for (const [m, g] of permissionFrame(3.05, 2.72, PORTICO.z0 + 0.12, { frame: 'brown', w: 0.76, k: M.phone ? 0.5 : 1 })) B.add(m, g);   // the framed permission to enter hangs left of the pointed door in the inner bay east of the iwan (os0571)
   iwanChandelier(B, M, 0, 4.35, F.z - 1.15, 9.7);
   // the gates of the iwan and the inner bays; the outer bays stand open, as in c2017-1
   gate(B, M, -I.hw, I.hw, 1.75, F.z - 0.45, 2); for (const s of [-1, 1]) gate(B, M, s * F.bays[0] - 1.3, s * F.bays[0] + 1.3, 1.6, F.z - 0.45, 1);

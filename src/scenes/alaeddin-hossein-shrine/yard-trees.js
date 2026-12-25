@@ -56,9 +56,9 @@ export function build(ctx) {
   for (const [x, z, h] of quarter().trees) add(x, z, h, r() < 0.16 ? 'pine' : r() < 0.5 ? 'ash' : 'locust', 1.1);
   F.add({ kinds: broadleaf.kinds(), looks: broadleaf.looks }, L.b, 6); F.add({ kinds: pine.kinds(), looks: pine.looks }, L.p, 4); if (L.o.length) F.add({ kinds: orange.kinds(), looks: orange.looks }, L.o, 4); if (L.c.length) F.add({ kinds: cypress.kinds(), looks: cypress.looks }, L.c, 3);
   for (const [x, z, a, b, , k] of YARD_LAMPS) S.lamps.push({ x, z, r: Math.max(a, b), k: k * 0.8 }); S.drawPlan();
-  const T = trees3d(undefined, false), T2 = new Group(); T2.name = 'bushes'; T.woodMat.map = bark(); T.plant(T2, low, SUN_DIR.clone()); F.group.name = 'forest'; G.add(F.group, T2, datePalms(ctx, DATES), B.group(false));
+  const T = trees3d(undefined, false), T2 = new Group(); T2.name = 'bushes'; T.woodMat.map = bark(); T.plant(T2, low, SUN_DIR.clone()); F.group.name = 'forest'; const dates = datePalms(ctx, DATES); G.add(F.group, T2, dates, B.group(false));
   G.traverse((o) => { if (o.isInstancedMesh) o.userData.noCollide = true; }); G.userData.posts = [...F.posts.filter(([x, z]) => x > -66 && x < 124 && z > -140 && z < 126).map(([x, z, k]) => [x, z, Math.max(0.2, k * 0.7)]), ...DATES.map(([x, z]) => [x, z, 0.3])];
-  G.userData.applyColors = (col, night) => { const l = U.uLamp.value; S.U.uNight.value = night; S.U.uLamp.value = l * 0.75; if (col?.sky2) S.U.uSky.value.copy(col.sky2); for (const o of T2.children) if (o.material?.isMeshLambertMaterial) { o.material.emissive.set('#8a7038'); o.material.emissiveMap = o.material.map; o.material.emissiveIntensity = 0.07 * l; } };
+  G.userData.applyColors = (col, night, sky) => { dates.userData.applyColors(col, night, sky); const l = U.uLamp.value; S.U.uNight.value = night; S.U.uLamp.value = l * 0.75; if (col?.sky2) S.U.uSky.value.copy(col.sky2); for (const o of T2.children) if (o.material?.isMeshLambertMaterial) { o.material.emissive.set('#8a7038'); o.material.emissiveMap = o.material.map; o.material.emissiveIntensity = 0.07 * l; } };
   G.userData.shadows = (x, z, k) => { S.U.uShadow.value.set(x, z, k); F.shadows(x, z, k); }; G.userData.forest = F;
-  G.userData.update = (t, dt, camera) => { if (!ctx.STILL) S.U.uTime.value = T.uniforms.uTime.value = t; if (camera) F.update(camera); }; return G;
+  G.userData.update = (t, dt, camera) => { dates.userData.update(t, dt, camera); if (!ctx.STILL) S.U.uTime.value = T.uniforms.uTime.value = t; if (camera) F.update(camera); }; return G;
 }

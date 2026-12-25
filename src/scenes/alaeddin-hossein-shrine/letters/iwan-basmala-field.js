@@ -1,0 +1,11 @@
+// The violet cloud behind the basmala of a side iwan (iwan-basmala.js), read off photo eitaa-336-1: thousandths of its height, x from its left tip (0 to 1850), y down. [x, y, 1]: a notch or a tip,
+// the other points lie on a calm curve. EYES: the two eyes of letters filled with dark red, drawn under the letters. KNOBS: small gold leaves that hang into the cloud from its rim, above and below: middle, breadth, height.
+export const SIZE = [1850, 1000];
+export const CLOUD = [[8, 510, 1], [22, 440], [62, 372], [98, 330, 1], [100, 270], [140, 226], [205, 206, 1], [222, 150], [262, 96], [330, 72], [420, 56], [500, 28], [575, 34], [640, 66], [690, 96], [740, 100], [800, 78], [850, 50], [912, 28, 1], [960, 34], [1040, 52], [1100, 88], [1160, 104], [1220, 88], [1290, 46], [1350, 28], [1420, 44], [1500, 82], [1560, 92], [1612, 112, 1], [1660, 180], [1720, 228], [1752, 290], [1760, 350, 1], [1806, 390], [1836, 450], [1846, 506, 1], [1822, 568], [1770, 640], [1748, 692, 1], [1742, 750], [1700, 812], [1630, 858, 1], [1570, 918], [1500, 950], [1420, 972], [1340, 990], [1270, 982], [1200, 952], [1130, 930], [1070, 934], [1000, 962], [940, 990], [892, 998, 1], [850, 984], [780, 952], [720, 930], [650, 930], [580, 966], [500, 1000], [420, 1006], [350, 972], [290, 944], [226, 924], [176, 880], [142, 814, 1], [96, 780], [62, 712], [66, 640, 1], [38, 590]];
+export const EYES = [[[748, 500], [800, 492], [880, 506], [980, 536], [1040, 552], [960, 574], [826, 596], [782, 566], [753, 534]], [[1398, 622], [1426, 668], [1462, 712], [1472, 746], [1400, 736], [1360, 722], [1366, 660]]];
+export const KNOBS = [[935, 88, 64, 110], [890, 948, 60, 100]];
+// a path for a canvas: field(path, x, y, h): its upper left corner and height in the canvas's own units
+export function field(g, x, y, h, L = CLOUD) {
+  const k = h / 1000, n = L.length, at = (i) => L[(i + n) % n], X = (p) => x + p[0] * k, Y = (p) => y + p[1] * k, T = (i) => { const p = at(i), a = p[2] ? p : at(i - 1), b = at(i + 1); return p[2] ? null : [(b[0] - a[0]) / 6 * k, (b[1] - a[1]) / 6 * k]; };
+  g.moveTo(X(at(0)), Y(at(0))); for (let i = 0; i < n; i++) { const p = at(i), q = at(i + 1), a = T(i) || [(q[0] - p[0]) / 3 * k, (q[1] - p[1]) / 3 * k], b = T(i + 1) || [(q[0] - p[0]) / 3 * k, (q[1] - p[1]) / 3 * k]; g.bezierCurveTo(X(p) + a[0], Y(p) + a[1], X(q) - b[0], Y(q) - b[1], X(q), Y(q)); }
+}

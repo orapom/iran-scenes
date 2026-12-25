@@ -2,6 +2,16 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-25: pass 24, third step: the court's paving slab by slab, palms and thujas of the tubs, the hall's name, the permission to enter, a basmala
+- **Reviewed by:** two pairs of blind judges, old and new in random order (`reviews/2026-12-25-pass24-paving-plants.md`); a blind reader for the texts (`reviews/2026-12-25-pass24-read-back-2.md`).
+- **Paving of the court and the square** (`court-ground.js`): the shared ground (`src/lib/ground.js`), every slab laid by itself, its joints, dirt at the foot of walls and round the gratings, ways worn by feet, a dull polish in places; some rosy, cream and grey slabs, the square a little rosier than the court. It replaces a picture that repeated every 9 m with cloudy stains.
+- **Tubs of the square** (`young-palm.js`, `tub-thuja.js`, `tubs.js`): young date palms leaflet by leaflet with a butt of cut stubs (were brushes on a bulb), clipped thujas as dense small cones (were leafy bushes with stumps), smaller swags, rosettes and a thin ring on the tubs (bl07, bl08). The palms of the raised bed and of the east court from the shared low plants. By night the masts light them from one side.
+- **Great hall, east wall:** the hall's name in one great nastaliq line from end to end, with the small «عليه السلام» (dh-hall-end); was small book letters.
+- **Great iwan and east side iwan:** the framed permission to enter as printed: its heading in its own hand, thirteen full lines with all signs, the name of God in red every time, green border with gold rosettes (`permission-sheet.js`). Free of the arch's rim now, therefore smaller than the photo suggests. New beside the side iwan's door, in a silver frame.
+- **Side iwan:** the basmala in its violet cloud on both strips beside the door (seen on one); the greeting's panel clear navy with small lilac flowers.
+- **Treasury:** sura 85 with its basmala and its end, sura 62 from 62:9; pictures anew, the old packs deleted.
+- **Not shown, for want of a last blind reading:** mended letters of the zarih's north and west bands, both beginnings of sura 99, the foot with sura 94, sura 82; the live versions stay. Left too: 61:8, 58:11, the west face's band, sura 76 on the halls' east wing.
+
 ## 2026-12-25: pass 24, second step: 39:9 in the great hall
 - **Reviewed by:** a blind reader, who read the plate whole without a fault; seen by day.
 - **Great hall, south side, fourth bay left:** the upper plate bears 39:9 with «قال الله تعالى» and the closing words.
