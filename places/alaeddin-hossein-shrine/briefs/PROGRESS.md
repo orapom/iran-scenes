@@ -677,3 +677,9 @@ METHOD: nine drawers and nine readers in one run: 40 rows in 100 minutes, but th
 06:32 P24 PUBLISHED e89bbce2 fourth step (some thirty texts); sura 76 on the halls held back, live letters stay there
 06:37 P24 live page of e89bbce2 looked at, day and night, nine spots: sound, no console errors
 07:02 P24 sura 76 on the halls read sound at last (five readers, four mendings), hung, looked at; publishing
+07:02 P24 PUBLISHED d820135a fifth step (sura 76 on the halls)
+07:05 P24 live page of d820135a looked at by day and night: sound, no console errors
+METHOD: letters drawn mostly by order (no photo sharp enough) needed five blind readers and four mendings, for each reader sees other letters; name the kinds (dal short, ain closed, ha with an eye, teeth against dots) and let the drawer go over every word for them BEFORE the first reading
+METHOD: lists of never-seen meshes (make-unseen): wait until every inscription is fetched, and name them by their text, not by their order; else a late band is hidden live
+METHOD: a band that closes in a ring has its seam somewhere in the text: laid flat (treasury) it must be packed from the first letter to the last
+07:07 P24 phone: exploring keeps the visitor's own eye (orchestrator, 05:23, point 1); set view, exploring and back tried at 375x812; closing records

@@ -5,6 +5,7 @@ One entry per round of work, newest first. Add the entry in the same commit as t
 ## 2026-12-25: pass 24, fifth and last step: sura 76 on the halls' south face
 - **Reviewed by:** five blind readers in turn (`reviews/2026-12-25-pass24-read-back-3.md`); two judges against the old band: 4.3 / 3.0 before, 7.0 / 6.8 after (realism / accuracy).
 - **Halls, east wing:** the basmala and 76:1 to 76:10 drawn whole, all 84 words apart and legible, dense like the band it goes on into (`letters/insan-wing.draw`, `side-band.js`); it replaces small knotted letters of a typeface. Strokes of 14 words follow the photo, the rest is ours by order and place.
+- **Phone:** while one explores, people, lamps and the gate follow the visitor's own eye, not the tall set view (`cam.userData.visitor`).
 - **Left after pass 24:** what the fourth step lists, less this band; the scores after the pass come from an independent worker.
 
 ## 2026-12-25: pass 24, fourth step: some thirty texts after their originals

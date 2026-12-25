@@ -73,7 +73,7 @@ function build(ctx) {
     sky: { heading: NORTH, lim: 3.4, clouds: 'cirrus' }, flock: { yMin: 30, yMax: 44, zMin: -60, zMax: -20 },
     update(t, dt, cam) {
       if (cam0) { cam.position.set(cam0[0], cam0[1], cam0[2]); cam.lookAt(cam0[3], cam0[4], cam0[5]); if (cam0[6] && cam.fov !== cam0[6]) { cam.fov = cam0[6]; cam.updateProjectionMatrix(); } }
-      tall = !cam0 && cam.aspect < 0.8; if (!cam0 && tall) { const d = [cam.position.x - VIEW.pos[0], cam.position.y - VIEW.pos[1], cam.position.z - VIEW.pos[2]]; cam.position.set(-2 + d[0], 3.2 + d[1], 90 + d[2]); cam.lookAt(-0.3, 13.4, 0); }   // a phone's tall frame: from the far side of the square, so that both minarets stand in it
+      tall = !cam0 && cam.aspect < 0.8 && !cam.userData.visitor; if (!cam0 && tall) { const d = [cam.position.x - VIEW.pos[0], cam.position.y - VIEW.pos[1], cam.position.z - VIEW.pos[2]]; cam.position.set(-2 + d[0], 3.2 + d[1], 90 + d[2]); cam.lookAt(-0.3, 13.4, 0); }   // a phone's tall frame: from the far side of the square, so that both minarets stand in it
       if (!done && (cam0 || (++frames > 8 && frames % 3 === 0 && (todo.length ? more() : true)))) ensure(); if (cam0) { eye.copy(cam.position); cam.getWorldDirection(gaze); } show(); if (!q.has('allseen')) cull.see(eye, renderer.shadowMap.needsUpdate, gaze); room = cam0 ? indoor : room + (indoor - room) * Math.min(1, dt * 2.5); { const o = open(), y0 = yard; yard = cam0 ? o : yard + (o - yard) * Math.min(1, dt * 1.6); if (y0 !== yard) hemi(); }
       { const u = C.uGal.value; u.x = cam0 ? gal : u.x + (gal - u.x) * Math.min(1, dt * 3); }
       if (done) place(dt); hooks.update(t, dt, cam);
