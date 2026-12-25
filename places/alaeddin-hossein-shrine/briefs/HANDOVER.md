@@ -1,5 +1,5 @@
 # After pass 25: what the next pass finds
-Pass 25 is finished: d76da7bb, 00161c20, eacf6dd4 and the closing publish. Facts NOTES.md P25-1 to P25-23; judges and readers `reviews/2026-12-25-pass25-*.md`.
+Pass 25 is finished: d76da7bb, 00161c20, eacf6dd4, eb6e524f and the closing records. Facts NOTES.md P25-1 to P25-23; judges and readers `reviews/2026-12-25-pass25-*.md`.
 
 **Drawings no reader has passed (only in this worktree's `letters/`, held back by `.work/p25/stage.sh`; none is wired):**
 | drawing | state | next |

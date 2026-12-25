@@ -711,3 +711,6 @@ METHOD: mirror work: single coloured glints and less contrast between frames and
 10:55 P25 fourth run begun from HANDOVER.md
 11:50 P25 fourth run: side faces lit by night after os1183, gilt sheet, east court's edge and gate; judges 4.0/4.4 to 4.6/5.4; culling, jumps, walk sound; frame times level
 METHOD: before relighting a face by night, look for a dusk photo of that very side in the shrine's own site list: one picture settled lamp colours of tile, galleries and paving at once; +0.6/+1.0 for 25 minutes (four lines of light, no geometry)
+11:37 P25 PUBLISHED eb6e524f fourth step; live page looked at: west face by night, opening view by day, gilt door, phone by night: sound, no console errors
+11:37 P25 own pictures, build and server removed; drawings nobody has passed stay in this worktree only
+P25 complete
