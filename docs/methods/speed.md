@@ -5,8 +5,9 @@ Budget and tools: [GUIDE.md](../GUIDE.md), chapter 10. How this book works: [MET
 ## The best way we know now
 
 **1. Measure so that the number means something.** The machine is never quiet; single readings differ up to four times.
-- The graphics card's own time: `node tools/work/shot.mjs <url> <out.jpg> --gpu`. Old and new build on two ports, by turns, both orders, least of 30 to 40 frames. Two pages in one browser:
-  `__view.sleep(true, true)` in both first, or the front one goes on drawing.
+- The graphics card's own time: `node tools/work/shot.mjs <url> <out.jpg> --gpu`. Old and new build on two ports, by turns, both orders, least of 30 to 40 frames.
+  Two builds against each other: `node tools/gpu-pair.mjs <ids> <old url> <new url> [--night] [--at x,y,z]` (25 Dec 2026) does the turns itself; its `gain` holds on a busy machine, to about 0.1 ms at best.
+  In a script of your own with two pages in one browser: `__view.sleep(true, true)` in both first, or the front one goes on drawing.
 - Find the cost by hiding one thing at a time, in turn, in one picture. It is seldom what one thinks: 22 draws of a far gate cost more than its pixels; 159,000 fewer triangles gave nothing measurable.
 - One material: twelve sheets of it over each other, by turns with twelve plain ones, `gl.finish()` and a pause after each, least of 40 (`__view.cost()` in `src/lib/ground/demo.js`). Repeats to about
   0.1 ms at a load of 10 to 25. Without the pause the plain one came out dearer.
@@ -72,7 +73,7 @@ panels too: a strip 1 mm wide left beside a cut-out shuts a way and shows in no 
 - Lines finer than a pixel break into dashes: widen them to the pixel (`fwidth`) and pale them by the same share.
 - Thin brass merged into one mesh (lamp chains) smears dark blotches in the shadow map: `castShadow = false`. A strip of sun under every ceiling is the shadow's bias.
 - Seeded chance numbers: put new things last, or everything after them moves.
-- Explore mode reads solids when it starts: hidden parts are not there. Walls thicker than a cell pair are hollow for the walk: hang level unseen plates through the mass
+- Explore mode reads solids when it starts: hidden parts are not there, until they are shown near the visitor (25 Dec 2026). Walls thicker than a cell pair are hollow for the walk: hang level unseen plates through the mass
   (`src/scenes/persepolis-site/walk-mass.js`). A map jump or a landing no longer ends in such a hollow (`src/explore-mass.js`, 25 Dec 2026), so a scene needs the plates only for eyes put there by hand. Instanced sets swapped by hand want an unseen solid of their own.
 
 ## What did not work, and why

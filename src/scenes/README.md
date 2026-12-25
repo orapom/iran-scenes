@@ -143,10 +143,11 @@ return { camera, flock, update, applyColors,
   plinth step); above the head is ignored. So an arched wall in one piece blocks at its jambs and not under its arch,
   and a slab or skirting running past a stair blocks only where it is in the way. On an upper floor (`levels`) cells
   with no ground of that floor are skipped. Pass a function to read solids as they are when exploring starts; they are
-  read again if their geometry changes. Set `mesh.userData.noCollide = true` to leave a mesh out. People are not solids.
+  read again if their geometry changes, or when one that was hidden at the reading is shown within 30 m of a walking visitor (25 Dec
+  2026; looked for every 2 s; what was read before stays, also when it is hidden by now: `stale()` takes it out). Set `mesh.userData.noCollide = true` to leave a mesh out. People are not solids.
 - **Levels of detail** (22 Dec 2026): of a `THREE.LOD` among the solids or the ground, one level always counts, whichever
   is drawn: the first that has geometry and is not all `noCollide`. No unseen stand-ins are needed for it. Anything
-  else that is hidden (`visible = false`) is no obstacle; a material with `visible: false` still is. The same goes for
+  else that is hidden (`visible = false`) is no obstacle until it is shown; a material with `visible: false` still is. The same goes for
   floors: a floor still hidden when the walk grid is made cannot be walked on, so show it first.
 - **Thick walls** (25 Dec 2026): only the faces of a wall block, its middle is free ground on the grid. A jump, a landing or
   an entry that would end there goes to the nearest real place instead (`src/explore-mass.js`: shut in, and to the sides one

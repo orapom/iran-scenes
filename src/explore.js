@@ -21,7 +21,7 @@
 //     above the ground of that cell) the cell is blocked, where it is low and flat (a boardwalk, a plinth step) it raises
 //     the ground, and where it is above the head (a lintel, an arch) it is ignored, so doorways stay open. Solids are
 //     read from the scene graph as it is when exploring starts, and read again if they change (parts that build later
-//     count as they appear).
+//     count as they appear) or if one hidden till then is shown near the visitor (shownLater).
 // Several floors (`levels`): each floor has these two grids of its own, made when it is first needed. A stair is given
 // in the ground of both floors it joins; where the floor underfoot ends and another goes on within a step, the walk
 // carries over to it.
@@ -116,7 +116,7 @@ export function explorer(ctx, cfg) {
   function work(L, ms = Infinity) {
     const j = L.job || (L.job = { rush: false, until: 0, it: null }); if (!j.it) { j.whole = old(L); j.it = L.G && !j.whole ? solidSteps(L, L.G, j) : gridSteps(L, j); }
     j.rush = ms === Infinity; j.until = performance.now() + ms;
-    try { do { if (j.it.next().done) { if (L.job === j) L.job = null; if (L === cur) { G = L.G; if (j.whole) remade = true; } return true; } } while (j.rush); } catch (e) { if (L.job === j) L.job = null; throw e; }
+    try { do { if (j.it.next().done) { if (L.job === j) L.job = null; if (L === cur) { G = L.G; if (j.whole || j.had) remade = true; } return true; } } while (j.rush); } catch (e) { if (L.job === j) L.job = null; throw e; }
     return false;
   }
   const buildGrid = () => work(cur);
@@ -198,19 +198,48 @@ export function explorer(ctx, cfg) {
     if (cfg.debug) console.log('explore grid', L.id, nx, 'x', nz, 'cell', cell.toFixed(3), g.ms, 'ms', job.rush ? '' : `(ahead, in ${Math.round(performance.now() - t0)} ms)`);
   }
 
-  function solidsNow(L) {   // the meshes that count now
+  function solidsNow(L, had = null) {   // the meshes that count now (and those of `had`, a set, still listed, though hidden by now)
     const sig = signature(L), lods = new Map(), all = [];
     for (const root of solidList(L)) root.traverse((o) => {
       if (!o.isMesh || !o.geometry?.attributes.position || o.userData.noCollide) return;
       // (of a LOD always the same level, whichever is drawn now; what is hidden otherwise is no obstacle)
-      for (let p = o; p; p = p.parent) if (p.parent?.isLOD ? levelOf(p.parent, lods) !== p : !p.visible) return;
+      if (!had?.has(o)) for (let p = o; p; p = p.parent) if (p.parent?.isLOD ? levelOf(p.parent, lods) !== p : !p.visible) return;
       all.push(o);
     });
     return { sig, all };
   }
 
+  // What was hidden when the solids were read and is shown now (a building one has come near to), within NEAR metres of the visitor, and stands
+  // where one could still walk: then they are read again, together with all that was read before, so that nothing hidden meanwhile is lost.
+  // What lies flat on a wall or hangs over the head changes nothing and starts nothing.
+  const NEAR = 30, lb = new Box3(), sv = new Vector3();
+  function shownLater(L) {
+    const { G } = L; if (!G?.read || G.terrain) return false;
+    const { nx, nz, cell, gx0, gz0, H0, blk } = G;
+    for (const o of solidsNow(L).all) {
+      if (G.read.has(o)) continue;
+      if (o.isInstancedMesh) { if (!o.boundingBox) o.computeBoundingBox(); } else if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
+      o.updateWorldMatrix(true, false); lb.copy(o.isInstancedMesh ? o.boundingBox : o.geometry.boundingBox);
+      if (lb.isEmpty()) continue;
+      const { min, max } = lb; let i0 = Infinity, i1 = -Infinity, j0 = Infinity, j1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+      for (let c = 0; c < 8; c++) {
+        sv.set(c & 1 ? max.x : min.x, c & 2 ? max.y : min.y, c & 4 ? max.z : min.z).applyMatrix4(o.matrixWorld); const i = (sv.x * C - sv.z * S - gx0) / cell, j = (sv.x * S + sv.z * C - gz0) / cell;
+        i0 = Math.min(i0, i); i1 = Math.max(i1, i); j0 = Math.min(j0, j); j1 = Math.max(j1, j); y0 = Math.min(y0, sv.y); y1 = Math.max(y1, sv.y);
+      }
+      const pi = (pos.x * C - pos.z * S - gx0) / cell, pj = (pos.x * S + pos.z * C - gz0) / cell;
+      if (Math.hypot(Math.max(i0 - pi, 0, pi - i1), Math.max(j0 - pj, 0, pj - j1)) * cell > NEAR || y0 > pos.y + NEAR || y1 < pos.y - NEAR) continue;
+      const a0 = Math.max(1, Math.floor(i0)), a1 = Math.min(nx - 2, Math.floor(i1)), b0 = Math.max(1, Math.floor(j0)), b1 = Math.min(nz - 2, Math.floor(j1)), da = Math.max(1, (a1 - a0) >> 5), db = Math.max(1, (b1 - b0) >> 5);
+      for (let j = b0; j <= b1; j += db) for (let i = a0; i <= a1; i += da) {
+        const q = j * nx + i, h = H0[q]; if (h !== h || blk[q] || y0 > h + HEAD || y1 < h + 0.05) continue;
+        if (!(blk[q - 1] || blk[q + 1] || blk[q - nx] || blk[q + nx])) return true;
+      }
+    }
+    return false;
+  }
+  const readLater = (L) => { L.job = { rush: false, until: 0, it: null, had: L.G.read }; };   // (work() goes on with it, a few ms a frame)
+
   // the solids: every triangle against the band above the ground under it (into copies, put in place at the end)
-  function* solidSteps(L, G, job, { sig, all } = solidsNow(L)) {
+  function* solidSteps(L, G, job, { sig, all } = solidsNow(L, job.had)) {
     let spent = 0, t1 = performance.now(); const rest = () => { spent += performance.now() - t1; }, on = () => { t1 = performance.now(); };
     if (G.terrain) { G.sig = sig; G.checked = performance.now(); return; }
     const { nx, nz, cell, gx0, gz0, H0 } = G, H = new Float32Array(H0.length), blk = new Uint8Array(H0.length), inv = 1 / cell;
@@ -244,7 +273,7 @@ export function explorer(ctx, cfg) {
     }
     const some = []; for (let i = 0, n = H.length, d = Math.max(1, Math.floor(n / 20000)); i < n; i += d) { if (Number.isFinite(H[i])) some.push(H[i]); if ((i & 1023) < d && late(job)) { rest(); yield; on(); } }
     G.low = lowPart(some);   // (for lowest(), while it is at hand)
-    rest(); G.readMs = spent; G.H = H; G.blk = blk; G.sig = sig; G.tris = tris; G.checked = performance.now();
+    rest(); G.readMs = spent; G.H = H; G.blk = blk; G.sig = sig; G.read = new WeakSet(all); G.tris = tris; G.checked = performance.now();
   }
 
   // ahead of need, while the set view is shown: the grid of the floor one would step onto, a few ms a frame, some seconds after
@@ -736,7 +765,7 @@ export function explorer(ctx, cfg) {
     if (wanted && (wanted.G || !isReady(wanted))) wanted = null;
     const busy = wanted || LV.find((l) => l.job) || LV.find(old); checkT += dt; soonT += dt;
     if (busy) { if (work(busy, busy === wanted ? 8 : 4) && fly) seeAround(); }   // parts that came or changed are read a bit each frame
-    else if (checkT > 2) { checkT = 0; if (signature() !== G.sig) work(cur, 4); }
+    else if (checkT > 2) { checkT = 0; if (signature() !== G.sig) work(cur, 4); else if (!fly && shownLater(cur)) readLater(cur); }
     else if (MANY && soonT > 0.3) { soonT = 0; const l = coming(12 + 1.5 * Math.hypot(vel.x, vel.z)); if (l) work(l, 4); }   // (so are floors one comes near)
     // looking: eased toward where the pointer put it
     const kl = 1 - Math.exp(-dt * 22); yaw += (tYaw - yaw) * kl; pitch += (tPitch - pitch) * kl;
