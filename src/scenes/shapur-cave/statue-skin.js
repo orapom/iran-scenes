@@ -31,9 +31,9 @@ export function skin(m, k = 1) {
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 sP, sN; uniform sampler2D sTex; uniform mat3 normalMatrix; vec3 sG;
       vec4 sTri(vec3 p, vec3 w, out vec3 g){ vec4 a = texture2D(sTex, p.zy), b = texture2D(sTex, p.xy), c = texture2D(sTex, p.xz); vec2 u = a.rg - 0.502, v = b.rg - 0.502, t = c.rg - 0.502; g = w.x * vec3(0.0, u.g, u.r) + w.y * vec3(t.r, 0.0, t.g) + w.z * vec3(v.r, v.g, 0.0); return a * w.x + b * w.z + c * w.y; }`)
       .replace('#include <map_fragment>', `#include <map_fragment>
-        { vec3 w = pow(abs(normalize(sN)), vec3(5.0)); w /= w.x + w.y + w.z; vec3 g1, g2; float d = length(vViewPosition), n1 = ${k.toFixed(2)} * smoothstep(16.0, 5.0, d), n2 = ${k.toFixed(2)} * smoothstep(6.0, 1.8, d);
-          vec4 a = sTri(sP / 0.42, w, g1), b = sTri(sP.yzx / 0.13 + 0.37, w.yzx, g2); sG = g1 * n1 * 2.1 + g2.zxy * n2 * 1.6;
-          float t = (a.b - 0.5) * n1 * 0.95 + (b.b - 0.5) * n2 * 0.60; diffuseColor.rgb *= 1.0 + t; diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.42, 0.34, 0.27), smoothstep(0.25, 0.8, a.a) * n1 * 0.85); }`)
+        { vec3 w = pow(abs(normalize(sN)), vec3(5.0)); w /= w.x + w.y + w.z; vec3 g1, g2; float d = length(vViewPosition), n1 = ${k.toFixed(2)} * smoothstep(22.0, 8.0, d), n2 = ${k.toFixed(2)} * smoothstep(11.0, 3.5, d);
+          vec4 a = sTri(sP / 0.42, w, g1), b = sTri(sP.yzx / 0.13 + 0.37, w.yzx, g2); sG = g1 * n1 * 3.0 + g2.zxy * n2 * 3.0;
+          float t = (a.b - 0.5) * n1 * 0.95 + (b.b - 0.5) * n2 * 1.5; diffuseColor.rgb *= 1.0 + t; diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.42, 0.34, 0.27), smoothstep(0.25, 0.8, a.a) * n1 * 0.85); }`)
       .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n{ vec3 q = normalMatrix * sG; normal = normalize(normal - (q - normal * dot(q, normal))); }');
   };
   m.customProgramCacheKey = () => key + '|skin' + k; m.needsUpdate = true; return m;

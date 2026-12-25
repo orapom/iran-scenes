@@ -86,6 +86,7 @@ class Vol:
         sl = tuple(slice(i, j) for i, j in zip(a, b)); ax = [(s.lo[i] + s.cell * np.arange(a[i], b[i])).astype(np.float32) for i in range(3)]
         return sl, np.meshgrid(*ax, indexing='ij')
     def put(s, sl, d, k, op):
+        # k stays below the band (.05): a wider blend lifts the stone all over the shape's box, and the box shows as an edge
         g = s.f[sl]; d = np.clip(d, -s.band, s.band).astype(np.float32)
         if op == 'cut': d = -d; h = np.maximum(k - np.abs(g - d), 0) / k if k else 0; s.f[sl] = np.maximum(g, d) + (h * h * k * .25 if k else 0)
         else: h = np.maximum(k - np.abs(g - d), 0) / k if k else 0; s.f[sl] = np.minimum(g, d) - (h * h * k * .25 if k else 0)

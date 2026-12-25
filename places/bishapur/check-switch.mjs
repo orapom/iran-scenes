@@ -3,7 +3,7 @@
 //   node places/bishapur/check-switch.mjs <base url> [--desk] [--late <seconds>] [--early] [--cpu <times slower>] [--only hall,temple-court] [--pics <folder>]
 // Phone size (393 x 705 at 2, touch). At each place: there by the map's jump, the switch, the same back. Straight down from the eye a drawn face that looks up must lie at 1.4-1.9 m, on foot;
 // `diff` is the mean difference (0-255) from the picture of that state opened directly at that spot. --late: the squares of the town's floor (world/walk-tiles.js) come that much later, as on a slow
-// phone (over 60 s: later than explore mode waits). --early: the switch is pressed the moment one has come there, while things still load. Exit code 1 when anything is wrong. (25 Dec 2026: the owner stood under the great hall.)
+// phone (over 60 s: later than explore mode waits). --early: the switch is pressed the moment one has come there, while things still load. Exit code 1 when anything is wrong. On a phone the switch opens the page anew (src/pages/scene.js, reopen(); since 25 Dec 2026): waited for too. (25 Dec 2026: the owner stood under the great hall.)
 import { chromium } from 'playwright'; import { mkdirSync } from 'node:fs'; import { make } from '../../src/scenes/bishapur/world/sitemap.js';
 const A = process.argv.slice(2), val = (k, d) => (A.includes(k) ? A.splice(A.indexOf(k), 2)[1] : d), flag = (k) => A.includes(k) && !!A.splice(A.indexOf(k), 1);
 const desk = flag('--desk'), early = flag('--early'), late = +val('--late', 0) * 1000, cpu = +val('--cpu', 1), only = val('--only')?.split(','), pics = val('--pics'), [base] = A; if (!base) { console.log('node places/bishapur/check-switch.mjs <base url>'); process.exit(2); }
@@ -14,13 +14,13 @@ const b = await chromium.launch({ channel: 'chrome', headless: true, args: ['--u
 async function open(era) {
   const p = await b.newPage(desk ? { viewport: { width: 1280, height: 800 } } : { viewport: { width: 393, height: 705 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true }); p.on('pageerror', (e) => { bad++; console.log('ERROR', e.message); });
   if (cpu > 1) await (await p.context().newCDPSession(p)).send('Emulation.setCPUThrottlingRate', { rate: cpu });
-  if (late) await p.addInitScript(() => { const W = window.Worker; window.Worker = class extends W { set onmessage(f) { super.onmessage = (e) => (e.data?.H && e.data?.blk ? setTimeout(() => f(e), window.__late || 0) : f(e)); } }; });
+  if (late) await p.addInitScript(() => { const W = window.Worker; window.Worker = class extends W { set onmessage(f) { super.onmessage = (e) => (e.data?.H && e.data?.blk ? setTimeout(() => f(e), window.__late ?? +(sessionStorage.getItem('late') || 0)) : f(e)); } }; });
   await p.goto(`${base}/bishapur/?debug=1&date=2026-12-25&time=12:00&era=${era}`); await p.waitForFunction(() => window.__view?.explore && window.__setEra, null, { timeout: 200000 }); return p;
 }
 const calm = (p) => p.waitForFunction(() => { const w = window.__world, c = window.__calm ||= { t: 0 }; if (w?.busy || w?.FAR.busy) { c.t = 0; return false; } c.t ||= performance.now(); return performance.now() - c.t > 1500; }, null, { timeout: 12000, polling: 250 }).catch(() => {});
 const clear = (p) => p.waitForFunction(() => ![...document.querySelectorAll('#stage [role=status]')].some((e) => +getComputedStyle(e).opacity > 0), null, { timeout: 90000 }).catch(() => {});   // ("... is being prepared")
 const jump = async (p, s) => { await p.evaluate((s) => { window.__calm = null; window.__view.explore.goto(s.pos, s.yaw, s.pitch || 0, { level: s.level, fly: false }); }, s); await p.waitForTimeout(1500); await p.waitForFunction(() => !document.querySelector('.xp-veil'), null, { timeout: 90000 }).catch(() => {}); await p.waitForTimeout(2800); await calm(p); await clear(p); };
-const swap = async (p, to) => { await p.evaluate(([to, late]) => { window.__late = late; window.__calm = null; window.__setEra(to); }, [to, late]); await p.waitForFunction((to) => window.__view.era === to, to, { timeout: 240000 }); await p.waitForTimeout(1600); if (!late) await calm(p); await clear(p); };
+const swap = async (p, to) => { await p.evaluate(([to, late]) => { window.__late = late; if (late) sessionStorage.setItem('late', late); window.__calm = null; setTimeout(() => window.__setEra(to), 30); }, [to, late]); await p.waitForFunction((to) => window.__view?.era === to && window.__view.explore?.state === 'on', to, { timeout: 240000 }); await p.waitForTimeout(1600); if (!late) await calm(p); await clear(p); };
 // where one stands, and the first drawn face looking up straight under the eye (people left out)
 const stand = (p) => p.evaluate(() => {
   const v = window.__view, i = v.explore.info(), e = v.explore.camera.position; let best = Infinity, name = 'nothing';

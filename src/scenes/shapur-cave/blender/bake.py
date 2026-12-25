@@ -79,15 +79,15 @@ def ship(name, parts, far, OUT, RES, log, ao=.55, cut=None):
     mat = bpy.data.materials.new('stone'); mat.use_nodes = True; nt = mat.node_tree; tex = nt.nodes.new('ShaderNodeTexImage'); nt.nodes.active = tex
     hm = bpy.data.materials.new('high'); hm.use_nodes = True
     for o, m in [(lo, mat), (l1, mat)] + [(h, hm) for h in hi]: o.data.materials.clear(); o.data.materials.append(m)
-    def image(n, c, srgb=False):
-        i = bpy.data.images.new(name + '_' + n, RES, RES, alpha=False); i.colorspace_settings.name = 'sRGB' if srgb else 'Non-Color'; i.generated_color = c; return i
+    def image(n, c, srgb=False, k=2):       # (only the normals are baked at full size)
+        i = bpy.data.images.new(name + '_' + n, RES // k, RES // k, alpha=False); i.colorspace_settings.name = 'sRGB' if srgb else 'Non-Color'; i.generated_color = c; return i
     bk = sc.render.bake; bk.margin = 10; bk.cage_extrusion = .022; bk.max_ray_distance = .055
     def carry(kind, img, **k):
         tex.image = img; bpy.ops.object.select_all(action='DESELECT')
         for o in hi: o.select_set(True)
         lo.select_set(True); bpy.context.view_layer.objects.active = lo; bk.target = 'IMAGE_TEXTURES'; bk.use_selected_to_active = True; bpy.ops.object.bake(type=kind, **k)
         img.filepath_raw = os.path.join(OUT, img.name + '.png'); img.file_format = 'PNG'; img.save(); log(img.name)
-    l1.hide_render = True; carry('NORMAL', image('normal', (.5, .5, 1, 1)), normal_space='TANGENT')
+    l1.hide_render = True; carry('NORMAL', image('normal', (.5, .5, 1, 1), k=1), normal_space='TANGENT')
     # occlusion first into the high mesh's own vertices (rays start on the true surface), then carried over
     sc.world = bpy.data.worlds.new('ao'); sc.world.light_settings.distance = ao; lo.hide_render = True
     for o in hi: a = o.data.color_attributes.new('ao', 'BYTE_COLOR', 'POINT'); o.data.color_attributes.active_color = a

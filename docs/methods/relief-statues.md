@@ -64,6 +64,12 @@ takes AWAY; wear carving and ground down together. **Paint:** two pigments and t
 scaling. Give blind judges the ruin's NEAR photos, not only the whole: only then did they name the wrong knee, the hidden hoof, the missing hand. Fresh-cut stone is not smooth: a darker tone, grain of 1 to
 2 mm and small pits took blind realism from 2 of 6 to 6 of 6 where better anatomy had not. Limbs from tapering tubes show rings unless the centre line has some 50 points a span (`src/scenes/bishapur/reliefs/sculpt/relief1.py`).
 
+**11. Fine folds of a measured statue out of the photos' tones** (Shapur Cave, 25 Dec 2026; blind, old against new: new more real in 57 of 60 verdicts, near today 4.4/4.8 to 5.4/5.9). With cameras and surface solved
+(5.), throw each full-size photo (1 to 1.5 mm a pixel) onto the surface, take the squarest photo for each point, split its tones into bands 1.5 to 40 mm wide, dark = deep, height by the width of the band
+(`src/scenes/shapur-cave/blender/survey/9-relief.py`, 80 s). It beat 3,293 traced lines, which looked like gashes in wax. Mind: stains read as hollows (a quarter of it on plain concrete), loose folds in soft light come
+too faint (24 drawn by hand over the photo), and for the intact state the worn pits have to go: a mean along the fall of the cloth. **Solving heights from light and shade point by point** gave pits instead of folds (five settings).
+In a distance volume a blend wider than the volume's band leaves a slit or a step at the edge of the part's box (`sdfkit.py`, `put`).
+
 ## What did not work, and why
 - **Statue carved in browser code:** five rounds, "harsher and blockier than the marble", start-up 6.7 s against 2.9 with the mesh.
 - **Detail on wrong base forms:** three rounds thrown away.

@@ -71,7 +71,7 @@ export function* build(ctx, stage) {
   // the sun outside; its shadow falls on the cliff, the slope and the stair only (inside, the light is baked and the beam worked out in light.js)
   const sun = stage.sun; let lead = false; const [tx, tz] = toWorld(10, 14);
   const take = () => { lead = true; stage.map(2048); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.15; const sc = sun.shadow.camera; sc.left = -80; sc.right = 80; sc.bottom = -70; sc.top = 70; sc.near = 1; sc.far = 420; sc.updateProjectionMatrix(); sun.target.position.set(tx, UP - 6, tz); sun.target.updateMatrixWorld(); last.set(0, 0, 0); };
-  const dir = new Vector3(0.4, 0.7, 0.6).normalize(), last = new Vector3(), eye = new Vector3(), tmp = new Vector3(), P = { sun: new Color('#fff1dc'), moon: new Color('#a9b9dc'), sky: new Color('#cfdcea'), ground: new Color('#a48c6b'), nsky: new Color('#2c3a55'), ng: new Color('#0c0d10'), lamp: new Color(1.0, 0.86, 0.25) };
+  const dir = new Vector3(0.4, 0.7, 0.6).normalize(), last = new Vector3(), eye = new Vector3(), tmp = new Vector3(), P = { sun: new Color('#fff1dc'), moon: new Color('#a9b9dc'), sky: new Color('#cfdcea'), ground: new Color('#a48c6b'), nsky: new Color('#2c3a55'), ng: new Color('#0c0d10'), lamp: new Color(1.0, 0.84, 0.36) };
   S.ready.then(() => { if (ctx.STILL) document.dispatchEvent(new Event('visibilitychange')); });
   const setEye = CAM.pos.clone(); let far = 0, under = 6, exposure = 0, grid = null, gridWork = null, gridAt = -1;
   // the walking grid: made in slices, again when the hall and the statue have come
@@ -109,7 +109,7 @@ export function* build(ctx, stage) {
       if (lead && last.distanceToSquared(stage.dir) > 4e-5) { last.copy(stage.dir); sun.position.copy(sun.target.position).addScaledVector(stage.dir, 200); ctx.renderer.shadowMap.needsUpdate = true; }
       hemi.color.copy(P.sky).lerp(P.nsky, night); hemi.groundColor.copy(P.ground).lerp(P.ng, night); hemi.intensity = MathUtils.lerp(0.45 + 0.85 * low, 0.35, night) * out;
       U.cDay.value.setRGB(1.0, 1.0, 1.0).lerp(tmpC.setRGB(0.012, 0.016, 0.026), night).multiplyScalar(MathUtils.lerp(0.35 + 0.65 * low, 1, night));
-      const on = MathUtils.smoothstep(night, 0.25, 0.9) * (today ? 1 : 0); U.cLamp.value.copy(P.lamp).multiplyScalar(0.45 * on);
+      const on = MathUtils.smoothstep(night, 0.25, 0.9) * (today ? 1 : 0); U.cLamp.value.copy(P.lamp).multiplyScalar(0.21 * on);
       // the light one carries: comes on where it is too dark to walk
       const dark = Math.max(MathUtils.smoothstep(-under, 47, 60), under < 6 ? night * MathUtils.smoothstep(far, 2, 6) * 0.35 : 0, night * (today ? 0 : 2.2)); U.cTorch.value = dark * 3 / nx;
       OUT.fog.copy(col.sky3); OUT.density = MathUtils.lerp(0.00016, 0.00022, night);

@@ -4,6 +4,14 @@ One entry per round of work, newest first. Add the entry in the same commit as t
 Commit hashes are on `origin/main` (git log of `src/scenes/bishapur.js` and `src/scenes/bishapur/`). Times are local
 (+03:30), from the build logs.
 
+## 2026-12-25, night: the statue in the cave, and two faults of the town (part "shapur-statue", pass 2)
+- **The statue of Shapur I**, today and in 270, has its fine folds from the photos: all in `places/shapur-cave/CHANGELOG.md`.
+- **A jump from the cave back to the town ended nowhere** (black picture, live too): the town's floor for walking is read bit by bit after the opening; whoever went to the cave first had it read while the town was hidden, so it was read as empty. Hidden or not, the town and its land now count (`world/world.js`).
+- **On phones 72 shapes of the town were lost some 25 s after opening** (temple walls, palace walls: all their numbers zero, so nothing could be read or drawn from them again): `far/` takes doubled shapes off the graphics card, and the new shared saving of memory then tried to read them back from there. They keep their own numbers now (`far/index.js`). Shared code told.
+- **`check-switch.mjs`** follows the page that a phone now opens anew at each switch of state; before, it broke off there.
+- **Checked** at phone size: cave, great hall, columns, relief II, temple court, mosque, fortress, in this order, both ways: on foot, floor 1.55 to 1.74 m under the eye, picture 0.01 to 3.9 of 255 from the state opened directly; with squares 90 s late too. `phone-weight.mjs`: first picture 10.2 s, first step 0.1 s, longest stop 1.0 s, walking 1.7 M triangles, pictures 143 MB, shapes 145 MB. The shapes that keep their own numbers cost the page some memory; how much was not measured by itself.
+- **Reviewed by:** the statue's review files in `places/shapur-cave/reviews/`; the two mends by measuring.
+
 ## 2026-12-25, evening: the hall hung in the air after "Complete" (urgent mend)
 - **What was seen** (owner's phone): walking in the palace, then today -> complete, and one stood 9 m under the great hall, looking up through its floor (floors are drawn from above only).
 - **Why:** the ground, floors and walls were all there. Explore mode waits 20 s for the squares of the town's floor (`world/walk-tiles.js`, new in the pass before); on a slow phone they came later. No free place was found then, so the visitor was set flying; a tap on "walk" put them on the stand-in height, which was read off the land's 10 m ring, and that ring is sunk 9 m under the palace's fine ground.

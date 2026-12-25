@@ -31,7 +31,7 @@ Nothing of the sky is seen from here by design: turn round, or walk out to the m
 | four terraces, older floor | `floor.js`, `terraces.js` | `gen/floors.py`; walls and flights in code |
 | dome hall | `hall.js` | travellers' sizes, our form |
 | cisterns, dry tank; flowstone | `cisterns.js`; `flowstone.js` | code |
-| statue | `statue.js`; stone near by `statue-skin.js`; its light `light.js` (`statueLit`) | shape measured from 14 photos (`blender/survey/`), completed and carved in Blender (`blender/build.py`) |
+| statue | `statue.js`; stone near by `statue-skin.js`; its light `light.js` (`statueLit`) | shape measured from 14 photos (`blender/survey/`), its fine folds read from the tones of six (`blender/relief.py`), completed in Blender (`blender/build.py`) |
 | feet and six broken pieces | `fragments.js` | Blender (`blender/fragments.py`) |
 | rock bed with the sunken floor | `statue-bed.js` | code, outlines from plan pictures of solved photos |
 | cut stump on the vault | `pedestal.js` | code |

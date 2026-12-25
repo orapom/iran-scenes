@@ -30,7 +30,7 @@ export const LIGHT_GLSL = /* glsl */`
   float cUnlog(float v){ return exp(v * cL1 + cL0); }
   // the eye takes the glare of the mouth's surroundings down a little while it looks into the dark
   vec3 cSoft(vec3 e){ e = pow(max(e, vec3(1e-6)), vec3(0.80)) * 0.86; return e / (1.0 + 0.16 * cEx * e); }
-  float cPool(float l){ return 1.5 * l * smoothstep(0.0, 0.34, l + 0.05); }      // by night the eye stays with the bright pool
+  float cPool(float l){ return 1.5 * l * smoothstep(0.0, 0.62, l + 0.05); }      // by night the eye stays with the bright pool
   vec3 cProbe(vec3 p, vec3 n){
     vec3 q = (p - cLo) / cSize, w = n * n, s = step(0.0, n);
     vec3 d = mix(cUnlog(texture(cDN, q).rgb), cUnlog(texture(cDP, q).rgb), s), l = mix(cUnlog(texture(cLN, q).rgb), cUnlog(texture(cLP, q).rgb), s);
@@ -61,7 +61,7 @@ export function caveLit(m, light, { ao = 1 } = {}) {
 // caveLit for finely carved or tooled stone: its small slopes turn to or from where the light comes in (by day the mouth, by night the lamps at the statue's feet), which the soft probes alone hardly show
 export function carvedLit(m, light, k = 0.9) {
   caveLit(m, light); if (m.userData.caveCut) return m; m.userData.caveCut = true; const was = m.onBeforeCompile, key = m.customProgramCacheKey();
-  m.onBeforeCompile = function (sh, r) { was.call(this, sh, r); sh.fragmentShader = sh.fragmentShader.replace('reflectedLight.indirectDiffuse = diffuseColor.rgb * cE; }', `vec3 cF = mat3(cToCave) * (vec4(nonPerturbedNormal, 0.0) * viewMatrix).xyz, cW = normalize(mix(normalize(vec3(clamp(cP.x + 5.0, -6.0, 18.0), 5.5, 6.0) - cP), normalize(vec3(0.4, -3.2, -28.0) - cP), clamp(cLamp.x * 1.5, 0.0, 1.0)));
+  m.onBeforeCompile = function (sh, r) { was.call(this, sh, r); sh.fragmentShader = sh.fragmentShader.replace('reflectedLight.indirectDiffuse = diffuseColor.rgb * cE; }', `vec3 cF = mat3(cToCave) * (vec4(nonPerturbedNormal, 0.0) * viewMatrix).xyz, cW = normalize(mix(normalize(vec3(clamp(cP.x + 5.0, -6.0, 18.0), 5.5, 6.0) - cP), normalize(vec3(0.4, -3.2, -28.0) - cP), clamp(cLamp.x * 3.2, 0.0, 1.0)));
         cE *= mix(1.0, clamp((0.22 + max(0.0, 0.12 + dot(cN, cW))) / (0.22 + max(0.0, 0.12 + dot(cF, cW))), 0.2, 2.1), ${k.toFixed(2)}); reflectedLight.indirectDiffuse = diffuseColor.rgb * cE; }`); };
   m.customProgramCacheKey = () => key + '|cut' + k; m.needsUpdate = true; return m;
 }
@@ -69,8 +69,8 @@ export function carvedLit(m, light, k = 0.9) {
 // out is lit and what turns down or away falls off, which the coarse probes (2 m apart) blur; by night the lamps stand at its feet and light it from below
 export function statueLit(m, light) {
   caveLit(m, light); if (m.userData.caveCut) return m; m.userData.caveCut = true; const was = m.onBeforeCompile, key = m.customProgramCacheKey();
-  m.onBeforeCompile = function (sh, r) { was.call(this, sh, r); sh.fragmentShader = sh.fragmentShader.replace('reflectedLight.indirectDiffuse = diffuseColor.rgb * cE; }', `float cNi = clamp(cLamp.x * 1.5, 0.0, 1.0); vec3 cW = normalize(mix(vec3(-0.34, 0.56, 0.755), normalize(vec3(0.9, -4.0, -28.6) - cP), cNi)); float cQ = dot(cN, cW);
-        cE *= mix(0.30 + 1.05 * max(0.0, cQ) + 0.16 * max(0.0, cN.y) + 0.75 * smoothstep(-0.05, -0.8, cQ), 0.10 + 0.92 * max(0.0, cQ), cNi * 0.9); reflectedLight.indirectDiffuse = diffuseColor.rgb * cE; }`); };
+  m.onBeforeCompile = function (sh, r) { was.call(this, sh, r); sh.fragmentShader = sh.fragmentShader.replace('reflectedLight.indirectDiffuse = diffuseColor.rgb * cE; }', `float cNi = clamp(cLamp.x * 3.2, 0.0, 1.0); vec3 cW = normalize(mix(vec3(-0.42, 0.62, 0.66), normalize(vec3(0.9, -4.0, -28.6) - cP), cNi)); float cQ = dot(cN, cW);
+        cE *= mix(0.36 + 0.86 * max(0.0, cQ) + 0.08 * max(0.0, cN.y) + 0.75 * smoothstep(-0.05, -0.8, cQ), 0.10 + 0.92 * max(0.0, cQ), cNi * 0.9); reflectedLight.indirectDiffuse = diffuseColor.rgb * cE; }`); };
   m.customProgramCacheKey = () => key + '|statue'; m.needsUpdate = true; return m;
 }
 export const litAll = (root, light, o) => { root.traverse((q) => { if (q.material) for (const m of [].concat(q.material)) if (m.isMeshStandardMaterial || m.isMeshLambertMaterial || m.isMeshPhongMaterial) m.userData.skin ? statueLit(m, light) : caveLit(m, light, o); }); return root; };

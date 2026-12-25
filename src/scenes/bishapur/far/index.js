@@ -20,6 +20,8 @@ export function farLevels(scene, renderer, sun) {
   const S = { eye: new Vector3(), dir: new Vector3(), sight: new Frustum(), wide: new Frustum(), shade: null, px: 0, tiny: 1, free: 1 }, P = new Matrix4(), size = new Vector2(), own = [], kin = new Map(); let n = 0, job = null, dead = false, depth = 0;
   const state = { on: q !== '0', give: phone() ? 2.2 : 0.9, soft: 1, known, own, kin, made: 0, get busy() { if (job || wish.length) return true; for (const k of kin.values()) if (k.wait) return true; return false; } };
 
+  // on phones src/fit/arrays.js lets go of a shape's numbers once they were sent and reads them back from the card; of buffers that leave the card here nothing could be read back (all zeros, 25 Dec 2026): such a shape keeps its own
+  const stay = (g) => { for (const k in g.attributes) { const a = g.attributes[k]; void a.array; a.__back = 2; } };
   const fit = (m) => { const g = m.geometry, p = g?.attributes.position; return p && !p.isInterleavedBufferAttribute && !m.isSkinnedMesh && !m.isBatchedMesh && !g.isInstancedBufferGeometry && g.drawRange.count === Infinity && !g.morphAttributes.position && !Array.isArray(m.material) && m.material && !m.material.isShaderMaterial
     && !m.userData.far && !m.userData.whole && !m.morphTexture && (m.isInstancedMesh ? m.count > 0 && m.instanceMatrix.usage === 35044 && !Object.values(g.attributes).some((a) => a.isInstancedBufferAttribute) : !g.groups.length); };
   function look() {   // parts that have come since
@@ -41,7 +43,7 @@ export function farLevels(scene, renderer, sun) {
   function work() {
     if (job || !wish.length || dead) return; let best = -1, k = -1; for (let i = 0; i < wish.length; i++) { const w = weight(wish[i].m) * (shown(wish[i].m) ? 20 : 1); if (w > best) { best = w; k = i; } }
     const e = wish.splice(k, 1)[0], { m, g } = e; m.updateWorldMatrix(true, false); if (!fit(m)) return;
-    job = (m.isInstancedMesh ? setCells(m, root, state.soft) : meshCells(m, PER)).then((v) => { job = null; if (dead || e.g !== g || m.geometry !== g) { v?.gone(); return; } e.view = v; if (!v && !m.isInstancedMesh && (e.tries = (e.tries || 0) + 1) < 6 && !wish.includes(e)) wish.push(e); if (v) { state.made++; if (m.isInstancedMesh) m.dispose(); else if (v.own) g.dispose(); } }   /* (its own buffers leave the graphics card; back by themselves if it is ever drawn again) */, (x) => { job = null; console.warn('far:', x); });
+    job = (m.isInstancedMesh ? setCells(m, root, state.soft) : meshCells(m, PER)).then((v) => { job = null; if (dead || e.g !== g || m.geometry !== g) { v?.gone(); return; } e.view = v; if (!v && !m.isInstancedMesh && (e.tries = (e.tries || 0) + 1) < 6 && !wish.includes(e)) wish.push(e); if (v) { state.made++; if (m.isInstancedMesh) m.dispose(); else if (v.own) { stay(g); g.dispose(); } } }   /* (its own buffers leave the graphics card; back by themselves if it is ever drawn again) */, (x) => { job = null; console.warn('far:', x); });
   }
 
   const before = scene.onBeforeRender, after = scene.onAfterRender;

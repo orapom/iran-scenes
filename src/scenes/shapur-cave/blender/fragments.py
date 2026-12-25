@@ -26,7 +26,7 @@ def swept(v, L, ry, rz, y0, n, depth, lean, seed, mask, taper=0.):
     """a limb lying along x: an oval bar, its folds only where mask(angle, t) says (0 = towards +z, pi/2 = up), crested, with hollows between them"""
     def fn(x, y, z):
         t = x / L + .5; an = np.arctan2(y - y0, z); w = fbm(N3(x, y, z) * 1.5, 2, seed).reshape(x.shape); w2 = fbm(N3(x, y, z) * 4, 2, seed + 3).reshape(x.shape); r = np.sqrt((y - y0) ** 2 + z ** 2); k = (1 - taper * t) * (1 + .09 * w)
-        ph = t * n + lean * np.sin(an - .6) + .55 * w + .12 * w2; q = np.abs(np.sin(math.pi * ph)); fold = 1 - q ** .75        # sharp crests, round hollows
+        ph = t * n + lean * np.sin(an - .6) + .60 * w + .30 * w2; q = np.abs(np.sin(math.pi * ph)); fold = 1 - q ** .75        # sharp crests, round hollows
         R = k / np.sqrt((np.sin(an) / ry) ** 2 + (np.cos(an) / rz) ** 2) + mask(an, t) * depth * (fold * (.75 + .6 * w2) - .45); return np.maximum((r - R) * .7, np.abs(x) - L / 2 + rough(x, y, z, .04, 4, seed, np.abs(x) - L / 2))
     m = max(L / 2, rz, ry) * 1.3; v.field(fn, (-m, -.02, -m), (m, y0 + ry * 1.5, m), .01)
 def hewnblock(v, c, planes, seed, amp=.035):
@@ -47,10 +47,12 @@ def make(i, cell):
         for k in range(6): v.tube([(.13 + .012 * k, .21 - .03 * k, -.24 + .035 * k, .024), (.17 + .022 * k, .09 - .004 * k, -.10 + .040 * k, .026), (.24 + .030 * k, .035, -.02 + .034 * k, .026), (.36 + .020 * k, .025, -.08 + .030 * k, .024)], .014)
     elif n == 'foot_right':     # a ruin: the toe gone, lumps of cloth round the ankle
         whole.shoe(v, (0, -.02, 0), 0); cut(v, (.02, .15, .36), (.15, .45, .85), .75, .08, 4.5, 15)
-        for k, (x, y, z, r) in enumerate(((-.22, .10, -.20, .13), (-.30, .07, .02, .10), (-.17, .20, -.10, .11), (.18, .13, -.24, .12), (.10, .24, -.16, .12), (.16, .06, .0, .12), (-.08, .14, .18, .10))): v.ell((x, y, z), (r * 1.35, r * 1.05, r * 1.25), .06)
-        cut(v, (.0, .27, -.10), (-.1, 1, .15), .5, .10, 5, 17); cut(v, (-.30, .16, .0), (-.7, .7, .3), .35, .07, 5, 18)
-    elif n == 'limb_pleated':   # 1.5 m of a leg: great slanting folds over the top and the far side, the near side and the underside smooth, the front end broken off aslant (st-hk1, st-hk3)
-        swept(v, 1.62, .40, .43, .40, 6.6, .125, .40, 2, lambda an, t: sstep(.80, .15, np.cos(an - .35)) * sstep(-.75, -.2, np.sin(an) + .25) * sstep(-.02, .10, t), -.02); cut(v, (-.62, .42, .05), (-1, .50, .25), .95, .055, 3.2, 27); cut(v, (.76, .5, 0), (1, .35, .1), .7, .06, 4, 28)
+        v.ell((-.06, .06, -.05), (.36, .16, .34), .05)
+        for k in range(6):      # the trouser's folds, broken off low, running down over the foot to the ground (st-hk1)
+            u = k / 5; v.tube([(-.20 + .34 * u, .24 + .05 * math.sin(k * 2.3), -.22 + .05 * u, .040, .055), (-.27 + .36 * u, .20 + .03 * math.sin(k * 1.7), -.03, .034, .060), (-.36 + .40 * u, .10, .14 + .05 * math.sin(k * 3.1), .036, .055), (-.42 + .42 * u, .02, .26 + .06 * math.sin(k * 2.1), .040, .050)], .025)
+        cut(v, (.0, .30, -.10), (-.1, 1, .15), .5, .10, 5, 17); cut(v, (-.30, .16, .0), (-.7, .7, .3), .35, .07, 5, 18)
+    elif n == 'limb_pleated':   # 1.5 m of a leg: great slanting folds over the top and the far side, lower ones on the near side, the underside smooth, the front end broken off aslant (st-hk1, st-hk3)
+        swept(v, 1.62, .40, .43, .40, 6.6, .125, .40, 2, lambda an, t: (.55 + .45 * sstep(.80, .15, np.cos(an - .35))) * sstep(-.75, -.2, np.sin(an) + .25) * sstep(-.02, .10, t), -.02); cut(v, (-.62, .42, .05), (-1, .50, .25), .95, .055, 3.2, 27); cut(v, (.76, .5, 0), (1, .35, .1), .7, .06, 4, 28)
     elif n == 'cloth_round':    # a barrel of cloth, broken open at the top (st-hk4)
         swept(v, .74, .36, .36, .33, 4.2, .035, .9, 5, lambda an, t: sstep(.2, .7, np.cos(an) * .6 + .5), .22); cut(v, (.05, .62, .0), (.15, 1, .1), .5, .06, 5, 21); cut(v, (.33, .4, .1), (1, .4, .2), .4, .05, 5, 22)
     elif n == 'cloth_pointed': tent(v, (.04, .66, -.04), (.50, .36), 8, 9, .050); cut(v, (.02, .68, 0), (.2, 1, .1), .2, .03, 8, 19)

@@ -112,6 +112,8 @@ A phone's processor is about four to six times slower than the desk's and its pa
 - **Budget:** `src/numbers/budget.js`; every publish prints what is over it as a warning (`tools/check-phone.mjs`, from `docs/phone-weight.csv`). After a change of weight: `node tools/phone-weight.mjs <base url> <id> --csv docs/phone-weight.csv`.
 - **Same picture?** `node tools/same-view.mjs <id> <old url> <new url> <folder> [--phone] [--night]` compares two builds point by point at spots of the site map. Always run old against old as well: that is the noise. Look at the largest patch, not
   only at the share: a strip of writing lying on a floor was 0.2 % of the points, lost among grain, and two blind reviewers saw it.
+- **`geometry.dispose()` on a shape you keep loses it on phones** (Bishapur, 25 Dec 2026: 72 shapes all zeros): `src/fit/arrays.js` lets the page's copy go some seconds later and can no longer read it back from the card. Before such a
+  dispose touch `attribute.array` and set `attribute.__back = 2` (`src/scenes/bishapur/far/index.js`, `stay`), until the shared code sees to it.
 - **Tried and taken out:** working out the places of still things only now and then. In groups inside groups the turns never met, and new things stayed at the origin; it had saved 0.02 to 0.5 ms a picture.
 
 ## What did not work, and why

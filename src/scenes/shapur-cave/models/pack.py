@@ -53,5 +53,5 @@ def write(name, levels, sizes, q):
         if WHAT == 'fragments': [g.mesh(f'{n}_lod{l}', used(p), m, 4.0 * i) for i, (n, p) in enumerate(zip(FRAGMENTS, split(S[f'{BASE}_lod{l}'])))]
         else: g.mesh(f'statue_lod{l}', S[f'statue_lod{l}'], m)
     g.save(name)
-full, lite = ((2048, 1024, 1024), (1024, 512, 512)) if WHAT != 'fragments' else ((1024, 1024, 512), (512, 512, 256))
-write(f'{WHAT}.js', (0, 1), full, (80, 80, 72)); write(f'{WHAT}-light.js', (1,), lite, (76, 74, 68))
+full, lite = ((4096, 2048, 1024), (1024, 512, 512)) if WHAT != 'fragments' else ((1024, 1024, 512), (512, 512, 256))
+write(f'{WHAT}.js', (0, 1), full, (72, 76, 72) if WHAT != 'fragments' else (80, 80, 72)); write(f'{WHAT}-light.js', (1,), lite, (76, 74, 68))

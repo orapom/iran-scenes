@@ -52,13 +52,19 @@ inside a ring of pale blue-grey posts with chains.
 
 - **Not measured, modelled after photos:** the back (night-startrail for the ribbons, belt and hem; st-hk4 for the hair): one board of two pleated ribbons, the dividing line at a third from his left, 19 pleats a side; hair in rows of close curl ends. Its camera fits the outline against the sky only to 2-3 cm. The concrete legs are smooth casts placed on the points.
 - **Uncertain:** hollows seen from one side only (under the arms, behind the hair, the notches of the crown); the ragged left hip and the ends of the arms are calmed and broken afresh by rule.
-- **Carved lines:** 3 293 lines (folds, locks, hems, cracks) followed on seven photos, cut 3-15 mm deep by their strength; depth is ours, place is the photo's to some millimetres.
+- **Fine relief** (25 Dec 2026, `blender/survey/9-relief.py`; it replaces the 3 293 traced lines of the 24th, which looked like gashes): read out of the tones of six full-size photos (st-hk7, st-hk6, st-2016, st-2015, st-hk3, st-hk1; 1 to 1.5 mm a pixel), on the measured surface: what is dark lies deep, height by the width of the mark, 1.5 to 40 mm wide. **Place: the photo's, to some millimetres. Depth: our choice**, set by eye beside the photos (1.2 times on the head, 1.45 on the body); a dark stain can pass for a hollow. It covers 48 % of the surface; the rest (back, tops, what no near photo sees) is by rule. A little firmer than the tones give them: rims of the lids, belt, ribs of the four ribbon ends.
+- **Loose folds of the breast and sleeves** (25 Dec): 24 drop- and flame-shaped folds and three lines of the crossing straps drawn one by one over st-hk7 (`sculpt.py`, `FLAMES`, `STRAPS`), since the tones gave them too faintly. Place: the photo's, to about 1 cm. Height some 7 mm today and 11 mm in 270: **our choice**.
+- **Concrete legs:** smooth casts; stains on their sides, seen aslant, had been read as lumps, so the relief counts for a quarter there.
+- **Tried and left:** heights solved point by point from light and shade (five settings, two mesh sizes): pits instead of folds.
+- **Right forearm, hip, left thigh block** (25 Dec): the sweep had lost them; set again on their outlines in st-hk3, st-2015, st-hk6 and st-hk1, now within about 1 to 2 cm there. The concrete right leg still stands about 4 cm too far forward against st-hk3 and st-2015.
 - **Colours:** ratios from five photos, blue to red: shoulders .90, cheek .93, breast .96, belly 1.0, left thigh block 1.05, concrete 1.03-1.08, hair .83; laid on by rule.
 
 ### What is whole in 270, and on what grounds
 | Part | Ground |
 |---|---|
-| Face, eyes, neck, breast, belts, four ribbon ends, his left hair, right forearm | **measured** |
+| Face, eyes, neck, breast, belts, four ribbon ends, his left hair | **measured**; fine folds there as on the ruin, its joints and breaks smoothed |
+| Folds elsewhere on the clothes | **measured** in place; pits and scars taken out by a mean along the fall of the cloth, a little deeper than on the worn stone |
+| Folds under both arms, where the ruin has gaps; the scabbard's rims and strap | **guessed** after the folds beside them and his reliefs |
 | His right hair | **compared**: the left one mirrored |
 | Beads, crossing straps on the breast, right hand | **compared**: excavator's plates XXIX-XXXI, where beads of about 7 cm, both straps and four long fingers are still there |
 | Beard in small curls | **compared**: they survive along his left jaw (st-hk7); its end drawn through a ring: other pictures of him, and the scar down the neck |

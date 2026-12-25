@@ -8,7 +8,7 @@ lin = lambda *c: np.array([((v / 255 + .055) / 1.055) ** 2.4 for v in c])
 BEIGE, PALE, GREY, OCHRE, DARK = lin(202, 191, 175), lin(217, 211, 200), lin(166, 164, 165), lin(200, 176, 142), lin(94, 91, 90)
 CONC, CONCD, CONCL, WHITE, RUST = lin(172, 174, 176), lin(132, 134, 138), lin(194, 193, 189), lin(226, 225, 221), lin(66, 46, 38)
 def mix(a, b, t): return a + (b - a) * np.clip(t, 0, 1)[:, None]
-def hollow(s, it=18):
+def hollow(s, it=44):
     """how far each vertex lies under its smoothed surroundings (metres)"""
     P0 = s.P.copy(); s.relax(.6, it); d = ((s.P - P0) * s.N).sum(1); s.P = P0; s.normals(); return d
 def paint(s, era='today', kind=None):
@@ -27,7 +27,7 @@ def paint(s, era='today', kind=None):
         a = sstep(-.1, .45, vnoise(P * 2.7, 101)); c = mix(c, lin(224, 222, 217), .75 * a * sstep(.42, .75, vnoise(np.stack([x * 60 + 9 * y, y * 9 - 12 * x, z * 60], 1), 102)))
         c = mix(c, lin(140, 118, 92), .40 * sstep(.52, .82, vnoise(P * np.array([30, 17, 30]), 103)) * sstep(-.2, .4, vnoise(P * 3.3, 104))); c = mix(c, lin(132, 131, 134), .55 * sstep(.12, .5, fbm(P * np.array([5, 2.4, 5]), 4, 105)))
     if era == 'today' and kind is None:
-        k = sculpt.conc(P); g = np.tile(CONC, (len(P), 1)); g = mix(g, CONCD, .45 + 1.9 * n1 + .8 * n2); g = mix(g, CONCL, sstep(.05, .5, fbm(P * np.array([5, 1.2, 5]), 3, 88))); g = mix(g, CONCL, .8 * sstep(.62, .3, y)); g = mix(g, CONCD * .7, .75 * sstep(.35, .9, st)); g = mix(g, CONCL, .35 * sstep(.55, .85, vnoise(np.stack([x * 60, y * 7, z * 60], 1), 92)))
+        k = sculpt.conc(P); g = np.tile(CONC, (len(P), 1)); g = mix(g, CONCD, .45 + 1.9 * n1 + .8 * n2); g = mix(g, CONCL, sstep(.05, .5, fbm(P * np.array([5, 1.2, 5]), 3, 88))); g = mix(g, CONCL, .8 * sstep(.62, .3, y)); g = mix(g, CONCD * .8, .5 * sstep(.35, .9, st)); g = mix(g, CONCL, .35 * sstep(.55, .85, vnoise(np.stack([x * 60, y * 7, z * 60], 1), 92)))
         g = mix(g, lin(172, 164, 148), sstep(1.95, 2.2, y + .12 * n2) * (x > 0) + (x < 0) * sstep(2.2, 2.5, y + .2 * n2) * sstep(.1, -.1, z))
         q = sculpt.plaster(P); g = mix(g, WHITE, q); c = mix(c, g, k)
         t = (y < 2.75) * (y > 2.2) * (x > .05) * (1 - k) * sstep(2.75, 2.66, y + .03 * n2) * sstep(-.35, -.1, z); c = mix(c, lin(140, 136, 134), t * (.75 + n2)); c = mix(c, DARK, t * .6 * sstep(.2, .7, fbm(P * 7, 3, 89)))        # the grey block of his left thigh

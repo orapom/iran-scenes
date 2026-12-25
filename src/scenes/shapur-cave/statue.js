@@ -36,7 +36,7 @@ function korymbos(light) {
   const n = globe.attributes.normal; for (let j = 0; j <= nv; j++) { const a = j * w, b = a + nu, x = n.getX(a) + n.getX(b), y = n.getY(a) + n.getY(b), z = n.getZ(a) + n.getZ(b), l = Math.hypot(x, y, z) || 1; n.setXYZ(a, x / l, y / l, z / l); n.setXYZ(b, x / l, y / l, z / l); }
   const tie = [0.17, 0.23].map((y) => { const g = new TorusGeometry(0.185, 0.028, 8, 40); g.rotateX(Math.PI / 2); g.translate(0, y, 0); g.deleteAttribute('uv'); return g; });
   const foot = new CylinderGeometry(0.22, 0.25, 0.06, 40); foot.translate(0, 0.02, 0); foot.deleteAttribute('uv');
-  const m = new Mesh(mergeGeometries([globe, foot, ...tie]), skin(new MeshStandardMaterial({ color: 0x5f5a48, metalness: 0.1, roughness: 0.5 }), 0.35));
+  const m = new Mesh(mergeGeometries([globe, foot, ...tie]), skin(new MeshStandardMaterial({ color: 0x6b5a44, metalness: 0.1, roughness: 0.5 }), 0.35));
   m.castShadow = m.receiveShadow = true; m.name = 'korymbos'; m.position.set(0, 6.3, 0.06); return m;   // on the squared flat inside the crown, over its borehole
 }
 

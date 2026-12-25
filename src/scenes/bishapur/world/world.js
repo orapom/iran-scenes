@@ -25,6 +25,7 @@ export function* buildWorld(ctx, { home, side, load, shared }) {
   const group = (n, on = true) => { const g = new Group(); g.name = n; g.visible = on; scene.add(g); return g; }, east = group('land-east'), valleyRoot = group('valley-root'), partsRoot = group('valley-parts', false); let parts = null, first = null, claimed = false;
   const stage = { far: FAR, sun, dir: new Vector3(0.933, 0.301, 0.198).normalize(), city: want(), cave: want(), land: group('city-land', fromCity), east, map(n) { const s = sun.shadow; if (s.mapSize.x === n) return; s.mapSize.set(n, n); s.map?.dispose(); s.map = null; renderer.shadowMap.needsUpdate = true; } };
   const roots = { city: group('city', fromCity), cave: group('cave', !fromCity) }, S = { city: null, cave: null }; let valley = null, joined = false;
+  roots.city.userData.walk = stage.land.userData.walk = true;   // (hidden while one is in the cave, but the town's floor may be read just then: walk-tiles.js; without this it was read as empty, and a jump back to the town ended nowhere, 25 Dec 2026)
   const lens = (near, far) => { if (lens.near === near && lens.far === far) return; lens.near = near; lens.far = far; camera.near = near; camera.far = far; camera.updateProjectionMatrix(); };
   lens(fromCity ? 0.3 : 0.12, fromCity ? 16000 : 9000);
 

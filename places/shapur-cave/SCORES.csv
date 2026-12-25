@@ -80,3 +80,19 @@ time,commit,pass,when,part,era,realism,accuracy,built_pct,reviewer,method,tool,m
 2026-12-24T21:20,680125af+,shapur-statue-1,after,statue-back,complete,5,5,80,claude-opus-5-6,rebuild,photogrammetry+blender+code,,old arm stumps show as lobes behind the new arms
 2026-12-24T21:20,680125af+,shapur-statue-1,after,statue-in-place,complete,5,5,80,claude-opus-5-6,rebuild,photogrammetry+blender+code,,statue looks like a separate figure set on a slab
 2026-12-24T21:20,680125af+,shapur-statue-1,after,whole,complete,4.5,5,75,claude-opus-5-6,rebuild,photogrammetry+blender+code,,smeared rock and rippled empty floor
+2026-12-25T17:48,3a130a40,shapur-statue-2,before,statue-near,today,5.5,6,90,claude-opus-5-6,none,,,waxy stone with worm-like folds and smeared face
+2026-12-25T17:48,3a130a40,shapur-statue-2,before,statue-back,today,5.5,5.5,85,claude-opus-5-6,none,,,crown not joined to the cave roof
+2026-12-25T17:48,3a130a40,shapur-statue-2,before,statue-in-place,today,5,5.5,85,claude-opus-5-6,none,,,fragments and ground are smooth and generic
+2026-12-25T17:48,3a130a40,shapur-statue-2,before,whole,today,5,5,80,claude-opus-5-6,none,,,rock wall smeared without beds ledges or streaks
+2026-12-25T17:48,3a130a40,shapur-statue-2,before,statue-near,complete,5,5.5,90,claude-opus-5-6,none,,,torn stretched mesh in the left armpit
+2026-12-25T17:48,3a130a40,shapur-statue-2,before,statue-back,complete,5,5,85,claude-opus-5-6,none,,,crude ladder ribbon and crown not joined to the roof
+2026-12-25T17:48,3a130a40,shapur-statue-2,before,statue-in-place,complete,5,5,80,claude-opus-5-6,none,,,statue looks set on a slab not carved in place
+2026-12-25T17:48,3a130a40,shapur-statue-2,before,whole,complete,4.5,5,75,claude-opus-5-6,none,,,smeared rock wall and dune-like floor
+2026-12-25T23:32,72485e28,shapur-statue-2,after,statue-near,today,5.4,5.9,,claude-opus-5-6,photo tones to relief+sdf+bake,python+blender+three.js,349,head smeared and chest reads as bare skin (mean of 3 blind judges)
+2026-12-25T23:32,72485e28,shapur-statue-2,after,statue-back,today,5.2,5.7,,claude-opus-5-6,photo tones to relief+sdf+bake,python+blender+three.js,349,cave rock round it is not rock (mean of 3 blind judges)
+2026-12-25T23:32,72485e28,shapur-statue-2,after,statue-in-place,today,5.3,5.8,,claude-opus-5-6,photo tones to relief+sdf+bake,python+blender+three.js,349,weak contact shadows: statue and fragments look pasted in (mean of 3 blind judges)
+2026-12-25T23:32,72485e28,shapur-statue-2,after,whole,today,5.2,5.4,,claude-opus-5-6,photo tones to relief+sdf+bake,python+blender+three.js,349,stretched furry rock without ledges cracks or streaks (mean of 3 blind judges)
+2026-12-25T23:32,72485e28,shapur-statue-2,after,statue-near,complete,5.1,5.4,,claude-opus-5-6,photo tones to relief+sdf+bake,python+blender+three.js,349,mask-like face and plain shoe ribbons (mean of 3 blind judges)
+2026-12-25T23:32,72485e28,shapur-statue-2,after,statue-back,complete,5,5.2,,claude-opus-5-6,photo tones to relief+sdf+bake,python+blender+three.js,349,cave rock round it is not rock (mean of 3 blind judges)
+2026-12-25T23:32,72485e28,shapur-statue-2,after,statue-in-place,complete,4.8,5.2,,claude-opus-5-6,photo tones to relief+sdf+bake,python+blender+three.js,349,statue looks pasted in (mean of 3 blind judges)
+2026-12-25T23:32,72485e28,shapur-statue-2,after,whole,complete,4.5,4.7,,claude-opus-5-6,photo tones to relief+sdf+bake,python+blender+three.js,349,stretched rock and blurred ground sheet (mean of 3 blind judges)
