@@ -99,6 +99,21 @@ panels too: a strip 1 mm wide left beside a cut-out shuts a way and shows in no 
 - **Shapes merged corner by corner** (three's `toNonIndexed` before `mergeGeometries`) held 5.8 M corners: 266.6 to 187.7 MB by drawing a corner once where place, normal and uv are equal to the last bit (compare only with the index it came from and the last five corners: no search), normals in 16 bits. Whatever cuts the shape by triangles must run first.
 - Sorting the opaque draws by program gave nothing measurable and made coincident faces change places.
 
+### Phone (25 Dec 2026)
+A phone's processor is about four to six times slower than the desk's and its page dies when it holds too much; its picture is small. So the same scene is fitted to it by shared code, by itself; a scene needs nothing for it.
+- **What the engine does** (`src/fit.js`, phones and tablets only, except depthOnly): large pictures (over 256 x 256) kept at a quarter of the memory on the graphics card, each one only if its own error is small
+  (44 dB while the scene's pictures are light, 36 and 32 only in heavy ones; pictures of numbers such as normals and masks never); the page's own copies of canvases and large shapes let go once the card has them, and read back if somebody asks; a thing whose shader is not ready waits for it
+  instead of stopping the page; fewer points while one moves, only where the card is too slow, all of them again when one stands. `?fit=0`, `?fit=1`, `?scale=0.72` set it by hand.
+- **Opening** (`src/first-shaders.js`, all devices): shaders are asked for before the first picture and waited for without a stop, pictures sent in slices. A scene whose `build` is a generator (`*build(ctx)`, `yield* partSteps(...)`) is
+  built in slices too: longest stop at a slowed processor on Persepolis 30 to 36 s before, 4.3 to 4.7 s after. **A plain `build(ctx)` stays one stop as long as it takes: making it a generator is the cheapest large gain a scene has.**
+- **A shadow picture nobody reads the colour of:** `target.userData = { depthOnly: true }` on a scene's own render target takes the colour off (a third to two thirds of its memory).
+- **Parts made when one comes near:** `nearPart(build, (camera) => near?)` of `src/parts.js` puts them in one queue, 10 ms a picture; `build` may be a generator. At Tang-e Tikab a jump into the park stood still for 12 s at a slowed
+  processor (one part of 10.3 s, made in the first picture there), now 1.3 s, and the park grows while one looks (over the two jumps of `phone-weight.mjs`: 13.9 to 3.6 s). Mind: shadows are drawn anew when a part comes, and a still view (reduced motion) gets all at once.
+- **Budget:** `src/numbers/budget.js`; every publish prints what is over it as a warning (`tools/check-phone.mjs`, from `docs/phone-weight.csv`). After a change of weight: `node tools/phone-weight.mjs <base url> <id> --csv docs/phone-weight.csv`.
+- **Same picture?** `node tools/same-view.mjs <id> <old url> <new url> <folder> [--phone] [--night]` compares two builds point by point at spots of the site map. Always run old against old as well: that is the noise. Look at the largest patch, not
+  only at the share: a strip of writing lying on a floor was 0.2 % of the points, lost among grain, and two blind reviewers saw it.
+- **Tried and taken out:** working out the places of still things only now and then. In groups inside groups the turns never met, and new things stayed at the origin; it had saved 0.02 to 0.5 ms a picture.
+
 ## What did not work, and why
 - **Building the inside when the visitor enters:** 3.8 to 10.1 s of standstill.
 - **Taking night lamps out by `visible`:** the first change to night recompiles everything, 11.7 s under load. The `if` does the same without it.

@@ -57,7 +57,7 @@ import { build as northTrees } from './north-trees.js';
 import { northTop } from './north-field.js';
 import { salmanTop, inSalman } from './salman-field.js';
 import { HUTS as PARK_HUTS, PMASTS, PLAMPS, PBINS, TRUNKS, PLACE_TREE } from './salman-plan.js';
-import { build as salmanGround } from './salman-ground.js';
+import { steps as salmanGround } from './salman-ground.js';
 import { build as salmanStair, STREET_WALLS } from './salman-stair.js';
 import { build as salmanSeats } from './salman-seats.js';
 import { build as salmanBenches } from './salman-benches.js';
@@ -83,6 +83,7 @@ import { holeWay } from './hole-field.js';
 import { build as slotBay } from './slot-bay.js';
 import { build as upBed, bedTop, UP_STONES } from './up-bed.js';
 import { build as upScrub } from './up-scrub.js';
+import { nearPart } from '../../parts.js';
 import { build as ruin, ruinTop } from './ruin.js';
 import { build as grove } from './grove.js';
 import { build as grass } from './grass.js';
@@ -92,9 +93,9 @@ import { build as life } from './life.js';
 import { build as night } from './night.js';
 
 // a part that is made when the visitor first comes within d metres of (x, z), and drawn only then; from the opening view it costs nothing
-const when = (make, x, z, d) => (ctx) => { const g = new Group(); let o = null; g.userData.update = (t, dt, cam) => { const on = Math.hypot(cam.position.x - x, cam.position.z - z) < d; if (on && !o) { o = make(ctx); g.add(o); } g.visible = on; if (on) o.userData.update?.(t, dt, cam); }; return g; };
+const when = (make, x, z, d) => nearPart(make, (cam) => Math.hypot(cam.position.x - x, cam.position.z - z) < d);
 // the north-west half: d metres from its middle line, which runs from the car park to the turning place
-const north = (make, d) => (ctx) => { const g = new Group(); let o = null; g.userData.update = (t, dt, cam) => { const { x, z } = cam.position, u = Math.min(1, Math.max(0, ((x + 250) * -270 + (z + 20) * -340) / 188500)), on = Math.hypot(x + 250 + 270 * u, z + 20 + 340 * u) < d; if (on && !o) { o = make(ctx); g.add(o); } g.visible = on; if (on) o.userData.update?.(t, dt, cam); }; return g; };
+const north = (make, d) => nearPart(make, (cam) => { const { x, z } = cam.position, u = Math.min(1, Math.max(0, ((x + 250) * -270 + (z + 20) * -340) / 188500)); return Math.hypot(x + 250 + 270 * u, z + 20 + 340 * u) < d; });
 export const PARTS = [['far', far], ['town', town], ['land', land], ['rock', rock], ['hole', hole], ['plaza', plaza], ['walls', walls], ['walk', walk], ['bridge', bridge], ['stair', stair], ['steps', steps], ['cabin-green', cabinGreen], ['cabin-red', cabinRed], ['oven', oven], ['mast', mast], ['lamps', lamps],
   ['discs', discs], ['pool', pool], ['cave-pool', cavePool], ['fall', fallWater], ['statues', statues], ['gate', gate], ['tunnel', tunnel], ['forecourt', forecourt], ['car-park', when(carPark, -185, 70, 240)], ['south-square', when(southSquare, -100, 170, 250)], ['south-garden', when(southGarden, -115, 125, 180)], ['south-path', when(southPath, -50, 90, 150)], ['clearings', when(clearings, -155, 25, 110)], ['playground', when(playground, -182, 8, 130)], ['abshar-street', when(abshar, -225, 260, 230)], ['yard-house', when(yardHouse, -188, 163, 240)], ['street-hall', when(streetHall, -245, 200, 260)], ['cars', when(cars, -170, 80, 190)], ['street-lamps', when(streetLamps, -180, 90, 220)], ['furniture', when(furniture, -110, 90, 150)], ['north-ways', north(northWays, 210)], ['north-lawns', north(northLawns, 210)], ['promenade', north(promenade, 210)], ['storm-ditch', north(stormDitch, 170)], ['picnic-pads', north(picnicPads, 170)], ['turning-place', north(turningPlace, 210)], ['prom-lamps', north(promLamps, 170)], ['north-trees', north(northTrees, 200)], ['works', north(works, 260)], ['foot-rocks', north(footRocks, 170)], ...[['ground', salmanGround], ['stair', salmanStair], ['seats', salmanSeats], ['benches', salmanBenches], ['playground', salmanPlay], ['promenade', salmanPromenade], ['pitch', salmanPitch], ['courts', salmanCourts], ['garden', salmanGarden], ['lamps', salmanLamps], ['trees', salmanTrees]].map(([n, f]) => ['salman-' + n, when(f, -85, 355, 285)]), ['kiosk', kiosk], ['cafe', twin], ['boulders', boulders], ['rocks', rocks], ['slot-floor', slotFloor], ['slot-bay', when(slotBay, 146, -72, 60)], ['up-bed', when(upBed, 330, -30, 185)], ['up-scrub', when(upScrub, 345, 0, 215)], ['ruin', when(ruin, 390, 110, 190)], ['gravel-path', gravelPath], ['grove', grove], ['herbs', herbs], ['grass', grass], ['lawn-near', lawnNear], ['night', night], ['life', life]];
 

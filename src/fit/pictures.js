@@ -22,8 +22,10 @@ export function pictures(renderer, { free = true } = {}) {
   const all = new Set(), stat = { small: 0, was: 0, now: 0, freed: 0, back: 0, unfair: 0 }, bound = []; let unit = 0, spent = 0, flip = false, pre = false, dead = false;
   const rec = (o) => (o.__fit ??= { o, real: null, params: new Map(), changes: 0, at: 0 }), cur = (t) => (t === T2D ? bound[unit]?.__fit : null);
 
-  gl.activeTexture = (u) => { unit = u - gl.TEXTURE0; G.call('activeTexture', u); };
-  gl.bindTexture = (t, o) => { if (t === T2D) bound[unit] = o; G.call('bindTexture', t, o?.__fit?.real || o); };
+  // (hundreds of times a picture: called straight, without lists of arguments)
+  const active = own('activeTexture'), bind = own('bindTexture'), T0 = gl.TEXTURE0;
+  gl.activeTexture = (u) => { unit = u - T0; active.call(gl, u); };
+  gl.bindTexture = (t, o) => { if (t === T2D) bound[unit] = o; const R = o ? o.__fit : undefined; bind.call(gl, t, R !== undefined && R.real ? R.real : o); };
   gl.pixelStorei = (k, v) => { if (k === gl.UNPACK_FLIP_Y_WEBGL) flip = !!v; else if (k === gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL) pre = !!v; G.call('pixelStorei', k, v); };
   for (const n of ['texParameteri', 'texParameterf']) gl[n] = (t, k, v) => { if (t === T2D && bound[unit]) rec(bound[unit]).params.set(k, [n, v]); G.call(n, t, k, v); };
   gl.texStorage2D = (t, n, f, w, h) => { const o = t === T2D && bound[unit]; if (o && f in KINDS && w * h >= LEAST) Object.assign(rec(o), { w, h, n: Math.floor(n), f, srgb: KINDS[f] }); G.call('texStorage2D', t, n, f, w, h); };

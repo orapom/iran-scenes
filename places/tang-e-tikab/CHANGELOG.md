@@ -2,6 +2,12 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-25: jumps on the map without a standstill (shared work, not a pass of the scene)
+- Parts made when a visitor comes near go through one queue (`nearPart`, `src/parts.js`), 10 ms a picture; Salman Park's ground (`salman-ground.js`, 10.3 s in one piece at a slowed processor) is made in slices. Same pictures as before at the
+  opening and three spots over the park, desktop and phone (clouds aside). Longest stop over two jumps 13.9 to 3.6 s.
+- Reviewed: compared point by point with the live version (`tools/same-view.mjs`); no scores, nothing was built.
+- **Left:** `build` is not a generator: 8.5 s in one piece at the opening. Trees outside the view cast no shadow into it: a shadow at the edge comes and goes with the moment the shadow picture was drawn.
+
 ## 2026-12-23: independent scores after pass 8
 - An Opus 5.6 worker that did not build the scene scored 27 parts (`reviews/2026-12-23-opus-scores-8.md`, `SCORES.csv`): whole 6 / 6.5, as after pass 7. Halal-Haram Hole 6.5 / 6.5 (was 6 / 6.5), car park 6 / 6 (5 / 6),
   upstream valley 5 / 4.5 (4.5 / 5), twin cave 5 / 6 (5.5 / 6.5). Parts nobody touched moved by up to a point too, so steps of half a point say little.

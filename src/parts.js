@@ -13,7 +13,7 @@
 // In the part viewer the camera orbits the parts' centre, framed to fit them: drag to turn round it, wheel or pinch to
 // go nearer or farther, right-drag or Shift-drag (two fingers on a phone) to move the centre, double-click to frame
 // it again. The day/night switch still works. The scene passes the stage its own night look (floodlights and so on).
-import { Vector3, Mesh, CircleGeometry, MeshStandardMaterial, MathUtils, Color, Box3 } from 'three';
+import { Group, Vector3, Mesh, CircleGeometry, MeshStandardMaterial, MathUtils, Color, Box3 } from 'three';
 
 // what the address asks for
 export function partsQuery(q = new URLSearchParams(location.search)) {
@@ -229,4 +229,28 @@ function addStyle() {
 .parts-bar span{opacity:.75;font-size:12px}.parts-bar nav{display:flex;gap:14px;flex-wrap:wrap}.parts-bar a{color:#ffd9a0;font-size:13px}
 @media (max-width:600px){.parts-panel{top:auto;bottom:12px;right:12px;width:calc(100vw - 24px);max-height:58vh}.parts-bar{top:72px;right:12px}}`;
   document.head.append(st);
+}
+
+// A part made when a visitor first comes near, and drawn only then (from the opening view it costs nothing): `nearPart(build, (camera) => near?)` gives a build for the
+// registry. After a jump on the map many come near at once: they wait in one queue for each scene and are made a few milliseconds a picture, so that the page never
+// stands still longer than the longest single step; the shadow picture is drawn anew with each that comes. `build` may be a generator with a `yield` between its steps (each under ~10 ms on a desk computer is right).
+const QUEUES = new WeakMap(), PART = 10;   // ms of making in one picture
+export const nearPart = (make, near) => (ctx) => {
+  const g = new Group(); let o = null, asked = false; if (!QUEUES.has(ctx)) QUEUES.set(ctx, { list: [], at: -1, again: 0 }); const Q = QUEUES.get(ctx);
+  g.userData.update = (t, dt, cam) => {
+    const on = near(cam); g.visible = on; if (on && !o && !asked) { asked = true; Q.list.push({ g, make, near, done(x) { o = x; g.add(x); shade(ctx); Q.again = performance.now() + 500; } }); }
+    if (Q.list.length && performance.now() - Q.at > 3) { work(Q, ctx, cam); Q.at = performance.now(); }   // (the first of them to be updated in a picture does the work for all; by the real clock: the scene's stands still for who wants no motion)
+    if (Q.again && performance.now() > Q.again) { Q.again = 0; shade(ctx); }   // (once more when all has settled: trees choose their level a picture or two later)
+    if (on) o?.userData.update?.(t, dt, cam);
+  };
+  return g;
+};
+const shade = (ctx) => { if (ctx.renderer) ctx.renderer.shadowMap.needsUpdate = true; };
+function work(Q, ctx, cam) {
+  const t0 = performance.now();
+  do {
+    let i = Q.list.findIndex((q) => q.near(cam)); if (i < 0) i = 0; const q = Q.list[i];   // what is near now comes first
+    if (!q.it) { const x = q.make(ctx); if (typeof x?.next !== 'function') { Q.list.splice(i, 1); q.done(x); continue; } q.it = x; }
+    const r = q.it.next(); if (r.done) { Q.list.splice(i, 1); q.done(r.value); }
+  } while (Q.list.length && (ctx.STILL || performance.now() - t0 < PART));   // (a still view is drawn once: all at once there)
 }

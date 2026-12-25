@@ -37,6 +37,7 @@ export default {
     its own: `yield* part()`; a parts registry: `yield* partSteps(PARTS, env)` of `src/parts.js`). A plain `build(ctx)` works
     too, but the view stands still while it runs.
     Since 25 Dec 2026 the first opening runs in the same slices, so on a phone a plain `build(ctx)` is one long stop at the door.
+  - **parts made only when a visitor comes near**: `nearPart()` of `src/parts.js` (25 Dec 2026), never a part built inside `update()`: that is one long stop after a jump.
   - **`shared: [...]`** in the default export: the objects the scene keeps module-wide and sets for each era (lamp uniforms, a
     "which era" flag), see `src/shared-state.js`; `shared: []` when there are none. Without `shared` the era left is not kept.
   - module-wide lists of meshes must not keep the meshes of a view that is gone: `gone()` in what build() returns is called

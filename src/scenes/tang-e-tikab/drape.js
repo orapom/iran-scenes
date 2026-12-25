@@ -3,7 +3,9 @@
 import { ShapeUtils, Vector2 } from 'three';
 import { offset } from './kit.js';
 const clip = (P, f) => { const o = []; for (let i = 0; i < P.length; i++) { const p = P[i], q = P[(i + 1) % P.length], u = f(p), v = f(q); if (u >= 0) o.push(p); if ((u >= 0) !== (v >= 0)) { const t = u / (u - v); o.push([p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t]); } } return o; };
-export function drape(k, poly, Y, cell = 3, skirt = 0) {
+export function drape(...a) { for (const _ of drapeSteps(...a)); }
+// the same with a pause after each strip of the grid, for a part made in slices (nearPart in src/parts.js)
+export function* drapeSteps(k, poly, Y, cell = 3, skirt = 0) {
   const X = poly.map((p) => p[0]), Z = poly.map((p) => p[1]), x0 = Math.floor(Math.min(...X) / cell), x1 = Math.max(...X) / cell, z0 = Math.floor(Math.min(...Z) / cell), z1 = Math.max(...Z) / cell, n = [0, 1, 0];
   for (let i = x0; i < x1; i++) {
     const col = clip(clip(poly, (p) => p[0] - i * cell), (p) => (i + 1) * cell - p[0]); if (col.length < 3) continue;
@@ -12,6 +14,7 @@ export function drape(k, poly, Y, cell = 3, skirt = 0) {
       const V = c.map((p) => new Vector2(...p)); if (Math.abs(ShapeUtils.area(V)) < 1e-4) continue; const H = c.map((p) => Y(p[0], p[1]));
       for (const t of ShapeUtils.triangulateShape(V, [])) k.tri(...t.map((a) => [c[a][0], H[a], c[a][1]]), n, ...t.map((a) => c[a]));
     }
+    yield;
   }
   if (skirt) poly.forEach((a, i) => { const b = poly[(i + 1) % poly.length], L = Math.hypot(b[0] - a[0], b[1] - a[1]), m = Math.ceil(L / cell), e = (t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]; for (let j = 0; j < m; j++) { const p = e(j / m), q = e((j + 1) / m), y = Y(...p), v = Y(...q), u0 = L * j / m, u1 = L * (j + 1) / m; k.quad([p[0], y - skirt, p[1]], [q[0], v - skirt, q[1]], [q[0], v, q[1]], [p[0], y, p[1]], [u0, 0], [u1, skirt]); k.quad([q[0], v - skirt, q[1]], [p[0], y - skirt, p[1]], [p[0], y, p[1]], [q[0], v, q[1]], [u0, 0], [u1, skirt]); } });
 }

@@ -25,11 +25,11 @@ export function holdBack(renderer) {
   const gl = renderer.getContext(), par = gl.getExtension('KHR_parallel_shader_compile'), draw = renderer.renderBufferDirect, ask = gl.getProgramParameter; if (!par) return { on: false, held: 0 };
   const wait = new Unready('not ready'), me = { on: false, held: 0, now: 0 }; let may = false;
   gl.getProgramParameter = function (p, k) { if (may && k === gl.ACTIVE_UNIFORMS && !ask.call(gl, p, par.COMPLETION_STATUS_KHR)) throw wait; return ask.call(gl, p, k); };
-  renderer.renderBufferDirect = function (...a) {
-    if (!me.on || renderer.getRenderTarget() !== null) return draw.apply(this, a);
-    if (me.pics && me.pics.spent() > SHARE && unsent(a[3])) { me.held++; me.now++; return; }
+  renderer.renderBufferDirect = function (camera, scene, geometry, material, object, group) {
+    if (!me.on || renderer.getRenderTarget() !== null) return draw.call(this, camera, scene, geometry, material, object, group);
+    if (me.pics && me.pics.spent() > SHARE && unsent(material)) { me.held++; me.now++; return; }
     may = true;
-    try { draw.apply(this, a); } catch (e) { if (e !== wait) throw e; me.held++; me.now++; renderer.setRenderTarget(null); } finally { may = false; }   // (setRenderTarget makes three.js forget the material it was about to use)
+    try { draw.call(this, camera, scene, geometry, material, object, group); } catch (e) { if (e !== wait) throw e; me.held++; me.now++; renderer.setRenderTarget(null); } finally { may = false; }   // (setRenderTarget makes three.js forget the material it was about to use)
   };
   // pictures of this material that the card has not got yet
   function unsent(m) {
