@@ -1,3 +1,13 @@
+# After pass 27: what the next pass finds
+Pass 27 is finished: 911e7c4e (great hall overhead, tomb's dome, pier halls' ceiling) and a small second step with the closing records. CHANGELOG has the numbers; facts NOTES.md P27-1 to P27-6; judge `reviews/2026-12-25-pass27-judged.md`.
+**Lightness first, still:** phone, explore mode: textures about 470 to 515 MB (budget 256), programs 238 (120), buffers 162 to 175 MB (160), longest stop 1.5 to 3 s on a busy machine (0.7), 351 draws standing in the court. The live shared src/fit is taken in. A glass that differs from another only in numbers costs no program: keep it so (`crisp()` in mirror-glass.js), then run `make-lean.mjs` and build.
+**Next construction:** great hall's arches (glass still coarse) and its yellowish day light; tomb's lower walls beside dh-mirror-near (clear glass scroll strips on cream gold); pier halls' walls lack the photo's blue and yellow; porch tiles' joints and uneven gloss; side porticos' flowers denser (ls27); lozenges of the long walls stronger (irantarh-2); paving of the square a touch too rosy (ours r/g 1.10, photos 1.05 to 1.09).
+**Asked of the owner:** a near photo of the halls' long outer wall with its lettered band (irantarh-2 is 720 px wide, the band 21 px high).
+**Score spots, only to be reported:** `museum` stands behind a wall; the third of `pier-halls` half a metre from the wooden partition; `porch-galleries` 2 a metre from the jamb with a wide lens.
+**Culling list:** all of hall-vaults' meshes now share one set of directions, the five new names were added by hand; the next full `make-unseen.mjs` run (twice, 15 min each) makes them exact again.
+**Unpassed drawings, kept out of the site:** name-rahim, south-109, -112, -113, -114 (`stage.sh`).
+
+---
 # After pass 26: what the next pass finds
 Pass 26 is finished: e0f31bbd, a3fb4366, 390f0f52, 64ef61e2, f77a03c2 and the closing records. CHANGELOG has the numbers; facts NOTES.md P26-1 to P26-14.
 **Lightness first, still:**

@@ -12,7 +12,7 @@ import { canvas, tex } from './sheets.js';
 export const meta = {
   id: 'alaeddin-hossein-shrine/hall-capital', name: { fa: 'سرستون آویختهٔ شبستان', en: "The hall's hanging capital" },
   kind: 'building-part', place: 'alaeddin-hossein-shrine', made: 'code', size: { w: 1.46, d: 1.46, h: 1.1 },
-  sources: ['places/alaeddin-hossein-shrine/NOTES.md (P27)', 'reference photos int2015-2, dh-hall-up (SOURCES.md)'], budget: { tris: 1300, textures: 3 },
+  sources: ['places/alaeddin-hossein-shrine/NOTES.md (P27)', 'reference photos int2015-2, dh-hall-up (SOURCES.md)'], budget: { tris: 1500, textures: 3 },
 };
 const TAU = Math.PI * 2, grey = (v, t = [1, 1, 1]) => `rgb(${t.map((q) => Math.min(255, v * q) | 0)})`, WARM = [1, 0.97, 0.93];
 const poly = (g, P, fill, line, w) => { g.beginPath(); for (const [x, y] of P) g.lineTo(x, y); g.closePath(); if (fill) { g.fillStyle = fill; g.fill(); } if (line) { g.strokeStyle = line; g.lineWidth = w; g.stroke(); } };

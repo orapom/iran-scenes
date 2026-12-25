@@ -2,6 +2,12 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-25: pass 27, second step: finer glitter in the tomb, a calmer hall by night
+- After the judge of the first step: the tomb's glass keeps more of the single pane and its darks are deeper (int2015-1, bl12); the great hall's green light by night a quarter weaker (dh-hall-bays). Looked at by the builder beside the frames before, day and night; no judge for so small a step.
+- **Upper galleries' turquoise rosettes** (called too large in the review): 0.28 m across as measured on dh-front-low at 322 px a metre; right as they are, the score spot stands close to them with a wide lens.
+- **Treasury:** nothing new; the hanging capital would need an independent 6 / 6 from near first, it stands in `/parts/`.
+- **Left:** as in the first step.
+
 ## 2026-12-25: pass 27, first step: the great hall overhead, the tomb's dome, the pier halls' ceilings
 - **Reviewed by:** the review after pass 26 opened the pass (`reviews/2026-12-25-scores-after-pass26.md`, 32 parts); one judge who did not know which was new, eight spots beside photos: new preferred in six, equal in two (`reviews/2026-12-25-pass27-judged.md`).
 - **Great hall:** the 50 hanging capitals built again after int2015-2 enlarged: gilt-framed rim of squares, clusters of clear six-sided glass columns stepping in and down, second rim at the foot, grille. Webs between the ribs carry the real net of squares, each cut its own way, unrolled from their capital; ribs with rows of stars; domes with their own star net (`hall-capital.js`).
