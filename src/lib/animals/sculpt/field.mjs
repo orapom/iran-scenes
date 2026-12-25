@@ -11,9 +11,9 @@ export const hash = (x, y, z) => { let h = (x * 374761393 + y * 668265263 + z * 
 export const vn = (x, y, z) => { const i = floor(x), j = floor(y), k = floor(z), u = ss(0, 1, x - i), v = ss(0, 1, y - j), w = ss(0, 1, z - k), c = (a, b, e) => hash(i + a, j + b, k + e); return mix(mix(mix(c(0, 0, 0), c(1, 0, 0), u), mix(c(0, 1, 0), c(1, 1, 0), u), v), mix(mix(c(0, 0, 1), c(1, 0, 1), u), mix(c(0, 1, 1), c(1, 1, 1), u), v), w); };
 
 // ---- the shapes, in order: [box, distance, blend radius, cut]; begin() clears them for the next part
-let S = [];
-export const begin = () => { S = []; };
-export const put = (lo, hi, f, k = 0.01, cut = false) => S.push({ lo: lo.map((v) => v - 0.03 - k), hi: hi.map((v) => v + 0.03 + k), f, k, cut });
+let S = [], PAD = 1;   // PAD: how many blend radii round its box a shape is still felt (long flat shapes with a wide blend need more, or the box shows as a crack)
+export const begin = (pad = 1) => { S = []; PAD = pad; };
+export const put = (lo, hi, f, k = 0.01, cut = false) => S.push({ lo: lo.map((v) => v - 0.03 - k * PAD), hi: hi.map((v) => v + 0.03 + k * PAD), f, k, cut });
 export const ell = (c, r, k, o = {}) => { const m = max(...r); put(c.map((v) => v - m), c.map((v) => v + m), (x, y, z) => { let a = x - c[0], b = y - c[1], e = z - c[2]; if (o.rz) { const q = cos(o.rz), s = sin(o.rz); [a, b] = [q * a + s * b, q * b - s * a]; } if (o.rx) { const q = cos(o.rx), s = sin(o.rx); [b, e] = [q * b + s * e, q * e - s * b]; } const k0 = hypot(a / r[0], b / r[1], e / r[2]), k1 = hypot(a / r[0] ** 2, b / r[1] ** 2, e / r[2] ** 2); return (k0 < 1e-5 ? -min(...r) : k0 * (k0 - 1) / k1) + (o.d ? o.d(x, y, z) : 0); }, k, o.cut); };
 // a swept round shape through points [x, y, z, r], straight between them; d: relief(x, y, z, t along)
 export const tube = (P, k, o = {}) => { const R = max(...P.map((p) => p[3])), I = [0, 1, 2]; put(I.map((a) => min(...P.map((p) => p[a])) - R), I.map((a) => max(...P.map((p) => p[a])) + R), (x, y, z) => { let b = 9; for (let i = 0; i < P.length - 1; i++) { const p = P[i], q = P[i + 1], dx = q[0] - p[0], dy = q[1] - p[1], dz = q[2] - p[2], t = clamp(((x - p[0]) * dx + (y - p[1]) * dy + (z - p[2]) * dz) / (dx * dx + dy * dy + dz * dz), 0, 1), d = hypot(x - p[0] - t * dx, y - p[1] - t * dy, z - p[2] - t * dz) - mix(p[3], q[3], t) + (o.d ? o.d(x, y, z, (i + t) / (P.length - 1)) : 0); if (d < b) b = d; } return b; }, k, o.cut); };

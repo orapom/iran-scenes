@@ -1,4 +1,6 @@
-# Pack animals
+# Animals: pack animals, sheep, goats
+
+Sheep and goat (25 Dec 2026) have a chapter of their own [below](#sheep-goat).
 
 A donkey, a mule and a one-humped camel, true to size, standing or walking, with the loads they carried in the bazaars, caravanserais and
 villages of Iran. Sculpted by script as distance fields (`sculpt/`), no photo and no ready model. Started from the donkey and camel of
@@ -48,6 +50,35 @@ busy machine).
 **Known gaps** (`SCORES.csv`): bodies too smooth (shoulder, haunch and tendons little modelled), the donkey's muzzle pinched, the camel's wool and lips
 too plain, jars all alike. The hanging cloth does not swing with the step; the ears are thin seen from the side, the halter stands a little off the head. The loads are the ordinary ones of pack animals; for a named place and time check them there.
 
+## Sheep, goat
+```js
+const flock = makeAnimals({ seed: 3, ground, species: { sheep: 5, goat: 2 }, count: 20, area: { center: [0, 0], r: 9 } });   // no two alike
+makeAnimals({ list: [{ species: 'sheep', form: 'ram', pose: 'lie', coat: 'redneck', x: 2 }, { species: 'goat', pose: 'graze' }, { species: 'sheep', path: [[0, 0], [9, 2]], speed: 0.8 }] });
+```
+| | forms | coats | height at the withers |
+|---|---|---|---|
+| `sheep` | `ewe`, `ram` (coiled horns) | `white redneck brown black grey` | 0.71 m without wool |
+| `goat` | `doe`, `buck` | `black socks brown grey pied` | 0.70, 0.78 m |
+
+New in `list` (and as options for all): `form`; `pose`: `stand`, `graze` (muzzle on the ground), `lie`; left out, both come by chance. A walker (`path`, `follow`) always stands on its feet. They carry no loads (`load` is ignored).
+`life` 0..1 also decides an animal's own marks. Bench: `sp=sheep|goat`, `&form=`, `&pose=`, `&m=<metres>`, `&life=`; `?view=flock&sp=sheep,goat&n=14`; `?view=perf&sp=sheep`.
+
+**How it works.** `sculpt/ruminants.mjs` with `sheep.mjs`, `goat.mjs` (the bodies, standing and lying apart; `sect.mjs`: oval sections along a line) → `convert.mjs` → `meshes/`. At load `coat.js` puts one animal
+together as ONE draw: body, coat, `horn.js`, `ear.js`, `eye.js`, `bag.js`. The coat is of two kinds: `shell.js`, the skin again and again a little further out, each strand cut out of all layers (wool, short hair); `locks.js`,
+ribbons in one ordered list (the goat's long hair, tufts, beard, tail). `pelt.js` moves and colours it: colours go by place on the body, never by point, so patches have no straight edges and are the same on all levels.
+Rebuild: `node sculpt/ruminants.mjs /tmp/a.glb goat && node sculpt/convert.mjs /tmp/a.glb sculpt/ruminants.mjs`.
+
+**Cost.** Triangles near / middle / far: ewe 36 800 / 4 100 / 730, ram 39 900 / 4 300 / 800, doe 37 700 / 4 800 / 800, buck 39 500 / 4 900 / 800. 60 animals 4 to 60 m away: 0.3 to 0.5 ms.
+**A flock close by is dear:** 14 sheep within 3 to 9 m 4.8 ms (GPU, 2560 x 1600), 14 sheep and goats 4.0. Keep near ones few, or lower `lod: { close: 4 }`.
+
+**What taught us something.** Bump from screen derivatives, and locks shading each other in the shadow map, both turn hair into rows of beads. Strips show as strips when each has its own brightness and a rounded light; one light for all, strands inside, and
+they become a coat. Skin and layers must share one mesh, or the skin looks through as bald patches. Noise read from a 32-cubed block instead of worked out: 8.6 to 5.1 ms, same look.
+
+**Known gaps** (four independent blind judges, 25 Dec 2026, realism / accuracy: sheep 6.2 / 6.9, goat 6.2 / 6.4; its builder's own reviewers were stricter: 5.5 / 6.3 and 5.8 / 6.5). Goat: hair still broad close by, tail a stiff brush,
+horns too alike, ears flat plates, neck like a tube when grazing. Sheep: face too smooth, ragged edge of the wool on crown and throat, a few stiff spikes under the belly. Both: lying poses stiff. A cow was made too, but stayed under 6 / 6 and is not in.
+The wool changes visibly at 7 m if one looks through a long lens.
+
+- 25 Dec 2026: sheep and goat; `form`, `pose`. Donkey, mule and camel unchanged.
 - 23 Dec 2026: first version.
 - 23 Dec 2026, round 2: `head` (high, level, low; by chance when left out). Coats are palettes of their own (`dye()` in `equine.js`), chosen per animal in the vertices:
   as a tint over the whole animal the mule's `grey` turned hooves and muzzle blue. New load `blankets`; `sacks` are now bulging striped bags instead of clean white bolsters, the
