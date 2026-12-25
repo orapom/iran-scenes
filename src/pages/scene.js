@@ -21,6 +21,7 @@ import { timeControl } from './time-ui.js';
 const id = document.body.dataset.place, p = byId(id);
 const q = new URLSearchParams(location.search);
 const embed = q.get('embed') === '1', debug = q.get('debug') === '1';
+const numbers = q.get('numbers') === '1' ? await import('../numbers.js') : null; await numbers?.before(id);   // ?numbers=1: a measured run on this device (/phone/)
 let theme = initialTheme(); applyTheme(theme);
 const stage = document.getElementById('stage');
 // the map one came from (./from.js): "Map" leads back to it, previous and next go round the places on it
@@ -178,4 +179,5 @@ if (v0 && !embed && sm) {
   };
   mapOf(era);
 }
+numbers?.run(() => view, sm && (() => sm(era).then((m) => m.sitemap)));
 if (debug) { window.__setEra = setEra; window.__clock = clock; }

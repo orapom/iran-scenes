@@ -44,7 +44,7 @@ const strays = (e) => { try {   // what git does not know among the files it sto
   const files = [...new Set((e.errors || []).map((x) => x.location?.file).filter(Boolean))], odd = files.filter((f) => execFileSync('git', ['ls-files', '--', f], { encoding: 'utf8' }).trim() === '');
   if (odd.length) console.error(`git does not know ${odd.join(', ')}: a stray copy? Remove it, or finish it, and build again.`); } catch { /* no git here */ } throw e; };
 const out = await build({
-  entryPoints: { home: 'src/pages/home.js', map: 'src/pages/map.js', scene: 'src/pages/scene.js', parts: 'src/pages/parts.js', treasury: 'src/pages/treasury.js', 'treasury-pictures': 'src/pages/treasury-pictures.js', 'iran-scenes': 'src/view.js' }, plugins: [partsPlugin],
+  entryPoints: { home: 'src/pages/home.js', map: 'src/pages/map.js', scene: 'src/pages/scene.js', parts: 'src/pages/parts.js', treasury: 'src/pages/treasury.js', 'treasury-pictures': 'src/pages/treasury-pictures.js', phone: 'src/pages/phone.js', 'iran-scenes': 'src/view.js' }, plugins: [partsPlugin],
   bundle: true, splitting: true, format: 'esm', minify: true, target: 'es2022', outdir: `${D}/assets`,
   chunkNames: 'chunks/[name]-[hash]', metafile: true, logLevel: 'error', legalComments: 'none',
 }).catch(strays);
@@ -65,6 +65,7 @@ if (existsSync('site/terrain')) cpSync('site/terrain', `${D}/terrain`, { recursi
 mkdirSync(`${D}/parts`, { recursive: true }); writeFileSync(`${D}/parts/index.html`, page('site/parts.html'));
 mkdirSync(`${D}/treasury`, { recursive: true }); writeFileSync(`${D}/treasury/index.html`, treasuryPage(page('site/treasury.html'), halls)); writeFileSync(`${D}/treasury/pictures.html`, '<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><title>Pictures</title><script type="module" src="../assets/treasury-pictures.js"></script>');
 if (existsSync('site/treasury')) cpSync('site/treasury', `${D}/treasury`, { recursive: true, filter: (f) => !f.endsWith('.json') });
+mkdirSync(`${D}/phone`, { recursive: true }); writeFileSync(`${D}/phone/index.html`, page('site/phone.html'));   // what a real phone makes of a scene (src/numbers.js)
 const tpl = page('site/scene.html'), aboutTpl = readFileSync('site/about.html', 'utf8');
 for (const p of built) {
   mkdirSync(`${D}/${p.id}`, { recursive: true });

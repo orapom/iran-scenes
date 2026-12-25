@@ -1,0 +1,79 @@
+// What a page asks of the device, counted as it goes: bytes of textures and buffers on the graphics card, shader programs, draws,
+// triangles, frame times, the longest stops, script time and memory. Only for ?numbers=1 (src/pages/numbers.js) and the test tools: it wraps
+// the calls of WebGL and must stand before the first context is made. It draws nothing and changes no picture.
+const BYTES = { 0x8058: 4, 0x8C43: 4, 0x8051: 3, 0x8C41: 3, 0x8229: 1, 0x822B: 2, 0x822D: 2, 0x822F: 4, 0x822E: 4, 0x8230: 8, 0x881A: 8, 0x8814: 16, 0x8C3A: 4, 0x8059: 4, 0x8C3D: 4,
+  0x81A5: 2, 0x81A6: 4, 0x8CAC: 4, 0x88F0: 4, 0x8CAD: 8, 0x1908: 4, 0x1907: 3, 0x1909: 1, 0x190A: 2, 0x1906: 1, 0x881B: 6, 0x8815: 12, 0x8D7C: 4, 0x8236: 4, 0x8D70: 16, 0x8D76: 8 };
+const FACE = (t) => t >= 0x8515 && t <= 0x851A;
+// bytes of a compressed block and its size in points
+const BLOCK = (f) => (f >= 0x93B0 && f <= 0x93BD || f >= 0x93D0 && f <= 0x93DD ? [16, [[4, 4], [5, 4], [5, 5], [6, 5], [6, 6], [8, 5], [8, 6], [8, 8], [10, 5], [10, 6], [10, 8], [10, 10], [12, 10], [12, 12]][f & 15]]
+  : [f === 0x9274 || f === 0x9275 || f === 0x83F0 || f === 0x83F1 || f === 0x8C4C || f === 0x8C4D ? 8 : 16, [4, 4]]);
+
+export function meter() {
+  const N = { tex: 0, texN: 0, buf: 0, bufN: 0, rb: 0, prog: 0, progMade: 0, draws: 0, tris: 0, sent: 0, lost: 0, heap: 0, heapMax: 0, texMax: 0, bufMax: 0, gl: 0, big: new Map() };
+  const frames = [], long = [], gpu = []; let now = null;   // now: { t, js, draws, tris }
+  const P = globalThis.WebGL2RenderingContext?.prototype; if (!P) return null;
+  const size = new WeakMap(), bound = new WeakMap();
+  const of = (gl) => { let b = bound.get(gl); if (!b) { bound.set(gl, b = { unit: 0, t: {}, b: {}, r: null, mine: new Set() }); N.gl++; } return b; };
+  const wrap = (name, f) => { const was = P[name]; if (was) P[name] = function (...a) { const r = was.apply(this, a); f(this, a, r); return r; }; };
+  const put = (o, part, bytes, kind) => { if (!o) return; let s = size.get(o); if (!s) { size.set(o, s = { kind, parts: new Map(), sum: 0 }); N[`${kind}N`] !== undefined && N[`${kind}N`]++; } const d = bytes - (s.parts.get(part) || 0); s.parts.set(part, bytes); s.sum += d; N[kind] += d; };
+  const drop = (o) => { const s = o && size.get(o); if (!s) return; N[s.kind] -= s.sum; if (N[`${s.kind}N`] !== undefined) N[`${s.kind}N`]--; size.delete(o); };
+  const texOf = (gl, target) => { const b = of(gl); return b.t[`${b.unit}/${FACE(target) ? 0x8513 : target}`]; };
+  wrap('activeTexture', (gl, [u]) => { of(gl).unit = u; });
+  wrap('bindTexture', (gl, [t, o]) => { const b = of(gl); b.t[`${b.unit}/${t}`] = o; });
+  wrap('bindBuffer', (gl, [t, o]) => { of(gl).b[t] = o; });
+  wrap('bindVertexArray', (gl) => { delete of(gl).b[0x8893]; });
+  wrap('bindRenderbuffer', (gl, [, o]) => { of(gl).r = o; });
+  const level = (w, h, d, l, k) => Math.max(1, w >> l) * Math.max(1, h >> l) * d * k;
+  wrap('texStorage2D', (gl, [t, n, f, w, h]) => { let s = 0; for (let l = 0; l < n; l++) { if (BYTES[f]) s += level(w, h, 1, l, BYTES[f]); else { const [b, [x, y]] = BLOCK(f); s += Math.ceil(Math.max(1, w >> l) / x) * Math.ceil(Math.max(1, h >> l) / y) * b; } } put(texOf(gl, t), 'all', s * (t === 0x8513 ? 6 : 1), 'tex'); });
+  wrap('texStorage3D', (gl, [t, n, f, w, h, d]) => { let s = 0; for (let l = 0; l < n; l++) s += level(w, h, d, l, BYTES[f] || 4); put(texOf(gl, t), 'all', s, 'tex'); });
+  wrap('texImage2D', (gl, a) => {
+    const [t, l, f] = a; let w = a[3], h = a[4], k = BYTES[f] || 4; if (a.length < 9) { const s = a[5]; w = s?.videoWidth || s?.naturalWidth || s?.width || 0; h = s?.videoHeight || s?.naturalHeight || s?.height || 0; }
+    else if (f === 0x1908 && a[7] === 0x1406) k = 16;
+    put(texOf(gl, t), `${t}/${l}`, w * h * k, 'tex'); N.sent += w * h * k;
+  });
+  wrap('texSubImage2D', (gl, a) => { const s = a.length < 9 ? a[6] : null; N.sent += (s ? (s.width || 0) * (s.height || 0) : a[4] * a[5]) * 4; });
+  wrap('compressedTexImage2D', (gl, [t, l, , , , , d]) => { const n = d?.byteLength || 0; put(texOf(gl, t), `${t}/${l}`, n, 'tex'); N.sent += n; });
+  wrap('generateMipmap', (gl, [t]) => { const o = texOf(gl, t), s = o && size.get(o); if (!s || s.parts.has('all')) return; let b = 0; for (const [k, v] of s.parts) if (k.endsWith('/0')) b += v; put(o, 'mips', b / 3, 'tex'); });
+  wrap('bufferData', (gl, [t, d, , , len]) => { const n = typeof d === 'number' ? d : len ? len * (d.BYTES_PER_ELEMENT || 1) : d?.byteLength || 0; put(of(gl).b[t], 'all', n, 'buf'); if (typeof d !== 'number') N.sent += n; });
+  wrap('bufferSubData', (gl, [, , d, , len]) => { N.sent += len ? len * (d.BYTES_PER_ELEMENT || 1) : d?.byteLength || 0; });
+  wrap('renderbufferStorage', (gl, [, f, w, h]) => put(of(gl).r, 'all', w * h * (BYTES[f] || 4), 'rb'));
+  wrap('renderbufferStorageMultisample', (gl, [, n, f, w, h]) => put(of(gl).r, 'all', w * h * (BYTES[f] || 4) * Math.max(1, n), 'rb'));
+  wrap('deleteTexture', (gl, [o]) => drop(o)); wrap('deleteBuffer', (gl, [o]) => drop(o)); wrap('deleteRenderbuffer', (gl, [o]) => drop(o));
+  wrap('createProgram', () => { N.prog++; N.progMade++; }); wrap('deleteProgram', (gl, [o]) => { if (o) N.prog--; });
+  const drawn = (mode, n, k) => { N.draws++; if (!(n * k < 1e9)) return; if (mode === 4) N.tris += n / 3 * k; else if (mode > 4) N.tris += (n - 2) * k; };
+  wrap('drawElements', (gl, [m, n]) => drawn(m, n, 1)); wrap('drawArrays', (gl, [m, , n]) => drawn(m, n, 1));
+  wrap('drawElementsInstanced', (gl, [m, n, , , k]) => drawn(m, n, k)); wrap('drawArraysInstanced', (gl, [m, , n, k]) => drawn(m, n, k));
+  addEventListener('webglcontextlost', () => { N.lost++; }, true);
+  // script time of a frame: all that runs in its animation callbacks
+  const raf = globalThis.requestAnimationFrame;
+  globalThis.requestAnimationFrame = (f) => raf.call(globalThis, (t) => { const a = performance.now(); try { f(t); } finally { if (now) now.js += performance.now() - a; } });
+  try { new PerformanceObserver((l) => { for (const e of l.getEntries()) long.push({ t: e.startTime, ms: e.duration }); }).observe({ type: 'longtask', buffered: true }); } catch { /* no such thing here */ }
+  raf.call(globalThis, function tick(t) {
+    raf.call(globalThis, tick);
+    if (now && !document.hidden) frames.push([now.t, t - now.t, now.js, N.draws - now.draws, N.tris - now.tris]);
+    now = document.hidden ? null : { t, js: 0, draws: N.draws, tris: N.tris };
+    const h = performance.memory?.usedJSHeapSize || 0; N.heap = h; if (h > N.heapMax) N.heapMax = h; if (N.tex > N.texMax) N.texMax = N.tex; if (N.buf > N.bufMax) N.bufMax = N.buf;
+  });
+  // the graphics card's own time of whole pictures (nested ones, mirrors, count with the picture they belong to)
+  function clock(renderer) {
+    const gl = renderer.getContext(), ext = gl.getExtension('EXT_disjoint_timer_query_webgl2'); if (!ext || renderer.__clocked) return !!ext; renderer.__clocked = true;
+    const was = renderer.render, open = []; let deep = 0, n = 0;
+    renderer.render = function (...a) {
+      const q = !deep && n++ % 4 === 0 && open.length < 8 && !renderer.getRenderTarget() ? gl.createQuery() : null;   // (one picture in four)
+      if (q) gl.beginQuery(ext.TIME_ELAPSED_EXT, q); deep++;
+      try { return was.apply(this, a); } finally {
+        deep--; if (q) { gl.endQuery(ext.TIME_ELAPSED_EXT); open.push([performance.now(), q]); }
+        while (!deep && open.length && gl.getQueryParameter(open[0][1], gl.QUERY_RESULT_AVAILABLE)) { const [t, o] = open.shift(); if (!gl.getParameter(ext.GPU_DISJOINT_EXT)) gpu.push([t, gl.getQueryParameter(o, gl.QUERY_RESULT) / 1e6]); gl.deleteQuery(o); }
+      }
+    };
+    return true;
+  }
+  const at = (a, q) => (a.length ? a[Math.min(a.length - 1, Math.floor(q * a.length))] : 0), up = (a) => a.sort((x, y) => x - y);
+  // the numbers between two moments (performance.now)
+  function between(a, b) {
+    const f = frames.filter((x) => x[0] >= a && x[0] < b), ms = up(f.map((x) => x[1])), g = up(gpu.filter((x) => x[0] >= a && x[0] < b).map((x) => x[1])), sum = ms.reduce((s, x) => s + x, 0);
+    return { s: (b - a) / 1000, frames: f.length, fps: sum ? f.length / sum * 1000 : 0, ms: at(ms, 0.5), p95: at(ms, 0.95), worst: at(ms, 1), over50: sum ? ms.filter((x) => x > 50).reduce((s, x) => s + x, 0) / sum : 0,
+      js: at(up(f.map((x) => x[2])), 0.5), gpu: g.length ? at(g, 0.5) : null, draws: at(up(f.map((x) => x[3])), 0.5), tris: at(up(f.map((x) => x[4])), 0.5) };
+  }
+  return { N, frames, long, gpu, clock, between };
+}
