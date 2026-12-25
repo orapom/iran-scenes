@@ -799,3 +799,16 @@ Scale: the bay's width of 2.64 m, 322 px a metre on dh-front-low2 (5472 px). Thi
 | P24-62 | Mud house, cloth | 33:33 from «إنما» to «تطهيرا» with its translation, 4.7 x 0.39 m; signs behind a palm leaf set in the same pen | B | `tathir-notes.txt` |
 | P24-63 | Seminary's tiled bay, band | sura 112 from «ـه أحد» to its end, «صدق الله العلي العظيم وصدق رسوله», square Kufic brick by brick on amber; from the first «أحد» to «ولم يولد» places read, shapes from the band's own letters; the tile's own gaps kept | B, C there | film frame, os0827 |
 | P24-64 | Four shields, not read | rows 50, 51, 101, 191 of the inventory: quiet leaves in place of the hooks that looked like letters | - | - |
+
+## Pass 25
+| # | Fact | Value | Grade | Source |
+|---|---|---|---|---|
+| P25-1 | Mosque's court doors | standing posts between three leaves, a proud lintel, close lattice and a board pierced with flowers over it; each half of a leaf a tall net of eight-rayed stars in a pale frame, dark behind; flower net of triangles 0.567 m a side; a lamp on the wall between the arches | B | ap-mosque-1, 132 px a metre |
+| P25-2 | Great iwan's doorway | twisted rolls of marble beside and over it, its leaf work raised, in pale green-grey stone; white under-scroll in the enamel of the tympanum | B | bl11, dh-gold-door |
+| P25-3 | Porticos' tile | dark stems in open circles 0.6 to 0.9 m across that touch; between them five-petalled white flowers with a coloured heart, about a hand apart, short amber leaves | B | bl14, ls27 |
+| P25-4 | Porticos' curtain | two flaps of navy kilim drawn aside in the gilt end door, stepped lozenges in green and amber on a slanting net of white lines; about 2.3 x 1.9 m | B | ls27 |
+| P25-5 | Clock tower's dial | white disc on clouded grey glass, dark bars from its rim to the corners, inner ring, twelve marks, Persian figures; white bevelled frame, 1.6 m | B | eitaa-3164-1, dh-tower-strip |
+| P25-6 | Clock tower, strip under the dial | «اللهم صل على محمد وآل محمد» in angular Kufic; a second, finer text in its ground is not legible (three pictures tried): the ground is calm colour | B | eitaa-3164-1; `letters/tower-strip-notes.txt` |
+| P25-7 | Clock tower, sign box | **gone**: the box with a printed cloth that stood on the base (bl07, mh-16; the cloth changed several times from 2017 to 2025) is on none of the pictures from 22 Jan 2026 on, the base's roof lies open and the shaft shows four pairs of windows; taken away | A | the site's 1986 (IMG of January 2026), dh-tower-strip, eitaa 5558-1 of 4 Dec 2026 |
+| P25-8 | Mosque's niche, its navy band | read: basmala, 2:255 to 257, «صدق الله العلي العظيم وصدق رسوله النبي الكريم»; from the right foot over the arch down to the left foot, tops of the letters outward, about 7.8 m; the lettered field 0.33 m broad | B (end, letter by letter), C (middle, by twelve filled eyes and the length) | os0101, os1579, os1158, eitaa-3023-1, -2; `letters/mihrab-frame-notes.txt` |
+| P25-9 | The same, drawn | the last metre over the left foot, from «النار هم فيها خالدون» to the end, with the eyes filled yellow, pale blue, green and red as on the tile; the rest is 42 px high on the best picture: ground alone | B | os0101, os1579 |

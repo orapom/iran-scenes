@@ -683,3 +683,11 @@ METHOD: letters drawn mostly by order (no photo sharp enough) needed five blind 
 METHOD: lists of never-seen meshes (make-unseen): wait until every inscription is fetched, and name them by their text, not by their order; else a late band is hidden live
 METHOD: a band that closes in a ring has its seam somewhere in the text: laid flat (treasury) it must be packed from the first letter to the last
 07:07 P24 phone: exploring keeps the visitor's own eye (orchestrator, 05:23, point 1); set view, exploring and back tried at 375x812; closing records
+07:10 P24 PUBLISHED 67ee63ee closing step; live phone view tried; own pictures, arrays, build and server removed
+P24 complete
+07:25 P25 begun; review after pass 24 read (33 parts)
+07:32 P25 three workers at work: search for the open texts of visible 1 (new ways), mosque's band round the niche (119), clock tower's strip (184). Meanwhile: portal of the great iwan (bl11), mosque doors (ap-mosque-1), side porticos' tile (ls27, bl14)
+07:40 P25 mosque doors rebuilt (mosque-doors.js), great iwan's marble with relief and twisted rolls, enamel denser; next: side porticos' tile with src/lib/shrine/haft-rang.js
+07:49 P25 porticos' tile (spiral-field.js), navy curtain, tower's dial and strip built; judges next
+08:11 P25 search report read (.work/p25/search/FOUND.md: 47, 64, 70, 143, 152, 176, 190, 193, 194 now legible); drawers d64 d70 dnames d194 and mend1 (tower strip, niche band after the blind reader) at work; two judges on the 11 pairs
+08:41 P25 first step checked: opening view day, night, phone; culling, jumps, walk; frame times level with live; both bands read back; publishing

@@ -1,6 +1,7 @@
 // The materials of the inside, made on first use, apart from those of the outside so that the opening view pays nothing
 // for them: mirror mosaic in real patterns (star nets, scrolls, lozenges cut in glass, each piece flashing by its own
 // tilt), tile of the porticos, marble, gilding, cloth, carpets, wood, glass. Light inside is the lamps', day and night.
+import { curtainSheet } from './portico-curtain.js';
 import { latticeSheet } from './zarih-lattice.js';
 import { Color, DoubleSide, MeshBasicMaterial, MeshStandardMaterial, Vector2 } from 'three';
 import { mirrorMaterial } from '../../lib/shrine/mirror.js';
@@ -106,7 +107,7 @@ mir('hRib', (q) => MS.ribSheet(q), [1, 0.68], { own: true, glow: 0.13, glass: 0.
   wrap('onyxH', (m) => polished(ctx, m, 'pier')); wrap('onyx', (m) => polished(ctx, m, 'tomb'));
   std('marble', slab({ size: 512, panel: 4, slab: [1.0, 0.95], strip: 0.012, base: [0.66, 0.68, 0.64], dark: [0.48, 0.49, 0.45], seed: 82 }), { rough: 0.25, env: 0.3 });
   std('floor', slab({ size: 512, panel: 4.8, slab: [0.6, 0.6], strip: 0.012, base: [0.84, 0.80, 0.72], dark: [0.6, 0.55, 0.5], seed: 83 }), { rough: 0.16, env: 0.4 });
-  std('rug', () => PS.redRug(k), { rough: 0.95 }); std('kilim', () => IS.kilim(k), { rough: 0.95, two: true });
+  std('rug', () => PS.redRug(k), { rough: 0.95 }); std('navyKilim', () => curtainSheet(k), { rough: 0.95, two: true }); std('kilim', () => IS.kilim(k), { rough: 0.95, two: true });
   std('ledgeDark', null, { col: '#2e2822', rough: 0.35, metal: 0.4, env: 0.7, day: 0.06, night: 0.08 }); std('gold', null, { col: '#cba355', rough: 0.3, metal: 1, env: 0.95, day: 0.1, night: 0.12 }); std('silver', null, { col: '#a6a8ad', rough: 0.34, metal: 1, env: 0.6, day: 0.05, night: 0.07 }); std('zledge', null, { col: '#8f8b86', rough: 0.3, env: 0.35, day: 0.3, night: 0.38 }); std('brass', null, { col: '#d8a64c', rough: 0.3, metal: 1, env: 1.3, day: 0.06, night: 0.1 });
   std('repousse', () => IS.repousse(k, '#ad8440', '#553a18', '#ecd096'), { rough: 0.34, metal: 0.85, env: 1.0, day: 0.12, night: 0.16 });
   std('grille', () => latticeSheet().map, { rough: 0.24, metal: 1, env: 1.4, day: 0.08, night: 0.1 });

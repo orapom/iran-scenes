@@ -3,6 +3,7 @@
 // yellow sun (until pass 10 a pointed vault, wrongly), great round medallions on the walls over a dado of pale marble, cross arches edged with a twisted rope of
 // tile, red carpets laid across, edge to edge; the
 // shoe desk in the west, the wooden shoe store in the east (shoe-desk.js). bl14 is the west side: mh-04 shows the same desk, bracket and yellow wall in its left bay.
+import { curtain } from './portico-curtain.js';
 import { Group, LatheGeometry, Vector2 } from 'three';
 import { inside } from './inside.js';
 import { ALLEY, FLOOR } from './inner-plan.js';
@@ -44,6 +45,7 @@ function doorway(M) {   // the way into the south hall: a rope arch, a gilt tymp
   S.add(M.rim, moulding(ins(0.14), 0.13, 0.05).translate(0, 0, -0.29)); S.add(M.gold, moulding(ins(0.18), 0.03, 0.075).translate(0, 0, -0.29)); S.add(M.rim, strip(x - w / 2 - 0.2, x + w / 2 + 0.2, h, h + 0.13, -0.23)); S.add(M.gold, box(x - w / 2 - 0.2, x + w / 2 + 0.2, h - 0.02, h + 0.15, -0.68, -0.235));
   for (const s of [-1, 1]) { const a = x + s * w / 2, b = x + s * (big.w / 2 - 0.14); S.add(M.repousse, face(rect(Math.min(a, b), Math.max(a, b), 0, h)).translate(0, 0, -0.28)); S.add(M.gold, box(Math.min(a, a + s * 0.09), Math.max(a, a + s * 0.09), 0, h, -0.68, -0.24)); S.add(M.gold, new LatheGeometry([[0.05, 0], [0.05, 0.12], [0.032, 0.16], [0.03, 0.5], [0.034, 0.54], [0.03, 0.58], [0.03, 1.5], [0.036, 1.55], [0.03, 1.6], [0.028, 2.5], [0.05, 2.58], [0.05, 2.7]].map(([r, y]) => new Vector2(r, y)), 14).translate(a - s * 0.06, 0.02, -0.3)); }
   for (const s of [-1, 1]) { S.add(M.stone, box(s > 0 ? x + 1.31 : -W / 2, s > 0 ? W / 2 : x - 1.31, 0, DADO, 0, 0.04)); S.add(M.repousse, box(Math.min(x + s * w / 2, x + s * (w / 2 + 0.92)), Math.max(x + s * w / 2, x + s * (w / 2 + 0.92)), 0.03, 2.42, -0.8, -0.755)); }   // the two leaves folded right back against the hall's wall
+  curtain(S, M, x, w / 2 + 0.02, h - 0.02, -0.72);
   return S;
 }
 export function build(ctx) {

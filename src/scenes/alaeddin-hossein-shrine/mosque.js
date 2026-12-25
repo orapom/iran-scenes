@@ -9,7 +9,8 @@ import { shared } from './context.js';
 import { Bag, arch, box, face, quads, reveal, metreUV } from './kit.js';
 import { edge, eave, hline } from './facade.js';
 import { bays, place } from './buildings.js';
-import { FAN, PANEL } from './mosque-sheets.js';
+import { PANEL } from './mosque-sheets.js';
+import { doorway, wallLamp } from './mosque-doors.js';
 
 export const meta = {
   id: 'alaeddin-hossein-shrine/mosque', name: { fa: 'مسجد گوشهٔ صحن', en: 'The corner mosque' },
@@ -19,19 +20,13 @@ export const meta = {
   budget: { tris: 16000 },
 };
 const Q = MOSQUE, J = MASJED, D = Q.z1 - Q.z0, W = Q.x1 - Q.x0;
-// one leaf of the doors, 1.15 m wide, its foot at y = 0, hinged at x = 0: frame, a tall and a low lattice panel
-export function leaf(S, M, w, h, x0, z) {
-  const f = (a, b, c, d) => S.add(M.mosqueWood, box(x0 + a, x0 + b, c, d, z - 0.035, z + 0.035)); f(0, 0.13, 0, h); f(w - 0.13, w, 0, h); for (const [a, b] of [[0, 0.16], [h / 2 - 0.06, h / 2 + 0.08], [h - 0.12, h]]) f(0.13, w - 0.13, a, b);
-  for (const [a, b] of [[0.16, h / 2 - 0.06], [h / 2 + 0.08, h - 0.12]]) for (const s of [1, -1]) { const g = face([[0.13, a], [w - 0.13, a], [w - 0.13, b], [0.13, b]], [], { u0: 0.13, su: w - 0.26, v0: a, sv: b - a }); if (s < 0) g.rotateY(Math.PI).translate(w, 0, 0); S.add(M.mosqueLeaf, g.translate(x0, 0, z + s * 0.012)); }
-}
 function court(M) {
   const S = new Bag(), A = J.arches.map((x) => ({ x, w: J.w, y0: J.f, spring: J.spring, apex: J.apex })), h = 2.62, y1 = J.f + h;
   S.add(M.paleBrick, face([[0, 0], [D, 0], [D, Q.h], [0, Q.h]], A.map((a) => arch({ ...a, y0: J.f + 0.001 }))));
   A.forEach((a, i) => { S.add(i === 1 ? M.mosqueNet : M.mosqueNavy, face([[a.x - a.w / 2 - 0.12, a.spring - 0.3], [a.x + a.w / 2 + 0.12, a.spring - 0.3], [a.x + a.w / 2 + 0.12, a.apex + 0.32], [a.x - a.w / 2 - 0.12, a.apex + 0.32]], [arch({ ...a, y0: a.spring - 0.3 })], { u0: a.x - PANEL.w / 2, su: PANEL.w, v0: PANEL.y0, sv: PANEL.h }).translate(0, 0, 0.012)); edge(S, M, a); S.add(M.paleBrick, reveal(arch(a), 0, -0.34));
-    const z = -0.24, w = J.w / 3; S.add(M.mosqueWood, box(a.x - a.w / 2, a.x + a.w / 2, y1, y1 + 0.2, z - 0.06, z + 0.06)); for (const s of [1, -1]) { const g = face(arch({ ...a, y0: y1 + 0.2 }), [], { u0: a.x - FAN.w / 2, su: FAN.w, v0: FAN.y0, sv: FAN.h }); if (s < 0) g.rotateY(Math.PI).translate(2 * a.x, 0, 0); S.add(M.mosqueFan, g.translate(0, 0, z + s * 0.012)); }
-    { const q = arch({ ...a, y0: y1 }), n = q.length; void n; for (let k = 1; k < 3; k++) S.add(M.mosqueWood, box(a.x - a.w / 2 + k * w - 0.03, a.x - a.w / 2 + k * w + 0.03, J.f, y1, z - 0.05, z + 0.05)); }
-    for (let k = 0; k < 3; k++) { const L = new Bag(), open = i === 1 && k === 1; leaf(L, M, w - 0.04, h - 0.03, 0, 0); for (const [m, G] of L.m) for (const g of G) S.add(m, open ? g.rotateY(Math.PI / 2).translate(a.x - w / 2 + 0.05, J.f + 0.02, z - 0.03) : g.translate(a.x - a.w / 2 + k * w + 0.02, J.f + 0.02, z)); }
+    doorway(S, M, a, -0.24, i === 1, i !== 1);
   });
+  for (const i of [0, 1]) wallLamp(S, M, (J.arches[i] + J.arches[i + 1]) / 2);
   hline(S, M, 0, D, Q.h - 0.5, Q.h - 0.38, 0.08); S.add(M.plinth, box(0, D, 0, J.f - 0.06, 0, 0.05)); S.add(M.plinth, box(0, D, J.f - 0.06, J.f, 0, 0.1)); return S;
 }
 function north(M) {   // local x from the east end: the same pale brick as the court side, tall windows in brown frames, a cooler on its stand, a downpipe (ap-mosque-2)

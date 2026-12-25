@@ -1,6 +1,6 @@
 // The prayer niche of the mosque, on the whole width of the second bay from the court (photo 3023-1 of 7 Jan 2026, straight on; its lower part near by on dh-mosque-mihrab, dh-mosque-wall): a niche of three flat sides
 // 1.86 m wide under a half dome of the same tile, its tip 4.1 m over the floor; round it an arch of glazed brick and a navy band 0.5 m broad whose tip stands at 4.8 m. The band is covered with white writing in three storeys: its end
-// is legible (NOTES.md, "The mosque, inside, pass 21"), the rest is not yet, so the ground alone stands here, with its thin tendrils. The framed print in the niche is left out.
+// is drawn (mihrab-words.js), the rest is too small on every picture, so the ground alone stands there, with its thin tendrils. The framed print in the niche is left out.
 import { BufferGeometry, Float32BufferAttribute, Group } from 'three';
 import { tilePainter } from '../../lib/shrine/tiles.js';
 import { shamsa } from '../../lib/shrine/ornament.js';

@@ -1,0 +1,29 @@
+The strip under the clock, tower's south face (row 184). Made 25 Dec 2026.
+Field 1880 x 400 units = 3.24 x 0.69 m. Module: tower-strip.js (WORDS, strokes, TIPS, SIZE, PEN, paintStrip as before).
+
+PICTURES
+The strip is on the south face only: the east face (os1355) has a dial and a row of eight ochre bars below it, the north side (ap-tower) a dial and such bars; the west face is on none of the pictures looked at.
+eitaa-3164-1 is the sharpest: field 450 x 100 real pixels, no glare. Laid flat over the four corners of the frame's inner black line. All strokes were measured on it.
+os1986, os1987 and IMG_3618 (same site, 2026/01, the frame after os1986): 440 to 510 pixels broad, but the sun's glare covers one half; used to see the left and right half a second time.
+os1355: 220 pixels; bl07, c2017-3: too small or the strip not in the picture.
+
+FIRST TEXT: the blessing, white, one line 15 units broad with a dark edge of 10
+All of it follows the photo, x 40 to 1840; nothing is our own. Of the photo's white 97 % lies within 4 units of ours and 99 % within 8; of ours 92 % and 99 %.
+New against the version before: the small upright over the word at x 1070 to 1310 (x 1095, y 38 to 162, head with barb like the others); every letter moved to its measured place (up to 30 units);
+no upright inside the heh (x 1571 to 1617: the original has two open cells, one above the other); its corners cut top right and bottom left; heads with the peak left and the barb right (before: a slanting foot to the left);
+the two dals with their peaked heads; the alif at x 678 passes behind the waw's tail and shows again below it (y 198 to 242); dark points at the free ends.
+Simplified: the small light spot inside the closed heads (four mims, the waw, the heh's cells) is shown as the ground's colour only; the grey mended place at x 430 to 470, y 20 to 110 is left out.
+Doubt: the head of the lam at x 1349 is the only one without a barb; the photo shows a plain slanted top there.
+After a blind reading (25 Dec 2026), looked up on eitaa-3164-1: the small upright between «على» and «محمد» (x 1095), the order ل ا ل of the uprights of «اللهم» (x 1821, 1755, 1685), the dip between ص and ل (x 1410) and the alif in two pieces
+behind the waw's tail (x 678) are all the tile's own and stay. Mended: the heads of the two dals, whose edges had a small notch.
+
+SECOND TEXT: small, yellow, in the ground. NOT READ, not drawn
+Seen without doubt: groups of upright bars, joined at the foot in places, over x 10 to 240, 520 to 690, 810 to 1050 (top), 480 to 745, 10 to 170, 1460 to 1570 (bottom) and in small gaps between. The right part above and round x 1550 to 1870 has none.
+Step from bar to bar 20 to 26 units, so a module of about 10 to 13 units: 2.5 to 3 real pixels across, and the picture stores its colour at half that sharpness. The other pictures have glare or blur on these places.
+Tries: 1. three signals (colour, yellow minus blue, light) enlarged; 2. the same place on os1986 and IMG_3618; 3. searching each group again elsewhere in the strip: likeness 0.43 to 0.79 (0.79 for a group of two bars only), plain ground reaches 0.37 to 0.56, and the one
+likely pair (x 65 to 150 and x 530 to 680) does not find each other at the same distance (497 one way, 450 the other), so nothing could be averaged; 4. bitmaps of short words on a module grid against decoys: at x 520 to 690 the name of God got 0.63 at best with one lam-lam form, while two bare bars got 0.94 and four bare bars 0.87; the same at x 10 to 240 (0.61 against 0.95).
+To the eye the groups at x 60 to 160 and 530 to 680 look like the name of God. That is an impression, not a proof. A photo with 1500 pixels or more over the strip (from the square, morning, no glare) would settle it.
+Until then: plain tiles of 10 units, colour going softly between the measured means, ochre where the original is yellow.
+
+COLOURS, measured on eitaa-3164-1 (medians), then brightened by 1.09 so that its white (#d9dcdc) becomes the white used here
+white #d9dcdc -> #eef0f4; edge #222a2e -> #212c38 (a little bluer, as os1355 and IMG_3618 show it; the photo is sharpened there); turquoise #71827a -> #7b8e85; beside the letters #6a7a7a -> #748686; yellow groups with their gaps #978c52 -> #a59959.

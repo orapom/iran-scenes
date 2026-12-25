@@ -52,6 +52,13 @@ export function carvedCorners(k = 1) {
   const S = 330 * k, P = tilePainter({ W: Math.round(FRAME.w * S), H: Math.round(FRAME.h * S), w: FRAME.w, h: FRAME.h, seed: 37 }), R = P.rect, o = { ground: '#6a6a6a', line: '#d8d8d8', line2: '#a8a8a8', cols: ['#eeeeee', '#c8c8c8', '#f8f8f8'], grid: false, weight: 1.3 };
   P.fill(R(0, 0, FRAME.w, FRAME.h), '#bdbdbd'); for (const x of [0.03, FRAME.w - 0.21]) arab(P, R(x, 0.2, x + 0.18, FRAME.h - 0.16), { ...o, rep: 0.36 }); arab(P, R(0.24, FRAME.h - 0.14, FRAME.w - 0.24, FRAME.h - 0.03), { ...o, rep: 0.3 }); arab(P, R(0.25, 2.5, FRAME.w - 0.25, FRAME.h - 0.2), { ...o, rep: 0.62, weight: 1.6 }); return P.cv;
 }
+// lays the light of a height picture on a coloured one, as from above left: the slope along that way, brighter or darker than the middle
+export function emboss(g, height, step, much) {
+  const W = height.width, H = height.height, h = height.getContext('2d').getImageData(0, 0, W, H).data, I = g.getImageData(0, 0, W, H), d = I.data, s = Math.max(1, Math.round(step)), at = (x, y) => h[(Math.min(H - 1, Math.max(0, y)) * W + Math.min(W - 1, Math.max(0, x))) * 4];
+  for (let y = 0, i = 0; y < H; y++) for (let x = 0; x < W; x++, i += 4) { const e = (at(x + s, y + s) - at(x - s, y - s)) / 255, k = 1 + much * Math.max(-0.62, Math.min(0.4, e)) - 0.12 * much * (1 - h[i] / 255); d[i] *= k; d[i + 1] *= k; d[i + 2] *= k; } g.putImageData(I, 0, 0);
+}
+// one strand of the twisted marble rolls: u + v is the place across it, dark in the groove, pale on the ridge (bl11)
+export function ropeMarble() { const n = 128, [c, g] = canvas(n, n), I = g.createImageData(n, n), R = rng(8), N = Array.from({ length: n }, () => R()); for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const t = ((x + (n - y)) % n) / n * 2 * PI, q = 0.5 + 0.5 * Math.cos(t), l = 0.6 + 0.4 * Math.pow(q, 0.55) + (Math.sin(t) > 0 ? -0.05 : 0.05) + (N[y] - 0.5) * 0.05, i = (y * n + x) * 4; I.data[i] = 226 * l; I.data[i + 1] = 226 * l; I.data[i + 2] = 208 * l; I.data[i + 3] = 255; } g.putImageData(I, 0, 0); return tex(c); }
 // one leaf, 0.76 x 2.25 m: in a frame of navy cartouches with fine white writing-like scrolls (their words are not legible: scrolls) a sunk field of silver flowers, on it a lobed gilt shield with enamels: small, large, small
 export function goldLeaf(k = 1) {
   const w = 0.76, h = 2.25, P = tilePainter({ W: Math.round(460 * k), H: Math.round(1362 * k), w, h, seed: 41 }), R = P.rect, g = P.g; P.fill(R(0, 0, w, h), '#a87a26');

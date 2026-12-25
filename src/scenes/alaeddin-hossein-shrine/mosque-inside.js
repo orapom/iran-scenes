@@ -10,6 +10,7 @@ import { roomLight, sheet } from './room-kit.js';
 import { inside } from './inside.js';
 import { FAN_IN, brickTex, fanIn, kiteTex, leafIn, onyxTex, rugTex, starWindow, stoneTex } from './mosque-in-sheets.js';
 import { mihrab } from './mosque-mihrab.js';
+import * as MW from './mihrab-words.js';
 import { pulpit, screen, shelves } from './mosque-things.js';
 
 export const meta = {
@@ -38,6 +39,8 @@ export function build(ctx) {
   const toN = (g) => g.translate(Q.x0, 0, Q.z0), toS = (g) => g.rotateY(Math.PI).translate(Q.x1, 0, Q.z1), toW = (g) => g.rotateY(Math.PI / 2).translate(Q.x0, 0, Q.z1), toE = (g) => g.rotateY(-Math.PI / 2).translate(Q.x1, 0, Q.z0);
   side(W, n, 4, toN); side(W, [...s, { x: W - 1.5 * bx, w: 1.86, y0: fl, spring: y(3.3), apex: y(4.1) }], 4, toS); side(D, w, 3, toW); side(D, e, 3, toE);
   mihrab((m, g) => B.add(m, toS(g)), R, { brick, onyx: dado }, W - 1.5 * bx, fl, arch(bay(W, 4, 2), 14));
+  // the end of its writing, over the left foot: the line runs downward, the letters' tops outward
+  const endAt = [W - 1.5 * bx - 1.4, y(1.225 + MW.W / 2), 0.109], end = MW.words(ctx, R.mat(null, {})), endG = new Group(); B.add(R.mat(MW.ground(), {}), toS(MW.plate().rotateZ(Math.PI / 2).translate(...endAt))); end.rotation.z = Math.PI / 2; end.position.set(...endAt); end.position.z += 0.002; endG.add(end); endG.rotation.y = Math.PI; endG.position.set(Q.x1, 0, Q.z1);
   // the slender windows of the long walls: coloured stars in brown casements, deep in the wall (2543-1, dh-mosque-wall)
   const glass = (h, set) => { const O = arch(h, 12), H = h.apex - h.y0, z = -0.3; B.add(brick, set(reveal(O, 0, z))); B.add(R.mat(starWindow(h.w, H, h.spring - h.y0), { glow: 1.15 }), set(face(O, [], { u0: h.x - h.w / 2, su: h.w, v0: h.y0, sv: H }).translate(0, 0, z))); B.add(wood, set(moulding(arch({ ...h, w: h.w - 0.1, apex: h.apex - 0.05, y0: h.y0 + 0.03 }, 12), 0.05, 0.05).translate(0, 0, z))); for (const x of h.w > 1 ? [-1, -0.33, 0.33, 1] : [-1, 0, 1]) B.add(wood, set(box(h.x + x * (h.w / 2 - 0.03) - 0.026, h.x + x * (h.w / 2 - 0.03) + 0.026, h.y0, h.spring + 0.02, z, z + 0.06))); for (const q of [h.y0 + 0.03, h.spring]) B.add(wood, set(box(h.x - h.w / 2, h.x + h.w / 2, q - 0.035, q + 0.035, z, z + 0.065))); B.add(dado, set(box(h.x - h.w / 2, h.x + h.w / 2, h.y0 - 0.02, h.y0 + 0.004, z, 0.04))); };
   for (const h of n) glass(h, toN); for (const h of s) glass(h, toS);
@@ -67,5 +70,5 @@ export function build(ctx) {
     screen(add, R, [Q.x0 + 0.75, Q.z0 + 0.25], [Q.x0 + 0.75, Q.z0 + 3.75], y, { h: 2.02, n: 5, frame: '#8f9296', low: '#8c8d8c', high: '#c9c4bb', glass: true, at: 0.95 }); screen(add, R, [Q.x0 + 0.55, Q.z1 - 0.3], [Q.x0 + 0.55, Q.z1 - 2.9], y, { h: 2.3, n: 3, frame: '#2b2724', low: '#c07a3c', high: '#c98343', at: 1.2 });
     for (const [x, s] of [[m - bx / 2, 1], [m + bx / 2, 1]]) B.add(dark, box(x - 0.17, x + 0.17, y(2.55), y(3.12), Q.z1 - deep - 0.36, Q.z1 - deep - 0.06)); for (const z of [Q.z0 + bz, Q.z0 + 2 * bz]) B.add(dark, box(Q.x1 - deep - 0.34, Q.x1 - deep - 0.06, y(2.55), y(3.1), z - 0.17, z + 0.17)); }
   { const z = Q.z0 + 1.5 * bz, x = Q.x1 - 0.12; B.add(R.mat(null, { col: '#9a9c9c' }), box(x - 0.07, x, y(1.12), y(2.02), z - 0.78, z + 0.78)); B.add(dark, box(x - 0.08, x - 0.07, y(1.2), y(1.94), z - 0.7, z + 0.7)); B.add(wood, box(x - 0.7, x - 0.2, y(0.7), y(0.75), z - 0.6, z + 0.6)); for (const s of [-0.55, 0.55]) B.add(wood, box(x - 0.65, x - 0.25, y(0), y(0.7), z + s - 0.03, z + s + 0.03)); }
-  void X; const G = new Group(), f = F.group(false), g = B.group(false); G.name = 'mosque-in'; G.add(g, f); G.userData = { box: [Q.x0, Q.x1, Q.f, y(top), Q.z0, Q.z1], floor: f, walls: g }; return G;
+  void X; const G = new Group(), f = F.group(false), g = B.group(false); G.name = 'mosque-in'; G.add(g, f, endG); G.userData = { box: [Q.x0, Q.x1, Q.f, y(top), Q.z0, Q.z1], floor: f, walls: g }; return G;
 }

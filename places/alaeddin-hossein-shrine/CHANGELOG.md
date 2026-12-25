@@ -2,6 +2,14 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-25: pass 25, first step: mosque's doors, the porch's doorway, porticos, clock tower
+- **Review that opened the pass:** `reviews/2026-12-25-scores-after-pass24.md` (independent worker, 33 parts). Two judges who did not know which was new saw 11 places, live against new in random order: the new one better in all 11, by both.
+- **Mosque:** the three court doorways built anew after the photo (deep star lattice, flower board, wall lamps: `mosque-doors.js`); inside, the writing round the prayer niche is read (2:255 to 257 and the closing sentence) and its last metre drawn (`mihrab-words.js`).
+- **Great iwan:** twisted marble rolls and raised leaf work round the doorway, finer enamel over it. **Porticos:** the tile's scrollwork in open circles at the photo's scale (`spiral-field.js`), the navy curtain in the gilt end door.
+- **Clock tower:** new dial and frame, the lettered strip drawn anew after three photos, both star tiles nearer to the photo, green rims to the screens; the sign box on its base is taken away: no picture since January 2026 has it.
+- **Review's point 9** (brick building behind the tower, mh-16): it stands (`arcade.js`, windows in three lights with pierced panels over them) and shows from the court between trees and roof.
+- **Left:** newly read writing is being drawn (halls' south face, west face's right half, great hall's bays, great iwan's back wall); mirror work, streets' columned gateway.
+
 ## 2026-12-25: pass 24, fifth and last step: sura 76 on the halls' south face
 - **Reviewed by:** five blind readers in turn (`reviews/2026-12-25-pass24-read-back-3.md`); two judges against the old band: 4.3 / 3.0 before, 7.0 / 6.8 after (realism / accuracy).
 - **Halls, east wing:** the basmala and 76:1 to 76:10 drawn whole, all 84 words apart and legible, dense like the band it goes on into (`letters/insan-wing.draw`, `side-band.js`); it replaces small knotted letters of a typeface. Strokes of 14 words follow the photo, the rest is ours by order and place.

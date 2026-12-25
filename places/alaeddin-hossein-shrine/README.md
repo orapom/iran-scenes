@@ -37,7 +37,7 @@ left. The eye is 3.2 m up so that the entrance cabins hide less of the lower arc
 | dome from inside | `inner-dome.js` | sixteen panels, crossing ribs |
 | zarih | `zarih.js`, `zarih-lattice.js` (the grilles, bl00), `zarih-sheets.js`, `zarih-words.js` (all its writing), `tomb-env.js` (the room its metal mirrors), `letters/zarih-ovals.js`, `letters/zarih-cloth.js`, `letters/paths-in.js` | beaten gold and silver from painted heights (light and colour), grilles, enamelled doors, sura al-Insan |
 | chandeliers | `crystal.js` | bead sheets on turned shapes, candle arms |
-| side porticos | `porticos.js`, `porticos-kit.js`, `portico-sheets.js` | low coved ceilings with a sun, wall panels, rope arches under flat-topped walls, gilt tympanum (bl14 west, ls27) |
+| side porticos | `porticos.js`, `porticos-kit.js`, `portico-sheets.js`, `spiral-field.js`, `portico-curtain.js` | low coved ceilings with a sun, wall panels, rope arches under flat-topped walls, gilt tympanum (bl14 west, ls27) |
 | way from the porch into them, shoe desks | `porch-mouth.js`, `shoe-desk.js` | tiled bracket, brick arch, star strip; carved desk in the west, boarded store in the east (bl14, mh-04) |
 | cut tile of porch and upper galleries | `ring-stars.js` | rosettes, bands, zigzags, suns read off c2018 at 6000 px and bl14 |
 | fine scrolls of tiles and carpets | `khatai.js`, `portico-sheets.js` | spirals packed into a field, blossoms stamped along them, mirrored (ls27, bl14) |
@@ -52,7 +52,7 @@ left. The eye is 3.2 m up so that the entrance cabins hide less of the lower arc
 | great hall | `south-hall.js`, `hall-vaults.js`, `hall-south-wall.js`, `crisp-mirror.js` | vaults, ribs and capitals repeated |
 | mirror glass of all rooms | `mirror-glass.js`, `rooms-seen.js`, `rooms-seen/`, `room-probe.js`, `make-rooms-seen.mjs` | every pane looks into a picture of its own room, taken out of this scene; run the maker again after a greater change of a room |
 | curtain, furniture, people | `kilim.js`, `furnish.js`, `pilgrims.js` | shared people library |
-| mosque | `mosque.js`, `mosque-sheets.js`, `buildings.js` | mh-05, ap-mosque-1, ap-mosque-2 |
+| mosque | `mosque.js`, `mosque-doors.js`, `mihrab-words.js`, `mosque-sheets.js`, `buildings.js` | mh-05, ap-mosque-1, ap-mosque-2 |
 | seminary, library, museum | `seminary.js`, `seminary-cell.js` (the cells' fronts, eitaa-2404-9, eitaa-1474-1), `seminary-corner.js` (both cut corners), `seminary-bay.js`, `seminary-front.js`, `seminary-sheets.js`, `library.js`, `books.js`, `museum.js` | the shrine's own film, mh-16, dh-seminary-corner, dh-seminary-face, v-N71oR-cell |
 | seminary's garden, its night light | `garden.js`, `garden-light.js` | ap-seminary-1, ap-seminary-2; real leaves, lamps worked out in the shader |
 | dome's base and drum | `octagon-sheet.js`, `drum-sheet.js` | c2015-minaret at 4966 px: square Kufic set tile by tile, star arches, roses and lotus |
@@ -65,7 +65,7 @@ left. The eye is 3.2 m up so that the entrance cabins hide less of the lower arc
 | rooms on no picture | `rooms.js`, `north-hall.js`, `tower-works.js`, `water-coolers.js`, `room-kit.js`, `rooms-plan.js` | shells true to the outside, contents assumed; light by place in the shader, no lamps |
 | written bands | `minaret-bands.js`, `sheets.js`, `side-band.js`; `letters/foot-draw.py` (the minarets' lower bands, drawn), `letters/lay.py` (places read on the photos), `letters/bake-bands.py` | the shared thuluth of `src/lib/script/`, words and parts of words where the photos show them |
 | star work, iron gates | `zellige.js`, `gate-leaf.js` | twelve-pointed girih by polygons in contact; rods as crossed strips (bl14, bl09) |
-| clock tower | `clock-tower.js`, `board.js` | open arches with pierced screens, tiles, clocks, boarded room; the sign box after mh-16 |
+| clock tower | `clock-tower.js`, `tower-dial.js`, `letters/tower-strip.js` | open arches with pierced screens, tiles, dials, lettered strip, boarded room; the sign box is gone since January 2026 |
 | great hall's end walls: band, name, arches, knots, carved dado | `hall-ends.js`, `letters/ala.draw`, `letters/hall-ala.js` | dh-hall-end, dh-hall-end-whole |
 | great hall's south bays: recesses, tile linings, ledges with verses; piers' strapwork | `hall-bays.js`, `hall-south-wall.js` | dh-hall-bays, dh-hall-bays-wide |
 | strip under the tower's clock | `letters/tower-strip.js`, `clock-tower.js` | dh-tower-strip, dh-tower-strip-left, dh-tower-day |
