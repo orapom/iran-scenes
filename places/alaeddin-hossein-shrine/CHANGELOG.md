@@ -2,6 +2,15 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-25: pass 25, fourth and last step: the side faces by night, beaten gold, the east court's asphalt
+- **Reviewed by:** two judges who did not know which was new, seven places live against new: 4.0 / 4.4 before, 4.6 / 5.4 after (realism / accuracy; `reviews/2026-12-25-pass25-night-gold-judged.md`).
+- **By night:** the east and west faces and the halls' wings stand in cool white light instead of brown dusk, their long bands are legible, a green lamp burns in each upper gallery, light falls out of the iwans on the stone (os1183; the east face by analogy).
+- **Side iwans' gilt doors:** the sheet is crowded with curling leaves and roses, slightly uneven, brown in the hollows, pale on the crests; the middle column beaten too (`iwan-gold-door.js`).
+- **East court:** the asphalt ends in a soft worn line with a dusty lip instead of a ruler's edge; the yard's gate has ribbed leaves on a frame, a brace, hinges and a bolt.
+- **Frame times** level with the live page: opening view 5.3 ms by day, 5.8 by night (chip).
+- **The opening review's ten points:** done: 6 in part (west face's texts, iwans), 10. In part: 2 and 3 (small gain), 7 and 8 (porticos' tile only). Stood already: 9; 4 stands in the square and side street, outside the scores' own frame. 1 and 5 are the scores' cameras, not ours to change.
+- **Left after pass 25:** `briefs/HANDOVER.md`: five drawings no reader has passed, tile without gloss or wear, minarets' and long walls' muqarnas, mirror work still too even, porch galleries' tile scale.
+
 ## 2026-12-25: pass 25, third step: the side iwans' back walls and gilt doors, sura 62 on the west face
 - **Reviewed by:** two judges who did not know which was new, eight places live against new: 4.0 / 3.9 before, 4.7 / 5.5 after (realism / accuracy); the iwans better in every picture (`reviews/2026-12-25-pass25-iwans-judged.md`); blind readers for every text (`reviews/2026-12-25-pass25-read-back.md`).
 - **Side iwans:** each has its own back wall now, measured on the photos: bright turquoise tile, navy lunette with gilt vases round the pierced window, star discs and lobed medallions in the east, crosslets in the west (`iwan-wall.js`); beaten gilt doors with blue enamels in a pointed arch (`iwan-gold-door.js`) instead of plain brown ones. The framed permission to enter hangs in the west iwan, where it belongs.

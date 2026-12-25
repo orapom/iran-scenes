@@ -99,7 +99,8 @@ left. The eye is 3.2 m up so that the entrance cabins hide less of the lower arc
 | site map | `sitemap.js` | shared library |
 
 ## Day and night
-By night the walls are dim, the upper galleries bright green, the great iwan white, the dome orange, the balconies red inside, the
+By night the east and west faces and the halls' wings stand in cool white light with a green lamp in each upper gallery (os1183; since pass 25).
+The front's walls are dim, the upper galleries bright green, the great iwan white, the dome orange, the balconies red inside, the
 greeting red: the night of c2018. The lines of small lamps round the arches are from bl15, a different night (there the dome is
 white); they belong to the building, so they stay. Inside, the lamps burn day and night; only the windows change.
 
@@ -130,6 +131,7 @@ white); they belong to the building, so they stay. Inside, the lamps burn day an
 - No plan of the building was found; no source tells of a basement.
 
 ## Frame time
+Pass 25, fourth step, 25 Dec 2026, load 7 to 12, in turn with the live version, the chip's least: opening view 5.3 by day (5.4) and 5.8 by night (5.8), before the west face by night 7.7 (7.8).
 Pass 24, fourth step, 25 Dec 2026, 05:46, load 5 to 14, in turn with the live version, the chip's least: opening view 5.3 by day (5.3) and 5.7 by night (5.7), court 8.1 (8.1), great hall 5.1 (5.0), tomb chamber 7.1 (7.0), east side 4.4 (4.4); whole frame 8 to 18 ms in both: no difference.
 
 Pass 22, second step, 23:11, load 4 to 7, in turn with the first step (live): tomb chamber 7.7 and 7.3 against 6.7 and 7.3, halls of piers 6.1 and 5.1 against 5.6 and 5.1, great hall 8.6 and 8.3 against 9.4 and 7.6 (the chip's least).

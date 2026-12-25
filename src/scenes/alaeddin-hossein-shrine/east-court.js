@@ -1,6 +1,7 @@
 // The east court (satellite pictures; from the ground v-kwn93s7-48..114, bl18; from the air v-jKi5c-12, -282, v-v7203t2-155, v-vwb408k-105.2):
 // pale screed with darker asphalt in its northern part, low white walls that turn corners, the ring of the Fatimiyya tent (fatimiyya-tent.js), the brick
 // terrace with its white house behind the iron fence, trees, lamps, and the sheet wall on posts toward the street.
+import { rng } from '../../tex.js';
 import { BoxGeometry, CylinderGeometry, Group, LatheGeometry, Vector2 } from 'three';
 import { shared } from './context.js';
 import { Bag, box } from './kit.js';
@@ -18,9 +19,11 @@ export const meta = {
   budget: { tris: 60000 },
 };
 export const COURT_LAMPS = [[32.6, -21, 9.5], [38, -47.6, 9.5], [47.4, 2.4, 9], [40.6, -86, 9.5]];
+// asphalt laid by hand over concrete ends in a crumbling line, with a thinner, dustier lip before it
+function ragged(P, a, seed) { const R = rng(seed), O = []; P.forEach(([x, z], i) => { const [u, v] = P[(i + 1) % P.length], L = Math.hypot(u - x, v - z), n = Math.max(1, Math.round(L / 0.11)), nx = (v - z) / L, nz = (x - u) / L, f = [R() * 6, R() * 6, R() * 6]; for (let k = 0; k < n; k++) { const t = k / n * L, e = Math.min(1, t, L - t), q = e * a * (Math.sin(t * 0.9 + f[0]) + 0.5 * Math.sin(t * 2.3 + f[1]) + 0.3 * Math.sin(t * 5.7 + f[2]) + (R() - 0.5) * 0.5); O.push([x + (u - x) * k / n + nx * q, z + (v - z) * k / n + nz * q]); } }); return O; }
 export function build(ctx) {
   const { M } = shared(ctx), B = new Bag('east-court'), F = new Bag('east-court-floor'), S = new Bag('east-court-solid'), G = new Group(); G.name = 'east-court';
-  F.add(M.screed, field(EAST_COURT)); for (const p of DARK) F.add(M.asph, field(p, 0.006)); F.add(M.pavers, field([[28, 36.4], [28, 19.4], [36.5, 19.4], [36.5, 36.4]], -0.004));
+  F.add(M.screed, field(EAST_COURT)); for (const [i, p] of DARK.entries()) { F.add(M.asphalt, field(ragged(p, 0.09, 11 + i), 0.004)); F.add(M.asph, field(ragged(p, 0.05, 31 + i), 0.008)); } F.add(M.pavers, field([[28, 36.4], [28, 19.4], [36.5, 19.4], [36.5, 36.4]], -0.004));
   // the edge between pale stone and screed: a worn kerb stone let into the ground; the gutter along the halls
   F.add(M.strip, box(27.9, 28.15, -0.05, 0.008, -8.5, 19.4)); F.add(M.render, box(26.9, 27.12, -0.05, 0.01, -90, -8.5)); F.add(M.white, box(35, 36.6, -0.02, 0.012, -32.6, -31.2));
   for (const L of LOW) wall(S, M.white, L, 0, 0.52, 0.35, M.render);

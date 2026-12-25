@@ -7,19 +7,21 @@ import { canvas } from './sheets.js';
 export const meta = {
   id: 'alaeddin-hossein-shrine/night-pools', name: { fa: 'نور چراغ‌ها بر سنگ‌فرش', en: 'Pools of lamplight on the paving' },
   kind: 'material', place: 'alaeddin-hossein-shrine', made: 'code',
-  size: { w: 96, d: 96, h: 0 },
+  size: { w: 128, d: 128, h: 0 },
   sources: ['reference photos nd15, c2018 (SOURCES.md)'],
   budget: { tris: 0, textures: 1 },
 };
-const X0 = -46, Z0 = 6, SPAN = 96;
+const X0 = -46, Z0 = -26, SPAN = 128;
 // x, z, reach across, reach along, colour, strength
 const LAMPS = [
   [-22.5, 40, 12, 13, '255,214,160', 0.5], [13.4, 47.5, 13, 14, '255,214,160', 0.5], [-24, 74, 13, 13, '255,214,160', 0.42], [24, 78, 13, 13, '255,214,160', 0.42], [35, 24, 10, 10, '255,214,160', 0.4], [-3, 60, 26, 20, '255,206,160', 0.13], [-2, 86, 26, 16, '255,210,170', 0.3], [-16, 82, 6, 6, '255,206,150', 0.35], [-4, 82, 6, 6, '255,206,150', 0.35], [16, 90, 12, 10, '255,206,150', 0.35], [-26, 91, 12, 9, '255,206,150', 0.35],
   [-8.4, 35.4, 4.6, 3.6, '255,196,120', 0.95], [-8.4, 39.5, 5.6, 5.5, '255,190,116', 0.6], [-8.4, 31, 5, 4.5, '255,196,120', 0.45], [1.0, 38, 1.5, 2.6, '255,226,180', 0.85], [-18, 38, 1.9, 2.2, '255,226,190', 0.4], [2.2, 35.8, 3.2, 3.2, '255,224,176', 0.5], [10.3, 35.8, 3.2, 3.2, '255,224,176', 0.45],
   [0, 13.8, 3.6, 7, '220,236,255', 0.95], [-4.78, 13.2, 2.4, 4.4, '228,242,248', 0.7], [4.78, 13.2, 2.4, 4.4, '228,242,248', 0.7], [-8.72, 13.2, 2.4, 4.4, '228,242,248', 0.7], [8.72, 13.2, 2.4, 4.4, '228,242,248', 0.7], [0, 18, 20, 12, '230,232,240', 0.3],
+  // the side iwans' white light falls out on the stone, and the floodlight on the halls' eave lights the corner before the west face (os1183)
+  [-16.6, -0.45, 6.5, 4.4, '222,236,255', 0.85], [16.6, -0.45, 6.5, 4.4, '222,236,255', 0.85], [-22, 2, 17, 15, '222,232,255', 0.42], [20, 3, 11, 13, '222,232,255', 0.25],
 ];
 export function poolSheet() {
-  const N = 384, k = N / SPAN, [c, g] = canvas(N, N); g.fillStyle = '#000'; g.fillRect(0, 0, N, N); g.globalCompositeOperation = 'lighter';
+  const N = 512, k = N / SPAN, [c, g] = canvas(N, N); g.fillStyle = '#000'; g.fillRect(0, 0, N, N); g.globalCompositeOperation = 'lighter';
   for (const [x, z, a, b, col, s] of LAMPS) { g.save(); g.translate((x - X0) * k, (z - Z0) * k); g.scale(a * k, b * k); const q = g.createRadialGradient(0, 0, 0, 0, 0, 1); for (let i = 0; i <= 8; i++) { const t = i / 8; q.addColorStop(t, `rgba(${col},${(s * Math.pow(1 - t * t, 2) / (1 + 2.2 * t * t)).toFixed(3)})`); } g.fillStyle = q; g.fillRect(-1, -1, 2, 2); g.restore(); }
   const t = new CanvasTexture(c); t.wrapS = t.wrapT = ClampToEdgeWrapping; t.flipY = false; return t;
 }

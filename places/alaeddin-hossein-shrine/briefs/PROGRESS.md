@@ -706,3 +706,8 @@ METHOD: mirror work: single coloured glints and less contrast between frames and
 09:58 P25 side iwans' back walls and gilt doors built (iwan-wall.js, iwan-gold-door.js), vault and side panels turquoise; sura 112 (west) and the hadith on prayer (east) read back without fault (read9) and hung; m64 and ms still drawing
 10:40 P25 west band and iwan rounds read back (read9, read11), judges on iwans 4.0/3.9 to 4.7/5.5, door's arch pointed, unseen list anew, culling, jumps, walk, frame times, day, night, phone sound; publishing third step
 10:43 P25 third step published eacf6dd4, looked at live day and night; one more round for south-112 (m113 mends, read14 reads)
+10:50 P25 south-112 read a third time, not passed: stays plain; records published c68c539a; server stopped, build and old pictures removed
+10:50 P25 handover written
+10:55 P25 fourth run begun from HANDOVER.md
+11:50 P25 fourth run: side faces lit by night after os1183, gilt sheet, east court's edge and gate; judges 4.0/4.4 to 4.6/5.4; culling, jumps, walk sound; frame times level
+METHOD: before relighting a face by night, look for a dusk photo of that very side in the shrine's own site list: one picture settled lamp colours of tile, galleries and paving at once; +0.6/+1.0 for 25 minutes (four lines of light, no geometry)

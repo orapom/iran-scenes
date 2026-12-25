@@ -13,6 +13,8 @@ import FAR from './letters/east-band.far.js';
 import WEST from './letters/west-jumua.far.js';
 import WING from './letters/insan-wing.far.js';
 
+// by night the court's white lamps reach the bands from below (os1183)
+const NIGHT = { from: 'below', color: '#dbe5ff', strength: 1, out: 1.6, off: 1.4 };
 export const meta = {
   id: 'alaeddin-hossein-shrine/side-band', name: { fa: 'کتیبهٔ نمای شرقی', en: 'The inscriptions of the east face' },
   kind: 'inscription', place: 'alaeddin-hossein-shrine', made: 'code',
@@ -38,15 +40,15 @@ export function wingBandSheet(k = 1) {
 // the west face's band, sura 62, drawn after the flat picture of 2020 and a night photo (letters/west-jumua.draw): from the halls to «بئس مثل القوم» (62:5), and at the minaret the basmala and the beginning of 62:1.
 // What lies between, 5.3 m, no picture shows word by word: plain ground
 export function westBand(ctx) {
-  const G = new Group(), [y0, y1] = SIDE.band; G.name = 'west-band'; for (const [id, w, z] of [['west-jumua-left', 10.679, 11.5 - (T1 - 0.02 - 10.679 / 2)], ['west-jumua-right', 1.828, 8.906]]) { const m = inscription(ctx, { from: () => import('./letters/west-jumua.js'), far: WEST, id, look: 'tile', ink: '#eceef4', signs: '#a9b0d2', ground: '#1f2050', edge: ['#17183e', 0.0015], width: w, height: 0.7124, frame: [], near: 60, calm: 0.12, rough: 0.32, env: 0.4 }); m.rotation.y = -Math.PI / 2; m.position.set(-SIDE.x - 0.014, (y0 + y1) / 2, z); G.add(m); } return G;
+  const G = new Group(), [y0, y1] = SIDE.band; G.name = 'west-band'; for (const [id, w, z] of [['west-jumua-left', 10.679, 11.5 - (T1 - 0.02 - 10.679 / 2)], ['west-jumua-right', 1.828, 8.906]]) { const m = inscription(ctx, { from: () => import('./letters/west-jumua.js'), far: WEST, id, look: 'tile', ink: '#eceef4', signs: '#a9b0d2', ground: '#1f2050', edge: ['#17183e', 0.0015], width: w, height: 0.7124, frame: [], near: 60, calm: 0.12, rough: 0.32, env: 0.4, lit: NIGHT }); m.rotation.y = -Math.PI / 2; m.position.set(-SIDE.x - 0.014, (y0 + y1) / 2, z); G.add(m); } return G;
 }
 export function longBand(ctx) {
-  const w = 17.8, m = inscription(ctx, { from: () => import('./letters/east-band.js'), far: FAR, id: 'insan', look: 'tile', ink: '#eceef4', signs: '#a9b0d2', ground: '#1f2050', edge: ['#17183e', 0.0015], width: w, height: 0.7124, frame: [], near: 60, calm: 0.12, rough: 0.32, env: 0.4 }), [y0, y1] = SIDE.band;
+  const w = 17.8, m = inscription(ctx, { from: () => import('./letters/east-band.js'), far: FAR, id: 'insan', look: 'tile', ink: '#eceef4', signs: '#a9b0d2', ground: '#1f2050', edge: ['#17183e', 0.0015], width: w, height: 0.7124, frame: [], near: 60, calm: 0.12, rough: 0.32, env: 0.4, lit: NIGHT }), [y0, y1] = SIDE.band;
   m.rotation.y = Math.PI / 2; m.position.set(SIDE.x + 0.014, (y0 + y1) / 2, 11.5 - (T1 - 0.02 - w / 2)); return m;
 }
 // the halls' south face, east wing: the basmala and 76:1 to 76:10, from the panel of scrolls to the inner corner, where longBand goes on (letters/insan-wing.draw: which strokes follow the photo and which are ours)
 export function wingBand(ctx) {
-  const w = 10.23, m = inscription(ctx, { from: () => import('./letters/insan-wing.js'), far: WING, id: 'insan-wing', look: 'tile', ink: '#eceef4', under: { dim: '#a9b0d2' }, ground: '#1f2050', edge: ['#17183e', 0.0015], width: w, height: 0.66, frame: [], near: 60, calm: 0.12, rough: 0.32, env: 0.4 });
+  const w = 10.23, m = inscription(ctx, { from: () => import('./letters/insan-wing.js'), far: WING, id: 'insan-wing', look: 'tile', ink: '#eceef4', under: { dim: '#a9b0d2' }, ground: '#1f2050', edge: ['#17183e', 0.0015], width: w, height: 0.66, frame: [], near: 60, calm: 0.12, rough: 0.32, env: 0.4, lit: NIGHT });
   m.position.set(SIDE.x + 0.12 + w / 2, 11.31, HALL.z0 + 0.028); return m;
 }
 // in the wall's own frame (sides.js): x along the wall from the minaret, the face at z = 0
