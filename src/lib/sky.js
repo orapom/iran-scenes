@@ -15,6 +15,7 @@ import { makeStars } from './sky/stars.js';
 import { makeClouds, SHAPE } from './sky/clouds.js';
 import { weatherFor, mulberry, PRESETS, WEATHERS, presetOf, MODES } from './sky/presets.js';
 import { makeGrade } from './sky/grade.js';
+import { roomField } from './sky/rooms.js';
 import { HEADINGS } from './sky/headings.js';
 import { darknessOf, nightSky, DARKNESS, BORTLE } from './sky/darkness.js';
 import { makeWeather, resolveWeather } from './weather.js';
@@ -141,7 +142,8 @@ function makeDriver(clock, st, P) {
   let hazeNow = 0;
   const air = newAir(), tmpC = new Color(), tmpC2 = new Color();
   const gradeU = { value: new Color(1, 1, 1) };
-  const scan = makeGrade(gradeU); scan(scene); let scanT = 0;
+  const rooms = opt.rooms ? (opt.rooms.uniforms ? opt.rooms : roomField(opt.rooms)) : null;   // rooms the hour's colour hardly gets into (sky/rooms.js)
+  const scan = makeGrade(gradeU, rooms); scan(scene); let scanT = 0;
 
   // the engine's sky dome gets the real sky's material; its four drifting clouds and old star sphere are hidden
   const sMat = skyMaterial(air); sMat.uniforms.cityCol.value.copy(cityCol); const oldSky = skyDome.material; skyDome.material = sMat;
@@ -432,7 +434,7 @@ function makeDriver(clock, st, P) {
     },
     jump(theme) { clock.jump(theme); },
     dispose() {
-      skyDome.material = oldSky; B.moon.material = oldMoonMat; W.dispose(); drv.onDispose?.();
+      skyDome.material = oldSky; B.moon.material = oldMoonMat; W.dispose(); rooms?.dispose(); drv.onDispose?.();
     },
   };
   // light on a cloud at a height that sees the sun at `alt`: direct sunlight (reddening low), sky light from around

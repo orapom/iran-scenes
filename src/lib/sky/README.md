@@ -48,6 +48,24 @@ Optional, for a scene that wants more:
 - `sky: { light, trueHeight: true }` (22 Dec 2026): the light keeps the drawn body's side but comes from as high as the body
   really stands. The sky draws a high sun lower to keep it in the picture (13° drawn, 45° real in one scene), and a light
   that low leaves a walled court in shade at noon. For scenes with walled courts; without it nothing changes.
+- `sky: { rooms: [...] }` returned from `build` (25 Dec 2026, `rooms.js`): **rooms keep their own light.** The hour's colour is the colour of the light under the
+  open sky; inside, under lamps, it turned silver brown and white shirts orange before sunset, and blue after it. Name the rooms and where they open to the sky:
+  ```js
+  sky: { rooms: [
+    { box: [x0, y0, z0, x1, y1, z1], open: [[x0, y0, z0, x1, y1, z1], ...] },   // the air inside, wall face to wall face; its doors and windows to the OPEN AIR, flat boxes
+    { poly: [[x, z], ...], y: [y0, y1], open: [...], in: 0.3 },                  // any outline (turned, six-sided, a ring of a dome); in: how much of the hour gets to its far end (0.2)
+  ] }
+  ```
+  - It goes by the point drawn, not by the visitor: a court seen from a room and a room seen from the court are both right. Near an opening the outer light takes over, as much as a
+    disc of that size gives at that distance (1 / (1 + πd² / area), and less from the side: the wall beside a door hardly sees it). Doors from room to room are not `open`; give the doorway's own depth as a small box if its reveal should count as inside.
+  - Leave out what lies open: porticoes, iwans, courts, ruins without a roof. A room lit by daylight alone is right too: its windows let the hour in.
+  - Keep to the inner faces. The point is asked for 0.3 m in front of the face, so walls from about 0.4 m keep their two sides apart; under a thin roof or a thin dome end the box 0.4 m below
+    the ceiling (nothing is lost, the room reaches 0.3 m further by itself). Look once from the air with the sun low: a pale strip on a roof's edge is a box too high.
+  - The rooms are written once (2 to 30 ms) into one small 3D picture, 0.4 m a cell (larger over 6 million cells): one texture read and some ten sums a point, however many rooms. Measured:
+    0.02 to 0.07 ms a frame, within the noise, desktop and phone size. One more picture in each lit shader: a material that already holds 16 has no room for it.
+  - Rooms that change (ruin and whole): `const R = roomField(list)` from `rooms.js`, `sky: { rooms: R }`, later `R.set(otherList)`.
+  - A scene that names none gets the very shaders it had. A scene's own `ShaderMaterial` needs `varying vec3 vViewPosition` to take part, else it keeps the hour's full colour.
+  - Examples: `src/scenes/tomb-of-ferdowsi/rooms.js` (three floors, two stairs), `nasir-al-mulk/rooms.js` (windows), `imam-reza-shrine/rooms.js` (worked out from the plan's halls and doors).
 - `sky: { keep: true }` returned from `build` (or `keep` in `headings.js`): the scene keeps its own hand-made look in
   the real sky (lut-kaluts, persepolis): the engine's deep navy night on any night (a moonless one a touch darker, the
   land only gently dimmed), the haze hardly greying the sky, the old wide pale glow round the sun and moon instead of
@@ -158,7 +176,7 @@ Golestan 5.2-5.7 → 5.6-5.7; Lut 6.3-7.0 → 6.4-6.5 (clear, cirrus, two-layer 
 - `astro.js`: time zones, sun, moon, planets, sidereal time.  `catalog.js`: the bright stars.
 - `stars.js`: stars, planets and the Milky Way.  `atmosphere.js`: sky colours by sun height and the sky dome shader.
 - `clouds.js`: the layer dome and the shaped clouds.  `puffs.js`: the small heads on a cumulus, a texture made once.  `presets.js`: weathers and regional presets.
-- `grade.js`: the light on the land.  `headings.js`: which way each scene looks.
+- `grade.js`: the light on the land.  `rooms.js`: the rooms it hardly gets into.  `headings.js`: which way each scene looks.
 - `darkness.js`: each place's Bortle class and what it means for the stars, the Milky Way, the moon, city glow and haze.
 - `behind.js` (22 Dec 2026): everything in the sky is drawn at the back of the depth range, so trees, walls, domes and
   ridges at any distance always hide it. The sun, the moon and their glow had sat at 700 m and so were drawn over farther

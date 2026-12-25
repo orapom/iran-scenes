@@ -27,6 +27,10 @@ A lift for shade seen by day must go out at night, or a recess lit by one torch 
 A cave: baked in Blender plus a grid of probes for statues and people (`src/scenes/shapur-cave/light.js`). Vaulted lanes: falling off from the mouth, webs dark between openings, each shop's lamp a
 patch on the paving. Light first, then furniture: furnishing alone gave 0.5 at most.
 
+**The hour's colour stays out of doors (25 Dec):** the sky tints every lit material by the hour, so before sunset silver was brown and shirts orange under lamps, in the blue hour violet, beside mirrors that light themselves and stayed white.
+Name the rooms once: `sky: { rooms: [{ box, open }] }` ([sky](../../src/lib/sky/README.md)). By the point drawn, so doors work from both sides. Two blind judges, eleven pairs in four scenes: 4.3 to 5.8, and once more after the last change, eight pairs: 3.9 to 5.6; the new one better in all 38 answers, a court the same in both;
+Persepolis' gate by firelight 5 to 6. Do this BEFORE mending a room's colours by hand: any correction made at 17:00 or at dusk is wrong at noon. Not by where the visitor stands: the court seen through a door would change as one walks in.
+
 **5. Night, lamp by lamp.** Look through ALL held photos for dusk and lamps; name each real lamp, delete those no photo shows. Then:
 - a lamp is the pool of light on the paving, not its halo (`src/lib/lamps.js` paints all lamps once into two small pictures; 5 to 6, no scene uses it yet);
 - light falls off by height from each bay's foot, bay by bay its own strength (0.7 to 1.15), ambient light cut by half, only gold is warm, tile stays blue and cream; measure the brightest thing on the frame (Imam Reza's night 5.5/6 to 6.1/7.3);
