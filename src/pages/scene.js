@@ -130,7 +130,8 @@ const back = (() => { try { const b = JSON.parse(sessionStorage.getItem(PLACE));
 // the visitor's place is made ready under the loading bar (its floors, its shaders), so that the page opens there and never at the set view first
 async function returnTo(v, a) {
   const [x, y, z] = a.p, p = { x, y, z }, at = { ...a, p }, t = performance.now();
-  try { if (await v.explore.prepare(() => p, () => performance.now() - t > 40000, () => a.level)) { v.explore.stay(at, true); back.at = null; } } catch (e) { console.warn('explore:', e); }   // (else it flies there, below)
+  // (a large place on a slow phone takes more than a minute: until 26 Dec 2026 one gave up after 40 s, showed the set view and flew there later, "moved 445 m")
+  try { const ok = await v.explore.prepare(() => p, () => performance.now() - t > 150000, () => a.level); if (v.explore.stay(at, true) || ok) back.at = null; } catch (e) { console.warn('explore:', e); }   // (else it flies there, below)
 }
 function lost() {
   if (numbers) return; const go = () => { if (!document.hidden) { document.removeEventListener('visibilitychange', go); if (!back || performance.now() > 60000) reopen(); } };   // (not again and again)
