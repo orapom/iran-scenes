@@ -6,8 +6,8 @@ import { BufferGeometry, Float32BufferAttribute } from 'three';
 export function facetGeometry(T, toward, seed = 7) {
   const P = [], N0 = [], U = [], F = [], E = []; let s = seed; const R = () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
   for (const [a, b0, c0, same] of T) { let b = b0, c = c0; const u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v = [c[0] - a[0], c[1] - a[1], c[2] - a[2]]; let n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]; const l = Math.hypot(...n); if (l < 1e-9) continue; const w = toward(a, b, c); if (n[0] * w[0] + n[1] * w[1] + n[2] * w[2] < 0) { [b, c] = [c, b]; n = n.map((x) => -x); } n = n.map((x) => x / l);
-    const d = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]), r = same ?? [R(), R()], H = [l / d(b, c), l / d(a, c), l / d(a, b)]; [a, b, c].forEach((p, i) => { P.push(...p); N0.push(...n); U.push(r[0], r[1]); F.push(r[0], r[1], 0); E.push(i === 0 ? H[0] : 0, i === 1 ? H[1] : 0, i === 2 ? H[2] : 0); }); }
-  const g = new BufferGeometry(); for (const [k, A, n] of [['position', P, 3], ['normal', N0, 3], ['uv', U, 2], ['aF', F, 3], ['aE', E, 3]]) g.setAttribute(k, new Float32BufferAttribute(A, n)); return g;
+    const d = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]), r = same ?? [R(), R()], H = [l / d(b, c), l / d(a, c), l / d(a, b)]; [a, b, c].forEach((p, i) => { P.push(...p); N0.push(...n); U.push(r[0], r[1]); F.push(r[0], r[1]); E.push(i === 0 ? H[0] : 0, i === 1 ? H[1] : 0, i === 2 ? H[2] : 0); }); }
+  const g = new BufferGeometry(); for (const [k, A, n] of [['position', P, 3], ['normal', N0, 3], ['uv', U, 2], ['aF', F, 2], ['aE', E, 3]]) g.setAttribute(k, new Float32BufferAttribute(A, n)); return g;
 }
 // a pointed vault of depth d (its face at z = 0, running back) in cut glass: square fields about `s` wide, each an eight-pointed star raised to a point in its middle, its rays folded along their
 // length, glass laid a little deeper in the corners (bl12: hand-sized pieces that go bright and dark one by one). pts: the arch's line

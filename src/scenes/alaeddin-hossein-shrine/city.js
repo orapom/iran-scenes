@@ -7,6 +7,7 @@ import { BLOCKS } from './quarter-data.js';
 import { build as far2 } from './city-far.js';
 import { build as mountains } from './mountains.js';
 import { Houses, houseMaterial } from './houses.js';
+import { tight } from './kit.js';
 import { shared } from './context.js';
 import { townGround } from './town-ground.js';
 import { yardPools } from './night-pools.js';
@@ -47,7 +48,7 @@ export function quarter() {
 // the quarter in squares of 116 m, each a mesh of its own, so that only those before the eye (and those not hidden by walls, cull.js) are drawn
 function tiles(g) {
   const p = g.attributes.position.array, T = new Map(), n = p.length / 9; for (let t = 0; t < n; t++) { const q = (c) => Math.max(0, Math.min(3, Math.floor(((p[t * 9 + c] + p[t * 9 + 3 + c] + p[t * 9 + 6 + c]) / 3 + 232) / 116))), k = `${q(0)}${q(2)}`; (T.get(k) || T.set(k, []).get(k)).push(t); }
-  return [...T].sort().map(([k, L]) => { const o = new BufferGeometry(); for (const [name, a] of Object.entries(g.attributes)) { const w = a.itemSize * 3, b = new a.array.constructor(L.length * w); L.forEach((t, i) => b.set(a.array.subarray(t * w, t * w + w), i * w)); o.setAttribute(name, new BufferAttribute(b, a.itemSize, a.normalized)); } o.computeBoundingSphere(); return [k, o]; });
+  return [...T].sort().map(([k, L]) => { const o = new BufferGeometry(); for (const [name, a] of Object.entries(g.attributes)) { const w = a.itemSize * 3, b = new a.array.constructor(L.length * w); L.forEach((t, i) => b.set(a.array.subarray(t * w, t * w + w), i * w)); o.setAttribute(name, new BufferAttribute(b, a.itemSize, a.normalized)); } tight(o); o.computeBoundingSphere(); return [k, o]; });
 }
 export function build(ctx) {
   const G = new Group(), q = rng(24), uLamp = { value: 0 }, Q = quarter(), mat = houseMaterial(uLamp); G.name = 'city'; void q; for (const [k, g] of tiles(Q.geometry())) { const m = new Mesh(g, mat); m.castShadow = m.receiveShadow = true; m.name = `houses-${k}`; G.add(m); }

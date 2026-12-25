@@ -744,3 +744,6 @@ P25 complete
 17:41 P26 fresh worker, from handover 2: profile of the standing script in the court and tomb (src/fit not live yet)
 17:46 P26 found: of 2368 objects in the parts not one ever moves by its matrix, yet three goes over them each frame (9 to 11 of 32 to 43 ms standing, cpu/4); doing: still parts keep their matrices (woken by childadded), draws sorted by program
 18:43 P26 still parts: walking 18.4 -> 10.7 ms, standing 28.6 -> 22.2 (phone-weight), pictures the same; publishing third step
+18:44 P26 PUBLISHED 390f0f52 third step (still parts keep their places; 3509e8cf just before it carried only the method page, my staging slip); next: draws in the court, where phone-weight stands
+18:47 P26 shapes: 234 MB of buffers, 5.8 M corners without index; doing: the bag knits equal corners back together when it merges (kit.js), normals in 16 bits; pictures must stay the same
+19:32 P26 shapes knitted: 266.6 -> 187.7 MB on the card, pictures and walk the same; publishing fourth step

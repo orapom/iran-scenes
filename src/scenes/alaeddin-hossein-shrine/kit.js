@@ -1,22 +1,45 @@
 // Small geometry tools the shrine's parts are built with: a bag that merges everything by material, boxes with uvs in
 // metres, a wall face with arched openings cut in it, the reveals of those openings, raised brick mouldings.
-import { BoxGeometry, BufferGeometry, Float32BufferAttribute, Group, Matrix4, Mesh, Shape, ShapeGeometry, Vector3 } from 'three';
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { BoxGeometry, BufferAttribute, BufferGeometry, Float32BufferAttribute, Group, Matrix4, Mesh, Shape, ShapeGeometry, Vector3 } from 'three';
 import { archPts } from '../../lib/shrine/arch.js';
 
-const plain = (g) => { const q = g.index ? g.toNonIndexed() : g; for (const k of Object.keys(q.attributes)) if (!['position', 'normal', 'uv'].includes(k)) q.deleteAttribute(k); if (!q.attributes.normal) q.computeVertexNormals(); if (!q.attributes.uv) metreUV(q); return q; };
+const plain = (g) => { const q = g.index ? g.toNonIndexed() : g; if (g.index) q.userData.from = g.index.array; for (const k of Object.keys(q.attributes)) if (!['position', 'normal', 'uv'].includes(k)) q.deleteAttribute(k); if (!q.attributes.normal) q.computeVertexNormals(); if (!q.attributes.uv) metreUV(q); return q; };
 
-// a plain material's colour, roughness and metal written on the points
-function paint(g, mat) { const n = g.attributes.position.count, C = new Float32Array(n * 3), R = new Float32Array(n * 2), c = mat.color; for (let i = 0; i < n; i++) { C.set([c.r, c.g, c.b], i * 3); R[i * 2] = mat.roughness; R[i * 2 + 1] = mat.metalness; } g.setAttribute('color', new Float32BufferAttribute(C, 3)); g.setAttribute('aRM', new Float32BufferAttribute(R, 2)); }
+// one shape of many, equal corners drawn once: a corner is the same as the one its shape had it from (`from`, the index it came
+// with), or as one of the last five (a rectangle's two triangles), if place, normal and uv agree to the last bit; so nothing is
+// searched, and no picture changes. Normals in 16 bits. `paint`: a plain material's colour, roughness and metal on the points, one for each shape
+function knit(L, paint) {
+  let n = 0; for (const g of L) n += g.attributes.position.count;
+  const P = new Float32Array(n * 3), N = new Int16Array(n * 4), U = new Float32Array(n * 2), C = paint && new Float32Array(n * 3), R = paint && new Float32Array(n * 2), I = new Uint32Array(n), run = new Int32Array(5); let v = 0, k = 0; const q16 = (x) => Math.round(Math.max(-1, Math.min(1, x)) * 32767);
+  L.forEach((g, j) => {
+    const { position: { array: p }, normal: { array: m, normalized }, uv: { array: u } } = g.attributes, F = g.userData.from, c = p.length / 3, first = F?.length === c ? new Int32Array(F.reduce((a, b) => Math.max(a, b), 0) + 1).fill(-1) : null, unit = normalized ? 1 / 32767 : 1, w = normalized ? 4 : 3; delete g.userData.from; run.fill(-1);
+    for (let i = 0; i < c; i++) {
+      const a = i * 3, b = i * w, t = i * 2, x = q16(m[b] * unit), y = q16(m[b + 1] * unit), z = q16(m[b + 2] * unit), same = (e) => e >= 0 && P[e * 3] === p[a] && P[e * 3 + 1] === p[a + 1] && P[e * 3 + 2] === p[a + 2] && U[e * 2] === u[t] && U[e * 2 + 1] === u[t + 1] && N[e * 4] === x && N[e * 4 + 1] === y && N[e * 4 + 2] === z;
+      let e = first ? first[F[i]] : -1; if (!same(e)) { e = -1; for (let r = 0; r < 5; r++) if (same(run[r])) { e = run[r]; break; } }
+      if (e < 0) { e = v++; P[e * 3] = p[a]; P[e * 3 + 1] = p[a + 1]; P[e * 3 + 2] = p[a + 2]; N[e * 4] = x; N[e * 4 + 1] = y; N[e * 4 + 2] = z; U[e * 2] = u[t]; U[e * 2 + 1] = u[t + 1]; if (paint) { C.set(paint[j][0], e * 3); R.set(paint[j][1], e * 2); } }
+      if (first && first[F[i]] < 0) first[F[i]] = e; run[i % 5] = e; I[k++] = e;
+    }
+  });
+  const G = new BufferGeometry(), put = (name, A, size, unit) => G.setAttribute(name, new BufferAttribute(A.slice(0, v * size), size, unit)); put('position', P, 3); put('normal', N, 4, true); put('uv', U, 2); if (paint) { put('color', C, 3); put('aRM', R, 2); }
+  G.setIndex(new BufferAttribute(v < 65536 ? new Uint16Array(I) : I, 1)); return G;
+}
+// the same for a shape made corner by corner with attributes of its own (houses, mirror facets): a corner equal in all of them to one of the last five is drawn once
+export function tight(g) {
+  const A = Object.entries(g.attributes).map(([k, a]) => [k, a.array, a.itemSize]), n = g.attributes.position.count, I = new Uint32Array(n), at = new Uint32Array(n), run = new Int32Array(5).fill(-1); let v = 0;
+  const same = (i, j) => { for (const [, a, w] of A) for (let q = 0; q < w; q++) if (a[i * w + q] !== a[j * w + q]) return false; return true; };
+  for (let i = 0; i < n; i++) { let e = -1; for (let r = 0; r < 5; r++) if (run[r] >= 0 && same(i, at[run[r]])) { e = run[r]; break; } if (e < 0) { e = v++; at[e] = i; } run[i % 5] = e; I[i] = e; }
+  for (const [k, a, w] of A) { const N = k === 'normal', W = N ? 4 : w, B = N ? new Int16Array(v * 4) : new Float32Array(v * w); for (let e = 0; e < v; e++) for (let q = 0; q < w; q++) { const x = a[at[e] * w + q]; B[e * W + q] = N ? Math.round(Math.max(-1, Math.min(1, x)) * 32767) : x; } g.setAttribute(k, new BufferAttribute(B, W, N)); }
+  g.setIndex(new BufferAttribute(v < 65536 ? new Uint16Array(I) : I, 1)); return g;
+}
 export class Bag {
   constructor(name) { this.name = name; this.m = new Map(); }
   add(mat, geo, mx) { const g = plain(geo); if (mx) g.applyMatrix4(mx); if (!this.m.has(mat)) this.m.set(mat, []); this.m.get(mat).push(g); return this; }
   // cast: false (none), true (all), or a function of the material
   group(cast = true) {
     const G = new Group(), one = new Map(); G.name = this.name || 'bag'; const put = (g, mat, c) => { const m = new Mesh(g, mat); m.castShadow = c; m.receiveShadow = true; G.add(m); };
-    for (const [mat, L] of this.m) { const c = typeof cast === 'function' ? cast(mat) : cast, g = L.length > 1 ? mergeGeometries(L) : L[0], f = mat.userData?.flat?.();
-      if (!f) { put(g, mat, c); continue; } const k = `${f.name}${c}`; paint(g, mat); if (!one.has(k)) one.set(k, [f, c, []]); one.get(k)[2].push(g); }
-    for (const [f, c, L] of one.values()) put(L.length > 1 ? mergeGeometries(L) : L[0], f, c);   // all plain colours of a part are one mesh (context.js, `plainAll`)
+    for (const [mat, L] of this.m) { const c = typeof cast === 'function' ? cast(mat) : cast, f = mat.userData?.flat?.(); if (!f) { put(knit(L), mat, c); continue; }
+      const k = `${f.name}${c}`, how = [[mat.color.r, mat.color.g, mat.color.b], [mat.roughness, mat.metalness]]; if (!one.has(k)) one.set(k, [f, c, [], []]); const o = one.get(k); for (const g of L) { o[2].push(g); o[3].push(how); } }
+    for (const [f, c, L, how] of one.values()) put(knit(L, how), f, c);   // all plain colours of a part are one mesh (context.js, `plainAll`)
     return G;
   }
 }

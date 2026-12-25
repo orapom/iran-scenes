@@ -2,6 +2,13 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-25: pass 26, fourth step: 79 MB fewer shapes on the graphics card, no picture changed
+- **Shapes of the parts** (counted in the page, phone, all parts built): 266.6 MB before, 187.7 after.
+- **How:** everything merged by material was kept corner by corner, 5.8 million corners. `knit()` and `tight()` in `kit.js` draw a corner once where place, normal and uv agree to the last bit; normals take 16 bits; the mirror facets no longer carry a column of zeros.
+- **Proof:** by day sixteen places before and after: beyond clouds, birds and leaves at most 0.02 % of points differ by more than 2 of 255; from the air by night only birds (and a fraction of a point where the eye was still settling). The walk (flood fill, every floor) reaches the same cells.
+- **Caught on the way:** the houses' squares are cut out of one shape corner by corner; knitted before that cut they fell to pieces by night from the air. They are knitted after it.
+- **Not measured:** times; the machine was at a load of 45 to 60.
+
 ## 2026-12-25: pass 26, third step: a third less script on a phone while walking, no picture changed
 - **Found by a profile:** the parts hold some 2350 objects and not one of them ever moves by its own matrix (people, birds, cloth and leaves move in shaders and lists), yet all were gone over for every picture: a quarter to a third of the script.
 - **How:** each part keeps its places once they are worked out (`stiller()` in `idle.js`); a text that is fetched later wakes its part, and one part a picture is gone over anyway, in turn.
