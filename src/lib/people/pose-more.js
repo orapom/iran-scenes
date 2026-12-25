@@ -22,7 +22,7 @@ export function addPoses(POSES, { standLegs, hangArm, standY }) {
     limbs: (b) => { const legs = {}, k = K(b); for (const s of [1, -1]) legs[s] = { ankle: V(s * 0.1 * k, b.ankleH * 1.05, -0.24 * k), pole: N(s * 0.3, -1, 1), dir: N(s * 0.05, -0.8, -0.6), up: N(0, 0.6, -0.8) }; return { legs, arms: own ? (q) => own(b, q) : (q) => ({ [-1]: reach(b, -1, -0.07, q.sh[-1].z + 0.25 * k, 0.14), 1: { wrist: V(0.13, 0.24, q.sh[1].z + 0.2 * k), pole: V(1, 0, -0.6), dir: N(-0.55, -0.25, 0.75), n: N(-0.4, 0.75, -0.3), curl: 0.95, still: true } }) }; },
   });
   const up = (torso, arms, legs) => ({ torso: () => ({ head: [0.06, 0, 0], ...torso }), limbs: (b, sk) => ({ legs: legs ? legs(b, sk) : standLegs(b, sk), arms: arms(b, sk) }) });
-  const folded = (b, sk, s) => ({ wrist: sk.spine(0.56).c.clone().add(V(-s * 0.075, s > 0 ? 0.012 : -0.028, (s > 0 ? 0.205 : 0.175) * h(b))), pole: V(s, -0.55, 0.1), dir: N(-s, s > 0 ? -0.1 : 0.15, s > 0 ? -0.12 : -0.3), n: V(0, 0, -1), curl: 0.35, still: true });
+  const folded = (b, sk, s) => ({ wrist: sk.spine(0.56).c.clone().add(V(-s * (s > 0 ? 0.05 : 0.06), s > 0 ? 0.012 : -0.028, (s > 0 ? 0.205 : 0.175) * h(b))), pole: V(s, -0.55, 0.1), dir: N(-s, s > 0 ? 0.16 : 0.15, s > 0 ? -0.42 : -0.3), n: s > 0 ? N(-0.42 * s, 0, -1) : V(0, 0, -1), curl: s > 0 ? 0.85 : 0.35, still: true });
   Object.assign(POSES, {
     squatPick: squat(false), squatRim: squat(true),
     kneelPick: kneel(),
@@ -43,7 +43,7 @@ export function addPoses(POSES, { standLegs, hangArm, standY }) {
     handsFront: up({ spine: [0, 0.02] }, (b, sk) => Object.fromEntries([1, -1].map((s) => [s, { wrist: sk.Pc.clone().add(V(s * 0.062, 0.035 * h(b) + (s > 0 ? 0.012 : 0), (s > 0 ? 0.198 : 0.176) * h(b))), pole: V(s, -0.1, -0.75), dir: N(-s, -0.55, 0.12), n: N(0, -0.15, -1), curl: 0.7, still: true }]))),
     handsBack: up({ spine: [0.01, 0.01] }, (b, sk) => Object.fromEntries([1, -1].map((s) => [s, { wrist: sk.Pc.clone().add(V(s * 0.066, 0.05 * h(b) + (s > 0 ? 0.014 : 0), (s > 0 ? -0.182 : -0.158) * h(b))), pole: V(s, 0, -0.55), dir: N(-s, -0.5, -0.1), n: N(0, 0.1, s > 0 ? 1 : -1), curl: 0.75, still: true }]))),
     pocket: up({}, (b, sk) => ({ 1: hangArm(b, sk, 1), [-1]: { wrist: sk.Pc.clone().add(V(-0.198, 0.025, 0.055).multiplyScalar(h(b))), pole: V(-1, 0, -0.9), dir: N(0.22, -1, 0.16), n: N(1, 0, -0.1), curl: 0.2, still: true, hid: true } })),
-    onHip: up({}, (b, sk) => ({ [-1]: hangArm(b, sk, -1), 1: { wrist: sk.spine(0.13).c.clone().add(V(0.232, 0.01, -0.012).multiplyScalar(h(b))), pole: V(1, 0, -0.5), dir: N(-0.22, -0.4, 1), n: N(-1, -0.1, -0.22), curl: 0.35, still: true } })),
+    onHip: up({}, (b, sk) => ({ [-1]: hangArm(b, sk, -1), 1: { wrist: sk.spine(0.13).c.clone().add(V(0.228, 0.01, -0.012).multiplyScalar(h(b))), pole: V(1, 0, -0.5), dir: N(-0.42, -0.42, 0.9), n: N(-0.9, -0.1, -0.42), curl: 0.8, still: true } })),
     leanWall: { torso: (b) => ({ y: standY(b, 0.965), off: [0, 0, -0.1], pelvis: [-0.13, 0, 0], spine: [0.05, 0.06], head: [0.12, 0.2, 0] }), limbs: (b, sk) => { const l = standLegs(b, sk, 1.1, 0.15); l[1].ankle.z = 0.12; l[-1].ankle.set(-b.hipHalf, b.ankleH + 0.3 * h(b), -0.17); l[-1].dir = N(-0.05, -1, 0.2); l[-1].up = N(0, 0.2, 1); return { legs: l, arms: { 1: hangArm(b, sk, 1, 0.05), [-1]: folded(b, sk, -1) } }; } },
   });
   POSES.staff = { ...POSES.lead, limbs: (b, sk) => { const l = POSES.lead.limbs(b, sk); l.arms[1].fist = true; return l; }, shaft: [0.208, 0.515] };   // a staff in the left hand (an usher)

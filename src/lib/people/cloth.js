@@ -12,10 +12,10 @@ const V = (x = 0, y = 0, z = 0) => new Vector3(x, y, z), TAU = Math.PI * 2;
 // Coordinates of cloth for the shader (aFeat): (across, along, front) round the trunk or a limb, so creases, seams and prints go
 // with the body. `along` says what it is: trunk -1..1 (half metres of its length), leg from 2, arm from 5, sheets of cloth from 8;
 // and 20 more for each kind of front: 1 a shirt, 2 a jacket, 3 a manteau, 4 a buttoned coat.
-export const FRONT = { NONE: 0, SHIRT: 20, JACKET: 40, MANTEAU: 60, COAT: 80, TEE: 100 };
+export const FRONT = { NONE: 0, SHIRT: 20, JACKET: 40, MANTEAU: 60, COAT: 80, TEE: 100, TUNIC: 120 };
 
 // how far a point is outside a garment over trunk and arms, as one smooth body: d(p) in metres, negative inside
-export function trunkField(b, sk, { ease = () => 0.014, armEase = () => 0.014, t0 = -0.1, k = 0.08 } = {}) {
+export function trunkField(b, sk, { ease = () => 0.014, armEase = () => 0.014, t0 = -0.1, k = 0.08, prof = armProf } = {}) {
   const S = [], n = 26, q = new Vector3(), P = new Vector3();
   for (let i = 0; i <= n; i++) {
     const t = lerp(t0, 1, i / n), f = sk.spine(t), r = torsoSec(b, t), h = t < 0 ? torsoSec(b, 0) : null;
@@ -31,7 +31,7 @@ export function trunkField(b, sk, { ease = () => 0.014, armEase = () => 0.014, t
     return best;
   };
   const armOf = (s) => {   // (the shoulder's round starts a little below the joint)
-    const A = sk.sh[s], B = sk.elbow[s], C = sk.wrist[s], ab = B.clone().sub(A), bc = C.clone().sub(B), la = ab.length(), lb = bc.length(), R = Float32Array.from({ length: 65 }, (_, i) => armProf(b, (i / 64) * (la + lb), 1.2, armEase((i / 64) * (la + lb)))), len = 64 / (la + lb), k0 = Math.min(la, 0.062 * b.H / 1.75), clampd = (x, a, c) => (x < a ? a : x > c ? c : x); ab.divideScalar(la); bc.divideScalar(lb);
+    const A = sk.sh[s], B = sk.elbow[s], C = sk.wrist[s], ab = B.clone().sub(A), bc = C.clone().sub(B), la = ab.length(), lb = bc.length(), R = Float32Array.from({ length: 65 }, (_, i) => prof(b, (i / 64) * (la + lb), 1.2, armEase((i / 64) * (la + lb)))), len = 64 / (la + lb), k0 = Math.min(la, 0.062 * b.H / 1.75), clampd = (x, a, c) => (x < a ? a : x > c ? c : x); ab.divideScalar(la); bc.divideScalar(lb);
     return (p) => {   // [distance, how far down the arm]
       let x = p.x - A.x, y = p.y - A.y, z = p.z - A.z; const k1 = clampd(x * ab.x + y * ab.y + z * ab.z, k0, la); x -= ab.x * k1; y -= ab.y * k1; z -= ab.z * k1; const d1 = Math.sqrt(x * x + y * y + z * z);
       x = p.x - B.x; y = p.y - B.y; z = p.z - B.z; const k2 = clampd(x * bc.x + y * bc.y + z * bc.z, 0, lb); x -= bc.x * k2; y -= bc.y * k2; z -= bc.z * k2; const d2 = Math.sqrt(x * x + y * y + z * z);
@@ -202,7 +202,9 @@ export function lap(F, { slot, to, ease, legs = null, legEase = 0.03 }) {   // l
   // clear of the legs as they really lie (splayed knees reach out past a cut round both): away from the bone that is nearest
   const bones = (legs || []).flatMap((R) => R.slice(1).map((B, i) => { const A = R[i], d = B.c.clone().sub(A.c), l = d.length() || 1e-4, wide = (o) => Math.max(o.r(0), o.r(1.57), o.r(3.14)); return { A: A.c, d: d.divideScalar(l), l, r0: wide(A), r1: wide(B) }; })), q = V(), off = legEase + (Q.ear ? Q.lean ? 0.016 : 0.01 : 0.022);
   const clear = (P, w) => { for (let n = 0; n < 3; n++) { let best = 0.0005, N = null; for (const e of bones) { q.copy(P).sub(e.A); const k = Math.min(e.l, Math.max(0, q.dot(e.d))); q.addScaledVector(e.d, -k); const l = q.length(), x = lerp(e.r0, e.r1, k / e.l) + off - l; if (x > best && l > 0.02) { best = x; N = q.clone().divideScalar(l); } } if (!N) break; P.addScaledVector(N, best * w); } };
-  const o = { slot, feat: (i) => [Math.sin(i.th) * 0.12, 2 + (i.ring.s ?? 0), Math.cos(i.th) * 0.12], deform: (P, i) => { if (legs) clear(P, sm(lead * 0.5, lead + 0.03, i.ring.s ?? 0)); if (P.y < floor && (sk.pose !== 'sitLedge' || P.z < knee.z - 0.06)) P.y = floor + (floor - P.y) * 0.04; return P; } };
+  // on someone cross-legged it lies on either thigh and sinks between the knees onto the shins
+  const dip = sk.pose === 'sitCross' ? Math.abs(sk.knee[1].x - sk.knee[-1].x) * 0.30 : 0, low = ank.y + 0.088 * b.H / 1.75;
+  const o = { slot, feat: (i) => [Math.sin(i.th) * 0.12, 2 + (i.ring.s ?? 0), Math.cos(i.th) * 0.12], deform: (P, i) => { if (legs) clear(P, sm(lead * 0.5, lead + 0.03, i.ring.s ?? 0)); if (dip) { const m = P.x - knee.x, k = sm(lead + 0.03, lead + 0.26, i.ring.s ?? 0) * Math.exp(-((m / dip) ** 4)); if (P.y > low) P.y = lerp(P.y, low + (P.y - low) * 0.12, k); } if (P.y < floor && (sk.pose !== 'sitLedge' || P.z < knee.z - 0.06)) P.y = floor + (floor - P.y) * 0.04; return P; } };
   loft(g, rings, Q.tiny ? 6 : Q.lean ? (Q.ear ? 18 : 9) : Q.close ? 36 : 24, o);
   if (!Q.lean) { const e = rings[n]; loft(g, [e, { ...e, c: e.c.clone().addScaledVector(e.t, -0.006), k: 0.94 }], Q.close ? 36 : 24, { ...o, ao: 0.5 }); }
 }
@@ -228,10 +230,11 @@ export function collar(F, { slot, big = false, inner = false }) {   // inner: un
   const { g, b, sk, headSwY, field, Q } = F, nr = b.neckR, J = Q.close ? 48 : 24, k = b.H / 1.75, a0 = big ? 0.62 : 0.2;
   const prof = big ? [[0.010, -0.008], [0.011, 0.014], [0.015, 0.018], [0.023, 0.004], [0.031, -0.018]] : inner ? [[0.004, -0.008], [0.002, 0.024], [0.004, 0.029], [0.007, 0.02], [0.01, 0.006]] : [[0.007, -0.010], [0.003, 0.018], [0.0055, 0.023], [0.0115, 0.015], [0.022, -0.016]];
   const at = (i, j) => {
-    const th = a0 + (TAU - 2 * a0) * (j / J), c = Math.cos(th), e0 = Math.min(th, TAU - th) - a0, front = big ? 0 : Math.exp(-((e0 / 0.42) ** 2)), [o0, y0] = prof[i], x = i / 4, w = big ? sm(-0.05, 0.5, e0) : 1, o = lerp(prof[0][0], o0, w), y = lerp(prof[0][1], y0, w);
-    const r = ell(nr[0], nr[1], nr[2])(th) + (o + (i > 2 ? 0.010 * front * (i - 2) : 0)) * k, p = V(Math.sin(th) * r, (y + 0.006 - (big ? 0.012 : 0.012) * Math.max(0, c) * (i > 0 ? 1 : 0.6) - (i > 2 ? 0.013 * front * (i - 2) : 0)) * k, Math.cos(th) * r + 0.006 * front * x).applyQuaternion(sk.qN).add(sk.neckBase);
-    if (i > 2 && field && big) { field.snap(p, 1, 2); p.addScaledVector(field.normal(p), i === 3 ? 0.007 : 0.004); }   // a jacket's collar lies on its shoulders
-    else if (i > 2 && field && !inner) field.clear(p, 0.004);
+    const t0 = a0 + (TAU - 2 * a0) * (j / J), e0 = Math.min(t0, TAU - t0) - a0, front = big ? 0 : Math.exp(-((e0 / 0.42) ** 2)), th = t0 + (big || inner || i < 3 ? 0 : (t0 < Math.PI ? 1 : -1) * 0.2 * (i - 2) * front), c = Math.cos(th),   // (its points lie to the sides)
+      [o0, y0] = prof[i], x = i / 4, w = big ? sm(-0.05, 0.5, e0) : 1, o = lerp(prof[0][0], o0, w), y = lerp(prof[0][1], y0, w);
+    const r = ell(nr[0], nr[1], nr[2])(th) + (o + (i > 2 ? 0.010 * front * (i - 2) : 0)) * k, p = V(Math.sin(th) * r, (y + 0.006 - (big ? 0.012 : 0.012) * Math.max(0, c) * (i > 0 ? 1 : 0.6) - (i > 2 ? 0.016 * front * (i - 2) : 0)) * k, Math.cos(th) * r + 0.006 * front * x).applyQuaternion(sk.qN).add(sk.neckBase);
+    if (i > 2 && field && big) { field.snap(p, 1, 2); p.addScaledVector(field.normal(p), lerp(-0.006, i === 3 ? 0.007 : 0.004, sm(0.02, 0.4, e0))); }   // a jacket's collar lies on its shoulders
+    else if (i > 2 && field && !inner) field.clear(p, i === 3 ? 0.007 : 0.004, i === 4 ? 0.85 * front : 0);
     return { p, uv: [th - Math.PI, x * 0.05, 0.08], ao: i < 2 ? 0.75 : i === 2 ? 0.95 : 1 };
   };
   sheet(g, 5, J, at, { slot, sw: () => [0, 0, 0, 0], hem: 0.003 });
@@ -240,13 +243,13 @@ export function collar(F, { slot, big = false, inner = false }) {   // inner: un
 // the cloak (aba): from the neck over shoulders and arms to mid-shin, its two edges falling open in front; hem and folds as the chador's. Forearms that
 // reach forward (a tray, hands on the knees, folded arms) come out between the edges; `back`: how far round it is thrown back below the shoulders (radians from the front). After its rows are smoothed it is laid clear of what is worn under it
 // (tools/check-layers.mjs counts what comes through).
-export function cloak(F, { slot, pts, bot, open = 0.16, back = 0, out = 0.012 }) {
+export function cloak(F, { slot, pts, bot, open = 0.16, back = 0, sweep = 0.12, out = 0.012 }) {
   const { g, b, sk, Q, seed, clothSw, hipY } = F, J = Q.tiny ? 10 : Q.lean ? (Q.ear ? 30 : 16) : Q.close ? 84 : 52, nS = Q.tiny ? 1 : Q.ear ? 5 : 2, nB = Q.tiny ? 3 : Q.ear ? (Q.close ? 28 : 16) : 5, w1 = seed * 1.7;
   const shY = (sk.sh[1].y + sk.sh[-1].y) / 2, top = shY - 0.05, low = Math.max(bot + 0.2, Math.min(sk.elbow[1].y, sk.elbow[-1].y)), c = sk.neckBase.clone().lerp(sk.Pc, 0.5), ys = [shY + 0.03]; for (let i = 0; i <= nB; i++) ys.push(lerp(top, bot, (i / nB) ** 1.05));
   const slack = Q.tiny ? 0.03 : Q.ear ? (Q.lean ? 0.006 : 0) : 0.016, R = reach(pts, { cx: c.x, cz: c.z, ys, M: Q.lean ? 32 : 60, margin: () => 0.012 + slack, loose: () => 1, hull: (y) => 0.6 * sm(low - 0.05, low + 0.1, y) });
   // each edge lies just outside the forearm on its side
   const side = {}; for (const s of [1, -1]) { const w = sk.wrist[s], fwd = w.z - c.z; side[s] = sk.hand[s].still || sk.hand[s].phone || (sk.seated && fwd > 0.1) ? Math.min(1.15, Math.max(0, Math.atan2(s * (w.x - c.x), fwd)) + 0.16) : 0; }
-  const gap = (y, s) => Math.max(open + (back - open) * (back ? sm(shY + 0.03, shY - 0.12, y) : 0) + 0.12 * sm(shY, hipY, y) + (sk.walk ? 0.06 : 0) * sm(hipY, bot, y), side[s] * sm(shY + 0.02, shY - 0.14, y)), crease = (x) => 1 - 2 * Math.pow(1 - Math.abs(Math.sin(x)), 1.6), nr = b.neckR;
+  const gap = (y, s) => Math.max(open + (back - open) * (back ? sm(shY + 0.03, shY - sweep, y) : 0) + 0.12 * sm(shY, hipY, y) + (sk.walk ? 0.06 : 0) * sm(hipY, bot, y), side[s] * sm(shY + 0.02, shY - 0.14, y)), crease = (x) => 1 - 2 * Math.pow(1 - Math.abs(Math.sin(x)), 1.6), nr = b.neckR;
   const body = (n, th) => { const y = ys[n + 1], f = sm(low + 0.1, bot, y), r = R(n + 1, th) + (Q.tiny ? 0 : (0.6 + 0.55 * crease(th * 3.6 + w1 + 0.8 * Math.sin(th * 2 + w1)) + 0.4 * crease(th * 6.1 - w1 * 2)) * (0.005 + 0.024 * f)); return V(c.x + Math.sin(th) * r, y - (Q.tiny ? 0 : (0.02 * Math.cos(th * 2 + w1) - 0.02 * Math.cos(th)) * f), c.z + Math.cos(th) * r); };
   const at = (i, j) => {
     const u = j / J, y = i <= nS ? shY : ys[i - nS + 1], h1 = gap(y, 1), h2 = gap(y, -1), th = h1 + (TAU - h1 - h2) * u; let p;

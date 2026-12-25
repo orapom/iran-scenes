@@ -35,7 +35,7 @@ const standLegs = (b, sk, spread = 1.04, toe = 0.13) => {
 };
 // a woman in a chador holds it closed under her chin with her left hand
 const holdChador = (b, sk, o, s = 1) => ({
-  wrist: sk.neckBase.clone().add(o?.drape === 1 ? V(s * 0.09, -0.24, 0.145) : V(s * 0.075, -0.15, 0.115)), pole: V(s * 0.75, -1, -0.15), dir: nrm(-s * 0.8, 0.62, 0.18), n: V(-s * 0.25, 0, -1), curl: 1.45, grip: true, holds: true, still: true,
+  wrist: sk.neckBase.clone().add(o?.drape === 1 ? V(s * 0.09, -0.24, 0.145) : V(s * 0.075, -0.15, 0.115)), pole: V(s * 0.75, -1, -0.15), dir: nrm(-s * 0.8, 0.62, 0.18), n: V(-s * 0.25, 0, -1), curl: 1.45, grip: true, fist: true, holds: true, still: true,
 });
 // under a chador (drape 1..3, see cloth.js): one arm bent across the waist, both folded, or both hands met in front
 const across = (b, sk, s, y, z = 0.17) => ({ wrist: sk.Pc.clone().add(V(s * 0.045, b.T * y, z * b.H / 1.62)), pole: V(s * 0.7, -0.7, -0.4), dir: nrm(-s, 0.1, 0.2), n: V(0, 0, -1), curl: 0.8, still: true, under: true });
@@ -208,7 +208,7 @@ function frames(b, tor) {   // trunk, neck and head of a body, bent as `tor` say
   const top = spine(1), sh = {}, hip = {};
   const shT = spine(0.86);
   for (const s of [1, -1]) {
-    sh[s] = shT.c.clone().add(V(s * b.shoulder * 0.93, -0.012 * T / 0.5, -0.012).applyQuaternion(shT.q));
+    sh[s] = shT.c.clone().add(V(s * b.shoulder * 0.885, -0.021 * T / 0.5, -0.012).applyQuaternion(shT.q));
     hip[s] = Pc.clone().add(V(s * b.hipHalf, -b.pelvisUp, 0.012).applyQuaternion(qP));
   }
   const qN = top.q.clone().multiply(qe((tor.neck || 0) + b.neckFwd, 0, 0));

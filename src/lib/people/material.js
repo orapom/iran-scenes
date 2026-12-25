@@ -27,7 +27,7 @@ vec3 unpackRGB(float f) { f = min(floor(f + 0.5), 16777215.0); float r = floor(f
 float pHash(float n) { return fract(sin(n) * 43758.5453) * 2.0 - 1.0; }
 float pFace(vec3 f, vec4 p) {
   if (dot(f, f) < 1e-6 || f.z < -0.03) return 0.0; float n = floor(p.w * 97.0) * 1.37 + 1.0, ax = abs(f.x), fr = smoothstep(0.0, 0.03, f.z), d = 0.0;
-  d += 0.0022 * pHash(n) * exp(-pow(ax / 0.010, 2.0) - pow((f.y + 0.022) / 0.016, 2.0)) + 0.0014 * pHash(n + 2.0) * exp(-pow((ax - 0.013) / 0.006, 2.0) - pow((f.y + 0.033) / 0.007, 2.0));
+  d += 0.0019 * pHash(n) * exp(-pow(ax / 0.013, 2.0) - pow((f.y + 0.020) / 0.018, 2.0)) + 0.0014 * pHash(n + 2.0) * exp(-pow((ax - 0.013) / 0.006, 2.0) - pow((f.y + 0.033) / 0.007, 2.0));
   d += 0.0014 * pHash(n + 3.0) * exp(-pow(ax / 0.008, 2.0) - pow((f.y - 0.002) / 0.012, 2.0));
   d += 0.0042 * pHash(n + 4.0) * smoothstep(0.032, 0.05, ax) * exp(-pow((f.y + 0.066) / 0.026, 2.0)) + 0.0034 * pHash(n + 5.0) * exp(-pow((ax - 0.044) / 0.02, 2.0) - pow((f.y + 0.028) / 0.022, 2.0));
   d += 0.0036 * pHash(n + 6.0) * exp(-pow(ax / 0.018, 2.0) - pow((f.y + 0.094) / 0.012, 2.0)) + 0.0014 * pHash(n + 7.0) * exp(-pow((ax - 0.024) / 0.022, 2.0) - pow((f.y - 0.032) / 0.008, 2.0));
@@ -121,16 +121,16 @@ float hairline(float th, float fem) {
 float strands(vec3 f, float th) { vec2 a = vec2(f.z * 620.0 + f.x * 130.0, f.x * 55.0), b = vec2(th * 62.0 + f.y * 60.0, f.y * 45.0); return mix(vn(b) * 0.6 + vn(b * vec2(2.7, 1.3) + 5.0) * 0.4, vn(a) * 0.6 + vn(a * vec2(2.7, 1.3) + 5.0) * 0.4, smoothstep(0.045, 0.085, f.y)); }
 // where a beard grows: 1 inside (cheek line from the sideburn to the corner of the mouth, moustache, chin and under the jaw)
 float beardZone(vec3 f) {
-  float ax = abs(f.x), cheek = -0.049 + 0.045 * pow(clamp((ax - 0.024) / 0.046, 0.0, 1.0), 1.7), z = smoothstep(cheek + 0.013, cheek - 0.017, f.y) * smoothstep(-0.03, 0.004, f.z);
-  z *= 1.0 - (1.0 - smoothstep(0.0205, 0.0265, ax)) * smoothstep(-0.0765, -0.0715, f.y) * (1.0 - smoothstep(-0.0535, -0.050, f.y));   // the mouth is bare
+  float ax = abs(f.x), cheek = -0.050 + 0.045 * pow(clamp((ax - 0.024) / 0.046, 0.0, 1.0), 1.7), z = smoothstep(cheek + 0.016, cheek - 0.022, f.y) * smoothstep(-0.03, 0.004, f.z);
+  z *= smoothstep(0.80, 1.12, length(vec2(ax / 0.0262, (f.y + 0.0632) / 0.0092)));   // the mouth is bare
   z = max(z * (1.0 - smoothstep(0.0, 0.004, f.y + 0.0405) * step(ax, 0.03)), 0.0);
-  float must = smoothstep(-0.0605, -0.0565, f.y + 14.0 * ax * ax * 0.35) * (1.0 - smoothstep(-0.0465, -0.0415, f.y + 9.0 * ax * ax)) * (1.0 - smoothstep(0.022, 0.033, ax)) * step(0.02, f.z) * (0.45 + 0.55 * smoothstep(0.001, 0.005, ax));
+  float must = smoothstep(-0.0605, -0.0565, f.y + 14.0 * ax * ax * 0.35) * (1.0 - smoothstep(-0.0465, -0.0415, f.y + 9.0 * ax * ax)) * (1.0 - smoothstep(0.022, 0.033, ax)) * step(0.02, f.z) * (0.72 + 0.28 * smoothstep(0.001, 0.005, ax));
   float drop = (1.0 - smoothstep(0.004, 0.008, abs(ax - 0.0295 - 0.12 * (-0.055 - f.y)))) * smoothstep(-0.085, -0.075, f.y) * (1.0 - smoothstep(-0.056, -0.05, f.y)) * step(0.0, f.z);
   return clamp(max(z, max(must, drop * 0.8)), 0.0, 1.0) * mix(1.0, 0.7 * smoothstep(-0.140, -0.112, f.y) * smoothstep(0.004, 0.034, f.z), gNeck);   // it thins out on the throat
 }
 vec3 faceColor(vec3 skin, vec3 hair, vec3 f, vec4 p) {
   float age = floor(p.z * 0.5 + 0.01), old = step(0.5, age) * step(age, 1.5), kid = step(1.5, age), beard = p.x, hairAmt = p.y, fem = p.z - 2.0 * age, ax = abs(f.x), front = smoothstep(0.0, 0.03, f.z), px = length(fwidth(f)) + 1e-6, det = 1.0 - smoothstep(0.0008, 0.0025, px), id = floor(p.w * 97.0);
-  vec3 c = skin; float rough = 0.5;
+  vec3 c = skin; float rough = 0.6;
   // the skin: blotches, warmer cheeks, nose and ears, darker round the eyes, a shaven jaw
   float blot = vn(vec2(atan(f.x, f.z) * 0.08, f.y) * 90.0 + id) * 0.6 + vn(vec2(atan(f.x, f.z) * 0.08, f.y) * 260.0 + id) * 0.4;
   c *= mix(vec3(0.95, 0.93, 0.92), vec3(1.04, 1.03, 1.02), blot);
@@ -139,7 +139,10 @@ vec3 faceColor(vec3 skin, vec3 hair, vec3 f, vec4 p) {
   float warm = exp(-pow((ax - 0.046) / 0.02, 2.0) - pow((f.y + 0.018) / 0.018, 2.0)) + 0.9 * exp(-pow(ax / 0.014, 2.0) - pow((f.y + 0.028) / 0.013, 2.0));
   c *= mix(vec3(1.0), vec3(1.05, 0.93, 0.90), warm * front);
   float sock = exp(-pow((ax - 0.030) / 0.017, 2.0) - pow((f.y - 0.010) / 0.0125, 2.0)); c *= mix(vec3(1.0), vec3(0.86, 0.79, 0.77), sock * front * mix(0.8, 0.45, fem));
-  rough = mix(rough, 0.42, exp(-pow(ax / 0.02, 2.0)) * front); c *= 1.0 - 0.04 * det * step(0.82, hsh(floor(f.xy * 1500.0)));
+  rough = mix(rough, 0.52, exp(-pow(ax / 0.02, 2.0)) * front); c *= 1.0 - 0.04 * det * step(0.82, hsh(floor(f.xy * 1500.0)));
+  { float o = 0.30 * exp(-pow((ax - 0.021) / 0.010, 2.0) - pow((f.y - 0.013) / 0.010, 2.0)) + 0.20 * exp(-pow((ax - 0.017) / 0.0055, 2.0)) * smoothstep(0.012, -0.004, f.y) * smoothstep(-0.042, -0.034, f.y)
+      + 0.32 * exp(-pow((f.y + 0.0425) / 0.0042, 2.0)) * (1.0 - smoothstep(0.010, 0.019, ax)) + 0.26 * exp(-pow((f.y + 0.0785) / 0.0050, 2.0)) * (1.0 - smoothstep(0.010, 0.026, ax)) + 0.20 * exp(-pow((ax - 0.029) / 0.005, 2.0) - pow((f.y + 0.063) / 0.007, 2.0));
+    c *= mix(vec3(1.0), vec3(0.42, 0.27, 0.23), min(1.0, o * front)); c *= mix(vec3(1.0), vec3(0.70, 0.60, 0.57), gNeck * smoothstep(-0.165, -0.115, f.y) * smoothstep(-0.02, 0.02, f.z)); }
   float bz = beardZone(f); if (fem < 0.5) c = mix(c, c * vec3(0.80, 0.82, 0.84), bz * 0.45 * smoothstep(0.02, 0.2, beard + 0.12));
   // eyes: the lids' opening, white, iris with a dark ring, pupil, the upper lid's shade, lashes
   float ex = ax - 0.0318, side = ex / 0.0142, q = 1.0 - side * side, tilt = 0.05 * ex;
@@ -149,7 +152,7 @@ vec3 faceColor(vec3 skin, vec3 hair, vec3 f, vec4 p) {
   vec3 iris = mix(vec3(0.045, 0.022, 0.010), vec3(0.12, 0.065, 0.026), p.w) * (0.75 + 0.5 * vn(vec2(ang * 9.0, ir * 500.0)));
   vec3 eye = mix(vec3(0.46, 0.42, 0.385), vec3(0.40, 0.27, 0.24), smoothstep(0.55, 1.0, abs(side)) * 0.7);
   eye = mix(eye, iris, 1.0 - aas(0.0058, ir)); eye *= 1.0 - 0.6 * smoothstep(0.0046, 0.0057, ir) * (1.0 - aas(0.0058, ir)); eye = mix(eye, vec3(0.004), 1.0 - aas(0.0022, ir));
-  eye *= 0.42 + 0.58 * smoothstep(0.0, 0.0034, up - ey);
+  eye *= 0.30 + 0.70 * smoothstep(0.0, 0.0038, up - ey);
   c = mix(c, vec3(0.42, 0.2, 0.17), (1.0 - aas(0.0016, length(vec2(ex + 0.0132, ey + 0.0004)))) * front * 0.6);
   c = mix(c, eye, inEye); gEye = inEye;
   float open = aas(0.02, q) * front;
@@ -187,8 +190,8 @@ vec3 faceColor(vec3 skin, vec3 hair, vec3 f, vec4 p) {
   // the beard: stubble to full, its edge in single hairs
   if (beard > 0.01) {
     float full = smoothstep(0.3, 0.85, beard), lat = th * 0.075, n1 = vn(vec2(lat * 1700.0 + f.y * 260.0 * sign(f.x), f.y * 300.0)) * 0.6 + vn(vec2(lat * 3100.0 - f.y * 500.0 * sign(f.x), f.y * 520.0 + 7.0)) * 0.4, n2 = hsh(floor(f.xy * 1300.0 + f.z * 400.0));
-    float m = smoothstep(0.12, 0.9, bz + (n1 - 0.5) * 1.3 * det * step(0.02, bz) * (1.0 - bz * bz)) * (1.0 - inEye) * (1.0 - lip);
-    vec3 bc = hair * mix(1.0, mix(0.6, 1.3, n1), det); c = mix(c, mix(mix(c, hair, 0.42 + 0.3 * n2 * det), bc, full), m * mix(0.55, 0.93, full) * smoothstep(0.0, 0.3, beard)); rough = mix(rough, 0.7, m); gHair = max(gHair, m * full * det);
+    float m = smoothstep(0.08, 0.98, bz + (n1 - 0.5) * 1.3 * det * step(0.02, bz) * (1.0 - bz * bz)) * (1.0 - inEye) * (1.0 - lip);
+    vec3 bc = hair * mix(1.0, mix(0.6, 1.3, n1), det); c = mix(c, mix(mix(c, hair, 0.42 + 0.3 * n2 * det), bc, full), m * mix(0.55, 0.90, full) * mix(0.62, 1.0, smoothstep(0.35, 1.0, bz)) * smoothstep(0.0, 0.3, beard)); rough = mix(rough, 0.7, m); gHair = max(gHair, m * full * det);
   }
   gRough = rough; gSkin = (1.0 - hm) * (1.0 - smoothstep(0.3, 0.8, beard) * bz); return c;
 }
@@ -220,6 +223,7 @@ vec3 shirtFront(vec3 c, vec3 skin, vec2 q) {
 }
 vec3 fronts(vec3 c, vec3 c2, float code, vec3 f, float s) {
   gPx = 0.6 * length(fwidth(vec2(f.x, s))) + 1e-5;
+  if (code > 5.5) { float hem = step(0.479, s); c *= (1.0 - 0.34 * seam(s - 0.479, 0.0009)) * (1.0 - 0.07 * hem); return f.z < 0.0 ? c : c * (1.0 - 0.45 * seam(f.x - 0.004, 0.0014) * step(0.405, s)); }   // a tunic: a turned hem round the neck, a slit to put it on by
   if (code > 4.5) { float nb = step(0.507, s); return c * (1.0 - 0.3 * seam(s - 0.507, 0.0009)) * (1.0 - 0.05 * nb * (0.5 + 0.5 * sin(atan(f.x, f.z) * 220.0))); }   // a T-shirt's ribbed band
   if (f.z < 0.0) { if (code < 1.5) c *= 1.0 - 0.14 * seam(s - 0.405, 0.0008); else if (code < 2.5) c *= 1.0 - 0.25 * seam(f.x, 0.0009); return c; }
   vec2 q = vec2(f.x, s); float ax = abs(f.x);
@@ -290,7 +294,7 @@ const FRAG_COLOR = /* glsl */`
 {
   vec3 alb = vCol; float slot = vMisc.x;
   if (slot > 10.5) { gNeck = step(11.25, slot); alb = faceColor(vCol, vCol2, vFeat, vP1); gSkin *= 1.0 - gEye; } else if (slot < 0.5) { gSkin = 1.0; vec3 q = vObj * 34.0; alb *= vec3(0.97, 0.935, 0.91) * mix(0.95, 1.05, vn(q.xy + q.z)); }   // the same skin as the face
- 
+  else if (slot < 1.5) { float a = atan(vObj.x, vObj.z), w = 2.0 * vn(vec2(a * 5.0, vObj.y * 34.0)), d = 1.0 - smoothstep(0.0012, 0.005, length(fwidth(vObj))); alb *= mix(1.0, 0.55 + 0.62 * vn(vec2(a * 46.0 + w * 3.0, vObj.y * 26.0)) + 0.42 * vn(vec2(a * 120.0 + w * 8.0, vObj.y * 40.0)), d); }   // hair in strands that wave
   else if (slot > 7.5 && slot < 8.5) { vec2 q = vFeat.y > 7.0 ? vec2(vFeat.x * vFeat.z * 1.25, vFeat.y - 9.0) : vec2(vObj.x + vObj.z * 0.75, vObj.y); alb = printColor(vCol, vCol2, vec3(q, 0.0)); }
   else if (slot > 1.5 && slot < 6.5) alb *= 0.94 + 0.06 * hsh(floor(vObj.xy * 420.0 + vObj.z * 97.0));   // the weave
   if (slot > 1.5 && slot < 8.6) {

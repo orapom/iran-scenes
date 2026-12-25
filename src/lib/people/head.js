@@ -21,7 +21,7 @@ const g2 = (x, y, x0, y0, wx, wy) => Math.exp(-(((x - x0) / wx) ** 2) - ((y - y0
 // what a head is like: from sex and age, in steps of its own for each face
 export function faceOf(sex, age, n = 0) {
   const f = sex === 'f', kid = age === 'child', old = age === 'older', q = (i) => { const s = Math.sin((n + 1) * 12.9898 + i * 78.233) * 43758.5453; return (s - Math.floor(s)) * 2 - 1; };
-  return { f, kid, old, brow: kid ? 0 : f ? 0.0004 : 0.0036, nose: (kid ? 0.66 : f ? 0.8 : 1) * (1 + 0.1 * q(1)), noseW: (kid ? 0.98 : f ? 0.9 : 1) * (1 + 0.07 * q(2)), hump: kid ? -0.001 : (f ? 0.0002 : 0.0016) + 0.0012 * q(3), jaw: (kid ? 0.9 : f ? 0.915 : 1.02) * (1 + 0.03 * q(4)), cheek: (kid ? 0.005 : f ? 0.0035 : 0.002) + 0.0012 * q(5), hollow: kid ? -0.003 : old ? 0.0045 : f ? 0 : 0.0018, lips: (f ? 1.35 : kid ? 0.72 : old ? 0.65 : 0.95) * (1 + 0.12 * q(6)), chin: (kid ? 0.35 : f ? 0.6 : 1), fold: old ? 1 : kid ? 0 : f ? 0.1 : 0.35, sock: kid ? 0.0062 : f ? 0.0078 : 0.0112, part: q(7) };
+  return { f, kid, old, brow: kid ? 0 : f ? 0.0004 : 0.0036, nose: (kid ? 0.66 : f ? 0.8 : 1) * (1 + 0.1 * q(1)), noseW: (kid ? 0.98 : f ? 0.9 : 1) * (1 + 0.07 * q(2)), hump: kid ? -0.001 : (f ? 0.0002 : 0.0016) + 0.0012 * q(3), jaw: (kid ? 0.9 : f ? 0.905 : 0.97) * (1 + 0.03 * q(4)), cheek: (kid ? 0.005 : f ? 0.0035 : 0.002) + 0.0012 * q(5), hollow: kid ? -0.003 : old ? 0.0045 : f ? 0 : 0.0018, lips: (f ? 1.35 : kid ? 0.72 : old ? 0.65 : 0.95) * (1 + 0.12 * q(6)), chin: (kid ? 0.35 : f ? 0.6 : 1), fold: old ? 1 : kid ? 0 : f ? 0.1 : 0.35, sock: kid ? 0.0062 : f ? 0.0078 : 0.0112, part: q(7) };
 }
 
 // a point of the skin: y the height, th the angle round (0 = the face)
@@ -41,10 +41,10 @@ export function skinAt(y, th, S) {
     // the nose: bridge, tip, wings, and the underside cut back to the lip
     const t = (0.021 - y) / 0.051;
     if (t > -0.3) {
-      const u = Math.min(1, Math.max(0, t)), h = (0.0035 + 0.0195 * u ** 1.12) * S.nose + S.hump * Math.sin(Math.PI * Math.min(1, u * 1.15)), wd = lerp(0.0070, 0.0098, u) * S.noseW, under = sm(-0.0455, -0.029, y + 0.0028 * Math.exp(-((x / 0.0042) ** 2)) - 0.0022 * g2(ax, 0, 0.0085, 0, 0.0035, 1)), up = sm(-0.3, 0.05, t);
-      d += h * up * under * (0.6 * Math.exp(-(Math.abs(x / (wd * 0.92)) ** 1.9)) + 0.4 * Math.exp(-((x / (wd * 1.75)) ** 2))) + 0.0034 * S.nose * under * up * g2(x, y, 0, -0.0275, 0.0078, 0.0078);
-      d += 0.0088 * S.nose * g2(ax, y, 0.0132 * S.noseW, -0.0335, 0.0052, 0.0062) * sm(-0.0445, -0.0355, y);
-      d -= 0.0022 * g2(ax, y, 0.0195 * S.noseW, -0.033, 0.0028, 0.007);                                             // the crease round the wing
+      const u = Math.min(1, Math.max(0, t)), h = (0.0035 + 0.0195 * u ** 1.12) * S.nose + S.hump * Math.sin(Math.PI * Math.min(1, u * 1.15)), wd = lerp(0.0076, 0.0108, u) * S.noseW, under = sm(-0.0455, -0.029, y + 0.0028 * Math.exp(-((x / 0.0042) ** 2)) - 0.0022 * g2(ax, 0, 0.0085, 0, 0.0035, 1)), up = sm(-0.3, 0.05, t);
+      d += h * up * under * (0.52 * Math.exp(-((x / wd) ** 2)) + 0.48 * Math.exp(-((x / (wd * 1.62)) ** 2))) + 0.0034 * S.nose * under * up * g2(x, y, 0, -0.0275, 0.0078, 0.0078);
+      d += 0.0074 * S.nose * g2(ax, y, 0.0128 * S.noseW, -0.0335, 0.0060, 0.0068) * sm(-0.0445, -0.0355, y);
+      d -= 0.0014 * g2(ax, y, 0.0200 * S.noseW, -0.033, 0.0034, 0.007);                                             // the crease round the wing
     }
     d -= 0.0014 * g2(ax, y, 0, -0.0475, 0.0032, 0.006); d += 0.0007 * g2(ax, y, 0.005, -0.048, 0.002, 0.006);         // the groove below the nose
     // the lips
@@ -124,7 +124,7 @@ export function ear(g, { s, k, put, sw, fine, S = faceOf('m', 'adult') }) {
     const a = (j / N) * TAU, c = Math.cos(a), n = Math.sin(a), back = i > TOP, low = sm(-0.25, -0.95, n), w = 0.0172 * (1 - 0.3 * low - 0.1 * sm(0.4, 1, n)), h = 0.0305;
     const x = r * c, y = r * n, rear = sm(0.75, -0.25, c), top = sm(-0.1, 0.5, n);   // x: 1 at the front, -1 at the back
     const d = Math.hypot((x - 0.12) / 0.46, (y + 0.12) / 0.42), bowl = Math.exp(-(d ** 4));   // the bowl
-    let q = 0.0118 * sm(0.15, 1, r) * (0.3 + 0.7 * rear);                                          // it stands off the head at the back
+    let q = 0.0088 * sm(0.15, 1, r) * (0.3 + 0.7 * rear);                                          // it stands off the head at the back
     q += 0.0030 * bump(r, 0.93, 0.085) * Math.max(rear, top) * (1 - low);                          // rim
     q -= 0.0024 * bump(r, 0.77, 0.07) * Math.max(rear, 0.8 * top) * (1 - low);                     // groove
     const ra = Math.hypot((x - 0.1) / 0.62, (y + 0.06) / 0.6); q += 0.0034 * bump(ra, 0.98, 0.17) * sm(0.35, -0.2, x) * sm(-0.85, -0.5, y);    // inner ridge
@@ -132,7 +132,7 @@ export function ear(g, { s, k, put, sw, fine, S = faceOf('m', 'adult') }) {
     q -= 0.0052 * bowl; q += 0.0042 * bump(x, 0.6, 0.15) * bump(y, -0.1, 0.17);                   // bowl, flap
     q += 0.0014 * bump(x, 0.3, 0.2) * bump(y, -0.5, 0.12) + 0.0018 * low * bump(r, 0.6, 0.35);     // the notch's lower lip, the lobe is full
     const ez = -0.010 + w * r * c - 0.0045 * y + (n > 0 ? -0.001 * n : 0), ey = -0.004 + h * y, out = back ? (i === TOP + 1 ? q - 0.0035 : 0.002) : q;
-    const ao = back ? 0.55 : Math.min(1, 1 - 0.5 * bowl - 0.22 * bump(r, 0.77, 0.07) * Math.max(rear, top) * (1 - low)), hd = back && i > TOP + 1 ? 0 : side(ey, ez) + 0.0006 + 0.004 * sm(0.55, 0.95, r);
+    const ao = back ? 0.5 : 0.86 * Math.min(1, 1 - 0.5 * bowl - 0.22 * bump(r, 0.77, 0.07) * Math.max(rear, top) * (1 - low)), hd = back && i > TOP + 1 ? 0 : side(ey, ez) + 0.0006 + 0.004 * sm(0.55, 0.95, r);
     g.v(put(V(s * Math.max(hd, 0.0722 + 0.0007 * ey * 20 + out), ey, ez).multiplyScalar(k)), SLOT.SKIN, ao, [0, 0, 0], sw);
   } });
   for (let i = 0; i < R.length - 1; i++) for (let j = 0; j < N; j++) { const a = base + i * N + j, b = base + i * N + ((j + 1) % N), c = a + N, d = b + N; if (s > 0) { g.t(a, c, b); g.t(b, c, d); } else { g.t(a, b, c); g.t(b, d, c); } }

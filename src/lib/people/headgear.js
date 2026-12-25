@@ -37,10 +37,10 @@ export function streamers(F, at, len, wide, slot, onHead) {
   for (const s of [1, -1]) sheet(g, n + 1, J, (i, j) => { const v = i / n, u = j / J - 0.5, w = wide * (0.35 + 0.65 * v), back = onHead ? -1 : 1; return { p: V(o.x + s * (0.012 + 0.045 * v) + u * w, o.y - len * v * (onHead ? 0.92 : 1), o.z + back * (0.012 + (onHead ? 0.075 * Math.sin(v * 2.4) : 0.066 * Math.sin(Math.min(1, v * 1.7) * 1.5708)) + 0.006 * Math.cos(u * 15) * v + 0.006 * Math.sin(v * 9 + s))), uv: [u, v * len, wide], ao: 0.82 + 0.18 * Math.cos(u * 15) }; }, { slot, sw: onHead ? () => headSw(0.6) : (p) => clothSw(0.8)(p, p.y), hem: 0, lean: true });
 }
 // thick curled hair standing out at both sides and behind, to the shoulders or shorter
-export function bushyHair(F, { len = 0.13, vol = 0.034 } = {}) {
+export function bushyHair(F, { len = 0.13, vol = 0.034, cap = false } = {}) {
   const { g, b, sk, Q, k, headSw } = F; if (Q.tiny) return; const S = faceOf(b.sex, b.age, 0), J = Q.close ? 64 : Q.fingers ? 36 : 12, n = Q.close ? 20 : Q.fingers ? 12 : 5, a0 = 1.12;
   sheet(g, n + 1, J, (i, j) => {
-    const v = i / n, u = j / J, th = a0 + (Math.PI * 2 - 2 * a0) * u, y = lerp(0.062, -len, v), p = skinAt(Math.max(-0.085, y), th, S), edge = sm(0, 0.07, Math.min(u, 1 - u)), l = Math.hypot(p.x, p.z) || 1;
+    const v = i / n, u = j / J, a1 = a0 + (Q.ear ? 0.11 * Math.sin(v * 13 + 0.6) * sm(0, 0.2, v) + 0.12 * v : 0), th = a1 + (Math.PI * 2 - 2 * a1) * u, y = lerp(cap ? 0.042 - 0.034 * (1 - Math.cos(th)) / 2 : 0.062, -len * (1 + (Q.ear ? 0.13 * Math.sin(th * 4 + 1.1) + 0.09 * Math.sin(th * 11) : 0)), v), p = skinAt(Math.max(-0.085, y), th, S), edge = sm(0, 0.16, Math.min(u, 1 - u)), l = Math.hypot(p.x, p.z) || 1;
     const lock = Q.ear ? 0.5 + 0.5 * Math.sin(th * 17 + 1.3 * Math.sin(v * 9 + th * 2)) * Math.cos(v * 17 + th * 3) : 0.5, out = (vol * (0.35 + 0.65 * sm(0, 0.45, v)) * (0.72 + 0.5 * lock) * (1 - 0.35 * sm(0.85, 1, v))) * edge + 0.004;
     const q = V(p.x / l * (l + out), y, p.z / l * (l + out) - 0.01 * v); if (y < -0.07) q.z = Math.min(q.z, 0.02);
     return { p: q.multiplyScalar(k).applyQuaternion(sk.qH).add(sk.head), uv: [th, v * 0.2, 0.1], ao: 0.6 + 0.45 * lock };
