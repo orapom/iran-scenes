@@ -361,4 +361,7 @@ export const LEFT_OUT = {
   'shared/plant-oleander': 'good on the bench (6.5 and 7.25 of 10, two independent reviewers, 25 Dec 2026), but not yet judged from all sides and by night, and no card yet',
   'shared/plant-geranium-pot': 'good on the bench (6.5 and 7.5 of 10, two independent reviewers, 25 Dec 2026), but not yet judged from all sides and by night, and no card yet',
   'shared/plant-date-palm': 'good on the bench (6.5 and 7.5 of 10, two independent reviewers, 25 Dec 2026), but not yet judged from all sides and by night, and no card yet',
+  'shared/mallard': 'a set or a tool of the library; its things are shown one by one',
+  'shared/rock-pigeon': 'a set or a tool of the library; its things are shown one by one',
+  'shared/white-stork': 'a set or a tool of the library; its things are shown one by one',
 };

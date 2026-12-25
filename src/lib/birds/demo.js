@@ -41,21 +41,31 @@ const demo = {
       const yaw = MathUtils.degToRad(+(q.get('yaw') ?? 35));
       const sp = { [name]: 1 };
       const L = Math.max(S.size.span, S.size.L * 1.6);
+      const m = q.get('morph');
+      if (m && S.morphs) for (const k of Object.keys(S.morphs)) S.morphs[k].weight = k === m ? 1 : 0;
       if (pose === 'fly' || pose === 'glide') {
         birds = makeBirds({ species: sp, mode: 'single', count: 1, seed: 3, area: { x: [-1, 1], y: [L * 0.6, L * 0.6], z: [-1, 1] }, lod: lod || { fixed: 'near' }, still, always: true });
         const b = birds.birds[0]; b.plan = 'hold'; b.holdWant = pose === 'glide' ? 'glide' : 'cruise'; b.target.set(0, L * 0.6 - b.hb, 0); b.p.copy(b.target);
         b.dir.set(Math.sin(yaw), 0, Math.cos(yaw)); b.v.copy(b.dir).multiplyScalar(b.speed); b.yaw = yaw; b.bank = 0; b.yawRate = 0;
         cam = { pos: new Vector3(0, L * 0.9, L * 1.9), look: new Vector3(0, L * 0.55, 0), fov: 35 };
+        if (q.has('ph')) { b.ph = +q.get('ph') * Math.PI * 2; b.amp = pose === 'glide' ? 0 : b.F.amp; b.fold = 0; b.rest = 0; b.legs = 0; b.dih = pose === 'glide' ? b.F.dihedral : 0.1; }   // one moment of the beat (with still=1)
+        if (q.has('el')) { const e = MathUtils.degToRad(+q.get('el')), d = L * (+(q.get('d') || 1.9)), y = Math.max(L * 0.6, d * Math.sin(-e) + 0.05); b.target.y = y - b.hb; b.p.y = y - b.hb; cam = { pos: new Vector3(0, y + d * Math.sin(e), d * Math.cos(e)), look: new Vector3(0, y, 0), fov: 35 }; }   // seen from so many degrees above (- below)
       } else {
-        const m = q.get('morph');
-        if (m && S.morphs) for (const k of Object.keys(S.morphs)) S.morphs[k].weight = k === m ? 1 : 0;
         if (pose === 'walk') birds = makeBirds({ species: sp, mode: 'ground', count: 1, seed: 4, area: { center: [0, 0], r: S.size.L * 1.2 }, restless: 0, lod: lod || { fixed: 'near' }, still, always: true });
+        else if (pose === 'swim') { birds = makeBirds({ species: sp, mode: 'swim', count: 1, seed: 4, area: { center: [0, 0], r: 0.02, y: [0.06, 0.06] }, water: 0.06, restless: 0, lod: lod || { fixed: 'near' }, still, always: true }); plane(60, mat('#6f8088', { roughness: 0.16, metalness: 0.1, transparent: true, opacity: 0.9 }), 0.06); birds.birds[0].p.x = birds.birds[0].p.z = 0; birds.birds[0].actT = 1e9; if (birds.birds[0].mood) birds.birds[0].mood.extra = q.has('dabble') ? 0 : 1; }
         else birds = makeBirds({ species: sp, mode: 'perch', perches: [{ x: 0, y: 0, z: 0, dir: yaw }], restless: 0, lod: lod || { fixed: 'near' }, still, always: true });
         const b = birds.birds[0]; b.dir.set(Math.sin(yaw), 0, Math.cos(yaw)); b.dirT = yaw;
         if (pose === 'walk') { b.act = 'walk'; b.actT = 1e9; }
         if (pose === 'feed') { b.act = S.ground?.style === 'wade' ? 'feed' : 'peck'; b.actT = 1e9; }
         const H = Math.max(S.size.L * 0.8, birds.birds[0].hb * 1.6);
-        const near = +(q.get('d') || 1.6); cam = { pos: new Vector3(0, H * 0.7, L * near), look: new Vector3(0, H * 0.55, 0), fov: 28 };
+        const M = b.mood, hold = +(q.get('gait') || 0) * Math.PI * 2;
+        if (M) { if (pose === 'preen') M.preen = 1; if (pose === 'sleep') { M.sleep = 1; M.oneLeg = S.plan.oneLeg ? 1 : 0; } if (pose === 'feed') M.feed = 1; if (pose === 'walk') { M.walk = 1; b.gait = hold; } if (pose === 'extra') M.extra = 1; b.act = pose === 'preen' || pose === 'sleep' ? pose : b.act; b.actT = 1e9; }
+        else if (pose === 'preen' || pose === 'sleep') { b.act = pose; b.actT = 1e9; }
+        if (q.has('dabble')) { b.pitch = -1.35; M.feed = 1; b.act = 'dabble'; }
+        if (pose === 'land') { b.fold = 0; b.rest = 0.1; b.legs = 0.6; b.pitch = 0.6; b.amp = 1; b.ph = +(q.get('ph') || 0) * Math.PI * 2; b.dih = 0.25; if (M) M.fan = 1; b.p.y = S.size.span * 0.5; }
+        const near = +(q.get('d') || 1.6); const lk = q.has('look') ? q.get('look').split(',').map(Number) : null; cam = { pos: new Vector3(0, H * 0.7, L * near), look: new Vector3(0, H * 0.55, 0), fov: 28 };
+        if (q.has('el')) { const e = MathUtils.degToRad(+q.get('el')), c = pose === 'land' ? b.p.y + b.hb : H * 0.55, D = L * near; cam = { pos: new Vector3(0, c + D * Math.sin(e), D * Math.cos(e)), look: new Vector3(0, c, 0), fov: 28 }; }
+        if (q.has('m')) { const D = +q.get('m'), e = MathUtils.degToRad(+(q.get('el') || 12)), t = new Vector3(lk ? lk[0] : 0, lk ? lk[1] : H * 0.55, lk ? lk[2] : 0); cam = { pos: new Vector3(t.x, t.y + D * Math.sin(e), t.z + D * Math.cos(e)), look: t, fov: +(q.get('fov') || 28) }; }   // m: metres away; look: x,y,z
       }
     } else if (view === 'lineup') {
       const all = Object.keys(SPECIES), set = +(q.get('set') ?? 0), names = all.slice(set * 8, set * 8 + 8), pose = q.get('pose') || 'rest', g = new Group(); let x = 0; const parts = [];

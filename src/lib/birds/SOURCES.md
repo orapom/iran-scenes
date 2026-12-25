@@ -73,3 +73,40 @@ For looking only: none is in the repo, and nothing is taken from them. Found 23 
 | owl1.jpg | https://www.inaturalist.org/observations/34864504 | cc-by-nc |
 | owl2.jpg | https://www.inaturalist.org/observations/242692593 | cc-by-nc |
 | pigeon2.jpg | https://www.inaturalist.org/observations/196979901 | cc-by-nc |
+
+## 25 Dec 2026: rock pigeon, mallard, white stork
+
+| file | page | licence | |
+|---|---|---|---|
+| pd-01.jpg | https://commons.wikimedia.org/wiki/File:Rock_dove_(Columba_livia).jpg | CC BY-SA 4.0 | pigeon: the photo it is measured on |
+| pd-04.jpg | https://commons.wikimedia.org/wiki/File:Rock_dove_at_Tenn%C5%8Dji_Park_in_Osaka,_December_2015.jpg | CC BY-SA 4.0 |  |
+| pf-00.jpg | https://commons.wikimedia.org/wiki/File:Feral_pigeon_in_flight.jpg | CC BY 4.0 |  |
+| pd-00.jpg | https://commons.wikimedia.org/wiki/File:Rock_dove_-_natures_pics.jpg | CC BY-SA 2.5 |  |
+| rock-pigeon-03.jpg | https://commons.wikimedia.org/wiki/File:Feral_pigeon_2022_03_20.jpg | CC BY 4.0 |  |
+| rock-pigeon-05.jpg | https://commons.wikimedia.org/wiki/File:Pigeon_close-up.jpg | CC BY-SA 3.0 |  |
+| rock-pigeon-09.jpg | https://www.inaturalist.org/observations/173910840 | cc-by-nc |  |
+| mallard-01.jpg | https://commons.wikimedia.org/wiki/File:Anas_Platyrhynchos_Female_Portrait.jpg | CC BY-SA 3.0 |  |
+| mallard-02.jpg | https://commons.wikimedia.org/wiki/File:Anas_platyrhynchos_(Female)_in_Locarno.jpg | CC BY-SA 4.0 |  |
+| mallard-06.jpg | https://commons.wikimedia.org/wiki/File:Anas_platyrhynchos_male_female_quadrat.jpg | CC BY-SA 2.5 | mallards: the photo they are measured on |
+| mallard-07.jpg | https://www.inaturalist.org/observations/145861837 | cc-by-nc |  |
+| mallard-11.jpg | https://www.inaturalist.org/observations/125039060 | cc-by-nc |  |
+| mallard-12.jpg | https://www.inaturalist.org/observations/125039060 | cc-by-nc |  |
+| mt-09.jpg | https://commons.wikimedia.org/wiki/File:Duck_with_cold_feet_(16508565952).jpg | CC BY 2.0 |  |
+| mt-11.jpg | https://commons.wikimedia.org/wiki/File:Duck_in_one_feet.jpg | CC BY 2.0 |  |
+| ms-02.jpg | https://commons.wikimedia.org/wiki/File:Hornsea_-_A_drake_Mallard_duck_having_a_sleep_-_geograph.org.uk_-_8076936.jpg | CC BY-SA 2.0 |  |
+| mf-05.jpg | https://commons.wikimedia.org/wiki/File:Mallard_male_in_flight.jpg | CC BY-SA 4.0 |  |
+| mf-07.jpg | https://commons.wikimedia.org/wiki/File:Male_mallard_flight_-_natures_pics.jpg | CC BY-SA 2.5 |  |
+| mf-11.jpg | https://commons.wikimedia.org/wiki/File:Mallard_(Anas_platyrhynchos)_male_in_flight_Marken.jpg | CC BY-SA 4.0 |  |
+| white-stork-06.jpg | https://commons.wikimedia.org/wiki/File:Ciconia_ciconia_qtl1.jpg | CC BY-SA 3.0 |  |
+| white-stork-07.jpg | https://commons.wikimedia.org/wiki/File:Ciconiidae_Ciconia_ciconia_1.jpg | CC BY-SA 4.0 |  |
+| white-stork-11.jpg | https://www.inaturalist.org/observations/107976258 | cc-by-nc |  |
+| white-stork-12.jpg | https://www.inaturalist.org/observations/168630884 | cc-by-nc |  |
+| white-stork-13.jpg | https://www.inaturalist.org/observations/331422707 | cc-by | stork: the photo it is measured on |
+| white-stork-16.jpg | https://www.inaturalist.org/observations/259052012 | cc-by-nc |  |
+| sf-01.jpg | https://commons.wikimedia.org/wiki/File:Ciconia_ciconia_in_flight_(Germany,Eppelheim).jpg | CC BY-SA 3.0 |  |
+| sf-04.jpg | https://commons.wikimedia.org/wiki/File:White_stork_(Ciconia_ciconia)_in_flight,_Idanha-a-Nova,_Portugal_julesvernex2.jpg | CC BY-SA 4.0 |  |
+| sf-05.jpg | https://commons.wikimedia.org/wiki/File:White_stork_(Ciconia_ciconia)_in_flight_carrying_twig.jpg | CC BY-SA 4.0 |  |
+
+Published sizes, looked up 25 Dec 2026 in the encyclopedia articles https://en.wikipedia.org/wiki/Rock_dove (30-35 cm long, wingspan 62-68 cm), https://en.wikipedia.org/wiki/Mallard
+(50-65 cm, wingspan 81-98 cm, bill from 4.4 cm, tarsus from 4.1 cm) and https://en.wikipedia.org/wiki/White_stork (100-115 cm, wingspan 155-215 cm). The other figures at the head of the
+three files in `kinds/` (bill and tarsus of pigeon and stork, upper limits of the mallard's) are usual handbook values written from memory, not checked against a named page.

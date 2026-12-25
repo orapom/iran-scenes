@@ -22,38 +22,15 @@
 
 import { mix, shade, ss, band, fract, streak, painter } from './paint.js';
 import { species as laughingDove } from './kinds/laughing-dove.js';
+import { species as mallard } from './kinds/mallard.js';
+import { species as whiteStork } from './kinds/white-stork.js';
+import { species as rockPigeon } from './kinds/rock-pigeon.js';
 import { species as whiteEaredBulbul } from './kinds/white-eared-bulbul.js';
 import { species as rockNuthatch } from './kinds/rock-nuthatch.js';
 import { species as redTailedWheatear } from './kinds/red-tailed-wheatear.js';
 export { mix, shade };
 
 // ---------------------------------------------------------------- the species
-const PIGEON_C = { back: '#8d939d', belly: '#959ba5', head: '#7b818c', neck: '#7f8690', wing: '#a2a7af', prim: '#5f636b', under: '#d3d6da', primU: '#a4a8ae', tail: '#8a8f98', bill: '#2b2828', iris: '#e2661c', leg: '#c4545a' };
-function pigeonMarks(part, q, C, b) {
-  if (part === 'neck') { const ir = Math.sin(q.u * 5 + q.up * 2 + q.fwd * 3) * 0.5 + 0.5; return mix(mix('#4e7d5c', '#7a5a86', ir), C.neck, ss(0.75, 1.0, q.u) * 0.4 + ss(0.0, 0.2, 1 - q.u) * 0.0); }
-  if (part === 'body' && q.t > 0.8) return mix(C.belly, mix('#5d8063', '#7e6290', 0.5 + 0.4 * Math.sin(q.up * 4)), ss(0.8, 0.95, q.t) * 0.7 * ss(-0.6, 0.6, q.up + 0.3));
-  if (part === 'body' && q.t < 0.28 && q.up > 0.25) return mix(C.back, '#f1f0ee', ss(0.28, 0.14, q.t) * C.rump);
-  if (part === 'wingU' && !q.hand) { const bar = band(q.v, 0.5, 0.58) + band(q.v, 0.72, 0.8); return mix(b(part, q), '#1d1c1f', Math.min(1, bar) * C.bars); }
-  if (part === 'wingU' && q.hand) return mix(C.prim, '#2a2a2e', ss(0.75, 1.0, q.s));
-  if ((part === 'tailU' || part === 'tailL') && q.u > 0.78) return '#1f1e22';
-  if (part === 'bill' && q.t < 0.4 && q.up > 0) return '#e8e4dc';
-  return undefined;
-}
-const pigeonShape = {
-  size: { L: 0.32, span: 0.66 },
-  body: { len: 0.15, w: 0.048, h: 0.05 },
-  neck: { len: 0.05, r: 0.026, rest: [[0.022, 0.01], [0.042, 0.022], [0.052, 0.034]], fly: [[0.01, 0.018], [0.02, 0.035], [0.022, 0.05]] },
-  head: { r: [0.018, 0.02, 0.024], eye: [0.78, 0.28, 0.28], eyeR: 0.0045 },
-  bill: { len: 0.018, w: 0.0045, h: 0.0045, shape: 'cone', pitch: 0.25, pitchFly: 0.15 },
-  tail: { len: 0.11, wb: 0.022, wt: 0.05, shape: 'square', restAngle: 0.02 },
-  legs: { tibia: 0.03, tarsus: 0.03, r: 0.0042, fly: 'tuck', feathered: 0.5, crouch: 0.86, pitch: 0.36, toe: 0.028 },
-  wing: { span: 0.66, chord: 0.095, wrist: 0.42, hand: 0.85, tip: 'pointed', sweep: 0.35, foldLen: 0.17, flex: 0.5 },
-  flight: { hz: 6.5, amp: 0.85, style: 'flap', speed: [11, 17], dihedral: 0.42, agility: 2.4, bank: 0.9 },
-  ground: { style: 'pigeon', speed: 0.42, stride: 0.55, bob: 0.02, peck: 0.95, flush: 1 / 40 },
-  roughness: 0.8,
-};
-const pigeonMorph = (C, w) => ({ weight: w, paint: painter(C, pigeonMarks) });
-
 const sparrowShape = {
   size: { L: 0.16, span: 0.24 },
   body: { len: 0.075, w: 0.025, h: 0.025 },
@@ -81,16 +58,7 @@ const sparrowFemale = painter({ back: '#9a8264', belly: '#cbc1ad', head: '#8f7d6
 
 export const SPECIES = {
   // ---------------------------------------------------------------- city and shrines
-  rockPigeon: {
-    name: { en: 'Rock pigeon', fa: 'کبوتر چاهی' }, ...pigeonShape,
-    morphs: {   // feral pigeons come in a few colour forms; blue-bar is the commonest
-      blueBar: pigeonMorph({ ...PIGEON_C, bars: 1, rump: 0.9 }, 0.5),
-      checker: pigeonMorph({ ...PIGEON_C, wing: '#6e737c', back: '#7b8089', bars: 0.6, rump: 0.4 }, 0.24),
-      dark: pigeonMorph({ ...PIGEON_C, back: '#4c4f56', belly: '#55585f', head: '#43464d', wing: '#50535a', prim: '#2e2f34', tail: '#45484f', bars: 0.2, rump: 0 }, 0.12),
-      pale: pigeonMorph({ ...PIGEON_C, back: '#dedbd6', belly: '#e6e3de', head: '#d3d0cb', wing: '#e2ded8', prim: '#c2bdb5', tail: '#d8d4ce', under: '#eeece8', bars: 0.15, rump: 0 }, 0.06),
-      red: pigeonMorph({ ...PIGEON_C, back: '#9c7660', belly: '#a68470', head: '#8e6c58', wing: '#b48c74', prim: '#7a5846', tail: '#8c6a56', bars: 0.35, rump: 0.4 }, 0.08),
-    },
-  },
+  rockPigeon,
   houseSparrow: { name: { en: 'House sparrow', fa: 'گنجشک خانگی' }, ...sparrowShape, morphs: { male: { weight: 0.5, paint: sparrowMale }, female: { weight: 0.5, paint: sparrowFemale } } },
   commonMyna: {
     name: { en: 'Common myna', fa: 'مینای معمولی' },
@@ -326,58 +294,8 @@ export const SPECIES = {
     roughness: 0.85,
     paint: painter({ back: '#f6f6f3', belly: '#f7f7f4', head: '#f7f7f4', neck: '#f7f7f4', wing: '#f5f5f2', prim: '#f2f2ef', under: '#f3f3f0', tail: '#f4f4f1', bill: '#e6bd2e', iris: '#e8d860', leg: '#1a1a1a' }),
   },
-  whiteStork: {
-    name: { en: 'White stork', fa: 'لک‌لک سفید' },
-    size: { L: 1.0, span: 1.75 },
-    body: { len: 0.4, w: 0.11, h: 0.11 },
-    neck: { len: 0.3, r: 0.032, rest: [[0.1, 0.1], [0.24, 0.08], [0.3, 0.17]], fly: [[-0.01, 0.12], [-0.02, 0.24], [-0.05, 0.32]] },
-    head: { r: [0.03, 0.035, 0.05], eye: [0.7, 0.3, 0.4], eyeR: 0.005 },
-    bill: { len: 0.18, w: 0.015, h: 0.026, shape: 'dagger', pitch: 0.35, pitchFly: 0.15 },
-    tail: { len: 0.2, wb: 0.06, wt: 0.1, shape: 'round', restAngle: -0.2 },
-    legs: { tibia: 0.2, tarsus: 0.22, r: 0.011, fly: 'trail', feathered: 0.2, crouch: 0.97, pitch: 0.15, toe: 0.09 },
-    wing: { span: 1.75, chord: 0.36, wrist: 0.42, hand: 0.9, tip: 'slotted', fingers: 5, fl: 0.26, sweep: 0.04, foldLen: 0.45 },
-    flight: { hz: 2.2, amp: 0.5, style: 'soar', speed: [10, 14], dihedral: 0.05, agility: 1.0, bank: 0.7 },
-    ground: { style: 'stand', speed: 0.5, stride: 0.5, bob: 0, peck: 1.0, flush: 1 / 300 },
-    roughness: 0.85,
-    paint: painter({ back: '#f3f2ef', belly: '#f4f3f0', head: '#f4f3f0', neck: '#f4f3f0', wing: '#f1f0ed', second: '#141414', prim: '#121212', under: '#f2f1ee', secondU: '#161616', primU: '#141414', tail: '#f2f1ee', bill: '#d83a28', iris: '#2a1a10', leg: '#d9432f' }, (part, q) => {
-      if (part === 'wingU' && !q.hand && q.v > 0.5) return '#141414';
-      return undefined;
-    }),
-  },
-  mallard: {
-    name: { en: 'Mallard', fa: 'اردک سرسبز' },
-    size: { L: 0.58, span: 0.9 },
-    body: { len: 0.3, w: 0.1, h: 0.078 },
-    neck: { len: 0.085, r: 0.038, rest: [[0.03, 0.01], [0.065, 0.025], [0.082, 0.045]], fly: [[0.006, 0.035], [0.012, 0.075], [0.016, 0.11]] },
-    head: { r: [0.031, 0.035, 0.046], eye: [0.72, 0.3, 0.35], eyeR: 0.005 },
-    bill: { len: 0.056, w: 0.0175, h: 0.0135, shape: 'duck', pitch: 0.18, pitchFly: 0.1 },
-    tail: { len: 0.08, wb: 0.05, wt: 0.07, shape: 'round', restAngle: 0.25 },
-    legs: { tibia: 0.03, tarsus: 0.042, r: 0.0055, fly: 'tuck', feathered: 0.6, crouch: 0.85, pitch: 0.05, toe: 0.05 },
-    wing: { span: 0.9, chord: 0.14, wrist: 0.4, hand: 0.85, tip: 'pointed', sweep: 0.35, foldLen: 0.27 },
-    flight: { hz: 9, amp: 0.62, style: 'flap', speed: [17, 22], dihedral: 0.05, agility: 1.6, bank: 0.6 },
-    ground: { style: 'swim', speed: 0.35, stride: 0.5, bob: 0.004, peck: 0.6, flush: 1 / 120 },
-    swims: true, roughness: 0.6, feather: 0.16,
-    morphs: {
-      male: { weight: 0.55, paint: painter({ back: '#7c705f', belly: '#aeaea8', head: '#1f5530', neck: '#1f5530', wing: '#7a7064', prim: '#6a6157', under: '#dcdcd8', tail: '#d8d5ce', bill: '#c9b43a', iris: '#2a1a10', leg: '#e0782a' }, (part, q) => {
-        if (part === 'neck' && q.u < 0.2) return '#f2f1ec';
-        if (part === 'neck' || part === 'head') return mix('#16452a', '#2a6a52', 0.5 + 0.5 * Math.sin((q.x || q.up || 0) * 3 + (q.y || q.fwd || 0) * 2));
-        if (part === 'body' && q.t > 0.72 && q.up < 0.6) return '#5c3324';
-        if (part === 'body' && q.t < 0.18) return '#121212';
-        if (part === 'body' && q.up < 0.4) return shade('#aeaea8', 0.92 + 0.08 * Math.sin(q.p[2] * 600));
-        if (part === 'wingU' && !q.hand && q.v > 0.6 && q.s > 0.12) return band(q.v, 0.68, 0.88, 0.01) > 0.5 ? '#3a3f9a' : q.v > 0.62 ? '#f2f1ec' : undefined;
-        if (part === 'wingU' && !q.hand && q.s < 0.1 && q.v > 0.2) return '#5d5042';
-        return undefined;
-      }) },
-      female: { weight: 0.45, paint: painter({ back: '#7f6346', belly: '#a68a68', head: '#8e7458', neck: '#8e7458', wing: '#7a6450', prim: '#5e4d3d', under: '#dcdad4', tail: '#8a7056', bill: '#c27c3a', iris: '#2a1a10', leg: '#e0782a' }, (part, q, C) => {
-        if (part === 'head' && Math.abs(q.x) > 0.5 && band(q.y, 0.1, 0.3) > 0.5) return '#3e3024';
-        if (part === 'head' && q.y > 0.45) return '#4a3a2c';
-        if (part === 'body') return shade(mix(C.belly, C.back, ss(-0.3, 0.4, q.up)), 0.75 + 0.3 * streak(q, 0.7));
-        if (part === 'wingU' && !q.hand && q.v > 0.6) return band(q.v, 0.66, 0.9, 0.01) > 0.5 ? '#3a3f9a' : '#f2f1ec';
-        if (part === 'bill' && band(q.t, 0.2, 0.7) > 0.5 && q.up > 0) return '#4a3626';
-        return undefined;
-      }) },
-    },
-  },
+  whiteStork,
+  mallard,
   greylagGoose: {
     name: { en: 'Greylag goose', fa: 'غاز خاکستری' },
     size: { L: 0.82, span: 1.6 },

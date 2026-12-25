@@ -170,3 +170,30 @@ the owl and the bats come out only at night.
   `/parts/`; presets `garden` and `cliff`. The API is as it was.
 - Cost: 300 birds on the bench 0.04-0.07 ms of GPU time (before: 0.07-0.13; least of 60 frames, birds on and off in turn, busy machine).
 - Scores by an independent reviewer: `SCORES.csv`. Photos looked at: `SOURCES.md`.
+
+## 25 Dec 2026: rock pigeon, mallard and white stork made new, read off photos
+
+These three are no longer a body with a pattern on it. Each is built from one side photo, point by point: a skin through measured cross sections, a
+bill, eyes, legs and feet, and every feather group (primaries, secondaries, greater, median and lesser coverts, tertials, scapulars, mantle, tail and
+its coverts) as rows of single feathers that fold and spread. Names, options, presets and treasury ids are as they were; the other 24 species use the old way.
+
+- `kinds/rock-pigeon.js`, `kinds/mallard.js` (+ `mallard-colours.js`), `kinds/white-stork.js`: `meta`, `species` and the `plan`. All points of a plan are pixels of ONE
+  photo, `photo: { o: [px, py] on the ground under the bird, s: metres per pixel, dir: 1 facing right, -1 left }`.
+- `real/`: `shape.js` maths, `skin.js` body and postures of the neck, `plumes.js` feathers, `horn.js` bill, eyes, legs, webs, `store.js` tables, `build.js` the mesh,
+  `material.js` movement, `fragment.js` marks and sheen, `face.js` faces, `coat.js` the mallards' coats, `mood.js` posture.
+- A feather row: `fb`/`ft` where its feathers begin and end on the spread wing (metres), `rb`/`rt` on the folded one (photo px), `lay: [flight, rest]` height over the
+  surface, `n`, `w`, `shape`, `cam` (hollow), `rough` (jitter), `far` (strips in the far level); `disc` (a plain strip, its round end cut out by the shader: smooth at any distance),
+  `root` (how high its base lies, as a share of `lay`), `puff` (0-1, how rounded it is lit), `form0` (only the first form shows it), `on: 'body' | 'tail' | 'coat' | 'curl'`.
+- A posture of the neck: `off`, `m0`, `m1` (a curve), or `bend: [[share of the neck, radians, + down]]` with `straight`, `long`, `thick`, `late` (thicker toward the head), `yaw`, `up`:
+  the measured neck itself is bent, so nothing gapes at its foot. `body` is the tilt of the trunk. `float` lifts a swimmer out of the water (m).
+- The mallards' coats are painted **by place** (`coat.js`): each point knows where it lies on the folded, standing bird, so white ring, breast, brown edge of the shoulder feathers
+  and the blue patch run on over many feathers. A line that must stand square to the neck when it is stretched uses `vBow` (1 flying or feeding).
+  Feathers drawn in rows there must keep one width for each whole row: a width that changes along the feather shears it (the duck's back had been drawn sideways for that reason).
+- Test bench: `view=close` also takes `m` (distance in metres), `el` (height of the eye, degrees), `look=x,y,z`, `fov`, `ph` (wing beat 0-1), `gait`, `dabble=1`, `morph`, `lod=near|mid|far`,
+  `pose=rest|walk|feed|preen|sleep|swim|extra|fly|glide|land`.
+- To find which layer cuts through which, paint every row in its own colour for once: most torn wings were layers in a wrong order.
+- Triangles near / middle / far: pigeon 36,624 / 3,772 / 389, mallard 37,464 / 3,656 / 387, stork 33,976 / 3,820 / 399. `view=perf&n=300` at 2560 x 1600, least GPU ms, before and after in
+  turn: 1.52 / 1.63, 1.48 / 1.56, 1.44 / 1.62, 1.37 / 1.52 (+0.08 to +0.18).
+- Independent reviewers, three at a time, the middle one counts (realism / accuracy, last round): pigeon 6 / 7.5, mallard 6 / 7.5, stork 6.5 / 8. One reviewer differs from another by about half a point.
+- Left: under-wing coverts of pigeon and mallard look like plates and the light front edge ends square at the wrist; primaries in flight stand apart like a saw; the drake's folded wing still reads as one shell;
+  the stork's edge of white and black is too regular; leg scales are regular rings.

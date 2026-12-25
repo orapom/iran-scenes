@@ -1,6 +1,6 @@
 export default {
-  id: 'animals', name: { fa: 'جانوران', en: 'Animals' }, short: { fa: 'جانوران', en: 'Animals' }, def: { docs: 'src/lib/animals', turn: 42 }, kinds: ['animal'], grow: 0.45, ref: 0.6, open: { thing: 'shared/camel', dist: 0.42, look: [-0.55, 0.55, 0.2], yaw: 30, pitch: 4 },
-  line: { fa: 'چارپایان کاروان با بارشان', en: 'The animals of a caravan with their loads' },
+  id: 'animals', name: { fa: 'جانوران و پرندگان', en: 'Animals and birds' }, short: { fa: 'جانوران', en: 'Animals' }, def: { docs: 'src/lib/animals', turn: 42 }, kinds: ['animal'], grow: 0.45, ref: 0.6, open: { thing: 'shared/camel', dist: 0.42, look: [-0.55, 0.55, 0.2], yaw: 30, pitch: 4 },
+  line: { fa: 'از شترهای کاروان تا کبوتر چاهی', en: 'From the camels of a caravan to the rock pigeon' },
   things: [
     { id: 'shared/camel', lead: true, name: { fa: 'شتر بارکش', en: 'Pack camels' }, about: { fa: 'شتر یک‌کوهان با بار و بی‌بار. قافله‌ها جادهٔ ابریشم را بر پشت همین‌ها پیمودند.', en: 'One-humped camels, one with its load and one without: the beasts that carried the caravans.' } },
     { id: 'shared/donkey', name: { fa: 'خر بارکش', en: 'Pack donkeys' }, about: { fa: 'با دو سبد، و با خط تیره‌ای که از پشت و شانه‌اش می‌گذرد.', en: 'With two baskets, and the dark cross that runs over back and shoulders.' } },

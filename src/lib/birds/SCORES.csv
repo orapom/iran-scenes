@@ -39,3 +39,6 @@ time,commit,pass,when,part,era,realism,accuracy,built_pct,reviewer,method,tool,m
 2026-12-23T18:49,1c187ecb,1,after,hoodedCrow-fly,today,4,4.5,100,claude-opus-5-6,refine,code,,primaries like a comb
 2026-12-23T18:49,1c187ecb,1,after,griffonVulture-fly,today,4,4,100,claude-opus-5-6,refine,code,,wing too narrow for the body
 2026-12-23T18:49,1c187ecb,1,after,gull-fly,today,5,5.5,100,claude-opus-5-6,refine,code,,wing a flat strip without feather edges
+2026-12-25T10:45,3efe538e,2,after,rockPigeon,today,6.9,7.3,100,claude-opus-5-6 x8 blind,rebuild,code,205,folded wing smooth from near; step at the neck base in flight
+2026-12-25T10:45,3efe538e,2,after,mallard,today,6.8,7.5,100,claude-opus-5-6 x8 blind,rebuild,code,205,seam at the nape when the head is turned; bill touches the breast when preening
+2026-12-25T10:45,3efe538e,2,after,whiteStork,today,6.8,7.3,100,claude-opus-5-6 x8 blind,rebuild,code,205,wings small and poorly joined to the shoulder when flying seen from the side

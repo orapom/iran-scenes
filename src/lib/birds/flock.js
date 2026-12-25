@@ -7,6 +7,9 @@ import { Group, InstancedMesh, InstancedBufferAttribute, BufferGeometry, BufferA
 import { SPECIES } from './species.js';
 import { birdGeometry } from './geometry.js';
 import { birdMaterial } from './material.js';
+import { realGeometry } from './real/build.js';
+import { realMaterial } from './real/material.js';
+import { moodOf, posture, soften } from './real/mood.js';
 
 const TAU = Math.PI * 2, Y = new Vector3(0, 1, 0), Zax = new Vector3(0, 0, 1);
 export function rngOf(seed) {
@@ -24,7 +27,8 @@ function baseGeometry(name, lod) {
   const key = `${name}:${lod}`;
   if (!GEO.has(key)) {
     const S = SPECIES[name];
-    if (!S.morphs) GEO.set(key, birdGeometry(S, S.paint, lod));
+    if (S.plan) GEO.set(key, realGeometry(name, S, lod));   // a measured bird (real/)
+    else if (!S.morphs) GEO.set(key, birdGeometry(S, S.paint, lod));
     else {
       const gs = Object.values(S.morphs).map((m) => birdGeometry(S, m.paint, lod)), g0 = gs[0], nv = g0.attributes.position.count;
       const data = new Float32Array(nv * gs.length * 2 * 4);
@@ -129,7 +133,7 @@ export function makeBirds(o = {}) {
       state: 'fly', plan: 'wander', sub: '', act: 'idle', actT: R(0, 2), timer: 0, slot: null, surface: 'air', out: false,
       ph: R(0, TAU), amp: 0, fold: 0, rest: 0, legs: 0, dih: 0.1, neck: 0, neckT: 0, gait: R(0, TAU), pitch: 0, pitchT: 0,
       yaw: 0, yawRate: 0, bank: 0, flapOn: true, flapT: R(0, 1), hop: 0, hopY: 0, want: 'cruise', foldT: 0, dihT: 0,
-      speed: R(S.flight.speed[0], S.flight.speed[1]), scale: R(0.94, 1.06), alt: 0, cdir: 1, r: 0, th: R(0, TAU), climb: 0, grp: null, k: 0, seed: rnd() * 100 });
+      speed: R(S.flight.speed[0], S.flight.speed[1]), scale: R(0.94, 1.06), alt: 0, cdir: 1, r: 0, th: R(0, TAU), climb: 0, grp: null, k: 0, seed: rnd() * 100, mood: S.plan ? moodOf() : null });
   }
   const maxHb = {};
   for (const k of kinds.values()) {
@@ -138,10 +142,11 @@ export function makeBirds(o = {}) {
       const anim = new InstancedBufferAttribute(new Float32Array(k.cap * 4), 4), pose = new InstancedBufferAttribute(new Float32Array(k.cap * 4), 4);
       anim.setUsage(DynamicDrawUsage); pose.setUsage(DynamicDrawUsage);
       g.setAttribute('aAnim', anim); g.setAttribute('aPose', pose);
-      return { g, anim, pose, tris: g.userData.tris };
+      let mood = null, step = null; if (k.S.plan) for (const n of ['aMood', 'aStep']) { const a = new InstancedBufferAttribute(new Float32Array(k.cap * 4), 4); a.setUsage(DynamicDrawUsage); g.setAttribute(n, a); if (n === 'aMood') mood = a; else step = a; }
+      return { g, anim, pose, mood, step, lod, tris: g.userData.tris };
     });
     k.info = lods[0].g.userData; maxHb[k.name] = k.info.hb;
-    k.mats = lods.map((l) => (l.mat = birdMaterial(k.S, k.info, l.g.userData.morphData)));   // (each mesh has its own vertices, so its own table of colour forms)
+    k.mats = lods.map((l) => (l.mat = k.S.plan ? realMaterial(k.S, l.g.userData, l.lod) : birdMaterial(k.S, k.info, l.g.userData.morphData)));   // (each mesh has its own vertices, so its own table of colour forms)
     for (const l of lods) { l.mesh = new InstancedMesh(l.g, l.mat, k.cap); l.mesh.frustumCulled = false; l.mesh.instanceMatrix.setUsage(DynamicDrawUsage); l.mesh.name = `birds:${k.name}`; group.add(l.mesh); }
     k.lods = lods;
   }
@@ -155,7 +160,7 @@ export function makeBirds(o = {}) {
   }
 
   // ---- placing birds by mode
-  const surfaceY = (x, z, b) => (b.surface === 'water' ? water - b.hb + b.S.body.h * 0.25 : b.surface === 'perch' ? b.slot.p.y : groundY(x, z));
+  const surfaceY = (x, z, b) => (b.surface === 'water' ? water - b.hb + b.S.body.h * 0.25 + (b.S.plan?.float || 0) : b.surface === 'perch' ? b.slot.p.y : groundY(x, z));
   const singlePlan = (n) => ({ tern: 'hoverDive', commonSwift: 'hawk', barnSwallow: 'hawk', bat: 'flutter', barnOwl: 'quarter' })[n] || 'wander';
   const formation = mode === 'flock' && o.formation ? o.formation : null;
   const path = o.path || (formation ? 'cross' : 'loop');
@@ -388,7 +393,7 @@ export function makeBirds(o = {}) {
     let yaw = Math.atan2(b.dir.x, b.dir.z); yaw += wrap(b.dirT - yaw) * Math.min(1, h * 2.5); b.dir.set(Math.sin(yaw), 0, Math.cos(yaw));
     if (spd > 0 && b.surface !== 'perch') {
       b.p.addScaledVector(b.dir, spd * h); b.p.y = surfaceY(b.p.x, b.p.z, b);
-      const stepL = Math.max(0.01, (b.S.legs.tibia + b.S.legs.tarsus) * 0.55 * (b.surface === 'water' ? 2 : 1));
+      const stepL = Math.max(0.01, (b.S.legs.tibia + b.S.legs.tarsus) * 0.55 * (b.surface === 'water' ? 2 : 1), G.stepLen || 0);
       b.gait += Math.PI * (spd / stepL) * h;
     }
     if (b.act === 'hop' && b.hopT > 0) {   // a two-footed hop: up and forward
@@ -402,6 +407,7 @@ export function makeBirds(o = {}) {
     b.amp += (0 - b.amp) * Math.min(1, h * 8);
     b.pitch += (b.pitchT - b.pitch) * Math.min(1, h * 3);
     b.bank *= 1 - Math.min(1, h * 5);
+    if (b.mood) posture(b, h, clock, rnd, spd, G);
   }
 
   // ---- flight plans
@@ -600,6 +606,7 @@ export function makeBirds(o = {}) {
         case 'fly': flyStep(b, h); break;
         case 'land': landStep(b, h); break;
       }
+      if (b.mood && b.state !== 'rest') soften(b, h);
       // heading, turn rate and bank
       if (b.state === 'fly' || b.state === 'takeoff' || b.state === 'land') {
         const sp = Math.hypot(b.v.x, b.v.z);
@@ -653,6 +660,7 @@ export function makeBirds(o = {}) {
       const A = l.anim.array, P = l.pose.array, j = i * 4;
       A[j] = b.ph + (ex && b.state !== 'rest' && b.plan !== 'hold' ? TAU * (b.hzNow || 0) * ex : 0); A[j + 1] = b.amp; A[j + 2] = b.fold; A[j + 3] = b.rest;
       P[j] = b.gait; P[j + 1] = b.neck; P[j + 2] = b.legs; P[j + 3] = b.dih + 8 * b.morphIdx;   // the colour form rides on the dihedral
+      if (l.mood) { const D = b.mood, U = l.mood.array, V = l.step.array; U[j] = D.feed; U[j + 1] = D.sleep; U[j + 2] = D.preen; U[j + 3] = D.extra; V[j] = D.walk; V[j + 1] = D.look; V[j + 2] = D.fan; V[j + 3] = D.oneLeg; }
       if (shadows && b.surface !== 'water') {
         const gy = groundY(b.p.x, b.p.z), hgt = b.p.y - gy;
         if (hgt < 6) { const r = b.L * 0.55 * s * (1 - hgt / 6); m4.compose(tmp.set(b.p.x, gy + 0.01, b.p.z), qb.identity(), sc.set(r, 1, r * 1.3)); shadows.setMatrixAt(ns++, m4); }
@@ -661,7 +669,7 @@ export function makeBirds(o = {}) {
     nDraw = 0; nTris = 0;
     for (const k of kinds.values()) for (const l of k.lods) {
       l.mesh.count = l.n; l.mesh.visible = l.n > 0;
-      if (l.n) { l.mesh.instanceMatrix.needsUpdate = true; l.anim.needsUpdate = true; l.pose.needsUpdate = true; nDraw++; nTris += l.n * l.tris; }
+      if (l.n) { l.mesh.instanceMatrix.needsUpdate = true; l.anim.needsUpdate = true; l.pose.needsUpdate = true; if (l.mood) l.mood.needsUpdate = l.step.needsUpdate = true; nDraw++; nTris += l.n * l.tris; }
     }
     if (shadows) { shadows.count = ns; shadows.visible = ns > 0; shadows.instanceMatrix.needsUpdate = true; if (ns) nDraw++; }
   }
@@ -680,11 +688,11 @@ export function makeBirds(o = {}) {
     },
     applyColors(col, night) {
       nightNow = night > 0.5; activeDay = !nightNow;
-      for (const k of kinds.values()) for (const m of k.mats) m.userData.u.uGlow.value.setScalar((k.S.night ? 0.05 : 0.1) * night);
+      for (const k of kinds.values()) for (const m of k.mats) { m.userData.u.uGlow.value.setScalar((k.S.night ? 0.05 : 0.1) * night); if (m.userData.u.uDay) m.userData.u.uDay.value = 1 - 0.8 * night; }
     },
     stats() { return { birds: birds.filter((b) => !b.out && b.state !== 'hidden').length, draws: nDraw, tris: nTris }; },
     dispose() {
-      for (const k of kinds.values()) { for (const l of k.lods) { l.g.dispose(); l.mesh.dispose(); } for (const m of k.mats) { m.userData.u.uMorphs.value?.dispose(); m.dispose(); } }
+      for (const k of kinds.values()) { for (const l of k.lods) { l.g.dispose(); l.mesh.dispose(); } for (const m of k.mats) { m.userData.u.uMorphs?.value?.dispose(); m.dispose(); } }
       if (shadows) { shadows.geometry.dispose(); shadows.material.map.dispose(); shadows.material.dispose(); }
       group.removeFromParent();
     },
