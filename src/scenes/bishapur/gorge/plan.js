@@ -10,7 +10,8 @@ const sat = (v) => (v < 0 ? 0 : v > 1 ? 1 : v), sm = (a, b, v) => { const t = sa
 // ground before it; back: how deep it is cut; hollow: how far its middle lies behind its edges (III is a cylinder's inside)
 const unit = (x, z) => { const l = Math.hypot(x, z); return [x / l, z / l]; };
 export const RELIEFS = [
-  { id: 1, bank: 's', at: [944, -282], n: unit(0.62, -0.78), w: 9.2, h: 5.7, sill: 1.0, back: 1.0, hollow: 0 },
+  // as measured in 17 photos solved together (NOTES.md "Relief I"): 9.20 m between its cut sides, 5.25 to 5.5 m high under a brow a metre deep, leaning back 3 degrees (relief-1.js), its shelf 2 to 2.7 m deep; over, edge: as at III
+  { id: 1, bank: 's', at: [944, -282], n: unit(0.62, -0.78), w: 9.2, h: 5.4, sill: 1.1, back: 0.8, hollow: 0, wide: [1.0, 0.6], over: 1.0, edge: [[-3, 3.6], [-1.4, 2.2], [-0.6, 1.4], [0, -1.2], [0.4, -1.2], [1, -0.4], [3, -0.7], [4.5, -0.9], [6, -0.8], [7, -1.0], [8, -1.3], [10, -1.9], [13, -2.4]] },
   { id: 2, bank: 's', at: [1053.88, -181.81], n: unit(0.1, -0.995), w: 12.46, h: 4.52, sill: 0.7, back: 0.3, hollow: 0, wide: [0.6, 0.6] },   // flat, as measured; the rock round it, up to 3 m before it, is measured too (relief-2-rock.js)
   // the hollow as measured in 57 photos solved together (NOTES.md "Relief III"): chord 9.20 m, 7.05 m high, its foot 3.5 m over the road, its form in reliefs/measured/relief-3-form.js; curve: the same, coarse, metres behind the
   // panel's plane, for the map and the ground. over: the brow is open that much higher; edge: where the cliff's own face lies round it (height over the foot, metres out of the plane), just behind the measured rock (relief-3-rock.js)

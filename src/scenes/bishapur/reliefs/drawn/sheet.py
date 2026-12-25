@@ -1,4 +1,4 @@
-"""A drawing sheet for src/lib/relief/bake/relief.py: writes its lines from Python (relief_4.py; relief_1.py has its own older one)."""
+"""A drawing sheet for src/lib/relief/bake/relief.py: writes its lines from Python (relief_4.py)."""
 import re
 P = lambda s: [tuple(float(v) for v in q.split(',')) for q in s.split()]
 fmt = lambda L: ' '.join(','.join(f'{v:.0f}' for v in q) for q in L)

@@ -60,6 +60,10 @@ takes AWAY; wear carving and ground down together. **Paint:** two pigments and t
 
 **9. Painted walls:** full-size photo, single stones and figures counted and traced, a figure in three to five tones (Nazar Garden 4/3 to 7/7.5 over seven rounds).
 
+**10. A lost relief carved anew** (Bishapur relief I, 270; 4.8/5.5 to 5.3/6): measure the ruin first and carve on its places; take the lost part from a sister relief whose frame falls on it by one
+scaling. Give blind judges the ruin's NEAR photos, not only the whole: only then did they name the wrong knee, the hidden hoof, the missing hand. Fresh-cut stone is not smooth: a darker tone, grain of 1 to
+2 mm and small pits took blind realism from 2 of 6 to 6 of 6 where better anatomy had not. Limbs from tapering tubes show rings unless the centre line has some 50 points a span (`src/scenes/bishapur/reliefs/sculpt/relief1.py`).
+
 ## What did not work, and why
 - **Statue carved in browser code:** five rounds, "harsher and blockier than the marble", start-up 6.7 s against 2.9 with the mesh.
 - **Detail on wrong base forms:** three rounds thrown away.

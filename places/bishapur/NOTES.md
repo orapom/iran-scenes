@@ -235,7 +235,7 @@ Grades: A published, B satellite picture or map, C measured on photos, D estimat
 | V, Bahram I, investiture | 1041, -413.5 (B) | S (C) | 9.40 x 5.04 / 4.90 (A); 4.8-4.9 high by our measure (C), see "Relief V" | 3.2 (C, f153) |
 | VI, commonly Shapur II | 1063.5, -407.5 (B) | S (C) | 11 x 4.40-4.60 (A), so in the scene: 4.40 at the left end, 4.60 at the right; see "Relief VI" | 6.5 (C, f151) |
 
-- **Sizes (A):** the list in https://en.wikipedia.org/wiki/Sasanian_rock_reliefs. It gives no height for I; ours is measured on photos ("Relief I" below).
+- **Sizes (A):** the list in https://en.wikipedia.org/wiki/Sasanian_rock_reliefs. It gives no height for I; ours is 5.25-5.5 m, measured on photos ("Relief I" below).
 - **Nodes and scene:** III, IV, V, VI are set up to 5 m from their OpenStreetMap nodes, so that each lies in the cliff's face and V and VI stand either side of the chimney (f153).
 - **Dates:** I between 244 and 260, V 273-276 (Livius, relief pages I and V); IV under Bahram II (274-293 there); VI commonly Shapur II (309-379).
 - **The old water channel:** ran along the N cliff and damaged III, IV and V, not VI, which is higher; removed in the 1970s (Livius, relief pages IV-VI). Its scar is one level line: ~1.6 m over IV's lower edge
@@ -306,7 +306,18 @@ describes it. It is modelled after the colossal statue of Shapur I in his cave ~
 | Haze | day `#b6c2ce`, night `#141b2a` | `bishapur.js` |
 
 <a id="relief-i"></a>
-## Relief I (relief-1 pass 1)
+## Relief I (relief-1 passes 1 and 2)
+**Measured, pass 2 (25 Dec 2026; B, our own measurement):** today's face as heights, 4 mm a point, and the rock round it, from seventeen photos of 1976 to 2024 solved together (SOURCES.md, rows `rel1-...`, with rel1-wide, -gordian, -god-horse, b073, b100, f160; steps in `src/scenes/bishapur/reliefs/measured/survey1/README.md`). It replaces the sizes and places of pass 1 below. u from the left cut side, v up from the foot, metres.
+- **Size:** breadth 9.20 (A) sets the scale; height 5.25 at the right, 5.5 at the left, where the brow is broken away. The panel leans back 3.0 degrees.
+- **Depth:** the lying men stand out .55-.62; the report has 62 cm (A): a check nobody fitted. God's horse's rump .25, shin .29, tassel ball .21, king's boot .23, Philip's shoulder .27, his arm .16, his knee .32, Gordian's head .49, ground between the figures -.05 to 0.
+- **Frame:** cut sides .15-.3 deep; brow .9-1.1 out over the right half, with a sharp inner corner; shelf nearly level, 2.55 deep at the left, 1.5 at the right, some 1.1 over the road (the ground lay about 1.5 m lower in 1976, rel1-dd1); a small hole high in the left edge at v 4.7 (its size ours, D).
+- **Places:** god's shoe scarf u 2.2-2.65, the king's 6.3-6.75, v .63-1.15; balls (1.18, 1.22) and (7.80, 1.25), curled locks beside the king's only; king's standing foreleg u 5.97; Philip's head (4.50, 2.05), his near hand (5.45, 1.0), his far one on the horse's leg; Gordian's head u 5.65, a hand hanging over the shelf's edge beside it.
+- **Philip:** low on both knees, the thigh sloping down to the right, the coat swept back over a shin drawn out behind him; bare cropped head (rel1-aj11, rel1-dd1, b100). A dagger hilt at his belt.
+- **Before it:** a pale railing about 2022 (b073), gone in October 2024; a white sign stands there (rel1-hd4). Old rubble masonry on the cliff over the relief (b073): not built.
+- **270 (`reliefs/sculpt/relief1.py`):** places of what survives B; the riders from the knees up, cloaks, bands, ring and horses' heads after relief V (rel5-ar1), whose frame falls on ours with one scaling, C; the raised forelegs after the drawing of 1841; faces, folds and the right edge of the globe D. The brow is today's: nobody knows how it was.
+- **Standards on the reliefs:** none is carved on I.
+
+**Pass 1, by eye:**
 Places are millimetres on the panel laid flat: x from its left edge as one looks at it, y down from its top edge (9200 x 5700).
 
 - **How it was measured (C):** nine photos (rel1-wide, rel1-gordian, rel1-god-horse, b073, f160, g1-pl11, g1-pl12, rel1-livius, rel1-livius-philip) matched onto one another by 38 to 2363 points each; the panel's plane and eight of the lenses solved together, with the sides of the frame taken as upright and the four hooves as level (the right angles then agree to about 4 %). b100 could not be matched (7 points) and served the eye only.

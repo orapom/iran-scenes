@@ -17,7 +17,7 @@ export const meta = {
 const STONE = { far: () => import('../reliefs/measured/relief-3-rock-far.js'), near: () => import('../reliefs/measured/relief-3-rock-near.js') }, METRES = [23, 18.7];
 // Walls the eye of the survey saw edge on (the cut sides of the hollow, the brow's underside, clefts) get few points of the pictures: drawn out they would be smooth or streaked. Where a point of the picture covers more
 // than about one and a half times its own size, the stone's roughness is laid on by the place in the world instead, from three sides, in light and in colour.
-function unstretched(m) {
+export function unstretched(m) {
   const was = m.onBeforeCompile, key = m.customProgramCacheKey();
   m.onBeforeCompile = (s, r) => {
     was(s, r); s.uniforms.uGrain ??= { value: grainTexture() }; const swap = (a, b) => { if (!s.fragmentShader.includes(a)) console.warn('relief-3-rock: the relief library has changed:', a); s.fragmentShader = s.fragmentShader.replace(a, b); };

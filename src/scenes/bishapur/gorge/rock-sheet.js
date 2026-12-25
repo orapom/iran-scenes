@@ -1,4 +1,4 @@
-// Sheets of limestone (kind 'limestone': the cliff's worn face, reliefs/drawn/limestone.js; 'beds': the broken beds of relief I, bedrock.js) bent round the rock beside a relief: a brow, a pier, a ledge. Each sheet is a
+// Sheets of limestone (the cliff's worn face, reliefs/drawn/limestone.js) bent round the rock beside a relief: a brow, a pier, a ledge. Each sheet is a
 // function (a, b) -> { u, v, d, c, ao, m }: a to the right, b along its profile; u, v, d metres from the panel's lower left corner and out of its face; c a tint;
 // m metres on the sheet itself, along the beds and across them. The beds stand in the shape of the sheet as well as in its light.
 import { BufferGeometry, Float32BufferAttribute, Uint32BufferAttribute, Mesh, Group, RepeatWrapping, Vector3 } from 'three';
@@ -13,7 +13,7 @@ export const meta = {
 export const spline = (P, k) => { const n = P.length - 1, x = Math.min(n - 1e-6, k * n), i = x | 0, t = x - i, a = P[Math.max(0, i - 1)], b = P[i], c = P[i + 1], d = P[Math.min(n, i + 2)]; return b.map((_, m) => 0.5 * (2 * b[m] + (c[m] - a[m]) * t + (2 * a[m] - 5 * b[m] + 4 * c[m] - d[m]) * t * t + (3 * b[m] - a[m] - 3 * c[m] + d[m]) * t * t * t)); };
 // how far along a profile one has come at b, in metres
 export const way = (P) => { const n = 60, L = [0]; let a = spline(P, 0); for (let i = 1; i <= n; i++) { const c = spline(P, i / n); L.push(L[i - 1] + Math.hypot(c[0] - a[0], c[1] - a[1])); a = c; } return (b) => { const x = Math.min(n - 1e-6, b * n), i = x | 0; return L[i] + (L[i + 1] - L[i]) * (x - i); }; };
-const KINDS = { beds: () => import('../reliefs/drawn/bedrock.js'), limestone: () => import('../reliefs/drawn/limestone.js') }, STONE = {}, LIFT = { beds: [1, 1, 1], limestone: [1.10, 1.13, 1.24] };   // the sheet's own colour brought to the photos' (rel4-wide, rel4-pan7)
+const KINDS = { limestone: () => import('../reliefs/drawn/limestone.js') }, STONE = {}, LIFT = { limestone: [1.10, 1.13, 1.24] };   // the sheet's own colour brought to the photos' (rel4-wide, rel4-pan7)
 const BASE = [0.45, 0.415, 0.375];   // the limestone's mean, linear, for skinned sheets
 const stone = (kind) => (STONE[kind] ??= KINDS[kind]().then(unpackRelief).then((U) => { for (const m of [U.form, U.colour]) { m.wrapS = m.wrapT = RepeatWrapping; m.needsUpdate = true; } return U; }));
 // skin: the shared rock's fine relief (src/lib/rock/), laid on from three sides, instead of the pictures: nothing can be drawn out, whatever way a sheet turns
