@@ -346,7 +346,22 @@ laid on one another by matched points and flattened onto the panel; they agree w
 - **The year 270:** the same carving without the damage. No source for paint was found, so none is shown. The fine writing between the horse's head and the kneeling man in b083 is **not modern**, as we first wrote: it is a late Sasanian visitor's text (BŠm), read by MacKenzie in 1983 ([transliteration](https://sites.uci.edu/sasanika/sapur-ii-inscription-bisapur-bsm/)); place and script on b083 agree (24 Dec 2026). It belongs in today's state, not in 270. Not drawn yet.
 
 <a id="relief-iii"></a>
-## Relief III (relief-3 pass 1)
+## Relief III (relief-3, passes 1 and 2)
+**Measured again on 25 December 2026** (57 photos solved together, 0.38 pixels at 3000 across; `reliefs/measured/survey3/README.md`). Where the two passes differ, this list holds:
+- **Size (C, scale from the published chord 9.20 m, A):** 10.0-10.15 m along the hollow, 7.0-7.1 m from the foot of the lowest row to the brow (7.30 before); first to third ledge 3.158 m. The published height 6.80 (A) is some 4 % less; cause not found.
+- **Form (C):** deepest point 2.23 m behind the chord, a little right of the middle; the face leans back 1.9 degrees; at its left end 0.24 m behind the chord, at its right end 0.14 m before it: the hollow is not symmetrical.
+- **Height over the road (C):** the lens of 24 photos taken from the road (9.8 to 20 m off) lies 1.5 to 2.0 m under the lowest row; with an eye at 1.5-1.6 m the foot hangs **about 3.5 m** over the road. The scene had 2.4 m, and its shelf hid the lowest row, which every such photo shows.
+- **Ledges (C, v on the left / right):** 5.50-5.72 / 5.55-5.80; 4.10-4.33 / 4.24-4.45; 2.25-2.48; the fourth is lost to the channel, whose bed lies at v 0.55-1.15.
+- **Edges (C):** left u 0 at the foot, 0.10 from v 2.2 up; right u 10.0 at the foot, 10.2 at v 3.4, 9.96 at the top.
+- **Rock round it (C, metres before the chord):** left wall 1.7-2.8 at v 0-1, 1.0-1.3 at v 3, 0.1-0.8 at v 5-7; right wall 3.0-3.8, 1.6-2.2, 0.1-1.6 at the same heights; the brow comes forward from 1.8 m behind the chord at v 7.2 to the chord at v 8.5-9; the shelf reaches out 3-3.8 m at v -0.5 to -1.5. Below that, and more than about two metres off the panel, the form is ours (D).
+- **Colours (C):** read as red to green and blue to green in photos in even light (d2, d3, d4, d32), three to five spots each; laid on by hand as outlines (`reliefs/measured/build3.py`, tables STAINS, DARK, RUNS).
+- **What is not as measured (D):** comparing photos flattens what swells. Beside w03 the bodies (2 to 12 cm across) are raised by 1.4 to 1.95 and the thinnest creases lowered to 0.75, at the badly seen left end to 0.4 (`build3.py`, SWELL, CREASE). Places and outlines stay as measured; how far a body stands out is a choice of ours.
+- **Rock (C, D):** cracks and beds read out of light and shade in the same photos (`survey3/rfine.py`), then broken into flat facets of 19 and 7.5 cm, each the plane that fits the measured heights there; joined to the cliff by the cliff's own depth. Colours: 23 patches laid on by hand. The small hollow beside row 4 at the left edge (b120, b130; some 0.6 m wide, half a metre deep) is made by eye (D): too few photos look into it.
+- **Ledges sag (C):** under edges on the left / middle / right: 5.58 / 5.42 / 5.60, 4.11 / 4.03 / 4.26, 2.25 / 2.19 / 2.38. Crest of the horses in row 4 at v 1.80, their ground at 1.12-1.15; in row 5 crest 0.50-0.56, breast strap 0.27, belly 0.07, so the feet stood near -0.17 (D, from the legs' proportions in rel3-d15).
+- **The year 270** stands on the measured hollow, its rows on these sagging ledges (`reliefs/sculpt/seat3.py`; the two lowest had stood 0.15-0.2 m too high). Horses carved anew after rel3-d15: broad flat neck and chest, breast strap with an eight-petalled rosette, the rider's shoe between them.
+
+From pass 1:
+
 Places are metres on the panel unrolled from its hollow: u along the curve from the left edge as one looks at it (0-10.26), v up from the feet of the lowest row (0-7.30).
 
 - **Its form (C):** 21 photos (among w01-w14, t01-t09, b025, b120, b130, f150, f164) joined into one 3D model by matched points, 0.85 pixels off on average. The ledges gave the upright. Chord to height came out as 1.35, as the published 9.20 x 6.80 (A), so 9.20 m is the chord, and that sets the scale.

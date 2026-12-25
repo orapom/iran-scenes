@@ -11,7 +11,7 @@ Relief library: [src/lib/relief/README.md](../../src/lib/relief/README.md). Scor
 | flat relief on a level wall (to about 13 cm), seen from 3 m or more | photos laid flat, bodies and folds as named lines with heights, colours measured one a line (`src/lib/relief/bake/relief.py`) | trial 4.5/4 to 6.25/6.75; relief I of Bishapur 3/2 to 5.5/6 in the first round, no higher in three more; relief II, sculpted in metres by its own script, 3/2.5 to 5.5/6 |
 | deep (20 to 30 cm), seen from many sides | match with a wide tolerance, lens from the photo's data, bend each photo onto one by a cubic: 12 to 20 mm apart instead of up to 900 | relief IV 3/2.5 to 6/6.5 |
 | worn relief with a dozen or more large photos | measure it: cameras solved together, depth by comparing photos, folds by light and shade in one solution (`src/scenes/bishapur/reliefs/measured/survey/README.md`) | relief II of Bishapur: scores 6/6.5 to 5.5/6.5, no rise, but a blind judge with old and new side by side took the new one, by far in accuracy; four hours |
-| hollow or curved wall | join the photos into a 3D model, unroll it, sculpt | relief III 3.5/3 to 5.5/6 |
+| hollow or curved wall | join the photos into a 3D model, unroll it, sculpt; better with some 50 photos: measure the face on the unrolled curve, as above (`src/scenes/bishapur/reliefs/measured/survey3/README.md`) | relief III 3.5/3 to 5.5/6 sculpted; measured: 5.5/6.2 from 5.7/6, no rise, but blind judges took it 15 of 15 in both |
 | rows of figures by the hundred (Persepolis) | a second sculptor of height fields: mass over mass, each with its own cut, folds as steps, relief 2.4 to 3.5 cm, meshes of 3 to 3.6 mm near (`src/scenes/persepolis-site/relief-carve.js`, `relief-people.js`) | 4.5/6 to 6.5/7 (5.5/6.5 from a stricter judge on the same frames), about 55 minutes for the stairs |
 | statue, colossus, capital, head or hanging cloth nearer than 3 m | a real mesh, below | |
 
@@ -31,6 +31,10 @@ until light and shade agree with several photos; it cannot tell stain from shade
 **3b. A measured relief** (relief II of Bishapur, 25 Dec 2026): keep two photos in slanting sun out of the solve, they check it (3.5 mm there), then put them in. One light alone leaves streaks along the sun's
 direction; tiles under 4 m wide confuse light and shape. Calm the plain fields, or stains become pits. The worn face with its losses filled does not look freshly cut (4/5.5): carve the intact state on its own.
 Scores of separate reviews swing by up to one point on the same carving: when old and new lie close, have a fresh judge compare them blind.
+**A measured face can be right and still unreadable** (relief III, same day): three judges saw "flakes" where plain grey clay showed riders, straps and a chariot. So render the bare heights in clay first; if the figures are there,
+the fault is scale balance and light, not shape. Comparing photos flattens what swells and light and shade sharpens what is thin: raise what is 2 to 12 cm across by 1.4 to 1.95, lower the thinnest creases to 0.75, paint folds half as dark,
+give shaded sides half the light instead of a quarter. Say in NOTES.md that this part is a choice, not a measurement. And look whether the rock's softened rim covers the panel's ends: ours hid the last horse of every row.
+Measured rows also check the intact state: two rows of our carving stood 0.15 to 0.2 m too high and the ledges sagged the other way.
 
 **4. "Computer-made" is usually not the carving.** Enlarge 50 cm of photo and render side by side: is the grain in the light or in the colour? It was in ours; colour speckle down to a third: two
 judges went from 6 and 6.5 to 6.5 and 6.5 and stopped naming it first. Black cut-outs at Persepolis were a polish that mixed 72 % toward black, burnt white was a floodlight 9 m

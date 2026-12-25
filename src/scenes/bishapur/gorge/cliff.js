@@ -22,9 +22,10 @@ export const meta = {
 export { n3, f3 };
 
 const APRON = { 1: 0.35, 2: 0.6, 3: 0.22, 4: 0.12, 5: 0.24, 6: 0.72 };   // how far the rock below a panel steps out for each metre down
+const edgeAt = (E, v) => { let i = 0; while (i < E.length - 2 && E[i + 1][0] < v) i++; return mix(E[i][1], E[i + 1][1], sat((v - E[i][0]) / (E[i + 1][0] - E[i][0]))); };   // (a measured profile: plan.js, relief III)
 // where a panel sits: its middle at the cliff's foot line, the ground's level there, its plane (metres out from the foot line; behind it the rock)
 export function seat(r) {
-  const t = along(r), gx = r.at[0] + r.n[0] * 3, gz = r.at[1] + r.n[1] * 3, base = groundY(gx, gz), y0 = base + r.sill, y1 = y0 + r.h, front = -0.05 * (r.sill + r.h / 2) - 0.2;
+  const t = along(r), gx = r.at[0] + r.n[0] * 3, gz = r.at[1] + r.n[1] * 3, base = groundY(gx, gz), y0 = base + r.sill, y1 = y0 + r.h + (r.over || 0), front = -0.05 * (r.sill + r.h / 2) - 0.2;
   const plane = front - r.back; return { r, t, base, y0, y1, front, plane, lean: r.lean || 0, out: (u) => plane + hollowAt(r, u) };
 }
 
@@ -49,23 +50,23 @@ export function* steps(ctx = {}) {
       for (let j = 0; j < NR; j++) {
         let x, y, z, ao = 1, k = 0; const o = (i * NR + j);
         if (j <= NW) {
-          let v = mix(-1.3, Hw, j / NW), near = 0, target = 0;
+          let v = mix(-1.3, Hw, j / NW), near = 0, target = 0, edged = 0;
           for (let q = 0; q < panels.length; q++) {   // rows drawn to the panel's lower and upper edge
             const p = panels[q], w = sm(5, 0.2, Math.max(p.a - s, s - p.b)); if (w <= 0) continue;
-            const Hc = at(p.s)[2], j0 = Math.round((p.r.sill + 1.3) / (Hc + 1.3) * NW), j1 = Math.round((p.r.sill + p.r.h + 1.3) / (Hc + 1.3) * NW), a = p.y0 - base, b = p.y1 - base; rowOf[q] = [j0, j1];
+            const Hc = at(p.s)[2], j0 = Math.round((p.r.sill + 1.3) / (Hc + 1.3) * NW), j1 = Math.round((p.r.sill + p.y1 - p.y0 + 1.3) / (Hc + 1.3) * NW), a = p.y0 - base, b = p.y1 - base; rowOf[q] = [j0, j1];
             v = mix(v, j <= j0 ? mix(-1.3, a, j / j0) : j <= j1 ? mix(a, b, (j - j0) / (j1 - j0)) : mix(b, Math.max(Hw, b + 1.5), (j - j1) / (NW - j1)), w);
           }
           y = base + v; const t = sat(v / Hw);
           for (const p of panels) {
-            const ds = Math.max(p.a - s, s - p.b, 0), dy = Math.max(p.y0 - y, y - p.y1, 0), d = Math.hypot(ds, dy * 0.8); const w = sm(3.4, 0.25, d) || (y < p.y0 && ds < 3.4 ? sm(3.4, 0.25, ds) : 0); if (w <= near) continue;
+            const ds = Math.max(p.a - s, s - p.b, 0), dy = Math.max(p.y0 - y, y - p.y1, 0), d = Math.hypot(ds, dy * 0.8); const far = p.r.edge ? 5 : 3.4, by = p.r.edge ? 0.9 : 0.25, w = sm(far, by, d) || (y < p.y0 && ds < far ? sm(far, by, ds) : 0); if (w <= near) continue;
             const e = sat((y - p.y0) / p.r.h), below = Math.max(0, p.y0 - y), over = Math.max(0, y - p.y1);
-            near = w; target = p.plane + p.r.back * mix(0.12, 1, Math.pow(e, 0.7)) + APRON[p.r.id] * below + 0.35 * sm(0, 1.2, over) - 0.07 * over;
+            near = w; edged = p.r.edge ? 0.75 * sm(0.2, 1.6, d) : 0; target = p.plane + (p.r.edge ? edgeAt(p.r.edge, y - p.y0) : p.r.back * mix(0.12, 1, Math.pow(e, 0.7)) + APRON[p.r.id] * below + 0.35 * sm(0, 1.2, over) - 0.07 * over);
           }
           const lean = -3.3 * Math.pow(t, 1.35); let out = lean + plinth * sm(3.8, 1.2, v) - (side > 0 ? 0 : cleft) * sm(0, 4, v) * (1 - near) - chim * sm(1.4, 5, v) * (1 - near * 0.4);
           const bed = y - 0.32 * px * side, lay = bed / 3.1 + (f3(px * 0.06, y * 0.06, pz * 0.06, 2) - 0.5) * 0.9, fl = lay - Math.floor(lay);
           const F = side > 0, rough = F ? relief.height(s, y, 0.4) : (f3(px * 0.15, y * 0.15, pz * 0.15, 2) - 0.5) * 2.4 + chunk(px, y, pz, 3.4) * 1.15 + chunk(px + 7, y, pz, 1.25) * 0.42 + (fl * fl * 0.95 - 0.3) * (0.4 + 0.9 * h3(Math.floor(lay), 3, 1));
           const small = (f3(px * 0.7, y * 0.7, pz * 0.7, 2) - 0.5) * (0.35 + 0.9 * sm(0.4, 2.2, Math.max(0, (target ? 1 : 0) * (panels.reduce((m, p) => Math.min(m, Math.hypot(Math.max(p.a - s, s - p.b, 0), Math.max(p.y0 - y, y - p.y1, 0))), 99)))));
-          out = mix(out + rough * sm(-0.6, 1.4, v), target + small * sm(0, 1, 1.1 - near + 0.35), near);
+          out = mix(out + rough * sm(-0.6, 1.4, v), target + small * sm(0, 1, 1.1 - near + 0.35) + rough * edged, near);
           if (chan && s > chan[0] && s < chan[1]) {   // the old channel's bed: a flat shelf cut in, the rock over it hollowed, broken off in places
             const c = floorY(px) + CHANNEL, g = sm(-0.32, -0.12, y - c) * sm(0.75, 0.3, y - c), lost = sm(0.38, 0.5, n3(s / 7, 1.3, 5)); out -= 0.6 * g * lost * (1 - 0.8 * sm(0.3, 0.9, near) * (panels.some((p) => s > p.a && s < p.b && c > p.y0 - 0.3 && c < p.y1) ? 1 : 0));
           }
@@ -103,7 +104,7 @@ export function* steps(ctx = {}) {
     for (const h of hole) {
       const pt = (i, j) => { const o = (i * NR + j) * 3; return { p: [pos[o], pos[o + 1], pos[o + 2]], u: Math.max(-h.p.r.w / 2, Math.min(h.p.r.w / 2, cols[i] - h.p.s)), y: pos[o + 1], s: cols[i] * side }; }, rim = { bottom: [], top: [], west: [], east: [] };
       for (let i = h.c0; i <= h.c1; i++) { rim.bottom.push(pt(i, h.r0)); rim.top.push(pt(i, h.r1)); } for (let j = h.r0; j <= h.r1; j++) { rim.west.push(pt(h.c0, j)); rim.east.push(pt(h.c1, j)); }
-      G.userData.open[h.p.r.id] = { ...h.p, rim };
+      G.userData.open[h.p.r.id] = { ...h.p, rim, cliff: g };
     }
     if (side < 0) { const rim = []; for (let i = 0; i < nc; i++) { const f = at(cols[i]), o = (i * NR + NW) * 3; if (f[0] > CX0 && f[0] < CX1) rim.push({ s: cols[i], p: [pos[o], pos[o + 1], pos[o + 2]], foot: [f[0], f[1]] }); } G.add(yield* crag({ rock: mats }, rim)); }   // over the wall by the road: the river face of the fortress's hill
     yield;

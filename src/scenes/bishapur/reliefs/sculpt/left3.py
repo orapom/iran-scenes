@@ -20,7 +20,7 @@ def first(p, X, y, k=1.0, z=.05):
     for i in range(12): v = .47 - .030 * i; stroke(p, c((.370 - .003 * i, v + .02), (.325, v), (.285, v - .03), (.262 + .003 * i, v - .055)), -.026, .013, B.mask); stroke(p, c((.370 - .003 * i, v + .034), (.325, v + .014), (.285, v - .016), (.262 + .003 * i, v - .041)), .018, .012, B.mask)
     Body(p, z + .14, .01).tube(c((.325, .05, .026), (.37, .02, .024), (.41, .015, .014)), .8).put()
 
-def row(main, heads, necks, y, k=1.0, z=0.0, hats=('tall', 'bare', 'bun', 'tall', 'bare', 'tall', 'tall'), first_on=True, last=None, u1=5.5, deep=1.0, **kw):
+def row(main, heads, necks, y, k=1.0, z=0.0, hats=('tall', 'bare', 'bun', 'tall', 'bare', 'tall', 'tall'), first_on=True, last=None, u1=5.5, deep=.70, **kw):
     y = y if callable(y) else (lambda u, _=y: _)
     if first_on:
         with at(main, 0, .6, y(.2) - .02, y(.2) + 1.0, z=z, deep=deep) as (p, X): first(p, X, y(.2), k)
@@ -29,7 +29,7 @@ def row(main, heads, necks, y, k=1.0, z=0.0, hats=('tall', 'bare', 'bun', 'tall'
         with at(main, h - .40, h + .30, y(h) + .45, y(h) + 1.25 * k, z=z, deep=deep) as (p, X):
             o = dict(kw); f = o.pop('special', {}).get(i, {}); o.update(f); rider(p, X, h, y(h), k, hat=hats[(i * 3 + int(y(0) * 2)) % len(hats)], seed=i + int(y(0) * 10), beard=(.5, .3, .6, .25)[(i * 5 + int(y(0))) % 4], fist=i % 3 != 1, **o)
     for i, n in enumerate(necks):
-        with at(main, n - .06, min(n + .42, u1), y(n) - .02, y(n) + .82 * k, z=z, deep=deep) as (p, X): horse(p, X, n, y(n), k, seed=i + int(y(0) * 7), bend=(.0, .07, -.05, .03, .09, -.02, .05)[(i * 3 + int(y(0))) % 7])
+        with at(main, n - .06, min(n + .42, u1), y(n) - .02, y(n) + .82 * k, z=z, deep=deep) as (p, X): horse(p, X, n, y(n), k, seed=i + int(y(0) * 7), bend=(.0, .13, -.09, .05, .17, -.05, .09, -.12, .02)[(i * 4 + int(y(0) * 3)) % 9])
 
 FLOOR = {1: lambda u: 6.02 + .018 * u, 2: lambda u: 4.585 + .016 * u, 3: lambda u: 2.655 + .020 * u, 4: lambda u: 1.36 + .004 * u, 5: lambda u: 0.0}
 def left(main):

@@ -26,6 +26,9 @@ export function reliefMat(maps, detail, noise, T, N, whole = false, curved = fal
       vec3 stone = vec3(0.70, 0.578, 0.455) * (${whole ? '0.98 + 0.22 * (n1.r - 0.5)' : '0.84 + 0.30 * n1.r'}); ${maps.tint ? '{ vec3 q = texture2D(uTint, vR).rgb * 1.3; stone *= q * mix(vec3(1.0), q, 0.8); }' : 'stone *= vec3(1.04, 1.02, 0.98);'}
       stone *= mix(vec3(1.0), g1 * 1.3, ${whole ? '0.42' : '0.36'}) * (1.0 + (n2.g - 0.5) * ${whole ? '0.20' : '0.26'} + (n3.b - 0.5) * 0.12 * nr);
       ${whole ? '' : '// what stands out is rubbed pale, what lies deep holds dust and lichen\n      stone *= mix(vec3(0.60, 0.55, 0.50), vec3(1.07), smoothstep(0.25, 0.95, gA + (n2.r - 0.5) * 0.2)); stone = mix(stone, stone * vec3(1.35, 1.33, 1.28), smoothstep(0.73, 0.8, n3.g) * nr * 0.6);'}
+      ${whole && curved ? `// fresh cut in 270: the grey and buff of the beds show in broad soft bands, warmer where the rock is today, and the ground, left rougher than the figures, looks a little darker
+      vec4 w1 = texture2D(uNz, vec2(vM.x * 0.031 + 0.1, vM.y * 0.085 + vM.x * 0.012)), w2 = texture2D(uNz, vM * vec2(0.11, 0.24) + 0.6); float warm = smoothstep(0.35, 0.68, w1.r * 0.7 + w2.g * 0.3 + 0.16 * smoothstep(1.4, 0.2, vM.x) + 0.12 * smoothstep(7.2, 8.4, vM.x) - 0.06);
+      stone *= mix(vec3(0.86, 0.945, 1.10), vec3(1.06, 1.0, 0.92), warm) * (0.93 + 0.22 * w2.r); stone *= mix(0.80, 1.05, smoothstep(0.45, 0.98, gA)) * (1.0 + 0.10 * (n3.r - 0.5));` : ''}
       diffuseColor.rgb = stone;`)
       .replace('#include <normal_fragment_maps>', 'normal = normalize((viewMatrix * vec4(gW, 0.0)).xyz);')
       .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>

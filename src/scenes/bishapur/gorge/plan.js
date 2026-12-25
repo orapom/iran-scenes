@@ -12,9 +12,10 @@ const unit = (x, z) => { const l = Math.hypot(x, z); return [x / l, z / l]; };
 export const RELIEFS = [
   { id: 1, bank: 's', at: [944, -282], n: unit(0.62, -0.78), w: 9.2, h: 5.7, sill: 1.0, back: 1.0, hollow: 0 },
   { id: 2, bank: 's', at: [1053.88, -181.81], n: unit(0.1, -0.995), w: 12.46, h: 4.52, sill: 0.7, back: 0.3, hollow: 0, wide: [0.6, 0.6] },   // flat, as measured; the rock round it, up to 3 m before it, is measured too (relief-2-rock.js)
-  { id: 3, bank: 'n', at: [950, -454], n: unit(-0.62, 0.78), w: 9.2, h: 7.3, sill: 2.4, back: 1.3, hollow: 2.1, wide: [0.9, 0.55],
-    // the hollow as measured across the chord (21 photos joined into one model, NOTES.md "Relief III"): not a circle, a rounded wedge; metres behind the panel's plane
-    curve: [0.07, -0.24, -0.54, -0.83, -1.09, -1.33, -1.55, -1.74, -1.90, -2.02, -2.11, -2.16, -2.16, -2.13, -2.05, -1.94, -1.81, -1.64, -1.45, -1.23, -1.01, -0.76, -0.51, -0.25], lean: 0.0466 },
+  // the hollow as measured in 57 photos solved together (NOTES.md "Relief III"): chord 9.20 m, 7.05 m high, its foot 3.5 m over the road, its form in reliefs/measured/relief-3-form.js; curve: the same, coarse, metres behind the
+  // panel's plane, for the map and the ground. over: the brow is open that much higher; edge: where the cliff's own face lies round it (height over the foot, metres out of the plane), just behind the measured rock (relief-3-rock.js)
+  { id: 3, bank: 'n', at: [950, -454], n: unit(-0.62, 0.78), w: 9.2, h: 7.05, sill: 3.5, back: 1.3, hollow: 2.2, wide: [2.3, 2.1], over: 2.0, edge: [[-3.6, 3.4], [-1.5, 2.3], [-0.6, -2.9], [0.1, -2.9], [1, 2.3], [3, 1.3], [5, 0.9], [7, 0.5], [9, 0.0], [12, -0.4]],
+    curve: [-0.24, -0.49, -0.74, -0.98, -1.21, -1.42, -1.62, -1.79, -1.95, -2.08, -2.18, -2.23, -2.23, -2.18, -2.08, -1.94, -1.77, -1.57, -1.35, -1.11, -0.85, -0.58, -0.27, 0.14], lean: -0.033 },
   { id: 4, bank: 'n', at: [991, -427], n: unit(-0.46, 0.887), w: 8.45, h: 4.53, sill: 1.45, back: 0.32, hollow: 0 },   // the drawn sheet with the rock of its frame; the carved field in it is 7.45 m wide, 3.40 m high, its ledge 0.35 m higher
   { id: 5, bank: 'n', at: [1041, -413.5], n: unit(-0.22, 0.975), w: 10.2, h: 6.4, sill: 2.3, back: 0.95, hollow: 0 },   // the drawn sheet; the carved field in it is 9.40 m wide, 4.9 m high, its ledge 0.9 m higher, the dead man under it
   { id: 6, bank: 'n', at: [1063.5, -407.5], n: unit(-0.16, 0.987), w: 11, h: 4.6, sill: 6.5, back: 0.55, hollow: 0 },   // the drawn sheet is the carved field: 11.00 m wide, 4.40 m high at its left end, 4.60 at its right

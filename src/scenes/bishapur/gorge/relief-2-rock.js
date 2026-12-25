@@ -3,6 +3,7 @@
 // fine grain is the shared rock's skin (src/lib/rock/), its colours are laid on by hand after rel2-hk39, rel2-hk40, rel2-hd5, rel2-hd6. The same in both states: nobody knows how the brow looked in 270.
 import { sheets } from './rock-sheet.js';
 import { tone, stains, mottle, rough, pits } from './relief-5-rock.js';
+import { eyeField } from './eye-field.js';
 import { n3, f3 } from './rock-form.js';
 import { sm, mix } from './plan.js';
 
@@ -11,12 +12,7 @@ export const meta = {
   sources: ['places/bishapur/NOTES.md#relief-ii', 'rel2-hk39', 'rel2-hk40', 'rel2-hd5', 'rel2-hd6', 'rel2-sa', 'f159', 'f163'], budget: { tris: 190000 },
 };
 const GREY = [0.72, 0.76, 0.84], PALE = [1.30, 1.30, 1.28], DARK = [0.30, 0.33, 0.38], OCHRE = [1.10, 0.92, 0.70], SHELF = [1.40, 1.38, 1.34], SOIL = [1.02, 1.00, 0.94];
-let FIELD = null;
-const field = async () => (FIELD ??= import('../reliefs/measured/relief-2-surround.js').then((D) => {
-  const [w, h] = D.size, s = atob(D.depth), T = new Float32Array(w * h), [lo, hi] = D.range; for (let i = 0; i < T.length; i++) T[i] = lo + (hi - lo) * (s.charCodeAt(i * 2) + 256 * s.charCodeAt(i * 2 + 1)) / 65535;
-  const [x0, x1, y0, y1] = D.view, E = D.eye, K = D.scale;
-  return (a, b) => { const x = Math.min(w - 1.001, a * (w - 1)), y = Math.min(h - 1.001, (1 - b) * (h - 1)), i = x | 0, j = y | 0, p = x - i, q = y - j, o = j * w + i, t = (T[o] * (1 - p) + T[o + 1] * p) * (1 - q) + (T[o + w] * (1 - p) + T[o + w + 1] * p) * q; return [(E[0] + mix(x0, x1, a) * t) * K, (E[1] + mix(y0, y1, b) * t) * K, (E[2] - t) * K]; };
-}));
+const field = () => eyeField('II', () => import('../reliefs/measured/relief-2-surround.js'));
 // at(u, v, d), right, out: as in rock-sheet.js; base: the ground before it over the panel's foot; ground(x, z): its height there
 export async function rock(frame, bounce, base = -0.7, ground = null) {
   const at = await field(), { G, sheet } = await sheets(frame, { bounce, sun: -1, name: 'relief-2-rock', skin: 1 });

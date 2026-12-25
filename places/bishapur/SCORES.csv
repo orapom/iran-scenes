@@ -480,3 +480,19 @@ time,commit,pass,when,part,era,realism,accuracy,built_pct,reviewer,method,tool,m
 2026-12-25T04:32,b71d5b3c+,relief-2-2,after,whole,complete,5,5.5,75,claude-opus-5-6,none,,,clean box houses and doll-like people
 2026-12-25T04:32,b71d5b3c+,relief-2-2,after,relief-2,today,5.5,6.5,90,claude-opus-5-6,face and rock measured in visitors photos; middle scene also from two photos in slanting sun; finer grain and more slanting light,own stereo and shading solver,215,embossed look with black grooves and lost faces
 2026-12-25T04:32,b71d5b3c+,relief-2-2,after,relief-2,complete,5,6,90,claude-opus-5-6,earlier whole carving set flatter in the measured rock,code,215,cloned puffy clay-like figures
+2026-12-25T05:00,a1867156,relief-3-2,before,whole,today,5.5,6,85,claude-opus-5-6,none,,,cut-out plants; smeared walls; wrong column plinths (mean of 3)
+2026-12-25T05:00,a1867156,relief-3-2,before,whole,complete,4.8,5.2,75,claude-opus-5-6,none,,,town of blank repeated boxes with doll-like people (mean of 3)
+2026-12-25T05:00,a1867156,relief-3-2,before,relief-3,today,5.7,6,92,claude-opus-5-6,none,,,inflated repeated figures; right side wall of the niche missing; blurred rock (mean of 3)
+2026-12-25T05:00,a1867156,relief-3-2,before,relief-3,complete,5,6,90,claude-opus-5-6,none,,,near-identical inflated riders in flat beige (mean of 3)
+2026-12-25T09:24,a1867156,relief-3-2,after,whole,today,5.3,6.2,87,claude-opus-5-6,none,,,leaf-card shrubs and bare artificial plain (mean of 3; first finished version)
+2026-12-25T09:24,a1867156,relief-3-2,after,whole,complete,4.7,5,72,claude-opus-5-6,none,,,placeholder white box houses and doll people (mean of 3; first finished version)
+2026-12-25T09:24,a1867156,relief-3-2,after,relief-3,today,5.2,6,88,claude-opus-5-6,photogrammetry+shading+code,pycolmap+pytorch+python+three.js,,figures dissolved into unreadable ripples (mean of 3; first finished version)
+2026-12-25T09:24,a1867156,relief-3-2,after,relief-3,complete,5,6,90,claude-opus-5-6,photogrammetry+shading+code,pycolmap+pytorch+python+three.js,,cloned smooth riders in melted rock (mean of 3; first finished version)
+2026-12-25T09:42,a1867156,relief-3-2,after,whole,today,5.7,6,87,claude-opus-5-6,none,,,gorge cliff and plants look computer-made (mean of 3; figures and rock mended)
+2026-12-25T09:42,a1867156,relief-3-2,after,whole,complete,5,5.5,77,claude-opus-5-6,none,,,blank box houses and toy-like people (mean of 3; figures and rock mended)
+2026-12-25T09:42,a1867156,relief-3-2,after,relief-3,today,5.3,6,90,claude-opus-5-6,photogrammetry+shading+code,pycolmap+pytorch+python+three.js,,riders at left melted into pits and lumps (mean of 3; figures and rock mended)
+2026-12-25T09:42,a1867156,relief-3-2,after,relief-3,complete,5.2,5.8,90,claude-opus-5-6,photogrammetry+shading+code,pycolmap+pytorch+python+three.js,,cloned smooth riders in all five rows (mean of 3; figures and rock mended)
+2026-12-25T09:57,a1867156,relief-3-2,after,whole,today,5.5,6,85,claude-opus-5-6,none,,,cut-out plants and smeared wall ends (mean of 3; final build)
+2026-12-25T09:57,a1867156,relief-3-2,after,whole,complete,5,5.2,75,claude-opus-5-6,none,,,plain box houses and doll-like people (mean of 3; final build)
+2026-12-25T09:57,a1867156,relief-3-2,after,relief-3,today,5.5,6.2,93,claude-opus-5-6,photogrammetry+shading+code,pycolmap+pytorch+python+three.js,288,figures melted and unreadable from near (mean of 3; final build)
+2026-12-25T09:57,a1867156,relief-3-2,after,relief-3,complete,5.3,6,93,claude-opus-5-6,photogrammetry+shading+code,pycolmap+pytorch+python+three.js,288,stamped identical riders with stubby bodies (mean of 3; final build)

@@ -44,6 +44,8 @@ flat".
 field with noise read in the wall's own plane (`src/scenes/shahr-e-sukhteh/today/`).
 
 ## What did not work, and why
+- **Measured rock left smooth:** "wet clay", from three judges, though its heights came from photos. In cells of about 19 and then 7.5 cm the plane that fits the measured heights best (least squares, cell borders bent by noise) made
+  it broken limestone (`facets()` in `src/scenes/bishapur/reliefs/measured/rock3.py`; relief III, 25 Dec 2026). Join such a piece to the cliff by the cliff's own depth along the same lines of sight, and look at the join from afar too.
 - **Finer noise on a cliff or height field:** "melted", "draped", "wax", "sponge" in scene after scene. Traced shapes and zones did it.
 - **Pictures of stone round steep or folded sheets:** "fur", streaks. Choose the side of the three-sided picture by the true face normal (cross of dFdx and dFdy of the place), or read the relief in space.
 - **Nets of fine cracks, thin beds drawn right round, veins from noise contours:** wrinkled paper, contour lines, map rings. A few long cracks, short broken ledges.
