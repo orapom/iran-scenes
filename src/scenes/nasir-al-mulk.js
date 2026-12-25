@@ -11,6 +11,7 @@
 import { Vector3, Color, DirectionalLight, Group, Fog, PCFSoftShadowMap, MathUtils, Mesh, PlaneGeometry, CylinderGeometry, MeshBasicMaterial, Frustum, Plane, Box3 } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { HALL, WIN, SITE } from './nasir-al-mulk/layout.js';
+import { ROOMS } from './nasir-al-mulk/rooms.js';
 import { SUN, lightUniforms, turnSun } from './nasir-al-mulk/light.js';
 import * as hall from './nasir-al-mulk/hall.js';
 import * as columns from './nasir-al-mulk/columns.js';
@@ -149,7 +150,7 @@ function build(ctx) {
   };
   return {
     camera: CAM,
-    sky: { ndc: [0.9, 0.9], bortle: 4 },   // (over the lit courtyard the night sky reads deep blue-violet, r28, not the city's brown glow)
+    sky: { ndc: [0.9, 0.9], bortle: 4, rooms: ROOMS },   // (over the lit courtyard the night sky reads deep blue-violet, r28, not the city's brown glow)
     flock: { yMin: -60, yMax: -50, zMin: -70, zMax: -20 },   // the shared flock is sent out of sight
     explore,
     update(t, dt, camera) {

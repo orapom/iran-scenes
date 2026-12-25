@@ -2,6 +2,11 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-25: rooms keep their own light
+- The west and the east hall, the way in and the upper rooms; the warm light before sunset now comes in at the windows and thins out with depth, and columns are stone-coloured at dusk, not violet. The north-east room is not named yet. The rooms and their openings: `rooms.js` in the scene's folder, used by the shared sky (`src/lib/sky/rooms.js`).
+- Reviewed by: two blind Opus 5.6 judges, live beside new (light and colour only); the new one better in every pair, a court unchanged.
+- Checked: noon, sun 3 degrees up, blue hour, night, inside, from the court and from the air; phone size; no console errors.
+
 ## 2026-12-24: the shadows go with the sun
 - The light that throws the shadows stands where the real sun stands at the clock's hour, by night the moon (`src/lib/sun-light.js`); between the last sun and the night the sky's own light opens a little. Before, it stood still on a winter morning.
 - The coloured glass goes with it: the pools of colour on the rugs, their glow on columns and vaults and the beams in the air. After sunrise they reach deep into the hall, toward noon they draw back to the windows, in the afternoon and in high summer there are none, as in the real hall; the eye then opens a little to the glass's own light.
