@@ -2,6 +2,11 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-25: rooms keep their own light
+- The hall under the terrace, the gallery and the shaft; most of the hall lights itself, so it shows on the visitors and their clothes. The rooms and their openings: `rooms.js` in the scene's folder, used by the shared sky (`src/lib/sky/rooms.js`).
+- Reviewed by: two blind Opus 5.6 judges, live beside new (light and colour only); the new one better in every pair, a court unchanged.
+- Checked: noon, sun 3 degrees up, blue hour, night, inside, from the court and from the air; phone size; no console errors.
+
 ## 2026-12-24: the shadows go with the sun
 - The light that throws the shadows stands where the real sun stands at the clock's hour, by night the moon (`src/lib/sun-light.js`); between the last sun and the night the sky's own light opens a little. Before, it stood still at bearing 292, 38 up, where the sun never stands that high.
 - The scene opens on 22 June at 16:00, the hour nearest to that light (14 degrees off). Leaves no longer turn white against a low sun.

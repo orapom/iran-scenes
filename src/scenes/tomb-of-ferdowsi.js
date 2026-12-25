@@ -18,6 +18,7 @@ import { pond, WATER } from './tomb-of-ferdowsi/pond.js';
 import { visitors } from './tomb-of-ferdowsi/visitors.js';
 import { build as hall } from './tomb-of-ferdowsi/hall.js';
 import { POOL, POND, STATUE, LAMPS, TER } from './tomb-of-ferdowsi/plan.js';
+import { ROOMS } from './tomb-of-ferdowsi/rooms.js';
 import { sunLight } from '../lib/sun-light.js';
 
 // the statue with the tomb behind it (r050 and many visitors' photos): standing at the south-west corner of his lily
@@ -99,7 +100,7 @@ function build(ctx) {
     // The camera really looks north-east (NORTH + 0), where neither sun nor moon ever stands high: turned into the frame
     // from there they land behind the trees or on the frame's top edge. So the sky is hung as for a view to the south-
     // south-west: both stand in the open sky over the tomb, on the side the light comes from.
-    sky: { ndc: SUN_NDC, heading: 200 },
+    sky: { ndc: SUN_NDC, heading: 200, rooms: ROOMS },
     flock: { yMin: 24, yMax: 46, zMin: -60, zMax: 10 },
     explore: {
       debug: /[?&]debug=1/.test(location.search),
