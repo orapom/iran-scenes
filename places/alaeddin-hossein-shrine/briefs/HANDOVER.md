@@ -1,3 +1,19 @@
+# Pass 25, handed over a third time (25 Dec 2026, about 11:10): go on here
+**Published:** d76da7bb, 00161c20, and the third step eacf6dd4 "side iwans' back walls and gilt doors, sura 62 on the west face, sura 112 round its star" (looked at live, day and night). Facts NOTES.md P25-1 to P25-20; judges and readers `reviews/2026-12-25-pass25-*.md`; inventory rows 64, 193, 194 brought up to date (row 70 below).
+**Wired and passed now:** west-jumua (two pieces, 5.3 m of plain navy between), iwan-ikhlas, iwan-muminun. The table of the second handover below is out of date for these.
+
+**Drawings that wait (only in this worktree, held back by `.work/p25/stage.sh`):**
+| drawing | state | next |
+|---|---|---|
+| south-112 (70) | read three times (read12, read13, read14). Left: «له» reads as «لم» (its he is a knot on the photos, eye is ours); the two dots of «يكن» lie in the bowl of the nun on three photos (os2282, 2381-4, 2022-1): the original's way | needs a nearer photo of that panel; then a new reader, then wire: 1.42 x 0.56 m, hall-wing.js, narrow bay, lower row (x 0.25 to 2.9, y 4.5 to 5.26, `wgWordN`), not mirrored, '#f0eee8' on '#2b2670' |
+| south-109, -114 | the drawer found letters and dots missing: 109 the waw of verse 3's «ولا», dots of «تعبدون» and «أنتم»; 114 «من» in verses 4 and 6, dots of «في», «الجنة», «الخناس» | nearer photo; 109's true width about 1.96 m, not 2.24 |
+| south-113, name-rahim | as before | owner's photo |
+
+**Next construction:** gold of the iwan doors too even and yellow (judges); west face too dark at night against dh-west-dusk; tile without gloss or wear; west iwan's greeting (row 74) is flowers without words. Then the older list: glass (dark ground, few sharp points), green lamps' light at night, pier flowers too large, porch's stone veined grey-green, porch galleries' tile scale, wooden body in the west portico.
+**To know:** never build while `.work/checks.sh` runs (it reads the same server: its first step then times out and the culling numbers are worthless). `arch()` ignores `pow` when the rise is more than 1.12 half breadths. Judging: `.work/p25/spots3.json`. Server and build were removed: `OUT=dist-alaeddin BUILD_EXTRA=alaeddin-hossein-shrine node tools/build.mjs alaeddin-hossein-shrine`, then `node tools/serve.mjs 8233 dist-alaeddin`.
+**Before P25 complete:** as listed at the end of the second handover; PARTS.md rows of the two faces are done.
+
+---
 # Pass 25, handed over a second time (25 Dec 2026, about 09:50): go on here
 **Published:** first step d76da7bb (mosque's doors, porch, porticos, tower); second step 00161c20 "calmer mirror vaults ..." (looked at live, console clean): mirror tuning, carpets' tone, plate-salam, pier-shafi, plate-doorway. Facts NOTES.md P25-1 to P25-17; judges `reviews/2026-12-25-pass25-*.md`; inventory rows 47, 64, 70, 138, 152, 176, 190, 193, 194 brought up to date.
 

@@ -705,3 +705,4 @@ METHOD: mirror work: single coloured glints and less contrast between frames and
 09:58 P25 three menders (m64 west band, miw iwan pieces, ms south face) on the main account; meanwhile the side iwans' back walls anew (iwan-wall.js, iwan-gold-door.js): measured on c2017-4 (east) and eitaa-336-1 (west): west strips are 1.3 m broad, east ones 0.95
 09:58 P25 side iwans' back walls and gilt doors built (iwan-wall.js, iwan-gold-door.js), vault and side panels turquoise; sura 112 (west) and the hadith on prayer (east) read back without fault (read9) and hung; m64 and ms still drawing
 10:40 P25 west band and iwan rounds read back (read9, read11), judges on iwans 4.0/3.9 to 4.7/5.5, door's arch pointed, unseen list anew, culling, jumps, walk, frame times, day, night, phone sound; publishing third step
+10:43 P25 third step published eacf6dd4, looked at live day and night; one more round for south-112 (m113 mends, read14 reads)
