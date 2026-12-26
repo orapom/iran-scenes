@@ -1,10 +1,11 @@
-// ?numbers=1 on a scene's page: a run of about a minute by itself (the opening view, going in, walking and turning, a jump on the map,
+// ?numbers=1 on a scene's page: a run of about two minutes by itself (the opening view, going in, walking and turning, a jump on the map,
 // flying), measured on the device it runs on. The numbers stay in this browser until the visitor copies them (/phone/). Written down every
 // half second, so that a run the browser cut off (out of memory) can be read afterwards: then the page asks before it tries again.
 import { meter } from './numbers/meter.js';
 import { read, write, device, deviceText, runText } from './numbers/store.js';
 import { copy } from './numbers/copy.js';
 import { speed } from './numbers/speed.js';
+import { without } from './numbers/without.js';
 
 const q = new URLSearchParams(location.search), auto = q.get('auto') === '1';   // auto: a test tool drives, nothing is asked
 const M = meter(), wait = (ms) => new Promise((r) => setTimeout(r, ms)), frame = () => new Promise((r) => requestAnimationFrame(r));
@@ -23,7 +24,7 @@ async function card(say, again) {
 
 const mem = () => { const n = M.N; return { tex: n.tex, texN: n.texN, texMax: n.texMax, buf: n.buf, bufN: n.bufN, bufMax: n.bufMax, rb: n.rb, heap: n.heap, heapMax: n.heapMax, prog: n.prog, sent: n.sent, lost: n.lost, pace: view?.fit?.pics?.stat.pace, small: view?.fit?.pics?.stat.small }; };
 let told = 0;
-function note() { if (!r || r.done || r.phase === 'state') return; r.lived = performance.now(); r.mem = mem(); const c = view?.canvas; if (c) r.canvas = `${c.width}x${c.height}${view.fit?.size.step ? `, moving in ${[1, 0.85, 0.72][view.fit.size.step]} of it` : ""}`; let w = null; for (const [t, ms] of M.frames) if (!w || ms > w.ms) w = { t, ms }; for (const l of M.long) if (!w || l.ms > w.ms) w = l; r.stop = w; if (performance.now() - told > 5000 || r.phase === 'end') { told = performance.now(); r.worst = M.worst(); r.sums = { ...M.sums }; } write(id, r); }
+function note() { if (!r || r.done || r.phase === 'state' || r.phase === 'without') return; r.lived = performance.now(); r.mem = mem(); const c = view?.canvas; if (c) r.canvas = `${c.width}x${c.height}${view.fit?.size.step ? `, moving in ${[1, 0.85, 0.72][view.fit.size.step]} of it` : ""}`; let w = null; for (const [t, ms] of M.frames) if (!w || ms > w.ms) w = { t, ms }; for (const l of M.long) if (!w || l.ms > w.ms) w = l; r.stop = w; if (performance.now() - told > 5000 || r.phase === 'end') { told = performance.now(); r.worst = M.worst(); r.sums = { ...M.sums }; } write(id, r); }
 
 // before the scene: a run that was cut off is shown first
 export async function before(place) {
@@ -60,6 +61,7 @@ export async function run(getView, map) {
         if (!to.length) await turn(6, 0.5, true);
       });
       await phase('standing', 'پایان: ایستاده…', () => wait(5000));
+      if (!auto || q.get('without') === '1') { note(); r.mem = mem(); r.phase = 'without'; write(id, r); p.textContent = 'چه چیزی کندش می‌کند؟ تا یک دقیقه…'; r.without = await without(M, view); }   // (not in every run of the test tools: it takes up to a minute more)
       const other = document.querySelector('.era button[aria-checked="false"]');   // a place with two states: the switch, where one stands
       if (other) {
         note(); r.mem = mem(); const i = x.info(); r.phase = 'state'; r.state = { at: Date.now(), from: view.era, pos: i.pos, before: r.stop }; p.textContent = 'حالت دیگر…'; write(id, r); await frame(); const was = view, t0 = performance.now(); other.click();
