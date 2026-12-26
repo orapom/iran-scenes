@@ -7,4 +7,4 @@ old=$(git ls-remote origin refs/heads/cooked | cut -f1); if [[ -n $old ]]; then 
 for f in $F/low.bin $F/rest-*.bin; do git update-index --add --cacheinfo 100644,$(git hash-object -w $f),$id/${f:t}; done
 c=$(git commit-tree $(git write-tree) -m "Cooked sheets of $id: our own drawings, ready made for phones (src/cooked/README.md)"); git ls-tree -r -l $c
 [[ -n $DRY ]] && { echo "DRY: would push $c"; exit 0; }
-git push -q --force-with-lease=refs/heads/cooked:$old origin $c:refs/heads/cooked && echo "PUSHED $c to cooked"
+git push -q --force-with-lease=refs/heads/cooked:${old} origin "${c}:refs/heads/cooked" && echo "PUSHED $c to cooked"
