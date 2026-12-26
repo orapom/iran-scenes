@@ -3,6 +3,7 @@
 
 import { thinBlades } from './tufts.js';
 import { thinCards } from './cards.js';
+import { shrinkShape } from './shrink.js';
 
 // One large mesh. Its triangles are sorted into square cells of the ground; for each cell the full triangles and lighter lists of them that use the mesh's own corners: all corners in one small
 // cube (`sizes`, metres) and facing the same way are drawn as one of them, and the triangles that shrink to nothing are left out. What stands per triangle (no index) gets its equal corners joined first.
@@ -24,7 +25,11 @@ export function sortMesh({ A, I, sizes, per, keep }) {
   }
   const N = (joined || A).normal?.[0], nt = Math.floor(I.length / 3); let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
   for (let i = 0; i < I.length; i++) { const x = P[I[i] * 3], z = P[I[i] * 3 + 2]; if (x < x0) x0 = x; if (x > x1) x1 = x; if (z < z0) z0 = z; if (z > z1) z1 = z; }
-  const want = Math.max(1, nt / per), W = Math.max(0.01, x1 - x0), D = Math.max(0.01, z1 - z0), cell = Math.max(Math.sqrt(W * D / want), Math.max(W, D) / 40, 0.5), nx = Math.max(1, Math.ceil(W / cell)), nz = Math.max(1, Math.ceil(D / cell));
+  const want = Math.max(1, nt / per), W = Math.max(0.01, x1 - x0), D = Math.max(0.01, z1 - z0); let cell = Math.max(Math.sqrt(W * D / want), Math.max(W, D) / 40, 0.5), nx, nz;
+  for (let turn = 0; ; turn++) {   // (walls stand on a small part of their ground: cells are made smaller until about as many hold something as were wished for)
+    nx = Math.max(1, Math.ceil(W / cell)); nz = Math.max(1, Math.ceil(D / cell)); const full = new Uint8Array(nx * nz); let n = 0; for (let t = 0; t < nt; t++) { const a = I[t * 3] * 3, k = Math.min(nz - 1, Math.floor((P[a + 2] - z0) / cell)) * nx + Math.min(nx - 1, Math.floor((P[a] - x0) / cell)); if (!full[k]) { full[k] = 1; n++; } }
+    const less = Math.max(cell * Math.max(0.4, Math.sqrt(n / want)), Math.max(W, D) / 160, 0.5); if (turn > 3 || n > want * 0.7 || less > cell * 0.9) break; cell = less;
+  }
   const key = new Uint32Array(nt), start = new Uint32Array(nx * nz + 1);
   for (let t = 0; t < nt; t++) { const a = I[t * 3] * 3, b = I[t * 3 + 1] * 3, c = I[t * 3 + 2] * 3, i = Math.min(nx - 1, Math.floor(((P[a] + P[b] + P[c]) / 3 - x0) / cell)), j = Math.min(nz - 1, Math.floor(((P[a + 2] + P[b + 2] + P[c + 2]) / 3 - z0) / cell)); key[t] = j * nx + (j & 1 ? nx - 1 - i : i); start[key[t] + 1]++; }
   for (let k = 0; k < nx * nz; k++) start[k + 1] += start[k];
@@ -69,16 +74,16 @@ export function lightShape({ A, I, c, keep }) {
 }
 
 // ------------------------------------------------------------------ the worker
-let worker = null, users = 0, turn = 0; const waiting = new Map(), JOBS = { sortMesh, lightShape, thinBlades, thinCards };
-function made() {
-  if (worker !== null) return worker;
+let users = 0, turn = 0, src = null; const waiting = new Map(), hands = [], HANDS = Math.min(2, Math.max(1, (globalThis.navigator?.hardwareConcurrency || 4) - 2));   // (two at most: the page itself and the opening's own workers want theirs)
+function hand() {   // the one with the least to do
+  if (hands.length >= HANDS || hands.some((h) => !h.left)) return hands.reduce((a, b) => (b.left < a.left ? b : a)); const h = { left: 0, w: null }; hands.push(h);
   try {
-    const text = `const J = { sortMesh: ${sortMesh.toString()}, lightShape: ${lightShape.toString()}, thinBlades: ${thinBlades.toString()}, thinCards: ${thinCards.toString()} }; onmessage = (e) => { let r = null; try { r = J[e.data.job](e.data.a); } catch (x) { console.warn('far:', x); } const t = []; if (r?.index) { t.push(r.index.buffer); if (r.cells) t.push(r.cells.buffer); for (const a of Object.values(r.A || {})) t.push(a[0].buffer); } postMessage({ n: e.data.n, r }, t); };`;
-    const url = URL.createObjectURL(new Blob([text], { type: 'text/javascript' })); worker = new Worker(url); URL.revokeObjectURL(url);
-    worker.onmessage = (e) => { waiting.get(e.data.n)?.(e.data.r); waiting.delete(e.data.n); };
-    worker.onerror = () => { for (const f of waiting.values()) f(null); waiting.clear(); worker = false; };
-  } catch { worker = false; }
-  return worker;
+    const text = `const J = { sortMesh: ${sortMesh.toString()}, lightShape: ${lightShape.toString()}, thinBlades: ${thinBlades.toString()}, thinCards: ${thinCards.toString()}, shrinkShape: ${shrinkShape.toString()} }; onmessage = (e) => { let r = null; try { r = J[e.data.job](e.data.a); } catch (x) { console.warn('far:', x); } const t = []; if (r?.index) { t.push(r.index.buffer); if (r.cells) t.push(r.cells.buffer); for (const a of Object.values(r.A || {})) t.push(a[0].buffer); } postMessage({ n: e.data.n, r }, t); };`;
+    src ??= URL.createObjectURL(new Blob([text], { type: 'text/javascript' })); h.w = new Worker(src);
+    h.w.onmessage = (e) => { h.left--; const q = waiting.get(e.data.n); waiting.delete(e.data.n); q?.ok(e.data.r); };
+    h.w.onerror = () => { h.w = null; h.left = 0; for (const [n, q] of [...waiting]) if (q.h === h) { waiting.delete(n); q.ok(null); } };
+  } catch { h.w = null; }
+  return h;
 }
-export function ask(job, a) { const w = made(); if (!w) return Promise.resolve(null); return new Promise((ok) => { const n = ++turn; waiting.set(n, ok); w.postMessage({ n, job, a }); }); }   // (no worker: null, all stays in full)
-export const join = () => { users++; }, leave = () => { if (--users === 0 && worker) { worker.terminate(); worker = null; for (const f of waiting.values()) f(null); waiting.clear(); } };
+export function ask(job, a) { const h = hand(); if (!h.w) return Promise.resolve(null); return new Promise((ok) => { const n = ++turn; waiting.set(n, { ok, h }); h.left++; h.w.postMessage({ n, job, a }); }); }   // (no worker: null, all stays in full)
+export const join = () => { users++; }, leave = () => { if (--users === 0) { for (const h of hands) h.w?.terminate(); hands.length = 0; const L = [...waiting.values()]; waiting.clear(); for (const q of L) q.ok(null); } };

@@ -3,7 +3,7 @@
 // stand in one frame (frame.js) on one ground (valley.js), under one sun. The sides (../side.js, ../../shapur-cave/side.js) are left whole: each draws into a group
 // of its own and says what light, haze and exposure it wants; here the two are mixed by where the eye is, and here the one sun and its shadow map are kept.
 //   buildWorld(ctx, { home: 'city' | 'cave', side: its module, load: { city?, cave?, valley } , shared }) -> what a scene's build() returns
-import { Color, DirectionalLight, FogExp2, Group, MathUtils, PCFShadowMap, Vector3 } from 'three';
+import { Color, DirectionalLight, FogExp2, Group, MathUtils, PCFShadowMap, PerspectiveCamera, Quaternion, Vector3 } from 'three';
 import { VALLEY } from './bounds.js';
 import { MOUTH, toCave, toWorld, UP } from './frame.js';
 import { REACH } from './seam.js';
@@ -13,7 +13,7 @@ import { farLevels } from '../far/index.js';
 
 const smooth = MathUtils.smoothstep, STEP = 40, GRID = 35 * Math.PI / 180, CITY = [[-70, -70], [-70, 60], [250, 60], [700, -110], [700, -325], [640, -345], [470, -350], [330, -335], [140, -230]];
 // kept between the views of a page: the modules that have come, and where the last visitor was (a switch of era builds the new state round them)
-const HAVE = {}, LAST = { t: -1e9, p: new Vector3(), away: false };
+const HAVE = {}, LAST = { t: -1e9, p: new Vector3(), q: new Quaternion(), away: false };
 const box = (a, b, c, d) => [[a, c], [b, c], [b, d], [a, d]];
 
 export function* buildWorld(ctx, { home, side, load, shared }) {
@@ -81,7 +81,7 @@ export function* buildWorld(ctx, { home, side, load, shared }) {
   const fly = { get speed() { return !near.moved || p.x < 1300 || near.mouth < 250 ? (near.mouth < 250 ? 9 : 11) : 11 + 34 * Math.min(smooth(p.x, 1300, 1800), smooth(near.mouth, 250, 700)); }, maxY: 760, up: fromCity ? 18 : 1.5 };
   const body = { arriveMax: 60, eye: 1.6, step: 0.5, head: 2.0, radius: 0.2, turn: GRID, fly, debug: /[?&]debug=1/.test(location.search) }; let explore, townFloor = null;
   // (a place in the town one is about to stand on: its squares of the floor are read first)
-  const arriving = ([x, , z], level) => (level && level !== 'g' ? null : S.city?.walk.tiles.need(x, z) || null);
+  const arriving = ([x, , z], level) => (level === 'court' ? S.city?.walk.court.need(x, z) || null : level && level !== 'g' ? null : S.city?.walk.tiles.need(x, z) || null);
   // (the square one stood on is read at last: explore mode looks again whether one can stand there; world/walk-tiles.js)
   const listen = () => { S.city.walk.tiles.came = () => townFloor?.stale?.(); };
   if (fromCity) { explore = townFloor = { ...body, ...H.walk, arriving, levels: [...H.walk.levels, WAY, CAVE] }; listen(); }
@@ -112,11 +112,14 @@ export function* buildWorld(ctx, { home, side, load, shared }) {
   }
   if (body.debug) window.__world = { FAR, S, stage, near, roots, ask, height: (x, z) => way.height(x, z), floor: caveFloor, get busy() { return (asked && !joined) || !!first || (partsRoot.visible && !!parts?.busy) || !!S.city?.busy; }, get joined() { return joined; }, get k() { return k; }, get leads() { return leads; }, toWorld, toCave, get valley() { return valley; } };
 
+  // the opening picture's levels of detail (the engine widens a tall page's view by 1.3)
+  { const W = innerWidth, h = innerHeight, c = new PerspectiveCamera(CAM.fov * (W / h < 0.8 ? 1.3 : 1), W / h, lens.near, lens.far); c.position.copy(away ? LAST.p : CAM.pos); if (away) c.quaternion.copy(LAST.q); else c.lookAt(CAM.look); H.look?.(c); yield* FAR.first(c, h * Math.min(devicePixelRatio || 1, 2)); }
+
   return {
     camera: CAM, sky: H.sky, flock: H.flock, explore, gone() { V.gone(); FAR.gone(); S.city?.gone(); },
     update(t, dt, cam) {
       p.copy(cam.position); near.mouth = Math.hypot(p.x - MOUTH[0], p.y - UP, p.z - MOUTH[1]); near.moved = p.distanceTo(base) > 4 || base.distanceTo(CAM.pos) > 4;
-      LAST.p.copy(p); LAST.away = near.moved; LAST.t = performance.now();
+      LAST.p.copy(p); LAST.q.copy(cam.quaternion); LAST.away = near.moved; LAST.t = performance.now();
       if (!asked && (fromCity ? p.x > 1150 || (p.y > 160 && p.x > 600) || near.mouth < 1500 : near.mouth > 900)) ask();
       const w = waits(); feed(w ? 90 : 6); if (w) V.show(true, ...w); else V.show(false);
       const far = p.x > (near.cave ? 1050 : 1150); if (fromCity && far !== near.cave) { near.cave = far; show(far); }

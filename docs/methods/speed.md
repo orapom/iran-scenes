@@ -126,6 +126,15 @@ A phone's processor is about four to six times slower than the desk's and its pa
 - **Test the way people use it:** the tool for the change of state runs with reduced motion, where the early build is off, and so passed what was broken. And look at when a result file was written before quoting it.
 - **Same picture?** `node tools/same-view.mjs <id> <old url> <new url> <folder> [--phone] [--night]` compares two builds point by point at spots of the site map. Always run old against old as well: that is the noise. Look at the largest patch, not
   only at the share: a strip of writing lying on a floor was 0.2 % of the points, lost among grain, and two blind reviewers saw it.
+- **Test the opening at 6 pictures a second** (Bishapur, 26 Dec 2026): hold the page's `requestAnimationFrame` to 160 ms. Work counted in pictures ("a look every 40, wait 80") takes ten times as long on a phone as here: the owner's
+  phone drew 4.1 million triangles where the Mac said 2.2. Count by the clock, and make the levels of the opening view while the scene is being built (`bishapur/far/ahead.js`): 5.1 -> 2.3 million in the first picture.
+- **Do not wait for workers or timers inside `build()`:** the engine rests with `scheduler.yield()`, and that lets no timer and no worker's answer through (a timer of 0 ms came after 3 s). Wait in `opening()`.
+- **Never fetch anything back from the card on a phone.** `getBufferSubData` and `readPixels` stand behind all that the card still has to do, shaders too: 10 s in one run on the owner's phone, single stops of 2.3 s, but 91 of them only 0.15 s on
+  this Mac, so it does not show here: count the calls (wrap `getBufferSubData`, note `new Error().stack`). Shapes a scene will still read are kept by touching `attribute.array` and setting `attribute.__back = 2`; a small floor is read by a worker
+  (`bishapur/world/walk-tiles.js`, `cell`) instead of explore mode's drawn grid.
+- **Compare the processors first** (the speed test of `/phone/`): the owner's phone counts as fast as this Mac unslowed (38 against 42 ms). Its long stops are waits for the card; slowing the processor 4 times shows other ones.
+- **A level for each copy, not for each cell**, and small shapes (stones, blocks) made lighter by collapsing edges, not by grouping points (strays 6 % of the size against 11 to 25 %): opening 2.6 -> 1.9 million triangles, the same picture.
+- **A jump on the map flies over places:** above 90 m a second nothing is begun there (gorge and river bank were built while one stood in the valley 3 km on).
 - **Tried and taken out:** working out the places of still things only now and then. In groups inside groups the turns never met, and new things stayed at the origin; it had saved 0.02 to 0.5 ms a picture.
 
 ## What did not work, and why

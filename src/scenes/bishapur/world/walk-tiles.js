@@ -1,6 +1,6 @@
 // The city's floor for explore mode, made square by square. Explore mode's own way is one grid over all bounds, 4096 x 2023 cells for this town, made before the first step: on a phone some ten seconds
 // of work in slices of 10 ms, 107 s in all (25 Dec 2026). Here the same reading (ground: the highest face over each cell; solids: src/explore-solids.js, triangle by triangle) is done in a worker, in
-// squares of 25.6 m: those round the visitor first, a ring further ahead as one walks. Given to explore mode as a floor that is a function (`terrain`).
+// squares of 25.6 m (128 cells): those round the visitor first, a ring further ahead as one walks. Given to explore mode as a floor that is a function (`terrain`).
 //   const W = walkTiles({ turn, bounds, ground: () => [thunks], solids: () => [...], posts, rough(x, z), open: [[x, z, r]] });
 //   W.terrain, W.update(eye) each frame, W.need(p) -> null (there) or a promise, W.gone()
 // Until a square is there: the rough height, and no way in for one who walks up to it. Who stands in it already (a switch of state, a jump or a landing on a slow phone) stands on the rough height and may go
@@ -8,7 +8,7 @@
 import { Box3, Matrix4, Vector3 } from 'three';
 import { solidsOnGrid } from '../../../explore-solids.js';
 
-const CELL = 0.2, N = 128, SIDE = CELL * N, STEP = 0.5, HEAD = 2, ROUND = 1.6 * SIDE, STAY = 9 * SIDE;   // metres; cells of a square; how far ahead squares are asked for, and how far off they are let go
+const N = 128, STEP = 0.5, HEAD = 2;   // cells of a square; metres
 
 // ------------------------------------------------------------------ the worker (its own source text: no names from outside)
 function reader(solidsOnGrid, { CELL, N, STEP, HEAD, C, S, box, posts, open }) {
@@ -45,7 +45,7 @@ function reader(solidsOnGrid, { CELL, N, STEP, HEAD, C, S, box, posts, open }) {
       else for (const c of v) { const R = local(T.world(T.E[c])), m = I ? I.length : n; for (let f = 0; f + 2 < m; f += 3) tri(R, (I ? I[f] : f) * 3, (I ? I[f + 1] : f + 1) * 3, (I ? I[f + 2] : f + 2) * 3); } }
     for (const [x, z, r] of posts) { const p = (x * C - z * S - x0) * inv, q = (x * S + z * C - z0) * inv, l = r * inv; if (p < -l || q < -l || p > N + l || q > N + l) continue; for (let b = Math.max(0, Math.floor(q - l)); b <= Math.min(N - 1, Math.ceil(q + l)); b++) for (let a = Math.max(0, Math.floor(p - l)); a <= Math.min(N - 1, Math.ceil(p + l)); a++) if (Math.hypot(a + 0.5 - p, b + 0.5 - q) <= l + 0.5) blk[b * N + a] ||= 1; }
     // the hollow middles of thick walls (only their faces are read): what is shut in on all sides and nowhere 1.4 m wide is no place to stand
-    const seen = new Uint8Array(N * N), most = 40 / (CELL * CELL); for (let s = 0; s < N * N; s++) { if (seen[s] || blk[s]) continue; const L = [s]; seen[s] = 1; let shut = true; for (let q = 0; q < L.length; q++) { const c = L[q], a = c % N, b = (c - a) / N; if (!a || !b || a === N - 1 || b === N - 1) shut = false; else for (const e of [c - 1, c + 1, c - N, c + N]) if (!seen[e] && !blk[e]) { seen[e] = 1; L.push(e); } } if (!shut || L.length > most || L.some((c) => { const a = c % N, b = (c - a) / N; for (let q = -3; q <= 3; q++) for (let o = -3; o <= 3; o++) if (blk[(b + q) * N + a + o] !== 0) return false; return true; })) continue; const a = s % N, b = (s - a) / N, x = x0 + a * CELL, z = z0 + b * CELL; if (!open.some(([p, q, r]) => Math.hypot(p * C - q * S - x, p * S + q * C - z) < r)) for (const c of L) blk[c] = 1; }
+    const W = Math.round(0.6 / CELL), seen = new Uint8Array(N * N), most = 40 / (CELL * CELL); for (let s = 0; s < N * N; s++) { if (seen[s] || blk[s]) continue; const L = [s]; seen[s] = 1; let shut = true; for (let q = 0; q < L.length; q++) { const c = L[q], a = c % N, b = (c - a) / N; if (!a || !b || a === N - 1 || b === N - 1) shut = false; else for (const e of [c - 1, c + 1, c - N, c + N]) if (!seen[e] && !blk[e]) { seen[e] = 1; L.push(e); } } if (!shut || L.length > most || L.some((c) => { const a = c % N, b = (c - a) / N; for (let q = -W; q <= W; q++) for (let o = -W; o <= W; o++) if (blk[(b + q) * N + a + o] !== 0) return false; return true; })) continue; const a = s % N, b = (s - a) / N, x = x0 + a * CELL, z = z0 + b * CELL; if (!open.some(([p, q, r]) => Math.hypot(p * C - q * S - x, p * S + q * C - z) < r)) for (const c of L) blk[c] = 1; }
     return { H, blk };
   }
   onmessage = (e) => { const d = e.data; if (d.add) { add(d.add); return; } if (d.mark) { postMessage({ mark: d.mark }); return; } const r = tile(d.i, d.j); postMessage({ i: d.i, j: d.j, turn: d.turn, H: r.H, blk: r.blk }, [r.H.buffer, r.blk.buffer]); };
@@ -54,7 +54,8 @@ function reader(solidsOnGrid, { CELL, N, STEP, HEAD, C, S, box, posts, open }) {
 const floats = (a) => { if (a.array instanceof Float32Array && !a.isInterleavedBufferAttribute) return a.array.length === a.count * 3 ? a.array : a.array.subarray(0, a.count * 3); const r = new Float32Array(a.count * 3); for (let i = 0; i < a.count; i++) { r[i * 3] = a.getX(i); r[i * 3 + 1] = a.getY(i); r[i * 3 + 2] = a.getZ(i); } return r; };
 const seen = (o) => { for (let p = o; p; p = p.parent) if (!p.visible && !p.userData.walk) return false; return true; };
 
-export function walkTiles({ turn, bounds, ground, solids, posts = [], rough, open = [] }) {
+export function walkTiles({ turn, bounds, ground, solids, posts = [], rough, open = [], cell = 0.2 }) {
+  const CELL = cell, SIDE = CELL * N, ROUND = 1.6 * SIDE, STAY = 9 * SIDE;   // metres; how far ahead squares are asked for, and how far off they are let go
   const C = Math.cos(turn), S = Math.sin(turn), F = bounds.map(([x, z]) => [x * C - z * S, x * S + z * C]), box = [Math.min(...F.map((p) => p[0])) - 1, Math.max(...F.map((p) => p[0])) + 1, Math.min(...F.map((p) => p[1])) - 1, Math.max(...F.map((p) => p[1])) + 1];
   const tiles = new Map(), given = new WeakSet(), waits = [], key = (i, j) => i + ',' + j; let worker = null, making = null, told = false, t0 = 0, turnNo = 0, checked = 0, dead = false, rush = 0, eye = null, goal = null, bare = false;   // eye: where the visitor was last, goal: where they are about to stand, bare: on a square not read yet
   const made = () => { if (worker || dead) return; const url = URL.createObjectURL(new Blob([`(${reader.toString()})(${solidsOnGrid.toString()}, ${JSON.stringify({ CELL, N, STEP, HEAD, C, S, box, posts, open })});`], { type: 'text/javascript' })); worker = new Worker(url); URL.revokeObjectURL(url);

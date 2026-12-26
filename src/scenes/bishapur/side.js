@@ -10,6 +10,8 @@ import { stoneDetail, groundDetail, noiseTex, leafTex } from './tex.js';
 import { stoneMat } from './mats.js';
 import { land, landNames, landWork, river, trees, cover, WIND, LEAFLIT } from './landscape.js';
 import { ahead, inSlices } from './ahead/index.js';
+import { levelsAhead } from './far/ahead.js';
+import { phone } from './far/fit.js';
 import { rng as seeded } from '../../tex.js';
 import { ashlarMat } from './ashlar-material.js';
 import { columns } from './columns.js';
@@ -47,7 +49,7 @@ export const SUN_DIR = new Vector3(0.933, 0.301, 0.198).normalize();
 const BOUNDS = [[-70, -70], [-70, 60], [250, 60], [700, -110], [700, -325], [640, -345], [470, -350], [330, -335], [140, -230]];
 // what of a state needs neither the renderer nor the view: its pictures, land, columns, town, temple and palace. The page of the place makes it before it
 // mounts the scene (`opening`, ../bishapur.js), in slices, with workers for the arithmetic (ahead/); otherwise it is made as part of build()
-function* parts(era, STILL, A) {
+function* parts(era, STILL, A, V) {
   const whole = era === 'complete'; STATE.complete = whole; const rng = seeded;
   const TM = {}; let tl = performance.now(); const mark = (k) => { const n = performance.now(); TM[k] = Math.round(n - tl); tl = n; };
 
@@ -56,8 +58,9 @@ function* parts(era, STILL, A) {
   // the landscape draws from its own random stream; the main stream skips what pass 1's landscape took from it, so
   // the ruins placed after it (city.js) stay where they are
   const rndL = rng(2662);
-  const TREES = trees(rndL, leaf), first = [...TREES]; mark('trees'); yield;
-  first.push(...cover(rndL, stoneMat(stone, '#cbbfa6', { scale: 1.6, roughness: 0.9 }), whole ? free : null)); mark('cover'); yield;
+  const TREES = trees(rndL, leaf), first = [...TREES]; if (phone()) for (const m of TREES) if (m.name === 'field-crowns') m.userData.soft = 3;   // (they stand only until plain/shrubs.js takes their place, some seconds)
+  mark('trees'); yield;
+  first.push(...cover(rndL, stoneMat(stone, '#cbbfa6', { scale: 1.6, roughness: 0.9 }), whole ? free : null)); mark('cover'); V.add(...first); yield;
 
   // stone: the columns' pale cream limestone (b023, b127), the rubble's greyer buff with gypsum mortar (b049, b057),
   // the temple's ashlar warm pale (b042, f272), the hall's white gypsum floor (b014)
@@ -76,19 +79,19 @@ function* parts(era, STILL, A) {
   if (A) for (const k of ['laid', 'core']) yield* A.wait(k);
   const COL = columns(colStone, colBase, era);
   // the king's statue: a finer, closer-grained piece of the same limestone, without the shafts' pits (they broke up his face)
-  const kingStone = whole ? litByLamps(stoneMat(stone, '#f3e6d0', { scale: 3.2, roughness: 0.85, amp: 0.4, bump: 0.3, vertexColors: true, bounce: true })) : null; if (whole) COL.getObjectByName('king-statue').children[0].material = kingStone; mark('columns'); yield;yield;
+  const kingStone = whole ? litByLamps(stoneMat(stone, '#f3e6d0', { scale: 3.2, roughness: 0.85, amp: 0.4, bump: 0.3, vertexColors: true, bounce: true })) : null; if (whole) COL.getObjectByName('king-statue').children[0].material = kingStone; mark('columns'); V.add(COL); yield;
   // the city's rubble stones: pale limestone, each stone's tone from its instance colour
   const rubbleStone = stoneMat(stone, '#efe3ce', { scale: 1.5, roughness: 0.93, amp: 0.55, bounce: true });
   // the houses' plaster (complete): gypsum and earth over rubble, buff to cream, each house its own tone
   const townM = whole ? townPlaster(stoneDetail(256, 0), noise) : null, archM = whole ? townPlaster(stoneDetail(256, 0), noise, true) : null;
-  const CITY = whole ? yield* completeCity(townM, leaf, BOUNDS, STILL) : yield* city(rubbleStone, rng(2663)); mark('city'); yield;
+  const CITY = whole ? yield* completeCity(townM, leaf, BOUNDS, STILL) : yield* city(rubbleStone, rng(2663)); mark('city'); V.add(CITY); yield;
   const T = temple(ashlar, era);
-  mark('temple'); yield;
+  mark('temple'); V.add(T); yield;
   // the land last: its grids are being worked out meanwhile
-  const L = yield* land(groundT, noise, A ? function* (k) { return (yield* A.get(k)) || (yield* landWork[k]()); } : undefined), FG = L.fine, RIVER = river(); mark('land'); yield;
-  const SCARP = southScarp({ detail: stone, noise }); mark('scarp'); yield;
+  const L = yield* land(groundT, noise, A ? function* (k) { return (yield* A.get(k)) || (yield* landWork[k]()); } : undefined), FG = L.fine, RIVER = river(); mark('land'); V.add(...L.meshes, L.east, ...FG, RIVER); yield;
+  const SCARP = southScarp({ detail: stone, noise }); mark('scarp'); V.add(SCARP); yield;
   const TURF = turf(FG, groundT, [L.near, L.mid], era === 'today'); yield;
-  const P = yield* palace({ turf: TURF.userData.mat, detail: stone, stone: palStone, floor: floorM, plaster, coat, ashlar, paint }, era); mark('palace'); yield;
+  const P = yield* palace({ turf: TURF.userData.mat, detail: stone, stone: palStone, floor: floorM, plaster, coat, ashlar, paint }, era); mark('palace'); V.add(P); yield;
   if (A) for (const k of ['ne', 'se']) yield* A.wait(k);   // (laid by build(), on the graphics card)
 
   return { TM, stone, groundT, noise, leaf, TREES, first, colStone, colBase, ashlar, palStone, floorM, plaster, coat, paint, COL, kingStone, rubbleStone, townM, archM, CITY, T, L, FG, RIVER, SCARP, TURF, P };
@@ -97,8 +100,8 @@ function* parts(era, STILL, A) {
 // in steps: while one state is shown the other is made beside it, a few ms at a time (src/engine.js mountSoon)
 const OPENS = {};   // the state made ahead, taken by the first build() that wants it
 export async function opening(era) {
-  const whole = era === 'complete', A = ahead(whole, landNames(whole));
-  try { OPENS[era] = await inSlices(parts(era, matchMedia('(prefers-reduced-motion: reduce)').matches, A)); } finally { A.end(); }
+  const whole = era === 'complete', A = ahead(whole, landNames(whole)), V = levelsAhead();
+  try { OPENS[era] = await inSlices(parts(era, matchMedia('(prefers-reduced-motion: reduce)').matches, A, V)); } finally { A.end(); await V.done(); }
 }
 export function* build(ctx, stage) {
   const t0 = performance.now();
@@ -107,10 +110,10 @@ export function* build(ctx, stage) {
   const aspect = 1.6, vfov = 2 * Math.atan(Math.tan(MathUtils.degToRad(C0.hfov / 2)) / aspect) * 180 / Math.PI;
   const CAM = { pos: new Vector3(C0.x, C0.y, C0.z), look: new Vector3(C0.lookX, C0.lookY, C0.lookZ), fov: vfov };
   const era = ctx.era === 'complete' ? 'complete' : 'today', whole = era === 'complete'; STATE.complete = whole;
-  let R = OPENS[era]; delete OPENS[era]; if (!R) { const A = ahead(whole, landNames(whole)); try { R = yield* parts(era, ctx.STILL, A); } finally { A.end(); } }
+  const V = levelsAhead(); let R = OPENS[era]; delete OPENS[era]; if (!R) { const A = ahead(whole, landNames(whole)); try { R = yield* parts(era, ctx.STILL, A, V); } finally { A.end(); } }
   const { TM, stone, groundT, noise, leaf, TREES, first, colStone, colBase, ashlar, palStone, floorM, plaster, coat, paint, COL, kingStone, rubbleStone, townM, archM, CITY, T, L, FG, RIVER, SCARP, TURF, P } = R;
   let tl = performance.now(); const mark = (k) => { const n = performance.now(); TM[k] = Math.round(n - tl); tl = n; };
-  yield* L.mountains(renderer); for (const m of L.meshes) stage.land.add(m); stage.east.add(L.east); stage.land.add(SCARP); mark('mountains'); yield;
+  yield* L.mountains(renderer); for (const m of L.meshes) stage.land.add(m); stage.east.add(L.east); stage.land.add(SCARP); V.add(...L.meshes); V.done(0); mark('mountains'); yield;
   scene.add(...FG, RIVER, ...first, COL, CITY, T, TURF, P);
   for (let i = 0; i < 201772; i++) rnd();
   const CG = Math.cos(GRID), SG = Math.sin(GRID), TIN = T.getObjectByName('temple-inner'), TPOS = T.position.clone();
@@ -183,11 +186,16 @@ export function* build(ctx, stage) {
   if (/[?&]debug=1/.test(location.search)) window.__bsp = { groundY, GORGE, RB, NB, AR, BR, WE, PLAIN, scene, P, CITY, CAM, TM, buildMs: Math.round(performance.now() - t0), sun, tris: () => renderer.info.render.triangles };
 
   TIN.userData.walk = true;   // (counts for the walk though it is hidden from afar)
-  const SOLIDS = () => [COL, ...NB.solids(), ...AR.solids(), ...(whole ? CITY.userData.solids() : [CITY]), ...P.userData.solids(), T.getObjectByName('temple-walls'), TIN, T.getObjectByName('temple-carved')].filter(Boolean);
+  const SOLIDS = () => (stage.far.free(), [COL, ...NB.solids(), ...AR.solids(), ...(whole ? CITY.userData.solids() : [CITY]), ...P.userData.solids(), T.getObjectByName('temple-walls'), TIN, T.getObjectByName('temple-carved')].filter(Boolean));
   // the rough ground, off the land's own points (where a square is not read yet): the finest sheet that lies there, for under it the coarser ones are sunk by 4 to 9 m
   const roughOf = (m, [x0, x1, z0, z1], s) => { const p = m.geometry.attributes.position, nx = Math.round((x1 - x0) / s) + 1; return (x, z) => (x < x0 || x >= x1 || z < z0 || z >= z1 ? NaN : p.getY(Math.floor((z - z0) / s) * nx + Math.floor((x - x0) / s))); }, rFine = L.grids.map((g) => roughOf(...g)), rMid = roughOf(L.mid, L.MR, 10);
   const WALK = walkTiles({ turn: GRID, bounds: BOUNDS, posts: whole ? CITY.userData.posts : [], open: [[TPOS.x, TPOS.z, 32]], rough: (x, z) => { for (const f of rFine) { const y = f(x, z); if (y === y) return y; } return rMid(x, z) + 0.3; }, solids: SOLIDS,
-    ground: () => [() => [...L.meshes, ...FG], () => GORGE.ground(), () => RB.ground(), () => NB.ground(), () => AR.ground(), () => T.getObjectByName('temple-ground'), () => P.userData.ground()] });
+    ground: () => [() => (stage.far.free(), [...L.meshes, ...FG]), () => GORGE.ground(), () => RB.ground(), () => NB.ground(), () => AR.ground(), () => T.getObjectByName('temple-ground'), () => P.userData.ground()] });
+
+  // the temple's passages under the ground, a floor of their own, read by a worker too: explore mode's own way draws it on the graphics card and fetches it back, and on the owner's phone that one fetch
+  // stood behind everything the card still had to do: a stop of 2.3 s, and 1.4 s for its shader (26 Dec 2026). No rough height here: until it is read there is no such floor, and a jump waits for it (world.js, `arriving`)
+  const COURTS = [[-20, -18.5], [23, -18.5], [23, 10.6], [-20, 10.6]].map(([a, b]) => [TPOS.x + a * CG + b * SG, TPOS.z - a * SG + b * CG]);
+  const COURT = walkTiles({ turn: GRID, bounds: COURTS, cell: 0.125, rough: () => NaN, ground: () => [() => (stage.far.free(), T.getObjectByName('temple-ground'))], solids: () => [T.getObjectByName('temple-walls'), TIN, T.getObjectByName('temple-carved')].filter(Boolean) });
 
   const K = {
     shadeNight: new Color(7.0, 10.2, 22.5), shadeRuin: new Color(0.95, 1.25, 2.3), leafDay: new Color(0.3, 0.25, 0.2), leafNight: new Color(0.012, 0.016, 0.034),
@@ -197,10 +205,12 @@ export function* build(ctx, stage) {
   };
   // a phone: the tall frame turns 11° right onto the columns and the prow of the SE mountain. The view itself is turned, not
   // the camera afterwards, so that the engine and the shared sky place the sun by it, on the side the shadows fall away from
+  let ex = NaN, ez = NaN, passing = false;   // a jump on the map flies there in two seconds: what it only passes is not begun (gorge and river bank were built while one stood in the valley 3 km on, 17 s of a phone's work, 26 Dec 2026)
   let tall = false; const wide = CAM.look.clone(), H92 = MathUtils.degToRad(92);
   const turn = (t) => { tall = t; if (t) CAM.look.set(CAM.pos.x + Math.sin(H92) * 100, CAM.pos.y + 3.5, CAM.pos.z - Math.cos(H92) * 100); else CAM.look.copy(wide); };
   turn(innerWidth < innerHeight);
   return {
+    look(cam) { P.userData.near(cam); TURF.userData.near(cam); },   // (what a place shows, before the first picture is prepared)
     camera: CAM, groundY: heightHere, detail: stone, take, leave() { lead = false; }, stale() { sunAt = -1; }, gorge: GORGE, bank: RB,
     get busy() { return !!(GORGE.busy || RB.busy || NB.busy || AR.busy || BR.busy || WE.busy); },
     sky: { ndc: { get 0() { return tall ? 0.72 : SUN_NDC[0]; }, get 1() { return tall ? 0.6 : SUN_NDC[1]; } } },   // (bearing 102° in both)
@@ -209,18 +219,19 @@ export function* build(ctx, stage) {
     // stair; the ruins, the columns and the temple's walls solids. The temple's passages lie under the ground: a floor of their own (`court`, as on the site map), with the court and the stair on both
     // the town's floor is read square by square round the visitor, in a worker (world/walk-tiles.js)
     walk: {
-      bounds: BOUNDS, terrain: WALK.terrain, tiles: WALK,
-      levels: [{ id: 'court', bounds: [[-20, -18.5], [23, -18.5], [23, 10.6], [-20, 10.6]].map(([a, b]) => [TPOS.x + a * CG + b * SG, TPOS.z - a * SG + b * CG]), ground: () => [T.getObjectByName('temple-ground')], solids: () => { TIN.visible = true; return [T.getObjectByName('temple-walls'), TIN, T.getObjectByName('temple-carved')]; } }, GORGE.level, RB.level],   // the gorge: its ground worked out, no grid (gorge/gate.js)
+      bounds: BOUNDS, terrain: WALK.terrain, tiles: WALK, court: COURT,
+      levels: [{ id: 'court', bounds: COURTS, terrain: COURT.terrain }, GORGE.level, RB.level],   // the gorge: its ground worked out, no grid (gorge/gate.js)
       solids: SOLIDS,
     },
     flock: { yMin: 40, yMax: 90, zMin: -120, zMax: -20 },
-    gone() { WALK.gone(); },
+    gone() { WALK.gone(); COURT.gone(); },
     update(t, dt, camera, on = true) {
-      WALK.update(camera.position);
+      WALK.update(camera.position); COURT.update(camera.position);
       WIND.value = t;
-      const dp = camera.position.distanceTo(MIDS[1]); P.userData.near(camera); TURF.userData.near(camera); P.userData.update(t, dt, camera);
-      if (whole) { if (!ctx.STILL) uMove.value = t; CITY.userData.near(camera); CITY.userData.people?.update(t, dt, camera); pickLamps(camera); }
-      GORGE.update(t, dt, camera); RB.update(camera); NB.update(camera); AR.update(camera, t, dt); BR.update(camera); WE.update(camera, t, dt); PLAIN.update(camera);
+      { const { x, z } = camera.position, v = Math.hypot(x - ex, z - ez) / Math.max(dt, 0.004); ex = x; ez = z; passing = v > 90 && v < 1e5; }   // (90 m a second: twice the fastest flight)
+      const dp = camera.position.distanceTo(MIDS[1]), go = (g, ...a) => { if (!passing || g.on) g.update(...a); }; if (!passing) { P.userData.near(camera); TURF.userData.near(camera); } P.userData.update(t, dt, camera);
+      if (whole) { if (!ctx.STILL) uMove.value = t; if (!passing) CITY.userData.near(camera); CITY.userData.people?.update(t, dt, camera); pickLamps(camera); }
+      go(GORGE, t, dt, camera); go(RB, camera); go(NB, camera); go(AR, camera, t, dt); go(BR, camera); go(WE, camera, t, dt); PLAIN.update(camera);
       if (!lead || !on) ; else if (NB.on || AR.on || BR.on || WE.on) follow(camera.position); else if (dp < 150) aimSun(1); else if (GORGE.on || RB.on) follow(camera.position); else if (whole && camera.position.distanceTo(MIDS[0]) > 62) follow(camera.position); else aimSun(0);
       if ((camera.aspect < 1) !== tall) { turn(camera.aspect < 1); dispatchEvent(new Event('resize')); }   // the phone was turned over
     },

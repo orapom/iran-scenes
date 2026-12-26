@@ -52,7 +52,7 @@ export function palaceStones(faces, tops, arches, mat) {
   for (const a of arches) (a.n[0] ? patch(a.c, a.u) : patch(a.u, a.c)).arches.push(a);
 
   const M = new Matrix4(), col = new Color();
-  function make(P) {
+  function* make(P) {   // in steps: a patch is up to 100 ms of work here, half a second on a phone
     const r = mulberry(P.id + 4001), S = nearShapes().map(() => []), T = nearShapes().map(() => []);
     // a stone on a face: at (u, y), l long, h high, d proud, turned by a in the face
     const put = (n, c, u, y, l, h, d, a, k, tone) => {
@@ -61,6 +61,7 @@ export function palaceStones(faces, tops, arches, mat) {
       S[k].push([ux * ca * l, sa * l, uz * ca * l, 0, -ux * sa * h, ca * h, -uz * sa * h, 0, n[0] * d, 0, n[1] * d, 0, px + n[0] * 0.006, y, pz + n[1] * 0.006, 1]); const s = skyAt(px, y, pz, n[0], n[1]); T[k].push([tone[0] * s, tone[1] * s, tone[2] * s * (0.96 + 0.04 * s)]);
     };
     for (const [R, a, b] of P.runs) {
+      yield;
       const { n, c } = R, F = R.f.filter((f) => f.u1 > a - 0.8 && f.u0 < b + 0.8), sd = c * 3.7 + n[0] * 11 + n[1] * 5, Q = 4, bins = new Map();
       for (const f of F) for (let i = Math.floor(f.u0 * Q); i <= Math.floor(f.u1 * Q); i++) { if (!bins.has(i)) bins.set(i, []); bins.get(i).push(f); }
       const near = (u) => bins.get(Math.floor(u * Q)) || [];
@@ -91,9 +92,10 @@ export function palaceStones(faces, tops, arches, mat) {
       }
       // the rough stones, large ones first, each kept clear of its neighbours; mortar shows all round them
       const G2 = new Map(), key = (i, j) => i * 4096 + j, C = 0.5;
-      const clear = (u, y, hw, hh) => { const i = Math.floor(u / C), j = Math.floor(y / C); for (let p = -1; p <= 1; p++) for (let q = -1; q <= 1; q++) for (const s of G2.get(key(i + p, j + q)) || []) { const x = (u - s[0]) / (hw + s[2]), v = (y - s[1]) / (hh + s[3]); if (Math.abs(x) ** 2.6 + Math.abs(v) ** 2.6 < 0.5) return false; } return true; };
+      const clear = (u, y, hw, hh) => { const i = Math.floor(u / C), j = Math.floor(y / C); for (let p = -1; p <= 1; p++) for (let q = -1; q <= 1; q++) { const L = G2.get(key(i + p, j + q)); if (L) for (let e = 0; e < L.length; e++) { const s = L[e], x = Math.abs(u - s[0]) / (hw + s[2]); if (x > 0.7661) continue; const v = Math.abs(y - s[1]) / (hh + s[3]); if (v > 0.7661) continue; if (x ** 2.6 + v ** 2.6 < 0.5) return false; } } return true; };   // (0.7661 ** 2.6 = 0.5: beyond it no power needs working out)
       const hMax = Math.min(hiMax, 9), y0 = Math.min(0, ...F.map((f) => f.lo0)), area = (b - a) * (hMax - y0);
       for (const [l0, l1, per] of back ? [[0.2, 0.36, 26], [0.12, 0.19, 30]] : [[0.34, 0.52, 12], [0.21, 0.34, 90], [0.13, 0.2, 150], [0.06, 0.11, 190]]) for (let k = Math.floor(area * per); k > 0; k--) {
+        if (!(k & 127)) yield;
         const edge = back ? 0.9 : 0.62 + r() * 0.4, u = a + r() * (b - a), y = y0 + r() * (hMax - y0), l = l0 + r() * (l1 - l0), h = l * (0.46 + r() * 0.42), hw = l / 2, hh = h / 2;
         if (!clear(u, y, hw, hh)) continue;
         if (back ? y < coatEdge(n[0] ? c : u, n[0] ? u : c) + 0.1 : neat(u, y)) continue;
@@ -120,30 +122,31 @@ export function palaceStones(faces, tops, arches, mat) {
         S[g].push([ca * lx, 0, -sa * lx, 0, sa * sb * ly, cb * ly, ca * sb * ly, 0, sa * cb * z2, -sb * z2, ca * cb * z2, 0, x, y + ly * 0.28, z, 1]); const c = toneOf(r, 1); T[g].push([c[0] * 0.95, c[1] * 0.94, c[2] * 0.93]);
       }
     }
-    P.g = new Group(); P.near = new Group(); P.mid = new Group(); P.far = new Group(); P.g.add(P.near, P.mid, P.far);
-    nearShapes().forEach((g, k) => {
-      if (!S[k].length) return;
+    yield; P.g = new Group(); P.near = new Group(); P.mid = new Group(); P.far = new Group(); P.g.add(P.near, P.mid, P.far);
+    for (const [k, g] of nearShapes().entries()) {
+      if (!S[k].length) continue; yield;
       // (largest first: from afar the smallest are left out)
       if (k < ROUGH || k >= LOOSE) { const len = (e) => Math.hypot(e[0], e[1], e[2]), o = S[k].map((_, i) => i).sort((a, b) => len(S[k][b]) - len(S[k][a])); S[k] = o.map((i) => S[k][i]); T[k] = o.map((i) => T[k][i]); }
       const m = new InstancedMesh(g, mat, S[k].length); S[k].forEach((e, i) => { M.fromArray(e); m.setMatrixAt(i, M); m.setColorAt(i, col.setRGB(...T[k][i])); });
       m.castShadow = k >= LOOSE; m.receiveShadow = true; m.userData.noCollide = true; m.computeBoundingSphere(); P.near.add(m);
       for (const [grp, geo, a, b] of [[P.mid, midShapes()[k], 0.66, 0.85], [P.far, farShapes()[k], 0.4, 0.7]]) { const f = new InstancedMesh(geo, mat, S[k].length); f.instanceMatrix = m.instanceMatrix; f.instanceColor = m.instanceColor; f.boundingSphere = m.boundingSphere; if (k < ROUGH || k >= LOOSE) f.count = Math.ceil(S[k].length * (k < ROUGH ? a : b)); f.receiveShadow = true; f.userData.noCollide = true; grp.add(f); }
-    });
+    }
     G.add(P.g);
   }
   const all = [...patches.values()];
-  let last = null;
+  let last = null, job = null;
   // called every frame with the camera; far away it only looks at one distance
   G.userData.near = (cam) => {
     let best = null, bd = BUILD, changed = false;
     for (const P of all) {
       const d = P.at.distanceTo(cam.position);
-      if (P.g) { P.g.visible = d < SHOW; P.near.visible = d < CLOSE; P.mid.visible = d >= CLOSE && d < MID; P.far.visible = d >= MID; } else if (d < bd) { bd = d; best = P; }
+      if (P.g?.parent) { P.g.visible = d < SHOW; P.near.visible = d < CLOSE; P.mid.visible = d >= CLOSE && d < MID; P.far.visible = d >= MID; } else if (d < bd && P !== job?.P) { bd = d; best = P; }
     }
-    if (best) { make(best); changed = true; }
-    last = best; return changed;
+    if (!job && best) job = { P: best, it: make(best) };
+    if (job) { const t = performance.now(); let r; do r = job.it.next(); while (!r.done && performance.now() - t < 7); if (r.done) { job = null; changed = true; } }   // (what is laid stays: a patch begun is finished, then the nearest)
+    last = best || job; return changed || !!job;
   };
-  G.userData.stats = () => { let n = 0, t = 0, b = 0; for (const P of all) if (P.g) { b++; for (const m of P.near.children) n += m.count; for (const m of (P.near.visible ? P.near : P.mid.visible ? P.mid : P.far).children) { if (P.g.visible) t += m.count * (m.geometry.index ? m.geometry.index.count : m.geometry.attributes.position.count) / 3; } } return { patches: all.length, built: b, stones: n, shownTris: Math.round(t), busy: !!last }; };
+  G.userData.stats = () => { let n = 0, t = 0, b = 0; for (const P of all) if (P.g?.parent) { b++; for (const m of P.near.children) n += m.count; for (const m of (P.near.visible ? P.near : P.mid.visible ? P.mid : P.far).children) { if (P.g.visible) t += m.count * (m.geometry.index ? m.geometry.index.count : m.geometry.attributes.position.count) / 3; } } return { patches: all.length, built: b, stones: n, shownTris: Math.round(t), busy: !!last }; };
   return G;
 }
 

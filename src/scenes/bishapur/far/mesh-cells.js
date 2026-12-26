@@ -9,12 +9,19 @@ const c = new Vector3(), ball = new Sphere();
 const floats = (a) => a.array instanceof Float32Array && !a.isInterleavedBufferAttribute;
 function numbers(a) { if (floats(a)) return a.array; const r = new Float32Array(a.count * a.itemSize); for (let i = 0; i < a.count; i++) for (let j = 0; j < a.itemSize; j++) r[i * a.itemSize + j] = a.getComponent(i, j); return r; }
 
-export async function meshCells(m, per) {
-  const g = m.geometry, all = Object.entries(g.attributes), plain = all.every(([, a]) => floats(a)), raw = !g.index, A = {};
+const READY = new WeakMap();   // what the worker has given for a shape before its scene stood (./ahead.js), taken once
+export const prepareMesh = (g, per) => { const p = askFor(g, per).then((r) => { if (READY.get(g) === p) READY.set(g, r); return r; }); READY.set(g, p); return p; };
+function askFor(g, per) {
+  const all = Object.entries(g.attributes), plain = all.every(([, a]) => floats(a)), raw = !g.index, A = {};
   for (const [k, a] of all) if (k === 'position' || k === 'normal' || (raw && plain)) A[k] = [numbers(a), a.itemSize];
   const I = g.index ? g.index.array : plain ? null : Uint32Array.from({ length: g.attributes.position.count }, (_, i) => i);
   const seen = [g.attributes.position.version, g.index?.version];   // (a hole may be cut into the land, in place, while the worker is at it: then the work was for nothing)
-  const r = await ask('sortMesh', { A, I, sizes: SIZES, per, keep: 0.72 }); if (!r || m.geometry !== g || (g.index && g.index.array !== I) || g.attributes.position.version !== seen[0] || g.index?.version !== seen[1]) return null;
+  return ask('sortMesh', { A, I, sizes: SIZES, per, keep: 0.72 }).then((r) => (r ? { r, I: g.index && I, seen } : null));
+}
+// (what is ready is there at once, all else is a promise)
+export function meshCells(m, per) { const g = m.geometry, q = READY.get(g); READY.delete(g); return q && !q.then ? cut(m, g, q) : (q || askFor(g, per)).then((a) => cut(m, g, a)); }
+function cut(m, g, a) {
+  if (!a || m.geometry !== g || (g.index && g.index.array !== a.I) || g.attributes.position.version !== a.seen[0] || g.index?.version !== a.seen[1]) return null; const { r } = a, all = Object.entries(g.attributes);
   const light = new BufferGeometry(); light.name = g.name; light.userData = g.userData;
   if (r.A) for (const [k, [a, s]] of Object.entries(r.A)) light.setAttribute(k, new BufferAttribute(a, s, g.attributes[k].normalized)); else for (const [k, a] of all) light.setAttribute(k, a);
   light.setIndex(new BufferAttribute(r.index, 1)); if (!g.boundingSphere) g.computeBoundingSphere(); light.boundingSphere = g.boundingSphere; light.boundingBox = g.boundingBox;
@@ -27,7 +34,7 @@ class MeshCells {
   // S: { sight, eye, px, lens (metres a pixel at 1 m), shade: the sun's frustum when its map is drawn along with this picture, or null }; -> triangles
   settle(S) {
     const { T, row, m } = this, M = m.matrixWorld, e = M.elements, still = e[0] === 1 && e[5] === 1 && e[10] === 1 && e[1] === 0 && e[2] === 0 && e[4] === 0, s = still ? 1 : M.getMaxScaleOnAxis(), front = m.material.side === FrontSide && still, runs = this.runs; let k = 0, tris = 0;
-    const cast = S.shade && m.castShadow;
+    const cast = S.shade && m.castShadow; ball.copy(this.light.boundingSphere).applyMatrix4(M); if (!S.sight.intersectsSphere(ball) && !(cast && S.shade.intersectsSphere(ball))) { this.k = 0; return 0; }
     for (let i = 0; i < T.length; i += row) {
       c.set(T[i], T[i + 1], T[i + 2]); if (still) { c.x += e[12]; c.y += e[13]; c.z += e[14]; } else c.applyMatrix4(M); const rad = T[i + 3] * s; ball.center = c; ball.radius = rad;
       const dx = c.x - S.eye.x, dy = c.y - S.eye.y, dz = c.z - S.eye.z, d = Math.sqrt(dx * dx + dy * dy + dz * dz); let see = S.sight.intersectsSphere(ball);

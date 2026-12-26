@@ -21,7 +21,7 @@ export class Gathered {
     const like = new InstancedMesh(g, L.material, 1); for (const k of ['name', 'castShadow', 'receiveShadow', 'renderOrder', 'customDepthMaterial']) if (L[k] !== undefined) like[k] = L[k]; like.layers.mask = L.layers.mask;
     this.view = new SetView({ like, mats, cols, cells, shapes: [{ g, size: 0 }], root }); this.sets = sets; this.g = g; this.mat = L.material; this.mask = L.layers.mask; this.seen = sets.map((m) => [m.instanceMatrix.version, m.count, m.instanceColor?.version]); this.up = new Map();
     for (const m of sets) { m.layers.mask = 0; m.dispose(); }      // (the sets themselves are drawn no more; walk, rays and parts find them as before)
-    shapesOf(g, soft).then((S) => { if (!this.dead) this.view.levels(S); });
+    const S = shapesOf(g, soft); if (S.then) S.then((L) => { if (!this.dead) this.view.levels(L); }); else this.view.levels(S);
   }
   // which of them show themselves now; false: one was changed since, all of it is to be gathered anew
   look(shown) {

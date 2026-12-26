@@ -4,6 +4,14 @@ One entry per round of work, newest first. Add the entry in the same commit as t
 Commit hashes are on `origin/main` (git log of `src/scenes/bishapur.js` and `src/scenes/bishapur/`). Times are local
 (+03:30), from the build logs.
 
+## 2026-12-26, night: lighter once more for phones (part "phone-light", pass 2, stopped before its end; what is proved is live)
+- **Opening:** the levels of detail (`far/`) are made while the scene is built and by the clock (`far/ahead.js`), no longer counted in pictures: a slow phone drew the full 4 to 5 M triangles for its first seconds. Each copy takes the level for its own distance (`far/shrink.js`, `far/fit.js`).
+- **Jumps:** the temple court's floor for walking is read by the worker, and shapes that will be cut again keep their numbers: over an era switch 91 readings back from the graphics card before, none now. Palace stones are the same to the last bit, made twice as fast.
+- **Measured** (phone size, processor slowed 4 times, live before -> now): jumps 5.6 -> 15.1 pictures a second, standing 15.6 -> 27, triangles opening 2630k -> 1868k, walking 1722k -> 1259k, buffers 150 -> 138 MB. Not measured on a real phone yet.
+- **Checked:** 29 phone spots beside the live version, the same to the eye; today <-> complete at 17 places both ways: on foot, floor right.
+- **Known fault, older than this pass (live has it too):** at the octagonal bath, today, a tree and near branches are drawn when one comes there from the temple, but not when one goes there straight from the opening or after a switch of state. Next: find which picture is right and why.
+- **Reviewed by:** measuring and pictures beside the live version; no blind review (the pass was stopped).
+
 ## 2026-12-25, night: the statue in the cave, and two faults of the town (part "shapur-statue", pass 2)
 - **The statue of Shapur I**, today and in 270, has its fine folds from the photos: all in `places/shapur-cave/CHANGELOG.md`.
 - **A jump from the cave back to the town ended nowhere** (black picture, live too): the town's floor for walking is read bit by bit after the opening; whoever went to the cave first had it read while the town was hidden, so it was read as empty. Hidden or not, the town and its land now count (`world/world.js`).
