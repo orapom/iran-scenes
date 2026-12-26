@@ -2,6 +2,11 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-26: opens sooner and without a standstill, the picture the same
+- **Changed:** the arithmetic without three.js (rain on the mound, the heights of the core, the noise, crack and brick sheets) is done by workers beside the page (`made.js`, `made-list.js`, `core-height.js`, `sheets.js`; src/beside.js) and kept on the device; the distance to an outline takes one root instead of one for each side (`plan.js`); the ziggurat, enclosures, temples and palaces are built in steps (`make.steps`).
+- **Measured** (emulated phone, processor slowed four times): first picture 9.4 to 5.7 s, longest stop 2.0 to 0.38 s, stops over half a second 7 to none.
+- **Checked:** every shape and sheet of both eras equal by checksum; six views, day on a computer and night on a phone, equal but for flying birds and the flag in the wind. Nothing new was built, so no review.
+
 ## 2026-12-24: the shadows go with the sun
 - The light that throws the shadows stands where the real sun stands at the clock's hour, by night the moon (`src/lib/sun-light.js`); before, it stood still at bearing 252, 44 up. The scene opens at 16:20 on 8 April as before, the sun now at bearing 260, 29 up.
 - On nights without a moon the soft light from the north-west is weaker (0.43 of 0.95): the floodlit terraces carry the picture.

@@ -3,13 +3,12 @@
 // so that the joints of one course fall over the bricks of the next.
 //   map: R how high the face stands (0 joint .. 1 face), G the tone of each brick, B fine grain, A chips and hollows
 //   normal: its slopes
-import { DataTexture, RepeatWrapping, LinearMipmapLinearFilter, LinearFilter, RGBAFormat, UnsignedByteType, NoColorSpace } from 'three';
-import { rng, noise2 } from '../../tex.js';
+import { rng, noise2 } from '../../noise.js';
 
 export const TILE = [3.04, 2.1];
 
 // fresh: the wall as it was built: whole square bricks of 38 cm, tight joints struck nearly flush, hardly a corner gone
-export function brickTextures(S = 1024, fresh = false) {
+export function brick(S = 1024, fresh = false) {
   const r = rng(77), NC = fresh ? 8 : 12, NR = 20, N = 256, nz = new Float32Array(N * N);
   { const a = noise2(31, 32), b = noise2(32, 64), c = noise2(33, 128); for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) nz[y * N + x] = a(x / N * 32, y / N * 32) * 0.5 + b(x / N * 64, y / N * 64) * 0.3 + c(x / N * 128, y / N * 128) * 0.2; }
   const nn = (x, y) => nz[(y & 255) * N + (x & 255)];
@@ -42,6 +41,5 @@ export function brickTextures(S = 1024, fresh = false) {
     const i = y * S + x, dx = (H[y * S + (x + 1) % S] - H[y * S + (x + S - 1) % S]) * sx, dy = (H[a + x] - H[c + x]) * sy, l = 1 / Math.sqrt(dx * dx + dy * dy + 1);
     nm[i * 4] = (-dx * l * 0.5 + 0.5) * 255; nm[i * 4 + 1] = (-dy * l * 0.5 + 0.5) * 255; nm[i * 4 + 2] = (l * 0.5 + 0.5) * 255; nm[i * 4 + 3] = 255;
   } }
-  const tex = (d) => { const t = new DataTexture(d, S, S, RGBAFormat, UnsignedByteType); t.wrapS = t.wrapT = RepeatWrapping; t.minFilter = LinearMipmapLinearFilter; t.magFilter = LinearFilter; t.generateMipmaps = true; t.anisotropy = 8; t.colorSpace = NoColorSpace; t.needsUpdate = true; return t; };
-  return { map: tex(px), normal: tex(nm) };
+  return { S, map: px, normal: nm };
 }

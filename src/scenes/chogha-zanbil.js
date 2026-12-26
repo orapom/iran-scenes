@@ -3,6 +3,7 @@
 // built and planned (README.md says what is proven and what is inferred). Both open on the classic view from the south corner,
 // looking due north, with the south-west face on the left and the south-east face on the right.
 // Scene frame: metres, the ziggurat's centre at 0,0, y 0 its paved court; +x south-east, +z south-west.
+import { beginMaking, askCore, allMade, endMaking } from './chogha-zanbil/made.js';
 import { Vector3, Color, DirectionalLight, FogExp2, PCFShadowMap, MathUtils } from 'three';
 import { U } from './chogha-zanbil/shade.js';
 import { masonry } from './chogha-zanbil/masonry-material.js';
@@ -30,7 +31,7 @@ import { OUTER } from './chogha-zanbil/plan.js';
 
 // what stands in each state, in the order it is built: name, maker (city) => object
 const BOTH = [['courts', makeCourts], ['enclosures', makeEnclosures], ['temples', makeTemples], ['palaces', makePalaces], ['camp', makeCamp], ['river', makeRiver], ['scrub', makeScrub], ['fires', makeFires], ['folk', makeFolk]];
-const NOW = [['ziggurat', (c) => makeToday(c.feet, c.brick)], ['fields', fields], ...BOTH, ['rubble', makeCourtRubble], ['hut', makeGuardHut]];
+const NOW = [['ziggurat', Object.assign((c) => makeToday(c.feet, c.brick), { steps: (c) => makeToday.steps(c.feet, c.brick) })], ['fields', fields], ...BOTH, ['rubble', makeCourtRubble], ['hut', makeGuardHut]];
 const OLD = [['ziggurat', makeComplete], ['guardians', makeGuardians], ...BOTH];
 
 const ERA = { value: 'today' };
@@ -46,14 +47,15 @@ function* build(ctx) {
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = PCFShadowMap; renderer.shadowMap.autoUpdate = false;
   scene.fog = new FogExp2(ctx.col.sky3.clone(), 0.0005);
 
+  beginMaking(ctx); if (!old) askCore();
   const L = T('land', () => makeLand(era)), feet = { g: new Footing(L.height), t1: new Footing(), t2: new Footing(), t3: new Footing(), t4: new Footing(), tomb: new Footing() };
   const brick = T('brick', () => masonry({ age: old ? 0 : 1 })); yield;
   const earth = T('earth', () => groundMaterial({ era })); yield;
   { const it = landMeshes(L, earth); for (;;) { const r = T('ground', () => it.next()); if (r.done) { scene.add(r.value); break; } yield; } }
   // what stands on it, one thing after another
   const parts = [], city = { ctx, era, L, feet, brick, eye: new Vector3(...VIEW.wide.pos), R: ctx.rng(1250), night: { value: 0 }, lamps: [] };
-  const mods = [];
-  for (const [k, f] of old ? OLD : NOW) { mods.push(T(k, () => f(city))); yield; }
+  const mods = []; yield* allMade(); endMaking();
+  for (const [k, f] of old ? OLD : NOW) { if (f.steps) { const it = f.steps(city); for (;;) { const r = T(k, () => it.next()); if (r.done) { mods.push(r.value); break; } yield; } } else mods.push(T(k, () => f(city))); yield; }
   for (const o of mods) if (o) { scene.add(o); parts.push(o); }
 
   const sun = new DirectionalLight(0xffffff, 3);

@@ -56,10 +56,16 @@ export const TRACK = [[318, -152], [250, -90], [150, 10], [114, 46], [96, 57], [
 const seg = (P, i) => [P[i], P[(i + 1) % P.length]];
 export function inside(P, x, z) { let c = false; for (let a = 0, b = P.length - 1; a < P.length; b = a++) if ((P[a][1] > z) !== (P[b][1] > z) && x < P[b][0] + (P[a][0] - P[b][0]) * (z - P[b][1]) / (P[a][1] - P[b][1])) c = !c; return c; }
 // the nearest point on a line of points: { d, x, z, t (metres along) }
-export function nearest(P, x, z, closed = false) {
-  let best = { d: 1e9 }, run = 0; const n = closed ? P.length : P.length - 1;
-  for (let i = 0; i < n; i++) { const [a, b] = seg(P, i), dx = b[0] - a[0], dz = b[1] - a[1], L = Math.hypot(dx, dz), t = Math.min(1, Math.max(0, ((x - a[0]) * dx + (z - a[1]) * dz) / (L * L))), px = a[0] + dx * t, pz = a[1] + dz * t, d = Math.hypot(x - px, z - pz); if (d < best.d) best = { d, x: px, z: pz, t: run + t * L, i }; run += L; }
-  return best;
+export function nearest(P, x, z, closed = false) {   // (asked some hundred thousand times while the land is made: the lengths once, one root at the end)
+  const S = (closed ? CLOSED : OPEN).get(P) || lengths(P, closed); let m = 1e18, I = -1, T = 0, X = 0, Z = 0;
+  for (let i = 0, k = 0; k < S.length; i++, k += 6) { const t = Math.min(1, Math.max(0, ((x - S[k]) * S[k + 2] + (z - S[k + 1]) * S[k + 3]) / S[k + 4])), px = S[k] + S[k + 2] * t, pz = S[k + 1] + S[k + 3] * t, d = (x - px) * (x - px) + (z - pz) * (z - pz); if (d < m) { m = d; I = i; T = t; X = px; Z = pz; } }
+  const k = I * 6; return { d: Math.hypot(x - X, z - Z), x: X, z: Z, t: S[k + 5] + T * Math.sqrt(S[k + 4]), i: I };
+}
+const OPEN = new WeakMap(), CLOSED = new WeakMap();
+function lengths(P, closed) {
+  const n = closed ? P.length : P.length - 1, S = new Float64Array(n * 6); let run = 0;
+  for (let i = 0; i < n; i++) { const [a, b] = seg(P, i), dx = b[0] - a[0], dz = b[1] - a[1], L = Math.hypot(dx, dz); S.set([a[0], a[1], dx, dz, L * L, run], i * 6); run += L; }
+  (closed ? CLOSED : OPEN).set(P, S); return S;
 }
 
 // where one line of points first crosses another

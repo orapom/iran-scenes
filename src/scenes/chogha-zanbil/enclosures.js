@@ -40,7 +40,8 @@ export function along(m, line, gates, o) {
   }
 }
 
-export function makeEnclosures(c) {
+export function makeEnclosures(c) { const it = makeEnclosures.steps(c); for (;;) { const r = it.next(); if (r.done) return r.value; } }
+makeEnclosures.steps = function* (c) {   // the same, stopping between its pieces
   const { feet, L, brick, era } = c, now = era === 'today', m = new Mason(feet, 77), far = new Mason(feet, 78); m.mat = far.mat = M.plaster;
   const lvl = (x, z) => L.level(x, z), ground = (x, z) => L.height(x, z);
   // a gate: two towers and, whole, the passage's lintel. In its own frame: x along the wall, z out of it
@@ -59,6 +60,7 @@ export function makeEnclosures(c) {
   // (today its broken length lies under a coat of mud and straw: a rounded back that rises and falls, f73, r27)
   const ringTop = (x, z) => (2.6 - (z > 30 ? 0.1 : 1.5) * Math.max(0, crumble(x, z))) / 0.93;
   along(m, RING, RING_GATES, { t: 2.2, bare: (x, z) => z > 73 && x > BLOCK.x0 && x < BLOCK.x1, foot: () => 0, top: (x, z) => (now ? ringTop(x, z) : 4.7), hAt: ringTop, neat: () => now, worn: now, base: 0, butt: 6.4, bw: 3.0, bd: 0.4, cren: !now, lamp: now ? 0 : 0.45, piece: now ? 12.8 : 13, gate: gate(now ? 2.4 : 5.6, 2.2, 4.2) });
+  yield;
   // the south-west stretch is as thick again, with an open bay and rooms on both sides, all closed behind: benches along their walls
   { const z0 = 73.5, z1 = BLOCK.z1 + 0.4, R = RING_GATES.filter((g) => g.at[1] > 72 && g.at[0] > BLOCK.x0 && g.at[0] < BLOCK.x1).map((g) => (g.room ? [...g.room, g.id] : [g.at[0] - g.w / 2, g.at[0] + g.w / 2])).sort((a, b) => a[0] - b[0]), H = now ? 2.45 : 4.7;
     const solid = (x, z) => x > BLOCK.x0 && x < BLOCK.x1 && z > 71.4 && z < z1 && !R.some(([a, b, room]) => x > a && x < b && (!room || z < 76.2));
@@ -67,21 +69,23 @@ export function makeEnclosures(c) {
       mass(a, b, 76.2, z1); m.box(a, b, -0.4, 0.01, z0 - 2.2, 76.2, { faces: 't', mat: M.pave }); if (!now) { const q2 = m.quiet; m.quiet = true; m.box(a, b, 0, 0.016, z0 + 0.3, 76.2, { faces: 't', mat: M.pave, ao: 0.55 }); m.quiet = q2; } m.box(a, b, 0, 0.45, 75.7, 76.2, { mat: now ? M.brick : M.gypsum, faces: 'NEWt', ao: now ? 1 : 0.55 }); if (room === 'bay') m.box(a, b, 0, 0.22, 75.2, 75.7, { mat: M.brick, faces: 'Nt', ao: now ? 1 : 0.55 }); else m.box(a, a + 0.5, 0, 0.45, z0, 75.7, { mat: now ? M.brick : M.gypsum, faces: 'NEWt', ao: now ? 1 : 0.55 });
       if (!now) { const q = m.quiet; m.quiet = true; m.box(a, b, 3.6, 3.7, z0, 76.2, { faces: 'u', mat: M.reed, ao: 0.4 }); { const W = { mat: M.gypsum, ao: 0.46, lamp: 0.5, foot: 0 }; m.box(a, b, 0, 3.6, 76.12, 76.3, { faces: 'N', ...W }); m.box(a - 0.1, a + 0.07, 0, 3.6, z0 + 0.4, 76.2, { faces: 'E', ...W }); m.box(b - 0.07, b + 0.1, 0, 3.6, z0 + 0.4, 76.2, { faces: 'W', ...W }); } m.box(a, b, H - 0.02, H, z0, 76.2, { faces: 't' }); lamp(m, a + (b - a) * 0.3, 76.12, 180); lamp(m, a + (b - a) * 0.75, 76.12, 180); m.box(a, b, 3.6, H, z0 - 0.02, z0, { faces: 'N' }); m.quiet = q; } }
     mass(x, BLOCK.x1, z0, z1); if (!now) m.crenels(BLOCK.x0, BLOCK.x1, H, z0, z1, { pitch: 1.4, edges: 'S', solid: false }); }
+  yield;
   // the temenos: bays of 9 m between small towers on its outer face, thickest on the south-east
   const lost = (x, z) => (x > 136 && z > 66) || (z > 160 && ((x > -150 && x < -81) || (x > -38 && x < -23))) || (x < -219 && z > 88 && z < 109);
   // today the visitors' way goes through a gap cut in the stump; the stretches beside it are coated smooth, level, with square ends (photo r28)
   const way = now ? [TEMENOS, INNER].map((l, k) => ({ id: 'way', at: crossing(TRACK, l), w: k ? 4.6 : 4, bare: true })) : [], neat = (x, z) => now && Math.hypot(x - way[0].at[0], z - way[0].at[1]) < 30 ? 2 : 0;
   along(m, TEMENOS, [...TEMENOS_GATES, ...way.slice(0, 1)], { closed: true, neat, bare: (x, z) => now && Math.hypot(x - way[0].at[0], z - way[0].at[1]) < 16, t: 4.4, foot: lvl, top: (x, z, f) => (now ? (lost(x, z) ? null : f + 1.0 + (x > 150 ? 0.35 : 0)) : f + 7.2), butt: 21, bw: 5, bd: 2.4, both: false, side: -1, worn: now, cren: !now, piece: 14, gate: gate(now ? 1.2 : 7.2, 4.4, 4.0) });
+  yield;
   // the thinner wall inside its south-east stretch, open on the way in by the tower of Nur-kiprat
   along(m, INNER, way.slice(1), { neat, t: 1.2, foot: lvl, top: (x, z, f) => (z > -46 && z < -39 ? null : f + (now ? 0.55 : 3.2)), worn: now, piece: 12 });
   for (const l of EDGE) along(m, l, [], { t: 0.9, foot: lvl, top: (x, z, f) => f + (now ? 0.42 : 1.1), worn: now, piece: 7 });   // (what it was is not known; a low wall that holds back the plain is taken here)
   for (const [x, a, b, t] of OUTWORKS) { m.at(x, (a + b) / 2, 90); const f = lvl(x, (a + b) / 2), l = (b - a) / 2; if (now) worn(m, [-l, -t / 2, l, t / 2], { base: f - 1.2, foot: f, h: f + 0.8, step: 1.4 }); else { m.box(-l, l, f - 1.2, f + 3.6, -t / 2, t / 2, { foot: f, lamp: 0.5 }); m.crenels(-l, l, f + 3.6, -t / 2, t / 2, { pitch: 1.3 }); } m.back(); }
-  c.lamps?.push(...(m.lamps || []));
+  c.lamps?.push(...(m.lamps || [])); yield;
   const near = m.mesh(brick, 'enclosures');
   if (!now) {   // the outer wall whole; today it is a bank of the land itself (land.js)
     along(far, OUTER, OUTER_GATES, { closed: true, t: 5, foot: lvl, top: (x, z, f) => f + 7.5, butt: 24, bw: 6, bd: 1.6, both: false, cren: true, pitch: 2.1, piece: 12, span: true, gate: gate(8, 5, 4.6) });
-    near.add(far.mesh(brick, 'outer-wall'));
+    yield; near.add(far.mesh(brick, 'outer-wall'));
   }
   return near;
-}
+};
 export function build() { return makeEnclosures(solo('complete')); }

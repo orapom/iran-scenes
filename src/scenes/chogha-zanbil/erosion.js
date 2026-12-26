@@ -1,6 +1,6 @@
 // Rain on the bare mud of the mound: many drops run downhill over a grid of heights, take soil where they run fast and leave it where they
 // slow down, so that ribs and gullies run down the slopes and join, as on the mound in photo w36. Worked out once, when first asked for.
-import { rng } from '../../tex.js';
+import { rng } from '../../noise.js';
 
 export const meta = {
   id: 'chogha-zanbil/erosion', name: { fa: 'فرسایش باران بر تپه', en: 'Rain erosion of the mound' }, kind: 'terrain', place: 'chogha-zanbil', made: 'code',
@@ -25,6 +25,11 @@ export function eroded(f, { E = 35, step = 0.35, drops = 26000, seed = 77, rate 
     }
   }
   for (let i = 0; i < H.length; i++) H[i] = Math.max(start[i] - 1.1, Math.min(start[i] + 0.35, H[i]));   // (no pit deeper than a man's waist)
-  return (x, z) => { const u = Math.max(0, Math.min(N - 1.001, (x + E) / step)), v = Math.max(0, Math.min(N - 1.001, (z + E) / step)), i = Math.floor(u), j = Math.floor(v), a = u - i, b = v - j, c = j * N + i; return (H[c] * (1 - a) + H[c + 1] * a) * (1 - b) + (H[c + N] * (1 - a) + H[c + N + 1] * a) * b; };
+  return between(H, E, step);
+}
+// the heights between the points of such a grid (its numbers: .grid)
+export function between(H, E = 35, step = 0.35) {
+  const N = Math.round(2 * E / step) + 1;
+  return Object.assign((x, z) => { const u = Math.max(0, Math.min(N - 1.001, (x + E) / step)), v = Math.max(0, Math.min(N - 1.001, (z + E) / step)), i = Math.floor(u), j = Math.floor(v), a = u - i, b = v - j, c = j * N + i; return (H[c] * (1 - a) + H[c + 1] * a) * (1 - b) + (H[c + N] * (1 - a) + H[c + N + 1] * a) * b; }, { grid: H });
 }
 export { meta as default };

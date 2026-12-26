@@ -1,5 +1,5 @@
 // Seeded 2D simplex noise and fractal sums for the Chogha Zanbil ziggurat and plain (all in -1..1 unless noted).
-import { rng } from '../../tex.js';
+import { rng } from '../../noise.js';
 
 export function simplex2(seed) {
   const r = rng(seed), p = new Uint8Array(512), g = new Float32Array(512 * 2);

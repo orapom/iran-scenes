@@ -4,8 +4,8 @@
 // of the walls where a face says so (aM.w): floodlights today, fires in the old city.
 import { MeshStandardMaterial, Color } from 'three';
 import { U, HEAD, addUniforms, hazeFrag } from './shade.js';
-import { brickTextures, TILE } from './brick-texture.js';
-import { detailTextures } from './textures.js';
+import { TILE } from './brick-texture.js';
+import { detailTextures, brickTextures } from './textures.js';
 
 export const meta = {
   id: 'chogha-zanbil/masonry', name: { fa: 'آجر، کاه‌گل و لعاب', en: 'Brick, mud plaster and glaze' }, kind: 'material',

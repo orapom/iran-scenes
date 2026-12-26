@@ -40,7 +40,8 @@ function tomb(m, t, now) {
   const e = s1 + 0.5 + L; m.on('tomb', () => { m.box(x - 1.7, x + 1.7, DEEP, DEEP + 0.34, e - 2.3, e - 0.2, { mat: M.gypsum, ao: 0.5 }); });
 }
 
-export function makePalaces(c) {
+export function makePalaces(c) { const it = makePalaces.steps(c); for (;;) { const r = it.next(); if (r.done) return r.value; } }
+makePalaces.steps = function* (c) {   // the same, stopping between its pieces
   const { feet, L, brick, era } = c, now = era === 'today', G = new Group(); G.name = 'palaces';
   for (const [id, plan, h, low] of PALACES) {
     const m = new Mason(feet, 500), s = SITES[id]; m.dy = levelOf(L, id, plan) + (now ? 0.27 : 0.2); m.at(s.at[0], s.at[1], s.rot);
@@ -52,10 +53,10 @@ export function makePalaces(c) {
     if (!now && id !== 'piers') { furnishRooms(m, { ...plan, rooms: plan.rooms.filter(({ r }) => (r[2] - r[0]) * (r[3] - r[1]) > 11) }, { kind: 'palace', seed: id.charCodeAt(6), avoid: id === 'palace1' ? [...TOMBS.map((t) => [t.x - 1, t.z0 - 6, t.x + 1, t.z0 + 0.4]), [38.6, 8, 41, 10.3]] : [] }); leaves(m, plan, P.solid); stoops(m, P, feet.g); }
     if (!now && id === 'piers') stoops(m, P, feet.g);
     for (const r of plan.rooms) if (r.open && r.name) { const [a, b, d, e] = r.r; m.turned((a + d) / 2, (b + e) / 2, [[1.5, 0.02], [1.5, now ? 0.2 : 0.4], [0, now ? 0.2 : 0.4]], { mat: M.brick, hard: true }); }
-    m.back(); m.dy = 0; c.lamps?.push(...(m.lamps || [])); G.add(m.mesh(brick, id));
+    m.back(); m.dy = 0; c.lamps?.push(...(m.lamps || [])); G.add(m.mesh(brick, id)); yield;
   }
   return G;
-}
+};
 function split(r, a, b, c, d) {   // a room's floor and roof round a hole: the pieces keep the room's openness
   const [x0, z0, x1, z1] = r.r; if (r.cut || a >= x1 || b <= x0 || c >= z1 || d <= z0) return [r];
   const p = (q) => ({ ...r, r: q, cut: true, noroof: true, name: undefined }), A = Math.max(a, x0), B = Math.min(b, x1), C = Math.max(c, z0), D = Math.min(d, z1);

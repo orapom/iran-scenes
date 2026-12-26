@@ -45,7 +45,8 @@ function furnish(m, P, now) {
   }
 }
 
-export function makeTemples(c) {
+export function makeTemples(c) { const it = makeTemples.steps(c); for (;;) { const r = it.next(); if (r.done) return r.value; } }
+makeTemples.steps = function* (c) {   // the same, stopping between its pieces
   const { feet, L, brick, era } = c, now = era === 'today', G = new Group(); G.name = 'temples';
   const group = (ids) => {
     const m = new Mason(feet, 300 + ids.length);
@@ -58,7 +59,7 @@ export function makeTemples(c) {
     }
     m.dy = 0; c.lamps?.push(...(m.lamps || [])); G.add(m.mesh(brick, `temples-${ids[0]}`));
   };
-  group(['napirisha', 'kiririsha', 'ishnikarab']); group(['east']); group(['hishmitik']); group(['small-se', 'west', 'nur-kiprat', 'east-house']); group(['nusku']); group(['north-house', 'north-store']);
+  for (const ids of [['napirisha', 'kiririsha', 'ishnikarab'], ['east'], ['hishmitik'], ['small-se', 'west', 'nur-kiprat', 'east-house'], ['nusku'], ['north-house', 'north-store']]) { group(ids); yield; }
   return G;
-}
+};
 export function build() { return makeTemples(solo('complete')); }

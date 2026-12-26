@@ -111,7 +111,8 @@ export function flight(m, d0, d1, y0, y1, w, n, s0 = 0, o = {}) {
   m.at(s0, d0, -90); m.steps(0, d0 - d1, y0, y1, -w, w, { n, base: undefined, ...o }); m.back();
 }
 
-export function makeToday(ground, material) {
+export function makeToday(ground, material) { const it = makeToday.steps(ground, material); for (;;) { const r = it.next(); if (r.done) return r.value; } }
+makeToday.steps = function* (ground, material) {   // the same, stopping between its pieces
   const feet = leaning(ground, LEAN);
   const m = new Mason(feet, 1250), G = new Group(); G.name = 'ziggurat-today';
   const P = PLINTH;
@@ -134,7 +135,7 @@ export function makeToday(ground, material) {
     if (k === 'NW') torn(m, { d0: 27.75, y0: 13.6, d1: 27.15, y1: 22.8, s0: -27.4, s1: 27.4, mud: -0.05, rough: 0.22, ledge: 0.26, ribs: 0.2, plain: true, back: 1.7, top: (s) => 22.4 - 6.8 * Math.min(1, Math.abs(s + 6) / (s < -6 ? 22 : 32)) ** 2.2 });   // the core's face under its broken arch, the courses weathered into long level ledges (r34, r40, f70)
     // the five rain gutters in each side's first stage: dark slots at the foot
     for (const s of [-38.1, -23, 23, 38.1]) m.box(s - 0.11, s + 0.11, 1.45, 1.75, S1.half + 0.02, S1.half + 0.45, { mat: M.bitumen, faces: 'S', solid: false });
-    m.back();
+    m.back(); yield;
   }
   // a narrow stair between two low cheeks of brick, straight up the rubble over the first terrace of the north-west side, south-west of its gate; use unknown (photos f70, r34)
   m.at(0, 0, SIDES.NW); { const g = m.world(1, 0)[1] > 0 ? 1 : -1, c = g * 16.5, y = (d) => height(...m.world(c, d)), n = 26, d0 = 45.2, d1 = 39.4;
@@ -147,9 +148,9 @@ export function makeToday(ground, material) {
   m.rag(-18.4, -2, 5.6, 7.6, 46.8, 47.4, { along: 'x', piece: 2.6, amp: 0.16 }); m.box(-8.6, -8, 5.6, 8.4, 43.4, 47.4, { mat: M.plaster }); m.box(-22, -18.4, 5.6, 7.2, 45.8, 46.4, { mat: M.plaster });
   m.box(-14, -7.4, 8, 10.3, 43.2, 43.8, { mat: M.plaster }); for (let i = 0; i < 6; i++) m.box(-5.4 + i * 0.9, -4.5 + i * 0.9, 6, 11.0 - i * 0.55, 43.4, 44, {});
   m.rag(11, 24, 5.6, 7.8, 44, 45, { along: 'x', amp: 0.8 }); m.rag(26, 31, 5.2, 8.0, 42.2, 43, { mat: M.plaster, amp: 0.6 }); m.back();
-  G.add(m.mesh(material, 'ziggurat-today-walls'), coreMesh(material));
+  yield; G.add(m.mesh(material, 'ziggurat-today-walls')); yield; G.add(coreMesh(material)); yield;
   if (feet.g) feet.g.fn(FLAT, -49.2, 49.2, -49.2, 49.2, height);
   G.add(bricks(material), slabs()); G.userData.rough = true;
   return lean(G);
-}
+};
 export function build() { return makeToday({ g: new Footing() }, masonry({ age: 1 })); }
