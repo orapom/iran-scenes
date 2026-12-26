@@ -6,7 +6,7 @@
 // lines on the clock tower, 67:28-30 over one gallery and the verses of the tomb chamber and the zarih, see NOTES.md; plain scrolls stand in the others).
 // This file only assembles the parts of ./imam-ali-shrine/parts.js; the plan and its sources are in PLAN.md there.
 import { BoxGeometry, Color, DirectionalLight, DoubleSide, FogExp2, Group, MathUtils, Mesh, BufferGeometry, Float32BufferAttribute, MeshBasicMaterial, PCFShadowMap, PlaneGeometry, Vector3 } from 'three';
-import { partsQuery, resolveParts, buildParts, checkParts, stage, partsPanel } from '../parts.js';
+import { partsQuery, resolveParts, partSteps, checkParts, stage, partsPanel } from '../parts.js';
 import { partHooks } from '../lib/part.js';
 import { PARTS } from './imam-ali-shrine/parts.js';
 import { shared, SUN_DIR } from './imam-ali-shrine/context.js';
@@ -14,7 +14,7 @@ import { COURT, BLOCK, TURN, VIEW, ARC_D, RAWDA, RIWAQ } from './imam-ali-shrine
 import { ENTRIES } from './imam-ali-shrine/entries.js';
 import { sunLight } from '../lib/sun-light.js';
 
-function build(ctx) {
+function* build(ctx) {   // stops at each yield: the page goes on while the shrine is made
   const t0 = performance.now(), { scene, renderer, camera, lights } = ctx, q = new URLSearchParams(location.search), DEBUG = q.get('debug') === '1';
   scene.fog = new FogExp2(ctx.col.sky3.clone(), 0.0016);
   camera.near = 0.1; camera.far = 4000;
@@ -23,7 +23,7 @@ function build(ctx) {
   const C = shared(ctx), root = new Group(); root.name = 'imam-ali-shrine'; scene.add(root);
   // the insides are built a moment after the first frames (or at once when one looks or walks in), so the opening view is quick
   const LATER = ['north-halls', 'mosque-in', 'riwaq', 'rawda', 'zarih'], first = PARTS.map((p) => p.meta.id).filter((id) => !LATER.includes(id));
-  const B = buildParts(PARTS, { ctx }, ALONE ? sel.want : first), P = B.out; for (const o of Object.values(P)) root.add(o);
+  yield; const B = yield* partSteps(PARTS, { ctx }, ALONE ? sel.want : first), P = B.out; for (const o of Object.values(P)) root.add(o);
   const hooks = partHooks(root), H = { sunDay: new Color('#fff1dc'), moon: new Color('#8ea6d6'), skyDay: new Color('#c6d2e2'), gDay: new Color('#cdbf9f'), skyNight: new Color('#8a806c'), gNight: new Color('#5a4630'), hazeDay: new Color('#dcd6c8'), hazeNight: new Color('#10141f') };
   // the roof slabs of the gold front end in the very plane of its sheets, and the two flicker there at night: draw them in a little
   P.front?.traverse((o) => { if (o.isMesh && o.material === C.M.roof) { o.position.z = -0.03; o.scale.x = 0.997; } });
@@ -50,7 +50,7 @@ function build(ctx) {
   speck.frustumCulled = false; speck.userData.noCollide = true; speck.onBeforeRender = (r, s, c) => { if (c.isPerspectiveCamera) eye.setFromMatrixPosition(c.matrixWorld); }; scene.add(speck);
   const COURTS = ['arcades', 'gates', 'clock', 'lamps', 'umbrellas', 'furniture'];
   let adapt = -1, done = false, frames = 0; const mosqueIn = [], fine = [];   // fine: the riwaqs' cornices, shafts and chandeliers, too small to see from across the court
-  const ensure = () => { if (done) return; done = true; const L = buildParts(PARTS, { ctx }, LATER); Object.assign(P, L.out); Object.assign(B.times, L.times); for (const o of Object.values(L.out)) { root.add(o); floors.push(...(o.userData.floors || [])); } inside.push(P.riwaq, P.rawda, P.zarih); fine.push(...(P.riwaq?.userData.fine || [])); mosqueIn.push(...(P['mosque-in'] ? [P['mosque-in']] : [])); adapt = -1; renderer.shadowMap.needsUpdate = true; };
+  const late = partSteps(PARTS, { ctx }, LATER), ensure = (all = true) => { if (done) return; let q; do q = late.next(); while (all && !q.done); if (!q.done) return; done = true; const L = q.value; Object.assign(P, L.out); Object.assign(B.times, L.times); for (const o of Object.values(L.out)) { root.add(o); floors.push(...(o.userData.floors || [])); } inside.push(P.riwaq, P.rawda, P.zarih); fine.push(...(P.riwaq?.userData.fine || [])); mosqueIn.push(...(P['mosque-in'] ? [P['mosque-in']] : [])); adapt = -1; renderer.shadowMap.needsUpdate = true; };
   const indoors = () => { const e = eye, B = BLOCK; if (e.y > 11) return 0; if (e.x > B.x0 && e.x < 17.6 && Math.abs(e.z) < 19.5) return 1; if (e.x < B.x0 && e.x > -44.2 && Math.abs(e.z) < 20) return 1; if (e.z < COURT.z0 - 3 && e.z > -68) return 1; if (e.y < 4.4 && e.x > 17.8 && e.x < 30.2 && Math.abs(e.z) > 15.4 && Math.abs(e.z) < 20.5) return 1; if (e.x > COURT.x1 + 2.8 || e.x < COURT.x0 - 2.8 || e.z > COURT.z1 + 2.8) return e.x < COURT.x1 + 8 && e.z < COURT.z1 + 8 ? 1 : 0; return e.x > 17.6 && e.x < 20 && Math.abs(e.z) < 2 ? 0.5 : 0; };
   const near = () => { const e = eye, B = BLOCK; return e.x > B.x0 - 1 && e.x < 58 && Math.abs(e.z) < 34 && e.y < 26; }, deep = () => eye.x < 34 && Math.abs(eye.z) < 30 && eye.y < 14;   // deep: near enough to see past the riwaq
   // can the eye look out (or in) through the doorways in a row? walls: [distance along the axis, half width, centres]; each
@@ -83,7 +83,7 @@ function build(ctx) {
         const dx = cam.position.x - VIEW.pos[0], dy = cam.position.y - VIEW.pos[1], dz = cam.position.z - VIEW.pos[2];
         cam.position.set(49.5 + dx * 0.5, 20 + dy, -33 + dz); cam.lookAt(13.5, 14.5, -1);
       }
-      if (!done && (look || ++frames > 6)) ensure();
+      if (!done && (look || (++frames > 6 && frames % 3 === 0))) ensure(!!look);   // one part at a time, some pictures between
       const on = near(); for (const o of inside) o.visible = on;
       { const d = on && deep(); if (P.rawda) P.rawda.visible = d; if (P.zarih) P.zarih.visible = d; if (P['north-halls']) for (const o of P['north-halls'].userData.inside) o.visible = eye.z < -20 && eye.y < 14; }
       { const r = P.riwaq?.getObjectByName('riwaq-reflection'), e = eye, inR = e.y < 9 && e.x > -17 && e.x < 20 && Math.abs(e.z) < 19, core = e.y < 11 && Math.max(Math.abs(e.x), Math.abs(e.z)) < 9; if (r) r.visible = inR && !core; for (const o of fine) o.visible = deep(); for (const g of P.visitors?.userData.outside || []) g.visible = !core; for (const k of ['city', 'canopies', 'sahn-fatimah', 'side-halls', 'gate-outer', 'block', 'pigeons', 'mosque', 'roofs']) if (P[k]) P[k].visible = !core; if (inR && e.x < 15) for (const k of ['city', 'canopies', 'sahn-fatimah', 'pigeons', 'roofs']) if (P[k]) P[k].visible = false; }   // the floor's mirror image only for one who stands on it; from the tomb chamber the courts are out of sight

@@ -2,6 +2,11 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-26: the build in steps, the picture the same
+- **Changed:** the parts are made one after another with a stop between, so that the page goes on while it opens: longest step about 6.6 to 1.8 s with the processor slowed twice. The insides come one after another after the first picture, no longer all at once. The time to the first picture is not shorter for it.
+- **Checked:** every shape equal by checksum. Nothing new was built, so no review.
+- **Left:** that longest step is one part and could be cut inside; what was left in the pass before.
+
 ## 2026-12-24: the shadows go with the sun
 - The light that throws the shadows stands where the real sun stands at the clock's hour, by night the moon (`src/lib/sun-light.js`); between the last sun and the night the sky's own light opens a little. Before, it followed the drawn sun, which is turned into the picture.
 - Opens at the visitor's own hour, as before. Baked and left: the small mirror pictures in gold and tile (their sun stands still).
