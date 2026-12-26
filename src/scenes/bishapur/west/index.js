@@ -2,6 +2,7 @@
 import { Group } from 'three';
 import { groundY } from '../site.js';
 import { TREES, westTaken } from './plan.js';
+import { fieldShrubs } from './field-shrubs.js';
 import { stoneMat } from '../mats.js';
 import { faceStoneMat } from '../palace/face-stone-material.js';
 import { WestWork } from './masonry.js';
@@ -25,6 +26,6 @@ async function mosque(k, whole, rest) {
   return G;
 }
 export { BOUNCE };
-// the trees round them, by the maker of the field's bushes (plain/shrubs.js)
-export async function trees(rest) { const { steps } = await import('../plain/shrubs.js'), g = steps(TREES.filter(([x, z]) => !westTaken(x, z, false, 0.5)).map(([x, z, r, h]) => ({ x, y: groundY(x, z), z, r, h, kind: 0 }))); for (;;) { const q = g.next(); if (q.done) return q.value; await rest(); } }
+// the trees round them and the field's shrubs, by the maker of the field's bushes (plain/shrubs.js); `posts`: x, z, how far one keeps from each on foot
+export async function trees(rest) { const { steps } = await import('../plain/shrubs.js'), L = [...TREES.filter(([x, z]) => !westTaken(x, z, false, 0.5)), ...fieldShrubs()], g = steps(L.map(([x, z, r, h]) => ({ x, y: groundY(x, z), z, r, h, kind: 0 }))); for (;;) { const q = g.next(); if (q.done) { q.value.userData.posts = L.map(([x, z, r, h]) => [x, z, h > r * 1.45 + 1.2 ? 0.35 : r * 0.47]); return q.value; } await rest(); } }
 export const make = [mosque, async (k) => bath(k), async (k, whole) => fireTemple(k, whole)];

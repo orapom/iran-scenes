@@ -14,6 +14,7 @@ import { inCity } from '../outline.js';
 import { BANK_S, COURSE, edgeAt, threadAt, bankAt, trackAt } from './course.js';
 import { place } from './face.js';
 import { SHRUBS } from './shrub-places.js';
+import { ofTheWest } from '../west/field-shrubs.js';
 import { BUSHES, taken } from '../bridges/plan.js';
 
 export const meta = {
@@ -29,7 +30,7 @@ export function* steps(ctx = {}) {
   const G = new Group(), r = mulberry(6161), whole = ctx.era === 'complete', o = new Object3D(), c = new Color(), L = BANK_S[BANK_S.length - 1], groves = [], parts = [], posts = []; G.name = 'bank-plants';
   const tree = ([x, z, w, h], k, sink = 0.05) => { const b = 0.8 + r() * 0.4; return [x, groundY(x, z) - sink, z, w, h, ...k.map((v) => v * b)]; };
   const T = { shrub: [], tree: [], tam: [], rust: [], orch: [], tall: [] };
-  if (!whole) for (let i = 0; i < SHRUBS.length; i += 3) { const x = SHRUBS[i] / 2, z = SHRUBS[i + 1] / 2; if (Math.hypot(x - 218, z + 354) < 13) continue; const w = Math.max(0.8, SHRUBS[i + 2] / 2 * 0.95); (w > 2 ? T.tree : T.shrub).push([x, z, w, w * (w > 2 ? 1.5 : 1.45) + 0.7 + r() * 0.8]); }
+  if (!whole) for (let i = 0; i < SHRUBS.length; i += 3) { const x = SHRUBS[i] / 2, z = SHRUBS[i + 1] / 2; if (Math.hypot(x - 218, z + 354) < 13) continue; const w = Math.max(0.8, SHRUBS[i + 2] / 2 * 0.95); (w > 2 ? T.tree : T.shrub).push([x, z, w, w * (w > 2 ? 1.5 : 1.45) + 0.7 + r() * 0.8, ofTheWest(x, z)]); }   // (those of the W are counted here, so that all that follows stays where it was, and drawn there)
   // (the year 270: a few of them outside the wall)
   else for (let i = 0; i < 260; i++) { const [x, z, nx, nz, up] = place(r() * L), d = 2 + r() * 8; if (up > 0.6 && Math.hypot(x - 218, z + 354) > 13) T.shrub.push([x - nx * d, z - nz * d, 0.7 + r() * 1.1, 1.6 + r() * 1.4]); }
   if (late()) yield;
@@ -43,14 +44,14 @@ export function* steps(ctx = {}) {
   for (let i = 0; i < 3000 && T.tall.length < 110; i++) { const p = by(6 + r() * 26, true); if (!p || !wild(p[0], p[1]) || fbm(p[0] * 0.02 + 9, p[1] * 0.02, 2) < 0.48) continue; const b = r(); T.tall.push([p[0], p[1], 1.7 + b * 1.7, 4.5 + b * b * 5]); }   // willows and planes on the far bank
   for (const k of Object.keys(T)) T[k] = T[k].filter((q) => !taken(q[0], q[1], whole, q[2] * 0.7)); if (!whole) T.shrub.push(...BUSHES);   // (the ancient bridge: nothing grows in it, bushes at its feet)
   yield;
-  const add = function* (list, k, opt, sink) { if (!list.length) return; groves.push(yield* groveSteps(list.map((q) => tree(q, typeof k === 'function' ? k() : k, sink)), opt)); };
+  const add = function* (list, k, opt, sink) { if (!list.length) return; groves.push(yield* groveSteps(list.map((q) => tree(q, typeof k === 'function' ? k() : k, sink)).filter((_, i) => !list[i][4]), opt)); };
   yield* add(T.shrub, () => (r() < 0.75 ? [0.2, 0.235, 0.115] : [0.27, 0.28, 0.15]), { seed: 71, cell: 30, range: 30, stretch: 0.85, make: (k) => willowGeo(k, { size: 0.085, twigs: 420, per: 12, stems: 10, low: 1 }), name: 'bank-shrubs' }, 0.12);
   yield* add(T.tall, () => (r() < 0.5 ? [0.21, 0.255, 0.12] : [0.17, 0.215, 0.09]), { seed: 91, cell: 40, range: 32, stretch: 0.45, make: (k) => willowGeo(k, { size: 0.07, twigs: 420, per: 12 }), name: 'bank-willow' });
   yield* add(T.tree, [0.16, 0.2, 0.085], { seed: 73, cell: 34, range: 34, stretch: 0.6, make: (k) => broadGeo(k, 0.7, 1.2), name: 'bank-konar' });
   yield* add(T.tam, () => (r() < 0.55 ? [0.25, 0.21, 0.145] : [0.235, 0.265, 0.165]), { seed: 79, cell: 30, range: 26, stretch: 0.75, make: (k) => willowGeo(k, { kind: 2, size: 0.15, twigs: 240, per: 8, stems: 9, low: 1 }), name: 'bank-tamarisk' }, 0.12);
   yield* add(T.rust, () => (r() < 0.5 ? [0.2, 0.135, 0.075] : [0.13, 0.105, 0.075]), { seed: 83, cell: 30, range: 34, stretch: 0.9, make: (k) => willowGeo(k, { kind: 2, size: 0.16, twigs: 170, per: 7, stems: 9, low: 1 }), name: 'bank-brush' }, 0.12);
   yield* add(T.orch, [0.14, 0.2, 0.065], { seed: 89, cell: 34, range: 16, stretch: 0.75, make: (k) => broadGeo(k, 0.34, 1.75), name: 'bank-orchard' }); done(); for (const g of groves) G.add(g);
-  for (const [x, z, w] of [...T.tree, ...T.orch]) posts.push([x, z, 0.35]); for (const [x, z, w] of T.shrub) posts.push([x, z, w * 0.55]);
+  for (const [x, z, w] of [...T.tree.filter((q) => !q[4]), ...T.orch]) posts.push([x, z, 0.35]); for (const [x, z, w] of T.shrub.filter((q) => !q[4])) posts.push([x, z, w * 0.55]);
   // turf and stalks on the field's edge
   const low = [], tall = [], dry = [], stones = [], grit = [], big = [], clods = []; yield;
   for (let i = 0; i < 220000 && low.length < 90000; i++) { if (!(i % 500) && late()) yield; const s = r() * L, [x0, z0, nx, nz, up] = place(s), d = Math.pow(r(), 1.6) * 20 - (up > 0.6 ? edgeAt(s, fbm) + 0.05 : 0), x = x0 - nx * d, z = z0 - nz * d; if (trackAt(x, z) < 1.7 && !whole || (whole && inCity(x, z, -4))) continue; if (fbm(x * 0.13, z * 0.13 + 5, 2) + (r() - 0.5) * 0.3 < 0.4) continue; low.push([x, groundY(x + nx * Math.min(0, d - 0.8), z + nz * Math.min(0, d - 0.8)), z, 0.7 + r() * 0.8, r() < 0.7 ? 0 : 1]); }

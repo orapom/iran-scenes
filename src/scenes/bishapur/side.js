@@ -178,7 +178,7 @@ export function* build(ctx, stage) {
   const BR = bridges({ era, detail: stone, camera: ctx.camera }, { scene, real, renderer, onshow: () => { sunAt = -1; } });
 
   // the W of the town: the mosque, the eight-sided bath, the four arches (bishapur/west/)
-  const WE = west({ era, detail: stone, camera: ctx.camera, mid: L.mid, land: L.mat }, { scene, real, renderer, onshow: () => { sunAt = -1; } });
+  const WE = west({ era, detail: stone, camera: ctx.camera, mid: L.mid, land: L.mat, bank: RB }, { scene, real, renderer, onshow: () => { sunAt = -1; } });
 
   // the bushes of the field and what grows and lies at the visitor's feet (bishapur/plain/)
   const PLAIN = plain({ era, trees: TREES.filter((m) => m.name === 'field-crowns'), list: TREES.list, camera: ctx.camera, land: L, far: stage.far }, { scene, real, renderer });

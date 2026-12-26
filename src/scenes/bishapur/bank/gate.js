@@ -44,7 +44,7 @@ export function bank(ctx, { scene, real = scene, renderer, city, low = [] }) {
   };
   const line = BANK.filter((p) => p[0] > -820 && p[0] < 440), away = (p) => { let m = 1e18; for (const [x, z] of line) { const dx = p.x - x, dz = p.z - z, q = dx * dx + dz * dz; if (q < m) m = q; } return Math.hypot(Math.sqrt(m), Math.max(0, p.y - 120)); };
   return {
-    level: { id: 'bank', bounds: BOUNDS, terrain: { height, blocked } }, get on() { return on; }, get busy() { return asked && !G?.parent; }, get model() { return G; }, ask() { if (!asked) { asked = true; load(); } },
+    level: { id: 'bank', bounds: BOUNDS, terrain: { height, blocked } }, get on() { return on; }, get busy() { return asked && !G?.parent; }, get model() { return G; }, get asked() { return asked; }, stand: (posts) => posts.forEach(put), ask() { if (!asked) { asked = true; load(); } },
     ground: () => (G?.parent ? G.userData.ground : []),
     update(cam) { const d = away(cam.position); if (d < 330) this.ask(); on = d < 260; if (!G?.parent) return; G.userData.plants.visible = d < 1100; G.userData.near(cam); },
     applyColors(col, night, bounce) { last = [col, night, bounce.clone()]; G?.userData.applyColors(...last); },
