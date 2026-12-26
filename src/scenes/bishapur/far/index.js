@@ -1,7 +1,8 @@
 // What is out of sight, or too far off to be seen in full, is not drawn in full: for the whole world of Bishapur, without its parts knowing.
 //   - large meshes (land, walls, reliefs, houses) go cell by cell: only cells in sight, not those whose faces all look away, each at a level whose lost detail is under a pixel (mesh-cells.js);
 //   - things set up many times (stones, tufts, crowns) likewise, the grass farther off with fewer and wider blades (set-cells.js, tufts.js);
-//   - what is itself smaller than a pixel is left out.
+//   - what is itself smaller than a pixel is left out;
+//   - while the eye stands still, also what stands behind something, and every single copy outside the picture (rest.js; ?rest=0 turns it off).
 // The levels of what the opening view shows are made before its first picture (first(), called by world.js), those of all else as it comes, by two workers, heaviest first, by the clock and not by
 // pictures (a phone that draws six a second had to wait 13 s for them, and drew 4 to 5 million triangles meanwhile, 26 Dec 2026); until then a thing is drawn as before. The change lasts only while a picture is drawn: the
 // walk's floors and walls (src/explore.js), rays and the parts themselves see every mesh as it was made. The sun's map gets the cells its own frame holds.
@@ -12,15 +13,18 @@ import { meshCells } from './mesh-cells.js';
 import { SetView, setCells, shapesOf } from './set-cells.js';
 import { alike, Gathered } from './gather.js';
 import { fit, HEAVY, PER, phone, weight } from './fit.js';
+import { resting } from './rest.js';
 export { phone };
 
 const MANY = 8, LOOK = 650, LANES = 4, FIRST = 6000, FEW = 4, SOLE = 60000, WIDE = 60;   // copies; ms between two looks for new parts; how many are worked on at a time; ms the opening may wait for its levels; sets of one shape that are gathered; what has cells of its own anyway: triangles, metres
 
 export function farLevels(scene, renderer, sun) {
   const q = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('far') : null, root = new Group(), known = new Map(), wish = [], changed = []; root.name = 'far'; root.userData.noWarm = true; scene.add(root); join();
-  const S = { eye: new Vector3(), dir: new Vector3(), sight: new Frustum(), wide: new Frustum(), shade: null, px: 0, tiny: 1, free: 1 }, P = new Matrix4(), size = new Vector2(), own = [], kin = new Map(); let looked = -1e9, jobs = 0, dead = false, depth = 0, held = false, high = 0;
+  const S = { eye: new Vector3(), dir: new Vector3(), sight: new Frustum(), wide: new Frustum(), shade: null, px: 0, tiny: 1, free: 1, rest: null }, rest = resting(renderer), P = new Matrix4(), size = new Vector2(), own = [], kin = new Map(); let looked = -1e9, jobs = 0, dead = false, depth = 0, held = false, high = 0;
   const state = { on: q !== '0', give: phone() ? 2.2 : 0.9, soft: 1, known, own, kin, made: 0, get busy() { if (jobs || wish.length) return true; for (const k of kin.values()) if (k.wait) return true; return false; } };
 
+  S.rest = rest; if (typeof location !== 'undefined' && new URLSearchParams(location.search).get('rest') === '0') rest.off = true;
+  const sets = () => { const L = own.filter((w) => shown(w.like)); for (const e of known.values()) if (e.view?.cells && e.m.isInstancedMesh && shown(e.m)) L.push(e.view); for (const k of kin.values()) if (k.one?.any) L.push(k.one.view); return L; };
   // on phones src/fit/arrays.js lets go of a shape's numbers once they were sent and reads them back from the card; of buffers that leave the card here nothing could be read back (all zeros, 25 Dec 2026): such a shape keeps its own
   const stay = (g) => { for (const k in g.attributes) { const a = g.attributes[k]; void a.array; a.__back = 2; } };
   const want = (e) => { if (wish.includes(e)) return; const g = e.m.geometry; if (!Object.values(g.attributes).some((a) => a.isInterleavedBufferAttribute)) stay(g); wish.push(e); };   // (kept from the start: a reading back waits for the whole queue of the card)
@@ -54,10 +58,11 @@ export function farLevels(scene, renderer, sun) {
     if (state.on) { if (performance.now() - looked > LOOK) look(); work(); }
     swap(camera);
   };
-  function swap(camera) {   // each thing in the shape this picture needs
+  function swap(camera, now = false) {   // each thing in the shape this picture needs
     renderer.getDrawingBufferSize(size); S.eye.setFromMatrixPosition(camera.matrixWorld); S.dir.setFromMatrixColumn(camera.matrixWorld, 2); S.px = 2 / (camera.projectionMatrix.elements[5] * (high || size.y)) * state.give; S.tiny = Math.min(1, 0.9 / state.give); S.free = 1;
     S.sight.setFromProjectionMatrix(P.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)); P.copy(camera.projectionMatrix); P.elements[0] *= 0.72; P.elements[5] *= 0.8; S.wide.setFromProjectionMatrix(P.multiply(camera.matrixWorldInverse));
     S.shade = null; const sm = renderer.shadowMap; if (sm.enabled && (sm.autoUpdate || sm.needsUpdate) && sun?.castShadow && sun.visible) { sun.shadow.updateMatrices(sun, camera); S.shade = sun.shadow.getFrustum(0); }
+    rest.look(camera, S, now);
     if (state.on) for (const e of known.values()) {
       const { m } = e; let { view } = e; if (e.kept?.length && (!view || view.stale) && !e.kept[0].stale) { const k = e.kept[0]; if (view) { e.view = k; e.kept[0] = view; } view = k; }   // (cut and uncut land, by turns)
       if (!view || !m.visible || m.geometry !== e.g || !shown(m)) continue;
@@ -71,7 +76,7 @@ export function farLevels(scene, renderer, sun) {
     held = false; for (let i = 0; i < changed.length; i += 4) { const m = changed[i]; if (changed[i + 1]) { m.geometry = changed[i + 1]; m.material = changed[i + 2]; } m.visible = changed[i + 3]; } changed.length = 0; for (const s of shownSets) s.show(false); shownSets.length = 0;
   }
   scene.onAfterRender = function (...a) {
-    if (a[2]?.isPerspectiveCamera && !--depth) back();
+    if (a[2]?.isPerspectiveCamera && !--depth) { back(); if (state.on && !dead) rest.ask(a[2], known, sets()); }
     after.apply(this, a);
   };
   // before the first picture: all that stands so far is cut into cells and levels while the page goes on with its loading picture, then put as the opening view (`camera`) will show it, so that the shaders
@@ -79,13 +84,13 @@ export function farLevels(scene, renderer, sun) {
   state.first = function* (camera, tall) {
     if (!state.on) return; const t = performance.now(); let rest = false; setTimeout(() => { rest = true; }, 0); scene.updateMatrixWorld(true); look(true); yield;
     while (!dead && (jobs || wish.length) && performance.now() - t < FIRST && (rest || performance.now() - t < 60)) { work(); yield; }   // (run through in one go, without a rest for the workers' answers, it gives up at once)
-    if (dead) return; state.took = Math.round(performance.now() - t); camera.updateMatrixWorld(); held = true; high = tall; swap(camera); high = 0;
+    if (dead) return; state.took = Math.round(performance.now() - t); camera.updateMatrixWorld(); held = true; high = tall; swap(camera, true); high = 0;
   };
   state.free = () => { if (held) back(); };
-  state.gone = () => { if (dead) return; if (held) back(); dead = true; scene.onBeforeRender = before; scene.onAfterRender = after; for (const e of known.values()) e.view?.gone(); known.clear(); for (const q of kin.values()) q.one?.gone(); kin.clear(); wish.length = 0; leave(); };
+  state.gone = () => { if (dead) return; if (held) back(); dead = true; rest.gone(); scene.onBeforeRender = before; scene.onAfterRender = after; for (const e of known.values()) e.view?.gone(); known.clear(); for (const q of kin.values()) q.one?.gone(); kin.clear(); wish.length = 0; leave(); };
   // a part's own set, whose copies change (plain/meadow.js): { like, mats, cols, cells, least }, its shape like.geometry; drawn by its cells from the start
   state.add = (o) => { const v = new SetView({ ...o, shapes: [{ g: o.like.geometry, size: 0 }], root }); own.push(v); shapesOf(o.like.geometry, state.soft).then((L) => v.levels(L)); return v; };
-  state.root = root; return state;
+  state.root = root; state.rest = rest; return state;
 }
 export const meta = {
   id: 'bishapur/far', name: { fa: 'تراز دور و بیرون از دید', en: 'What is far or out of sight' }, kind: 'material', place: 'bishapur', made: 'code', sources: ['docs/methods/speed.md'],

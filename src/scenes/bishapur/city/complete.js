@@ -57,10 +57,12 @@ export function* completeCity(mat, leaf, bounds, still = false) {
     root.add(...p.groups); root.userData.onpeople?.(p); root.userData.onready?.(); });
   const E = new Vector3(), dist = (b) => Math.hypot(Math.max(b[0] - E.x, E.x - b[2], 0), Math.max(b[1] - E.z, E.z - b[3], 0), Math.max(0, E.y - 8));
   const wake = (q) => { if (!q.near) { q.near = make(q.c, true); q.near.visible = false; Q.add(q.near); } return q.near; };
+  let due = 0;   // (a block changed between near and far: the sun's map is drawn once more when no other has for a moment; before, the shade of palms that came late was missing)
   root.userData.near = (cam) => {
     for (const h of beasts) h.userData.near(cam);
     root.updateWorldMatrix(false, true); E.copy(cam.position); Q.worldToLocal(E); let made = 0; const near = Math.hypot(cam.position.x - CAM.x, cam.position.y - CAM.y, cam.position.z - CAM.z) < 5 ? SET : NEAR, first = !root.userData.seen; root.userData.seen = true;
-    for (const q of list) { const d = dist(q.c.box), on = d < (q.near?.visible ? near + 8 : near); if (on && !q.near) { if (!first && made++) continue; wake(q); } if (q.near) q.near.visible = on; q.far.visible = !(on && q.near); }
+    for (const q of list) { const d = dist(q.c.box), on = d < (q.near?.visible ? near + 8 : near); if (on && !q.near) { if (!first && made++) continue; wake(q); } if (q.near) { if (q.near.visible !== on && !first) due = performance.now() + 250; q.near.visible = on; } q.far.visible = !(on && q.near); }
+    if (due && performance.now() > due) { due = 0; root.userData.onready?.(); }
   };
   const inB = (b) => { const m = [[0, 1], [2, 1], [2, 3], [0, 3]].map(([i, j]) => xz(b[i], b[j])), xs = bounds.map((p) => p[0]), zs = bounds.map((p) => p[1]); return Math.max(...m.map((p) => p[0])) > Math.min(...xs) && Math.min(...m.map((p) => p[0])) < Math.max(...xs) && Math.max(...m.map((p) => p[1])) > Math.min(...zs) && Math.min(...m.map((p) => p[1])) < Math.max(...zs); };
   // (explore mode skips what is hidden, and a block out of sight is: its walls are handed over as a mesh of their own, never drawn)

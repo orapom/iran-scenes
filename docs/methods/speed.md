@@ -139,6 +139,11 @@ A phone's processor is about four to six times slower than the desk's and its pa
   (`bishapur/world/walk-tiles.js`, `cell`) instead of explore mode's drawn grid.
 - **Compare the processors first** (the speed test of `/phone/`): the owner's phone counts as fast as this Mac unslowed (38 against 42 ms). Its long stops are waits for the card; slowing the processor 4 times shows other ones.
 - **A level for each copy, not for each cell**, and small shapes (stones, blocks) made lighter by collapsing edges, not by grouping points (strays 6 % of the size against 11 to 25 %): opening 2.6 -> 1.9 million triangles, the same picture.
+- **Who stands still needs less** (Bishapur, 26 Dec 2026; `bishapur/far/rest.js`): half a second after the eye stops, only the copies (stones, tufts, trees) that really stand in the picture are laid down, in buffers of their own, and a moment
+  later cells hidden behind walls, columns and hills go too: the large still meshes are drawn once into a depth picture of half the size, then the card is asked for every cell's box (`ANY_SAMPLES_PASSED_CONSERVATIVE`, answers some pictures later).
+  At phone size, opening 1,820,000 -> 791,000 triangles; at 28 map spots 0.5-2.8 -> 0.05-1.5 million, the picture the same within the noise. What one moves with stays ready beside it, so starting costs one picture at most. An upright picture is
+  narrow: single copies outside it were the larger share. This is not the "hiding behind low walls" below: it is asked of the card for this very eye. Mind: the engine lets the eye breathe 0.08 m up and down (widen the boxes by that, seen past the nearest thing);
+  people, beasts, leaves and pierced things must not count as standing in front; when one of the things in front goes or changes, all comes back at once; nothing is asked while shaders are linked (`gl.__waits`).
 - **A jump on the map flies over places:** above 90 m a second nothing is begun there (gorge and river bank were built while one stood in the valley 3 km on).
 - **Tried and taken out:** working out the places of still things only now and then. In groups inside groups the turns never met, and new things stayed at the origin; it had saved 0.02 to 0.5 ms a picture.
 
