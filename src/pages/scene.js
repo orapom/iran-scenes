@@ -187,11 +187,11 @@ if (v0?.explore && spot?.length >= 3 && spot.every((v) => v === null || Number.i
 if (v0?.explore && back?.at) requestAnimationFrame(() => v0.explore.goto(back.at.p, back.at.yaw, back.at.pitch, { fly: back.at.fly, level: back.at.level }));
 // the site map (src/lib/sitemap/README.md): a button and a corner map for a scene that has `sitemap` beside `build`;
 // ?map=mini|full opens it; M toggles the full map. Loaded only for those scenes; nothing changes for the others.
-const sm = (await LOADERS[id]()).default.sitemap;
+const sm = (await LOADERS[id]()).default.sitemap; let mapPanel = () => null;
 if (v0 && !embed && sm) {
   // a scene with two eras may have a map for each: `sitemap: (era) => import(...)`, or areas, paths and labels with an `era` of their own
   // (./sitemap/README.md); then the panel is made anew when the era changes, open as it was
-  const parts = import('../lib/sitemap.js'); let panel = null, shownMap = null, turn = 0;
+  const parts = import('../lib/sitemap.js'); let panel = null, shownMap = null, turn = 0; mapPanel = () => panel;
   const only = (m, e) => {
     const K = ['areas', 'paths', 'labels'].filter((k) => m[k]?.some?.((a) => a.era)); if (!K.length) return m;
     const n = { ...m }; for (const k of K) n[k] = m[k].filter((a) => !a.era || a.era === e);
@@ -210,5 +210,5 @@ if (v0 && !embed && sm) {
   };
   mapOf(era);
 }
-numbers?.run(() => view, sm && (() => sm(era).then((m) => m.sitemap)));
+numbers?.run(() => view, sm && (() => sm(era).then((m) => m.sitemap)), { clock: ownSky ? null : clock, panel: () => mapPanel(), place: p });
 if (debug) { window.__setEra = setEra; window.__clock = clock; }

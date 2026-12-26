@@ -40,13 +40,15 @@ const partsPlugin = { name: 'parts-index', setup(b) {
   b.onLoad({ filter: /.*/, namespace: 'parts' }, () => ({ contents: partsIndex, resolveDir: process.cwd(), loader: 'js' }));
 } };
 
+// which commit this is, for the measuring pages (src/numbers/build.js); a + when the files differ from it
+const commit = (() => { try { const g = (...a) => execFileSync('git', a, { encoding: 'utf8' }).trim(); return g('rev-parse', '--short=8', 'HEAD') + (g('status', '--porcelain', '--untracked-files=no', '--', 'src', 'site') ? '+' : ''); } catch { return ''; } })();
 const strays = (e) => { try {   // what git does not know among the files it stopped at: half-copied, or deleted upstream and still lying in an old worktree
   const files = [...new Set((e.errors || []).map((x) => x.location?.file).filter(Boolean))], odd = files.filter((f) => execFileSync('git', ['ls-files', '--', f], { encoding: 'utf8' }).trim() === '');
   if (odd.length) console.error(`git does not know ${odd.join(', ')}: a stray copy? Remove it, or finish it, and build again.`); } catch { /* no git here */ } throw e; };
 const out = await build({
   entryPoints: { home: 'src/pages/home.js', map: 'src/pages/map.js', scene: 'src/pages/scene.js', parts: 'src/pages/parts.js', treasury: 'src/pages/treasury.js', 'treasury-pictures': 'src/pages/treasury-pictures.js', phone: 'src/pages/phone.js', 'cooked-worker': 'src/pages/cooked-worker.js', 'iran-scenes': 'src/view.js' }, plugins: [partsPlugin],
   bundle: true, splitting: true, format: 'esm', minify: !process.env.PLAIN, target: 'es2022', outdir: `${D}/assets`,
-  chunkNames: 'chunks/[name]-[hash]', metafile: true, logLevel: 'error', legalComments: 'none',
+  define: { __BUILD__: JSON.stringify(commit) }, chunkNames: 'chunks/[name]-[hash]', metafile: true, logLevel: 'error', legalComments: 'none',
 }).catch(strays);
 // every lazy import of our own chunks reports a chunk that is gone (the site was updated since the page opened): site/fresh.js
 for (const f of Object.keys(out.metafile.outputs)) {

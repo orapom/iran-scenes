@@ -23,8 +23,8 @@ export function meter() {
   globalThis.__took = (name, ms) => took(name, performance.now() - ms, ms, true);
   for (const [name, k] of Object.entries(KIND)) { const was = P[name]; if (was) P[name] = function (...a) { const t = performance.now(), r = was.apply(this, a); took(k, t, performance.now() - t); return r; }; }
   // the n longest stops with what was done in each, most first
-  function worst(n = 5) {
-    const all = [...long.map((l) => [l.t, l.ms]), ...frames.map((f) => [f[0], f[1]])].filter((x) => x[1] > 100).sort((a, b) => b[1] - a[1]), out = [];
+  function worst(n = 5, from = -1e9, to = Infinity) {
+    const all = [...long.map((l) => [l.t, l.ms]), ...frames.map((f) => [f[0], f[1]])].filter((x) => x[1] > 100 && x[0] >= from && x[0] < to).sort((a, b) => b[1] - a[1]), out = [];
     for (const [t, ms] of all) { if (out.length === n) break; if (out.some((o) => t < o.t + o.ms && o.t < t + ms)) continue; const by = {}; for (const [a, k, m] of did) if (a >= t - 5 && a < t + ms) by[k] = (by[k] || 0) + m; out.push({ t, ms, by: Object.entries(by).filter((x) => x[1] > 20).sort((x, y) => y[1] - x[1]).slice(0, 4) }); }
     return out;
   }
@@ -89,5 +89,15 @@ export function meter() {
     return { s: (b - a) / 1000, frames: f.length, fps: sum ? f.length / sum * 1000 : 0, ms: at(ms, 0.5), p95: at(ms, 0.95), worst: at(ms, 1), over50: sum ? ms.filter((x) => x > 50).reduce((s, x) => s + x, 0) / sum : 0,
       js: at(up(f.map((x) => x[2])), 0.5), gpu: g.length ? at(g, 0.5) : null, draws: at(up(f.map((x) => x[3])), 0.5), tris: at(up(f.map((x) => x[4])), 0.5) };
   }
-  return { N, frames, long, gpu, clock, between, worst, sums };
+  // what came over the line, as the browser tells it (0 bytes: from its own store)
+  const net = []; try { new PerformanceObserver((l) => { for (const e of l.getEntries()) net.push([e.startTime, e.duration, e.transferSize || 0]); }).observe({ type: 'resource', buffered: true }); } catch { /* no such thing here */ }
+  const fetched = (a, b) => { const l = net.filter((e) => e[0] >= a && e[0] < b); return { files: l.length, bytes: l.reduce((s, e) => s + e[2], 0) }; };
+  // how long the page was at work between two moments: long tasks and work that named itself, each moment counted once
+  function busy(a, b) {
+    const l = [...long.map((e) => [e.t, e.t + e.ms]), ...did.map((e) => [e[0], e[0] + e[2]])].filter((e) => e[1] > a && e[0] < b).sort((x, y) => x[0] - y[0]); let sum = 0, end = a;
+    for (const [x, y] of l) { const p = Math.max(x, end), q = Math.min(y, b); if (q > p) { sum += q - p; end = q; } } return sum;
+  }
+  // pictures in each whole second since the page was opened, from the second `from` on
+  function seconds(from = 0) { const o = []; for (const [t, ms] of frames) { const k = Math.floor((t + ms) / 1000) - from; if (k >= 0) o[k] = (o[k] || 0) + 1; } return Array.from(o, (x) => x || 0); }
+  return { N, frames, long, gpu, clock, between, worst, sums, fetched, busy, seconds };
 }

@@ -6,6 +6,7 @@
 // before has been asked all there is to know (the browser keeps it); under the loading bar (`gl.__waits.all(true)`, first-shaders.js) all go at once and are asked at the end. Whoever needs one at once still gets it at once, by waiting, as before.
 //   shaderWait(canvas)   before the renderer is made; where the extension is there nothing is changed
 const WALK = 1200;   // ms between two shaders made ahead while somebody walks: each holds the card some 75 ms, and one after another halved the pictures for the first quarter of a minute
+const PACE = typeof location === 'undefined' || new URLSearchParams(location.search).get('pace') !== '0';   // ?pace=0: without that rest, to compare on a phone (/phone/, src/numbers/pair.js)
 const DONE = 0x91B1, NAME = 'KHR_parallel_shader_compile';
 const NEEDS = ['useProgram', 'getProgramParameter', 'getProgramInfoLog', 'getActiveUniform', 'getActiveAttrib', 'getUniformLocation', 'getAttribLocation', 'getAttachedShaders', 'getUniformBlockIndex', 'getActiveUniforms', 'getActiveUniformBlockName',
   'getActiveUniformBlockParameter', 'uniformBlockBinding', 'getUniform', 'validateProgram', 'detachShader', 'attachShader'];
@@ -42,7 +43,7 @@ function stand(gl) {
   return {
     hurry(b, who = 'warm') { if (b) hasty.add(who); else hasty.delete(who); hurry = hasty.size; },   // somebody waits for shaders: no pause between two of them. Otherwise the card gets as long for the pictures as the last shader took (no picture comes while one is linked)
     // each picture: does the visitor move (then what nobody waits for is made one in WALK ms, the rest as soon as they stand), and is a part waiting to be shown (warm.js)?
-    walk(b) { walks = b; }, ask(b) { asked = b; },
+    walk(b) { walks = b && PACE; }, ask(b) { asked = b; },
     want(p) { if (queue.has(p)) wanted.add(p); },   // something in the picture is left out until it has this one: before all others (fit.js, holdBack)
     // somebody wants to read from the card, which waits for all that is being linked: true once nothing is; no new one is begun for the next `ms`
     calm(ms = 60) { hold = performance.now() + ms; for (const p of [...making.keys()]) passed(p); return !making.size && !batch.size; },

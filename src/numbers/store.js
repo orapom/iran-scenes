@@ -1,8 +1,22 @@
 // What the runs of /phone/ found, kept in this browser only (localStorage) until the visitor copies it: nothing is sent anywhere.
 const KEY = 'iran-scenes.numbers';
-export const read = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } };
-export const write = (id, r) => { try { const all = read(); if (r) all[id] = r; else delete all[id]; localStorage.setItem(KEY, JSON.stringify(all)); } catch { /* full, or not allowed */ } };
-export const clear = () => { try { localStorage.removeItem(KEY); } catch { /* not allowed */ } };
+// one entry a run: writing one down again and again must not mean reading and writing all of them (until 27 Dec 2026 they lay in one)
+const get = (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, set = (k, v) => { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch { /* full, or not allowed */ } };
+export function read() {
+  const all = {}; try { const old = get(KEY); if (old) { for (const [id, r] of Object.entries(old)) if (!get(`${KEY}/${id}`)) set(`${KEY}/${id}`, r); set(KEY, null); }
+    for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k.startsWith(`${KEY}/`)) { const r = get(k); if (r) all[k.slice(KEY.length + 1)] = r; } } } catch { /* not allowed */ }
+  return Object.fromEntries(Object.entries(all).sort((x, y) => x[1].when - y[1].when));
+}
+export const one = (id) => read()[id] || null;
+export const write = (id, r) => set(`${KEY}/${id}`, r);
+export const clear = () => { for (const id of Object.keys(read())) set(`${KEY}/${id}`, null); beat(null); pairs.clear(); };
+// a sign of life, small, twice a second: where a run was when its page went away
+export const beat = (b) => set(`${KEY}.beat`, b), lastBeat = () => get(`${KEY}.beat`);
+// the comparisons (pair.js): one entry each
+export const pairs = {
+  one: (k) => get(`${KEY}.pair/${k}`), write: (k, v) => set(`${KEY}.pair/${k}`, v), clear() { for (const k of Object.keys(pairs.all())) pairs.write(k, null); },
+  all() { const o = {}; try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i), p = `${KEY}.pair/`; if (k.startsWith(p)) o[k.slice(p.length)] = get(k); } } catch { /* not allowed */ } return o; },
+};
 
 // what device this is, as far as the browser says
 export async function device() {
