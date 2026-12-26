@@ -29,6 +29,9 @@ export function resting(renderer) {
   const calm = () => renderer.getContext().__waits?.calm() ?? true;   // (while shaders are being linked every question to the card would wait for them: src/shader-wait.js)
   // after a picture: known, sets: what ./index.js has (its meshes in cells; all views of things set up many times)
   R.ask = (camera, known, sets) => {
+    // who stands and looks gets the pictures too: shaders nobody waits for come as slowly as while one walks (one in 1.2 s), those of things in the picture and of a part waited for at once as before. (The engine says walk(false) before
+    // each picture of a stand, this comes after it: so it holds between two pictures, when the next shader is begun. All at once they halved the pictures for some 25 s after each jump, 26 Dec 2026)
+    renderer.getContext().__waits?.walk?.(true);
     if (!R.on || dead) return; if (run) { if (run.step) run.step(); else answers(); return; } const t = performance.now(); let many = sets.length; for (const e of known.values()) if (e.view) many++; if (drops > 4 || t - since < ASK || (hides && (many === asked || t - last < 3000 || again > 6))) return; if (!calm()) return; if (hides) again++; asked = many; last = t;   // (once more when new parts have come)
     // (the boxes are gathered a few ms a picture: the first time every corner is looked at)
     const list = [], meshes = [...known.values()].filter((e) => e.view?.light && e.view.k && !e.view.stale && shown(e.m)), all = [...meshes, ...sets]; let at = 0;

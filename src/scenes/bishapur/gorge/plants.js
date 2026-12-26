@@ -11,7 +11,7 @@ import { scatter } from '../palace/scatter.js';
 import { groveSteps, willowGeo } from './willow.js';
 import { done } from './impostor.js';
 import { broadGeo } from './broadleaf.js';
-import { boulders } from './boulders.js';
+import { boulderSteps } from './boulders.js';
 import { SHRUBS } from '../fortress/plan.js';
 import { cragTop, inCrag } from './crag.js';
 import { THREAD, STREAM, PATH_N, ROAD, CAUSEWAY, WEIR, WEIR_Y, ORCHARD, BUND, FOOT_N, FOOT_S, RELIEFS, rockN, rockS, nearest, inPoly, mix } from './plan.js';
@@ -95,7 +95,7 @@ export function* steps(ctx = {}) {
   const pebble = new MeshStandardMaterial({ color: 0xffffff, roughness: 0.92 }); parts.push(scatter(stones, rockGeo(r, 1), pebble, ([x, y, z, s], i, m) => { o.position.set(x, y, z); o.rotation.set(r() * 0.6, r() * 6.3, r() * 0.6); o.scale.set(s, s * 0.8, s); o.updateMatrix(); m.setMatrixAt(i, o.matrix); m.setColorAt(i, c.setRGB(0.9, 0.84, 0.73).multiplyScalar(0.6 + r() * 0.6)); }, { cell: 24, range: 95, name: 'gorge-cobbles' })); yield;
   parts.push(scatter(grit, rockGeo(r, 0), pebble, ([x, y, z, s], i, m) => { o.position.set(x, y + s * 0.2, z); o.rotation.set(r() * 0.6, r() * 6.3, r() * 0.6); o.scale.set(s, s * 0.9, s); o.updateMatrix(); m.setMatrixAt(i, o.matrix); m.setColorAt(i, c.setRGB(0.92, 0.87, 0.79).multiplyScalar(0.5 + r() * 0.65)); }, { cell: 10, range: 17, name: 'gorge-gravel' }));
   yield; for (const p of parts) G.add(p);
-  G.add(boulders(big.map(([x, y, z, q, flat], i) => [x, y, z, q, flat, rockN(x, z).d > -9 || rockS(x, z).d > -9 ? 0.15 : 0.9]), ctx.rock));
+  G.add(yield* boulderSteps(big.map(([x, y, z, q, flat], i) => [x, y, z, q, flat, rockN(x, z).d > -9 || rockS(x, z).d > -9 ? 0.15 : 0.9]), ctx.rock));
   G.userData.posts = [...solid, ...stems, ...trunks.map(([x, , z]) => [x, z, 0.35])]; G.userData.near = (cam) => { for (const p of parts) p.userData.near(cam); for (const g of groves) g.userData.near(cam); }; return G;
 }
 export function build(ctx) { const g = steps(ctx); for (;;) { const q = g.next(); if (q.done) return q.value; } }

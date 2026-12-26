@@ -61,11 +61,11 @@ function* sheet(ctx, { B, S: STEP, pad }) {
 }
 export function build(ctx) { const g = steps(ctx); for (;;) { const q = g.next(); if (q.done) return q.value; } }   // all at once
 // the coarse rings without the cells the sheet covers: swap(true) while it is shown (on the rock the two lie farther apart: a broader overlap)
-export function cutter(meshes) {
-  const L = meshes.map((m) => {
+export function* cutter(meshes) {
+  const L = []; for (const m of meshes) {
     const g = m.geometry, p = g.attributes.position, I = g.index, out = [];
-    for (let t = 0; t < I.count; t += 3) { const a = I.getX(t), b = I.getX(t + 1), c = I.getX(t + 2); if (covers((p.getX(a) + p.getX(b) + p.getX(c)) / 3, (p.getZ(a) + p.getZ(b) + p.getZ(c)) / 3, rockN((p.getX(a) + p.getX(b)) / 2, (p.getZ(a) + p.getZ(b)) / 2).d > 30 ? 20 : 8)) continue; out.push(a, b, c); }
-    return out.length < I.count ? { g, full: I, cut: new Uint32BufferAttribute(out, 1) } : null;
-  }).filter(Boolean);
+    for (let t = 0; t < I.count; t += 3) { if (t % 6000 === 5997) yield; const a = I.getX(t), b = I.getX(t + 1), c = I.getX(t + 2); if (covers((p.getX(a) + p.getX(b) + p.getX(c)) / 3, (p.getZ(a) + p.getZ(b) + p.getZ(c)) / 3, rockN((p.getX(a) + p.getX(b)) / 2, (p.getZ(a) + p.getZ(b)) / 2).d > 30 ? 20 : 8)) continue; out.push(a, b, c); }
+    if (out.length < I.count) L.push({ g, full: I, cut: new Uint32BufferAttribute(out, 1) }); yield;
+  }
   return (on) => { for (const { g, full, cut } of L) g.setIndex(on ? cut : full); };
 }

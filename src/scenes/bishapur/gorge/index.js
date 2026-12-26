@@ -37,7 +37,7 @@ export async function build(ctx, rest) {
   const W = water(ctx); await pause(); const R = roads({ ...ctx, concrete: ctx.stone, detail: ctx.detail }); await pause(); const F = furniture(ctx); await pause(); const P = await rested(plants({ ...ctx, rock }), pause), SC = screeCover(ctx); await pause(); G.add(W, R, F, P, SC);
   const Q = await rested(fortress(ctx), pause); G.add(Q);   // Qal'eh Dokhtar on the hill over the road
   const crowd = whole ? null : (await away(import('./visitors.js'))).crowd(ctx); if (crowd) G.add(crowd.group);
-  const cut = cutter(ctx.rings); let day = true;
+  const cut = await rested(cutter(ctx.rings), pause); let day = true;
   G.userData = {
     ground: land, cut, posts: [...F.userData.posts, ...P.userData.posts], tris: () => { let n = 0; G.traverse((m) => { if (m.isMesh && m.visible) n += (m.geometry.index ? m.geometry.index.count : m.geometry.attributes.position.count) / 3 * (m.isInstancedMesh ? m.count : 1); }); return Math.round(n); },
     near: (cam) => { for (const c of carvings) c.userData.near?.(cam); P.userData.near(cam); Q.userData.near(cam); },

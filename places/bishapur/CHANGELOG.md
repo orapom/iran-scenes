@@ -4,6 +4,22 @@ One entry per round of work, newest first. Add the entry in the same commit as t
 Commit hashes are on `origin/main` (git log of `src/scenes/bishapur.js` and `src/scenes/bishapur/`). Times are local
 (+03:30), from the build logs.
 
+## 2026-12-27, night: a jump no longer asks for every shader at once (part "phone-light", pass 5)
+- **Why jumps had become slow:** `world/world.js` asked in a hurry for all shaders of the cave, the valley and their parts, seen or not, and never let go: 88 in 30 s after a jump to the cave, at 4 to 16 pictures a second.
+- **Now only what is in the picture is waited for** (`inView()` in `world/world.js`); the rest is left out of the making ahead for 12 s, then comes one in 1.2 s, also while one stands (`far/rest.js`). The hurry ends after 9 s. Models of the cave outside the picture (statue, fragments) wait too.
+- **Built in short steps now:** the gorge's boulders and its rings cut for the fine ground, the fortress's stone sheet (0.3 to 0.5 s unbroken each, some 10 s after a jump). The arithmetic and the order are the same.
+- **The levels of detail** may hold up the first picture for 1.5 s at most (6 s before, `far/index.js`); 0.5 s was tried and taken back (shapes on the card 124 -> 169 MB).
+- **Measured against pass 3** (`phone-weight.mjs --link 90`, four runs each by turns, means, pass 3 -> now), the jumps of pass 4 having been slower than those of pass 3:
+  - better or the same: walking 1,250,000 -> 521,000 triangles, 54 -> 60 pictures a second; opening 891,000 -> 638,000 triangles, 55.7 -> 56.3 a second; shapes 183 -> 122 MB, pictures on the card 185 -> 166 MB; longest stop 1.4 -> 1.2 s; jumps 26.8 -> 31.2 a second, but one of the four runs is an outlier (53); without it 23.9, slower than pass 3.
+  - **worse:** standing after a jump 36.8 -> 31.6 a second (22 to 48; 26 without the outlier); switch of state 9.3 -> 11.2 s; first picture 8.9 -> 9.3 s; going in 60 -> 56 a second.
+- **Why the tool's jump figure misleads:** it counts 11 s from the jump. Pass 3 stood idle at 60 pictures a second for some 4 s of them, because its own hold kept back the shaders the jump was waiting for, and did the same work later. By what the visitor has, two jumps one after another, 2 to 4 runs each, pass 3 / now:
+  there at the temple stair after 4.1-4.2 / 0.6-2.9 s; the valley village shown after 27-31 / 14-23 s; time lost in long pictures over 45 s: temple 9.1-9.7 / 6.8-14.7 s, village 10.8-21 / 9.5-20 s. Accepted on these figures.
+- **The same picture?** 48 views beside the live version: today on the phone 13 by day and 9 by night, on the desktop 7 and 6, 270 on the phone 8 by day, Shapur Cave's page 5. At most 0.11 % of the points differ at all: birds and a few leaves.
+- **Switch of state:** 17 places both ways: on foot, floor 1.55 to 1.74 m under the eye, picture 0.09 to 4.1 of 255 from the state opened directly. With the floor's squares 90 s late, 3 places: the hall and the columns right; the mosque's hall, going back to today, measured 1.93 m (1.9 allowed), because its fine ground was not drawn yet; within 8 s it was there, 1.62 m. Pass 3 does the same; not mended.
+- **Not confirmed on a real phone.** Only a run at `/phone/` there can say what it gives.
+- **Reviewed by:** numbers and pictures beside the live version only; no blind review, since the picture was not to change. `SCORES.csv` has no new rows.
+- **Left, worst first:** (1) standing after a jump is still slower than in pass 3 while shaders are made; fewer kinds of material would shorten that; (2) explore mode's own `goto()` (shared) hurries the whole scene's shaders after a jump and never drops it; (3) the stop of about 1.2 s just before the first picture; (4) a jump to a place whose floor is not read yet is dropped (shared).
+
 ## 2026-12-26, evening: walking at less than half the triangles (part "phone-light", pass 4)
 - **Land, mountains, floors and walls have lighter forms** (`far/lighter.js`, `far/simplifier.js`, new): edges are drawn together in the worker with meshoptimizer (it comes with three), colour, light and place each kept within a set distance; a level that loses more than 2 % of its surface is refused.
 - **While walking, single stones and tufts outside the picture are left out** (`far/cone.js`, new): a widened cone round the picture, laid anew as one moves or turns.

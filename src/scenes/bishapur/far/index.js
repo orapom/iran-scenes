@@ -17,7 +17,7 @@ import { resting } from './rest.js';
 import { cones } from './cone.js';
 export { phone };
 
-const MANY = 8, LOOK = 650, LANES = 4, FIRST = 6000, FEW = 4, SOLE = 60000, WIDE = 60;   // copies; ms between two looks for new parts; how many are worked on at a time; ms the opening may wait for its levels; sets of one shape that are gathered; what has cells of its own anyway: triangles, metres
+const MANY = 8, LOOK = 650, LANES = 4, FIRST = 1500, FEW = 4, SOLE = 60000, WIDE = 60;   // copies; ms between two looks for new parts; how many are worked on at a time; ms the opening may wait for its levels; sets of one shape that are gathered; what has cells of its own anyway: triangles, metres
 
 export function farLevels(scene, renderer, sun) {
   const q = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('far') : null, root = new Group(), known = new Map(), wish = [], changed = []; root.name = 'far'; root.userData.noWarm = true; scene.add(root); join();

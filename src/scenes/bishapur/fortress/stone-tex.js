@@ -7,10 +7,11 @@ import { rng, noise2, fbm } from '../../../tex.js';
 export const TILE = 4;
 export const meta = { id: 'bishapur/fortress-stone', name: { fa: 'لاشه‌سنگ چیدهٔ قلعه دختر', en: 'Coursed rubble of Qal\'eh Dokhtar' }, kind: 'material', place: 'bishapur', made: 'code', size: { w: 4, d: 0.1, h: 4 }, sources: ['q02', 'f248', 'f252', 'NOTES.md#the-fortress'], budget: { tris: 13000 } };
 let SET = null, S = 1024;
-export function stoneSet() {
+export function stoneSet() { const g = stoneSteps(); for (;;) { const q = g.next(); if (q.done) return q.value; } }   // all at once
+export function* stoneSteps() {   // a few rows at a time, for who has the time (./index.js)
   if (SET) return SET;
   const r = rng(7741), n1 = noise2(7742, 32), n2 = noise2(7743, 128), px = S / TILE, H = new Float32Array(S * S), T = new Float32Array(S * S * 3);
-  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const i = y * S + x, m = fbm(n1, x / S * 32, y / S * 32, 3), f = n2(x / S * 128, y / S * 128), g = n2(x / S * 512, y / S * 512), v = 0.5 + (m - 0.5) * 0.4 + (g - 0.5) * 0.12; H[i] = m * 0.2 + f * 0.06; T[i * 3] = v; T[i * 3 + 1] = v * 0.92; T[i * 3 + 2] = v * 0.8; }
+  for (let y = 0; y < S; y++) { if (y % 24 === 23) yield; for (let x = 0; x < S; x++) { const i = y * S + x, m = fbm(n1, x / S * 32, y / S * 32, 3), f = n2(x / S * 128, y / S * 128), g = n2(x / S * 512, y / S * 512), v = 0.5 + (m - 0.5) * 0.4 + (g - 0.5) * 0.12; H[i] = m * 0.2 + f * 0.06; T[i * 3] = v; T[i * 3 + 1] = v * 0.92; T[i * 3 + 2] = v * 0.8; } }
   // courses: 17-29 cm, filling the tile's height exactly; their lines waver
   const rows = []; let y0 = 0; while (y0 < TILE - 0.12) { let h = 0.15 + r() * 0.13; if (TILE - y0 - h < 0.14) h = TILE - y0; rows.push([y0, h]); y0 += h; }
   const stone = (cx, cy, a, b) => {   // half sizes in metres
@@ -23,15 +24,15 @@ export function stoneSet() {
       if (h < H[p]) continue; H[p] = h; const c = tone * (0.7 + 0.3 * w) * (0.82 + (f2 - 0.5) * 0.7 + 0.12) * (f > 0.8 ? 0.8 : 1) * (0.92 + g * 0.16); for (let q = 0; q < 3; q++) T[p * 3 + q] = c * C[q];
     }
   };
-  for (const [y, h] of rows) { let x = r() * 0.3; const end = x + TILE; while (x < end - 0.08) { let w = 0.13 + Math.pow(r(), 1.3) * 0.32; if (end - x - w < 0.12) w = end - x; const two = h > 0.2 && r() < 0.2, wv = Math.sin(x / TILE * 6.283 * 2 + y * 3) * 0.025 + (r() - 0.5) * 0.03; if (two) { stone(x + w / 2, y + h * 0.27 + wv, w / 2, h * 0.27); stone(x + w / 2, y + h * 0.77 + wv, w / 2, h * 0.26); } else stone(x + w / 2, y + h / 2 + wv, w / 2 * (0.95 + r() * 0.08), h / 2 * (0.9 + r() * 0.2)); if (r() < 0.45) stone(x, y + r() * h, 0.03 + r() * 0.03, 0.025 + r() * 0.03); x += w; } }
+  for (const [y, h] of rows) { let x = r() * 0.3; const end = x + TILE; while (x < end - 0.08) { let w = 0.13 + Math.pow(r(), 1.3) * 0.32; if (end - x - w < 0.12) w = end - x; const two = h > 0.2 && r() < 0.2, wv = Math.sin(x / TILE * 6.283 * 2 + y * 3) * 0.025 + (r() - 0.5) * 0.03; if (two) { stone(x + w / 2, y + h * 0.27 + wv, w / 2, h * 0.27); stone(x + w / 2, y + h * 0.77 + wv, w / 2, h * 0.26); } else stone(x + w / 2, y + h / 2 + wv, w / 2 * (0.95 + r() * 0.08), h / 2 * (0.9 + r() * 0.2)); if (r() < 0.45) stone(x, y + r() * h, 0.03 + r() * 0.03, 0.025 + r() * 0.03); x += w; yield; } }
   const R = new Uint8ClampedArray(S * S * 4), N = new Uint8ClampedArray(S * S * 4), at = (x, y) => H[((y + S) % S) * S + ((x + S) % S)];
-  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
+  for (let y = 0; y < S; y++) { if (y % 24 === 23) yield; for (let x = 0; x < S; x++) {
     const i = y * S + x, dx = (at(x + 1, y) - at(x - 1, y)) * 3.6, dy = (at(x, y + 1) - at(x, y - 1)) * 3.6, l = Math.hypot(dx, dy, 1), a = Math.min(1.08, Math.max(0.4, 0.84 + (H[i] - (at(x, y - 8) + at(x - 7, y - 3) + at(x + 7, y - 3) + at(x, y + 6)) / 4) * 0.95));
     N[i * 4] = (-dx / l * 0.5 + 0.5) * 255; N[i * 4 + 1] = (dy / l * 0.5 + 0.5) * 255; N[i * 4 + 2] = (1 / l * 0.5 + 0.5) * 255; N[i * 4 + 3] = 255; for (let c = 0; c < 3; c++) R[i * 4 + c] = Math.min(1, Math.max(0, T[i * 3 + c] * a)) * 255; R[i * 4 + 3] = 255;
-  }
+  } } yield;
   const tex = (d, srgb) => { const c = document.createElement('canvas'); c.width = c.height = S; c.getContext('2d').putImageData(new ImageData(d, S, S), 0, 0); const t = new CanvasTexture(c); if (srgb) t.colorSpace = SRGBColorSpace; t.wrapS = t.wrapT = RepeatWrapping; t.anisotropy = 8; t.minFilter = LinearMipmapLinearFilter; return t; };
   const rel = (u, v) => { const X = Math.floor(u * S), Y = Math.floor((1 - v) * S), a = (x, y) => H[((y % S) + S) % S * S + ((x % S) + S) % S]; return (a(X, Y) * 2 + a(X + 10, Y) + a(X - 10, Y) + a(X, Y + 10) + a(X, Y - 10)) / 6; };
-  return (SET = { map: tex(R, true), normalMap: tex(N, false), rel });
+  return SET || (SET = { map: tex(R, true), normalMap: tex(N, false), rel });
 }
 export const relief = (u, v) => stoneSet().rel(u, v);
 export function stoneMat(whole = false) {

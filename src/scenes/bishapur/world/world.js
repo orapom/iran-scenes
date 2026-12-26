@@ -3,7 +3,7 @@
 // stand in one frame (frame.js) on one ground (valley.js), under one sun. The sides (../side.js, ../../shapur-cave/side.js) are left whole: each draws into a group
 // of its own and says what light, haze and exposure it wants; here the two are mixed by where the eye is, and here the one sun and its shadow map are kept.
 //   buildWorld(ctx, { home: 'city' | 'cave', side: its module, load: { city?, cave?, valley } , shared }) -> what a scene's build() returns
-import { Color, DirectionalLight, FogExp2, Group, MathUtils, PCFShadowMap, PerspectiveCamera, Quaternion, Vector3 } from 'three';
+import { Color, DirectionalLight, FogExp2, Frustum, Group, MathUtils, Matrix4, PCFShadowMap, PerspectiveCamera, Quaternion, Vector3 } from 'three';
 import { VALLEY } from './bounds.js';
 import { MOUTH, toCave, toWorld, UP } from './frame.js';
 import { REACH } from './seam.js';
@@ -30,14 +30,14 @@ export function* buildWorld(ctx, { home, side, load, shared }) {
   lens(fromCity ? 0.3 : 0.12, fromCity ? 16000 : 9000);
 
   // ---- the side one opens with
-  const start = (k, m) => m.build(ctx, { ...stage, root: roots[k] });
+  const start = (k, m, c = ctx) => m.build(c, { ...stage, root: roots[k] });
   S[home] = yield* start(home, side); yield; const H = S[home], CAM = H.camera, base = CAM.pos.clone();
 
   // ---- the other side and the valley between: asked for when one comes near, built a few ms a frame, shown when its shaders are ready
   const other = fromCity ? 'cave' : 'city'; let asked = false, gen = null, made = null, last = null, failed = 0;
   function* rest() {      // (the modules are there)
     if (other === 'city') shared?.push(...HAVE.city.SHARED);
-    const s = yield* start(other, HAVE[other]); S[other] = s; if (other === 'city') listen(); if (last) s.applyColors(...last); yield;
+    const s = yield* start(other, HAVE[other], slow ? { ...ctx, warm: patient } : ctx); S[other] = s; if (other === 'city') listen(); if (last) s.applyColors(...last); yield;
     claimed = true; if (first) { let r; while (!(r = first.it.next()).done) yield; take(r.value); first.f(); first = null; }
     valley = yield* HAVE.valley.join({ ctx, city: S.city, cave: S.cave, root: valleyRoot, made: parts }); take(valley.parts);
   }
@@ -53,7 +53,8 @@ export function* buildWorld(ctx, { home, side, load, shared }) {
   const ready = () => { stage.land.visible = true; joined = true; made?.(); lens.near = 0; partsRoot.userData.ready = true; show(near.cave); };
   const feed = (ms) => {
     if (first) return early(ms); if (!gen) return; const t = performance.now(); let r; do r = gen.next(); while (!r.done && performance.now() - t < ms); if (!r.done) return; gen = null;
-    const g = roots[other], all = [g, valleyRoot, partsRoot, ...(other === 'city' ? [stage.land] : [])]; Promise.race([Promise.all(all.map((o) => ctx.warm(o, true))), new Promise((f) => setTimeout(f, 9000))]).then(ready);
+    const g = roots[other], all = [g, valleyRoot, partsRoot, ...(other === 'city' ? [stage.land] : [])], w = slow ? [ctx.warm(inView(all), true)] : all.map((o) => ctx.warm(o, true));
+    Promise.race([Promise.all(w), new Promise((f) => setTimeout(f, 9000))]).then(() => { for (const q of w) q.drop?.(); ready(); });   // (nobody waits any longer)
   };
   valleyRoot.visible = false;
   // from the city's side the cave's land takes over E of the seam only once one is well up the gorge: the set view keeps its own far hills
@@ -62,6 +63,21 @@ export function* buildWorld(ctx, { home, side, load, shared }) {
   // ---- where the eye is
   const near = { cave: !fromCity, mouth: 1e9, moved: false }, p = new Vector3(), dirC = new Vector3();
   const share = () => (!S.cave || !roots.cave.visible ? 0 : !S.city || !joined ? 1 : smooth(p.x, 1500, 2700));
+  // A phone's card makes one shader at a time and gives no picture meanwhile. After a jump to the other side all shaders of it and of the valley were asked for in a hurry, seen or not: 88 in 30 s, at 4 to 16
+  // pictures a second (26 Dec 2026). Of the cave's 58 materials 8 are in the picture as one arrives. So the visitor waits for those alone; the rest is left out of the making ahead (src/warm.js) until CALM ms after,
+  // then comes one in 1.2 s (../far/rest.js). What is turned to sooner is made at once, before all others (src/fit.js, holdBack).
+  const CALM = 12000, slow = !!renderer.getContext().__waits, from = new Vector3(1e9, 0, 0), ROOTS = [roots.city, roots.cave, stage.land, east, valleyRoot, partsRoot]; let till = 0, eye = camera;
+  const spare = () => {
+    const now = performance.now(); if (from.distanceTo(p) > 25 || (asked && !joined)) till = now + CALM; from.copy(p); const on = near.moved && now < till; for (const o of ROOTS) o.userData.noWarm = on;
+  };
+  // the other side's own late parts (the statue, its pieces: some 20 shaders) are asked for as they come: at once when they stand in the picture, else once the visitor has had their CALM
+  async function patient(o, soon) { while (near.moved && performance.now() < till && !inView([o], true).children.length) await new Promise((f) => setTimeout(f, 200)); return ctx.warm(o, soon); }
+  function inView(all, one = false) {   // a list of what the picture will hold, as one thing for ctx.warm
+    const list = new Group(), f = new Frustum(); eye.updateMatrixWorld(); if (!one && near.mouth < 900 && S.cave) S.cave.update(0, 0, eye); f.setFromProjectionMatrix(new Matrix4().multiplyMatrices(eye.projectionMatrix, eye.matrixWorldInverse));
+    const within = near.mouth < 900 && S.cave && !S.cave.sees.out;
+    const go = (o, top) => { if (!top && !o.visible) return; if (o.material && (!o.frustumCulled || f.intersectsObject(o))) list.children.push(Object.create(o, { children: { value: [] } })); for (const c of o.children) go(c); };
+    for (const o of all) if (one || !within || o === roots.cave) { o.updateWorldMatrix(true, false); o.updateMatrixWorld(true); go(o, true); } return list;
+  }
   let leads = '', fx = NaN, fz = NaN, k = fromCity ? 0 : 1; const lastDir = new Vector3();
   function shadows() {      // who aims the sun's shadow map: the city, the cave, or, in the valley between, this: a square round the visitor
     const w = S.city && p.x < 1700 && (joined || fromCity) ? 'city' : S.cave && (!joined || near.mouth < 520) ? 'cave' : 'valley';
@@ -118,10 +134,10 @@ export function* buildWorld(ctx, { home, side, load, shared }) {
   return {
     camera: CAM, sky: H.sky, flock: H.flock, explore, gone() { V.gone(); FAR.gone(); S.city?.gone(); },
     update(t, dt, cam) {
-      p.copy(cam.position); near.mouth = Math.hypot(p.x - MOUTH[0], p.y - UP, p.z - MOUTH[1]); near.moved = p.distanceTo(base) > 4 || base.distanceTo(CAM.pos) > 4;
+      eye = cam; p.copy(cam.position); near.mouth = Math.hypot(p.x - MOUTH[0], p.y - UP, p.z - MOUTH[1]); near.moved = p.distanceTo(base) > 4 || base.distanceTo(CAM.pos) > 4;
       LAST.p.copy(p); LAST.q.copy(cam.quaternion); LAST.away = near.moved; LAST.t = performance.now();
       if (!asked && (fromCity ? p.x > 1150 || (p.y > 160 && p.x > 600) || near.mouth < 1500 : near.mouth > 900)) ask();
-      const w = waits(); feed(w ? 90 : 6); if (w) V.show(true, ...w); else V.show(false);
+      if (slow) spare(); const w = waits(); feed(w ? 90 : 6); if (w) V.show(true, ...w); else V.show(false);
       const far = p.x > (near.cave ? 1050 : 1150); if (fromCity && far !== near.cave) { near.cave = far; show(far); }
       if (S.city) { const on = (joined || fromCity) && Math.hypot(p.x - 500, p.z + 200) < 3000; roots.city.visible = on; if (on) S.city.update(t, dt, cam, leads === 'city'); }
       if (S.cave && (roots.cave.visible || !fromCity)) { S.cave.update(t, dt, cam); if (near.mouth < 900 && (joined || !fromCity)) S.cave.walk.work(3); }
