@@ -6,7 +6,7 @@
 // office block with its blue-grey bands, plant rooms and masts that shows in every photo of this view.
 //
 // World frame: x east, y up, z south (+) / north (-); the camera stands at the pool's south end looking north.
-import { BoxGeometry, PlaneGeometry, CylinderGeometry, LatheGeometry, Mesh, InstancedMesh, MeshStandardMaterial, Object3D, Color, CanvasTexture, SRGBColorSpace, RepeatWrapping, LinearMipmapLinearFilter, Vector2, Float32BufferAttribute, DoubleSide, Group } from 'three';
+import { BoxGeometry, PlaneGeometry, CylinderGeometry, LatheGeometry, Mesh, InstancedMesh, MeshStandardMaterial, Object3D, Color, CanvasTexture, SRGBColorSpace, RepeatWrapping, RGFormat, LinearMipmapLinearFilter, Vector2, Float32BufferAttribute, DoubleSide, Group } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { rng } from '../../tex.js';
 import { normalCanvas } from './paint.js';
@@ -63,7 +63,7 @@ function pavingTexture(seed = 77) {
   // grime and damp patches
   for (let k = 0; k < 220; k++) { a.fillStyle = `rgba(80,76,66,${R(0.02, 0.06)})`; a.beginPath(); a.ellipse(R(0, S), R(0, S), R(10, 80), R(6, 40), R(0, 3), 0, 6.28); a.fill(); }
   const tex = (c, srgb) => { const t = new CanvasTexture(c); t.wrapS = t.wrapT = RepeatWrapping; t.anisotropy = 8; t.minFilter = LinearMipmapLinearFilter; if (srgb) t.colorSpace = SRGBColorSpace; return t; };
-  const map = tex(ca, true), rough = tex(cd, false), nrm = tex(normalCanvas(cd, 2.0), false);
+  const map = tex(ca, true), rough = tex(cd, false), nrm = tex(normalCanvas(cd, 2.0), false); rough.format = nrm.format = RGFormat;
   for (const t of [map, rough, nrm]) t.repeat.set(1 / M, 1 / M);
   return { map, roughnessMap: rough, normalMap: nrm };
 }

@@ -1,7 +1,7 @@
 // The materials the whole complex shares, made once per context: painted tile, mosaic and brick fronts (with the lamps in
 // their niches by night), plain brick, roofs, stone dado, mirror work, gold, turquoise and copper domes, carpets, and the
 // courtyards' paving patterns (drawn after the satellite view). Kits read them from mats(ctx).
-import { Mesh, CanvasTexture, Color, DoubleSide, LinearMipmapLinearFilter, MeshBasicMaterial, MeshStandardMaterial, RepeatWrapping, SRGBColorSpace, Vector3 } from 'three';
+import { Mesh, CanvasTexture, Color, DoubleSide, LinearMipmapLinearFilter, MeshBasicMaterial, MeshStandardMaterial, RedFormat, RGFormat, RepeatWrapping, SRGBColorSpace, Vector3 } from 'three';
 import { rng } from '../../../tex.js';
 import { shrineShared } from '../../../lib/shrine/context.js';
 import { goldMaterial, goldPlates } from '../../../lib/shrine/gold.js';
@@ -60,6 +60,8 @@ function brickwork(p, xa, xb, ya, yb, col) {
 }
 // a front material: the painted sheet; vertex attribute aDeep (0 on the face, 1 at a niche's back) shades the recess and lets its lamps glow
 function frontMaterial(U, map, data, nrm, key) {
+  if (nrm) nrm.format = RGFormat;   // (three.js works out the third number)
+  if (data) data.format = RedFormat;   // of the sheet of numbers only the glow (red) is read here: a quarter of the memory, the same numbers
   const m = new MeshStandardMaterial({ map, normalMap: nrm, roughness: 0.42, side: DoubleSide }); m.normalScale.set(0.6, 0.6);
   m.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, { tGlow: { value: data || BLACK() }, uLamp: U.uLamp });

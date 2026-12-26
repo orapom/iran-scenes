@@ -1,7 +1,7 @@
 // The marbles of the bath: `floor`, the changing hall's veined slabs laid cornerwise, pale green, grey and rose with rust stains
 // (r0044, r0082); `stone`, the grey-green slabs of dado, benches and basin (r0044, r0004); `flag`, the big worn flagstones of the
 // warm room (r0059, r0005). One seamless tile of 4 m each, drawn slab by slab.
-import { MeshStandardMaterial } from 'three';
+import { MeshStandardMaterial, RedFormat } from 'three';
 import { noise2 } from '../../../tex.js';
 import { canvas, texture } from './canvas.js';
 
@@ -28,6 +28,6 @@ export function bathMarble(kind = 'floor') {
     im.data[a + 3] = bm.data[a + 3] = 255;
   }
   g.putImageData(im, 0, 0); b.putImageData(bm, 0, 0); const map = texture(g); map.anisotropy = 4;
-  return new MeshStandardMaterial({ map, bumpMap: texture(b, false), bumpScale: 1.2, roughness: kind === 'flag' ? .8 : .5 });
+  return new MeshStandardMaterial({ map, bumpMap: texture(b, false, RedFormat), bumpScale: 1.2, roughness: kind === 'flag' ? .8 : .5 });
 }
 export function build() { return bathMarble('floor'); }

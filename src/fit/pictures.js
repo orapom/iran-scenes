@@ -1,13 +1,13 @@
 // The pictures of a scene kept once and small, on phones: a layer over the texture calls of one WebGL context. three.js goes on with its own
 // handles; behind each stands the plain texture or, a little later, its ASTC twin (astc.js: a quarter of the bytes), and the canvas
 // it was drawn on is emptied (a phone's memory is one: a canvas, its copy on the card and the page all come out of the same few gigabytes).
-//   - only plain 8-bit RGBA textures filled from the page, larger than 256 x 256 points; pictures that are drawn into, or change again and again, stay as they are;
+//   - only plain 8-bit textures filled from the page, larger than 256 x 256 points; pictures that are drawn into, or change again and again, stay as they are;
 //   - what the blocks do not carry well stays as it is: each twin is compared with its picture on the card (FAIR);
 //   - a canvas somebody asks for again (its context, its use as a picture) is drawn back from the card first, at the size it had;
 //   - a texture that is written anew gets a plain one first; nothing in a scene has to know.
 import { encoder } from './astc.js';
 
-const T2D = 0x0DE1, KINDS = { 0x8058: false, 0x8C43: true };   // RGBA8, SRGB8_ALPHA8
+const T2D = 0x0DE1, KINDS = { 0x8058: false, 0x8C43: true, 0x8229: false, 0x822B: false };   // RGBA8, SRGB8_ALPHA8; R8, RG8: sheets of numbers whose scene says it reads no more than that (a canvas given back has only those channels)
 const LEAST = 65537, CALM = 1200, REST = 4000, TIMES = 4;     // points; ms unchanged before it is made small, and before its canvas is emptied; changes after which it is left alone
 const FAIR = [[96, 44], [176, 36], [Infinity, 32]], EXACT = 42, SMALL = 131072;   // decibels a twin of colours must come to, by the megabytes of pictures left as they were so far: strict while there is
    // room, so that a scene that is not heavy loses nothing (some shaders draw stains from a threshold on a colour); EXACT for small pictures (a soft glow drawn over half the sky).

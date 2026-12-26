@@ -13,7 +13,7 @@
 // so the bays beyond the sheet line up with their holes.
 import {
   Shape, Path, ShapeGeometry, BoxGeometry, BufferGeometry, Float32BufferAttribute, Mesh, Group, MeshStandardMaterial,
-  CanvasTexture, SRGBColorSpace, LinearMipmapLinearFilter, RepeatWrapping, Vector2, Vector3, Color, InstancedMesh, Object3D, IcosahedronGeometry, DoubleSide, PlaneGeometry, CylinderGeometry,
+  CanvasTexture, RGFormat, SRGBColorSpace, LinearMipmapLinearFilter, RepeatWrapping, Vector2, Vector3, Color, InstancedMesh, Object3D, IcosahedronGeometry, DoubleSide, PlaneGeometry, CylinderGeometry,
 } from 'three';
 import { goldMaterial } from './gold.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -197,6 +197,8 @@ export function revealTexture() {
 // glow (lamps inside them light the white hoods and the lattices), and there is a low warm wash from the courtyard
 // lamps and the gold of the iwan.
 export function facadeMaterial(map, normalMap, dataT, U, key = 'arc') {
+  if (normalMap) normalMap.format = RGFormat;   // (three.js works out the third number)
+  if (dataT) dataT.format = RGFormat;   // glow and roughness; the relief (blue) has gone into the normal map already
   const m = new MeshStandardMaterial({ map, normalMap: normalMap || null, roughnessMap: dataT || null, roughness: dataT ? 1 : 0.32, metalness: 0, envMapIntensity: 0.85, shadowSide: DoubleSide });
   m.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, { tData: { value: dataT }, uLamp: U.uLamp, uNight: U.uNight, tNoise: { value: U.noise }, uNicheCol: U.uNicheCol, uWashCol: U.uWashCol });

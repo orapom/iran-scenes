@@ -5,8 +5,9 @@ export function canvas(w,h) {
   const c=document.createElement('canvas'); c.width=w; c.height=h;
   return c.getContext('2d');
 }
-export function texture(g,color=true) {
-  const t=new CanvasTexture(g.canvas);
+// format: of a sheet of numbers only what is read (RedFormat for a bump map, RGFormat for a normal map: half or a quarter of the memory)
+export function texture(g,color=true,format=null) {
+  const t=new CanvasTexture(g.canvas); if(format) t.format=format;
   t.wrapS=t.wrapT=RepeatWrapping;
   if(color) t.colorSpace=SRGBColorSpace;
   return t;

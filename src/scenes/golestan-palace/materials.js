@@ -1,6 +1,6 @@
 // The materials of the palace: litPatch (warm floodlight at night on any standard material), the tile front (weathering,
 // recesses that see less sky, floodlight fans, windows that glow) and the mirror mosaic.
-import { MeshStandardMaterial, Vector2 } from 'three';
+import { MeshStandardMaterial, RGFormat, Vector2 } from 'three';
 import { LAMPS } from './site/plan.js';
 import { sharedUniforms } from './alone.js';
 
@@ -53,7 +53,10 @@ export function litPatch(m, U, key, k = 1) {
   return m;
 }
 
+// sheets of numbers in the two channels that are read (glow and roughness; a normal's third number three.js works out): half the memory
+const two = (...t) => { for (const x of t) if (x) x.format = RGFormat; };
 export function facadeMaterial(map, normalMap, dataT, U) {
+  two(normalMap, dataT);
   const m = new MeshStandardMaterial({ map, normalMap, roughnessMap: dataT, roughness: 1, metalness: 0, normalScale: new Vector2(1, 1) });
   m.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, { tData: { value: dataT }, uLamp: U.uLamp, uLampCol: U.uLampCol, uNight: U.uNight, tNoise: { value: U.noise } });
@@ -84,6 +87,7 @@ export function facadeMaterial(map, normalMap, dataT, U) {
 // The mirror mosaic: thousands of small facets, each tilted its own way, flashing the bright garden and sky (by day)
 // or the hall's warm lamps (by night) as the eye moves.
 export function mirrorMaterial(map, dataT, U) {
+  two(dataT);
   const m = new MeshStandardMaterial({ map, roughness: 0.4, metalness: 0 });
   m.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, { tData: { value: dataT }, uLamp: U.uLamp, uNight: U.uNight, uSky: U.uSky, uGround: U.uGround });
@@ -113,6 +117,7 @@ export function mirrorMaterial(map, dataT, U) {
 }
 // the other buildings of the grounds: one atlas of painted fronts; warm uplight near the ground and in the windows at night
 export function siteMaterial(map, normalMap, dataT, U, o = {}) {
+  two(normalMap, dataT);
   const m = new MeshStandardMaterial({ map, normalMap, roughnessMap: dataT, roughness: 1, metalness: 0, ...o });
   m.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, { tData: { value: dataT }, uLamp: U.uLamp, uLampCol: U.uLampCol, uSky: U.uSky });

@@ -3,7 +3,7 @@
 //   boteh    a big lying drop with a fluted crest, a knot and a small pointed leaf at its ends (r0215, r0482)
 //   arch     a shallow lobed niche, on the piers (r0479, r0426)
 //   plain    a dressed slab without relief
-import { MeshStandardMaterial } from 'three';
+import { MeshStandardMaterial, RGFormat } from 'three';
 import { rng, noise2 } from '../../../tex.js';
 import { canvas, texture } from './canvas.js';
 import { nightGlow } from './night-glow.js';
@@ -64,6 +64,6 @@ export function dadoSlab() {
     nm.data[p] = 128 + dx * l; nm.data[p + 1] = 128 + dy * l; nm.data[p + 2] = 128 + l; nm.data[p + 3] = 255;
   }
   a.putImageData(im, 0, 0); b.putImageData(nm, 0, 0);
-  return nightGlow(new MeshStandardMaterial({ map: texture(a), normalMap: texture(b, false), roughness: .85, vertexColors: true }), { wash: .12, lamps: true });
+  return nightGlow(new MeshStandardMaterial({ map: texture(a), normalMap: texture(b, false, RGFormat), roughness: .85, vertexColors: true }), { wash: .12, lamps: true });
 }
 export function build() { const m = dadoSlab(); m.vertexColors = false; return m; }

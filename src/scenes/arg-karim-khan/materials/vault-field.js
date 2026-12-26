@@ -3,7 +3,7 @@
 // `painted`: the gilded kind with a dark sprig in each cell and red and grey kites between, half lost (r0468, r0474).
 // u: 0 at the crown to 1 at the springing (3.6 m along the curve); v: across the field, rib to rib (1.4 m).
 // Also the ribs' flat band with a chain of little medallions (r0468): ribBand().
-import { MeshStandardMaterial, ClampToEdgeWrapping } from 'three';
+import { MeshStandardMaterial, ClampToEdgeWrapping, RGFormat } from 'three';
 import { rng, noise2 } from '../../../tex.js';
 import { canvas, texture } from './canvas.js';
 
@@ -44,7 +44,7 @@ export function vaultField(painted = false) {
     nm.data[p] = 128 + dx * l; nm.data[p + 1] = 128 + dy * l; nm.data[p + 2] = 128 + l; nm.data[p + 3] = 255;
   }
   g.putImageData(im, 0, 0); b.putImageData(nm, 0, 0);
-  const map = texture(g), normalMap = texture(b, false); map.wrapS = normalMap.wrapS = ClampToEdgeWrapping;
+  const map = texture(g), normalMap = texture(b, false, RGFormat); map.wrapS = normalMap.wrapS = ClampToEdgeWrapping;
   return new MeshStandardMaterial({ map, normalMap, roughness: 1 });
 }
 // v along the rib, 1.5 m a repeat; u across it

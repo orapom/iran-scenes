@@ -1,5 +1,10 @@
 # Arg-e Karim Khan: changelog
 
+## 2026-12-26: sheets of numbers in half or a quarter of the memory
+- **Changed:** glow, roughness and relief stood in pictures of four channels of which one or two are read; now only those are kept (`RedFormat`, `RGFormat`). Textures on the emulated phone 221 to 175 MB, at most 302 to 261.
+- **Checked:** the same views of both versions point by point, phone by day and desktop by night, six each: equal but for birds. Nothing new was built, so no review.
+- **Left:** `materials/masonry.js` hands its normal map over as a picture of colours (sRGB), so its relief is bent a little; mending it changes the look, so it was not touched here.
+
 ## 2026-12-26: the build in steps, the picture the same
 - **Changed:** the parts are made one after another with a stop between, so that the page goes on while it opens: longest step about 10.3 to 3.5 s with the processor slowed twice. The time to the first picture is not shorter for it.
 - **Checked:** every shape equal by checksum. Nothing new was built, so no review.

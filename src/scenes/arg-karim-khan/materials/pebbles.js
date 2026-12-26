@@ -1,5 +1,5 @@
 // Rounded river pebbles set in mortar: the entrance approach, the strip along the walls' foot and the wall of the tower's pit; and loose gravel.
-import { MeshStandardMaterial } from 'three';
+import { MeshStandardMaterial, RGFormat } from 'three';
 import { rng, noise2 } from '../../../tex.js';
 import { canvas, texture } from './canvas.js';
 
@@ -23,7 +23,7 @@ export function pebbles(kind = 'set') {
   }
   const amount = kind === 'set' ? 5 : 2.6;
   for (let y = 0; y < w; y++) for (let x = 0; x < w; x++) { const p = (y * w + x) * 4, dx = (h[y * w + (x + w - 1) % w] - h[y * w + (x + 1) % w]) * amount, dy = (h[((y + 1) % w) * w + x] - h[((y + w - 1) % w) * w + x]) * amount, l = 127 / Math.sqrt(1 + dx * dx + dy * dy); q[p] = 128 + dx * l; q[p + 1] = 128 + dy * l; q[p + 2] = 128 + l; q[p + 3] = 255; }
-  g.putImageData(im, 0, 0); b.putImageData(nm, 0, 0); const map = texture(g), normalMap = texture(b, false); map.anisotropy = normalMap.anisotropy = 8;
+  g.putImageData(im, 0, 0); b.putImageData(nm, 0, 0); const map = texture(g), normalMap = texture(b, false, RGFormat); map.anisotropy = normalMap.anisotropy = 8;
   return new MeshStandardMaterial({ map, normalMap, roughness: .92 });
 }
 export function build() { return pebbles(); }

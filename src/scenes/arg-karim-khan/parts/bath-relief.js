@@ -1,7 +1,7 @@
 // The arched relief panels on the back walls of two bench niches in the bath's changing hall: a flowering tree on a trellis with two
 // grazing deer, one suckling a fawn, birds in the branches and a row of plants, cream on a dark ground (r0042, r0027; r0044 shows
 // which walls). The niche heads are smooth vaults with painted bands (parts/bath-bands.js): the muqarnas hoods of step 11 were wrong.
-import { Group, Mesh, MeshStandardMaterial } from 'three';
+import { Group, Mesh, MeshStandardMaterial, RedFormat } from 'three';
 import { rng, noise2 } from '../../../tex.js';
 import { canvas, texture } from '../materials/canvas.js';
 import { archSheet, merge } from './window-kit.js';
@@ -41,7 +41,7 @@ function panel() {
   deer(165, 745, 1, 1.02, true); deer(595, 745, -1, 1.02, false);
   for (const [x, y, d] of [[290, 470, 1], [470, 430, -1], [230, 330, 1], [530, 300, -1]]) both((q, c) => { q.save(); q.translate(x, y); q.scale(d, 1); q.fillStyle = c; q.beginPath(); q.ellipse(0, 0, 24, 12, -.2, 0, 7); q.fill(); q.beginPath(); q.arc(22, -13, 9, 0, 7); q.fill(); q.beginPath(); q.moveTo(-18, 2); q.lineTo(-48, 16); q.lineTo(-20, 10); q.fill(); q.beginPath(); q.moveTo(30, -14); q.lineTo(40, -11); q.lineTo(30, -9); q.fill(); q.restore(); });
   const im = g.getImageData(0, 0, W, H); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const p = (y * W + x) * 4, l = .9 + .16 * n(x / 30, y / 30) + .06 * (r() - .5); for (let c = 0; c < 3; c++) im.data[p + c] *= l; } g.putImageData(im, 0, 0);
-  return new MeshStandardMaterial({ map: texture(g), bumpMap: texture(b, false), bumpScale: 4, roughness: 1 });
+  return new MeshStandardMaterial({ map: texture(g), bumpMap: texture(b, false, RedFormat), bumpScale: 4, roughness: 1 });
 }
 
 export function build(ctx, scene = false, M = {}) {

@@ -1,5 +1,5 @@
 // Worn limestone of the court's flags (grain, veins, pits, foot-polished patches; no joints: each flag is modelled) and the earth between them.
-import { MeshStandardMaterial } from 'three';
+import { MeshStandardMaterial, RGFormat } from 'three';
 import { rng, noise2 } from '../../../tex.js';
 import { canvas, texture } from './canvas.js';
 
@@ -13,7 +13,7 @@ function relief(h, w, amount) {
     const p = (y * w + x) * 4, dx = (h[y * w + (x + w - 1) % w] - h[y * w + (x + 1) % w]) * amount, dy = (h[((y + 1) % w) * w + x] - h[((y + w - 1) % w) * w + x]) * amount, l = 127 / Math.sqrt(1 + dx * dx + dy * dy);
     d[p] = 128 + dx * l; d[p + 1] = 128 + dy * l; d[p + 2] = 128 + l; d[p + 3] = 255;
   }
-  g.putImageData(im, 0, 0); return texture(g, false);
+  g.putImageData(im, 0, 0); return texture(g, false, RGFormat);
 }
 export function wornFlag(base = [205, 187, 168], { cracks = 1, mottle = 1 } = {}) {
   // every noise repeats exactly once per tile, so no seam shows inside a flag

@@ -1,7 +1,7 @@
 // Courtyard brick: the pale buff brick of the wing piers and spandrels, in fine courses with pale lime joints
 // (finish `courtBrick`), and the zigzag (chevron) brick that fills the panel round each arch head (`courtChevron`).
 // One 4 m tile of each, colour + normal, drawn brick by brick.
-import { MeshStandardMaterial } from 'three';
+import { MeshStandardMaterial, RGFormat } from 'three';
 import { rng, noise2 } from '../../../tex.js';
 import { canvas, texture } from './canvas.js';
 
@@ -60,7 +60,7 @@ function draw(chevron, seed) {
     nm.data[p] = 128 + dx * l; nm.data[p + 1] = 128 + dy * l; nm.data[p + 2] = 128 + l; nm.data[p + 3] = 255;
   }
   a.putImageData(im, 0, 0); b.putImageData(nm, 0, 0);
-  return { map: texture(a), normalMap: texture(b, false) };
+  return { map: texture(a), normalMap: texture(b, false, RGFormat) };
 }
 
 export function courtBrick(chevron = false) {

@@ -2,6 +2,10 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-26: sheets of numbers in half or a quarter of the memory
+- **Changed:** glow, roughness and relief stood in pictures of four channels of which one or two are read; now only those are kept (`RedFormat`, `RGFormat`). Textures on the emulated phone 230 to 194 MB, at most 266 to 229.
+- **Checked:** the same views of both versions point by point, phone by day and desktop by night, six each: equal but for birds. Nothing new was built, so no review.
+
 ## 2026-12-24: the shadows go with the sun
 - The light that throws the shadows stands where the real sun stands at the clock's hour, by night the moon (`src/lib/sun-light.js`); between the last sun and the night the sky's own light opens a little. Before, it stood still at bearing 112, 35 up.
 - The scene opens on 2 April at 08:50, when the real sun stands just there. The view looks north, so the sun is no longer drawn turned round into the picture (`exact: 'sun'`): it stands behind the right shoulder, where the front is lit from.

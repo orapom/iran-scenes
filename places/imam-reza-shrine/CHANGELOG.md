@@ -4,6 +4,11 @@ One entry per round of work, newest first. Add the entry in the same commit as t
 Times are from the build logs in `briefs/`; which pass went into which commit is inferred from the commit times and
 the files each commit adds. The scene had no uncommitted changes when this folder was made.
 
+## 2026-12-26: sheets of numbers in half or a quarter of the memory
+- **Changed:** glow, roughness and relief stood in pictures of four channels of which one or two are read; now only those are kept (`RedFormat`, `RGFormat`). Textures on the emulated phone 909 to 570 MB, at most 1008 to 700.
+- **Checked:** the same views of both versions point by point, phone by day and desktop by night, six each: equal but for birds. Nothing new was built, so no review.
+- **Left:** still far over 256 MB: the painted fronts, each a sheet of its own.
+
 ## 2026-12-25: rooms keep their own light
 - The halls round the tomb, worked out from the plan's walls and doors; before sunset silver and marble turned orange, in the blue hour the people turned blue. The rooms and their openings: `rooms.js` in the scene's folder, used by the shared sky (`src/lib/sky/rooms.js`).
 - Reviewed by: two blind Opus 5.6 judges, live beside new (light and colour only); the new one better in every pair, a court unchanged.

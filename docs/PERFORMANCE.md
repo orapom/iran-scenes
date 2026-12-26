@@ -38,6 +38,8 @@ A place may grow with every pass; **the time to its first picture must not.** Th
 - [ ] **As fine as they are seen**: decide points per metre from the nearest a visitor can stand. Full size only near, smaller levels beyond. **[phone]** (Persepolis: 1,114 to at most 121 MB during the run)
 - [ ] A small tile that repeats plus a mask for wear and dirt instead of one large sheet for a wall; one sheet shared by all who use that stone. Joints and wear must not show the repeat. **[expected]**
 - [ ] Inscriptions, carpets and other single works keep their full detail near by: save on what nobody can see, not on them.
+- [ ] **A sheet of numbers keeps only the channels the shader reads**: bump, glow, a mask: `texture.format = RedFormat` (a quarter); a normal map, or glow and roughness: `RGFormat` (half; three.js works out a normal's third number, but a shader text of your own that reads `normalMap` must do so itself). The canvas stays as it is.
+  Phones never make such sheets small, so this is the only saving there. **[measured]** (Imam Reza 909 to 570 MB, Golestan 230 to 194, the Arg 221 to 175; the same picture)
 - [ ] Shadow pictures hold depth only (`target.userData = { depthOnly: true }`). **[measured]** (1,177 to 675 MB)
 - [ ] The sun's shadow map is 16 bits deep on phones: nothing to do (`src/fit.js`), if the light's bias is at least 6 / 65535 of its range. **[measured]** (34 MB less for a map of 4096; only hairlines at shadow edges differ, compared by day)
 

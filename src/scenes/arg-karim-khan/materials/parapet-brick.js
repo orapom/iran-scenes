@@ -2,7 +2,7 @@
 // patterns. `lozenge` (wings, east range): a stepped lozenge filled with a checker of half-bricks, one every eight
 // half-bricks, joined below by diagonal lines of small pockets (r0327, r0481). `lattice` (over the talars): a finer
 // net of diagonal slits (r0102, r0395). One tile is TILE lozenges wide and the full height of the parapet.
-import { MeshStandardMaterial, RepeatWrapping } from 'three';
+import { MeshStandardMaterial, RepeatWrapping, RedFormat } from 'three';
 import { rng, noise2 } from '../../../tex.js';
 import { canvas, texture } from './canvas.js';
 
@@ -75,7 +75,7 @@ export function parapetBrick(kind = 'lozenge') {
     for (let c = 0; c < 3; c++) im.data[p + c] *= l;
   }
   g.putImageData(im, 0, 0);
-  const map = texture(g), bumpMap = texture(b, false);
+  const map = texture(g), bumpMap = texture(b, false, RedFormat);
   map.wrapS = bumpMap.wrapS = RepeatWrapping; map.anisotropy = 8;
   return new MeshStandardMaterial({ map, bumpMap, bumpScale: 2.2, roughness: 1 });
 }

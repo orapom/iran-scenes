@@ -5,7 +5,7 @@
 // with the plate texture (tone, polish and seams per plate) and, at night, the floodlights: a warm wash that is
 // strongest low on each surface and on the faces turned to the courtyard, as the photos show.
 import {
-  Scene, Mesh, SphereGeometry, ShaderMaterial, BackSide, PMREMGenerator, MeshStandardMaterial, Color, Vector3,
+  Scene, Mesh, SphereGeometry, ShaderMaterial, BackSide, PMREMGenerator, MeshStandardMaterial, Color, RGFormat, Vector3,
 } from 'three';
 
 export function environments(renderer, sunDir) {
@@ -76,6 +76,7 @@ export function environments(renderer, sunDir) {
 // `tex` is the plate texture (tint in RGB, roughness in A) repeating every `metres`; UVs come from the
 // geometry (scaled by `rep`). U carries uLamp (0 by day, 1 by night) and the flood colour.
 export function goldMaterial(U, tex, env, o = {}) {
+  if (o.data) o.data.format = RGFormat;   // only glow and roughness are read
   const m = new MeshStandardMaterial({
     color: new Color(o.color ?? 0xe9b864), metalness: 1, roughness: o.rough ?? 0.26,
     map: tex ? tex.map : null, normalMap: tex ? tex.normalMap : null, envMap: env.day, envMapIntensity: o.env ?? 1.15,
