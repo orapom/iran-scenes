@@ -2,6 +2,12 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-26: lighter for phones, the picture the same
+- **Shaders before the first picture:** 179 to 61 (counted on the phone emulation). What differs between like leaves, barks and walls (sway, gloss, grain of the mottling) is a uniform now, not shader text (`context.js`, `forest.js`, `foliage/card.js`): 93 to 61; the pool shows things with the screen's own shaders (shared, `src/mirror-programs.js`): 179 to 93. First picture 23.8-25.8 s to 17.7-21.0 s, emulated, two runs each, noisy.
+- **The build in steps:** kind by kind and part by part; longest step 6.7 to 1.3 s with the processor slowed six times.
+- **Checked:** the same views before and after on a phone by day and night, on a desktop, and in 1891: equal but for a bird; all shapes of both states equal by checksum. Nothing new was built, so no review: Codex not asked.
+- **Left:** what was left in round 13.
+
 ## 2026-12-23 (13): the view of the old print: tall palms, grey crooked pomegranates; ribs of the hall
 A small round after review 15; only the state of 1891, today's garden was not touched.
 - **Palms before the house:** 14 to 15 m instead of 11 to 14 (each up to 8 % more or less), only the short one on the right keeps its height, as its head shows in the print; the orange leaves over the camera hang lower in the middle, to about the top third of the picture. The trunks now run up behind the leaves as in kitlv-81838; the tips of a few far fronds still show under them.

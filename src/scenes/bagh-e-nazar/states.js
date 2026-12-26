@@ -25,5 +25,6 @@ import { build as oldLand } from './old-land.js';
 import { build as oldFields } from './old-fields.js';
 
 const gather = (parts) => ({ parts, floors: parts.flatMap((p) => p.userData.floors || []), solids: parts.flatMap((p) => p.userData.solids || []), posts: parts.flatMap((p) => p.userData.posts || []), levels: parts.flatMap((p) => p.userData.levels || []) });
-export const today = (ctx) => { const t = gather([paving, pool, beds, lamps, furniture, building, playground, statuePool, mural, walls, town, flats, planter, cat, bank, fronts, neighbours, poles].map((b) => b(ctx))); t.benches = t.parts[4].userData.benches; return t; };
-export const complete = (ctx) => gather([oldGarden, mansion, (c) => entrance(c, true), beasts, oldLand, oldFields].map((b) => b(ctx)));
+function* each(makers, ctx) { const parts = []; for (const b of makers) { parts.push(b(ctx)); yield; } return parts; }   // one part a step
+export function* today(ctx) { const t = gather(yield* each([paving, pool, beds, lamps, furniture, building, playground, statuePool, mural, walls, town, flats, planter, cat, bank, fronts, neighbours, poles], ctx)); t.benches = t.parts[4].userData.benches; return t; }
+export function* complete(ctx) { return gather(yield* each([oldGarden, mansion, (c) => entrance(c, true), beasts, oldLand, oldFields], ctx)); }

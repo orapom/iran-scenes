@@ -19,12 +19,12 @@ import { outlineOf } from './bagh-e-nazar/layout.js';
 
 const HEADING = 232;                                             // the set view looks south-west down the avenue
 
-function build(ctx) {
+function* build(ctx) {   // stops at each yield: the page goes on while the garden is made
   const t0 = performance.now(), ms = {}, lap = (k) => { ms[k] = Math.round(performance.now() - t0); }, { scene, renderer, lights } = ctx, S = shared(ctx), old = S.era === 'complete';
   scene.fog = new FogExp2(0xffffff, 0.00014); ctx.camera.near = 0.12; ctx.camera.far = 60000;
-  const F = new Forest(S); plant(F, S.era); lap('trees'); const G = ground(ctx), gr = grass(ctx), hills = mountains(ctx); lap('land');
-  const st = (old ? complete : today)({ ...ctx, slow: true }); lap('state'); S.drawPlan();
-  const life = new Group(), P = makePeople(people(S, st, heightAt)), B = makeBirdPreset('city', birds(S, ctx)); life.add(P.group, B.group); lap('life');
+  const F = new Forest(S); yield* plant(F, S.era); lap('trees'); const G = ground(ctx); yield; const gr = grass(ctx); yield; const hills = mountains(ctx); lap('land'); yield;
+  const st = yield* (old ? complete : today)({ ...ctx, slow: true }); lap('state'); S.drawPlan(); yield;
+  const life = new Group(), P = makePeople(people(S, st, heightAt)); yield; const B = makeBirdPreset('city', birds(S, ctx)); life.add(P.group, B.group); lap('life');
   const parts = [hills, G, F.group, gr, ...st.parts]; scene.add(...parts, life); S.noMirror = [gr, G.userData.plain, ...st.parts.map((p) => p.userData.halo).filter(Boolean), ...F.group.children.filter((m) => m.userData.k === 'fill' || m.userData.k === 'fruit')];
   const hooks = parts.map(partHooks), works = st.parts.map((p) => p.userData.work).filter(Boolean);
 

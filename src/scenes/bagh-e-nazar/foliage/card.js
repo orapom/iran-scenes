@@ -1,7 +1,7 @@
 // Twigs as pictures. A `Cards` set holds the twigs or boughs of one crown at one level of detail; each has two cards of the leaf pictures: one that
 // holds its axis and turns about it towards the eye, one across its axis; as the eye goes round, one shrinks leaf by leaf and the other
 // grows, so none is ever seen on edge. From the air (uHigh) one looks into the crowns' shade: darker. Beside the eye the cards give way to real twigs (near.js).
-import { BufferGeometry, DoubleSide, Float32BufferAttribute, Int8BufferAttribute, MeshDepthMaterial, MeshLambertMaterial, RGBADepthPacking, Uint8BufferAttribute, Vector3 } from 'three';
+import { BufferGeometry, DoubleSide, Float32BufferAttribute, Int8BufferAttribute, MeshDepthMaterial, MeshLambertMaterial, RGBADepthPacking, Uint8BufferAttribute, Vector2, Vector3 } from 'three';
 import { atlas, COLS, ROWS, CELL, CELLS } from './atlas.js';
 import { WIND, fragment, vertex } from './shade.js';
 
@@ -39,23 +39,23 @@ const CUT = `vec2 px = vAt.xy * vec2(${COLS * CELL}.0, ${ROWS * CELL}.0), dx = d
   vec4 leafC = textureLod(uLeafC, vAt.xy, lod); float cut = leafC.a * (1.0 + lod * uFat);`;
 export function cardMaterials(S, looks, renderer) {
   const T = atlas(renderer), { gloss = 0.05, through = 0.5, sway = 0.05, bend = 0.35, tint = [1, 1, 1], fat = 0.22, soft = 0, hide = 1, sunk = 0.0, thru = [1.42, 1.62, 0.74], close = 0 } = looks; S.U.uNear ||= { value: null }; S.U.uHigh ||= { value: 0 }; S.U.uSun ||= { value: new Vector3(0.4, 0.8, 0.3) };
-  const U = { uLeafC: { value: T.colour }, uLeafN: { value: T.face }, uExt: { value: T.ext }, uSway: { value: sway }, uGloss: { value: gloss }, uThrough: { value: through }, uClose: { value: close }, uTint: { value: new Vector3(...tint) }, uThruCol: { value: new Vector3(...thru) }, uFat: { value: fat }, uSoft: { value: soft }, uHide: { value: hide } };
+  const U = { uLeafC: { value: T.colour }, uLeafN: { value: T.face }, uExt: { value: T.ext }, uSway: { value: sway }, uGloss: { value: gloss }, uThrough: { value: through }, uClose: { value: close }, uTint: { value: new Vector3(...tint) }, uThruCol: { value: new Vector3(...thru) }, uFat: { value: fat }, uSoft: { value: soft }, uHide: { value: hide }, uBend: { value: new Vector2(bend, sunk) } };
   // the leaves' edges are soft by coverage, which leaves the canvas a little transparent there: with black behind it nothing of the page shines through (keeping its alpha whole by blending doubled the frame time)
   if (renderer.domElement?.style) renderer.domElement.style.background = '#000';
   const m = new MeshLambertMaterial({ side: DoubleSide, alphaToCoverage: true }), d = new MeshDepthMaterial({ depthPacking: RGBADepthPacking, side: DoubleSide });
   m.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, S.U, U);
-    sh.vertexShader = vertex(sh.vertexShader, SIDES + 'varying vec3 vX, vU, vZ, vTone, vWp; varying vec2 vOpen;', PLACE + `
-      if (dot(V, Z) < 0.0) { Z = -Z; } vX = (viewMatrix * vec4(X, 0.0)).xyz; vU = (viewMatrix * vec4(U, 0.0)).xyz; vZ = (viewMatrix * vec4(normalize(mix(Z, O, ${bend.toFixed(2)})), 0.0)).xyz; wN = O; vWp = wP; vTone = aC.rgb * 2.0;
+    sh.vertexShader = vertex(sh.vertexShader, SIDES + 'uniform vec2 uBend; varying vec3 vX, vU, vZ, vTone, vWp; varying vec2 vOpen;', PLACE + `
+      if (dot(V, Z) < 0.0) { Z = -Z; } vX = (viewMatrix * vec4(X, 0.0)).xyz; vU = (viewMatrix * vec4(U, 0.0)).xyz; vZ = (viewMatrix * vec4(normalize(mix(Z, O, uBend.x)), 0.0)).xyz; wN = O; vWp = wP; vTone = aC.rgb * 2.0;
       #ifdef USE_INSTANCING_COLOR
         vTone *= instanceColor.rgb;
       #endif
-      float far = smoothstep(uShadow.z * 0.7, uShadow.z * 0.98, distance(c0.xz, uShadow.xy)); vOpen = vec2(aC.a, mix(1.0, smoothstep(-0.35, 0.6, dot(O, uSun)) * (0.35 + 0.65 * aC.a), max(far, ${sunk.toFixed(2)})));`);
+      float far = smoothstep(uShadow.z * 0.7, uShadow.z * 0.98, distance(c0.xz, uShadow.xy)); vOpen = vec2(aC.a, mix(1.0, smoothstep(-0.35, 0.6, dot(O, uSun)) * (0.35 + 0.65 * aC.a), max(far, uBend.y)));`);
     sh.fragmentShader = fragment(sh.fragmentShader, 'uniform sampler2D uLeafC, uLeafN; uniform float uFat, uSoft, uHigh; varying vec3 vAt, vX, vU, vZ, vTone; varying vec2 vOpen; varying float vCut;', `{ ${CUT}
       float a = (cut - vCut) / max(fwidth(cut), 0.02) + 0.5; a = mix(a, (leafC.a * 1.7 - (vCut - 0.42) * 2.4), uSoft * smoothstep(0.4, 1.6, lod)); if (a < 0.06) discard; diffuseColor.a = min(a, 1.0); vec4 f = textureLod(uLeafN, vAt.xy, lod); vec2 q = f.xy * 2.0 - 1.0; normalV = normalize(vX * q.x + vU * q.y + vZ * sqrt(max(0.05, 1.0 - dot(q, q))));
       diffuseColor.rgb = leafC.rgb * leafC.rgb * vTone * uTint * mix(vec3(1.0), vec3(0.5, 0.62, 0.55), uHigh); gOpen = f.z * vOpen.x; gThin = f.w; gSun = vOpen.y; }`).replace('#include <alphatest_fragment>', '');
   };
-  m.customProgramCacheKey = () => `bnz-card-${bend}-${sunk}`;
+  m.customProgramCacheKey = () => 'bnz-card';
   d.onBeforeCompile = (sh) => { Object.assign(sh.uniforms, S.U, U); sh.vertexShader = vertex(sh.vertexShader.replace('#include <beginnormal_vertex>', '').replace('#include <begin_vertex>', '#include <beginnormal_vertex>\n#include <begin_vertex>'), SIDES, PLACE); sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uLeafC; uniform float uFat; varying vec3 vAt; varying float vCut;').replace('#include <map_fragment>', `{ ${CUT} if (cut < vCut) discard; }`); };
   d.customProgramCacheKey = () => 'bnz-card-depth'; return { card: m, cardDepth: d, uniforms: U };
 }

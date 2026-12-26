@@ -47,12 +47,12 @@ export function oldTrees() {
   o.push({ x: PRINT[0] - 2.9, z: PRINT[1] + 0.5, s: 1.22, kind: 2 }, { x: PRINT[0] + 5.4, z: PRINT[1] + 1.2, s: 1.24, kind: 0 });
   return { o, k, p, d };
 }
-export function plant(F, era) {
+export function* plant(F, era) {   // (stops after each kind, so that the page goes on meanwhile)
   const S = F.S,     // n: its number, by which the grass under it is worn or not (context.js); trees added or gone later do not shift the others' numbers
     crown = (L, w, gone = 0) => { for (const t of L) if (t.gone) S.crownNo++; else S.crowns.push({ x: t.x, z: t.z, r: w * t.s * (t.w || 1), n: t.late ? 0 : S.crownNo++ }); S.crownNo += gone; };
   if (era === 'complete') {
-    const T = oldTrees(); F.add({ kinds: orange.kinds(era), looks: { ...orange.looks, bark: 'oldorange', shade: 0.22, card: { ...orange.looks.card, name: 'old-orange', through: 0.4, close: 0 } } }, T.o, 1); F.add({ kinds: bakraei.kinds(), looks: bakraei.looks }, T.k, 2); F.add({ kinds: pomegranate.kinds(), looks: pomegranate.looks }, T.p.map((t, j) => ({ ...t, kind: t.kind ?? j % 3 })), 3); F.add({ kinds: palm.kinds(era), looks: { ...palm.looks, above: 0.7 } }, [...T.d, ...palms()], 4);
-    F.add({ kinds: bough.kinds(), looks: bough.looks }, [{ x: PRINT[0], z: PRINT[1], s: 1, y: 0, rot: 0, straight: true }], 5);
+    const T = oldTrees(); yield F.add({ kinds: orange.kinds(era), looks: { ...orange.looks, bark: 'oldorange', shade: 0.22, card: { ...orange.looks.card, name: 'old-orange', through: 0.4, close: 0 } } }, T.o, 1); yield F.add({ kinds: bakraei.kinds(), looks: bakraei.looks }, T.k, 2); yield F.add({ kinds: pomegranate.kinds(), looks: pomegranate.looks }, T.p.map((t, j) => ({ ...t, kind: t.kind ?? j % 3 })), 3); yield F.add({ kinds: palm.kinds(era), looks: { ...palm.looks, above: 0.7 } }, [...T.d, ...palms()], 4);
+    yield F.add({ kinds: bough.kinds(), looks: bough.looks }, [{ x: PRINT[0], z: PRINT[1], s: 1, y: 0, rot: 0, straight: true }], 5);
     crown(T.o, 3); crown(T.k, 2); crown(T.p, 1.4); return;
   }
   // the plots' crowns nearly touch, as the aerial shows; the avenue rows and the trees about the pool keep the size the photos give them
@@ -70,8 +70,8 @@ export function plant(F, era) {
   T.k = T.k.map((t) => ({ ...t, tall: 0.86 + 0.3 * own(t, 3) }));
   // the pair behind the pool are the two old ragged forms, those by the building the closed one
   const c = N.c.map((t) => (t.own ? t : { ...t, tall: t.j === 1 ? 1.11 : 1, kind: t.j < 2 ? t.j : Math.abs(t.z + 65) < 3 ? 2 : t.j % 3 }));
-  F.add({ kinds: orange.kinds(era), looks: orange.looks }, T.o, 1); F.add({ kinds: bakraei.kinds(), looks: bakraei.looks }, T.k, 2); F.add({ kinds: cypress.kinds(), looks: cypress.looks }, c, 3); F.add({ kinds: pine.kinds(), looks: pine.looks }, T.p, 4);
-  F.add({ kinds: eucalyptus.kinds(), looks: eucalyptus.looks }, T.e, 5); F.add({ kinds: broadleaf.kinds(), looks: broadleaf.looks }, T.b, 6); F.add({ kinds: palm.kinds(era), looks: palm.looks }, T.d, 7);
-  F.add({ kinds: beds.kinds(), looks: beds.looks }, beds.places(), 8);
+  yield F.add({ kinds: orange.kinds(era), looks: orange.looks }, T.o, 1); yield F.add({ kinds: bakraei.kinds(), looks: bakraei.looks }, T.k, 2); yield F.add({ kinds: cypress.kinds(), looks: cypress.looks }, c, 3); yield F.add({ kinds: pine.kinds(), looks: pine.looks }, T.p, 4);
+  yield F.add({ kinds: eucalyptus.kinds(), looks: eucalyptus.looks }, T.e, 5); yield F.add({ kinds: broadleaf.kinds(), looks: broadleaf.looks }, T.b, 6); yield F.add({ kinds: palm.kinds(era), looks: palm.looks }, T.d, 7);
+  yield F.add({ kinds: beds.kinds(), looks: beds.looks }, beds.places(), 8);
   crown(T.o, 2.05); crown(T.k, 2); crown(T.c, 1.8, 1); crown(T.p, 3); crown(T.e, 3.6); crown(T.b, 4.2);
 }
