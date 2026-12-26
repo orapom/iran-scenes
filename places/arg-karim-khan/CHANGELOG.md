@@ -1,5 +1,10 @@
 # Arg-e Karim Khan: changelog
 
+## 2026-12-26: the build in steps, the picture the same
+- **Changed:** the parts are made one after another with a stop between, so that the page goes on while it opens: longest step about 10.3 to 3.5 s with the processor slowed twice. The time to the first picture is not shorter for it.
+- **Checked:** every shape equal by checksum. Nothing new was built, so no review.
+- **Left:** that longest step is one part and could be cut inside; what was left in the pass before.
+
 ## 2026-12-24: the shadows go with the sun
 - The light that throws the shadows stands where the real sun stands at the clock's hour, by night the moon (`src/lib/sun-light.js`); between the last sun and the night the sky's own light opens a little. Before, it stood still at bearing 204, 33 up.
 - The scene opens on 22 December at 13:25, when the real sun stands just there: the opening picture, its colours and the tower's shadow on the wall are the same. The drawn sun and the sky were not touched.

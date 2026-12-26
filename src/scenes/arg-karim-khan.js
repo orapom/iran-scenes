@@ -67,26 +67,26 @@ export default {
   sitemap:()=>import('./arg-karim-khan/sitemap.js'),
   label:{province:'فارس',city:'شیراز',place:'ارگ کریم‌خان'},
   sky:{date:'2026-12-22',time:'13:25'},   // it opens on the hour it was composed for: the winter sun in the south-south-west, 33 degrees up
-  build(ctx) {
+  *build(ctx) {   // stops at each yield: the page goes on while the citadel is made
     const {scene,renderer,lights:{key,back,hemi}}=ctx;
     const params=new URLSearchParams(location.search), requested=params.get('view');
     const [pos,look,fov]=Object.hasOwn(views,requested)?views[requested]:views.street;
     const root=new Group(); root.name='Arg-e Karim Khan'; scene.add(root);
-    const night={value:0}, M=surfaces(night);
-    const solids=assembly(root,M);
-    root.add(eaves(ctx,courtRuns()),parapet(ctx,parapetRuns()),columns(ctx,talarColumns()),stepRails(ctx,WINGS),orosiInside(ctx,WINGS),
-      hashtiRibs(ctx,[0,6.05,53.1]),gatePlaque(ctx,basis(RANGES.east,0,3.52,-.3)));
+    const night={value:0}, M=surfaces(night); yield;
+    const solids=assembly(root,M); yield;
+    root.add(eaves(ctx,courtRuns()));yield;root.add(parapet(ctx,parapetRuns()));yield;root.add(columns(ctx,talarColumns()));yield;root.add(stepRails(ctx,WINGS));yield;root.add(orosiInside(ctx,WINGS));yield;
+    root.add(hashtiRibs(ctx,[0,6.05,53.1]));yield;root.add(gatePlaque(ctx,basis(RANGES.east,0,3.52,-.3)));
     // today's display, at the back of the first room south of the west talar
     const scene0=basis(RANGES.west,-WINGS.west.bays.find(b=>b.s===1&&b.j===1).u,FLOOR,-8.51);
-    root.add(awnings(ctx,WINGS),spandrelTiles(ctx,WINGS),lamps(ctx,true),tableau(ctx,scene0));
-    root.add(bathColumns(ctx,BATH_COLUMNS,M),bathRelief(ctx,true,M),bathBands(ctx,true,M));
-    const leaves=gateLeaves(ctx,true); root.add(leaves); solids.push(leaves);
-    for(const part of [wideWindows,doorBays,carvedDado,talarWalls,roomVaults,roomWalls,roomDoors,passageCeilings]) { const o=part(ctx,WINGS,M); root.add(o); solids.push(o); }
-    const towers=towerInside(ctx,true); root.add(towers); const shut=Object.values(towers.userData.solids); solids.push(...shut.map(s=>s[0]));
+    root.add(awnings(ctx,WINGS));yield;root.add(spandrelTiles(ctx,WINGS));yield;root.add(lamps(ctx,true));yield;root.add(tableau(ctx,scene0));
+    root.add(bathColumns(ctx,BATH_COLUMNS,M)); yield; root.add(bathRelief(ctx,true,M));yield;root.add(bathBands(ctx,true,M));
+    const leaves=gateLeaves(ctx,true); root.add(leaves); solids.push(leaves); yield;
+    for(const part of [wideWindows,doorBays,carvedDado,talarWalls,roomVaults,roomWalls,roomDoors,passageCeilings]) { const o=part(ctx,WINGS,M); root.add(o); solids.push(o); yield; }
+    const towers=towerInside(ctx,true); root.add(towers); yield; const shut=Object.values(towers.userData.solids); solids.push(...shut.map(s=>s[0]));
     const storey=(k,i)=>towers.userData.floors[k][i];
-    const flags=courtFlags(ctx,true,M), plaza=plazaPaving(ctx,true,M), pit=footingPit(ctx,true,M); root.add(flags,plaza,pit); solids.push(pit.getObjectByName('Pit wall'),pit.getObjectByName('Lamp boxes'));
-    const posts=garden(root,M);
-    const lanterns=lanternPosts(ctx,LANTERNS), things=furniture(ctx,{seats:SEATS,bins:BINS,bollards:BOLLARDS},M), planting=squarePlanting(ctx,true,M); root.add(lanterns,things,planting,squarePeople(ctx,true));
+    const flags=courtFlags(ctx,true,M); yield; const plaza=plazaPaving(ctx,true,M); yield; const pit=footingPit(ctx,true,M); yield; root.add(flags,plaza,pit); solids.push(pit.getObjectByName('Pit wall'),pit.getObjectByName('Lamp boxes'));
+    const posts=garden(root,M); yield;
+    const lanterns=lanternPosts(ctx,LANTERNS), things=furniture(ctx,{seats:SEATS,bins:BINS,bollards:BOLLARDS},M); yield; const planting=squarePlanting(ctx,true,M); yield; root.add(lanterns,things,planting,squarePeople(ctx,true)); yield;
     posts.push(...lanterns.userData.posts,...things.userData.posts,...planting.userData.posts);
     // The low rims are within a single step. Keep feet out of the basins
     // while allowing the rest of the paving to be explored.
@@ -106,8 +106,8 @@ export default {
     const tex=surround.geometry.attributes.uv;
     for(let i=0;i<tex.count;i++) tex.setXY(i,50*tex.getX(i),58*tex.getY(i));
     surround.position.y=-1.3; scene.add(surround);
-    const cars=townCars(ctx), lamps2=townLamps(ctx), trees2=townTrees(ctx); posts.push(...cars.userData.posts,...lamps2.userData.posts,...trees2.userData.posts);
-    root.add(townBuildings(ctx),townStreets(ctx),trees2,lamps2,cars,townNear());   // beyond the paved square
+    const cars=townCars(ctx); yield; const lamps2=townLamps(ctx), trees2=townTrees(ctx); yield; posts.push(...cars.userData.posts,...lamps2.userData.posts,...trees2.userData.posts);
+    root.add(townBuildings(ctx)); yield; root.add(townStreets(ctx),trees2,lamps2,cars,townNear()); yield;   // beyond the paved square
     const cold=new Color(0x8ca6d7);
     ctx.camera.near=.12; ctx.camera.far=2000; ctx.camera.updateProjectionMatrix();
     scene.fog.near=90; scene.fog.far=530;
