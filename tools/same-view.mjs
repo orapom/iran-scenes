@@ -22,7 +22,7 @@ for (const [k, base] of [a, b].entries()) {
   const shoot = async (g) => p.evaluate(async ({ g, s }) => {
     const v = window.__view, e = v.explore; if (g) { if (e.state !== 'on') await e.start(); e.goto(g.pos, g.yaw || 0, g.pitch || 0, { fly: g.fly, level: g.level }); const t = performance.now(), x = g.pos[0], z = g.pos[2] ?? g.pos[1]; while (performance.now() - t < 60000 && Math.hypot(e.at().p.x - x, e.at().p.z - z) > 6) await new Promise((r) => setTimeout(r, 100)); }   // (a far part may have to come first)
     const t = performance.now(); while (performance.now() - t < s * 1000) { v.frame(); await new Promise((r) => setTimeout(r, 30)); }
-    let had = -1, since = performance.now(); const from = since; while (performance.now() - since < 4000 && performance.now() - from < 90000) { let n = 0; v.scene.traverse(() => n++); if (n !== had) { had = n; since = performance.now(); } v.frame(); await new Promise((r) => setTimeout(r, 30)); }   // (parts still coming: until nothing more has come for 4 s)
+    let had = -1, since = performance.now(); const from = since; while (performance.now() - since < 4000 && performance.now() - from < 90000) { let n = 0; v.scene.traverse(() => n++); if (n !== had || window.__world?.busy) { had = n; since = performance.now(); } v.frame(); await new Promise((r) => setTimeout(r, 30)); }   // (parts still coming: until nothing more has come for 4 s and the scene's own late work, where it says so (__world.busy), is done)
     await Promise.race([v.ready, new Promise((r) => setTimeout(r, 20000))]); for (let i = 0; i < 30; i++) { v.frame(); await new Promise((r) => setTimeout(r, 30)); }
     v.frame(); return document.querySelector('canvas.scene3d').toDataURL('image/png');
   }, { g, s: settle });
