@@ -27,7 +27,7 @@ function note() { if (!r || r.done || r.phase === 'state') return; r.lived = per
 
 // before the scene: a run that was cut off is shown first
 export async function before(place) {
-  id = place + (q.get('fit') === '0' ? ' without the light layer' : ''); const last = read()[id];
+  id = place + (q.get('fit') === '0' ? ' without the light layer' : '') + (q.get('cook') === '1' ? ', cooked' : ''); const last = read()[id];
   // the switch of state opens a phone's page anew: the run goes on here (its last step, below)
   if (last && !last.done && last.phase === 'state' && Date.now() - last.state.at < 300000) { r = last; setInterval(note, 500); return; }
   if (last && !last.done && !auto) await card('این صحنه دفعهٔ پیش نیمه‌کاره بسته شد. لطفاً این متن را کپی کنید و بفرستید. · Last time this scene was cut off: please copy this text.', true);

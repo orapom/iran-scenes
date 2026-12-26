@@ -6,6 +6,7 @@ export { PLACES, byId } from './places.js';
 export { forPlace } from './lib/sky.js';   // a real sky for show(el, id, { sky: forPlace(byId(id), { date, time }) })
 import { mount, mountSoon, webglOK } from './engine.js';
 import { withExplore } from './explore.js';
+import { early, ready } from './cooked.js';
 
 // One line per built scene. Each loads only when asked for, so pages stay small.
 export const LOADERS = {
@@ -60,13 +61,13 @@ export const LOADERS = {
 export async function show(el, id, opts) {
   if (!LOADERS[id]) throw new Error(`no scene "${id}"`);
   if (!webglOK()) return null;
-  const mod = await LOADERS[id]();
+  early(id, opts); const mod = await LOADERS[id](), cooked = await ready(id, opts);   // (cooked sheets: only with ?cook=1 on a phone)
   // `soon`: made in slices, asleep, while another view goes on (null when soon.off() says it is not wanted any more)
   const make = (def) => (opts?.soon ? mountSoon(el, def, { ...opts, asleep: true }, opts.soon.off) : mount(el, def, opts));
   if (opts?.fixed) return make(mod.default);
   // explore mode (src/explore.js): `view.explore` is its controller for a scene that opts in, else null; { fixed: true } leaves it out
   const hook = {}, v = await make(withExplore(mod.default, hook)); if (!v) return null;
-  v.explore = hook.ctl || null;
+  v.explore = hook.ctl || null; cooked?.(v);
   if (v.explore) { const d = v.destroy; v.explore.zoomReset = () => v.setZoom(1); v.explore.frame = () => v.frame(); v.explore.tick = (p) => v.tick(p); v.destroy = () => { v.explore.dispose(); d(); }; }
   return v;
 }

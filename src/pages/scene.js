@@ -8,6 +8,7 @@
 // (true sun and moon places, even out of view); ?weather=<preset>&cover=0.6&wind=0.8... the weather (src/lib/weather.js). The time control, with its weather picker, is on the
 // bottom bar (./time-ui.js); the day/night button jumps to noon or 22:00.
 import { show, PLACES, byId, LOADERS, erasOf } from '../view.js';
+import { early } from '../cooked.js';
 import { where } from '../places.js';
 import { initialTheme, applyTheme, SUN, MOON } from './theme.js';
 import { mapOf as mapFrom } from './from.js';
@@ -28,7 +29,7 @@ const stage = document.getElementById('stage');
 const from = mapFrom(p), built = PLACES.filter((x) => x.built && LOADERS[x.id] && (from === 'dev' || x.home));
 if (from === 'home') built.sort((a, b) => a.lon - b.lon);   // as they stand there, west to east
 const i = built.findIndex((x) => x.id === id), prev = built[(i - 1 + built.length) % built.length], next = built[(i + 1) % built.length];
-const eras = await erasOf(id).catch((e) => { fail(e); throw e; });
+early(id); const eras = await erasOf(id).catch((e) => { fail(e); throw e; });
 // the state a page opens in: `opens` in places.js, else the scene's first one
 const first = eras ? (eras.includes(p.opens) ? p.opens : eras[0]) : undefined;
 let era = eras ? (eras.includes(q.get('era')) ? q.get('era') : first) : undefined;

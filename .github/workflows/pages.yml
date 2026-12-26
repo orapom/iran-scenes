@@ -17,6 +17,9 @@ jobs:
         run: node tools/check-places.mjs
         continue-on-error: true
       - run: npm run build
+      - name: The cooked sheets (branch `cooked`, one commit; src/cooked/README.md). Without them the scenes draw their sheets themselves
+        run: mkdir -p dist/cooked && git archive origin/cooked | tar -x -C dist/cooked
+        continue-on-error: true
       - uses: actions/upload-pages-artifact@v3
         with: { path: dist }
   deploy:

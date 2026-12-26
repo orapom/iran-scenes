@@ -122,4 +122,5 @@ function* build(ctx) {   // (a pause after each sheet and part: the engine opens
 export default {
   id: 'alaeddin-hossein-shrine', label: { province: 'فارس', city: 'شیراز', place: 'امامزاده سید علاءالدین حسین (ع)' }, build,
   sitemap: () => import('./alaeddin-hossein-shrine/sitemap.js'),
+  sheets: (ctx, name) => (name.startsWith('in-') ? inside(ctx).M[name.slice(3)] : shared(ctx).M[name]),   // asks for one drawn sheet by its name (src/cooked)
 };

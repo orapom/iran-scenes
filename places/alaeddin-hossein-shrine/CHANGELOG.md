@@ -2,6 +2,13 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-26: ready-made sheets for phones, on trial behind `?cook=1` (shared work, `src/cooked/README.md`)
+- **Nothing changes without `?cook=1`.** With it, on a phone that reads ASTC, 257 drawn sheets come ready made: small levels first (0.6 MB), larger ones by their size on the screen, at most 64 MB; near a wall the scene's own drawing takes over.
+- **Pictures:** 13 pairs, day and night, at 0.5, 3 and 15 m, three blind judges: never worse than today's phone picture, better in five pairs. Desktop: the same as before within the scene's own noise.
+- **Weight** (`tools/phone-weight.mjs`, slowed 6 times, no parallel compiling, busy machine, two runs each; live, then ready made): pictures on the card 441-455 MB, then 279-290 MB; sent 4.2-4.4 MB, then 9.2-10.3 MB; first picture at 1.5 Mbit/s 52 and 57 s, then 48 and 48 s; at 10 Mbit/s 33 and 34 s, then 24 and 27 s. The first step after the button is not sooner here (4.7-8.0 s, then 6.1-7.7 s): it does not wait for sheets any more since pass 29. Only a real phone can tell.
+- **How to try:** `/phone/`, this shrine, the lowest button («همان صحنه با نقش‌های آماده»), and the ordinary one beside it.
+- **Left:** a drawing changed after the cooking stays old with `?cook=1` until it is cooked again. The pack's large file (97 MB) is close to the 100 MB one file may have: split it before more sheets go in. It becomes the default only if the first step on the owner's phone falls by a third or more.
+
 ## 2026-12-26: pass 29, second step: the late parts in finer slices
 - The tomb, the great hall, the city, the cars and the trees, and the slowest beaten sheets (gilt doors, their pointed fields, the zarih's blue bands) are built slice by slice (`slices.js`); each was one stop before.
 - **On a phone page, slowed four times:** walking while the rest is built 7 to 8 pictures a second before, 15 to 17 now; longest stop 2.6 to 2.8 s before, 1.65 to 1.75 s now; first step 6.8 to 7.6 s.

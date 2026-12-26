@@ -3,7 +3,9 @@
 // Every server answers /__who with its folder, so a check script can ask too.
 import { createServer } from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
-import { extname, join, normalize } from 'node:path'; import { execFileSync } from 'node:child_process';
+import { gzipSync } from 'node:zlib'; import { extname, join, normalize } from 'node:path'; import { execFileSync } from 'node:child_process';
+// --gzip: scripts and pages go out packed, as on the real site (for measuring slow lines). A byte range (Range: bytes=a-b) is answered as there.
+const GZIP = process.argv.includes('--gzip'), packed = new Map(); if (GZIP) process.argv.splice(process.argv.indexOf('--gzip'), 1);
 const CHECK = process.argv.includes('--check'); if (CHECK) process.argv.splice(process.argv.indexOf('--check'), 1);
 const root = new URL(`../${process.argv[3] || 'dist'}/`, import.meta.url).pathname, port = Number(process.argv[2] || 8102);
 const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.jpg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp' };
@@ -17,6 +19,11 @@ createServer(async (req, res) => {
   let f = join(root, p);
   // (a busy machine runs out of open files for a moment: only a file that is really not there is a 404)
   const read = async (n = 0) => { try { if ((await stat(f)).isDirectory()) f = join(f, 'index.html'); return await readFile(f); } catch (e) { if (e.code === 'ENOENT' || n > 40) throw e; await new Promise((r) => setTimeout(r, 100)); return read(n + 1); } };
-  try { const b = await read(); res.writeHead(200, { 'content-type': types[extname(f)] || 'application/octet-stream', 'cache-control': 'no-store' }); res.end(b); }
+  try {
+    const b = await read(), head = { 'content-type': types[extname(f)] || 'application/octet-stream', 'cache-control': 'no-store', 'accept-ranges': 'bytes' }, r = /^bytes=(\d+)-(\d*)$/.exec(req.headers.range || '');
+    if (r) { const a = +r[1], e = Math.min(b.length - 1, r[2] ? +r[2] : Infinity); if (a > e) { res.writeHead(416, { 'content-range': `bytes */${b.length}` }); res.end(); return; } res.writeHead(206, { ...head, 'content-range': `bytes ${a}-${e}/${b.length}`, 'content-length': e - a + 1 }); res.end(b.subarray(a, e + 1)); return; }
+    if (GZIP && /^\.(html|js|css|json|svg)$/.test(extname(f)) && /gzip/.test(req.headers['accept-encoding'] || '')) { const n = (await stat(f)).mtimeMs; let z = packed.get(f); if (z?.n !== n) packed.set(f, z = { n, b: gzipSync(b, { level: 6 }) }); res.writeHead(200, { ...head, 'content-encoding': 'gzip' }); res.end(z.b); return; }
+    res.writeHead(200, head); res.end(b);
+  }
   catch { res.writeHead(404); res.end('not found'); }
 }).on('error', async (e) => { console.error(e.code === 'EADDRINUSE' ? `\nPORT ${port} IS TAKEN, NOTHING STARTED. It is held by ${await who() || 'an unknown program'}.\nA test on this port would look at THAT one. Take another port.\n` : e); process.exit(1); }).listen(port, '127.0.0.1', () => console.log(`http://localhost:${port}/`));
