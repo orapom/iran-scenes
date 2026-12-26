@@ -167,8 +167,8 @@ export function encoder(gl, G) {
     gl.bindBuffer(gl.PIXEL_PACK_BUFFER, buf); gl.bufferData(gl.PIXEL_PACK_BUFFER, 4096 * L, gl.STREAM_READ); gl.bindFramebuffer(gl.FRAMEBUFFER, fbo); G.call('framebufferTexture2D', gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, small, 0); gl.drawBuffers([gl.COLOR_ATTACHMENT0]); gl.readBuffer(gl.COLOR_ATTACHMENT0); gl.viewport(0, 0, 32, 32);
     for (let l = 0; l < L; l++) { gl.uniform1i(P.u('level'), l); gl.uniform2i(P.u('size'), Math.max(1, w >> l), Math.max(1, h >> l)); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.readPixels(0, 0, 32, 32, gl.RGBA, gl.UNSIGNED_BYTE, 4096 * l); } gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null);
     const f = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); gl.flush();
-    return () => {
-      if (gl.getSyncParameter(f, gl.SYNC_STATUS) !== gl.SIGNALED) return null; const d = new Uint8Array(4096 * L); gl.bindBuffer(gl.PIXEL_PACK_BUFFER, buf); gl.getBufferSubData(gl.PIXEL_PACK_BUFFER, 0, d); gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null); gl.deleteBuffer(buf); gl.deleteSync(f);
+    const t0 = performance.now(); return () => {
+      if (gl.getSyncParameter(f, gl.SYNC_STATUS) !== gl.SIGNALED || !(gl.__waits?.calm() ?? true) && performance.now() - t0 < 5000) return null; const d = new Uint8Array(4096 * L); gl.bindBuffer(gl.PIXEL_PACK_BUFFER, buf); gl.getBufferSubData(gl.PIXEL_PACK_BUFFER, 0, d); gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null); gl.deleteBuffer(buf); gl.deleteSync(f);
       let most = 0; for (let l = 0; l < L; l++) { let e = 0; for (let i = 0; i < 4096; i += 4) e += (d[l * 4096 + i] / 255 * 64) ** 2; most = Math.max(most, e / 1024); } return most ? 10 * Math.log10(65025 / most) : 99;
     };
   }

@@ -14,7 +14,8 @@ const AHEAD = 3, START = 1000, AGAIN = 1000, SLICE = 3, SOON = 4;   // shaders a
 // what makes another shader of the same material: how the object is drawn and what its geometry carries
 export const kind = (o) => `${o.isInstancedMesh ? 'i' : ''}${o.instanceColor ? 'c' : ''}${o.isBatchedMesh ? 'b' : ''}${o._colorsTexture ? 'c' : ''}${o.isSkinnedMesh ? 's' : ''}${o.isPoints ? 'p' : ''}${o.isSprite ? 'q' : ''}${o.receiveShadow ? 'r' : ''}${o.geometry ? Object.keys(o.geometry.attributes).join() + Object.keys(o.geometry.morphAttributes || {}).join() : ''}`;
 
-export function warmUp({ renderer, scene, camera, prepare = () => {} }) {   // prepare(object): what else is to change its materials does so first (the sky)
+export function warmUp({ renderer, scene, camera, prepare = () => {}, may = () => true }) {   // may(): false while the first picture is not there yet: what is hidden would go before it in the driver's queue (46 shaders, 5 s, 26 Dec 2026)
+     // prepare(object): what else is to change its materials does so first (the sky)
   const none = { stop() {}, info: () => null, ahead: () => Promise.resolve() };
   if (!renderer.properties || !renderer.getContext().getExtension('KHR_parallel_shader_compile')) return none;
   const seen = new WeakMap(), queue = [], making = [], ready = [], waiting = []; let raf = 0, timer = 0, dead = false, looks = 0, made = 0, ms = 0;
@@ -40,7 +41,7 @@ export function warmUp({ renderer, scene, camera, prepare = () => {} }) {   // p
     const t0 = performance.now();
     if (!document.hidden) {
       for (let i = making.length; i--;) if (!making[i].program) making.splice(i, 1); else if (making[i].isReady()) ready.push(...making.splice(i, 1));   // (no program: thrown away meanwhile)
-      const soon = waiting.some((w) => w.soon), most = soon ? SOON : AHEAD, slice = soon ? 12 : SLICE, any = ready.length;
+      const soon = waiting.some((w) => w.soon); renderer.getContext().__waits?.hurry(soon); const most = soon ? SOON : AHEAD, slice = soon ? 12 : SLICE, any = ready.length;
       do { if (ready.length) { const p = ready.pop(); if (p.program) { p.getUniforms(); p.getAttributes(); made++; } } } while (soon && ready.length && performance.now() - t0 < slice);   // (three.js asks for these on the first drawing)
       if (soon || !any) while (queue.length && making.length < most && performance.now() - t0 < slice) {
         const n = making.length, q = queue.shift(); try { begin(q); } catch (e) { console.warn('warm-up:', e); } if (making.length > n && !soon) break;
@@ -51,7 +52,7 @@ export function warmUp({ renderer, scene, camera, prepare = () => {} }) {   // p
     if (queue.length || making.length || ready.length) raf = requestAnimationFrame(step);
     else timer = setTimeout(again, Math.min(5000, AGAIN * (1 + looks / 20)));
   }
-  function again() { if (dead) return; looks++; prepare(scene); look(scene, true); raf = requestAnimationFrame(step); }
+  function again() { if (dead) return; if (!may()) { timer = setTimeout(again, START); return; } looks++; prepare(scene); look(scene, true); raf = requestAnimationFrame(step); }
   // a part made later (it may still be hidden, or not yet in the scene): before all else; kept when its shaders are there
   // (`soon`: someone is waiting for it, so more at a time)
   function ahead(o, soon) {

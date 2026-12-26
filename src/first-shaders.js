@@ -118,5 +118,5 @@ export function firstShaders({ renderer, scene }) {
     }
     one.children = []; plain.dispose(); into.dispose();
   }
-  return { stop, ahead };
+  return { stop, ahead, get done() { return done; } };
 }

@@ -16,26 +16,31 @@ export function shaderWait(canvas) {
 
 function stand(gl) {
   const own = {}; for (const k of [...NEEDS, 'linkProgram', 'deleteProgram', 'getExtension', 'getSupportedExtensions']) own[k] = gl[k];
-  const queue = new Set(), making = new Map(), batch = new Set(); let timer = 0, all = false, end = null;   // batch: given to the card together, one fence (end) behind them all
+  const queue = new Set(), making = new Map(), batch = new Set(), hasty = new Set(); let timer = 0, all = false, end = null, hurry = 0, hold = 0, began = 0, free = 0;   // batch: given to the card together, one fence (end) behind them all
     // queue: asked for, not linked yet; making: linked, its fence not passed yet
   function link(p) {
     queue.delete(p); own.linkProgram.call(gl, p); if (all) { batch.add(p); return; }
-    const f = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); gl.flush(); if (f) making.set(p, f);
+    const f = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); gl.flush(); if (f) { if (!making.size) began = performance.now(); making.set(p, f); }
   }
-  const passed = (p) => { const f = making.get(p); if (!f) return true; if (!gl.isContextLost() && gl.getSyncParameter(f, gl.SYNC_STATUS) !== gl.SIGNALED) return false; gl.deleteSync(f); making.delete(p); if (!all && !gl.isContextLost()) known(p); return true; };
+  const passed = (p) => { const f = making.get(p); if (!f) return true; if (!gl.isContextLost() && gl.getSyncParameter(f, gl.SYNC_STATUS) !== gl.SIGNALED) return false; gl.deleteSync(f); making.delete(p); if (!making.size) { const t = performance.now(); free = t + Math.min(250, t - began); } if (!all && !gl.isContextLost()) known(p); return true; };
   const known = (p) => { own.getProgramParameter.call(gl, p, gl.ACTIVE_UNIFORMS); };
   // the next ones are begun as those before are done, whether somebody asks or not
-  function on() { timer = 0; for (const p of [...making.keys()]) passed(p); if (gl.isContextLost()) { queue.clear(); return; } for (const p of queue) { if (making.size && !all) break; link(p); } if (queue.size) timer = setTimeout(on, 4); }
+  function on() { timer = 0; for (const p of [...making.keys()]) passed(p); if (gl.isContextLost()) { queue.clear(); return; } for (const p of queue) { if (!all && (making.size || performance.now() < hold || !hurry && performance.now() < free)) break; link(p); } if (queue.size) timer = setTimeout(on, 4); }
   function together() {
     if (!batch.size) return true; if (!end) { end = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); gl.flush(); if (end) return false; }
     if (end && !gl.isContextLost() && gl.getSyncParameter(end, gl.SYNC_STATUS) !== gl.SIGNALED) return false; if (end) gl.deleteSync(end); end = null; batch.clear(); return true;
   }
   const ready = (p) => (batch.has(p) ? together() : !queue.has(p) && passed(p));
-  gl.linkProgram = (p) => { if (making.has(p)) { gl.deleteSync(making.get(p)); making.delete(p); } queue.add(p); if (all) { if (end) { gl.deleteSync(end); end = null; } link(p); } else if (!making.size) link(p); else timer ||= setTimeout(on, 4); };
+  gl.linkProgram = (p) => { if (making.has(p)) { gl.deleteSync(making.get(p)); making.delete(p); } queue.add(p); if (all) { if (end) { gl.deleteSync(end); end = null; } link(p); } else if (!making.size && performance.now() >= hold && (hurry || performance.now() >= free)) link(p); else timer ||= setTimeout(on, 4); };
   gl.deleteProgram = (p) => { queue.delete(p); batch.delete(p); if (making.has(p)) { gl.deleteSync(making.get(p)); making.delete(p); } own.deleteProgram.call(gl, p); };
   for (const k of NEEDS) if (own[k] && k !== 'getProgramParameter') gl[k] = function (p, ...a) { if (queue.size && queue.has(p)) link(p); return own[k].call(gl, p, ...a); };
   gl.getProgramParameter = (p, k) => { if (k === DONE) return ready(p); if (queue.has(p)) link(p); return own.getProgramParameter.call(gl, p, k); };
   gl.getExtension = (n) => (n === NAME ? { COMPLETION_STATUS_KHR: DONE } : own.getExtension.call(gl, n));
   gl.getSupportedExtensions = () => { const l = own.getSupportedExtensions.call(gl); return l && [...l, NAME]; };
-  return { all(b) { all = b; if (b) for (const p of [...queue]) link(p); } };
+  return {
+    hurry(b, who = 'warm') { if (b) hasty.add(who); else hasty.delete(who); hurry = hasty.size; },   // somebody waits for shaders: no pause between two of them. Otherwise the card gets as long for the pictures as the last shader took (no picture comes while one is linked)
+    // somebody wants to read from the card, which waits for all that is being linked: true once nothing is; no new one is begun for the next `ms`
+    calm(ms = 60) { hold = performance.now() + ms; for (const p of [...making.keys()]) passed(p); return !making.size && !batch.size; },
+    all(b) { all = b; if (b) for (const p of [...queue]) link(p); },
+  };
 }

@@ -37,6 +37,7 @@ const REST = new WeakMap(); export const resting = (renderer) => { const until =
 function* idle(renderer, f, now = () => false, soon = () => false) {
   const gl = renderer.getContext(); let frame = 0, dry = 0, sync = null, timer = 0, end = false, n = 0;
   const drop = () => { if (sync) gl.deleteSync(sync); sync = null; }, rest = (on) => { if (on) REST.set(renderer, performance.now() + 150); else REST.delete(renderer); };
+  const calm = () => gl.__waits?.calm() ?? true, t0 = performance.now();   // (no shader is being linked: shader-wait.js; a reading would wait for it)
   const run = (ms) => { dry = 0; end = !!f(ms); };
   function look(k) {   // after a picture: is everything asked for done, before the next one begins?
     timer = 0; if (end || k !== frame) return;
@@ -47,8 +48,8 @@ function* idle(renderer, f, now = () => false, soon = () => false) {
   try {
     while (!end) {
       if (!gl.fenceSync || now()) { while (!f(Infinity)); break; }
-      if (soon()) { if (!mine || gl.getSyncParameter(mine, gl.SYNC_STATUS) === gl.SIGNALED) { run(12); if (end) break; } yield null; continue; }
-      drop(); frame++; clearTimeout(timer); timer = setTimeout(look, 0, frame);
+      if (soon()) { if ((!mine || gl.getSyncParameter(mine, gl.SYNC_STATUS) === gl.SIGNALED) && (calm() || performance.now() - t0 > 3000)) { run(12); if (end) break; } yield null; continue; }
+      if (dry > 2) calm(); drop(); frame++; clearTimeout(timer); timer = setTimeout(look, 0, frame);
       yield null;
       if (!end && ++dry > 12) { if (dry > 40) run(8); else if (dry % 14 === 13) { n = 0; rest(true); } }
     }
@@ -80,7 +81,8 @@ export function* shadersOf({ scene, renderer }, mat, cam, rt, soon) {
   const two = [new Mesh(g, mat), new InstancedMesh(g, mat, 1)], was = renderer.getRenderTarget();
   renderer.setRenderTarget(rt); try { for (const o of two) renderer.compile({ traverse: (f) => f(o), traverseVisible() {} }, cam, scene); } finally { renderer.setRenderTarget(was); }
   const P = [...(renderer.properties.get(mat).programs?.values() || [])];
-  for (let n = 0; n < 300 && P.some((p) => p.program && !p.isReady()); n++) yield false;
+  const W = renderer.getContext().__waits;
+  try { for (let n = 0; n < 300 && P.some((p) => p.program && !p.isReady()); n++) { W?.hurry(!!soon?.(), P); yield false; } } finally { W?.hurry(false, P); }
   yield* idle(renderer, () => { const p = P.pop(); if (p?.program) p.getUniforms(); return !P.length; }, undefined, soon);
   two[1].dispose(); g.dispose();
 }
