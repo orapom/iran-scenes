@@ -3,11 +3,20 @@
 // slowed twice (6 times until 26 Dec 2026: the owner's phone does the speed test of the processor as fast as this computer unslowed), and what a Mali card's driver does and this computer hides: no way to ask whether a shader is ready, and some 80 ms of the card's
 // queue for each shader linked, for which every read from the card waits. The graphics card is this computer's: its times only compare one build with another, they are not a phone's.
 //   node tools/phone-weight.mjs <base url> [ids, comma separated | all] [--cpu 2] [--link phone (each shader holds the card's queue 75 ms, as on the owner's phone, measured first on this computer as busy as it is; a number: so many steps; 0: nothing)] [--ratio 2.625] [--desk (1280 x 800, not slowed)] [--csv out.csv] [--shot folder] [--night] [--blocks (the calls of WebGL that held the page longest, by who called)] [--json out.json] [--query fit=0 (without the light layer) or cook=1 (drawn sheets fetched ready made, src/cooked/)] [--net 1.5 (a line of so many Mbit/s; serve with --gzip)]
+//   --points: each point of docs/PERFORMANCE.md that can be measured, ticked or not; --table docs/PERFORMANCE.md: the table of all scenes there; --from out.json: both from runs saved before with --json, nothing is run
 // Prints the text the phone page gives, and per scene the bytes over the net (gzip) and what is over the budget (src/numbers/budget.js).
-import { chromium } from 'playwright'; import { loadavg } from 'node:os'; import { gzipSync } from 'node:zlib'; import { writeFileSync, appendFileSync, mkdirSync, existsSync } from 'node:fs';
-import { runText } from '../src/numbers/store.js'; import { over } from '../src/numbers/budget.js'; import { PLACES } from '../src/places.js';
+import { chromium } from 'playwright'; import { loadavg } from 'node:os'; import { gzipSync } from 'node:zlib'; import { readFileSync, writeFileSync, appendFileSync, mkdirSync, existsSync } from 'node:fs';
+import { runText } from '../src/numbers/store.js'; import { over, points } from '../src/numbers/budget.js'; import { PLACES } from '../src/places.js';
 const argv = process.argv.slice(2), val = (k, d) => (argv.includes(k) ? argv.splice(argv.indexOf(k), 2)[1] : d), flag = (k) => argv.includes(k) && !!argv.splice(argv.indexOf(k), 1);
-const desk = flag('--desk'), night = flag('--night'), blocks = flag('--blocks'), keep = flag('--parallel'), more = val('--query', ''), line = +val('--net', 0), asked = val('--link', desk ? 0 : 'phone'), cpu = +val('--cpu', desk ? 1 : 2), ratio = +val('--ratio', desk ? 2 : 2.625), csv = val('--csv'), json = val('--json'), shot = val('--shot'), [base, which = 'all'] = argv;
+const list = flag('--points'), table = val('--table'), from = val('--from'), desk = flag('--desk'), night = flag('--night'), blocks = flag('--blocks'), keep = flag('--parallel'), more = val('--query', ''), line = +val('--net', 0), asked = val('--link', desk ? 0 : 'phone'), cpu = +val('--cpu', desk ? 1 : 2), ratio = +val('--ratio', desk ? 2 : 2.625), csv = val('--csv'), json = val('--json'), shot = val('--shot'), [base, which = 'all'] = argv;
+const tick = (id, r) => `${id}\n${points(r).map(([n, x, most, ok]) => `  [${ok == null ? '-' : ok ? 'x' : ' '}] ${n}: ${x ?? 'not measured'} (${most})`).join('\n')}`;
+// all scenes in one table: only what a scene misses is written out
+function write(all) {
+  const rows = Object.entries(all).map(([id, r]) => { const P = points(r).filter((p) => p[3] != null), no = P.filter((p) => !p[3]); return [no.length, `| ${id} | ${new Date(r.when).toISOString().slice(0, 10)} | ${P.length - no.length} of ${P.length} | ${no.map(([n, x]) => `${n} ${x}`).join('; ') || 'nothing'} |`]; }).sort((a, b) => a[0] - b[0]);
+  const f = readFileSync(table, 'utf8'), A = '<!-- table: tools/phone-weight.mjs --table -->', Z = '<!-- end of table -->', i = f.indexOf(A), j = f.indexOf(Z); if (i < 0 || j < 0) throw new Error(`${table} has no place for the table (${A} ... ${Z})`);
+  writeFileSync(table, `${f.slice(0, i + A.length)}\n| Scene | Measured | Kept | Missing |\n|---|---|---|---|\n${rows.map((q) => q[1]).join('\n')}\n${f.slice(j)}`);
+}
+if (from) { const all = JSON.parse(readFileSync(from, 'utf8')); if (table) write(all); if (list) for (const [id, r] of Object.entries(all)) console.log(tick(id, r)); process.exit(0); }
 if (!base) { console.log('node tools/phone-weight.mjs <base url> [ids|all]'); process.exit(2); }
 const ids = which === 'all' ? PLACES.filter((p) => p.built).map((p) => p.id) : which.split(','), all = {};
 if (shot) mkdirSync(shot, { recursive: true });
@@ -48,11 +57,11 @@ for (const id of ids) {
     await Promise.all(jobs); r.net = net; r.cpu = cpu; r.cooked = cooked; r.load = [load0, loadavg()[0]]; r.errors = errors; all[id] = r;
     if (shot) await p.screenshot({ path: `${shot}/${id}.jpg`, type: 'jpeg', quality: 80 });
     if (held) { const s = {}; for (const t of held.L) s[Math.floor(t / 5000) * 5] = (s[Math.floor(t / 5000) * 5] || 0) + 1; console.log('shaders linked per 5 s:', Object.entries(s).map(([a, n]) => `${a}s ${n}`).join(', ')); } if (held) for (const [k, [ms, n, most]] of held.B) console.log(`held ${Math.round(ms)} ms in ${n}, most ${Math.round(most)}: ${k}`);
-    console.log(runText(id, r)); const o = over(r); if (cooked) console.log(`cooked: ${cooked.sheets} sheets, ${(cooked.bytes / 1048576).toFixed(1)} MB of levels, at most ${((cooked.most || 0) / 1048576).toFixed(0)} MB on the card, ${cooked.own} drawn again near by`); console.log(`net ${(net / 1048576).toFixed(1)} MB, load ${r.load.map((x) => x.toFixed(0)).join('-')}${errors.length ? `, ERRORS ${errors.slice(0, 3).join(' | ')}` : ''}${o.length ? `\nover the budget: ${o.join('; ')}` : ''}\n`);
+    console.log(runText(id, r)); if (list) console.log(tick(id, r)); const o = over(r); if (cooked) console.log(`cooked: ${cooked.sheets} sheets, ${(cooked.bytes / 1048576).toFixed(1)} MB of levels, at most ${((cooked.most || 0) / 1048576).toFixed(0)} MB on the card, ${cooked.own} drawn again near by`); console.log(`net ${(net / 1048576).toFixed(1)} MB, load ${r.load.map((x) => x.toFixed(0)).join('-')}${errors.length ? `, ERRORS ${errors.slice(0, 3).join(' | ')}` : ''}${o.length ? `\nover the budget: ${o.join('; ')}` : ''}\n`);
     if (csv) { const f = r.phases, m = r.mem, h = 'id,when,cpu,load,net_mb,first_s,step_s,stop_ms,walk_ms,walk_p95,walk_js,walk_gpu,walk_draws,walk_ktris,open_gpu,stand_gpu,tex_mb,texmax_mb,buf_mb,bufmax_mb,targets_mb,heap_mb,heapmax_mb,programs\n'; if (!existsSync(csv)) writeFileSync(csv, h);
       const w = f.walking || f.opening, M = (x) => Math.round(x / 1048576), n = (x) => (x == null ? '' : +x.toFixed(1)); appendFileSync(csv, [id, new Date(r.when).toISOString().slice(0, 16), cpu, Math.round(r.load[1]), n(net / 1048576), n(r.first / 1000), n((r.step || 0) / 1000), Math.round(r.stop?.ms || 0), n(w.ms), n(w.p95), n(w.js), n(w.gpu), w.draws, Math.round(w.tris / 1000), n(f.opening.gpu), n(f.standing?.gpu), M(m.tex), M(m.texMax), M(m.buf), M(m.bufMax), M(m.rb), M(m.heap), M(m.heapMax), m.prog].join(',') + '\n'); }
   } catch (e) { bad++; console.log(id, 'could not be measured:', String(e).slice(0, 300)); }
   clearTimeout(stop); await b.close().catch(() => {});
 }
-if (json) writeFileSync(json, JSON.stringify(all));
+if (json) writeFileSync(json, JSON.stringify(all)); if (table) write(all);
 process.exit(bad ? 1 : 0);

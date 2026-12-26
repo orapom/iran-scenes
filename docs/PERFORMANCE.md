@@ -4,7 +4,8 @@ The owner, 26 Dec 2026: build it that way from the first line, check speed now a
 This is the list; how and why stands in [methods/speed.md](methods/speed.md). The way is yours to choose: if you find a better one that keeps the numbers and the picture, change the entry here.
 
 Marks: **[phone]** gain seen on a real phone, **[measured]** in our tests (computer, or a phone emulated), **[expected]** sound reasons, not proved here yet.
-First version, 26 Dec 2026: single runs mostly; it is tightened as the shared speed work goes on.
+Second version, 26 Dec 2026, after the shared speed work. Emulated figures come from a busy computer, one to three runs each: they show the direction, not the last tenth. **"Nothing to do"** means shared code does it already.
+Tick what can be measured: `node tools/phone-weight.mjs <base url> <id> --points`. The rest you tick by reading your own code.
 
 ## The one thought behind it
 A place may grow with every pass; **the time to its first picture must not.** The opening view has a budget of its own, and what is added elsewhere costs it nothing.
@@ -17,16 +18,18 @@ A place may grow with every pass; **the time to its first picture must not.** Th
 - [ ] List the **surfaces** (brick, plaster, tile, wood, cloth...) and plan a few materials for all of them, not one for each part.
 
 ### Building
-- [ ] `*build(ctx)` is a **generator** with `yield` between and inside parts, no step over some 8 ms at the desk. A plain `build` stops the page as long as it takes (12.6 s in one scene). **[measured]**
+- [ ] `*build(ctx)` is a **generator** with `yield` between and inside parts, no step over 0.5 s on a phone (aim: 8 ms at the desk). A plain `build` stops the page as long as it takes (12.6 s in one scene). It does not make the first picture come sooner, only the page stays alive. **[measured]** (Soltaniyeh's longest step 2.8 to 0.5 s, Kazerun's 13.2 to 1.8 s; shapes the same by checksum)
 - [ ] Order: opening view, then the first picture, then the nearest units; far ones when one comes near (`nearPart` in `src/parts.js`). **[measured]** (a jump 13.9 to 3.6 s)
 - [ ] What a scene starts by its own clock (a timer, a promise, a second WebGL context) says **`await ctx.shown`** first: before the first picture it stands in its way. **[measured]** (Bishapur 23.1 to 18.8 s, a phone emulated)
 - [ ] Late work in **short slices while somebody moves** (8 ms, then twice as long a rest). After a jump on the map only what stands there in a hurry, the rest slowly: slices of 90 ms gave 7 pictures a second. **[phone]**
+- [ ] Shaders nobody waits for come one in 1.2 s while somebody walks: nothing to do (`src/shader-wait.js`). It spreads them, it saves none: walking 34-42 to 48-52 pictures a second in one scene, no gain in another, jumps up to a fifth slower. Fewer shaders is what helps. **[measured]**
 - [ ] Heavy sums (levels of detail, floors, sheets) in a **worker**; the shared way is `src/beside.js`. `build()` waits for one only with `yield promise` (or `yield* B.all()`) where `ctx.soon` is true, else a view made in one go would hang. **[measured]**
 - [ ] **Look for work done again and again before anything else**: profile the build (`PLAIN=1 node tools/build.mjs <id>`), and ask of the dearest function how often it gets the same input. One outline remade for every point was 2 of 4.8 s in Kazerun. Workers gave a tenth of that. **[measured]**
 - [ ] Count waiting **by the clock, not in pictures**: a phone draws six a second while opening. **[measured]**
 
 ### Materials and shaders
-- [ ] Every shader costs a phone 56 to 93 ms. What differs between two like surfaces is a **number (uniform) or a picture, never shader text**. **[measured]** (390 to 250 in one scene)
+- [ ] Every shader costs a phone 56 to 93 ms. What differs between two like surfaces is a **number (uniform) or a picture, never shader text**. **[measured]** (390 to 250 in one scene; before the first picture 179 to 61 in Nazar, mirrors included, first picture 24-26 to 18-21 s)
+  Not to the end: in Persepolis, going from 224 to 186 by letting materials with different numbers share one made each picture 40 to 60 % dearer, as the numbers are sent anew at each change of material. Measure a picture too, not only the count.
 - [ ] The number of lamps stays **the same all day**: a lamp not needed gets intensity 0. Never toggle `visible` or `castShadow`. **[measured]**
 - [ ] Two-sided and transparent only where it must be; matt far things with the plain Lambert light. **[measured]** (Lambert)
 - [ ] A mirror (three's `Reflector`) draws the scene again: one where the place has one, kept while the eye rests. It asks for no shaders of its own any more (`src/mirror-programs.js`, nothing to do; a mirror made by hand gets twice the shaders). **[measured]** (a small garden: 165 to 85 shaders, first picture 25.4 to 16.3 s, emulated). Check: `node tools/check-mirrors.mjs <base url> <id>`.
@@ -36,6 +39,7 @@ A place may grow with every pass; **the time to its first picture must not.** Th
 - [ ] A small tile that repeats plus a mask for wear and dirt instead of one large sheet for a wall; one sheet shared by all who use that stone. Joints and wear must not show the repeat. **[expected]**
 - [ ] Inscriptions, carpets and other single works keep their full detail near by: save on what nobody can see, not on them.
 - [ ] Shadow pictures hold depth only (`target.userData = { depthOnly: true }`). **[measured]** (1,177 to 675 MB)
+- [ ] The sun's shadow map is 16 bits deep on phones: nothing to do (`src/fit.js`), if the light's bias is at least 6 / 65535 of its range. **[measured]** (34 MB less for a map of 4096; only hairlines at shadow edges differ, compared by day)
 
 ### Shapes
 - [ ] Keep the **index**: no `toNonIndexed()` before merging without need. **[measured]** (shapes about halved, with 16-bit normals)
@@ -67,12 +71,18 @@ Shared, in `src/numbers/budget.js` (warnings, not refusals), for an emulated pho
 | | at most |
 |---|---|
 | Textures, shapes, drawing targets | 256, 160, 64 MB |
-| Shaders | 120 (aim: 60 before the first picture) |
+| Shaders | 120 in all, 60 before the first picture |
 | Draws, triangles while walking | 300, 900,000 |
 | First picture | 15 s (aim: under 10) |
-| Longest stop | 0.7 s |
+| First step after "explore" | 10 s |
+| Longest step of the build | 0.5 s |
+| Longest stop after the first picture | 0.7 s |
+| Walking, and after a jump | at least 40 pictures a second |
+| Own work while walking | 8 ms a picture |
+| Reading from the card, whole run | 0.5 s |
+| Change of state: where one stands moves | 0.5 m at most |
 
-On the computer: about 6 ms a frame at 2560 x 1600 on an M3 Pro. No scene measured on a real phone holds all of these yet; they are where we are going.
+On the computer: about 6 ms a frame at 2560 x 1600 on an M3 Pro. No scene held all of these on a real phone when the list was written. They are set from what the lighter scenes keep in the emulation.
 
 ## C. Quality comes first
 - Nothing goes live whose picture is worse: near and far, day and night, both states, desktop and phone.
@@ -84,4 +94,59 @@ On the computer: about 6 ms a frame at 2560 x 1600 on an M3 Pro. No scene measur
 - Leaving out what is smaller than 2 pixels instead of 1: battlements of a far fortress vanished.
 - Hiding what stands behind low or open walls: visible things went missing.
 - A sharpness that changes in many steps while one moves: each change stops the picture.
+- Making corners equal by index in every scene: 5 % of the memory for 0.2 s of building. It pays only where shapes are made face by face, as in Persepolis.
+- A mirror given the screen's shaders without its own fog and background colours: the pool of one palace came out wrong. `tools/check-mirrors.mjs` finds it.
+- Putting a gain down after one scene: the pace of shaders while walking helped two of three. Measure more than one.
 - Sending a scene ready-made as large files: 43 s against 9 s to the first picture on a slow line. Small levels first is being tried.
+
+## E. All scenes: kept and missing
+An emulated phone (each shader 75 ms of the card, the processor slowed twice), **one run each on a computer that others used too**: a first picture can be off by half, memory and counts hardly. (The Arg gave 23.7 s here and 16.5 to 19.1 s in turn with its version before, which gave 17.2 to 22.8.) "Of" counts only what the run could measure.
+Written by `node tools/phone-weight.mjs --from runs.json --table docs/PERFORMANCE.md` (or `--table` with a run of `all`).
+<!-- table: tools/phone-weight.mjs --table -->
+| Scene | Measured | Kept | Missing |
+|---|---|---|---|
+| prophets-mosque | 2026-12-26 | 17 of 17 | nothing |
+| shahr-e-sukhteh | 2026-12-26 | 17 of 18 | longest step of the build 884 ms |
+| bagh-e-nazar | 2026-12-26 | 17 of 18 | longest step of the build 587 ms |
+| tomb-of-ferdowsi | 2026-12-26 | 16 of 17 | longest step of the build 1917 ms |
+| akbarieh-garden | 2026-12-26 | 16 of 17 | longest step of the build 1884 ms |
+| si-o-se-pol | 2026-12-26 | 16 of 17 | longest step of the build 843 ms |
+| dowlatabad-garden | 2026-12-26 | 16 of 17 | longest stop after the first picture 1350 ms |
+| lut-kaluts | 2026-12-26 | 16 of 17 | longest step of the build 1144 ms |
+| naqsh-e-rostam | 2026-12-26 | 17 of 18 | longest step of the build 717 ms |
+| narges-plain | 2026-12-26 | 10 of 11 | longest step of the build 754 ms |
+| dasht-e-barm | 2026-12-26 | 10 of 11 | longest step of the build 1574 ms |
+| saffron-fields | 2026-12-26 | 16 of 17 | triangles while walking 1249k |
+| pishkuh | 2026-12-26 | 16 of 17 | longest step of the build 2942 ms |
+| raffaello-wreck | 2026-12-26 | 10 of 11 | longest stop after the first picture 867 ms |
+| carrier-wreck | 2026-12-26 | 10 of 11 | longest step of the build 772 ms |
+| apadana-of-susa | 2026-12-26 | 17 of 18 | triangles while walking 2426k |
+| radkan-tower | 2026-12-26 | 15 of 17 | longest step of the build 1171 ms; triangles while walking 1106k |
+| masuleh | 2026-12-26 | 15 of 17 | longest step of the build 2617 ms; triangles while walking 3444k |
+| hormuz-island | 2026-12-26 | 15 of 17 | longest step of the build 919 ms; triangles while walking 1821k |
+| chogha-zanbil | 2026-12-26 | 16 of 18 | longest step of the build 978 ms; triangles while walking 1257k |
+| falak-ol-aflak | 2026-12-26 | 15 of 17 | longest step of the build 2391 ms; longest stop after the first picture 1047 ms |
+| taq-e-bostan | 2026-12-26 | 15 of 17 | longest step of the build 2411 ms; longest stop after the first picture 1033 ms |
+| soltaniyeh | 2026-12-26 | 15 of 17 | longest step of the build 571 ms; triangles while walking 1645k |
+| alamut-castle | 2026-12-26 | 16 of 18 | longest step of the build 933 ms; triangles while walking 990k |
+| kandovan | 2026-12-26 | 15 of 17 | longest step of the build 2216 ms; triangles while walking 1027k |
+| bishapur | 2026-12-26 | 16 of 18 | after a jump 29 pictures a second; triangles while walking 1256k |
+| baqi | 2026-12-26 | 16 of 18 | longest step of the build 1783 ms; moved by the change of state 1.64 m |
+| tang-e-tikab | 2026-12-26 | 14 of 17 | longest step of the build 4072 ms; longest stop after the first picture 1533 ms; after a jump 32 pictures a second |
+| saadabad-palace | 2026-12-26 | 14 of 17 | longest step of the build 1507 ms; longest stop after the first picture 1117 ms; shaders in all 121 |
+| golestan-palace | 2026-12-26 | 14 of 17 | longest step of the build 875 ms; longest stop after the first picture 1740 ms; textures 266 MB |
+| damavand | 2026-12-26 | 14 of 17 | longest step of the build 1065 ms; longest stop after the first picture 789 ms; triangles while walking 4708k |
+| persepolis-site | 2026-12-26 | 15 of 18 | longest stop after the first picture 1433 ms; after a jump 24 pictures a second; the page's own memory 2134 MB |
+| takht-e-soleyman | 2026-12-26 | 14 of 17 | longest step of the build 1697 ms; longest stop after the first picture 752 ms; triangles while walking 922k |
+| shapur-cave | 2026-12-26 | 15 of 18 | longest stop after the first picture 900 ms; after a jump 14 pictures a second; triangles while walking 1207k |
+| shazdeh-garden | 2026-12-26 | 14 of 17 | longest step of the build 1899 ms; longest stop after the first picture 867 ms; triangles while walking 1210k |
+| kazerun-bazaar | 2026-12-26 | 14 of 18 | shaders before it 62; longest step of the build 510 ms; own work while walking 13.4 ms; shapes 248 MB |
+| bayn-al-haramayn | 2026-12-26 | 13 of 17 | first picture 15.6 s; shaders before it 78; shaders in all 169; textures 293 MB |
+| sabalan | 2026-12-26 | 13 of 17 | shaders before it 63; longest step of the build 2071 ms; longest stop after the first picture 884 ms; triangles while walking 3693k |
+| arg-karim-khan | 2026-12-26 | 13 of 17 | first picture 23.7 s; shaders before it 66; longest step of the build 3649 ms; textures 302 MB |
+| imam-ali-shrine | 2026-12-26 | 13 of 17 | first picture 26.1 s; shaders before it 80; longest step of the build 2163 ms; shaders in all 141 |
+| nasir-al-mulk | 2026-12-26 | 11 of 17 | first picture 21.7 s; shaders before it 68; longest step of the build 3670 ms; longest stop after the first picture 1233 ms; textures 394 MB; reading from the card 1.3 s |
+| imam-reza-shrine | 2026-12-26 | 9 of 17 | first picture 27.6 s; shaders before it 76; longest step of the build 7550 ms; longest stop after the first picture 1217 ms; after a jump 37 pictures a second; shaders in all 147; textures 1008 MB; reading from the card 1 s |
+| masjid-al-haram | 2026-12-26 | 9 of 17 | first picture 23.1 s; shaders before it 94; longest step of the build 4451 ms; longest stop after the first picture 1153 ms; own work while walking 11.5 ms; triangles while walking 981k; shaders in all 182; reading from the card 1.1 s |
+| alaeddin-hossein-shrine | 2026-12-26 | 6 of 17 | first picture 16.7 s; shaders before it 95; longest step of the build 1047 ms; longest stop after the first picture 885 ms; walking 26 pictures a second; after a jump 18 pictures a second; own work while walking 11.8 ms; shaders in all 239; textures 468 MB; the page's own memory 747 MB; reading from the card 0.7 s |
+<!-- end of table -->
