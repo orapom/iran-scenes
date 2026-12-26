@@ -29,7 +29,7 @@ What changes at night (real lighting from night photos).
 What still differs from the photos.
 
 ## Frame time
-Measured ms (machine, resolution, `?debug=1`), start-up ms.
+Measured ms (machine, resolution, `?debug=1`), start-up ms. On a phone: the run of `tools/phone-weight.mjs`, and which points of `docs/PERFORMANCE.md` are still open.
 
 ## History of the place
 A short history with sources (links).

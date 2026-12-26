@@ -23,6 +23,8 @@ shared flock and moon. The main page (`/`) shows those with `home: true` in `src
   spot would show them. Detail and realism are the point: the camera never moves far, so spend everything on that one frame. Check the
   reference photos often while building.
 - Frame budget ~6 ms on an M3 Pro at 2560×1600, measured; see `src/scenes/README.md`.
+- Build light from the first line and check speed after each part, computer and phone, quality never lower: the list is
+  `docs/PERFORMANCE.md` (owner, 26 Dec 2026).
 
 ## Standards for every place (from 22 Dec 2026; owner's rule, binding on every session and contributor)
 One repo holds everything; no work folders outside it. Every place, built or being built, has `places/<id>/`:

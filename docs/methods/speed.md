@@ -1,6 +1,6 @@
 # Speed, cost, and working beside others
 
-Budget and tools: [GUIDE.md](../GUIDE.md), chapter 10. How this book works: [METHODS.md](../METHODS.md).
+**The short list to build by: [PERFORMANCE.md](../PERFORMANCE.md).** Budget and tools: [GUIDE.md](../GUIDE.md), chapter 10. How this book works: [METHODS.md](../METHODS.md).
 
 ## The best way we know now
 
