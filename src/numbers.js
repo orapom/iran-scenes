@@ -14,6 +14,7 @@ import { split } from './numbers/opening.js';
 import { splitText, textOf } from './numbers/text.js';
 import { BUILD } from './numbers/build.js';
 import { arrived, change, other } from './numbers/state.js';
+import { ORDER } from './numbers/judge.js';
 import { watch } from './numbers/watch.js';
 import { full } from './numbers/full.js';
 import { begin, pairRun, pairText, pairTold, salted } from './numbers/pair.js';
@@ -32,7 +33,7 @@ function note() {
 }
 // twice a second: the short run writes itself down whole; the others, longer, only a sign of life (they write at each step, not while something is measured)
 const alive = () => { if (!r || r.done) return; if (r.full) { beat({ id, at: r.at, phase: r.phase, lived: performance.now() }); say(); } else if (pair) say(); else note(); };
-const say = (more) => { window.__measuring = { id, phase: r?.phase, at: r?.at, of: r?.steps?.length, hidden: document.hidden, lock: W.lock, ...more }; };
+const say = (more) => { window.__measuring = { id, phase: pair ? 'comparing' : r?.phase, at: pair ? pair.p.at : r?.at, of: pair ? ORDER.length : r?.steps?.length, hidden: document.hidden, lock: W.lock, ...more }; };
 const save = () => { if (r.phase !== 'state') { r.lived = performance.now(); canvas(); } r.sums = { ...M.sums }; write(id, r); say(); };
 
 // before the scene: a run that was cut off is shown first, or goes on

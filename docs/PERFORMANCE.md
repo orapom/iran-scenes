@@ -64,11 +64,17 @@ A place may grow with every pass; **the time to its first picture must not.** Th
 | After each new unit | frame time at the unit (`shot.mjs --gpu`), nothing else slower | `node tools/phone-weight.mjs <url> <id>`: what is over the budget |
 | After each pass | opening, a walk, three jumps, change of state, day and night; `tools/check-freeze.mjs` | the same run with `--csv docs/phone-weight.csv`, compared with the last row |
 | After a change for speed | `tools/same-view.mjs` old against new, and old against old for the noise | the same with `--phone`; two blind judges |
-| After a big step | | a real phone: `/phone/`, the text kept in the scene's log |
+| After a big step | | a real phone: `/phone/`, the text kept in the scene's log (short: two minutes; full: a tour over ten places of the site map) |
 
 - One run proves nothing: old and new in turn, several times. A scene may be faster in one figure and slower in another: write both down.
 - What a new unit adds to the **first picture** must be nothing. If it does, it was built too early.
 - Over the budget: mend it **in the same pass**. Later it costs a pass of its own.
+
+### The measuring pages (`/phone/`, `src/numbers/`, 27 Dec 2026)
+- **Short** (`?numbers=1`) and **full** (`&full=1`): opening split into fetching, script, shaders, sending, waiting; up to ten places that differ, each a jump timed from the tap, standing, turning, walking, looking up; flying, day and night, weather, map, the opening again (slower than at first: heat or memory), a place seen before, the other state. A page that dies goes on at the same step.
+- **Two ways in turn** (`&pair=cook`, `&pair=pace`): a trial of each, then A B B A, each run with shaders the phone has not kept. Called better only where the difference is larger than that between equal runs. A new comparison is one entry in `src/numbers/judge.js` (`WAYS`): the address that turns the other way on, and the figures that decide.
+- **By cable**: `node tools/phone-run.mjs <id> --kind full` opens one tab of our site in the phone's Chrome, waits and writes the figures to `.work/phone-runs/`; it never sees other tabs. `--local <port>` measures a build that is not published.
+- On an emulated phone: `node tools/phone-weight.mjs <url> <id> --query full=1` (or `--query "pair=pace&start=1"`).
 
 ### Limits
 Shared, in `src/numbers/budget.js` (warnings, not refusals), for an emulated phone:
