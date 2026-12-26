@@ -1,6 +1,6 @@
 // Rose-pink floral tiles (Nasir al-Mulk): cartouches of rose-pink and yellow flowers (the north iwan, the frieze bands)
 import { triMat } from './tri.js';
-import { groundTex } from '../tex/panels.js';
+import { groundTex } from '../tex/drawn.js';
 
 export const meta = {
   id: 'nasir-al-mulk/mat-pink-tile', name: { fa: 'کاشی گل‌سرخی', en: 'Rose-pink floral tiles' }, kind: 'material', place: 'nasir-al-mulk', made: 'code',

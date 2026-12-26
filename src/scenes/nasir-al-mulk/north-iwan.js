@@ -15,7 +15,7 @@ import * as brickIn from './mat/brick-in.js';
 import * as panel from './panel.js';
 import * as panelMat from './mat/panel.js';
 import { ropeArch, courses, soffit } from './ribbon.js';
-import { stripTex, STRIP } from './tex/strips.js';
+import { stripTex, STRIP } from './tex/drawn.js';
 import * as starVault from './star-vault.js';
 import * as stone from './mat/stone.js';
 import * as paving from './mat/paving.js';

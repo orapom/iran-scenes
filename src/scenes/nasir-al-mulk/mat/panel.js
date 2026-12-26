@@ -2,7 +2,7 @@
 // `mirror`: the picture is the right half, the left its mirror image (u = 0 on the axis).
 import { MeshStandardMaterial } from 'three';
 import { glassPatch, lightUniforms } from '../light.js';
-import { squarePanel } from '../tex/panels.js';
+import { squarePanel } from '../tex/drawn.js';
 
 export const meta = {
   id: 'nasir-al-mulk/mat-panel', name: { fa: 'قاب کاشی هفت‌رنگ', en: 'Drawn tile panel' }, kind: 'material', place: 'nasir-al-mulk', made: 'code',

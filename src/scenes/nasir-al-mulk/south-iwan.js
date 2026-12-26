@@ -15,7 +15,7 @@ import * as panel from './panel.js';
 import { ropeArch, ropeRun } from './ribbon.js';
 import * as spandrel from './mat/spandrel.js';
 import * as stone from './mat/stone.js';
-import { blueSquare, friezeRow, archPanel } from './tex/south-tiles.js';
+import { blueSquare, friezeRow, archPanel } from './tex/drawn.js';
 import * as roof from './mat/roof.js';
 import { HOODS, SITE } from './layout.js';
 

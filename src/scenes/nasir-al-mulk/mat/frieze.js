@@ -1,7 +1,7 @@
 // The band along the top of the fronts (Nasir al-Mulk): small roses on cobalt between gold borders, without the
 // writing it has on the building: laid where the text has not been read (./../tex/facade.js; the read ones: ../panel.js inscription())
 import { triMat } from './tri.js';
-import { friezeTexture } from '../tex/facade.js';
+import { friezeTexture } from '../tex/drawn.js';
 
 export const meta = {
   id: 'nasir-al-mulk/mat-frieze', name: { fa: 'نوار بالای نما', en: 'Frieze band' }, kind: 'material', place: 'nasir-al-mulk', made: 'code',

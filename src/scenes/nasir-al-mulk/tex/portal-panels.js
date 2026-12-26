@@ -1,9 +1,9 @@
 // The portal's own tile pictures (r30), drawn at their true size, y up, in metres: the arched panel over each low niche (pairs of white cusped arches
 // with bowls of roses, turquoise roundels and white palmettes on a dark violet ground), the square with its wreath of white medallions, the
 // spandrels with bold gold scrolls, the diamond mosaic of the low niches, the little panels over the door.
-import { rng } from "../../../tex.js";
-import { canvas, tex } from "./canvas.js";
-import { archPts, segPts } from "../arch.js";
+import { rng } from "../../../noise.js";
+import { canvas, tex } from "./sheet.js";
+import { archPts, segPts } from "../arch-profile.js";
 import { TAU, INK, rose, blossom, leaf, scrolls, chain, glaze } from "./arabesque.js";
 import { PLUM, WHITE, OCHRE, DUST, basketHeap, cartouche, landscape } from "./strips.js";
 

@@ -5,8 +5,8 @@
 // cells' depth comes from the shade in the corners (../muqarnas-plan.js).
 import { MeshStandardMaterial, DoubleSide } from 'three';
 import { glassPatch, lightUniforms } from '../light.js';
-import { groundTex } from '../tex/panels.js';
-import { domeFloralTexture } from '../tex/vaults.js';
+import { groundTex } from '../tex/drawn.js';
+import { domeFloralTexture } from '../tex/drawn.js';
 
 export const meta = {
   id: 'nasir-al-mulk/mat-facet-tile', name: { fa: 'کاشی مقرنس و رسمی‌بندی', en: 'Muqarnas and star-vault tiles' }, kind: 'material', place: 'nasir-al-mulk', made: 'code',

@@ -3,8 +3,8 @@
 // two storeys, the first words of a group below, the next above them, tall uprights running through both, a pale joint along the
 // middle. Only texts read on the photos and checked against the Quran (NOTES.md#inscriptions). friezeTexture(): the same band
 // without writing, where the text has not been read. Metres; 0.66 m high.
-import { rng } from "../../../tex.js";
-import { canvas, tex } from "./canvas.js";
+import { rng } from "../../../noise.js";
+import { canvas, tex } from "./sheet.js";
 import { TAU, INK, blossom, leaf, glaze } from "./arabesque.js";
 import { GLYPHS, WORDS, TEXTS } from "./script-data.js";
 

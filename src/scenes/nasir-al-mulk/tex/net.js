@@ -1,5 +1,5 @@
-import { rng } from "../../../tex.js";
-import { canvas, tex, flower } from "./canvas.js";
+import { rng } from "../../../noise.js";
+import { canvas, tex, flower } from "./sheet.js";
 import { TAU, BLK, TUR, glaze, rose } from "./vault-kit.js";
 
 // ---- the net's panels, 4 x 2 in one picture, each a square that the vault material lays as a lozenge between ribs (r01, r02, r05,

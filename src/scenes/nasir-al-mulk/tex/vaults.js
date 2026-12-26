@@ -1,8 +1,8 @@
 // The tiling of the vaults (drawn, after r01, r05, r08, r11, r13, r16, r24, r25): the banna'i band on the arches along the
 // rows, the floral band on the middle aisle's cross arches, the scattered glazed bricks of the side aisles' arches, the
 // floral and the brick domes seen from below, and the panels of the lozenge net between the arches and the domes.
-import { rng } from "../../../tex.js";
-import { canvas, tex } from "./canvas.js";
+import { rng } from "../../../noise.js";
+import { canvas, tex } from "./sheet.js";
 import { TAU, TON, BLK, TUR, BUFF } from "./vault-kit.js";
 import { scrolls, chain, leaf, rose as tileRose, glaze as tileGlaze } from "./arabesque.js";
 import { OCHRE, PLUM, WHITE, DUST, cartouche } from "./strips.js";

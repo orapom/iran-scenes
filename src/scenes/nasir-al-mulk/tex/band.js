@@ -3,8 +3,8 @@
 // stepping in crossed lozenges; in the great lozenge of each half arch smaller ones of single bricks, as on the nearest arch in r39. On other arches of
 // the hall that place holds a panel of square Kufic (r02, r03, r39), not read yet and so not set (the traced drawing is in NOTES.md#inscriptions). A thin black
 // edge with a yellow wave runs down both sides and across the foot.
-import { rng } from "../../../tex.js";
-import { canvas, tex } from "./canvas.js";
+import { rng } from "../../../noise.js";
+import { canvas, tex } from "./sheet.js";
 import { TAU, TON, BLK, TUR, BUFF } from "./vault-kit.js";
 
 const N = 15, ROWS = 53;        // bricks across; courses from the springing to the crown (4.5 cm each)

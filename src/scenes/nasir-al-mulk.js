@@ -39,6 +39,8 @@ import * as surroundings from './nasir-al-mulk/surroundings.js';
 import * as stoneMat from './nasir-al-mulk/mat/stone.js';
 import * as pavingMat from './nasir-al-mulk/mat/paving.js';
 import { sunLight } from '../lib/sun-light.js';
+import { windowTextures } from './nasir-al-mulk/tex/window.js';
+import { beginDrawing, allDrawn } from './nasir-al-mulk/tex/drawn.js';
 
 const CAM = { pos: new Vector3(-8.6, 1.55, 4.6), look: new Vector3(-1.0, 2.0, -6.0), fov: 62 };
 // a phone: from the middle aisle slantwise down the hall: one window whole, a column beside it, and past it arch after arch (r11)
@@ -51,7 +53,7 @@ function* build(ctx) {   // stops at each yield: the page goes on while the mosq
   const { scene, renderer, lights } = ctx;
   scene.fog = new Fog(0x000000, 200, 400);
   ctx.camera.near = 0.05; ctx.camera.far = 400;
-  const U = lightUniforms(true), pctx = { U };
+  beginDrawing(ctx); const glass = windowTextures(); yield; const U = lightUniforms(true, glass); yield; const pctx = { U };
 
   // ---- the prayer hall (the opening view)
   const IN = new Group(); IN.name = 'prayer-hall'; scene.add(IN);
@@ -67,7 +69,7 @@ function* build(ctx) {   // stops at each yield: the page goes on while the mosq
   const facade = hallFacade.build(pctx); yield; const court = courtyard.build(pctx); yield; const poolG = pool.build(pctx); yield; const upper = upperRooms.build(pctx); yield;
   const north = northIwan.build(pctx); yield; const south = southIwan.build(pctx); yield; const east = eastWing.build(pctx); yield; const entry = entrance.build(pctx); yield; const round = surroundings.build(pctx); yield; const stairG = stair.build(pctx); yield; const show = exhibits.build(pctx); yield; const neG = northEast.build(pctx); yield;
   OUT.add(stairG, neG, show, facade, court, poolG, upper, north, south, east, entry, round);
-  const folk = visitors.build({ ...pctx, STILL: ctx.STILL }); scene.add(folk); yield;   // (not among the solids: nobody bars the way)
+  const folk = visitors.build({ ...pctx, STILL: ctx.STILL }); scene.add(folk); yield; yield* allDrawn();   // (not among the solids: nobody bars the way)
   // ---- the sun: one directional light where the real sun stands (src/lib/sun-light.js), its shadows fitted round the whole site; the glass's colours on the floor, their glow and the beams go with it
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = PCFSoftShadowMap; renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = true;
   const sun = new DirectionalLight(0xfff1dc, 9);

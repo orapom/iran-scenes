@@ -14,7 +14,7 @@ import * as stone from './mat/stone.js';
 import * as paving from './mat/paving.js';
 import * as checker from './mat/checker.js';
 import { woodDoorMat } from './door.js';
-import { knotTex, KNOT } from './tex/knot-mosaic.js';
+import { knotTex, KNOT } from './tex/drawn.js';
 import { tympanum } from './tex/portal-panels.js';
 import { setWords } from './tex/facade.js';
 import { DOOR } from './portal.js';

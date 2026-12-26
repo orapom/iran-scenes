@@ -4,7 +4,7 @@
 import { Mesh, BufferGeometry, Float32BufferAttribute, MeshStandardMaterial } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { glassPatch, lightUniforms } from './light.js';
-import { domeBrickTexture, netTexture } from './tex/vaults.js';
+import { domeBrickTexture, netTexture } from './tex/drawn.js';
 
 export const meta = {
   id: 'nasir-al-mulk/bay-vault', name: { fa: 'طاق آجری دهانه', en: 'Brick bay vault' }, kind: 'building-part', place: 'nasir-al-mulk', made: 'code',

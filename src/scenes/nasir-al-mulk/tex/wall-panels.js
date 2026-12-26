@@ -4,8 +4,8 @@
 //   2 a chain of cusped medallions with baskets of roses (r30's strips)           3 pairs of small vases under white cusped arches (r30, above)
 //   4 one great pointed medallion with quarter medallions in the corners (r30)     5 a tall dark panel with a bouquet of roses, no cartouche (r37)
 // Drawn half and mirrored; no writing (the real cartouches that carry it are left with flowers, NOTES.md#inscriptions).
-import { rng } from "../../../tex.js";
-import { canvas, tex } from "./canvas.js";
+import { rng } from "../../../noise.js";
+import { canvas, tex } from "./sheet.js";
 import { TAU, INK, PAL, rose, blossom, leaf, scroll, scrolls, medallion, vase, chain, glaze } from "./arabesque.js";
 
 export const DESIGNS = 6;

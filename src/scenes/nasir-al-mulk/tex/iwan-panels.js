@@ -2,9 +2,9 @@
 // field edged in blue with white palmettes, full of rose sprays on cream and lilac, in its middle a wide blue vase heaped with roses over a
 // tablet, below it an oval and two more vases; 'dark', in the side arms: a deep blue and maroon field of fine flowers with an ogee within an ogee
 // and a small medallion. The real tablets carry prayers that have not been read here: they are left dark and plain (NOTES.md#inscriptions).
-import { rng } from "../../../tex.js";
-import { canvas, tex } from "./canvas.js";
-import { archPts } from "../arch.js";
+import { rng } from "../../../noise.js";
+import { canvas, tex } from "./sheet.js";
+import { archPts } from "../arch-profile.js";
 import { TAU, INK, rose, blossom, leaf, scrolls, chain, glaze } from "./arabesque.js";
 import { PLUM, WHITE, OCHRE, DUST, basketHeap, cartouche, landscape } from "./strips.js";
 

@@ -4,13 +4,13 @@
 import { Mesh } from 'three';
 import { bayGeo, box } from './arch.js';
 import * as panelMat from './mat/panel.js';
-import { spandrelHalf, squarePanel } from './tex/panels.js';
-import { stripTex, STRIP } from './tex/strips.js';
-import { wallPanel, DESIGNS } from './tex/wall-panels.js';
-import { goldSpandrel } from './tex/portal-panels.js';
-import { iwanPanel } from './tex/iwan-panels.js';
-import { southStrip, paleSpandrel } from './tex/south-tiles.js';
-import { bandText } from './tex/facade.js';
+import { spandrelHalf, squarePanel } from './tex/drawn.js';
+import { stripTex, STRIP } from './tex/drawn.js';
+import { wallPanel, DESIGNS } from './tex/drawn.js';
+import { goldSpandrel } from './tex/drawn.js';
+import { iwanPanel } from './tex/drawn.js';
+import { southStrip, paleSpandrel } from './tex/drawn.js';
+import { bandText } from './tex/drawn.js';
 import { dadoTex } from './tex/dado.js';
 
 export const meta = {

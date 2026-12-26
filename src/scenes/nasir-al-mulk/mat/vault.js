@@ -6,7 +6,7 @@
 // aisle, coursed brick over the side aisles.
 import { MeshStandardMaterial } from 'three';
 import { glassPatch, lightUniforms } from '../light.js';
-import { bandTexture, archFloralTexture, dotsTexture, domeFloralTexture, domeBrickTexture, netTexture } from '../tex/vaults.js';
+import { bandTexture, archFloralTexture, dotsTexture, domeFloralTexture, domeBrickTexture, netTexture } from '../tex/drawn.js';
 import { HALL } from '../layout.js';
 import { K } from '../arch-profile.js';
 

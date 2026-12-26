@@ -2,8 +2,8 @@
 // yellow lines, each with a rose; a ring of twenty-four heart-shaped cartouches, blue, three roses in each, a yellow leaf between
 // them; outside it a wide band of pale ground crowded with roses and dark green sprays; the rim small yellow arches between
 // turquoise lines. u, v: the crown at (0.5, 0.5), the rim at radius 0.5.
-import { rng } from "../../../tex.js";
-import { canvas, tex } from "./canvas.js";
+import { rng } from "../../../noise.js";
+import { canvas, tex } from "./sheet.js";
 import { TAU, glaze, rose } from "./vault-kit.js";
 
 export function domeFloralTexture(S = 2048) {

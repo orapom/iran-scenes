@@ -13,7 +13,7 @@ import * as panel from './panel.js';
 import * as brick from './mat/brick.js';
 import * as stone from './mat/stone.js';
 import * as carved from './mat/carved.js';
-import { upperPanel, wreathSquare, goldSpandrel, blueSpandrel, diamondTex, smallPanel } from './tex/portal-panels.js';
+import { upperPanel, wreathSquare, goldSpandrel, blueSpandrel, diamondTex, smallPanel } from './tex/drawn.js';
 import { HOODS, SITE } from './layout.js';
 
 export const meta = {

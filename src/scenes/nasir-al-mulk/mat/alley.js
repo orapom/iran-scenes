@@ -1,6 +1,6 @@
 // The alleys' surface (Nasir al-Mulk): grey-buff paving blocks
 import { triMat } from './tri.js';
-import { alleyTexture } from '../tex/stone.js';
+import { alleyTexture } from '../tex/drawn.js';
 
 export const meta = {
   id: 'nasir-al-mulk/mat-alley', name: { fa: 'کف کوچه', en: 'Alley paving' }, kind: 'material', place: 'nasir-al-mulk', made: 'code',

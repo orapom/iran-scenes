@@ -2,7 +2,8 @@
 // openings (extruded), arched tunnels and vaults, boxes, and a merge that keeps a mesh per material.
 import { Shape, Path, ExtrudeGeometry, BoxGeometry, BufferGeometry, Float32BufferAttribute, Mesh, Group, Vector2, Vector3, Matrix4, LatheGeometry, MeshStandardMaterial } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { openingPts, headY } from './arch-profile.js';
+import { headY, archPts, segPts } from './arch-profile.js';
+export { archPts, segPts };
 
 export const meta = {
   id: 'nasir-al-mulk/arch', name: { fa: 'قوس جناغی', en: 'Pointed arch (shared shapes)' }, kind: 'building-part',
@@ -11,9 +12,6 @@ export const meta = {
 
 // the outline of a pointed arch of span w (centred on u = 0) springing at `spring` with apex at `crown`, from the
 // left foot (y0) up and over to the right foot; n points per side. The four-centred head of ./arch-profile.js.
-export function archPts(w, spring, crown, y0 = 0, n = 12) { return openingPts(w, spring, crown, y0, n); }
-// a flat segmental head instead (the vestibule's inner arch, r32; the doors in the niches, r35)
-export function segPts(w, spring, crown, y0 = 0, n = 12) { const h = crown - spring, r = (w * w / 4 + h * h) / (2 * h), a = Math.asin(w / 2 / r); return [[-w / 2, y0], ...Array.from({ length: 2 * n + 1 }, (_, i) => { const t = a * (i / n - 1); return [r * Math.sin(t), crown - r + r * Math.cos(t)]; }), [w / 2, y0]]; }
 // the height of the intrados at u (|u| <= w/2)
 export function archY(u, w, spring, crown) { return headY(u, w, spring, crown); }
 

@@ -1,8 +1,8 @@
 // The mosaic band round the vestibule's arch (r32), 0.34 m wide, one repeat 1.02 m along it: on white, a long cartouche of six lobes and a round one of four by
 // turns, drawn in thick black lines and filled with ochre, in it stepped lozenges of black, white and turquoise bricks with a red heart; between them
 // black and turquoise stairs that meet at a small ring; on both edges a row of black diamonds between turquoise lines. Laid brick by brick.
-import { rng } from "../../../tex.js";
-import { canvas, tex } from "./canvas.js";
+import { rng } from "../../../noise.js";
+import { canvas, tex } from "./sheet.js";
 export const KNOT = { w: 0.34, h: 1.02 };
 export function knotTex() {
   const nx = 44, ny = 132, k = 8, [c, g] = canvas(nx * k, ny * k), R = rng(7), OC = '#dba94f', WH = '#dcd8ca', BK = '#17181c', TQ = '#2f8798', RD = '#a23a4a', cx = nx / 2;

@@ -1,6 +1,6 @@
 // Drawing helpers shared by the vaults' tile pictures (Nasir al-Mulk): glazed-brick colours with their own firing, a dense
 // arabesque, a rose, the speckle of old glaze. (Helpers, not a part.)
-import { flower } from "./canvas.js";
+import { flower } from "./sheet.js";
 export const TAU = Math.PI * 2;
 // (every glazed brick its own tone: the blacks run to brown and blue, the turquoises from green to near cobalt)
 export const TON = (R, k) => { if (!k || k[0] !== '#') return k; const f = 0.78 + R() * 0.45, p = parseInt(k.slice(1), 16), h = (R() - 0.5) * 26, q = (v, d) => Math.max(0, Math.min(255, v * f + d)) | 0; return `rgb(${q(p >> 16, k === BLK ? h * 0.4 : 0)},${q(p >> 8 & 255, k === BLK ? 0 : h * 0.6)},${q(p & 255, h)})`; };

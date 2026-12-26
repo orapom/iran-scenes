@@ -2,8 +2,8 @@
 // fine blue scrolls, on it by turns a low turquoise cartouche of roses, a small oval with a landscape and a tall white cartouche with a
 // bowl heaped with roses; 'pale', the same chain on a white ground with purple and blue leaves (the portal's outer strips). A border of little
 // blossoms on both edges. basketHeap() and landscape() are used by the larger panels too.
-import { rng } from "../../../tex.js";
-import { canvas, tex } from "./canvas.js";
+import { rng } from "../../../noise.js";
+import { canvas, tex } from "./sheet.js";
 import { TAU, INK, PAL, rose, blossom, leaf, scrolls, chain, glaze } from "./arabesque.js";
 
 export const STRIP = { w: 0.5, h: 1.24 };

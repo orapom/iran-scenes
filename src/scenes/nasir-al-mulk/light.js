@@ -90,9 +90,9 @@ const ROOM_FN = `vec4 roomLight(vec3 p, vec3 n, vec4 b, vec2 h, vec3 o, float re
         return vec4(0.0); }`;
 // the uniforms every lit material shares; made once per scene (parts built alone make their own)
 let shared = null;
-export function lightUniforms(fresh = false) {
+export function lightUniforms(fresh = false, W = null) {   // W: the windows' pictures, if they are drawn already
   if (shared && !fresh) return shared;
-  const W = windowTextures();
+  W ||= windowTextures();
   shared = {
     uSun: { value: SUN }, uWinZ: { value: -WIN.y }, uWinW: { value: WIN.w }, uWinCrown: { value: WIN.crown },
     uPitch: { value: HALL.PITCH }, uSunOn: { value: 1 }, uGlassK: { value: 1 }, tGlass: { value: W.light },

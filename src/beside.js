@@ -9,7 +9,7 @@
 //
 // Nothing can break: where there are no workers, in a view that is made in one go (ctx.soon false: the part viewer, a still), or when one fails, the page calls draw() itself, at once.
 // ?beside=0 does all on the page, to compare; ?beside=2 takes so many workers; ?keep=0 keeps nothing.
-const ask = (k) => (typeof location !== 'undefined' ? new URLSearchParams(location.search).get(k) : null), REST = 8000;   // ms without work until the workers are let go
+const ask = (k) => (typeof location !== 'undefined' ? new URLSearchParams(location.search).get(k) : null), REST = 12000;   // ms without work until the workers are let go
 const HANDS = Math.min(+(ask('beside') || 3), Math.max(1, (globalThis.navigator?.hardwareConcurrency || 4) - 2));   // (the page and the browser's drawing keep two cores)
 export const stat = { jobs: 0, kept: 0, busy: 0, page: 0 };   // how many, how many of them came from the device, ms of the workers, ms of the page in taking them over
 if (typeof window !== 'undefined') window.__beside = stat;

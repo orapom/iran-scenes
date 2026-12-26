@@ -2,6 +2,12 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-26: opens three times faster on a phone
+- **Changed:** the painted tiles, rugs, bricks and stones (94 drawn pictures, over 4 of the 4.6 s of the build) are drawn by workers beside the page and kept on the device (`tex/drawn.js`, `tex/drawn.job.js`, `src/beside.js`). The drawing files no longer need three.js (`tex/sheet.js`). A picture that several materials share is made once.
+- **Measured** (emulated phone, processor slowed four times): first picture 18.8-22.4 to 5.5-6.3 s, on the second visit 4.0-4.5 s; longest stop 6.5 to 0.5 s.
+- **Checked:** every shape equal by checksum. The pictures are the same drawings, but the worker's browser canvas softens some edges a little differently: 0 to 2 % of the points of a sheet, most of them by a few of 255. In the scene the mean difference is 0.004 to 0.02 of 255 by day on a computer (eight views), up to 0.18 at night on a phone (five views). Nothing new was built, so no review.
+- **Left:** as below, without the long step.
+
 ## 2026-12-26: the build in steps, the picture the same
 - **Changed:** the parts are made one after another with a stop between, so that the page goes on while it opens: longest step 8.2 to 3.5 s with the processor slowed twice. The time to the first picture is not shorter for it.
 - **Checked:** every shape equal by checksum. Nothing new was built, so no review.

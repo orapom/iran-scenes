@@ -5,8 +5,8 @@
 import { MeshStandardMaterial } from 'three';
 import { glassPatch, lightUniforms } from '../light.js';
 import { brickTexture } from '../tex.js';
-import { qiblaWallTexture, Q } from '../tex/qibla-wall.js';
-import { wallPanel } from '../tex/wall-panels.js';
+import { qiblaWallTexture, Q } from '../tex/drawn.js';
+import { wallPanel } from '../tex/drawn.js';
 import { HALL, WIN } from '../layout.js';
 import { K } from '../arch-profile.js';
 

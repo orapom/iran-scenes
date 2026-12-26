@@ -1,6 +1,6 @@
 // Brick, column stone and floor tiles (drawn, refs r01, r03, r05, r06, r08, r13).
-import { rng } from "../../../tex.js";
-import { canvas, tex, wrap, flower } from "./canvas.js";
+import { rng } from "../../../noise.js";
+import { canvas, tex, wrap, flower } from "./sheet.js";
 
 // ---- pale buff-rose brick (the walls, the window recesses): 22 x 5.5 cm bricks in thin pale joints. 2.2 m per repeat.
 export function brickTexture(S = 1024) {

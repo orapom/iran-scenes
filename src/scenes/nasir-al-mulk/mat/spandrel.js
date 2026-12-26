@@ -1,6 +1,6 @@
 // Spandrel tiles (Nasir al-Mulk): blue and rose scrolls on pale gold, over the arches of every front (r14)
 import { triMat } from './tri.js';
-import { groundTex } from '../tex/panels.js';
+import { groundTex } from '../tex/drawn.js';
 
 export const meta = {
   id: 'nasir-al-mulk/mat-spandrel', name: { fa: 'کاشی لچکی', en: 'Spandrel tiles' }, kind: 'material', place: 'nasir-al-mulk', made: 'code',

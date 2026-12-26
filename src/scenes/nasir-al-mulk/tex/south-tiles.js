@@ -4,9 +4,9 @@
 // and under it pointed panels, the middle one pale with a tablet, ochre and turquoise shields, the side ones deep blue-violet with two
 // ochre stars; the strips on the piers: big roses up a blue ground, or white-lined rosettes. The tablets carry writing that has not been
 // read: they are left dark and plain (NOTES.md#inscriptions). Metres, y up. (Drawings, not parts: no meta, no build.)
-import { rng } from "../../../tex.js";
-import { canvas, tex } from "./canvas.js";
-import { archPts } from "../arch.js";
+import { rng } from "../../../noise.js";
+import { canvas, tex } from "./sheet.js";
+import { archPts } from "../arch-profile.js";
 import { TAU, INK, rose, blossom, leaf, scrolls, chain, glaze } from "./arabesque.js";
 import { DUST, basketHeap, cartouche } from "./strips.js";
 

@@ -2,9 +2,9 @@
 // tall framed panel on the pier between the aisles, in the side aisle a blind arch with its own borders and a panelled field,
 // in the middle the great arch with nested borders and, over the mihrab's niche, a spandrel with two medallions.
 // From z = 0 (the middle) to the side wall, y from the dado (0.96 m) to 4.62 m.
-import { rng } from "../../../tex.js";
-import { canvas, tex } from "./canvas.js";
-import { archPts } from "../arch.js";
+import { rng } from "../../../noise.js";
+import { canvas, tex } from "./sheet.js";
+import { archPts } from "../arch-profile.js";
 import { HALL } from "../layout.js";
 import { INK, PAL, rose, scroll, scrolls, medallion, vase, chain, glaze } from "./arabesque.js";
 export const Q = { w: HALL.WALL_Y, y0: 0.96, y1: 4.62 };

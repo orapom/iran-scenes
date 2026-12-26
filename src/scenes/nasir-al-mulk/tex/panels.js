@@ -1,9 +1,9 @@
 // The painted-tile panels of the Nasir al-Mulk fronts, each drawn for its own place at its own size (r14, r19, r23, r30, r35,
 // r37, r38): the spandrels over the arches (a half drawn, mirrored by the material), the pier strips, the tall niche and
 // recess panels, the square panels. y runs up in the drawings' metres.
-import { rng } from "../../../tex.js";
-import { canvas, tex } from "./canvas.js";
-import { archPts } from "../arch.js";
+import { rng } from "../../../noise.js";
+import { canvas, tex } from "./sheet.js";
+import { archPts } from "../arch-profile.js";
 import { TAU, INK, PAL, rose, blossom, scroll, scrolls, medallion, vase, chain, brickRope, glaze } from "./arabesque.js";
 
 // a canvas w x h metres at px per metre, its context scaled to metres with y up

@@ -1,6 +1,6 @@
 // The prayer hall's hand-knotted rugs and runners (drawn, refs r01, r04, r07, r08, r11, r15).
-import { rng } from "../../../tex.js";
-import { canvas, tex, flower } from "./canvas.js";
+import { rng } from "../../../noise.js";
+import { canvas, tex, flower } from "./sheet.js";
 const TAU = Math.PI * 2;
 
 // ---- the rugs: seven different ones (r08, r11). Each a quarter drawn and mirrored: a field dense with vines and small
@@ -19,8 +19,9 @@ const STYLES = [
 ];
 // a rug is a quarter drawn and mirrored: a clear field with a few long stems, scalloped corner pieces, a lobed medallion with a
 // pendant, straight guards and a border of palmettes (r08, r11, r15)
-export function rugTextures() {
-  return STYLES.map((st, n) => {
+export const RUGS = STYLES.length;
+export function rugTexture(n) {
+    const st = STYLES[n];
     const W = 640, H = 960, w = W / 2, h = H / 2, Z = 1.9, [c, g] = canvas(W * Z, H * Z), [qc, q] = canvas(w * Z, h * Z), R = rng(101 + n * 7); g.scale(Z, Z); q.scale(Z, Z);
     const light = ['#d8c6a0', '#c0808a', '#b8924e', '#7d8ea6', '#cfae98'], dark = ['#4a0a14', NAVY, '#3f5a44', '#6d1a22'], B = 92;   // B: the border's width
     q.lineCap = q.lineJoin = 'round';
@@ -83,7 +84,6 @@ export function rugTextures() {
     for (let k = 0; k < 26; k++) { const x = R() * W, y = R() * H, r = 40 + R() * 110, gr = g.createRadialGradient(x, y, 0, x, y, r), t = k % 3 ? '205,170,155' : '30,6,12'; gr.addColorStop(0, `rgba(${t},0.10)`); gr.addColorStop(1, `rgba(${t},0)`); g.fillStyle = gr; g.fillRect(x - r, y - r, 2 * r, 2 * r); }
     g.fillStyle = '#d8cbb0'; g.fillRect(0, 0, W, 9); g.fillRect(0, H - 9, W, 9); g.fillStyle = 'rgba(90,70,50,0.5)'; for (let x = 0; x < W; x += 5) { g.fillRect(x + R() * 2, 0, 1.5, 9); g.fillRect(x + R() * 2, H - 9, 1.5, 9); }
     return tex(c, true, false);
-  });
 }
 
 // ---- the runners along the rows of columns, one from each column to the next (r02, r15): a madder-red field in a close lozenge
