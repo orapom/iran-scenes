@@ -3,7 +3,7 @@
 // side by side, and the opening picture is there sooner. The engine does it for every scene; nothing is drawn, shown or
 // hidden by it, and the shaders are the ones three.js would have made (tools/check-first-draw.mjs counts any that are not).
 //   - it asks at the moment of drawing, so for what is really shown, the sky too, and with the target drawn into: a
-//     picture drawn into a texture (a scene's mirror or depth picture) uses other shaders, without tone mapping;
+//     picture drawn into a texture (a scene's depth picture, a mirror not marked by mirror-programs.js) uses other shaders, without tone mapping;
 //   - the shadow map comes first, from everything that casts: a plain depth shader for each way an object is drawn, or the
 //     object's own `customDepthMaterial`; that pass knows no fog;
 //   - later shaders (what is hidden or behind the camera) are src/warm.js's work; it finds these made.
@@ -18,7 +18,7 @@ const OTHER = { [FrontSide]: BackSide, [BackSide]: FrontSide, [DoubleSide]: Doub
 const list = (l) => ({ traverse: (f) => l.forEach(f), traverseVisible() {} });
 const as = (o, m) => Object.create(o, { material: { value: m } });   // the same object with this one material
 
-export function firstShaders({ renderer, scene }) {
+export function firstShaders({ renderer, scene, mirrors }) {
   const draw = renderer.render, extra = []; let depth = 0, done = false, asked = false, shown = [];
   function first(s, camera) {   // stands in for renderer.render until the scene has been drawn on the screen once
     if (done) return draw.call(renderer, s, camera);
@@ -36,7 +36,7 @@ export function firstShaders({ renderer, scene }) {
     (function look(o, r) {   // what three.js is about to draw, each material once for each way it is drawn (r: a mirror shows it)
       if (!o.visible) return;
       if (o.isLOD && o.autoUpdate) o.update(camera);
-      if (o.isReflector) { mirror = true; r = false; } else if (o.userData.noReflect) r = false;
+      if (o.isReflector) { if (!mirrors?.mark(o)) mirror = true; r = false; } else if (o.userData.noReflect) r = false;
       if (o.material && (o.isMesh || o.isLine || o.isPoints || o.isSprite) && o.layers.test(camera.layers)
         && (!o.frustumCulled || (o.isSprite ? seen.intersectsSprite(o) : seen.intersectsObject(o)))) for (const m of [].concat(o.material)) {
         if (!m || !m.visible) continue;

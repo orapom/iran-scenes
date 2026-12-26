@@ -14,14 +14,14 @@ const AHEAD = 3, START = 1000, AGAIN = 1000, SLICE = 3, SOON = 4;   // shaders a
 // what makes another shader of the same material: how the object is drawn and what its geometry carries
 export const kind = (o) => `${o.isInstancedMesh ? 'i' : ''}${o.instanceColor ? 'c' : ''}${o.isBatchedMesh ? 'b' : ''}${o._colorsTexture ? 'c' : ''}${o.isSkinnedMesh ? 's' : ''}${o.isPoints ? 'p' : ''}${o.isSprite ? 'q' : ''}${o.receiveShadow ? 'r' : ''}${o.geometry ? Object.keys(o.geometry.attributes).join() + Object.keys(o.geometry.morphAttributes || {}).join() : ''}`;
 
-export function warmUp({ renderer, scene, camera, prepare = () => {}, may = () => true }) {   // may(): false while the first picture is not there yet: what is hidden would go before it in the driver's queue (46 shaders, 5 s, 26 Dec 2026)
+export function warmUp({ renderer, scene, camera, mirrors, prepare = () => {}, may = () => true }) {   // may(): false while the first picture is not there yet: what is hidden would go before it in the driver's queue (46 shaders, 5 s, 26 Dec 2026)
      // prepare(object): what else is to change its materials does so first (the sky)
   const none = { stop() {}, info: () => null, ahead: () => Promise.resolve() };
   if (!renderer.properties || !renderer.getContext().getExtension('KHR_parallel_shader_compile')) return none;
   const seen = new WeakMap(), queue = [], making = [], ready = [], waiting = []; let raf = 0, timer = 0, dead = false, looks = 0, made = 0, ms = 0;
   const programsOf = (m) => renderer.properties.get(m).programs;
   function look(o, shown) {
-    if (o.userData.noWarm) return; shown = shown && o.visible;
+    if (o.isReflector) mirrors?.mark(o); if (o.userData.noWarm) return; shown = shown && o.visible;
     if (o.material && (o.isMesh || o.isPoints || o.isLine || o.isSprite)) for (const m of Array.isArray(o.material) ? o.material : [o.material]) {
       if (!m || m.visible === false) continue;
       let s = seen.get(m); if (!s) seen.set(m, s = new Set());

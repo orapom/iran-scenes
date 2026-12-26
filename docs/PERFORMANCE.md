@@ -28,7 +28,7 @@ A place may grow with every pass; **the time to its first picture must not.** Th
 - [ ] Every shader costs a phone 56 to 93 ms. What differs between two like surfaces is a **number (uniform) or a picture, never shader text**. **[measured]** (390 to 250 in one scene)
 - [ ] The number of lamps stays **the same all day**: a lamp not needed gets intensity 0. Never toggle `visible` or `castShadow`. **[measured]**
 - [ ] Two-sided and transparent only where it must be; matt far things with the plain Lambert light. **[measured]** (Lambert)
-- [ ] A mirror draws the scene again and asks for shaders of its own: one where the place has one, kept while the eye rests. **[measured]**
+- [ ] A mirror (three's `Reflector`) draws the scene again: one where the place has one, kept while the eye rests. It asks for no shaders of its own any more (`src/mirror-programs.js`, nothing to do; a mirror made by hand gets twice the shaders). **[measured]** (a small garden: 165 to 85 shaders, first picture 25.4 to 16.3 s, emulated). Check: `node tools/check-mirrors.mjs <base url> <id>`.
 
 ### Textures
 - [ ] **As fine as they are seen**: decide points per metre from the nearest a visitor can stand. Full size only near, smaller levels beyond. **[phone]** (Persepolis: 1,114 to at most 121 MB during the run)

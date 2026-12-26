@@ -22,6 +22,7 @@ import { bandAhead } from './lib/birds/band.js';
 import { nightSky } from './sky.js';
 import { behind, sceneSkyRadius } from './lib/sky/behind.js';
 import { warmUp } from './warm.js';
+import { mirrorPrograms } from './mirror-programs.js';
 import { firstShaders } from './first-shaders.js';
 import { fitFor } from './fit.js';
 import { later, pending, ready as allReady } from './lib/ready.js';
@@ -53,6 +54,7 @@ export async function mountSoon(host, sceneDef, opts, off = () => false) {   // 
 function* mountSteps(host, sceneDef, opts = {}) {
   const own_ = document.createElement('canvas'); own_.style.display = 'block'; shaderWait(own_);   // (shader-wait.js: shaders waited for without a stop on cards that cannot say when one is ready)
   const renderer = new WebGLRenderer({ canvas: own_, antialias: true, alpha: false, powerPreference: 'high-performance', preserveDrawingBuffer: !!opts.preserve });
+  const mirrors = mirrorPrograms(renderer);   // (mirror-programs.js: what a mirror shows has no shader of its own)
   renderer.extensions.has('WEBGL_multi_draw');   // three.js asks at its first drawing, when all shaders are queued, and the answer comes after them (5 s and more on a Mali phone); it remembers this one
   // three.js asks each new shader for its error log, and the answer waits for all the card has to do (20 to 600 ms each): visitors are spared it; ?debug=1 (every test tool) and ?shaders=1 ask, ?shaders=0 never
   if (typeof location !== 'undefined') { const q = new URLSearchParams(location.search); renderer.debug.checkShaderErrors = (q.get('shaders') ?? q.get('debug')) === '1'; }
@@ -405,8 +407,8 @@ function* mountSteps(host, sceneDef, opts = {}) {
   // the next shadow (often the first step into explore mode) made them all again: count the lights first
   renderer.compile({ traverse() {}, traverseVisible() {} }, camera, scene);
   if (place.warm !== false && opts.warm !== false) {
-    warm = warmUp({ renderer, scene, camera, prepare: (o) => ext?.prepare?.(o), may: () => opened() });   // shaders of what is not drawn yet, ahead of need (warm.js)
-    first = firstShaders({ renderer, scene });   // those of the first picture, all together (first-shaders.js)
+    warm = warmUp({ renderer, scene, camera, mirrors, prepare: (o) => ext?.prepare?.(o), may: () => opened() });   // shaders of what is not drawn yet, ahead of need (warm.js)
+    first = firstShaders({ renderer, scene, mirrors });   // those of the first picture, all together (first-shaders.js)
   }
   ready = true; setTimeout(paintAhead, 700);
   resize();
