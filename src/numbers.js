@@ -39,7 +39,8 @@ export async function before(place) {
 const press = (code, on) => dispatchEvent(new KeyboardEvent(on ? 'keydown' : 'keyup', { code, key: code === 'KeyW' ? 'w' : code, bubbles: true }));
 export async function run(getView, map) {
   view = getView(); if (view && r.phase === 'state') { await arrived(); return end(); }
-  r.first = performance.now() - skew; if (!view) { r.error = 'no WebGL'; r.done = true; write(id, r); return; }
+  r.first = performance.now() - skew; { const g = window.__ld?.got; if (g) r.stages = { build: Math.max(0, g.build - skew), first: g.first }; r.early = M.N.prog; }   // (skew: the speed test runs in the build's time)
+  if (!view) { r.error = 'no WebGL'; r.done = true; write(id, r); return; }
   M.clock(view.renderer); const p = panel('small');
   const phase = async (name, say, f) => { r.phase = name; p.textContent = say; note(); await frame(); const a = performance.now(); await f(); r.phases[name] = M.between(a, performance.now()); note(); };
   const x = view.explore, turn = async (s, rate, walk) => {   // walking on and looking round, `rate` radians a second

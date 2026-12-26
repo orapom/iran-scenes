@@ -181,7 +181,7 @@ export function* build(ctx, stage) {
   const WE = west({ era, detail: stone, camera: ctx.camera, mid: L.mid, land: L.mat, bank: RB }, { scene, real, renderer, onshow: () => { sunAt = -1; } });
 
   // the bushes of the field and what grows and lies at the visitor's feet (bishapur/plain/)
-  const PLAIN = plain({ era, trees: TREES.filter((m) => m.name === 'field-crowns'), list: TREES.list, camera: ctx.camera, land: L, far: stage.far }, { scene, real, renderer });
+  const PLAIN = plain({ era, trees: TREES.filter((m) => m.name === 'field-crowns'), list: TREES.list, camera: ctx.camera, land: L, far: stage.far, shown: ctx.shown }, { scene, real, renderer });
 
   if (/[?&]debug=1/.test(location.search)) window.__bsp = { groundY, GORGE, RB, NB, AR, BR, WE, PLAIN, scene, P, CITY, CAM, TM, buildMs: Math.round(performance.now() - t0), sun, tris: () => renderer.info.render.triangles };
 

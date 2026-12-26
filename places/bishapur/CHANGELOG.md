@@ -4,6 +4,10 @@ One entry per round of work, newest first. Add the entry in the same commit as t
 Commit hashes are on `origin/main` (git log of `src/scenes/bishapur.js` and `src/scenes/bishapur/`). Times are local
 (+03:30), from the build logs.
 
+## 2026-12-26, midday: the first picture sooner on phones (shared speed work, two lines here)
+- The field's shrubs are photographed on their second graphics canvas after the first picture (`plain/gate.js`: `await ctx.shown`), no longer in front of it. With the engine's own part (nothing for later under the loading bar): first picture 23.1 -> 18.8 s on an emulated phone, four runs in turn; 17.2 s before 25 Dec.
+- Checked: opening and two spots the same as live, phone and desktop; change of state both ways, on foot and flying, 0 errors. The first relief of the gorge sometimes shows the coarse land after a jump in the comparison tool, with the live version against itself as well: not looked into.
+
 ## 2026-12-26, night: lighter once more for phones (part "phone-light", pass 2, stopped before its end; what is proved is live)
 - **Opening:** the levels of detail (`far/`) are made while the scene is built and by the clock (`far/ahead.js`), no longer counted in pictures: a slow phone drew the full 4 to 5 M triangles for its first seconds. Each copy takes the level for its own distance (`far/shrink.js`, `far/fit.js`).
 - **Jumps:** the temple court's floor for walking is read by the worker, and shapes that will be cut again keep their numbers: over an era switch 91 readings back from the graphics card before, none now. Palace stones are the same to the last bit, made twice as fast.

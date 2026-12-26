@@ -104,19 +104,19 @@ export function firstShaders({ renderer, scene }) {
     for (const v of pics) { try { renderer.initTexture(v); } catch { /* it is handed over when it is drawn, as ever */ } if (await rest()) return; }
     await shapes(camera, rest);
   }
-  // three.js hands a shape over when it is first drawn: large ones are drawn here one by one, plain, into a picture of one point
+  // three.js hands a shape over when it is first drawn: large ones are shown to it here one by one, with a material that is not visible: it sends the numbers and draws nothing, so no shader is asked for
   async function shapes(camera, rest) {
     const big = [], known = new Set();
     scene.traverseVisible((o) => { const g = o.geometry; if (!o.isMesh || !g || known.has(g) || o.isSkinnedMesh || Object.hasOwn(o, 'onBeforeRender') || o.onBeforeRender !== Object.getPrototypeOf(Scene.prototype).onBeforeRender) return; known.add(g);
       let n = 0; for (const a of Object.values(g.attributes)) n += (a.isInterleavedBufferAttribute ? a.data.array : a.array)?.byteLength || 0; if (n > 1e6) big.push(o); });
-    if (!big.length) return; const one = new Scene(), plain = new MeshBasicMaterial(), into = new WebGLRenderTarget(1, 1); one.matrixWorldAutoUpdate = false; one.overrideMaterial = plain;
+    if (!big.length) return; const one = new Scene(), none = new MeshBasicMaterial({ visible: false }), into = new WebGLRenderTarget(1, 1); one.matrixWorldAutoUpdate = false;
     for (const o of big) {
-      const alone = Object.create(o, { children: { value: [] }, frustumCulled: { value: false } }); one.children = [alone];
+      const alone = Object.create(o, { children: { value: [] }, frustumCulled: { value: false }, material: { value: none } }); one.children = [alone];
       const was = renderer.getRenderTarget(), sm = renderer.shadowMap.enabled; renderer.shadowMap.enabled = false; renderer.setRenderTarget(into);
       try { draw.call(renderer, one, camera); } catch (e) { console.warn('first shapes:', e); break; } finally { renderer.setRenderTarget(was); renderer.shadowMap.enabled = sm; }
       if (await rest()) break;
     }
-    one.children = []; plain.dispose(); into.dispose();
+    one.children = []; none.dispose(); into.dispose();
   }
   return { stop, ahead, get done() { return done; } };
 }

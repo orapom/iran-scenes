@@ -126,10 +126,15 @@ function* mountSteps(host, sceneDef, opts = {}) {
   const eras = Array.isArray(sceneDef.eras) && sceneDef.eras.length ? sceneDef.eras.slice() : null;
   const era = eras ? (eras.includes(opts.era) ? opts.era : eras[0]) : undefined;
   let first = null;
+  // ctx.opened(): the first picture is on the screen (`calm` ms ago). Until then only what is in it is made: on a slow phone every helper's own clock (1 s, 3 s) runs out
+  // under the loading bar, and what is for later stood in the card's queue before the first picture (3 of 20 s, 26 Dec 2026)
+  let shownAt = 0, held = false; const opened = (calm = 0) => { if (first && !first.done) return false; shownAt ||= performance.now(); return performance.now() - shownAt >= calm; };
+  // ctx.shown: a promise of the same moment, for what a scene builds by its own clock: `await ctx.shown` before it draws, reads back or asks for shaders (sooner when a visitor's own place is made ready before the picture: ctx.hurry(), explore.js prepare)
+  let tell; const shown = new Promise((f) => { tell = f; }), hurry = () => { tell?.(); tell = null; };
   let warm = null;   // ctx.warm(object): a promise, kept once a part made later has its shaders (show it then, and nothing stops)
   const own = sharedState(sceneDef.shared); own.claim();   // (shared-state.js)
   let place, made = false;
-  try { place = sceneDef.build({ later, claim: () => own.claim(), warm: (o, soon) => (warm ? warm.ahead(o, soon) : Promise.resolve()), scene, camera, col, rng, noise2, fbm, STILL, renderer, era, lights: { hemi, back, key } });
+  try { place = sceneDef.build({ later, opened, shown, hurry, claim: () => own.claim(), warm: (o, soon) => (warm ? warm.ahead(o, soon) : Promise.resolve()), scene, camera, col, rng, noise2, fbm, STILL, renderer, era, lights: { hemi, back, key } });
     if (typeof place?.next === 'function') { const it = place; for (;;) { own.claim(); const r = it.next(); if (r.done) { place = r.value; break; } yield; } } made = true;
   } finally { if (!made) { own.release(); renderer.dispose(); renderer.forceContextLoss(); cv.remove(); } }
   skyDist.value = sceneSkyRadius(scene) * 0.98;   // a scene's own depth-writing sky sphere: the bodies just in front of it
@@ -361,7 +366,8 @@ function* mountSteps(host, sceneDef, opts = {}) {
     if (zoomed) camera.setViewOffset(W, H, zm.x, zm.y, W / zm.z, H / zm.z);
     renderer.render(scene, camera);
     if (zoomed) camera.clearViewOffset();
-    if (fit) { const t4 = performance.now(); fit.frame(); globalThis.__took?.('fit', performance.now() - t4); fit.size.done(performance.now() - t1); }
+    if (tell && opened()) { setTimeout(tell, 250); tell = null; }
+    if (fit) { const t4 = performance.now(); if (opened(700)) fit.frame(); globalThis.__took?.('fit', performance.now() - t4); fit.size.done(performance.now() - t1); }
   }
 
   function painted(i) { if (!arts[i][1].ready) return; arts[i][2].needsUpdate = true; arts.splice(i, 1); }   // (a mirror may have drawn it empty)
@@ -374,6 +380,7 @@ function* mountSteps(host, sceneDef, opts = {}) {
   function loop(now) {
     raf = 0;
     if (dead || asleep || document.hidden) { last = 0; return; }
+    if (held) { raf = requestAnimationFrame(loop); return; }   // the first picture is being made ready: nothing else is worked on, no update() either (what a scene makes for later hangs on it)
     if (pace && last && now - last < pace) { raf = requestAnimationFrame(loop); return; }   // slowed (setPace): something covers the scene
     if (place.resting?.() && last) { raf = requestAnimationFrame(loop); return; }   // a picture left out (src/explore-near.js, readBack)
     const dt = last ? Math.min(0.1, (now - last) / 1000) : 1 / 60; last = now;
@@ -398,7 +405,7 @@ function* mountSteps(host, sceneDef, opts = {}) {
   // the next shadow (often the first step into explore mode) made them all again: count the lights first
   renderer.compile({ traverse() {}, traverseVisible() {} }, camera, scene);
   if (place.warm !== false && opts.warm !== false) {
-    warm = warmUp({ renderer, scene, camera, prepare: (o) => ext?.prepare?.(o), may: () => !first || first.done });   // shaders of what is not drawn yet, ahead of need (warm.js)
+    warm = warmUp({ renderer, scene, camera, prepare: (o) => ext?.prepare?.(o), may: () => opened() });   // shaders of what is not drawn yet, ahead of need (warm.js)
     first = firstShaders({ renderer, scene });   // those of the first picture, all together (first-shaders.js)
   }
   ready = true; setTimeout(paintAhead, 700);
@@ -410,7 +417,7 @@ function* mountSteps(host, sceneDef, opts = {}) {
     canvas: cv, renderer, scene, sky, fit, keeps: !!sceneDef.shared, eras, era, warm, clock: ext?.clock || null, skyState: ext?.state || null,
     pending, get ready() { return allReady(); },   // parts still on their way, by name; a promise kept when there are none (lib/ready.js)
     setTheme: (th) => setTheme(th, false),
-    firstReady: () => (dead ? null : first?.ahead(camera)),   // what the first picture needs, made ready without stopping the page (first-shaders.js)
+    firstReady: async () => { if (dead || !first) return; held = true; try { await first.ahead(camera); } finally { held = false; } },   // what the first picture needs, made ready without stopping the page (first-shaders.js)
     // asleep: nothing is drawn, and it is out of the page (opts.asleep: made so); awake again it fades in on top
     // sleep(true, true): the last picture stays in the page
     sleep(on, stay) {

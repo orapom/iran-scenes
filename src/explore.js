@@ -348,7 +348,7 @@ export function explorer(ctx, cfg) {
   }
   let idleT = 0, looked = 0;
   function ahead(dt) {
-    if (!AHEAD || starting || (idleT += dt) < 3) return;
+    if (!AHEAD || starting || ctx.opened?.() === false || (idleT += dt) < 3) return;
     const L = LV.find((l) => isReady(l) && (l.job || old(l))) || unmade(camera.position.x, camera.position.z, camera.position.y + 1, (l) => cfg.ahead || plain(l));
     const ms = Math.min(12, Math.max(3, dt * 120));   // (a slow picture leaves room for more)
     if (L) { work(L, ms); return; }
@@ -363,7 +363,7 @@ export function explorer(ctx, cfg) {
   // the grids of the floors round at() and the shaders, a few ms a frame; false when `off()` says to give up
   // (`arriving`: a place still being fetched is waited for, as long as `arriveMax` says; asleep, the scene's update() is run for the place meanwhile)
   async function prepare(at, off, level) {
-    const spot = at(), ask = asked(cfg, [spot.x, spot.y, spot.z], typeof level === 'function' ? level() : level);
+    ctx.hurry?.(); const spot = at(), ask = asked(cfg, [spot.x, spot.y, spot.z], typeof level === 'function' ? level() : level);
     if (ask) { const s = watch(ask.ready), t = performance.now(); while (!s.done && performance.now() - t < MOST * 1000) { await frame(); if (off()) return false; api.tick?.(at()); } }
     const t0 = performance.now(), L = first(); seen = 0; bit = 10;
     if (large(L) || !L.G || L.job || old(L) || signature(L) !== L.G.sig) while (!round(L, at().x, at().z, bit)) { await frame(); if (off()) return false; }
