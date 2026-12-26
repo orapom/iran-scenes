@@ -46,7 +46,7 @@ const PHONE = { pos: new Vector3(-9.5, 1.5, 1.5), look: new Vector3(-5.2, 1.95, 
 // inside the hall (for showing the rest only when it can be seen)
 const inHall = (p) => Math.abs(p.x) < HALL.END_X + 0.05 && p.z > -WIN.y + 0.05 && p.z < HALL.WALL_Y + 0.05 && p.y < 5.6;
 
-function build(ctx) {
+function* build(ctx) {   // stops at each yield: the page goes on while the mosque is made
   const t0 = performance.now();
   const { scene, renderer, lights } = ctx;
   scene.fog = new Fog(0x000000, 200, 400);
@@ -55,8 +55,8 @@ function build(ctx) {
 
   // ---- the prayer hall (the opening view)
   const IN = new Group(); IN.name = 'prayer-hall'; scene.add(IN);
-  const hallG = hall.build(pctx), colG = columns.build(pctx), floorG = floor.build(pctx), rugG = rugs.build(pctx);
-  const winG = windows.build(pctx), beamM = beams.build(pctx), lampG = lamps.build(pctx), furnG = furnishings.build(pctx);
+  const hallG = hall.build(pctx); yield; const colG = columns.build(pctx); yield; const floorG = floor.build(pctx); yield; const rugG = rugs.build(pctx); yield;
+  const winG = windows.build(pctx); yield; const beamM = beams.build(pctx); yield; const lampG = lamps.build(pctx); yield; const furnG = furnishings.build(pctx); yield;
   IN.add(furnG, hallG, colG, floorG, rugG, winG, beamM, lampG);
   // drawn from the near to the costly: the columns hide much of the rest, the vaults' long shader runs last, only where it is seen
   colG.traverse((m) => { m.renderOrder = -2; }); floorG.traverse((m) => { m.renderOrder = -1; }); hallG.getObjectByName('vault').renderOrder = 1;
@@ -64,10 +64,10 @@ function build(ctx) {
 
   // ---- the rest of the mosque and round it
   const OUT = new Group(); OUT.name = 'mosque'; scene.add(OUT);
-  const facade = hallFacade.build(pctx), court = courtyard.build(pctx), poolG = pool.build(pctx), upper = upperRooms.build(pctx);
-  const north = northIwan.build(pctx), south = southIwan.build(pctx), east = eastWing.build(pctx), entry = entrance.build(pctx), round = surroundings.build(pctx), stairG = stair.build(pctx), show = exhibits.build(pctx), neG = northEast.build(pctx);
+  const facade = hallFacade.build(pctx); yield; const court = courtyard.build(pctx); yield; const poolG = pool.build(pctx); yield; const upper = upperRooms.build(pctx); yield;
+  const north = northIwan.build(pctx); yield; const south = southIwan.build(pctx); yield; const east = eastWing.build(pctx); yield; const entry = entrance.build(pctx); yield; const round = surroundings.build(pctx); yield; const stairG = stair.build(pctx); yield; const show = exhibits.build(pctx); yield; const neG = northEast.build(pctx); yield;
   OUT.add(stairG, neG, show, facade, court, poolG, upper, north, south, east, entry, round);
-  const folk = visitors.build({ ...pctx, STILL: ctx.STILL }); scene.add(folk);   // (not among the solids: nobody bars the way)
+  const folk = visitors.build({ ...pctx, STILL: ctx.STILL }); scene.add(folk); yield;   // (not among the solids: nobody bars the way)
   // ---- the sun: one directional light where the real sun stands (src/lib/sun-light.js), its shadows fitted round the whole site; the glass's colours on the floor, their glow and the beams go with it
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = PCFSoftShadowMap; renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = true;
   const sun = new DirectionalLight(0xfff1dc, 9);

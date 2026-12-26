@@ -2,6 +2,11 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-26: the build in steps, the picture the same
+- **Changed:** the parts are made one after another with a stop between, so that the page goes on while it opens: longest step 8.2 to 3.5 s with the processor slowed twice. The time to the first picture is not shorter for it.
+- **Checked:** every shape equal by checksum. Nothing new was built, so no review.
+- **Left:** one step of 3.5 s (the painted tiles of the hall's court front); what was left in the pass before.
+
 ## 2026-12-25: rooms keep their own light
 - The west and the east hall, the way in and the upper rooms; the warm light before sunset now comes in at the windows and thins out with depth, and columns are stone-coloured at dusk, not violet. The north-east room is not named yet. The rooms and their openings: `rooms.js` in the scene's folder, used by the shared sky (`src/lib/sky/rooms.js`).
 - Reviewed by: two blind Opus 5.6 judges, live beside new (light and colour only); the new one better in every pair, a court unchanged.
