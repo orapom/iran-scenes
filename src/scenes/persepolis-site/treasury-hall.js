@@ -14,13 +14,15 @@ import { HAREM_DOOR } from './street-rooms.js';
 import { taPlain } from './tachara-ground.js';
 import { ARROW, Slots, slotLook } from './pier-slot.js';
 import { NICHES, isApart, nicheCuts } from './harem-plan.js';
+import { whole } from './slices.js';
 
 const T = (r) => [r[0] + T_AT[0], r[1] + T_AT[0], r[2] + T_AT[1], r[3] + T_AT[1]], Y = (h) => yT + h, has = (r, x, z) => x > r[0] && x < r[1] && z > r[2] && z < r[3], mid = (r) => [(r[0] + r[1]) / 2, (r[2] + r[3]) / 2];
 // the great halls' blocks (the Treasury's own metres)
 const HALLS = [[5.25, 72.2, 5.7, 29.6], [5.55, 42.4, 33.7, 74.1], [5.4, 28.75, 78.1, 128.1]], OPEN17 = [52.0, 64.87, 52.1, 67.5], OPEN29 = [33.4, 57.54, 92.6, 116.7];
 const PORCH = [[52.0, 64.87, 47.42, 52.1], [52.0, 64.87, 67.5, 72.16], [47.16, 52.0, 53.1, 66.53], [64.87, 69.57, 53.1, 66.53], [57.4, 61.83, 98.01, 111.34], [51.5, 54.05, 88.11, 92.6], [28.9, 33.4, 112.4, 115.46]];
-export function treasuryHall(era = 'today') {
+export const treasuryHall = whole(function* treasuryHall(era = 'today') {
   const { site, g } = treasuryGroup('treasury-hall'); if (era !== 'complete') return site;
+  yield;
   const wall = new SB(), wood = new SB(), roof = new SB(), steps = new SB(), slots = new Slots();
   // ================================================================ the Treasury
   { const S = (r, h) => ({ r: T(r), y0: Y(-0.6), y1: Y(h) }), hallOf = (x, z) => HALLS.some((h) => has(h, x, z)), topOf = (r) => (hallOf(...mid(r)) ? HT.hall : HT.low), W = 77.6, L = 133.9;
@@ -55,10 +57,11 @@ export function treasuryHall(era = 'today') {
     for (const r of rooms) { if (open6(r) || stairs(r)) continue; const b = big(r) ? [...new Set(H_COLS.west.filter(([x, z]) => has(r, x, z)).map((c) => +c[1].toFixed(2)))] : null, top = topOf(r); lid(wood, roof, r, b ? yW + HM.wBeam + 0.4 : r[0] === 161.96 || r[0] === 143.7 ? yT + HM.porch + 0.32 : top - 0.75, top + 0.03, { over: 0.02, p: 0.62, ...(b ? { ax: 'u', beams: b } : {}) }); }
     const M = (x0, z0, x1, z1, y, n) => merlons(wall, x0, z0, x1, z1, y, n, { p: 0.95, h: 0.7, cope: 0.15 }); M(171.1, 199.4, 171.1, 247, Y(HM.low), [-1, 0]); M(24.9, 299.5, 24.9, 332.45, W, [1, 0]); M(24.9, 332.45, 76, 332.45, W, [0, -1]); M(76, 332.45, 76, 346.3, W, [1, 0]); M(76, 346.3, 139.9, 346.3, W, [0, -1]); M(139.9, 332.45, 139.9, 346.3, W, [-1, 0]); M(139.24, 232.75, 143.7, 232.75, Y(HM.low), [0, -1]); M(159.6, 232.75, 164.09, 232.75, Y(HM.low), [0, -1]);
     wood.box(143.6, 159.7, Y(HM.porch), Y(HM.porch + 0.34), 232.0, 232.4, { id: 0.3 }); roof.box(143.5, 159.8, Y(HM.porch + 0.34), Y(HM.low + 0.15), 231.9, 232.85, {}); }
+  yield;
   const P = (b, m, n, free) => { const o = new Mesh(b.build(), m); o.name = n; casts(o); hook(o); if (free) o.userData.noCollide = true; g.add(o); return o; };
   P(wall, plasterWhole(), 'treasury-walls-whole'); { const o = new Mesh(slots.build(), slotLook(plasterWhole())); o.name = 'treasury-slots'; o.userData.noCollide = true; hook(o); g.add(o); } P(wood, ground('beam', { color: 0xd8cfc6 }), 'treasury-ceilings', true); P(roof, ground('plaster', { foot: -50, top: 90, color: ROOF }), 'treasury-roofs', true); P(steps, ground('plaster', { foot: -50, top: 90, color: 0xc8c6b0 }), 'treasury-ramp', true); rosettes(g);
   site.userData.tris = wall.tris + wood.tris + roof.tris; return site;
-}
+});
 // the painted frames of the northern court's doorways: sixteen-petalled rosettes, white and blue on blue between red and white triangles (the report's reconstruction in colour)
 function rosettes(g) {
   const c = document.createElement('canvas'); c.width = 128; c.height = 128; const x = c.getContext('2d'); x.fillStyle = '#2f5a86'; x.fillRect(0, 0, 128, 128); x.fillStyle = '#e6e2d3'; x.fillRect(14, 0, 100, 128); for (let i = 0; i < 6; i++) for (const s of [0, 1]) { x.fillStyle = i % 2 ? '#a03a2c' : '#2f5a86'; x.beginPath(); const y = i * 21.33; x.moveTo(s ? 114 : 14, y); x.lineTo(s ? 98 : 30, y + 10.6); x.lineTo(s ? 114 : 14, y + 21.3); x.fill(); }

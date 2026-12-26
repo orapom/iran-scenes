@@ -2,6 +2,7 @@
 import { sculptRun } from './apadana-sculpt.js';
 import { paper } from './relief-paint.js';
 import { feed } from './ahead.js';
+import { phone } from './sheet-size.js';
 
 const REST = 15000, inside = typeof WorkerGlobalScope !== 'undefined' && self instanceof WorkerGlobalScope;
 let worker = null, off = inside || typeof Worker === 'undefined', n = 0, timer = 0; const jobs = new Map();
@@ -21,8 +22,8 @@ let hiring = null;
 export async function atlasJob(which, args, A) {
   if (off) return false;
   try { if (!worker) { await (hiring ??= hire()); hiring = null; } } catch (e) { hiring = null; fail(e); } if (off || !worker) return false;
-  clearTimeout(timer); const k = ++n, m = await new Promise((ok) => { jobs.set(k, ok); worker.postMessage({ n: k, which, args, small: paper.small }); }); if (!m) return false;
-  if (m.paint) A.paint.take(m.paint, (t) => feed(t, A.era, true), m.zip ?? undefined); A.tex.image.data.set(m.D); feed(A.tex, A.era, !A.both);   // (both: one picture for the two states, the unfinished tomb's: whichever view is awake takes it. Kept for "today" alone it never reached the state as built)
+  clearTimeout(timer); const k = ++n, m = await new Promise((ok) => { jobs.set(k, ok); worker.postMessage({ n: k, which, args, small: paper.small, phone }); }); if (!m) return false;
+  if (m.paint) A.paint.take(m.paint, (t) => feed(t, A.era, true), m.zip ?? undefined); if (phone) { A.tex.image.data = m.D; A.tex.blob = m.blob; } else A.tex.image.data.set(m.D); feed(A.tex, A.era, !A.both);   // (both: one picture for the two states, the unfinished tomb's: whichever view is awake takes it. Kept for "today" alone it never reached the state as built)
   return true;
 }
 export const meta = {

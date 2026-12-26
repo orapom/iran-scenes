@@ -2,6 +2,7 @@
 // (the report's 1:20 drawings, room by room), nearly all in their places again today; as built, wooden posts wound with reeds in a thick shell of plaster, in the two
 // great halls painted with interlocking lozenges and scrolls in blue, red and white (found in pieces beside the bases). Harem: bell bases with wooden shafts; of these a few bases today.
 // The harem's main hall and portico: treasury-museum.js.
+import { whole } from './slices.js';
 import { CylinderGeometry, Group, LOD, Mesh, MeshBasicMaterial } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { T_COLS, H_COLS, HT, HM, floorY, treasuryGroup, yT, yW } from './treasury-plan.js';
@@ -26,31 +27,34 @@ function base(b, x, y, z, k, { far = false, id = 0.5, turn = 0, lean = 0, ruin =
   b.at((u, h, v) => [u, h, v]);
 }
 const HALLS = new Set(['38', '41', '62', '73']);
-export function treasuryColumns(era = 'today') {
+export const treasuryColumns = whole(function* treasuryColumns(era = 'today') {
   const C = era === 'complete', { site, g } = treasuryGroup('treasury-columns'), mat = stone({ fresh: C, seed: 6.2, tint: [1.08, 1.02, 0.95] }), r = rnd(8.8), solid = [], paint = { 41: [], 38: [], 33: [] }, shell = [], wood = new SB(), posts = new SB();
   for (const [k, L] of Object.entries(T_COLS)) {
     const near = new SB(), far = new SB();
-    L.forEach(([x, z, t], i) => {
-      if (!C && ((k === '29' && z > 322) || (k === '62' && i % 7 === 3) || (k === '38' && [17, 34, 53, 71].includes(i)))) return;   // a few never came back
+    for (const [i, [x, z, t]] of L.entries()) { if (i % 12 === 11) yield;
+      if (!C && ((k === '29' && z > 322) || (k === '62' && i % 7 === 3) || (k === '38' && [17, 34, 53, 71].includes(i)))) continue;   // a few never came back
       const o = C ? { id: r() } : { id: r(), turn: (r() - 0.5) * 0.09 + (t === 't' ? r() * 6 : 0), lean: (r() - 0.5) * 0.045, ruin: true, seed: i * 1.7 + (+k) }, y = yT + (C ? 0 : 0.01 + 0.05 * r()); base(near, x, y, z, t, o); base(far, x, y, z, t, { ...o, far: true });
-      if (!C) { solid.push([x, z, yT, 0.4, 0.34]); return; }
+      if (!C) { solid.push([x, z, yT, 0.4, 0.34]); continue; }
       const top = (HALLS.has(k) ? HT.beam : HT.beamLow) - CAP.h, y0 = yT + baseTop(t); solid.push([x, z, yT, top, 0.34]); bracket(wood, x, yT + top, z, 'u', { far: L.length > 40, id: r() });
-      const c = new CylinderGeometry(BASE.shaft * 0.94, BASE.shaft, yT + top - y0, 24, 1, true); if (SHELLS[k]) shellUV(c, k, yT + top - y0, i); c.translate(x, (yT + top + y0) / 2, z); (paint[k] || shell).push(c); });
+      const c = new CylinderGeometry(BASE.shaft * 0.94, BASE.shaft, yT + top - y0, 24, 1, true); if (SHELLS[k]) shellUV(c, k, yT + top - y0, i); c.translate(x, (yT + top + y0) / 2, z); (paint[k] || shell).push(c); }
+    yield;
     const cx = L.reduce((a, q) => a + q[0], 0) / L.length, cz = L.reduce((a, q) => a + q[1], 0) / L.length, lod = new LOD(); lod.position.set(cx, yT, cz);
-    [[near, 0], [far, 58]].forEach(([b, d]) => { const m = new Mesh(b.build(), mat), h = new Group(); m.userData.noCollide = true; m.position.set(-cx, -yT, -cz); m.name = 'treasury-bases-' + k; h.add(m); lod.addLevel(h, d); hook(m); if (!d) casts(m); }); g.add(lod);
+    [[near, 0], [far, 58]].forEach(([b, d]) => { const m = new Mesh(b.build(), mat), h = new Group(); m.userData.noCollide = true; m.position.set(-cx, -yT, -cz); m.name = 'treasury-bases-' + k; h.add(m); lod.addLevel(h, d); hook(m); if (!d) casts(m); }); g.add(lod); yield;
   }
   // the harem: what the report found in place today; as built the service rooms, the apartments, the west wing
   const bell = [], put = (x, z, y, h, i, whole) => { const q = columnGeo({ h, whole, seed: i * 1.9, fine: !C || i < 0 }); q.scale(BELL.k, BELL.k, BELL.k); q.rotateY(i * 1.3); q.translate(x, y - 0.02, z); bell.push(q); };
   if (!C) [[96.2, 322.9, 0.68], [93.1, 306.2, 0.6], [59.9, 304.1, 0.66], [119.4, 339.4, 0.55], [122.3, 342.2, 0.68], [165.3, 208.4, 0.6], ...H_COLS.north.slice(0, 4).map(([x, z], i) => [x, z, i === 2 ? 0.45 : 0.62])].forEach(([x, z, h], i) => { put(x, z, floorY(x, z), h, i + 1, h > 0.65); solid.push([x, z, floorY(x, z), 0.5, 0.42]); });
   else for (const [L, H, y, ax] of [[H_COLS.west, HM.wBeam, yW, 'u'], [H_COLS.south, HM.wBeam, yT, 'u'], [H_COLS.north, HM.porch, yT, 'u']]) L.forEach(([x, z], i) => { const y0 = Math.max(y, floorY(x, z)); put(x, z, y0, 0.68, i, true); turned(posts, x, y0 + BELL.top - 0.03, y + H - CAP.h, z, r(), 28); bracket(wood, x, y + H - CAP.h, z, ax, { far: true, id: r() }); solid.push([x, z, y0, H, 0.42]); });
+  yield;
   { const m = new Mesh(mergeGeometries(bell), stone({ fresh: C, seed: 3.3 })); m.name = 'harem-bases'; m.userData.noCollide = true; casts(m); hook(m); g.add(m); }
   if (C) {
     const T = (geo, m, n) => { const o = new Mesh(geo, m); o.name = n; o.userData.noCollide = true; casts(o); hook(o); g.add(o); };
     for (const [k, Q] of Object.entries(paint)) { const pm = taPlain(0xffffff, 0.85); pm.map = shellMap(k); T(mergeGeometries(Q), lit(pm, { roof: true }, era), 'treasury-shafts-painted-' + k); } T(mergeGeometries(shell), lit(taPlain(0xc9c6b4, 0.9), { roof: true }, era), 'treasury-shafts'); T(wood.build(), ground('beam', { color: 0xd8cfc6 }), 'treasury-brackets'); T(posts.build(), ground('beam', { color: 0xe6dcd2, upright: true }), 'harem-shafts');
   }
+  yield;
   { const S = solid.map(([x, z, y, h, q]) => new CylinderGeometry(q, q, h, 8).translate(x, y + h / 2, z)), m = new Mesh(mergeGeometries(S), new MeshBasicMaterial({ visible: false })); m.name = 'treasury-columns-solid'; g.add(m); }   // the walk's own copy, whatever level is drawn
   return site;
-}
+});
 export const meta = {
   id: 'persepolis-site/treasury-columns', name: { fa: 'ستون‌های خزانه و حرم‌سرا', en: 'The columns of the Treasury and the harem' }, kind: 'building-part', place: 'persepolis-site', made: 'code',
   size: { w: 217, d: 128, h: 9 }, sources: ['src/scenes/persepolis-site/PLAN.md#part-8-the-treasury-and-the-harem'], budget: { tris: 260000 },

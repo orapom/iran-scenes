@@ -10,6 +10,7 @@
 //    soft tongues that ignore joints and figures; dust lies in the cuts; hands have darkened a face here and there.
 // Night: lamps in the ground at the columns' feet and before the stairs (APA_LAMPS), up to 16, looped only at night;
 // the stair under its shelter lit evenly from the roof.
+import { SHEET_GLSL, sheet, uses } from './sheet-size.js';
 import { withRoomTorches } from './room-torches.js';
 import { MeshStandardMaterial, Color, Vector3, Vector4 } from 'three';
 import { noiseTex, lampU, DAY_GLSL } from './stone.js';
@@ -103,13 +104,14 @@ ${DAY_GLSL}  uniform sampler2D nTex; uniform float aSeed; uniform float lampK;
 export function apaMaterial(mode = 'carved', opts = {}) {
   const m = new MeshStandardMaterial({ color: 0xffffff, roughness: 0.88, metalness: 0 });
   const u = { nTex: { value: noiseTex() }, aSeed: { value: opts.seed ?? 1 }, aWorn: { value: opts.worn ?? 0 }, aTone: { value: new Color(opts.tone ?? 0xffffff) },
-    aStreak: { value: opts.streak ?? 0 }, aAtlas: { value: opts.atlas || null }, aTexel: { value: opts.texel ?? [1 / 2048, 1 / 2048] },
+    aStreak: { value: opts.streak ?? 0 }, aAtlas: { value: opts.atlas || null }, shB: opts.atlas ? sheet(opts.atlas, 1 / 256) : { value: 0 }, aTexel: { value: opts.texel ?? [1 / 2048, 1 / 2048] },
     // the near window (relief): where the fine carved mesh stands in, this coarser mesh is cut away (world: centre,
     // the face's along and normal axes, the half length; 0 = none)
     hC: { value: new Vector3() }, hT: { value: new Vector3(1, 0, 0) }, hN: { value: new Vector3(0, 0, 1) }, hL: { value: 0 }, uFade: { value: 1 }, uTop: { value: 0 }, aSlabs: { value: opts.slabs ?? 0 },
     aDet: { value: null }, aDetTx: { value: [1 / 3840, 1 / 4032] },
     // pass 5c: the heads' own detail map (0.65 mm: the curls' spirals, the lids), for the head part of a figure's mesh (aDu.z < 0)
     aDetH: { value: null }, aDetHTx: { value: [1 / 3400, 1 / 3048] } };
+  if (opts.atlas) uses(m, opts.atlas);
   m.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, u, apaLampU, { lampK: lampU.lampK, sunB: lampU.sunB, sideW: lampU.sideW, keyT: lampU.keyT }, opts.paint ? opts.paint.u : {});
     sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>
@@ -153,7 +155,7 @@ export function apaMaterial(mode = 'carved', opts = {}) {
       #endif`);
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
       ${COMMON}
-      uniform float aWorn; uniform float aStreak; uniform vec3 aTone; uniform sampler2D aAtlas; uniform vec2 aTexel; varying float vK;
+      uniform float aWorn; uniform float aStreak; uniform vec3 aTone; uniform sampler2D aAtlas; ${SHEET_GLSL} uniform vec2 aTexel; varying float vK;
       #ifdef RELIEF
         varying vec2 vUv; varying vec3 vT; varying float vSc; varying float vTop;
       #endif
@@ -286,7 +288,7 @@ export function apaMaterial(mode = 'carved', opts = {}) {
           #endif
           c *= 1.0 - 0.38 * jw * min(1.0, 0.01 / fw + 0.25); }
         // the cuts: less sky reaches them, dust stays in them; the ridges are rubbed a little paler
-        float hb = textureLod(aAtlas, vUv, 3.6).r, hw = textureLod(aAtlas, vUv, 5.4).r, pit = clamp(max(hb - hc, (hw - hc) * 0.8) * ${(opts.depth ?? 0.05).toFixed(3)} * 70.0, 0.0, 1.0);
+        float hb = sheetLod(aAtlas, vUv, 3.6).r, hw = sheetLod(aAtlas, vUv, 5.4).r, pit = clamp(max(hb - hc, (hw - hc) * 0.8) * ${(opts.depth ?? 0.05).toFixed(3)} * 70.0, 0.0, 1.0);
         #ifndef FRESH
           c = mix(c, vec3(0.46, 0.385, 0.285), pit * 0.3 * (0.4 + 0.6 * n3.g));
         #endif
@@ -394,7 +396,7 @@ export function apaMaterial(mode = 'carved', opts = {}) {
               float lod = log2(max(fw * 256.0 * vSc, 1e-3)), occ = 0.0;
               for (int i = 1; i <= 12; i++) {
                 float t = tmax * (float(i) - 0.5) / 12.0;
-                float hs = textureLod(aAtlas, vUv + d2 * t, lod).r * DEP;
+                float hs = sheetLod(aAtlas, vUv + d2 * t, lod).r * DEP;
                 #ifdef SCULPT
                   // a mesh: its own height differs from the atlas' by a few mm at the cuts; only a clear rise shadows it
                   if (i > 1) occ = max(occ, smoothstep(0.0018, 0.0042, hs - h0 - k * t));

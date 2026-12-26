@@ -22,7 +22,7 @@ if (typeof WorkerGlobalScope !== 'undefined' && self instanceof WorkerGlobalScop
     try {
       paper.small = m.small; const A = MAKE[m.which](...m.args); await A.start();
       const D = A.tex.image.data, paint = A.paint?.parts || null, zip = paint && await pack3(paint).catch(() => null), move = [D.buffer]; if (paint) move.push(paint.C.buffer, paint.D.buffer, paint.G.buffer); if (zip) move.push(zip.C, zip.D, zip.G);
-      self.postMessage({ made: m.n, D, paint, zip }, move);
+      self.postMessage({ made: m.n, D, paint, zip, blob: m.phone ? new Blob([D]) : null }, move);   // (a phone keeps the numbers outside the page's memory: sheet-size.js)
     } catch (e) { self.postMessage({ made: m.n, error: String(e?.stack || e) }); }
   };
 }

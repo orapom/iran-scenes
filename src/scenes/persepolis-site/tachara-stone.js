@@ -9,12 +9,13 @@
 // The site's sun shadow box ends 100 m north of the palace, so the Tachara has its own: a depth picture of its meshes from
 // the sun, drawn anew when the sun or moon has moved (sun-picture.js); every Tachara material reads it (taLight). taLight also dims
 // the sky under the complete state's roof by the plan, and adds the night's lamps (today floodlights, as built braziers).
+import { SHEET_GLSL, sheet, uses } from './sheet-size.js';
 import { MeshStandardMaterial } from 'three';
 import { noiseTex, DAY_GLSL } from './stone.js';
 import { TURN, toSite } from './frame.js';
 import { TA, yF, FRAMES, KIND } from './tachara-plan.js';
 import { doorsGLSL, doorsMark, fromFrames } from './door-light.js';
-import { sunPicture, sunUniforms } from './sun-picture.js';
+import { sunPicture, sunUniforms, sunSize } from './sun-picture.js';
 import { FIELD_GLSL } from './light-field.js';
 import { skinU, SKIN_GLSL } from './stone-skin.js';
 import { PAINT_GLSL } from './relief-paint.js';
@@ -24,7 +25,7 @@ export const NL = 10;
 export const taU = sunUniforms(NL, [1.0, 0.6, 0.3]);
 
 // ------------------------------------------------------------------ the palace's own sun shadow
-const SIZE = 2048, HALF = 31, PIC = sunPicture({ u: taU, size: SIZE, half: HALF, far: 160, centre: () => toSite(TA.cx, yF + 1, TA.cz - 1),
+const SIZE = 2048, PX = sunSize(SIZE), HALF = 31, PIC = sunPicture({ u: taU, size: SIZE, half: HALF, far: 160, centre: () => toSite(TA.cx, yF + 1, TA.cz - 1),
   field: { box: [TA.cx - 14.4, TA.cx + 14.4, yF - 0.8, yF + 9.2, TA.cz - 21.6, TA.cz + 20.4], floor: yF, roof: yF + TA.beam + 0.8 } });
 export const casts = PIC.casts, shadowHook = PIC.hook;
 
@@ -36,14 +37,14 @@ const LIGHT = /* glsl */`${DAY_GLSL}${FIELD_GLSL}
   vec3 taLoc(vec3 P) { return vec3(P.x * ${C} - P.z * ${S} - ${TA.cx.toFixed(3)}, P.y - ${yF.toFixed(3)}, P.x * ${S} + P.z * ${C} - ${TA.cz.toFixed(3)}); }
   float taShadow(vec3 P, vec3 N) {
     if (taOn < 0.5) return 1.0;
-    vec3 q = (taM * vec4(P + N * 0.045, 1.0)).xyz; if (min(q.x, q.y) < 0.002 || max(q.x, q.y) > 0.998) return 1.0;
+    vec3 q = (taM * vec4(P + N * 0.045${PX.more}, 1.0)).xyz; if (min(q.x, q.y) < 0.002 || max(q.x, q.y) > 0.998) return 1.0;
     if (dot(N, taSun) < -0.05) return 1.0;   // turned from the sun: no light to shade
-    float a = 0.0, t = ${(1 / SIZE).toFixed(7)};
+    float a = 0.0, t = ${PX.one};
     // 3 x 3 cells weighed by the point's place in its cell: a soft edge ~4 cm wide, no steps
-    vec2 g = q.xy * ${SIZE.toFixed(1)} - 1.0, f = fract(g), b = (floor(g) + 0.5) * t;
+    vec2 g = q.xy * ${PX.side} - 1.0, f = fract(g), b = (floor(g) + 0.5) * t;
     for (int j = 0; j <= 2; j++) for (int i = 0; i <= 2; i++) {
       float wx = i == 0 ? 1.0 - f.x : (i == 2 ? f.x : 1.0), wy = j == 0 ? 1.0 - f.y : (j == 2 ? f.y : 1.0);
-      a += wx * wy * step(q.z - 0.00018, texture2D(taSh, b + vec2(float(i), float(j)) * t).r); }
+      a += wx * wy * step(q.z - 0.00018${PX.more}, texture2D(taSh, b + vec2(float(i), float(j)) * t).r); }
     return a / 4.0;
   }
   vec3 taLamps(vec3 P, vec3 N) {
@@ -110,8 +111,8 @@ export const TONE = { tachara: [0.3, 0.75, 0.5], frames: [0.2, 0.62, 0.26], hund
 // coat: the thin whitish coat of the state as built (stone-coat.js): on every carved relief, elsewhere where the caller asks
 export function taStone({ fresh = false, relief = null, seed = 1, tone = null, coat = !!relief } = {}) {
   const m = new MeshStandardMaterial({ color: 0xffffff, roughness: 0.8, metalness: 0 });
-  const u = { nTex: { value: noiseTex() }, uSeed: { value: seed }, rTex: { value: relief ? relief.tex : null }, uTone: { value: tone || [0, 0, 0] }, uSoil: { value: tone?.soil || 0 } };
-  m.userData.u = u;
+  const u = { nTex: { value: noiseTex() }, uSeed: { value: seed }, rTex: { value: relief ? relief.tex : null }, uTone: { value: tone || [0, 0, 0] }, uSoil: { value: tone?.soil || 0 }, shB: relief ? sheet(relief.tex, relief.MX / relief.tex.image.width) : { value: 0 } };
+  m.userData.u = u; if (relief) uses(m, relief.tex);
   m.defines = { ...(fresh ? { FRESH: 1 } : {}), ...(relief ? { RELIEF: 1 } : {}), ...(relief?.paint ? { PAINT: 1 } : {}), ...(fresh && coat ? { COAT: 1 } : {}) }; if (relief?.paint) { Object.assign(u, relief.paint.u); m.polygonOffset = true; m.polygonOffsetFactor = -1; m.polygonOffsetUnits = -2; }   // (before the plain stone it lies against)
   const mx = relief ? relief.MX.toFixed(2) : '1.0', my = relief ? relief.MY.toFixed(2) : '1.0', hs = relief ? (1 / relief.HS).toFixed(4) : '1.0';
   m.onBeforeCompile = (sh) => {
@@ -119,18 +120,18 @@ export function taStone({ fresh = false, relief = null, seed = 1, tone = null, c
     sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>
       attribute vec2 aS; varying vec2 vS; varying vec3 vWp; varying vec3 vWn;
       #ifdef RELIEF
-        attribute vec2 aUv; attribute vec3 aT; varying vec2 vUv; varying vec3 vT; uniform sampler2D rTex;
+        attribute vec2 aUv; attribute vec3 aT; varying vec2 vUv; varying vec3 vT; uniform sampler2D rTex; ${SHEET_GLSL}
       #endif`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>
       #ifdef RELIEF
-        vUv = aUv; vT = normalize(mat3(modelMatrix) * aT); transformed += objectNormal * textureLod(rTex, aUv, 3.7).r * ${hs};
+        vUv = aUv; vT = normalize(mat3(modelMatrix) * aT); transformed += objectNormal * sheetLod(rTex, aUv, 3.7).r * ${hs};
       #endif`)
       .replace('#include <project_vertex>', `#include <project_vertex>
         vWp = (modelMatrix * vec4(transformed, 1.0)).xyz; vWn = normalize(mat3(modelMatrix) * objectNormal); vS = aS;`);
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
       uniform sampler2D nTex; uniform float uSeed; uniform vec3 uTone; uniform float uSoil; varying vec2 vS; varying vec3 vWp; varying vec3 vWn;
       #ifdef RELIEF
-        varying vec2 vUv; varying vec3 vT; uniform sampler2D rTex;
+        varying vec2 vUv; varying vec3 vT; uniform sampler2D rTex; ${SHEET_GLSL}
       #endif
       #ifdef PAINT
         ${PAINT_GLSL}
@@ -189,7 +190,7 @@ export function taStone({ fresh = false, relief = null, seed = 1, tone = null, c
       vec2 rl = vec2(0.0);
       #ifdef RELIEF
         { vec2 px = vec2(1.0 / ${mx}, 1.0 / ${my}), e2 = px * max(0.0045, gF);
-          vec2 h0 = texture2D(rTex, vUv).rg; float hb = textureLod(rTex, vUv, 5.0).r;
+          vec2 h0 = texture2D(rTex, vUv).rg; float hb = sheetLod(rTex, vUv, 5.0).r;
           rl = vec2(texture2D(rTex, vUv + vec2(e2.x, 0.0)).r - texture2D(rTex, vUv - vec2(e2.x, 0.0)).r, texture2D(rTex, vUv + vec2(0.0, e2.y)).r - texture2D(rTex, vUv - vec2(0.0, e2.y)).r) * ${hs} / (2.0 * e2 / px);
           #ifdef PAINT   // as built: the pigments over the stone (relief-paint.js), matt where the stone is polished
             { vec4 pt = reliefPaint(vUv, h0.r * ${hs}, 0.5 + (d.g - 0.5) * 0.7 + grain * 0.8, gF, 0.0); c = mix(c, pt.rgb / max(diffuse, vec3(0.01)), pt.a); rough = mix(rough, 0.93, pt.a); rg = max(rg, pt.a); }
@@ -203,9 +204,9 @@ export function taStone({ fresh = false, relief = null, seed = 1, tone = null, c
           #if NUM_DIR_LIGHTS > 0
             vec3 L = normalize((vec4(directionalLights[0].direction, 0.0) * viewMatrix).xyz); vec3 Tw = normalize(vT);
             float lt = dot(L, Tw), lb = L.y, ln = dot(L, Ng), lh = length(vec2(lt, lb));
-            if (gF < 0.05 && ln > 0.0 && lh > 1e-3 && hb + textureLod(rTex, vUv, 6.5).r > 0.002) {
+            if (gF < 0.05 && ln > 0.0 && lh > 1e-3 && hb + sheetLod(rTex, vUv, 6.5).r > 0.002) {
               float k = ln / lh, tm = min(0.45, 0.075 / k), oc = 0.0, y0 = h0.r * ${hs}, ld = log2(max(gF * 256.0, 1.0)); vec2 q2 = vec2(lt, lb) / lh * px;
-              for (int i = 1; i <= 10; i++) { float t = tm * (float(i) - 0.5) / 10.0; oc = max(oc, smoothstep(0.0008, 0.005, textureLod(rTex, vUv + q2 * t, ld).r * ${hs} - y0 - k * t)); }
+              for (int i = 1; i <= 10; i++) { float t = tm * (float(i) - 0.5) / 10.0; oc = max(oc, smoothstep(0.0008, 0.005, sheetLod(rTex, vUv + q2 * t, ld).r * ${hs} - y0 - k * t)); }
               shR = 1.0 - oc * (1.0 - smoothstep(0.03, 0.05, gF));
             }
           #endif

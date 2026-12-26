@@ -10,6 +10,7 @@ import { landH, PLAZA, AVENUE, inGravel } from './ground.js';
 import { trees3d } from './trees3d.js';
 import { rng } from '../../tex.js';
 import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { whole } from './slices.js';
 
 // a far crown mass: a squashed icosahedron with a ragged outline
 function crownGeo(seed) {
@@ -23,7 +24,7 @@ function crownGeo(seed) {
   g.computeVertexNormals(); return g;
 }
 
-export function trees() {
+export const trees = whole(function* trees() {
   const g = terraceGroup('trees'), r = rng(77), R = (a, b) => a + r() * (b - a);
   const near = [], far = [];
   const clear = (x, z) => !(x > PLAZA.x0 - 3 && x < PLAZA.x1 && z > PLAZA.z0 - 3 && z < PLAZA.z1 + 3) && !(z > AVENUE.z0 - 2.2 && z < AVENUE.z1 + 2.2 && x < -40) && !inGravel(x, z);
@@ -41,13 +42,17 @@ export function trees() {
     for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) if (r() < 0.9) far.push([cx + i * sp + R(-1, 1), cz + j * sp + R(-1, 1), orch ? R(0.45, 0.6) : R(0.9, 1.3), orch]);
   }
   for (let i = 0; i < 160; i++) far.push([-450 - r() * 1050, -1000 + r() * 2000, R(0.8, 1.3), false]);
+  yield;
   for (let i = far.length; i--;) if (far[i][0] > -640 && far[i][1] > -200 && far[i][1] < 580) far.splice(i, 1);   // there the measured woods stand (pine-woods.js)
 
   // the near trees, full 3D
   const T3 = trees3d();
+  yield;
   const list = near.map((t) => ({ ...t, y: landH(t.x, t.z) - 0.05,
     tint: t.kind === 'cypress' ? [0.1, 0.14, 0.09] : [0.17 + r() * 0.04, 0.22 + r() * 0.04, 0.13], pad: R(0.85, 1.2), branches: 4 + Math.floor(r() * 4) }));
+  yield;
   const res = T3.plant(g, list, 513);
+  yield;
   g.userData.uniforms = T3.uniforms;
 
   // the far masses
@@ -68,4 +73,4 @@ export function trees() {
   g.userData.count = near.length + far.length; g.userData.near = res;
   void bark;
   return g;
-}
+});

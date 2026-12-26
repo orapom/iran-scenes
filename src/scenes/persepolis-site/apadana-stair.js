@@ -24,6 +24,7 @@ import { freshMats } from './complete-parapet.js';
 import { reliefAtlas, ReliefBuilder, REG, TIP, ATLAS_M, ATLAS_MX, ATLAS_PX, ATLAS_PXX, DEPTH } from './apadana-relief.js';
 import { solidsOf as solids } from './apadana-figures.js';
 import { sculptMesh, sculptDetail } from './apadana-sculpt.js';
+import { whole } from './slices.js';
 
 // pass 5: the sculpted figures' fine carving (curls' spirals, lids, flutes, pleats, finger bands; finer than the
 // mesh) as a detail map per kind of figure, made in the workers with its mesh, one slot each in one R8 texture
@@ -84,7 +85,7 @@ const AP = HC - RUN;            // where the outer flights reach the projection 
 
 // side: 'east' | 'north'; era: 'today' | 'complete' (as built: the same stair with the stone fresh and polished, every
 // merlon whole, no losses on the reliefs (their own atlas, apadana-relief.js), no shelter; PLAN.md "Complete Apadana")
-export function apadanaStair(side, era = 'today') {
+export const apadanaStair = whole(function* apadanaStair(side, era = 'today') {
   const C = era === 'complete';
   const site = terraceGroup(`apadana-${side}-stair`);
   const east = side === 'east';
@@ -111,7 +112,8 @@ export function apadanaStair(side, era = 'today') {
   const mStep = C ? fw(fresh.step) : stoneMaterial('step', { seed: east ? 5.3 : 6.1 }), mTop = C ? fw(fresh.top) : stoneMaterial('top', { seed: east ? 3.3 : 3.9 });
   const mWall = C ? fw(fresh.wall) : stoneMaterial('wall', { seed: east ? 2.2 : 2.9, footY: y0, courseH: 0.85, repair: east ? 0.03 : 0.08 });
   const mCarved = apaMaterial('carved', { seed: east ? 1.3 : 1.9, worn, footY: y0, fresh: C, stair: true, slabs: yt + 9 });
-  const atlas = reliefAtlas(era);
+  const atlas = yield* reliefAtlas.steps(era);
+  yield;
   const rOpts = { seed: east ? 1.3 : 1.9, worn, footY: y0, atlas: atlas.tex, texel: [1 / ATLAS_PXX, 1 / ATLAS_PX], atlasM: ATLAS_M, atlasMx: ATLAS_MX, depth: DEPTH, fresh: C, paint: atlas.paint };
   const mRelief = apaMaterial('relief', { ...rOpts, hole: true }), mFine = apaMaterial('relief', rOpts), mSculpt = apaMaterial('relief', { ...rOpts, sculpt: true });
   const shadowy = (o) => { o.castShadow = true; o.receiveShadow = true; return o; };
@@ -229,6 +231,7 @@ export function apadanaStair(side, era = 'today') {
   // horses and chariots on top
   const RH = 1.0, BH = 0.1, AT = AL - 1.5, WL = AT - HC;
   const deleg = (s) => (east ? s > 0 : s < 0);
+  yield;
   for (const s of [1, -1]) {
     const rows = deleg(s) ? ['delegC', 'delegB', 'delegA'] : ['dign', 'dign', 'royal'];
     for (let k = 0; k < 3; k++) {
@@ -266,6 +269,7 @@ export function apadanaStair(side, era = 'today') {
     const l2 = 2 * AP, s2 = { ...spec, O: [XF + 0.004, 0, AP], len: l2, bottom: () => yt + PH - 1.3 * l2 / 4 - 0.05, top: () => yt + PH - 0.05, reg: REG.over, uOff: 0, scale: 4 / l2, crown: () => yt + PH };
     near.panel({ ...s2, step: 0.04, blur: 0.012 }); far.panel({ ...s2, step: 0 }); specs.push({ X: XF, nx: 1, zl: AP, dir: -1, spec: s2, step: 0.04 });
   }
+  yield;
   const lod = new LOD(); lod.name = `apadana-${side}-reliefs`;
   const mn = new Mesh(near.build(), mRelief), mf = new Mesh(far.build(), mRelief);
   mn.receiveShadow = mf.receiveShadow = true; mn.name = `apadana-${side}-reliefs-mid`;
@@ -460,7 +464,7 @@ export function apadanaStair(side, era = 'today') {
   site.userData.present = present;
   if (typeof location !== 'undefined' && /[?&]debug=1/.test(location.search)) (window.__apa || (window.__apa = {}))[side] = site;   // for the test scripts
   return site;
-}
+});
 
 // a steel space frame on round posts, ≈ 88 x 16.7 m (satellite), its underside ~6.6 m over the landing (photos);
 // light grey tubes in a 2.4 m square grid, the bottom grid offset by half, diagonals between; a pale corrugated sheet

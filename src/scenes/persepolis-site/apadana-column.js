@@ -21,6 +21,7 @@ import { apaMaterial } from './apadana-stone.js';
 import { BLUE, RED, capitalBands, columnPaint } from './column-paint.js';
 import { sculpt } from './gate-sculpt.js';
 import { bullUnit, griffinUnit, UNIT_BOUNDS } from './apadana-capital.js';
+import { whole } from './slices.js';
 
 // ------------------------------------------------------------------ geometry
 // a turned solid from rings [y, r]; n flutes (concave) or tongues (convex) of depth(k); k: broken-face flag per ring;
@@ -246,7 +247,7 @@ function columnGeo(kind, st, seed, lv) {
 
 // a fallen fluted drum (on its side), for the instanced debris
 function drumGeo() { const rings = [[0, 0.78], [1.2, 0.76]]; const g = lathe(rings, { segs: 48, n: 48, depth: () => 0.05 }); const m = merge([g, lathe([[1.2, 0.76], [1.2, 0.0]], { segs: 48 }), lathe([[0, 0.0], [0, 0.78]], { segs: 48 })]); m.translate(0, -0.6, 0); return m; }
-export function apadanaColumns(era = 'today') {
+export const apadanaColumns = whole(function* apadanaColumns(era = 'today') {
   if (era === 'complete') return completeColumns();
   const site = terraceGroup('apadana-columns');
   const mat = apaMaterial('carved', { seed: 2.7, footY: 2.6, tone: 0xdedcdc, streak: 0.95, cyl: true, bounce: true });   // pale grey to buff with dark run-off streaks, honey where broken, the court's light on their shaded side (cm-08, cm-10, cm-24)
@@ -269,6 +270,7 @@ export function apadanaColumns(era = 'today') {
   }
   const geos = { 'hall-full': baseGeo('hall', 'full'), 'hall-plinth': baseGeo('hall', 'plinth'), 'bell-full': baseGeo('bell', 'full'), 'bell-rich': baseGeo('bell', 'full', true), 'bell-plinth': baseGeo('bell', 'plinth'), 'bell-stump': baseGeo('bell', 'stump') };
   const o = new Object3D();
+  yield;
   for (const [k, list] of Object.entries(kinds)) {
     if (!list.length) continue;
     const im = new InstancedMesh(geos[k], mat, list.length);
@@ -276,14 +278,14 @@ export function apadanaColumns(era = 'today') {
     im.name = `apadana-bases-${k}`; site.add(shadowy(im));
   }
   // the standing columns, each a LOD
-  standing.forEach((c, i) => {
+  for (const [i, c] of standing.entries()) {
     const lod = new LOD(); lod.position.set(c.tx, c.y, c.tz); lod.rotation.y = r() * Math.PI * 2; lod.name = `apadana-column-${c.id}`;
     const level = (lv) => { const q = columnGeo(c.kind, c.st, 11 + i * 3.1, lv), g = new Group(); g.add(shadowy(new Mesh(q.body, mat))); if (q.cap) g.add(shadowy(new Mesh(q.cap, mat))); g.userData.top = q.top; return g; };
-    const nearG = level('carved');
+    const nearG = level('carved'); yield;
     lod.addLevel(nearG, 0); lod.addLevel(level('mid'), 45); lod.addLevel(level('far'), 140);
     lod.userData = { id: c.id, top: c.y + nearG.userData.top };
-    site.add(lod);
-  });
+    site.add(lod); yield;
+  }
   // the fallen pieces (pass 2): big rough blocks of capitals, imposts and lintels lying in the grass (1-3 m, many
   // half sunk), drums on their sides, gathered more along the north edge, the porticoes and beside the bases
   {
@@ -313,9 +315,10 @@ export function apadanaColumns(era = 'today') {
     bl.forEach((list, j) => { const mc = new InstancedMesh(blocks[j], mBlock, list.length); list.forEach(([x, y, z, a, s], i) => { const sy = s * (0.5 + r() * 0.3); o.position.set(x, y + sy * 0.55, z); o.rotation.set((r() - 0.5) * 0.25, a, (r() - 0.5) * 0.25, 'XYZ'); o.scale.set(s * (1.1 + r() * 0.6), sy, s * (0.8 + r() * 0.4)); o.updateMatrix(); mc.setMatrixAt(i, o.matrix); }); mc.name = 'apadana-blocks'; site.add(shadowy(mc)); });
     o.scale.set(1, 1, 1); o.rotation.order = 'XYZ';
   }
+  yield;
   site.userData = { standing: standing.map((c) => c.id), mat };
   return site;
-}
+});
 
 // ------------------------------------------------------------------ the complete state: all 72 columns as built
 // The same orders and the same geometry functions as today's standing columns (columnGeo with whole: the full shaft,

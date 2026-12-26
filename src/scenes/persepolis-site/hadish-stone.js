@@ -54,7 +54,7 @@ function here(m) {
       vec2 rl = vec2(0.0);`);
     if (s.includes('(s3.b * 1.8 + s4.b * 0.85)')) s = s.replace('(s3.b * 1.8 + s4.b * 0.85)', '(s3.b * 1.1 + s4.b * 0.8)');   // its pick-dressed sides weathered smoother than the Tachara's
     // the fronts are read from across a court: the hollows round the figures darker than the shared stone has them
-    s = s.replace('c *= 1.0 - clamp((hb - h0.r) * ', 'c *= 1.0 - 0.34 * smoothstep(0.002, 0.03, textureLod(rTex, vUv, 3.0).r - h0.r) - clamp((hb - h0.r) * ');
+    s = s.replace('c *= 1.0 - clamp((hb - h0.r) * ', 'c *= 1.0 - 0.34 * smoothstep(0.002, 0.03, sheetLod(rTex, vUv, 3.0).r - h0.r) - clamp((hb - h0.r) * ');
     sh.fragmentShader = s;
   };
   m.customProgramCacheKey = () => ck.call(m) + '-hd'; return m;

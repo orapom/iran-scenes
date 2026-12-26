@@ -26,6 +26,7 @@ import { sphinxSeated } from './tripylon-beasts.js';
 import { sculptHeight } from './apadana-sculpt.js';
 import { feed } from './ahead.js';
 import { Paint, whoIs, BLANK } from './relief-paint.js';
+import { whole } from './slices.js';
 
 export let FIGS = [];   // the placements of the atlas being drawn: { kind, o | k, x, foot, dir, s, v0, v1 } (each atlas keeps its own list: atlas.figs)
 
@@ -145,7 +146,7 @@ function drawRest() {
 const ATLASES = {};   // one atlas per era: 'today' (worn and broken) and 'complete' (as carved: no losses, pits or cracks)
 // the atlas: { tex (R height, G fresh break), data (Uint8 heights, ATLAS_PXX x ATLAS_PX), sample(u, v [, blur]) -> 0..1
 // (u, v in atlas metres from its top-left; blur: a box of that many metres, for the coarser meshes) }
-export function reliefAtlas(era = 'today') {
+export const reliefAtlas = whole(function* (era = 'today') {
   if (ATLASES[era]) return ATLASES[era];
   const COMPLETE = era === 'complete';
   let ATLAS = null;
@@ -156,8 +157,8 @@ export function reliefAtlas(era = 'today') {
   const r = rnd(7.3);
   FIGS = [];
   const rows = [[0, 'guards'], [1, 'dign'], [2, 'royal'], [3, 'delegA'], [4, 'delegB'], [5, 'delegC']];
-  for (const [y0, k] of rows) drawRow(y0, k);
-  drawRest();
+  for (const [y0, k] of rows) { drawRow(y0, k); yield; }
+  drawRest(); yield;
   rosettes(12, 6 + 0.125, 2, 0.25);
   // the masses as flat levels -> a cut at the outline and a rounding over its first 4 cm (chamfer distance to the ground)
   {
@@ -166,11 +167,14 @@ export function reliefAtlas(era = 'today') {
     const a = 1, b = 1.414;
     for (let y = 0; y < Hh; y++) for (let x = 0; x < W; x++) { const i = y * W + x; let v = dist[i]; if (!v) continue;
       if (x > 0) v = Math.min(v, dist[i - 1] + a); if (y > 0) { v = Math.min(v, dist[i - W] + a); if (x > 0) v = Math.min(v, dist[i - W - 1] + b); if (x < W - 1) v = Math.min(v, dist[i - W + 1] + b); } dist[i] = v; }
+    yield;
     for (let y = Hh - 1; y >= 0; y--) for (let x = W - 1; x >= 0; x--) { const i = y * W + x; let v = dist[i]; if (!v) continue;
       if (x < W - 1) v = Math.min(v, dist[i + 1] + a); if (y < Hh - 1) { v = Math.min(v, dist[i + W] + a); if (x < W - 1) v = Math.min(v, dist[i + W + 1] + b); if (x > 0) v = Math.min(v, dist[i + W - 1] + b); } dist[i] = v; }
+    yield;
     for (let i = 0; i < N; i++) { const t = Math.min(1, dist[i] / 26), e = t * (2 - t); const v = d[i * 4] * (0.58 + 0.42 * e); d[i * 4] = d[i * 4 + 1] = d[i * 4 + 2] = v; }
     ctx.putImageData(img, 0, 0);
   }
+  yield;
   { ctx.filter = 'blur(0.8px)'; ctx.drawImage(ctx.canvas, 0, 0); ctx.filter = 'none'; }   // only the anti-aliasing: the cut stays one texel wide
   ctx.fillStyle = g(0.4);
   for (let k = 0; k < 6; k++) { ctx.fillRect(0, (k + 0.965) * P, W, 0.035 * P); ctx.fillRect(0, k * P, W, 0.015 * P); }
@@ -181,10 +185,12 @@ export function reliefAtlas(era = 'today') {
   ctx.fillStyle = g(0.35); ctx.fillRect(0, 9.96 * P, W, 0.04 * P); ctx.fillRect(0, 9.28 * P, 8 * P, 0.02 * P);
   // the weathering: pits
   if (!COMPLETE) for (let i = 0; i < 7000; i++) { const x = r() * W, y = r() * Hh, rr = 0.5 + r() * r() * 2.0; ctx.fillStyle = `rgba(0,0,0,${0.1 + r() * 0.25})`; ctx.beginPath(); ctx.arc(x, y, rr, 0, 7); ctx.fill(); }
+  yield;
   // everything drawn: the base heights (R). finish() makes the atlas from them: the sculpted figures stamped in (when
   // their height maps are in), then the losses: chips and flakes off the figures' edges and faces (photos: pale fresh
   // breaks, the carving's face gone to a rough lower level), a face lost here and there, and the long hairline cracks
-  const img = ctx.getImageData(0, 0, W, Hh), px = img.data, base = new Uint8Array(N), data = new Uint8Array(N), brk = new Uint8Array(N), fid = new Uint16Array(N), fine = new Uint16Array(N);
+  const base = new Uint8Array(N), data = new Uint8Array(N), fid = new Uint16Array(N); let px = ctx.getImageData(0, 0, W, Hh).data, brk = new Uint8Array(N), fine = new Uint16Array(N);
+  yield;
   // the texture: R the height, G a fresh break, as half floats (the sculpted bodies' smooth slopes need more than 8 bits:
   // 8-bit heights read as contour terraces in raking light), its mipmaps made here (no float render target needed)
   const ENC = new Uint16Array(65536), DEC = new Float32Array(65536);
@@ -210,7 +216,7 @@ export function reliefAtlas(era = 'today') {
     }
     tex.needsUpdate = true;
   }
-  for (let i = 0; i < N; i++) base[i] = px[i * 4] * 0.4;   // what is drawn (bands, frames) stands up to 2 cm proud
+  for (let i = 0; i < N; i++) base[i] = px[i * 4] * 0.4; px = null;   // what is drawn (bands, frames) stands up to 2 cm proud
   const FL = FIGS;   // this atlas' own figures (another era's atlas may be drawn meanwhile)
   function* finish(maps) {
     const r = rnd(9.1);
@@ -300,7 +306,7 @@ export function reliefAtlas(era = 'today') {
   const maps = new Map(), t0 = performance.now();
   for (const f of FL) { f.key = figKey(f); if (!maps.has(f.key)) maps.set(f.key, f); }
   const jobs = [...maps.entries()].map(([key, f]) => sculptHeight(solidsOf(f), 1 / (PPM * f.s), 'apadana').then((m) => maps.set(key, m)));
-  const ready = Promise.all(jobs).then(async () => { performance.mark('reliefs-apadana-heights'); for (const _ of finish(maps)) await new Promise((r) => setTimeout(r, 0)); ATLAS.stamped = true; performance.mark('reliefs-apadana-ready'); if (paint) colour(); ATLAS.stampMs = performance.now() - t0; ATLAS.kinds = maps.size; return ATLAS; });
+  const ready = Promise.all(jobs).then(async () => { performance.mark('reliefs-apadana-heights'); for (const _ of finish(maps)) await new Promise((r) => setTimeout(r, 0)); brk = fine = null; ATLAS.stamped = true; performance.mark('reliefs-apadana-ready'); if (paint) colour(); ATLAS.stampMs = performance.now() - t0; ATLAS.kinds = maps.size; return ATLAS; });
   // 1 where a figure in `present` lies within ~1.6 cm (the fine mesh's vertices there drop the atlas' drawn cut, which the
   // sculpted mesh replaces; its halo would stick out past the mesh's outline as a pixel comb)
   const nearG = (u, v, present) => {
@@ -311,7 +317,7 @@ export function reliefAtlas(era = 'today') {
   };
   ATLAS = ATLASES[era] = { tex, data, sample, sampleG, nearG, canvas: cv, ready, stamped: false, figs: FL, fid, era, paint };
   return ATLAS;
-}
+});
 
 // ------------------------------------------------------------------ carving a face from the atlas
 // A relief panel on a vertical plane: origin O (terrace frame, the panel's bottom-left as seen from the front), T the

@@ -282,7 +282,7 @@ export function trees3d(patchMist = () => {}) {
         cen.set([L.center.x, L.center.y, L.center.z], i * 3); L.sun.toArray(sun, i * 3); wnd.set(L.wind, i * 4);
       });
       lg.setAttribute('aCenter', new InstancedBufferAttribute(cen, 3)); lg.setAttribute('aSun', new InstancedBufferAttribute(sun, 3)); lg.setAttribute('aWind', new InstancedBufferAttribute(wnd, 4));
-      lm.frustumCulled = false; lm.castShadow = true; lm.receiveShadow = true; scene.add(lm); meshes[mat === leafMat ? 'broad' : 'needle'] = lm;
+      lm.frustumCulled = false; lm.userData.sway = 0.5; lm.castShadow = true; lm.receiveShadow = true; scene.add(lm); meshes[mat === leafMat ? 'broad' : 'needle'] = lm;
     }
     // wood
     const wg = new CylinderGeometry(1, 1, 1, 7, 1, true); wg.translate(0, 0.5, 0);
@@ -296,7 +296,7 @@ export function trees3d(patchMist = () => {}) {
       wm.setColorAt(i, col.setRGB(...w.col)); ww.set([...w.wind, 0], i * 4);
     });
     wg.setAttribute('aWind', new InstancedBufferAttribute(ww, 4));
-    wm.frustumCulled = false; wm.castShadow = true; wm.receiveShadow = true; scene.add(wm);
+    wm.frustumCulled = false; wm.userData.sway = 0.5; wm.castShadow = true; wm.receiveShadow = true; scene.add(wm);
     return { leaves: leaves.length, wood: wood.length, meshes };
   }
   return { uniforms, leafMat, needleMat, woodMat, plant };

@@ -5,6 +5,18 @@ One entry per round of work, newest first. Add the entry in the same commit as t
 Commits are on `origin/main`; brief and log files are in `briefs/`, reviews in `reviews/`. Times are local, from the
 build logs.
 
+## 2026-12-26: lighter on a phone, round one
+- **Why:** on the owner's phone the live site was nearly impossible to explore (textures 1,114 MB, 6.8 fps walking).
+- **What changed:** the opening view's parts first, the rest while one looks; relief sheets and sun pictures as large as they are seen; corners kept once; shapes out of view not drawn; what stands still left alone; pauses inside the long builders. How: README, "On a phone"; the list of pictures: NOTES, "Weight on a phone".
+- **Mended:** the visitor sank 4 m into the plaza as built, for a while (the card's depth test was left off by shared code; on live too); after a change of state off the plaza the early build would have shown the set view first.
+- **Measured** (`tools/phone-weight.mjs`, processor at a quarter; live and new): first picture 37.5 and 9.8 s, first step after "explore" 2.7 and 0.7 s, longest stop 4.2 and 1.4 s, change of state 6 s (live, at a sixth: 61 s; new there 7.5 s); pictures 1,215 and at most 121 MB, shapes 559 and at most 111 MB on that short walk, 203 and 300 MB when the whole place is there. **Worse** while the rest is still being made: opening view 8 fps, just after a jump 6 fps (live 23, at a sixth), walking 39 fps (live 49, at a sixth).
+- **Same picture?** eight spots a state at 16:15, phone and desktop, live and new against live and live: differences are leaves and grass in the wind, torch flames and birds, as large between two runs of live. One more: harem room 15 today on a phone, 10 % of the points off by a few steps (the pictures made smaller), nothing to see side by side.
+- **Judged** by two blind judges (Opus 5.6), twelve phone pairs of a build of the evening before: eleven pairs the same marks, harem room 15 one mark better for the new one with both. Codex: not asked.
+- **Checked:** lists of parts of both states, nothing gone or less; change of state on the computer and at phone size (plaza, a harem room, flying; the sixth and last phone switch was cut by the clock), place kept, on a busy machine with stops of 7 to 10 s; no console errors.
+- **Reviewed by** a session that built none of it, on the build that went live (merged onto that day's main): opening view at phone size, both states, 11:00 and 22:00, and the pairs that differ most, live beside new. Codex: unavailable.
+- **Not reached:** no stop over 200 ms (longest see above); the page's number arrays stay over 1 GB; a jump asked for in the first minute waits for everything (47 to 74 s) instead of the part it needs; shapes 277 to 300 MB when all is there (aim 250); the light's worker at jumps not touched. Not measured on a real phone.
+- **Next:** making the rest must give way to a visitor who moves (small steps, one clock); fewer shaders.
+
 ## 2026-12-25: the six steps on "two causes" reviewed and published together
 - **Reviewed by** an Opus 5.6 session that built none of it, the new build beside the live one: 81 spots today and 77 as built by day, 26 of each by night, phone size (412 x 915 at 2.625), switching between the eras while standing, walking and flying, the lists of parts of both. Codex: unavailable.
 - **Mended at the review:**

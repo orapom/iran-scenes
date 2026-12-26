@@ -23,6 +23,7 @@ import { fires as flames } from './fire.js';
 import { treasuryGrass } from './treasury-grass.js';
 import { lampPool } from './lamp-pool.js';
 import { haremTorches } from './harem-torches.js';
+import { whole } from './slices.js';
 
 const ss = MathUtils.smoothstep, ni = (q) => (q.index ? q.toNonIndexed() : q), merge = (a) => mergeGeometries(a.map(ni)), Pt = (x, y, z) => toSite(x, y, z);
 const BANK = 270.5;
@@ -34,17 +35,18 @@ export function baseY(x, z, C = false) {
   let y = floorY(x, z) - 0.03; if (x > 171.1 || z < 199.4) y = MathUtils.lerp(hundredH(x, 199.0) + 0.02, y, ss(z, 199.8, 204.6)); if (x > 257.5) y = MathUtils.lerp(y, topH(x, z) + 0.03, Math.min(1, (x - 257.5) / (BANK - 257.5))); if (z > 205.6 && x > 258.4) y = houseY(x, z, topH(x, z) + 0.03, C); return y;
 }
 const upper = (x, z, C) => (z < 231 && x > 100 ? Math.max(tripylonH(Math.min(x - TP.cx, 20.4), Math.min(z - TP.cz, 33.4), C), -2.4) : topH(x, z)) + 0.04;   // the ground held up in the west
-export function sinkTreasury(front, others, C = false) {
+export const sinkTreasury = whole(function* sinkTreasury(front, others, C = false) {
   const low = (x, z) => z > 199.5 && x > west(z) && x < (z > 206 && z < 318 ? 276.6 : BANK) && z < Math.max(southEdge(x - 0.3), southEdge(x + 0.3)) + 3;
-  front?.traverse((o) => { const p = o.geometry?.attributes?.position; if (!p || o.userData.sunkR) return; o.userData.sunkR = true; let n = 0;
-    for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), y = p.getY(i); if (y < -19 || !(low(x, z) || (z < 297.2 && low(x + 6.5, z)))) continue; const wall = z > Math.max(southEdge(x - 0.3), southEdge(x + 0.3)) - 4.5;
+  for (const o of all(front)) { const p = o.geometry?.attributes?.position; if (!p || o.userData.sunkR) continue; o.userData.sunkR = true; let n = 0;
+    for (let i = 0; i < p.count; i++) { if ((i & 1023) === 1023) yield; const x = p.getX(i), z = p.getZ(i), y = p.getY(i); if (y < -19 || !(low(x, z) || (z < 297.2 && low(x + 6.5, z)))) continue; const wall = z > Math.max(southEdge(x - 0.3), southEdge(x + 0.3)) - 4.5;
       if (wall) { const kh = ss(z, 294.2, 294.8) * (1 - ss(x, 126, 142)), done = kh * (topH(x, z) - yS + 0.35); p.setY(i, y - Math.max(0, (topH(x, z) - baseY(x, z) + 0.3) - done) * (1 - ss(x, 264, BANK))); } else p.setY(i, Math.min(y, Math.min(baseY(x, z, C), baseY(x - 1.5, z, C), baseY(x, z - 1.5, C)) - 0.35)); n++; }
-    if (n) { p.needsUpdate = true; if (o.geometry.attributes.color) o.geometry.computeVertexNormals(); o.geometry.computeBoundingSphere(); o.geometry.computeBoundingBox(); } });
-  const v = new Vector3(); for (const q of others) q?.traverse((o) => { const g = o.geometry?.attributes?.position, k = /^hundred-(floor-earth|street)$/.test(o.name) ? 1 : /^tripylon-court/.test(o.name) ? 2 : o.name === 'hadish-south-stone' ? 3 : 0; if (!g || !k || o.userData.sunkR) return; o.userData.sunkR = true; o.updateWorldMatrix(true, false); let n = 0;
-    for (let i = 0; i < g.count; i++) { v.fromBufferAttribute(g, i).applyMatrix4(o.matrixWorld); toTerrace(v.x, v.y, v.z, v); if (v.z < (k === 1 ? 199.9 : 199.3) || !low(v.x + (k === 2 ? 0.75 : k === 3 ? -1.5 : 0), v.z) || v.x < 131.2) continue; const t = baseY(v.x, v.z) - 0.45; if (v.y > t) { g.setY(i, g.getY(i) - (v.y - t)); n++; } }
-    if (n) { g.needsUpdate = true; o.geometry.computeVertexNormals(); o.geometry.computeBoundingSphere(); } });
-}
-export function treasuryGround(era = 'today') {
+    if (n) { p.needsUpdate = true; if (o.geometry.attributes.color) o.geometry.computeVertexNormals(); o.geometry.computeBoundingSphere(); o.geometry.computeBoundingBox(); yield; } }
+  const v = new Vector3(); for (const q of others) for (const o of all(q)) { const g = o.geometry?.attributes?.position, k = /^hundred-(floor-earth|street)$/.test(o.name) ? 1 : /^tripylon-court/.test(o.name) ? 2 : o.name === 'hadish-south-stone' ? 3 : 0; if (!g || !k || o.userData.sunkR) continue; o.userData.sunkR = true; o.updateWorldMatrix(true, false); let n = 0;
+    for (let i = 0; i < g.count; i++) { if ((i & 1023) === 1023) yield; v.fromBufferAttribute(g, i).applyMatrix4(o.matrixWorld); toTerrace(v.x, v.y, v.z, v); if (v.z < (k === 1 ? 199.9 : 199.3) || !low(v.x + (k === 2 ? 0.75 : k === 3 ? -1.5 : 0), v.z) || v.x < 131.2) continue; const t = baseY(v.x, v.z) - 0.45; if (v.y > t) { g.setY(i, g.getY(i) - (v.y - t)); n++; } }
+    if (n) { g.needsUpdate = true; o.geometry.computeVertexNormals(); o.geometry.computeBoundingSphere(); yield; } }
+});
+const all = (o) => { const L = []; o?.traverse((m) => L.push(m)); return L; };
+export const treasuryGround = whole(function* treasuryGround(era = 'today') {
   const C = era === 'complete', { site, g } = treasuryGroup('treasury-ground'), st = new SB(), rm = new SB(), gr = new SB(), red = new SB(), white = new SB(), sb = new SB(), bank = new SB(), r = rnd(6.6);
   const bump = (x, z) => (C ? 0 : 0.07 * (vn(x * 0.31, z * 0.31, 3) - 0.5) + 0.02 * (vn(x * 1.3, z * 1.3, 2) - 0.5)), H = (x, z) => baseY(x, z) + bump(x, z) * (z > 200 ? 1 : 0);
   // ---------------------------------------------------------------- streets and open ground, in strips so that the cut's edges stay sharp
@@ -61,6 +63,7 @@ export function treasuryGround(era = 'today') {
   // ---------------------------------------------------------------- the wall that holds the higher ground in the west: rough courses
   const hold = (x0, z0, x1, z1, n) => { const L = Math.hypot(x1 - x0, z1 - z0), ex = (x1 - x0) / L, ez = (z1 - z0) / L; for (let s = 0; s < L - 0.05;) { const w = Math.min(L - s, 0.8 + r() * 1.3), x = x0 + ex * (s + w / 2), z = z0 + ez * (s + w / 2), top = upper(x - n[0] * 0.8, z - n[1] * 0.8, C), foot = baseY(x + n[0], z + n[1]) - 0.3; for (let y = foot; y < top - 0.02;) { const h = Math.min(top - y, 0.42 + r() * 0.35), h1 = top - y - h < 0.2 ? top - y : h; sb.at((a, b, d) => [x0 + ex * (s + a) - n[0] * d, b, z0 + ez * (s + a) - n[1] * d]);
     if (C) sb.box(0.004, w - 0.004, y, y + h1 - 0.006, 0, 0.7, { id: r(), fin: 0.4 }); else sb.rock(0.01, w - 0.01, y, y + h1 - 0.01, 0.02 + r() * 0.05, 0.75, { id: r(), fin: 1.1, amp: 0.06, wear: 0.03, step: 0.6, seed: s + y * 3, skip: '-y +d' }); y += h1; } s += w; } sb.at((a, b, d) => [a, b, d]); };
+  yield;
   hold(CUT[0][0], 200.0, CUT[0][0], 229.5, [1, 0]); hold(CUT[0][0], 229.5, CUT[1][0], 229.5, [0, 1]); hold(CUT[1][0], 229.5, CUT[1][0], 256, [1, 0]); hold(CUT[1][0], 256, CUT[2][0], 256, [0, 1]); hold(CUT[2][0], 256, CUT[2][0], 297.2, [1, 0]);
   // beside the way up out of the street: the bank's cut side, in rough blocks
   for (let x = 262; x < 270.9; x += 0.9) { const t = baseY(x + 0.45, 203) + 0.02; if (t > -2.2) C ? sb.box(x, x + 0.9, -3.2, t, 205.2, 206.0, { id: r(), fin: 0.4, skip: '-y' }) : sb.rock(x + 0.01, x + 0.89, -3.2, t, 205.2, 206.0, { id: r(), fin: 1, amp: 0.06, wear: 0.05, step: 0.5, seed: x, skip: '-y -s +s -d' }); }
@@ -68,16 +71,21 @@ export function treasuryGround(era = 'today') {
   st.grid((a, b) => { const x = 124.4 + 8.8 * a, z = 229.8 + 26 * b; return [x, upper(x, z, C) - (z > 254 ? 0.03 : 0), z]; }, 6, 18, [0, 1, 0], 0.5, 0); st.grid((a, b) => { const x = 118 + 7.9 * a, z = 256 + 40.4 * b; return [x, upper(x, z, C) - 0.02 - 0.3 * (1 - a), z]; }, 6, 28, [0, 1, 0], 0.5, 0);
   // as built: the open courts under worn lime, trodden from door to door and swept to the walls' feet; the streets of trodden earth, clean of grass (what was walked where: ours)
   const cL = (m) => lit(m, {}, 'complete'), mid = ([a, b, c, d]) => [(a + b) / 2, (c + d) / 2], courts = T_COURTS.map(T), ways = courts.flatMap((q) => { const m = mid(q); return [[[q[0], m[1]], [q[1], m[1]]], [[m[0], q[2]], [m[0], q[3]]]].map((line) => ({ line, w: 2.2, k: 0.9 })); });
+  yield;
   const courtLime = () => usedEarth(cL, useMap(courts, { paths: ways, strip: 0.01, thick: 0, reach: 0.7 }), () => ground('plaster', { foot: -50, top: 90, color: 0xf6f3ea }), { kind: 'lime', tint: [1.6, 1.53, 1.41], worn: 0.2, dark: [0.8, 0.765, 0.7], green: 0, clean: 0.75 });
   const street = () => usedEarth(cL, useMap([[T_AT[0], T_AT[0] + 77.7, T_AT[1], T_AT[1] + 133]], { strip: 0.01, thick: 0, reach: 0.9, paths: [[[175, 203], [257, 203]], [[173.8, 203], [173.8, 338]], [[256.4, 203], [256.4, 338]], [[175, 340.6], [257, 340.6]]].map((line) => ({ line, w: 1.7, k: 0.9 })) }), () => ground('plaster', { foot: -50, top: 90, color: 0xe2d6c2 }), { tint: [1.28, 1.17, 1.0], green: 0 });
   const M = (b, m, n) => { if (!b.tris) return; const o = new Mesh(b.build(), m); o.name = n; hook(o); g.add(o); return o; };
+  yield;
   M(white, C ? courtLime() : null, 'treasury-courts-white');   // the open courts' floor: coarse white plaster (OIC 21, 1939, pp. 17-20: M for Court 17)
   M(st, C ? street() : gravel(), 'treasury-streets'); M(rm, C ? ground('plaster', { foot: -50, top: 90, color: 0xc4c4ae }) : usedEarth((m) => lit(m, {}), useMap([...T_ROOMS, ...T_COURTS].map(T)), roomSoil), 'treasury-rooms'); M(gr, C ? null : grassSoil(), 'treasury-rooms-green'); M(red, ground('plaster', { foot: -50, top: 90, color: 0x8e604c }), 'treasury-red-floor'); casts(M(sb, stone({ fresh: C, seed: 9.1, tint: [1.12, 1.03, 0.9] }), 'treasury-holding-wall'));
+  yield;
   M(bank, C ? ground('plaster', { foot: -50, top: 90, color: 0xcfc0a6 }) : roomSoil(), 'treasury-bank');
   for (let i = 0; i < NLR; i++) trU.taLp.value[i].set(0, -999, 0, 0);
-  if (C) fires(g, site); else { fittings(g); treasuryGrass(g, era); grove(g); }
+  yield;
+  if (C) fires(g, site); else { fittings(g); yield* treasuryGrass.steps(g, era); grove(g); }
+  yield;
   return site;
-}
+});
 // the pines and cypresses round the museum (satellite, photographs)
 function grove(g) {
   const r = rnd(3.3), L = [], add = (kind, x, z, h) => L.push({ kind, x, y: baseY(x, z) - 0.1, z, h, tint: kind === 'cypress' ? [0.1, 0.14, 0.09] : [0.17 + r() * 0.04, 0.22 + r() * 0.04, 0.13], pad: 0.9 + r() * 0.35, branches: 4 + Math.floor(r() * 4) });

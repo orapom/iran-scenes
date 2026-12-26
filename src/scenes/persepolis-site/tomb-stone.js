@@ -10,6 +10,7 @@ import { HALL } from './hundred-stone.js';
 import { HC, yF as yH } from './hundred-plan.js';
 import { CRYPT, TOMB, fromTomb } from './tomb-plan.js';
 import { rockLook } from './tomb-rock.js';
+import { phone } from './sheet-size.js';
 import { sunPicture, sunUniforms } from './sun-picture.js';
 
 export const NLT = 10;                      // lamps (the shared shader loops over as many)
@@ -43,7 +44,7 @@ function place(id, { half = 38, look = [0, 3, 14] } = {}) {
       prev(sh, r); Object.assign(sh.uniforms, u); let s = sh.fragmentShader;
       s = swap(s, `return vec3(P.x * ${Math.cos(TURN).toFixed(6)} - P.z * ${Math.sin(TURN).toFixed(6)} - ${f3(HC.cx)}, P.y - ${f3(yH)}, P.x * ${Math.sin(TURN).toFixed(6)} + P.z * ${Math.cos(TURN).toFixed(6)} - ${f3(HC.cz)});`,
         `vec3 D = P - vec3(${f(c0.x)}, ${f(c0.y)}, ${f(c0.z)}); return vec3(D.x * ${C.toFixed(6)} - D.z * ${S.toFixed(6)}, D.y, D.x * ${S.toFixed(6)} + D.z * ${C.toFixed(6)});`);
-      s = swap(s, 'P + N * 0.056', `P + N * ${f3(half / SIZE * 3.4)}`); s = swap(s, 't = 0.0002441;', `t = ${(1 / SIZE).toFixed(7)};`); s = swap(s, 'q.xy * 4096.0', `q.xy * ${SIZE.toFixed(1)}`);
+      s = swap(s, 'P + N * 0.056', `P + N * ${phone ? (half / 4096 * 3.4).toFixed(4) : f3(half / SIZE * 3.4)}`); if (!phone) { s = swap(s, 't = 0.0002441;', `t = ${(1 / SIZE).toFixed(7)};`); s = swap(s, 'q.xy * 4096.0', `q.xy * ${SIZE.toFixed(1)}`); }   // (a phone's shader asks the picture for its size)
       s = swap(s, '(r2 * 0.03 + 1.0)', '(r2 * 0.35 + 1.0)');   // the floodlights die away faster than the palaces' (night photographs)
       // the field holds in the chambers alone (the portico keeps its open sky: the mountain's own mesh hangs over it); and what comes through the low door never strikes higher than its lintel
       if (id !== 'U') { s = swap(s, 'float k = fl.z * (1.0 - clamp(taNight, 0.0, 1.0));', 'vec3 pc9 = taLoc(vWp); float k = fl.z * (1.0 - smoothstep(-0.95, -0.62, pc9.z)) * (1.0 - clamp(taNight, 0.0, 1.0));'); s = swap(s, 'if (dot(taN, taSun) < 0.0) { reflectedLight.directDiffuse *= 1.0 - k;', 'if (dot(taN, taSun) < 0.0 || pc9.y > 1.75) { reflectedLight.directDiffuse *= 1.0 - k;'); }

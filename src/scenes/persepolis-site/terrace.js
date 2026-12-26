@@ -10,12 +10,13 @@ import { GB, withTop } from './geo.js';
 import { OUTLINE, topH, inside, edgeDist, terraceGroup, ST } from './frame.js';
 import { litMaterial } from './stone.js';
 import { rng } from '../../tex.js';
+import { whole } from './slices.js';
 
 const BAND = 2.6; // depth of the top course band behind the face
 
 // the edge under the fortification round the Great Stairway (stair-fort.js): no stone parapet inside its mud brick
 const onFort = (x, z) => x < 8 && z > -45.5 && z < 44.8 && Math.abs(z) > 10;
-export function terrace(M, groundMat, complete = false) {
+export const terrace = whole(function* terrace(M, groundMat, complete = false) {
   const site = terraceGroup('terrace'), R = rng(455);
   const shadowy = (o) => { o.castShadow = true; o.receiveShadow = true; return o; };
   const P = OUTLINE, N = P.length;
@@ -77,6 +78,7 @@ export function terrace(M, groundMat, complete = false) {
     }
   }
   site.add(shadowy(new Mesh(withTop(gw.build()), M.wall)), shadowy(new Mesh(gt.build(), M.top)));
+  yield;
   if (!complete) {
     const cl = new Mesh(gc.build(), litMaterial({ color: 0x3a342c, roughness: 1, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
     cl.receiveShadow = true; site.add(cl);
@@ -99,8 +101,9 @@ export function terrace(M, groundMat, complete = false) {
     const geo = g.build(); geo.computeVertexNormals();
     const top = new Mesh(geo, groundMat); top.receiveShadow = true; site.add(top);
   }
+  yield;
   return site;
-}
+});
 
 // the unlevelled earth and rock of the NW quarter (never excavated): low mounds behind the wall
 export function earth(x, z) {

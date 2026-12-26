@@ -5,7 +5,8 @@
 //    morning sun reaches the terrace about an hour after sunrise; the plain in the west is open).
 //  - The moon takes over only when the sun gives no light any more (3 to 8 degrees down), as bright as its phase and height make it: no jump.
 //  - The shadows are drawn anew when the light has turned by half a degree; while the clock is dragged at most every GAP ms, and the last place is always caught up with.
-import { Vector3, Color, MathUtils } from 'three';
+import { Vector3, Color, MathUtils, WebGLRenderTarget, DepthTexture, DepthFormat, UnsignedShortType, LessEqualCompare, LinearFilter } from 'three';
+import { phone } from './sheet-size.js';
 import { lampU } from './stone.js';
 import { toTerrace } from './frame.js';
 import { demH } from './ground.js';
@@ -32,6 +33,7 @@ const GAP = 70, TURNED = Math.cos(0.5 * RAD);
 export function siteLight({ lights, renderer, scene, STILL }, centre, half = 168) {
   const { key, hemi, back } = lights, FAR = 620, dir = new Vector3(), side = new Vector3(), ref = toTerrace(...REF.toArray(), new Vector3()), c = new Color(); let last = 0;
   key.castShadow = true; key.shadow.mapSize.set(4096, 4096); const sc = key.shadow.camera; sc.left = -half; sc.right = half; sc.near = 10; sc.far = 2 * FAR; sc.updateProjectionMatrix();
+  if (phone && !key.shadow.map) { const m = key.shadow.map = new WebGLRenderTarget(4096, 4096), d = m.depthTexture = new DepthTexture(4096, 4096, UnsignedShortType); d.name = key.name + '.shadowMap'; d.format = DepthFormat; d.compareFunction = LessEqualCompare; d.minFilter = d.magFilter = LinearFilter; }   // (as three.js makes it, but 16 bits deep, 2 cm of 1240 m: 32 MB for 64)
   key.shadow.bias = -0.2 / (sc.far - sc.near); key.shadow.normalBias = 0.12; key.target.position.copy(centre); scene.add(key.target);   // (the bias: 0.2 m of depth)
   // the picture holds a disc of the ground, `half` metres round, and 30 m of height over it: under a low sun a flat strip, so the finer
   const aim = (d) => { dir.copy(d); sc.top = Math.min(half, half * Math.max(0, d.y) + 30); sc.bottom = -sc.top; sc.updateProjectionMatrix(); key.position.copy(centre).addScaledVector(d, FAR); key.target.updateMatrixWorld(); renderer.shadowMap.needsUpdate = true; last = performance.now(); state.aimed++; };

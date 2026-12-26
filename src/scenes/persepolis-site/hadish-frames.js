@@ -1,6 +1,7 @@
 // The Hadish's stone doorways, windows and niches with their carved jambs, and the portico's two antae (part 6): each in its measured place (hadish-plan.js), built by
 // hadish-frame.js, the reliefs from hadish-atlas.js. Today ten of the eleven doorways stand, whole or by one jamb, seven windows, two antae under their modern caps; as built all
 // forty frames, whole and polished. Near: every flute and fascia, the reliefs displaced; beyond 70 m plain.
+import { whole } from './slices.js';
 import { Mesh, LOD, Group, MeshBasicMaterial } from 'three';
 import { FRAMES, KIND, HD, halfW, hadishGroup, place, yF } from './hadish-plan.js';
 import { SB, rnd } from './tachara-geo.js';
@@ -8,10 +9,10 @@ import { hadishFrame } from './hadish-frame.js';
 import { HadishPanel, hadishAtlas, PANEL } from './hadish-atlas.js';
 import { stone, casts, hook } from './hadish-stone.js';
 
-export function hadishFrames(era = 'today') {
+export const hadishFrames = whole(function* hadishFrames(era = 'today') {
   const C = era === 'complete', { site, g } = hadishGroup('hadish-frames'), atlas = hadishAtlas(era), near = new SB(), far = new SB(), rn = new HadishPanel(), rf = new HadishPanel();
   for (const f of FRAMES) {
-    if (!C && f.now === 'gone') continue;
+    if (!C && f.now === 'gone') continue; yield;
     const m = place(f), at = (s, y, d) => m(s, y, d), K = KIND[f.k], w0 = K.w / 2, D = f.T / 2 - 0.04, win = f.k === 'W';
     hadishFrame(near.at(at), f, yF, { whole: C }); hadishFrame(far.at(at), f, yF, { whole: C, far: true });
     if (!C) brokenFlanks(near.at(at), f, K);
@@ -28,14 +29,14 @@ export function hadishFrames(era = 'today') {
   }
   const id = (s, y, d) => [s, y, d]; antae(near.at(id), C, false); antae(far.at(id), C, true);
   const mS = stone({ fresh: C, coat: true, seed: 1.7 }), mR = stone({ fresh: C, seed: 1.7, relief: atlas }), lod = new LOD(), A = new Group(), B = new Group(), c = [0, yF, 0];
-  const n1 = new Mesh(near.build(), mS), n2 = new Mesh(rn.build(), mR), f1 = new Mesh(far.build(), mS), f2 = new Mesh(rf.build(), mR);
+  yield; const n1 = new Mesh(near.build(), mS), n2 = new Mesh(rn.build(), mR), f1 = new Mesh(far.build(), mS), f2 = new Mesh(rf.build(), mR);
   A.add(n1, n2); B.add(f1, f2); for (const o of [A, B]) o.position.set(-c[0], -c[1], -c[2]); lod.position.set(...c); lod.addLevel(A, 0); lod.addLevel(B, 70); g.add(lod);
   casts(A); n2.castShadow = false; for (const o of [n1, n2, f1, f2]) o.userData.noCollide = true; n1.name = 'hadish-frames-near';
   { const q = new Mesh(f1.geometry, new MeshBasicMaterial({ visible: false })); q.name = 'hadish-frames-solid'; g.add(q); }   // the walk's own copy, whatever level is drawn
   if (!C) { const b = new SB(); for (const k of [-1, 1]) b.box(k * 13.6 - 0.62, k * 13.6 + 0.62, yF + 7.66, yF + 7.74, -25.32, -23.55, {}); const q = new Mesh(b.build(), stone({ tint: [0.5, 0.48, 0.45] })); casts(q); q.userData.noCollide = true; g.add(q); }   // the thin caps that keep the rain off
   hook(n1, () => atlas.start()); hook(f1, (r, s, cam) => { if (cam.position.distanceTo(lod.getWorldPosition(cam.position.clone())) < 110) atlas.start(); });
   site.userData = { atlas, tris: { near: near.tris + rn.i.length / 3, far: far.tris + rf.i.length / 3 } }; return site;
-}
+});
 // today the outer edges, once bedded in the brick, stand torn: raw lumps along both flanks and on the top (photographs, in kind)
 function brokenFlanks(b, f, K) {
   const W = halfW(f.k), win = f.k === 'W', H = (win ? K.sillY : 0) + K.h, r = rnd(f.c * 3.7 + f.t * 1.9 + 200), D = f.T / 2, jamb = f.now === 'one+' || f.now === 'one-' ? [f.now === 'one+' ? 1 : -1] : [-1, 1];

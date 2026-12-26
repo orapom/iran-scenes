@@ -33,6 +33,7 @@ import { sculpt } from './gate-sculpt.js';
 import { ruinJamb } from './gate-ruin.js';
 import { bullPrims, bullHead, manBullPrims, doubleBullPrims, DB, damage, mirrorZ } from './gate-figures.js';
 import { crispJamb, cornice, completeGate, CG } from './complete-gate.js';
+import { whole } from './slices.js';
 
 // ------------------------------------------------------------------ the plan (terrace frame; PLAN.md part 2)
 export const GATE = {
@@ -98,7 +99,7 @@ const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
 const norm3 = (a) => { const l = Math.hypot(...a) || 1; return a.map((v) => v / l); };
 
 // complete: the gate as built (complete-gate.js); false: as it stands today. One plan, one set of builders.
-export function gate(M, complete = false) {
+export const gate = whole(function* gate(M, complete = false) {
   const site = terraceGroup('gate'), R = rng(2486), Rc = rng(7101);
   const fresh = complete;
   const G = GATE, cx = G.cx;
@@ -125,6 +126,7 @@ export function gate(M, complete = false) {
   };
   // each doorway's jambs twice: weathered in fine detail for near, the same blocks coarser for far off (> 60 m)
   const jambs = { W: [new BB(), new BB()], E: [new BB(), new BB()] };
+  yield;
   for (const s of [1, -1]) {
     const zP = s * G.jIn, zO = s * G.jOut, k = s > 0 ? 1 : 0;
     if (complete) {
@@ -133,12 +135,12 @@ export function gate(M, complete = false) {
     } else {
     const w = { x0: G.xWo, x1: G.xWi, zP, zO, courses: COURSES, keep: keepW, bid0: bid, ruin: 1, seed: 301 + k,
       top: (x, inner) => step(x, TOPS['W' + k][inner ? 'inner' : 'outer']) };
-    ruinJamb(jambs.W[1], { ...w, fine: false }); bid = ruinJamb(jambs.W[0], w);
+    ruinJamb(jambs.W[1], { ...w, fine: false }); yield; bid = ruinJamb(jambs.W[0], w); yield;
     // the east jambs run outward along +x: their steps are given from the inner (west) end; the lintel covers their
     // tops at 11.77 m
     const e = { x0: G.xEi, x1: G.xEo, zP, zO, courses: COURSES, keep: keepE, bid0: bid, ruin: 0.55, seed: 401 + k, lid: G.lintel,
       top: (x, inner) => step(x, TOPS['E' + k][inner ? 'inner' : 'outer']) };
-    ruinJamb(jambs.E[1], { ...e, fine: false }); bid = ruinJamb(jambs.E[0], e);
+    ruinJamb(jambs.E[1], { ...e, fine: false }); yield; bid = ruinJamb(jambs.E[0], e); yield;
     }
     // the plinths under the colossi: standing out 1.6 m before the jamb, the bulls' hooves on them
     const zc = s * G.figZ, pw = G.plinthW / 2;
@@ -199,6 +201,7 @@ export function gate(M, complete = false) {
   bench(xi1, -G.jOut, xi1, -zi); bench(xi1, zi, xi1, G.jOut);                          // east wall
   bench(xi1, -zi, cx + 0.7, -zi); bench(cx - 0.7, -zi, xi0, -zi);                      // north wall, either side of the altar
   bench(xi0, zi, sx0 - 1.8, zi); bench(sx1 + 1.8, zi, xi1, zi);                        // south wall
+  yield;
   blocks.box(cx - 0.65, cx + 0.65, 0, 0.55, -zi, -zi + 0.95, bid++); blocks.box(cx - 0.45, cx + 0.45, 0.55, 0.92, -zi, -zi + 0.7, bid++);
   // the stone tank south-east of the gate (the report: 1.20 m deep inside; its rim stands above the gate's floor)
   { const tx = 63.3, tz = 21.3, a = 2.9, b = 2.7, t = 0.5, h = 1.25;
@@ -224,7 +227,9 @@ export function gate(M, complete = false) {
     // the walls, roof, ceiling, doors and braziers; the walls' stone socle goes into these blocks
     bid = completeGate(site, G, blocks, bid);
   }
+  yield;
   const jg = blocks.build();
+  yield;
   site.add(shadowy(new Mesh(jg, mBlock)));
   // the jambs' near and far meshes; the shadow map (drawn on demand) is redrawn when a doorway changes level
   if (!complete) for (const [key, xc] of [['W', (G.xWo + G.xWi) / 2], ['E', (G.xEi + G.xEo) / 2]]) {
@@ -270,6 +275,7 @@ export function gate(M, complete = false) {
         P.setY(i, complete ? 0.03 : 0.03 + y); }   // as built: the courtyard levelled
       q.computeVertexNormals(); }
     const m = new Mesh(mergeGeometries([g, a]), complete ? terraceSoil(true) : mGravel); m.receiveShadow = true; site.add(m); }
+  yield;
   if (!complete) { // the footings of the lost walls: restored low, 1.0-1.2 m, niched on the outside
     const mb = new BB();
     // a stretch of footing eroded by the rain: in short lengths of uneven height, the top rounded back in two
@@ -389,10 +395,13 @@ export function gate(M, complete = false) {
   // complete: room for the horns and the muzzle, and the heads' finer mesh close up (the split on the 0.2 m block grid)
   const bBc = complete ? [-6.25, -0.05, -1.3, 1.15, 5.75, 1.3] : bB;
   const hB = complete ? { xs: -1.45, ys: 3.35, cell: 0.02, dist: 12 } : null, hM = complete ? { xs: -0.85, ys: 2.75, cell: 0.02, dist: 12 } : null;
+  yield;
   addFig(bull(0), [G.xWfig, G.plinth, G.figZ], Math.PI, clipFor(false), bBc, nz, 0.05, hB);
+  yield;
   addFig(mirrorZ(bull(1)), [G.xWfig, G.plinth, -G.figZ], Math.PI, clipFor(true), bBc, nz, 0.05, hB);
   // east: the figures look east; the north one as it is, the south one mirrored
   addFig(man(0), [G.xEfig, G.plinth, -G.figZ], 0, clipFor(false), mB, nz, 0.05, hM);
+  yield;
   addFig(mirrorZ(man(1)), [G.xEfig, G.plinth, G.figZ], 0, clipFor(true), mB, nz, 0.05, hM);
   // complete: the double bulls on all four columns, square to the room (their saddles carry the main beams)
   if (complete) for (const c of G.cols) {
@@ -436,4 +445,4 @@ export function gate(M, complete = false) {
     .then(() => { figs.forEach(fineOf); site.userData.figuresDone = true; });
   if (complete) roomLight(site, { box: [19.5, 58.5, -0.6, 18.4, -19, 19], floor: 0.04, roof: 17.4, h: 0.5, eye: 0.58 }, { ceil: [16.56, 16.9], dark: [[26.2, 51.5, 15.6, 17.1, -12.6, 12.6], ...[26.2, 50.8].flatMap((x) => [-12.6, 11.9].map((z) => [x, x + 0.7, 0.6, 17.1, z, z + 0.7]))] });
   return site;
-}
+});

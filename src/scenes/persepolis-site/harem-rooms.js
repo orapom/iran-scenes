@@ -9,6 +9,7 @@ import { rnd } from './tachara-geo.js';
 import { lit, hook } from './treasury-stone.js';
 import { taPlain } from './tachara-ground.js';
 import { haremDoors } from './harem-doors.js';
+import { whole } from './slices.js';
 
 const DYE = [[0x7a2a22, 0x2f4668], [0x2f4668, 0x8a6a35], [0x6a2a2c, 0x41603f], [0x8a5a2c, 0x6a2a2c]];
 export function haremRooms(g, rooms = APART, cell = null) {   // cell: [x0, x1]: also the niches, stores and the hall whose middle lies between
@@ -37,12 +38,12 @@ export function haremRooms(g, rooms = APART, cell = null) {   // cell: [x0, x1]:
 // the main hall: two long carpets between the rows of columns, censers and stools by the way in; everything else is left open
 function hall(L, rugs) { const y = yT + 0.02; for (const x of [148.42, 154.82]) for (const z of [261.2, 267.6]) rugs[x > 150 ? 1 : 0].push(rug(1.9, 3.6).translate(x, y, z)); for (const x of [150.35, 152.9]) L.push(F.censer().translate(x, y, 270.8)); for (const [x, z, a] of [[146.0, 263.6, 0.3], [157.4, 266.6, 1.7]]) L.push(F.stool().rotateY(a).translate(x, y, z)); }
 // the part of the site: doors, curtains, furniture, and what of it the walk goes round
-export function haremInside(era = 'today') {
+export const haremInside = whole(function* haremInside(era = 'today') {
   const { site, g } = treasuryGroup('treasury-inside'); if (era !== 'complete') return site;
   // in five lengths of the building, each left out when the eye is far from it: nothing in here is seen from outside
-  const S = [], X = [24, 58, 86, 113, 134.4, 172]; for (let k = 0; k < 5; k++) { const cell = [X[k], X[k + 1]], q = new Group(), lod = new LOD(), c = [(cell[0] + cell[1]) / 2, k < 4 ? 318 : 285], in1 = (d) => d.q[0] >= cell[0] && d.q[0] < cell[1]; q.position.set(-c[0], -yT, -c[1]); haremDoors(q, LEAVES.filter(in1), CURTAINS.filter(in1), 2.7 + k); S.push(...haremRooms(q, APART.filter((R) => R[0] >= cell[0] && R[0] < cell[1]), cell)); const h = new Group(); h.add(q); lod.position.set(c[0], yT, c[1]); lod.addLevel(h, 0); lod.addLevel(new Group(), k < 4 ? 62 : 95); g.add(lod); }
+  const S = [], X = [24, 58, 86, 113, 134.4, 172]; for (let k = 0; k < 5; k++) { const cell = [X[k], X[k + 1]], q = new Group(), lod = new LOD(), c = [(cell[0] + cell[1]) / 2, k < 4 ? 318 : 285], in1 = (d) => d.q[0] >= cell[0] && d.q[0] < cell[1]; q.position.set(-c[0], -yT, -c[1]); haremDoors(q, LEAVES.filter(in1), CURTAINS.filter(in1), 2.7 + k); yield; S.push(...haremRooms(q, APART.filter((R) => R[0] >= cell[0] && R[0] < cell[1]), cell)); const h = new Group(); h.add(q); lod.position.set(c[0], yT, c[1]); lod.addLevel(h, 0); lod.addLevel(new Group(), k < 4 ? 62 : 95); g.add(lod); yield; }
   const o = new Mesh(mergeGeometries(S.map(([x, z, y, a]) => new BoxGeometry(2.0, 0.8, 0.8).rotateY(a).translate(x, y + 0.4, z))), new MeshBasicMaterial({ visible: false })); o.name = 'harem-couches-solid'; g.add(o); return site;
-}
+});
 export const meta = {
   id: 'persepolis-site/harem-rooms', name: { fa: 'اتاق‌های حرم‌سرا با اثاث', en: 'The harem\'s rooms, furnished' }, kind: 'building-part', place: 'persepolis-site', made: 'code',
   size: { w: 14, d: 11, h: 1.2 }, sources: ['src/scenes/persepolis-site/PLAN.md#the-harem-again-23-december-2026'], budget: { tris: 260000 },

@@ -4,6 +4,7 @@
 //   - what a part makes later (the signs of a text as one comes near, the stones round the feet) is asked for by the part itself: whenReady(object, then).
 import { Box3, Object3D } from 'three';
 import { standIns } from './stand-in.js';
+import { pouring, poured } from './sheet-size.js';
 
 const warmOf = (o) => { let r = o; while (r.parent) r = r.parent; return r.userData.warm; };
 // asks for the shaders of o (it must hang in the scene, hidden) and calls then() when they are there; at once where there is nothing to ask (the part viewer, tests)
@@ -18,12 +19,12 @@ export const feedsOff = (era) => { for (let i = LINE.length; i--;) if (LINE[i].e
 function pour(renderer, era) {
   const q = LINE.find((e) => !e.only || e.era === era); if (!q) return; const { t } = q, { width: w, height: h, data } = t.image, gl = renderer.getContext(), of = () => renderer.properties.get(t).__webglTexture;
   if (q.y >= 0 && !of()) q.y = -1;   // (another view has taken over meanwhile: begin again)
-  if (q.y < 0) { q.y = 0; if (!t.version) t.needsUpdate = true; if (!of()) { t.source.dataReady = false; renderer.initTexture(t); t.source.dataReady = true; } return; }   // its room on the card, empty
+  if (q.y < 0) { q.y = 0; pouring(renderer, t); if (!t.version) t.needsUpdate = true; if (!of()) { t.source.dataReady = false; renderer.initTexture(t); t.source.dataReady = true; } return; }   // its room on the card, empty
   // (by hand: three.js writes part of a texture one row a call, and only the first of them arrived)
   const n = data.length / h, rows = Math.max(8, Math.floor(BYTES / (data.byteLength / h))), e = Math.min(h, q.y + rows), S = renderer.state;
   S.activeTexture(gl.TEXTURE0); S.bindTexture(gl.TEXTURE_2D, of()); for (const [k, v] of [[gl.UNPACK_FLIP_Y_WEBGL, false], [gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false], [gl.UNPACK_ALIGNMENT, t.unpackAlignment], [gl.UNPACK_ROW_LENGTH, 0], [gl.UNPACK_SKIP_ROWS, 0], [gl.UNPACK_SKIP_PIXELS, 0]]) S.pixelStorei ? S.pixelStorei(k, v) : gl.pixelStorei(k, v);
   gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, q.y, w, e - q.y, n / w === 2 ? gl.RG : gl.RGBA, data instanceof Uint16Array ? gl.HALF_FLOAT : gl.UNSIGNED_BYTE, data.subarray(q.y * n, e * n));
-  q.y = e; if (e === h) { if (t.generateMipmaps) gl.generateMipmap(gl.TEXTURE_2D); S.unbindTexture(); LINE.splice(LINE.indexOf(q), 1); q.ok(); }
+  q.y = e; if (e === h) { if (t.generateMipmaps) gl.generateMipmap(gl.TEXTURE_2D); S.unbindTexture(); LINE.splice(LINE.indexOf(q), 1); poured(t); q.ok(); }
 }
 // all the place's shaders, what stands nearest to the opening view first: three at a time, as the engine does it (a dozen at once are done sooner but hold up a first visitor's page for seconds on end)
 function inTurn(scene, warm, eye) {

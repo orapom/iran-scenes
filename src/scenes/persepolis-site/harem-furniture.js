@@ -7,7 +7,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { rnd } from './tachara-geo.js';
 
 const col = new Color(), ni = (q) => (q.index ? q.toNonIndexed() : q);
-export const dye = (geo, hex, f = null) => { const q = ni(geo), p = q.attributes.position, n = q.attributes.normal, C = new Float32Array(p.count * 3); for (let i = 0; i < p.count; i++) { col.setHex(hex); if (f) col.multiplyScalar(f(p.getX(i), p.getY(i), p.getZ(i), n.getY(i))); col.toArray(C, i * 3); } q.setAttribute('color', new Float32BufferAttribute(C, 3)); if (q.attributes.uv) q.deleteAttribute('uv'); return q; };
+export const dye = (geo, hex, f = null) => { const q = ni(geo), p = q.attributes.position, n = q.attributes.normal, C = new Float32Array(p.count * 3), { r, g, b } = col.setHex(hex); for (let i = 0; i < p.count; i++) { const k = f ? f(p.getX(i), p.getY(i), p.getZ(i), n.getY(i)) : 1; C[i * 3] = r * k; C[i * 3 + 1] = g * k; C[i * 3 + 2] = b * k; } q.setAttribute('color', new Float32BufferAttribute(C, 3)); if (q.attributes.uv) q.deleteAttribute('uv'); return q; };
 export const lathe = (L, seg = 20) => new LatheGeometry(L.map(([r, y]) => new Vector2(r, y)), seg);
 export const turnedPot = (L, seg = 32, k = 5) => new LatheGeometry(new SplineCurve(L.map(([r, y]) => new Vector2(r, y))).getPoints(L.length * k).map((p) => (p.x = Math.max(0, p.x), p)), seg);   // a thrown pot: its outline runs smoothly through the points
 const box = (x0, x1, y0, y1, z0, z1) => new BoxGeometry(x1 - x0, y1 - y0, z1 - z0).translate((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2);

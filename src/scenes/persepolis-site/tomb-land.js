@@ -14,14 +14,16 @@ import { aroundSoil } from './around-soil.js';
 import { inFort, topY } from './east-fort-ground.js';
 import { faceAt } from './east-fort-plan.js';
 import { CI, cisternY, nearCistern } from './cistern.js';
+import { whole } from './slices.js';
 
 const ss = MathUtils.smoothstep, mix = MathUtils.lerp;
 const D8 = (() => { const b = atob(TDEM.b64), a = new Float32Array(b.length); for (let i = 0; i < a.length; i++) a[i] = b.charCodeAt(i); return a; })();
+const atD = (a, b) => D8[(b < 0 ? 0 : b > TDEM.nz - 1 ? TDEM.nz - 1 : b) * TDEM.nx + (a < 0 ? 0 : a > TDEM.nx - 1 ? TDEM.nx - 1 : a)], rowD = (i, b, f) => cr(atD(i - 1, b), atD(i, b), atD(i + 1, b), atD(i + 2, b), f);
 const cr = (p0, p1, p2, p3, t) => p1 + 0.5 * t * (p2 - p0 + t * (2 * p0 - 5 * p1 + 4 * p2 - p3 + t * (3 * (p1 - p2) + p3 - p0)));
 // the data's height in the scene (y): the terrace's level ties it in the north, the plain's in the south (the real plain falls 9 m on the way, the model's is level)
 function demY(x, z) {
-  const gx = Math.min(Math.max((x - TDEM.x0) / TDEM.d, 0), TDEM.nx - 1.001), gz = Math.min(Math.max((z - TDEM.z0) / TDEM.d, 0), TDEM.nz - 1.001), i = Math.floor(gx), j = Math.floor(gz), at = (a, b) => D8[Math.min(Math.max(b, 0), TDEM.nz - 1) * TDEM.nx + Math.min(Math.max(a, 0), TDEM.nx - 1)], row = (b) => cr(at(i - 1, b), at(i, b), at(i + 1, b), at(i + 2, b), gx - i);
-  return cr(row(j - 1), row(j), row(j + 1), row(j + 2), gz - j) - mix(36, 27, ss(z, 350, 650));
+  const gx = Math.min(Math.max((x - TDEM.x0) / TDEM.d, 0), TDEM.nx - 1.001), gz = Math.min(Math.max((z - TDEM.z0) / TDEM.d, 0), TDEM.nz - 1.001), i = Math.floor(gx), j = Math.floor(gz), f = gx - i;
+  return cr(rowD(i, j - 1, f), rowD(i, j, f), rowD(i, j + 1, f), rowD(i, j + 2, f), gz - j) - mix(36, 27, ss(z, 350, 650));
 }
 // the rock's natural surface over and beside each tomb, height over its portico's floor
 // the slab over the carved register stands higher than the rock beside it, a metre thick (photographs)
@@ -80,18 +82,19 @@ export function groundAt(x, z, C = false) {
   return mix(landH(x, z, C), y, k);
 }
 // ------------------------------------------------------------------ the site's own land goes under this one
-export function fitLand(land, front, C = false) {
-  land?.traverse((o) => { const p = o.geometry?.attributes?.position; if (!p || o.isInstancedMesh || o.userData.fitT) return; o.userData.fitT = true; const turned = o.parent?.name === 'near-land' || o.parent?.name === 'mountain-face', co = Math.cos(Math.PI * 21 / 180), S = Math.sin(Math.PI * 21 / 180); let n = 0;
-    for (let i = 0; i < p.count; i++) { let x = p.getX(i), z = p.getZ(i); if (!turned) { const a = x * co - z * S; z = x * S + z * co; x = a; } if (z < 14 || z > 920 || x < -40 || x > 542) continue;
+export const fitLand = whole(function* fitLand(land, front, C = false) {
+  for (const o of all(land)) { const p = o.geometry?.attributes?.position; if (!p || o.isInstancedMesh || o.userData.fitT) continue; o.userData.fitT = true; const turned = o.parent?.name === 'near-land' || o.parent?.name === 'mountain-face', co = Math.cos(Math.PI * 21 / 180), S = Math.sin(Math.PI * 21 / 180); let n = 0;
+    for (let i = 0; i < p.count; i++) { if ((i & 1023) === 1023) yield; let x = p.getX(i), z = p.getZ(i); if (!turned) { const a = x * co - z * S; z = x * S + z * co; x = a; } if (z < 14 || z > 920 || x < -40 || x > 542) continue;
       const k = share(x, z), E = x > 262 || z > 350; if (k <= 0 || !E || (z < 347 && inside(x, z) && x < 262)) continue; const y = p.getY(i), t = groundAt(x, z, C), low = 1.2 + 5 * ss(k, 0.02, 0.4); let q = t - low * Math.min(1, k * 14);
       // and well under the floors where the tombs are cut
       for (const id of ['N', 'S', 'U']) { const [u, w] = toTomb(id, x, z), m = COLLAR[id], far = turned ? 0 : 22; if (Math.abs(u) < 25 + far && w > -20 - far && w < (m.end ?? 27) + 14 + far) q = Math.min(q, TOMB[id].y0 + (id === 'U' ? 4.5 : TOMB[id].court - 4)); } p.setY(i, Math.min(y, q)); n++; }
-    if (n) { p.needsUpdate = true; o.geometry.computeBoundingSphere(); o.geometry.computeBoundingBox(); } });
+    if (n) { p.needsUpdate = true; o.geometry.computeBoundingSphere(); o.geometry.computeBoundingBox(); yield; } }
   // the terrace's rough top east of the palaces
-  front?.traverse((o) => { const p = o.geometry?.attributes?.position; if (!p || o.userData.fitT) return; o.userData.fitT = true; let n = 0;
-    for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), y = p.getY(i); if (x < 270.4 || z < 40 || z > 346 || y < -19) continue; const t = groundAt(x, z, C) - 0.5 - 0.9 * ss(x, 270.4, 276); if (y > t) { p.setY(i, t); n++; } }
-    if (n) { p.needsUpdate = true; o.geometry.computeBoundingSphere(); } });
-}
+  for (const o of all(front)) { const p = o.geometry?.attributes?.position; if (!p || o.userData.fitT) continue; o.userData.fitT = true; let n = 0;
+    for (let i = 0; i < p.count; i++) { if ((i & 2047) === 2047) yield; const x = p.getX(i), z = p.getZ(i), y = p.getY(i); if (x < 270.4 || z < 40 || z > 346 || y < -19) continue; const t = groundAt(x, z, C) - 0.5 - 0.9 * ss(x, 270.4, 276); if (y > t) { p.setY(i, t); n++; } }
+    if (n) { p.needsUpdate = true; o.geometry.computeBoundingSphere(); yield; } }
+});
+const all = (o) => { const L = []; o?.traverse((m) => L.push(m)); return L; };
 // ------------------------------------------------------------------ the mesh
 class Land {
   constructor(C) { this.C = C; this.p = []; this.c = []; this.a = []; this.n = []; this.i = []; }
@@ -113,22 +116,27 @@ const inCollar = (x, z, m = 0) => { for (const id of ['N', 'S', 'U']) { const [u
 export const pit = (w) => [-(6.2 + 0.1 * w + 1.2 * ss(w, 6, 12)), 6.4 + 0.12 * w];
 // is (x, z) over a tomb's cut (its sides m wider), where the slope's height is only a thought?
 export const overCut = (x, z, m = 0.7) => { for (const i of ['N', 'S']) { const [u, w] = toTomb(i, x, z); if (w > 1.6 && w < COLLAR[i].end + 1) { const c = cut(i, w); if (u > c[0] - m && u < c[1] + m) return true; } else if (w > -2.5 && w <= 1.6 && Math.abs(u) < 11) return true; } const [u, w] = toTomb('U', x, z); if (w > -1.5 && w < 28) { const c = pit(w); if (u > c[0] - m && u < c[1] + m) return true; } return false; };
-export function tombLand(era = 'today') {
+export const tombLand = whole(function* tombLand(era = 'today') {
   const C = era === 'complete', site = terraceGroup('tomb-land'), L = new Land(C), S = 2.7;
   // the slope in strips, leaving out what the finer meshes round the tombs cover
-  const strip = (x0, x1, z0, z1, s) => { const nx = Math.ceil((x1 - x0) / s), nz = Math.ceil((z1 - z0) / s), dx = (x1 - x0) / nx, dz = (z1 - z0) / nz, sk = (i, j) => inCollar(x0 + (i + 0.5) * dx, z0 + (j + 0.5) * dz, s * 1.1);
-    for (let j = 0; j < nz; j++) for (let i = 0; i < nx;) { if (sk(i, j)) { i++; continue; } let e = i; while (e < nx && !sk(e, j) && e - i < 16) e++; const n = e - i; L.patch((a, b) => [x0 + (i + a * n) * dx, z0 + (j + b) * dz], n, 1, (a, b, x, z) => (inCollar(x, z, 0.2) ? -0.5 : inFort(x, z) ? under(x, z, C) : nearCistern(x, z) < CI.r ? underC(x, z, C) : 0)); i = e; } };
-  strip(270.6, 470, 18, 349, S); strip(205, 470, 349, 560, 3.4); strip(470, 541, 18, 560, 6); strip(-40, 200, 560, 920, 5); strip(200, 541, 560, 920, 8);
+  const strip = function* (x0, x1, z0, z1, s) { const nx = Math.ceil((x1 - x0) / s), nz = Math.ceil((z1 - z0) / s), dx = (x1 - x0) / nx, dz = (z1 - z0) / nz, sk = (i, j) => inCollar(x0 + (i + 0.5) * dx, z0 + (j + 0.5) * dz, s * 1.1);
+    for (let j = 0; j < nz; j++) for (let i = 0; i < nx;) { if (!i && j % 8 === 7) yield; if (sk(i, j)) { i++; continue; } let e = i; while (e < nx && !sk(e, j) && e - i < 16) e++; const n = e - i; L.patch((a, b) => [x0 + (i + a * n) * dx, z0 + (j + b) * dz], n, 1, (a, b, x, z) => (inCollar(x, z, 0.2) ? -0.5 : inFort(x, z) ? under(x, z, C) : nearCistern(x, z) < CI.r ? underC(x, z, C) : 0)); i = e; } };
+  yield;
+  yield* strip(270.6, 470, 18, 349, S); yield* strip(205, 470, 349, 560, 3.4); yield* strip(470, 541, 18, 560, 6); yield* strip(-40, 200, 560, 920, 5); yield* strip(200, 541, 560, 920, 8);
   // round the tombs: behind and over the facade, left and right of the cut, before it
   for (const id of ['N', 'S']) { const k = COLLAR[id], P = (u, w) => { const q = fromTomb(id, u, 0, w); return [q[0], q[2]]; }, F = REG.out + 0.05, n = 0.85, [u0, u1] = k.u, [w0, w1] = k.w, nw = Math.ceil((k.end - F) / n), T = (s) => (a, b) => { const w = mix(F, k.end, b), c = cut(id, w)[s < 0 ? 0 : 1]; return s < 0 ? P(mix(u0, c, a), w) : P(mix(c, u1, a), w); };
     const cw = cut(id, F), ce = cut(id, k.end); L.patch((a, b) => P(mix(u0, cw[0], a), mix(w0, F, b)), 20, 32); L.patch((a, b) => P(mix(cw[0], cw[1], a), mix(w0, F, b)), 26, 34); L.patch((a, b) => P(mix(cw[1], u1, a), mix(w0, F, b)), 20, 32);
-    L.patch(T(-1), 20, nw); L.patch(T(1), 20, nw); const nf = Math.ceil((w1 - k.end) / 1.0); L.patch((a, b) => P(mix(u0, ce[0], a), mix(k.end, w1, b)), 18, nf); L.patch((a, b) => P(mix(ce[0], ce[1], a), mix(k.end, w1, b)), 22, nf); L.patch((a, b) => P(mix(ce[1], u1, a), mix(k.end, w1, b)), 18, nf); }
+    yield; L.patch(T(-1), 20, nw); L.patch(T(1), 20, nw); const nf = Math.ceil((w1 - k.end) / 1.0); L.patch((a, b) => P(mix(u0, ce[0], a), mix(k.end, w1, b)), 18, nf); L.patch((a, b) => P(mix(ce[0], ce[1], a), mix(k.end, w1, b)), 22, nf); L.patch((a, b) => P(mix(ce[1], u1, a), mix(k.end, w1, b)), 18, nf); yield; }
+  yield;
   { const id = 'U', k = COLLAR.U, P = (u, w) => { const q = fromTomb(id, u, 0, w); return [q[0], q[2]]; }, F = -1.0, E = 27, [u0, u1] = k.u, [w0, w1] = k.w, c0 = pit(F), ce = pit(E); L.patch((a, b) => P(mix(u0, c0[0], a), mix(w0, F, b)), 26, 34); L.patch((a, b) => P(mix(c0[0], c0[1], a), mix(w0, F, b)), 20, 34); L.patch((a, b) => P(mix(c0[1], u1, a), mix(w0, F, b)), 28, 34);
     for (const s of [0, 1]) L.patch((a, b) => { const w = mix(F, E, b), c = pit(w)[s]; return s ? P(mix(c, u1, a), w) : P(mix(u0, c, a), w); }, 28, 40); L.patch((a, b) => P(mix(u0, ce[0], a), mix(E, w1, b)), 26, 14); L.patch((a, b) => P(mix(ce[0], ce[1], a), mix(E, w1, b)), 26, 14); L.patch((a, b) => P(mix(ce[1], u1, a), mix(E, w1, b)), 26, 14); }
+  yield;
   boulders(L, C);
+  yield;
   const mat = C ? landMaterial(C) : aroundSoil(landMaterial(C), true), m = new Mesh(L.build(), mat); m.name = 'tomb-slope'; m.receiveShadow = false; ROCK.N.hook(m); site.add(m); site.userData.ground = m;
+  yield;
   site.add(bushes(C)); return site;
-}
+});
 // the site's soil and rock (ground.js) with what one sees standing on it: blocks parted by dark cracks, lichen, straw-yellow grass in the earth between, the ways pale and trodden
 function landMaterial(C) {
   const m = groundMaterial('soil', C), prev = m.onBeforeCompile, ck = m.customProgramCacheKey; m.side = 0;

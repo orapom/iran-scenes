@@ -10,25 +10,25 @@ import { gateGroundMaterial } from './gate-ground.js';
 import { HC, yF, FRAMES, KIND, COLS, G } from './hundred-plan.js';
 import { cubeGLSL, setDoors, fromFrames, NO_DOORS } from './door-light.js';
 import { cubeUniforms } from './hall-cube.js';
-import { sunPicture, sunUniforms } from './sun-picture.js';
+import { sunPicture, sunUniforms, sunSize } from './sun-picture.js';
 
 export const NLH = 10;   // lamps a light (the Tachara's shader loops over as many)
 const COS = Math.cos(TURN).toFixed(6), SIN = Math.sin(TURN).toFixed(6), f = (x) => Number(x).toFixed(3);
 
 export function makeLight(name, { centre, half, size, far = 420, sky, doors = NO_DOORS, cube = null, tone = null, nightSky = 0.3, torches = null, fires = '1.0', field = null }) {   // fires: GLSL, how far a roofed point (p) is lit by a room's fires at night: 0 where no fire was, and near an outer door, where the moonlit sky comes in instead
   const FIRES = fires === '1.0' ? '1.0' : `taFires(vWp)`;
-  const u = sunUniforms(NLH, [1.0, 0.56, 0.25]), bias = 0.05 / far, PIC = sunPicture({ u, size, half, far, centre: () => toSite(...centre), field });
+  const u = sunUniforms(NLH, [1.0, 0.56, 0.25]), bias = 0.05 / far, PX = sunSize(size), PIC = sunPicture({ u, size, half, far, centre: () => toSite(...centre), field });
   const GLSL = /* glsl */`
   uniform highp sampler2D taSh; uniform mat4 taM; uniform float taOn; uniform vec3 taSun; uniform float taNight; uniform vec4 taLp[${NLH}]; uniform vec4 taLd[${NLH}]; uniform vec3 taLc;
   vec3 taLoc(vec3 P) { return vec3(P.x * ${COS} - P.z * ${SIN} - ${f(HC.cx)}, P.y - ${f(yF)}, P.x * ${SIN} + P.z * ${COS} - ${f(HC.cz)}); }
   float taShadow(vec3 P, vec3 N) {
     if (taOn < 0.5) return 1.0;
-    vec3 q = (taM * vec4(P + N * ${f(half / size * 3.4)}, 1.0)).xyz; if (min(q.x, q.y) < 0.002 || max(q.x, q.y) > 0.998) return 1.0;
+    vec3 q = (taM * vec4(P + N * ${f(half / size * 3.4)}${PX.more}, 1.0)).xyz; if (min(q.x, q.y) < 0.002 || max(q.x, q.y) > 0.998) return 1.0;
     if (dot(N, taSun) < -0.05) return 1.0;
-    float a = 0.0, t = ${(1 / size).toFixed(7)}; vec2 g = q.xy * ${size.toFixed(1)} - 1.0, f = fract(g), b = (floor(g) + 0.5) * t;
+    float a = 0.0, t = ${PX.one}; vec2 g = q.xy * ${PX.side} - 1.0, f = fract(g), b = (floor(g) + 0.5) * t;
     for (int j = 0; j <= 2; j++) for (int i = 0; i <= 2; i++) {
       float wx = i == 0 ? 1.0 - f.x : (i == 2 ? f.x : 1.0), wy = j == 0 ? 1.0 - f.y : (j == 2 ? f.y : 1.0);
-      a += wx * wy * step(q.z - ${bias.toFixed(7)}, texture2D(taSh, b + vec2(float(i), float(j)) * t).r); }
+      a += wx * wy * step(q.z - ${bias.toFixed(7)}${PX.more}, texture2D(taSh, b + vec2(float(i), float(j)) * t).r); }
     return a / 4.0;
   }
   vec3 taLamps(vec3 P, vec3 N) {

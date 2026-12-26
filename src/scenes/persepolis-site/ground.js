@@ -14,6 +14,7 @@ import { noiseTex, lampU, LAMP_GLSL } from './stone.js';
 import { rng } from '../../tex.js';
 import { GRAIN_GLSL, grainU } from './ground-grain.js';
 import { DEM } from './dem.js';
+import { whole } from './slices.js';
 
 const SS = MathUtils.smoothstep;
 // the plaza and the avenue (terrace frame)
@@ -32,7 +33,7 @@ const inPave = (x, z, m = 0) => (x > PLAZA.x0 - m && x < PLAZA.x1 + m && z > PLA
 function vnoise(seed) {
   const r = rng(seed), v = new Float32Array(4096); for (let i = 0; i < 4096; i++) v[i] = r();
   return (x, y) => { const xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi, u = xf * xf * (3 - 2 * xf), w = yf * yf * (3 - 2 * yf);
-    const h = (a, b) => v[((a & 63) * 64 + (b & 63))]; const A = h(xi, yi), B = h(xi + 1, yi), C = h(xi, yi + 1), D = h(xi + 1, yi + 1);
+    const a = (xi & 63) * 64, b = (xi + 1 & 63) * 64, c = yi & 63, d = yi + 1 & 63, A = v[a + c], B = v[b + c], C = v[a + d], D = v[b + d];
     return A + (B - A) * u + (C - A) * w + (A - B - C + D) * u * w; };
 }
 const nA = vnoise(3), nB = vnoise(4), nC = vnoise(5);
@@ -43,14 +44,13 @@ const ridged = (n, x, y, o = 4) => { let s = 0, a = 0.5, t = 0; for (let i = 0; 
 // 2.5 km there, so the ridges do not end in a cliff
 const DEMA = (() => { const b = atob(DEM.b64), a = new Int16Array(b.length / 2); for (let i = 0; i < a.length; i++) a[i] = (b.charCodeAt(2 * i) | (b.charCodeAt(2 * i + 1) << 8)) << 16 >> 16; return a; })();
 const cr = (p0, p1, p2, p3, t) => p1 + 0.5 * t * (p2 - p0 + t * (2 * p0 - 5 * p1 + 4 * p2 - p3 + t * (3 * (p1 - p2) + p3 - p0)));
+const atM = (i, j) => DEMA[(j < 0 ? 0 : j > DEM.nz - 1 ? DEM.nz - 1 : j) * DEM.nx + (i < 0 ? 0 : i > DEM.nx - 1 ? DEM.nx - 1 : i)], rowM = (i, j, t) => cr(atM(i - 1, j), atM(i, j), atM(i + 1, j), atM(i + 2, j), t);
 export function demH(x, z) {
   const gx = (x - DEM.x0) / DEM.dx, gz = (z - DEM.z0) / DEM.dz;
   const cx = Math.min(Math.max(gx, 0), DEM.nx - 1.001), cz = Math.min(Math.max(gz, 0), DEM.nz - 1.001);
   const out = Math.hypot((gx - cx) * DEM.dx, (gz - cz) * DEM.dz);
   const i = Math.floor(cx), j = Math.floor(cz), tx = cx - i, tz = cz - j;
-  const at = (ii, jj) => DEMA[Math.min(Math.max(jj, 0), DEM.nz - 1) * DEM.nx + Math.min(Math.max(ii, 0), DEM.nx - 1)];
-  const row = (jj) => cr(at(i - 1, jj), at(i, jj), at(i + 1, jj), at(i + 2, jj), tx);
-  return cr(row(j - 1), row(j), row(j + 1), row(j + 2), tz) * (1 - SS(out, 0, 2500));
+  return cr(rowM(i, j - 1, tx), rowM(i, j, tx), rowM(i, j + 1, tx), rowM(i, j + 2, tx), tz) * (1 - SS(out, 0, 2500));
 }
 const demSlope = (x, z) => Math.hypot(demH(x + 40, z) - demH(x - 40, z), demH(x, z + 40) - demH(x, z - 40)) / 80;
 // where the mountain's slope leaves the plain (terrace frame): east of the terrace, swinging west north of it
@@ -309,7 +309,7 @@ function landColor(x, z, h) {
   return [Math.pow(r * k, 2.2) * 1.45, Math.pow(g * k, 2.2) * 1.45, Math.pow(b * k, 2.2) * 1.45];
 }
 
-export function ground(complete = false) {
+export const ground = whole(function* ground(complete = false) {
   const out = new Group(); out.name = 'ground';
   const soil = complete ? plainSoil(groundMaterial('soil', true)) : groundMaterial('soil');
   // near land, terrace frame, 5 m grid (finer, 2.5 m, within 120 m of the west front)
@@ -321,15 +321,15 @@ export function ground(complete = false) {
     for (let z = Z0; z <= Z1; z += (z > -200 && z < 120) ? 2.5 : 5) zs.push(z);
     const H = (x, z) => complete ? landH(x, z, true) : inside(x, z) && edgeDist(x, z) > 0.5 ? (edgeDist(x, z) < 7 && (z < 46 ? x > 40 || Math.abs(z) > 46 : x < 40) ? Math.min(landH(x, z), topH(x, z) - 1.2, z > 240 ? ST.yPlain + 0.2 : 99) : -16) : landH(x, z);
     const g = new GB([['color', 3]]);
-    const hs = zs.map((z) => xs.map((x) => H(x, z)));
-    for (let j = 0; j < zs.length - 1; j++) for (let i = 0; i < xs.length - 1; i++) {
+    const hs = []; for (const z of zs) { hs.push(xs.map((x) => H(x, z))); if (hs.length % 24 === 0) yield; }
+    for (let j = 0; j < zs.length - 1; j++) for (let i = 0; i < xs.length - 1; i++) { if (!i && j % 24 === 23) yield;
       const x0 = xs[i], x1 = xs[i + 1], z0 = zs[j], z1 = zs[j + 1];
       if (inside((x0 + x1) / 2, (z0 + z1) / 2) && edgeDist((x0 + x1) / 2, (z0 + z1) / 2) > 6) continue; // under the terrace
       if (!complete && inPave((x0 + x1) / 2, (z0 + z1) / 2, -1)) continue;                                          // under the paving
       const p = (ii, jj) => [xs[ii], hs[jj][ii], zs[jj]], c = (ii, jj) => ({ color: landColor(xs[ii], zs[jj], hs[jj][ii]) });
       g.quad(p(i, j + 1), p(i + 1, j + 1), p(i + 1, j), p(i, j), null, c(i, j + 1), c(i + 1, j + 1), c(i + 1, j), c(i, j));
     }
-    const geo = g.build(); smoothNormals(geo);
+    yield; const geo = g.build(); yield; smoothNormals(geo); yield;
     // two meshes: what the opening view stands on keeps the plain soil, the rest carries the roads and the tent city's earth (around-soil.js)
     const far = (x, z) => !complete && (x < -108 || z > 248);
     for (const side of complete ? [false] : [false, true]) {
@@ -351,6 +351,7 @@ export function ground(complete = false) {
     }
     // (thorn scrub on the plain and the slopes: scrub.js)
   }
+  yield;
   out.add(near);
   // the mountain's face (pass 5): the 30 m far grid made it soft; here a 10 m grid (15 m beyond 1.3 km) in the
   // terrace frame over the part of Kuh-e Rahmat that faces the plain, so its ribs, gullies and ledges stand as real
@@ -360,27 +361,27 @@ export function ground(complete = false) {
     for (let x = MT.x0; x <= MT.x1; x += x < 1300 ? 10 : 15) xs.push(x);
     for (let z = MT.z0; z <= MT.z1; z += 10) zs.push(z);
     const nx = xs.length, nz = zs.length, hs = new Float32Array(nx * nz);
-    for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) hs[j * nx + i] = landH(xs[i], zs[j]);
+    for (let j = 0; j < nz; j++) { if (j % 24 === 23) yield; for (let i = 0; i < nx; i++) hs[j * nx + i] = landH(xs[i], zs[j]); }
     const H = (i, j) => hs[Math.min(nz - 1, Math.max(0, j)) * nx + Math.min(nx - 1, Math.max(0, i))];
     const cs = new Array(nx * nz);
-    for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) {
+    for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) { if (!i && j % 24 === 23) yield;
       const h = H(i, j), lap = (H(i - 2, j) + H(i + 2, j) + H(i, j - 2) + H(i, j + 2)) / 4 - h, lap1 = (H(i - 1, j) + H(i + 1, j) + H(i, j - 1) + H(i, j + 1)) / 4 - h;
       const k = MathUtils.clamp(1 - lap * 0.035 - lap1 * 0.06, 0.62, 1.14), c = landColor(xs[i], zs[j], h);
       cs[j * nx + i] = { color: [c[0] * k, c[1] * k, c[2] * k] };
     }
     const g = new GB([['color', 3]]);
-    for (let j = 0; j < nz - 1; j++) for (let i = 0; i < nx - 1; i++) {
+    for (let j = 0; j < nz - 1; j++) for (let i = 0; i < nx - 1; i++) { if (!i && j % 24 === 23) yield;
       const p = (ii, jj) => [xs[ii], H(ii, jj), zs[jj]], c = (ii, jj) => cs[jj * nx + ii];
       g.quad(p(i, j + 1), p(i + 1, j + 1), p(i + 1, j), p(i, j), null, c(i, j + 1), c(i + 1, j + 1), c(i + 1, j), c(i, j));
     }
-    const geo = g.build(); smoothNormals(geo);
+    yield; const geo = g.build(); yield; smoothNormals(geo); yield;
     const mt = terraceGroup('mountain-face'), m = new Mesh(geo, soil); m.receiveShadow = true; mt.add(m); out.add(mt);
   }
   // far land and the mountain, site frame, 30 m grid out to 3 km; sunk a little under the near land
   {
     const S = 30, E = 3000, g = new GB([['color', 3]]), t = new (near.position.constructor)();
     const n = Math.round(2 * E / S) + 1, hs = new Float32Array(n * n), cs = [];
-    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
+    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { if (!i && j % 24 === 23) yield;
       const x = -E + i * S, z = -E + j * S; toTerrace(x, 0, z, t);
       let h = landH(t.x, t.z, complete);
       const inNear = Math.min(t.x + 420, 460 - t.x, t.z + 460, 560 - t.z);
@@ -389,11 +390,11 @@ export function ground(complete = false) {
       if (inMt > 0) h -= 6 * SS(inMt, 0, 60);
       hs[j * n + i] = h; cs.push(landColor(t.x, t.z, h));
     }
-    for (let j = 0; j < n - 1; j++) for (let i = 0; i < n - 1; i++) {
+    for (let j = 0; j < n - 1; j++) for (let i = 0; i < n - 1; i++) { if (!i && j % 24 === 23) yield;
       const p = (ii, jj) => [-E + ii * S, hs[jj * n + ii], -E + jj * S], c = (ii, jj) => ({ color: cs[jj * n + ii] });
       g.quad(p(i, j + 1), p(i + 1, j + 1), p(i + 1, j), p(i, j), null, c(i, j + 1), c(i + 1, j + 1), c(i + 1, j), c(i, j));
     }
-    const geo = g.build(); smoothNormals(geo);
+    yield; const geo = g.build(); yield; smoothNormals(geo); yield;
     const m = new Mesh(geo, complete ? soil : aroundSoil(groundMaterial('soil'))); m.receiveShadow = true; out.add(m);   // (the woods and roads west of x -420 lie on this one)
   }
   // the plain beyond, out to the ranges 15 km off: 500 m grid, round the 3 km square
@@ -405,11 +406,11 @@ export function ground(complete = false) {
       const p = (xx, zz) => [xx, H(xx, zz), zz], c = (xx, zz) => ({ color: Cc(xx, zz, H(xx, zz)) });
       g.quad(p(x, z + S), p(x + S, z + S), p(x + S, z), p(x, z), null, c(x, z + S), c(x + S, z + S), c(x + S, z), c(x, z));
     }
-    const geo = g.build(); smoothNormals(geo);
+    yield; const geo = g.build(); yield; smoothNormals(geo); yield;
     out.add(new Mesh(geo, soil));
   }
   return out;
-}
+});
 
 // average the flat normals of a non-indexed grid by position, so the land is smooth
 function smoothNormals(geo) {

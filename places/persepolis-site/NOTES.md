@@ -903,3 +903,22 @@ Worked out for the Tachara as built, 14:30 on 23 December, as a share of the ope
 **Ours, not from a source (25 Dec 2026):** the trodden ways over the terrace and the Treasury's courts (straight between doors), how worn each floor is, and the colour of the lime floor (after remains at Bishapur, clay/bishapur-lime); the course of each healed crack on the Gate. The Gate's stone follows gate/cm-g02, cm-g03, cm-lamassus, fl-sphinx1, fk-02 and fk-12:
 grey skin on the passages and figures, honey to orange on the ends and outer faces, pale cracks in long level cells about 0.4 by 0.8 m.
 The same holds for the tombs (25 Dec 2026): which crack runs where, how far the soot reaches and how dim the chambers look to the eye are ours; that the vaults are sooted, light falls off from the door and the beds lie level is seen on the photographs in SOURCES.md.
+
+## Weight on a phone (26 Dec 2026)
+Emulated phone (Chrome, processor at a quarter), not a real one. Numbers of the whole run: CHANGELOG, 26 Dec 2026.
+
+Pictures on the card, today, at the end of the same round of jumps, all parts there: 779 MB in 81 before, 151 MB in 70 after. The largest now:
+
+| Picture | Size | MB | Who looks at it |
+|---|---|---|---|
+| shadow map of the scene | 4096 x 4096, 16 bits | 32 | everything lit |
+| sun picture of the place one stands in (palace of Xerxes here) | 4096 x 4096, 16 bits | 32 | its floors and walls |
+| sun pictures of the others: Hundred Columns (2), Tripylon, Treasury, garrison | 2048 x 2048, 16 bits | 8 each | the same, from afar |
+| letters of the inscriptions near by | 256 x 256 x 48, half floats | 6 | gate, Apadana's stairs |
+| grain of the ground, stains of the stone | 1024 x 1024 and 512 x 512 x 4 | 5.3 each | nearly every stone and floor |
+| Treasury's rooms, their floors | 1024 x 1024, two | 4 each | treasury-rooms |
+| relief sheets seen from afar | 256 x 128 to 256 x 164 | 0.2 each | stairs, door frames |
+
+A relief sheet is 33 to 43 MB when whole; it is whole only while one stands before it. As built the list was not taken; the paint sheets there are not loaded by nearness yet.
+
+Still heavy: the page's own number arrays, 1.2 to 1.45 GB over 20 minutes of walking (up to 1.76 GB as built, still rising slowly). By holder, today, 1,047 MB: relief sheets' numbers about 220, a sheet's working arrays 109, light near by about 150, the walk's grids 135 (shared code), shapes 300. The first three were taken up afterwards; the sum was not measured again.
