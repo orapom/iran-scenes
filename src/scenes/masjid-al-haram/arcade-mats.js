@@ -45,7 +45,7 @@ export function litStone(M, key, { night = 'vec3(0.3)', day = '1.0', tile = 0, m
       .replace('#include <map_fragment>', `#include <map_fragment>\n vec3 stoneC = diffuseColor.rgb; float ao = 1.0 - 0.3 * smoothstep(-0.35, 0.3, vDp) * smoothstep(24.0, 22.0, vH); float dayS = ${day}; diffuseColor.rgb *= dayS;`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\n totalEmissiveRadiance += uLamp * stoneC * (${night});`);
   };
-  m.customProgramCacheKey = () => 'mah-arc-' + key + !!tile;
+  const text = 'mah-arc|' + night + '|' + day; m.customProgramCacheKey = () => text;   // (one shader for all with the same text)
   M.envMats.push(m); return m;
 }
 

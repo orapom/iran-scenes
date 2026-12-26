@@ -2,6 +2,9 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-26: same shaders asked for once
+Twelve shaders had the text of another and only a name of their own (the gates' stones, the arcades', the marbles): one key for one text now, 92 to 80 at the opening on a phone view, first picture about a second sooner (emulated, three runs each in turn: 25.9, 13.7, 11.9 to 13.5, 11.6 s and the like, on a busy computer). Every surface's shader text is the same as before (all 493 compared); in the pictures only people walk elsewhere. No look was changed, no review needed.
+
 ## 2026-12-26: no standstill while it opens, the picture the same
 - **Changed:** the build goes in steps, with stops between its parts and inside the heavy ones (it was one piece), so the page stays alive meanwhile; nothing is built differently.
 - **Measured** (phone emulated, processor slowed four times, one run each): longest stop 7.7 to 0.65 s. Still open: what is left over half a second.

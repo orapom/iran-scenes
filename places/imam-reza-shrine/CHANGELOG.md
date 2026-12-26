@@ -4,6 +4,9 @@ One entry per round of work, newest first. Add the entry in the same commit as t
 Times are from the build logs in `briefs/`; which pass went into which commit is inferred from the commit times and
 the files each commit adds. The scene had no uncommitted changes when this folder was made.
 
+## 2026-12-26: same shaders asked for once
+Five shaders of the gold and the fronts had the text of another and only a name of their own: one key for one text now, 77 to 72 at the opening on a phone view. Every surface's shader text is the same as before; pictures equal within the noise. No look was changed, no review needed.
+
 ## 2026-12-26: sheets of numbers in half or a quarter of the memory
 - **Changed:** glow, roughness and relief stood in pictures of four channels of which one or two are read; now only those are kept (`RedFormat`, `RGFormat`). Textures on the emulated phone 909 to 570 MB, at most 1008 to 700.
 - **Checked:** the same views of both versions point by point, phone by day and desktop by night, six each: equal but for birds. Nothing new was built, so no review.

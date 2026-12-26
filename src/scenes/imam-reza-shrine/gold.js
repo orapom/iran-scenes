@@ -82,7 +82,7 @@ export function goldMaterial(U, tex, env, o = {}) {
     map: tex ? tex.map : null, normalMap: tex ? tex.normalMap : null, envMap: env.day, envMapIntensity: o.env ?? 1.15,
   });
   if (o.rep && tex) m.userData.rep = o.rep;
-  const floodK = o.flood ?? 1, key = o.key || 'gold';
+  const floodK = o.flood ?? 1;
   m.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, { uLamp: U.uLamp, uGoldFlood: U.uGoldFlood, uFloodY: { value: o.floodY ?? new Vector3(0, 30, 1) }, uRep: { value: o.rep ?? 1 }, tGData: { value: o.data || null }, uGlowCol: o.glowCol ? { value: o.glowCol } : U.uGoldGlow });
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWq; varying vec3 vNw;')
@@ -121,6 +121,7 @@ export function goldMaterial(U, tex, env, o = {}) {
           ${o.aoE ? `totalEmissiveRadiance *= mix(1.0, vColor.r, ${o.aoE.toFixed(2)});` : ''}
         }`);
   };
-  m.customProgramCacheKey = () => 'irs-' + key;
+  const text = 'irs-gold' + JSON.stringify([o.even, o.facets, o.facets && (o.facetTilt ?? 0.32), !!o.data, o.sides, o.hDark, o.ao, o.upMin ?? 0.55, floodK, o.white ?? 0, o.aoE]);   // all that changes the shader's text: one shader for all with the same
+  m.customProgramCacheKey = () => text;
   return m;
 }

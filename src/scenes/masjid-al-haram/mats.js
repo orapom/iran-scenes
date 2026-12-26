@@ -64,7 +64,7 @@ function worldUV(m, metres, key) {
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = roughness * (0.4 + 1.2 * sT.a);')
       .replace('#include <normal_fragment_maps>', 'vec3 mapN = texture2D(normalMap, vWU).xyz * 2.0 - 1.0; mapN.xy *= normalScale; normal = normalize(tbn * mapN);');
   };
-  m.customProgramCacheKey = () => 'mah-' + key;
+  m.customProgramCacheKey = () => 'mah-world-uv';   // (one shader for all: the text is the same)
   return m;
 }
 

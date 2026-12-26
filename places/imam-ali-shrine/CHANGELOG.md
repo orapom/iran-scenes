@@ -2,6 +2,9 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-26: one shader for the arcades' lamps
+The four lamp-lit surfaces of the arcades differed only in numbers written into the shader; they are uniforms now: 79 to 76 shaders at the opening, the same arithmetic. By night the East court differs as much between two runs of one build. Not merged: the four mirror works (numbers in a dear shader make every picture dearer, see Persepolis). No look was changed, no review needed.
+
 ## 2026-12-26: the build in steps, the picture the same
 - **Changed:** the parts are made one after another with a stop between, so that the page goes on while it opens: longest step about 6.6 to 1.8 s with the processor slowed twice. The insides come one after another after the first picture, no longer all at once. The time to the first picture is not shorter for it.
 - **Checked:** every shape equal by checksum. Nothing new was built, so no review.

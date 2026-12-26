@@ -89,7 +89,7 @@ export function gateMaterials(ctx) {
           totalEmissiveRadiance += uLamp * diffuseColor.rgb * uWash * (0.62 + 0.38 * smoothstep(1.0, 9.0, vGy)) * (1.0 - 0.35 * smoothstep(16.0, 46.0, vGy));`);
       extra?.(sh);
     };
-    m.customProgramCacheKey = () => 'mah-gate-' + key; M.envMats.push(m); mats[key] = m; return m;
+    m.customProgramCacheKey = () => (extra ? 'mah-gate-' + key : 'mah-gate'); M.envMats.push(m); mats[key] = m; return m;
   };
   const G = greyMarble();
   mk('stone', { map: G.map, normalMap: G.normalMap, roughness: 0.42, envMapIntensity: 0.45 }, [0.62, 0.62, 0.6], (sh) => {   // pools of floodlight along the walls (u runs in metres along them)

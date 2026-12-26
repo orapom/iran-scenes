@@ -32,6 +32,7 @@ A place may grow with every pass; **the time to its first picture must not.** Th
   Not to the end: in Persepolis, going from 224 to 186 by letting materials with different numbers share one made each picture 40 to 60 % dearer, as the numbers are sent anew at each change of material. Measure a picture too, not only the count.
 - [ ] The number of lamps stays **the same all day**: a lamp not needed gets intensity 0. Never toggle `visible` or `castShadow`. **[measured]**
 - [ ] Two-sided and transparent only where it must be; matt far things with the plain Lambert light. **[measured]** (Lambert)
+- [ ] **One key for one text**: `customProgramCacheKey` says what changes the shader's text, not the surface's name; two names for one text are two shaders. **[measured]** (at the opening Masjid al-Haram 92 to 80, Imam Reza 77 to 72, every surface's text as before). Check: `node tools/twin-shaders.mjs <id> <port>`.
 - [ ] A mirror (three's `Reflector`) draws the scene again: one where the place has one, kept while the eye rests. It asks for no shaders of its own any more (`src/mirror-programs.js`, nothing to do; a mirror made by hand gets twice the shaders). **[measured]** (a small garden: 165 to 85 shaders, first picture 25.4 to 16.3 s, emulated). Check: `node tools/check-mirrors.mjs <base url> <id>`.
 
 ### Textures
@@ -142,15 +143,15 @@ Written by `node tools/phone-weight.mjs --from runs.json --table docs/PERFORMANC
 | persepolis-site | 2026-12-26 | 15 of 18 | longest stop after the first picture 1433 ms; after a jump 24 pictures a second; the page's own memory 2134 MB |
 | takht-e-soleyman | 2026-12-26 | 14 of 17 | longest step of the build 1697 ms; longest stop after the first picture 752 ms; triangles while walking 922k |
 | shapur-cave | 2026-12-26 | 15 of 18 | longest stop after the first picture 900 ms; after a jump 14 pictures a second; triangles while walking 1207k |
+| imam-ali-shrine | 2026-12-26 | 14 of 17 | shaders before it 77; longest step of the build 1317 ms; shaders in all 138 |
 | shazdeh-garden | 2026-12-26 | 14 of 17 | longest step of the build 1899 ms; longest stop after the first picture 867 ms; triangles while walking 1210k |
 | kazerun-bazaar | 2026-12-26 | 14 of 18 | shaders before it 62; longest step of the build 510 ms; own work while walking 13.4 ms; shapes 248 MB |
 | bayn-al-haramayn | 2026-12-26 | 13 of 17 | first picture 15.6 s; shaders before it 78; shaders in all 169; textures 293 MB |
 | damavand | 2026-12-26 | 13 of 17 | longest step of the build 1233 ms; longest stop after the first picture 800 ms; triangles while walking 1094k; reading from the card 0.7 s |
 | sabalan | 2026-12-26 | 13 of 17 | shaders before it 63; longest step of the build 2954 ms; longest stop after the first picture 986 ms; triangles while walking 1683k |
 | arg-karim-khan | 2026-12-26 | 13 of 17 | first picture 24.6 s; shaders before it 67; longest step of the build 3583 ms; textures 261 MB |
-| imam-ali-shrine | 2026-12-26 | 13 of 17 | first picture 26.1 s; shaders before it 80; longest step of the build 2163 ms; shaders in all 141 |
+| imam-reza-shrine | 2026-12-26 | 13 of 17 | shaders before it 73; longest step of the build 1073 ms; shaders in all 142; textures 760 MB |
+| masjid-al-haram | 2026-12-26 | 13 of 17 | shaders before it 82; longest stop after the first picture 871 ms; triangles while walking 974k; shaders in all 177 |
 | nasir-al-mulk | 2026-12-26 | 11 of 17 | first picture 21.7 s; shaders before it 68; longest step of the build 3670 ms; longest stop after the first picture 1233 ms; textures 394 MB; reading from the card 1.3 s |
-| imam-reza-shrine | 2026-12-26 | 11 of 17 | first picture 20.8 s; shaders before it 76; longest stop after the first picture 1000 ms; shaders in all 145; textures 700 MB; reading from the card 0.9 s |
-| masjid-al-haram | 2026-12-26 | 9 of 17 | first picture 23.1 s; shaders before it 94; longest step of the build 4451 ms; longest stop after the first picture 1153 ms; own work while walking 11.5 ms; triangles while walking 981k; shaders in all 182; reading from the card 1.1 s |
 | alaeddin-hossein-shrine | 2026-12-26 | 6 of 17 | first picture 16.7 s; shaders before it 95; longest step of the build 1047 ms; longest stop after the first picture 885 ms; walking 26 pictures a second; after a jump 18 pictures a second; own work while walking 11.8 ms; shaders in all 239; textures 468 MB; the page's own memory 747 MB; reading from the card 0.7 s |
 <!-- end of table -->

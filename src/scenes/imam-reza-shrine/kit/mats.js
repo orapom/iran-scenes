@@ -72,7 +72,7 @@ function frontMaterial(U, map, data, nrm, key) {
         { float g = texture2D(tGlow, vMapUv).r * smoothstep(0.2, 0.8, vDeep) * vBay;
           totalEmissiveRadiance += uLamp * (g * vec3(1.0, 0.82, 0.58) * 0.9 + diffuseColor.rgb * vec3(1.0, 0.88, 0.68) * (${key === 'shaft-lit' ? '1.1' : '0.09'} + 0.26 * vDeep + (0.28 + 0.95 * pow(0.5 + 0.5 * cos((vMapUv.x - 0.5) * 6.2832), 3.0)) * vBay * exp(-max(vLy, 0.0) / 5.5))); }`);
   };
-  m.customProgramCacheKey = () => 'irs-front-' + key; return m;
+  m.customProgramCacheKey = () => (key === 'shaft-lit' ? 'irs-front-lit' : 'irs-front'); return m;   // (one shader for all with the same text)
 }
 // paving patterns: one repeat drawn on a canvas, laid by world position
 function pave(kind) {

@@ -2,7 +2,7 @@
 // courtyard 75.7 x 83 m inside, the wall 12.3 m high; bays of 5.1-5.3 m, each an iwan with the room behind it below
 // and a gallery above (arcade.js). The great iwans (Bab al-Sa'a, Bab al-Qibla, the northern iwan) stand in the gaps
 // (gates.js); Bab al-Tusi, Bab Muslim ibn Aqil and Bab al-Faraj are bays of the arcade with a way through.
-import { Group, MeshBasicMaterial, Color, MathUtils, Matrix4, InstancedMesh, LatheGeometry, Vector2, CanvasTexture, SRGBColorSpace, PlaneGeometry, MeshStandardMaterial, Mesh } from 'three';
+import { Group, MeshBasicMaterial, Color, MathUtils, Matrix4, InstancedMesh, LatheGeometry, Vector2, Vector3, CanvasTexture, SRGBColorSpace, PlaneGeometry, MeshStandardMaterial, Mesh } from 'three';
 import { islimi } from '../../lib/shrine/ornament.js';
 import { NASKH } from '../../lib/shrine/naskh.js';
 import { stacks, letters, pen } from './verse-bands.js';
@@ -48,8 +48,9 @@ export function build(ctx) {
   // the gallery (a warm pool under the vault, the corners dark), in place of an even glow (n13)
   const lampLit = (src, tint, y, up, down, floor, k) => { const m = src.clone(); m.emissive = new Color(tint); m.userData.glow = src.userData.glow; const lib = src.onBeforeCompile;
     m.onBeforeCompile = function (sh, r) { lib.call(this, sh, r); sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying float vLy;').replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvLy = (modelMatrix * vec4(transformed, 1.0)).y;');
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vLy;').replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\n{ float q = vLy - ${y.toFixed(2)}; q /= q > 0.0 ? ${up.toFixed(2)} : ${down.toFixed(2)}; totalEmissiveRadiance *= ${floor.toFixed(2)} + ${k.toFixed(2)} * exp(-q * q); }`); };
-    m.customProgramCacheKey = () => 'arcade-lamp-' + [y, up, down, floor, k]; lit.push(m); return m; };
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vLy; uniform vec3 uBayY; uniform vec2 uBayK;').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n{ float q = vLy - uBayY.x; q /= q > 0.0 ? uBayY.y : uBayY.z; totalEmissiveRadiance *= uBayK.x + uBayK.y * exp(-q * q); }');
+      sh.uniforms.uBayY = { value: new Vector3(y, up, down) }; sh.uniforms.uBayK = { value: new Vector2(floor, k) }; };   // (numbers, so that the four share one shader)
+    m.customProgramCacheKey = () => 'arcade-lamp-' + src.customProgramCacheKey(); lit.push(m); return m; };
   const lit = [], low = lampLit(M.low, '#fff0d6', 4.1, 1.2, 1.5, 0.2, 1.25), lowBack = lampLit(M.lowBack, '#fff0d6', 3.7, 1.3, 1.5, 0.16, 0.95), upBack = lampLit(M.upBack, '#ffd596', 8.9, 1.0, 1.7, 0.14, 1.35), niche = lampLit(M.niche, '#ffd596', 9.4, 1.4, 1.5, 0.12, 1.5);
   const honey = M.wood.clone(); honey.color.setRGB(1.9, 1.95, 1.2);   // the closed bays' screens: bright varnished timber (a02, n13)
   const led = new MeshBasicMaterial({ color: new Color('#cfd8c8'), toneMapped: false });
