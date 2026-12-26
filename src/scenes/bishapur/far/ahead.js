@@ -14,6 +14,6 @@ export function levelsAhead(soft = 1) {
       const sum = new Map(), softOf = new Map(); for (const o of objects) o?.traverse?.((m) => { const g = m.geometry; if (!m.isMesh || seen.has(g) || !fit(m)) return; if (m.isInstancedMesh) { if (m.userData.soft) softOf.set(g, m.userData.soft); sum.set(g, (sum.get(g) || 0) + weight(m)); return; } if (weight(m) >= HEAVY) { seen.add(g); all.push(prepareMesh(g, PER)); } });
       for (const [g, w] of sum) if (w >= HEAVY) { seen.add(g); all.push(prepareShape(g, softOf.get(g) || soft)); }
     },
-    async done(ms = 4000) { await Promise.race([Promise.all(all), new Promise((f) => setTimeout(f, ms))]).catch(() => {}); setTimeout(leave, 20000); },   // (the workers stay for the view that is mounted next)
+    async done(ms = 2000) { await Promise.race([Promise.all(all), new Promise((f) => setTimeout(f, ms))]).catch(() => {}); setTimeout(leave, 20000); },   // (the workers stay for the view that is mounted next)
   };
 }

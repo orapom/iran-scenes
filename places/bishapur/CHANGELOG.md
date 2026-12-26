@@ -4,6 +4,20 @@ One entry per round of work, newest first. Add the entry in the same commit as t
 Commit hashes are on `origin/main` (git log of `src/scenes/bishapur.js` and `src/scenes/bishapur/`). Times are local
 (+03:30), from the build logs.
 
+## 2026-12-26, evening: walking at less than half the triangles (part "phone-light", pass 4)
+- **Land, mountains, floors and walls have lighter forms** (`far/lighter.js`, `far/simplifier.js`, new): edges are drawn together in the worker with meshoptimizer (it comes with three), colour, light and place each kept within a set distance; a level that loses more than 2 % of its surface is refused.
+- **While walking, single stones and tufts outside the picture are left out** (`far/cone.js`, new): a widened cone round the picture, laid anew as one moves or turns.
+- **Shapes on the card are packed** (colour, light, shares in 16 bits; `far/mesh-cells.js`); lists of land that is being replaced leave the card.
+- **Built in short steps now:** the madrasa's column bases and floor, the palace reliefs' walls, the palace's grass, gravel and scrub. The column bases, grass, gravel and scrub have the same numbers as before; of the madrasa's low stumps 80 of 217,000 corners, where two stumps touch, have another normal.
+- **Mended:** while one stood still, the question "is the card calm?" was put every picture and kept the background's shaders waiting (`far/rest.js`).
+- **Measured** with `phone-weight.mjs --link 90` (processor slowed twice, four runs each by turns, load 12 to 33, means, live -> now): walking 1,232,000 -> 519,000 triangles, 140 -> 101 draws, 50 -> 59 pictures a second; opening 884,000 -> 545,000; shapes on the card 132 -> 113 MB; first picture 17.1 -> 17.1 s; longest stop 3.1 -> 3.1 s; switch of state 23 -> 20 s.
+- **Dearer:** pictures on the card 122 -> 142 MB; pictures a second at the opening 51 -> 40, during the two jumps 24 -> 15, standing after them 24 -> 15. The cause looked into: the shaders the live version put off while one stood, and then made while one walked, are now made at once. They are the same 125 (live had 121 of them after a walk); live still called itself busy 45 s after a jump, the new version was done after some 25 to 35 s.
+- **The same picture?** Before the last mend of the workers' order: 73 phone and 73 desktop spots by day, 18 and 18 at 22:00, against live. After it: 27 phone, 16 desktop and 5 night spots again. The most different ones were looked at: the eye's slow breath, wind, people. Walking and turning at 13 spots: no stone or tuft missing but a few of the meadow's own blades while a cell is planted anew (916 of 8.4 million).
+- **Switch of state:** 17 places both ways: on foot, floor right. One picture (field, 270) was once over the limit (6.5 of 255), then 1.9 to 5.3 in four more runs: leaves in the wind.
+- **Not confirmed on a real phone.** Only a run at `/phone/` there can say what it gives.
+- **Reviewed by:** numbers and pictures beside the live version only; no blind review, since the picture was not to change. `SCORES.csv` has no new rows.
+- **Left, worst first:** (1) after a jump the shaders still take the card for some 25 s; fewer kinds of material would shorten that; (2) one stop of 1.8 to 3.9 s just before the first picture, cause not named by the tool; (3) with the floor's squares 90 s late (`check-switch.mjs --late 90`) a jump from the palace to the temple court does not take place, live has it too; the test calls it right because it does not look at the place.
+
 ## 2026-12-26, afternoon: who stands still draws only what is seen (part "phone-light", pass 3)
 - **Standing** (`far/rest.js`, new): half a second after the eye stops, only the stones, tufts and trees that really stand in the picture are drawn, and a moment later nothing that is hidden behind walls, columns and hills: asked of the graphics card for this very eye. On moving on, everything is back in the same picture. `?rest=0` turns it off for comparing.
 - **Far palms of 270** have lighter forms of their own (392 and 196 triangles in place of 474 to 744; a frond strays 9 and 44 mm for each metre of the tree's height, `city/palm.js`).

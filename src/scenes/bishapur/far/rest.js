@@ -29,7 +29,7 @@ export function resting(renderer) {
   const calm = () => renderer.getContext().__waits?.calm() ?? true;   // (while shaders are being linked every question to the card would wait for them: src/shader-wait.js)
   // after a picture: known, sets: what ./index.js has (its meshes in cells; all views of things set up many times)
   R.ask = (camera, known, sets) => {
-    if (!R.on || dead) return; if (run) { if (run.step) run.step(); else answers(); return; } if (!calm()) return; const t = performance.now(); let many = sets.length; for (const e of known.values()) if (e.view) many++; if (drops > 4 || t - since < ASK || (hides && (many === asked || t - last < 3000 || ++again > 6))) return; asked = many; last = t;   // (once more when new parts have come)
+    if (!R.on || dead) return; if (run) { if (run.step) run.step(); else answers(); return; } const t = performance.now(); let many = sets.length; for (const e of known.values()) if (e.view) many++; if (drops > 4 || t - since < ASK || (hides && (many === asked || t - last < 3000 || again > 6))) return; if (!calm()) return; if (hides) again++; asked = many; last = t;   // (once more when new parts have come)
     // (the boxes are gathered a few ms a picture: the first time every corner is looked at)
     const list = [], meshes = [...known.values()].filter((e) => e.view?.light && e.view.k && !e.view.stale && shown(e.m)), all = [...meshes, ...sets]; let at = 0;
     run = { list, step: () => { for (const t0 = performance.now(); at < all.length;) { const o = all[at++]; if (o.m) { if (o.view?.light && !o.view.stale) o.view.boxes(o.m, list, frame); } else o.boxes(list, frame); if (performance.now() - t0 > 4) return; } start(camera, known, list); } };

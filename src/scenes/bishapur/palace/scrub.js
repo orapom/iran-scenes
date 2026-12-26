@@ -22,15 +22,18 @@ function bush(seed, n) {
   }
   const g = new BufferGeometry(); g.setAttribute('position', new Float32BufferAttribute(P, 3)); g.setAttribute('normal', new Float32BufferAttribute(N, 3)); g.setAttribute('color', new Float32BufferAttribute(C, 3)); return g;
 }
-export function build() {
+export function build(ctx = {}) { const it = steps(ctx); let q; while (!(q = it.next()).done); return q.value; }
+export function* steps(ctx = {}) {
   const G = new Group(), r = mulberry(8812), at = [], o = new Object3D(), c = new Color(), cx = (PALACE.x + ANAHITA.x) / 2, cz = (PALACE.z + ANAHITA.z) / 2; G.name = 'palace-scrub';
   for (let i = 0; i < 9000 && at.length < 520; i++) {
+    if (i % 1500 === 1499) yield;
     const a = r() * 6.283, d = 42 + Math.pow(r(), 0.75) * 235, x = cx + Math.cos(a) * d, z = cz + Math.sin(a) * d;
     if (x < 370 || Math.abs((x - PALACE.x) * 0.82 - (z - PALACE.z) * 0.57) < 74 && Math.abs((x - PALACE.x) * 0.57 + (z - PALACE.z) * 0.82) < 36) continue;
     if (fbm(x * 0.03, z * 0.03, 3) < 0.4 + r() * 0.16) continue; at.push([x, z]);
   }
   const mat = new MeshStandardMaterial({ roughness: 0.9, side: 2, vertexColors: true });
   for (let k = 0; k < 2; k++) {
+    yield;
     const L = at.filter((_, i) => i % 2 === k), m = new InstancedMesh(bush(5 + k, 420), mat, L.length); m.userData.noCollide = true; m.receiveShadow = false;
     L.forEach(([x, z], i) => { const s = 0.9 + Math.pow(r(), 2) * 1.9, b = 0.8 + r() * 0.4; o.position.set(x, groundY(x, z) - 0.12, z); o.rotation.y = r() * 6.3; o.scale.set(s * (0.9 + r() * 0.5), s * (0.7 + r() * 0.3), s); if (taken(x, z, 1.2) || Math.hypot(x - 586, z + 212) < 7) o.scale.setScalar(0);   // (none in the buildings round the palace nor on the trodden ground by the blocks)
       o.updateMatrix(); m.setMatrixAt(i, o.matrix); m.setColorAt(i, c.setRGB(0.2 * b, 0.235 * b, 0.1 * b)); });

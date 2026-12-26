@@ -59,9 +59,9 @@ export function* palace(mats, era = 'today') {
   yield; const small = new Group(); small.name = 'palace-near'; Q.add(small);   // what is seen only from near by
   if (complete) { const D = dome.build(ctx), N = stucco.build({ ...ctx, paint: mats.paint }), NS = shells.build(ctx); Q.add(D); small.add(N, NS); root.userData.lamps = (col, night) => { N.userData.applyColors(col, night); NS.userData.applyColors(col, night); }; solid.traverse((m) => { if (m.name === 'palace-mosaic-floor') root.userData.mosaic = m.userData.applyColors; if (m.name === 'palace-court-mosaic') root.userData.mosaic2 = m.userData.applyColors; if (m.name === 'palace-iwan-stucco') root.userData.stucco2 = m.userData.applyColors; }); }
   else solid.add(shelters.build(ctx), props.build(ctx), shells.build(ctx));
-  // today's grass and grit are laid the first time the eye comes near, one a frame
+  // today's grass and grit are laid the first time the eye comes near, a few ms a frame
   const draw = []; if (complete) solid.traverse((m) => { if (m.userData.jobs) draw.push(...m.userData.jobs); });
-  const late = complete ? [] : [plants, gravel, scrub], lay = () => { const g = late.shift().build(ctx); if (g.userData.near) { small.add(g); near.push(g); } else { wide = g; root.add(g); } }, near = []; let wide = null;
+  const late = complete ? [] : [plants, gravel, scrub], making = { it: null }, lay = () => { const t = performance.now(); making.it ??= late[0].steps(ctx); let q; do q = making.it.next(); while (!q.done && performance.now() - t < 7); if (!q.done) return; making.it = null; late.shift(); const g = q.value; if (g.userData.near) { small.add(g); near.push(g); } else { wide = g; root.add(g); } }, near = []; let wide = null;
   yield; const st = complete ? null : palaceStones(ctx.faces, ctx.tops, ctx.arches, mats.stone); if (st) Q.add(st);
   const at = new Vector3(PALACE.x - 5, PALACE.y, PALACE.z), people = visitors(Q, era);
   root.userData.ground = () => [F.getObjectByName('palace-ground'), S.getObjectByName('palace-stair-ground'), ...(K ? [K, K.children[0]] : []), ...(HP ? [HP.getObjectByName('palace-heap-cores')] : [])];

@@ -11,7 +11,7 @@ const tris = (g) => (g.index ? g.index.count : g.attributes.position.count) / 3;
 // least: what is smaller than that (metres at scale 1) is not drawn at all once it is under a pixel
 export class SetView {
   constructor({ like, mats, cols, cells, shapes, least = 0, root }) {
-    Object.assign(this, { like, mats, cols, cells, shapes, least, root, dirty: true, tris: 0, laid: new Int8Array(cells.length).fill(-1), need: new Int8Array(cells.length), wait: 0, eye: new Vector3(), dir: new Vector3(), shaded: false, tiny: 1, px: 0, slack: new Float32Array(cells.length), cost: new Float64Array(cells.length), lv: null, sc: null, still: [], edits: 0, mask: 0, seenEdits: 0, rtris: 0, of: null, stands: -1, knows: -1, uses: false, ons: 0, ready: -1 });
+    Object.assign(this, { like, mats, cols, cells, shapes, least, root, dirty: true, tris: 0, laid: new Int8Array(cells.length).fill(-1), need: new Int8Array(cells.length), wait: 0, eye: new Vector3(), dir: new Vector3(), shaded: false, tiny: 1, px: 0, slack: new Float32Array(cells.length), cost: new Float64Array(cells.length), lv: null, sc: null, still: [], edits: 0, mask: 0, seenEdits: 0, rtris: 0, of: null, stands: -1, knows: -1, uses: false, ons: 0, ready: -1, cone: null, ball: null, wide: 0 });
     this.views = shapes.map(() => null); this.weights = shapes.map((s) => tris(s.g));
   }
   levels(shapes) { this.shapes = shapes; this.views.length = shapes.length; for (let l = 1; l < shapes.length; l++) this.views[l] ??= null; this.weights = shapes.map((s) => tris(s.g)); this.dirty = true; this.wait = 0; }
@@ -19,14 +19,17 @@ export class SetView {
   // the sizes of the copies, worked out when they are first asked for
   sizes() { if (this.sc) return this.sc; const { mats: A } = this, n = A.length / 16, r = (this.sc = new Float32Array(n)); this.lv = new Int8Array(n); for (let i = 0, o = 0; i < n; i++, o += 16) r[i] = scaleOf(A, o); return r; }
   // a cell that reaches from the visitor's feet to 30 m off: each copy at the level of its own distance. How far the eye may go before one of them would need more is kept (`slack`)
-  mix(i, S, count) {
+  mix(i, S, count, cone = null) {
     const sc = this.sizes(), c = this.cells[i], { mats: A, shapes, lv, least } = this, L = shapes.length; let slack = 1e9, cost = 0;
     for (let j = c.a, o = j * 16 + 12; j < c.a + c.n; j++, o += 16) {
+      if (cone && !this.near(o - 12, sc[j], cone)) { lv[j] = -1; this.cone = cone; continue; }
       const d = Math.sqrt((A[o] - S.eye.x) ** 2 + (A[o + 1] - S.eye.y) ** 2 + (A[o + 2] - S.eye.z) ** 2), e = S.px * Math.max(0, d - Math.max(2, d * (1 - AWAY))) / (sc[j] || 1e-9); let l = 0; while (l + 1 < L && shapes[l + 1].size < e) l++;
       if (l) slack = Math.min(slack, d - shapes[l].size * sc[j] / S.px); if (least && least < e * S.tiny) { slack = Math.min(slack, d - least * sc[j] / (S.px * S.tiny)); lv[j] = -1; continue; } lv[j] = l; count[l]++; cost += this.weights[l];
     }
     this.slack[i] = slack; this.cost[i] = cost;
   }
+  // may a copy at o (its place in the numbers) stand in the picture before all is laid anew? (S.cone, ./index.js: the picture made wider, and `pad` metres for the steps taken meanwhile)
+  near(o, s, C) { const A = this.mats, q = this.ball, x = A[o] * q.x + A[o + 4] * q.y + A[o + 8] * q.z + A[o + 12], y = A[o + 1] * q.x + A[o + 5] * q.y + A[o + 9] * q.z + A[o + 13], z = A[o + 2] * q.x + A[o + 6] * q.y + A[o + 10] * q.z + A[o + 14], r = -(this.wide * s + C.pad); for (const { normal: n, constant: k } of C.sides) if (n.x * x + n.y * y + n.z * z + k < r) return false; return true; }
   level(p, d, s = 1) { const e = p * d / s; if (this.least && this.least < e * this.tiny) return -1; let l = 0; while (l + 1 < this.shapes.length && this.shapes[l + 1].size < e) l++; return l; }
   settle(S) {
     if (S.rest?.on && !(S.shade && this.like.castShadow) && this.quiet(S)) { if (S.prep > 0 && this.ready !== S.rest.stand) { S.prep--; this.ready = S.rest.stand; this.move(S); } return this.rtris; } this.uses = false; return this.move(S);
@@ -34,18 +37,20 @@ export class SetView {
   move(S) {
     this.tiny = S.tiny;   // (left out only when under a pixel, on a phone as well: a row of battlements is many small things)
     const { cells, laid, need } = this, cast = S.shade && this.like.castShadow; let short = this.dirty && --this.wait <= 0, want = 0, have = 0; const gone = this.eye.distanceTo(S.eye), finer = S.px < this.px * 0.93;
+    const old = this.cone ? this.cone.age(S) : 0; if (old > 1) short = true;   // (single copies were left out for a picture that looked elsewhere)
     for (let i = 0; i < cells.length; i++) {
       const c = cells[i]; let l = -1; if (c.on === false) { if (laid[i] >= 0) short = true; } else if (c.n) { ball.center.set(c.x, c.y, c.z); ball.radius = c.r; if (S.sight.intersectsSphere(ball) || (cast && S.shade.intersectsSphere(ball))) l = this.level(S.px, Math.max(0, Math.hypot(c.x - S.eye.x, c.y - S.eye.y, c.z - S.eye.z) - c.r), c.s); }
       need[i] = l; if (l >= 0) { want += laid[i] === MIXED ? Math.min(this.cost[i], c.n * this.weights[l]) : c.n * this.weights[l]; if (laid[i] === -1 || (laid[i] === MIXED ? gone > this.slack[i] || (finer && S.px < this.px * 0.8) : laid[i] > l)) short = true; } if (laid[i] >= 0) have += laid[i] === MIXED ? this.cost[i] : c.n * this.weights[laid[i]];
     }
     // (too much lies there: one set a picture is laid anew, and only if the eye has gone on or turned since, or it was laid for the shadows as well)
-    if (short || (have > want * SPARE + 5000 && S.free > 0 && ((this.shaded && !S.shade) || this.eye.distanceToSquared(S.eye) > 9 || this.dir.dot(S.dir) < 0.95))) { if (!short) S.free--; this.lay(S); have = this.tris; this.eye.copy(S.eye); this.dir.copy(S.dir); this.shaded = !!cast; } return want ? have : 0;
+    if (short || (old && S.turns > 0 && S.turns--) || (this.shaded && !S.shade && S.cone && S.turns > 0 && S.turns--) || (have > want * SPARE + 5000 && S.free > 0 && ((this.shaded && !S.shade) || this.eye.distanceToSquared(S.eye) > 9 || this.dir.dot(S.dir) < 0.95))) { if (!short) S.free--; this.lay(S); have = this.tris; this.eye.copy(S.eye); this.dir.copy(S.dir); this.shaded = !!cast; } return want ? have : 0;
   }
   // what is in sight now and a little round it
   lay(S) {
-    const { cells, laid, need, shapes } = this, cast = S.shade && this.like.castShadow, count = shapes.map(() => 0), at = shapes.map(() => 0); this.tris = 0; this.dirty = false; this.wait = 8; this.px = S.px;
+    const { cells, laid, need, shapes } = this, cast = S.shade && this.like.castShadow, count = shapes.map(() => 0), at = shapes.map(() => 0), cone = cast ? null : S.cone; this.cone = null; if (cone && !this.ball) { const g = shapes[0].g; if (!g.boundingSphere) g.computeBoundingSphere(); this.ball = g.boundingSphere.center; this.wide = g.boundingSphere.radius * 1.15; } this.tris = 0; this.dirty = false; this.wait = 8; this.px = S.px;
     for (let i = 0; i < cells.length; i++) {
       const c = cells[i]; let l = -1; if (c.n && c.on !== false) { ball.center.set(c.x, c.y, c.z); ball.radius = c.r + 1; if (need[i] >= 0 || S.wide.intersectsSphere(ball) || (cast && S.shade.intersectsSphere(ball))) { l = this.level(S.px, Math.max(0, Math.hypot(c.x - S.eye.x, c.y - S.eye.y, c.z - S.eye.z) - c.r) * AWAY, c.s); if (l < 0 && need[i] >= 0) l = need[i];
+        if (l >= 0 && cone && c.n > 3 && c.n * this.weights[l] > 200 && !cone.holds(c)) { laid[i] = MIXED; this.mix(i, S, count, cone); this.tris += this.cost[i]; continue; }
         if (l >= 0 && l < shapes.length - 1 && c.n > 3 && this.level(S.px, (Math.hypot(c.x - S.eye.x, c.y - S.eye.y, c.z - S.eye.z) + c.r) * AWAY, c.s * 0.5) !== l) { laid[i] = MIXED; this.mix(i, S, count); this.tris += this.cost[i]; continue; } } }
       laid[i] = l; if (l >= 0) { count[l] += c.n; this.tris += c.n * this.weights[l]; }
     }
