@@ -423,23 +423,23 @@ function coreMaterial() {
 // ------------------------------------------------------------------ a stand of oaks
 // specs: [{ x, z, y, rot, h, w, stems, trunkH, r0, lean, gnarl, depth, twig, seed, sprigs (per tip), leafScale,
 //          minWood, tint }]
-export function oakStand(specs) {
-  const tex = leafTexture();
-  const wmat = woodMaterial(), { m: lmat, depth: ldepth } = leafMaterials(tex), coreMat = coreMaterial();
-  const stex = sprayTexture(), { m: smat, depth: sdepth } = leafMaterials(stex, true);
-  const sprays = [], restCores = [];
-  const wdepth = new MeshDepthMaterial({ depthPacking: RGBADepthPacking });
+export function* oakStandSteps(specs) {
+  const tex = leafTexture(); yield;
+  const wmat = woodMaterial(); yield; const { m: lmat, depth: ldepth } = leafMaterials(tex); yield; const coreMat = coreMaterial(); yield;
+  const stex = sprayTexture(); yield; const { m: smat, depth: sdepth } = leafMaterials(stex, true); yield;
+  const sprays = [], restCores = []; yield;
+  const wdepth = new MeshDepthMaterial({ depthPacking: RGBADepthPacking }); yield;
   wdepth.onBeforeCompile = (sh) => {
     addUniforms(sh);
     sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>\nattribute vec3 aSway;\n${SWAY}`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>\ntransformed += treeSway((modelMatrix * vec4(transformed, 1.0)).xyz, aSway);`);
-  };
-  const woods = [], sprigData = [];
-  const out = { meshes: [], trees: [] };
-  const q = new Quaternion(), m4 = new Matrix4(), sc = V(), o3 = new Object3D();
+  }; yield;
+  const woods = [], sprigData = []; yield;
+  const out = { meshes: [], trees: [] }; yield;
+  const q = new Quaternion(); const m4 = new Matrix4(); const sc = V(); yield; const o3 = new Object3D(); yield;
   for (const s of specs) {
     const o = Object.assign({ stems: 1, trunkH: 1.8, r0: 0.3, lean: 10, gnarl: 0.6, depth: 6, twig: 0.006, forks0: 3, sprigs: 2, leafScale: 1, minWood: 0.004, phase: s.seed * 0.37 }, s);
-    const T = o.crown ? growCrown(o) : growOak(o);
+    yield; const T = o.crown ? growCrown(o) : growOak(o); yield;
     // the direction away from the camera (at the origin), in the tree's own frame
     o.away = V(o.x, 0, o.z).normalize().applyAxisAngle(UP, -(o.rot || 0));
     const g = o.lod ? woodGeometry(T, o, (r) => (r > 0.12 ? 10 : r > 0.05 ? 7 : r > 0.02 ? 5 : 3)) : woodGeometry(T, o);
@@ -549,15 +549,15 @@ export function oakStand(specs) {
       }
     }
     out.trees.push({ x: o.x, z: o.z, y: o.y, h: o.h, w: o.w, cy: T.cy, ry: T.ry, tips: T.tips.length, limbs: T.limbs.length, verts: g.attributes.position.count });
-  }
+   yield; } yield;
   // two instanced sprig meshes: one casts shadows (the near trees), one does not
   // the wood of every tree that casts no live shadow goes into one mesh (one draw)
-  { const rest = woods.filter((w) => !w.castShadow).map((w) => { const g = w.geometry.clone(); g.applyMatrix4(w.matrixWorld); return g; });
-    if (rest.length) { const wm = new Mesh(mergeGeometries(rest), wmat); wm.receiveShadow = true; wm.frustumCulled = false; out.meshes.push(wm); } }
+  { const rest = woods.filter((w) => !w.castShadow).map((w) => { const g = w.geometry.clone(); g.applyMatrix4(w.matrixWorld); return g; }); yield;
+    if (rest.length) { const wm = new Mesh(mergeGeometries(rest), wmat); wm.receiveShadow = true; wm.frustumCulled = false; out.meshes.push(wm); } } yield;
   if (restCores.length) { const cm = new Mesh(mergeGeometries(restCores), coreMat); cm.frustumCulled = false; cm.renderOrder = -3; out.meshes.push(cm); }
   // instanced sprig meshes by detail (near: eight leaves and a shoot; middle: six; far: five, no shoot) and by
   // whether they cast into the shadow map
-  const LOD = [[12, 0.22, 0.092, true], [8, 0.22, 0.1, false], [6, 0.2, 0.1, false]];
+  const LOD = [[12, 0.22, 0.092, true], [8, 0.22, 0.1, false], [6, 0.2, 0.1, false]]; yield;
   for (const [lod, sh] of [[0, true], [1, true], [1, false], [2, false], [0, false], [2, true]]) {
     const list = sprigData.filter((s) => s.shadow === sh && s.lod === lod); if (!list.length) continue;
     const geo = sprigGeometry(17 + lod, ...LOD[lod]);
@@ -572,9 +572,9 @@ export function oakStand(specs) {
     im.renderOrder = -2;   // leaves first: the wood they hide is then skipped by the depth test
     out.meshes.push(im);
     out['sprigs' + lod + (sh ? 's' : '')] = n;
-  }
-  out.shadowOnly = [];
-  for (let v = 0; v < SPRAY_VARIANTS; v++) for (const [sh, bk] of [[true, false], [false, false], [true, true]]) {
+   yield; } yield;
+  out.shadowOnly = []; yield;
+  for (let v = 0; v < SPRAY_VARIANTS; v++) { for (const [sh, bk] of [[true, false], [false, false], [true, true]]) {
     const list = sprays.filter((s) => s.v === v && s.shadow === sh && !!s.back === bk); if (!list.length) continue;
     const geo = sprayGeometry(v), n = list.length, cr = new Float32Array(n * 4), sw = new Float32Array(n * 3);
     const im = new InstancedMesh(geo, smat, n);
@@ -582,6 +582,6 @@ export function oakStand(specs) {
     geo.setAttribute('aCrown', new InstancedBufferAttribute(cr, 4)); geo.setAttribute('aSway', new InstancedBufferAttribute(sw, 3));
     im.customDepthMaterial = sdepth; im.castShadow = sh; im.receiveShadow = sh; im.frustumCulled = false; im.renderOrder = -2;
     out.meshes.push(im); out['sprays' + v + (sh ? 's' : '') + (bk ? 'b' : '')] = n; if (bk) out.shadowOnly.push(im);
-  }
+  } yield; } yield;
   return out;
 }

@@ -3,6 +3,7 @@
 import { BufferGeometry, BufferAttribute, Group, Mesh } from 'three';
 import { GRID, DATA } from './karan-data.js';
 import { tuffMaterial, lampLit, bakeLamps } from './mats.js';
+import { through } from '../../through.js';
 
 export const meta = {
   id: 'kandovan/karan', name: { fa: 'کران‌ها', en: 'The rock cones (karan)' }, kind: 'terrain', place: 'kandovan', made: 'code',
@@ -39,8 +40,9 @@ export function unpack() {
   return { pos, nor, ao, idx, n };
 }
 
-export function build(ctx, env = { lamps: [] }) {
-  const { pos, nor, ao, idx, n } = unpack(), g = new Group(), mat = lampLit(tuffMaterial({ ao: 1 }), 1.7);
+export function build(...a) { return through(buildSteps(...a)); }
+export function* buildSteps(ctx, env = { lamps: [] }) {
+  const { pos, nor, ao, idx, n } = unpack(); yield; const g = new Group(); const mat = lampLit(tuffMaterial({ ao: 1 }), 1.7); yield;
   for (const L of idx) {   // each part of the belt gets its own vertices
     const re = new Int32Array(n).fill(-1), vs = []; const ix = new Uint32Array(L.length);
     for (let i = 0; i < L.length; i++) { let v = re[L[i]]; if (v < 0) { v = re[L[i]] = vs.length; vs.push(L[i]); } ix[i] = v; }
@@ -49,7 +51,7 @@ export function build(ctx, env = { lamps: [] }) {
     const b = new BufferGeometry(); b.setAttribute('position', new BufferAttribute(P, 3)); b.setAttribute('normal', new BufferAttribute(N, 3)); b.setAttribute('aAO', new BufferAttribute(A, 1, true)); b.setIndex(new BufferAttribute(ix, 1));
     bakeLamps(b, env.lamps); b.computeBoundingSphere();
     const m = new Mesh(b, mat); m.castShadow = m.receiveShadow = true; g.add(m);
-  }
-  g.userData.applyColors = (col, night) => { mat.color.setScalar(1 - 0.45 * night); };
+   yield; } yield;
+  g.userData.applyColors = (col, night) => { mat.color.setScalar(1 - 0.45 * night); }; yield;
   return g;
 }

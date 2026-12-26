@@ -8,6 +8,7 @@ import { openingsMaterial, cellUV, CELL } from './openings.js';
 import { bakeLamps } from './mats.js';
 import { heights } from './heights.js';
 import { rng } from '../../tex.js';
+import { through } from '../../through.js';
 
 export const meta = {
   id: 'kandovan/houses', name: { fa: 'خانه‌های روستا', en: 'The village houses' }, kind: 'building', place: 'kandovan', made: 'code',
@@ -51,10 +52,11 @@ function slab(G, r, x0, x1, z0, z1, y, th, top, side) {
   G.quad([x0, y, z0], [x1, y, z0], [x1, y, z1], [x0, y, z1], [0, -1, 0], [[0, 0], [0, 0], [0, 0], [0, 0]], side.map((q) => q * 0.6));
 }
 
-export function build(ctx, env = { lamps: [] }) {
-  const T = heights(), G = { rubble: new Geo(), brick: new Geo(), mud: new Geo() }, plain = new Geo(), wins = new Geo({ aLit: 1 }), r = rng(5601), R = (a, b) => a + r() * (b - a), pick = (a) => a[Math.floor(r() * a.length)], up = new Vector3(0, 1, 0), no = () => [0, 0];
-  const street = T.roads.filter((q) => q.id === 'street' || q.id === 'quay'), roofs = [];
-  const roadGap = (x, d) => { let b = 99; for (const s of street) for (const p of s.pts) b = Math.min(b, Math.hypot(p[0] - x, p[1] - d) - s.w); return b; };
+export function build(...a) { return through(buildSteps(...a)); }
+export function* buildSteps(ctx, env = { lamps: [] }) {
+  const T = heights(); yield; const G = { rubble: new Geo(), brick: new Geo(), mud: new Geo() }; const plain = new Geo(); const wins = new Geo({ aLit: 1 }); const r = rng(5601); yield; const R = (a, b) => a + r() * (b - a); const pick = (a) => a[Math.floor(r() * a.length)]; const up = new Vector3(0, 1, 0); const no = () => [0, 0]; yield;
+  const street = T.roads.filter((q) => q.id === 'street' || q.id === 'quay'); yield; const roofs = []; yield;
+  const roadGap = (x, d) => { let b = 99; for (const s of street) for (const p of s.pts) b = Math.min(b, Math.hypot(p[0] - x, p[1] - d) - s.w); return b; }; yield;
   for (const h of T.houses) {
     const o = new Vector3(h.x + h.fx * h.dp / 2, h.y, -(h.d + h.fd * h.dp / 2)), F = new Vector3(h.fx, 0, -h.fd), X = new Vector3(F.z, 0, -F.x), hw = h.w / 2, dp = h.dp;
     const frame = (g) => g.setFrame(o, X, up, F), gap = roadGap(o.x + h.fx * 2, -o.z + h.fd * 2), shed = h.kind === 'b' || h.kind === 'g', big = h.w * dp > 60;
@@ -111,14 +113,14 @@ export function build(ctx, env = { lamps: [] }) {
     if (drop > 0.5 && gap > 0.5) { const t = tone('rubble'), e = R(0.05, 0.5), m = 6; for (let k = 0; k < m; k++) { const a = -hw - 0.5 + (h.w + 1) * k / m, b = a + (h.w + 1) / m, y1 = e + R(-0.12, 0.12); G.rubble.box(a, b, -drop - 0.8, y1, f0 - 0.45, f0 + R(-0.05, 0.05), 'flrtb', (f, x, y, z) => (f === 't' ? [x, z] : [x + z + h.id, y]), (f) => t.map((v) => v * (f === 't' ? 1.05 : 0.95))); } }
     // lamps by some doors
     if (r() < 0.26) env.lamps.push({ x: o.x + F.x * 0.7 + X.x * hw * 0.5, y: h.y + 2.4, z: o.z + F.z * 0.7 + X.z * hw * 0.5, I: 1.5, L: 4.2, c: r() < 0.25 ? [0.8, 0.88, 1] : [1, 0.62, 0.27], bulb: 1 });
-  }
-  env.roofs = roofs;
-  const g = new Group(), mats = { rubble: wallMaterial('rubble'), brick: wallMaterial('brick'), mud: wallMaterial('mud') };
+   yield; } yield;
+  env.roofs = roofs; yield;
+  const g = new Group(); const mats = { rubble: wallMaterial('rubble'), brick: wallMaterial('brick'), mud: wallMaterial('mud') }; yield;
   g.userData.finish = () => {
     for (const [k, q] of [...Object.entries(G).map(([k, q]) => [mats[k], q]), [plainMaterial(), plain], [openingsMaterial(), wins]]) { const b = bakeLamps(q.build(), env.lamps), m = new Mesh(b, k); m.castShadow = m.receiveShadow = true; g.add(m); }
-  };
+  }; yield;
   if (ctx.standalone) g.userData.finish();
-  g.userData.applyColors = (col, night) => { const v = 1 - 0.5 * night; for (const m of [...Object.values(mats), plainMaterial(), openingsMaterial()]) m.color.setScalar(v); };
+  g.userData.applyColors = (col, night) => { const v = 1 - 0.5 * night; for (const m of [...Object.values(mats), plainMaterial(), openingsMaterial()]) m.color.setScalar(v); }; yield;
   return g;
 }
 

@@ -23,7 +23,7 @@ import { FLOOR_Y, toSite as palaceXZ } from './saadabad-palace/white-palace/plan
 import { BOUNDS as INSIDE } from './saadabad-palace/white-palace/interior.js';
 import { BOUNDS as GREEN_IN, BOUNDS_LOW as GREEN_LOW } from './saadabad-palace/green-palace/interior.js';
 import { lampsOn } from '../lib/sky.js';
-import { partsQuery, resolveParts, buildParts, checkParts, placeOf, stage, partsPanel } from '../parts.js';
+import { partsQuery, resolveParts, partSteps, checkParts, placeOf, stage, partsPanel } from '../parts.js';
 
 // the opening view (PLAN.md#the-opening-view): the classic photo of the White Palace, solved from the building's corners
 // (NOTES.md#views): on the drive south-east of the entrance front, eye height, looking north-north-west (329°) at
@@ -44,8 +44,8 @@ export const STARTS = {
   'ahmad-shahi': [-250, -620], 'museums-valley': [60, -200],
 };
 
-function build(ctx) {
-  const t0 = performance.now();
+function* build(ctx) {
+  const t0 = performance.now(); yield;
   const { scene, renderer, camera, lights } = ctx;
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = PCFShadowMap; renderer.shadowMap.autoUpdate = false;
   scene.fog = new FogExp2(ctx.col.sky3.clone(), 0.00022);
@@ -57,7 +57,7 @@ function build(ctx) {
 
   const env = { groundMat: groundMaterial(), SUN, STILL: ctx.STILL, scene, renderer, warm: ctx.warm, camPos: new Vector3(...CAM.pos) };
   const want = VIEW ? sel.want : PARTS.map((p) => p.meta.id);
-  const B = buildParts(PARTS, env, want), P = B.out, times = { ...B.times };
+  const B = yield* partSteps(PARTS, env, want); yield; const P = B.out; const times = { ...B.times };
   for (const id of want) if (P[id]) scene.add(P[id]);
 
   // the sun (or moon): shadows over the heart of the complex, drawn again when the light moves

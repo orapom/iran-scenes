@@ -9,6 +9,7 @@ import { SANDLOT, GRAVEL, CIRCLE, TERRACE, inPoly, polyDist } from './site.js';
 import { groundY, parkGrid, PARK, CUT } from './relief.js';
 import { shared, hazy } from './shared.js';
 import { noise2, fbm } from '../../tex.js';
+import { through } from '../../through.js';
 
 export const meta = {
   id: 'pishkuh/land', name: { fa: 'زمین پارک، دشت و کوه‌ها', en: 'The slope, the plain and the ranges' }, kind: 'terrain', place: 'pishkuh', made: 'code',
@@ -27,9 +28,9 @@ function tint(x, z, slope, c) {
   return rock;
 }
 function geometry(pos, col, aux, idx) { const g = new BufferGeometry(); g.setAttribute('position', new Float32BufferAttribute(pos, 3)); g.setAttribute('color', new Float32BufferAttribute(col, 3)); g.setAttribute('aux', new Float32BufferAttribute(aux, 1)); g.setIndex(idx); g.computeVertexNormals(); return g; }
-function parkGeometry() {
-  const { H, LOW, NX, NZ } = parkGrid(), pos = [], col = [], aux = [], idx = [], c = new Color();
-  for (let j = 0; j < NZ; j++) for (let i = 0; i < NX; i++) {
+function* parkGeometrySteps() {
+  const { H, LOW, NX, NZ } = parkGrid(); yield; const pos = []; const col = []; const aux = []; const idx = []; const c = new Color(); yield;
+  for (let j = 0; j < NZ; j++) { for (let i = 0; i < NX; i++) {
     const x = PARK.x0 + i * PARK.c, z = PARK.z0 + j * PARK.c, k = j * NX + i, y = H[k], sx = (H[j * NX + Math.min(NX - 1, i + 1)] - H[j * NX + Math.max(0, i - 1)]) / 2.4, sz = (H[Math.min(NZ - 1, j + 1) * NX + i] - H[Math.max(0, j - 1) * NX + i]) / 2.4;
     let rock = tint(x, z, Math.hypot(sx, sz), c);
     if (inPoly(x, z, SANDLOT)) { c.lerp(C.sand, 0.85); rock = 0; } else if (inPoly(x, z, GRAVEL)) { c.lerp(C.gravel, 0.8); rock = 0; }
@@ -37,7 +38,7 @@ function parkGeometry() {
     // darker under walls and at the foot of steep cuts
     pos.push(x, y - curve(x, z) - (LOW[k] ? CUT : 0), z); col.push(c.r, c.g, c.b); aux.push(rock);
     if (i < NX - 1 && j < NZ - 1) idx.push(k, k + NX, k + 1, k + 1, k + NX, k + NX + 1);
-  }
+  } yield; } yield;
   return geometry(pos, col, aux, idx);
 }
 // a rectangular grid; colorAt(x, z, y, slope, c) gives the rock share; holeAt cuts what a finer mesh covers; skirt sinks its rim
@@ -103,17 +104,18 @@ function tiled(geo, mat, size, shadow = false) {
   }
   return g;
 }
-export function build(ctx) {
-  const { tex, U } = shared(ctx), g = new Group(), [N, MID, FAR] = GRIDS, nm = groundMaterial(tex.soil, tex.rock);
-  const park = tiled(parkGeometry(), nm, 90, true); park.name = 'park'; g.add(park);
+export function build(...a) { return through(buildSteps(...a)); }
+export function* buildSteps(ctx) {
+  const { tex, U } = shared(ctx); yield; const g = new Group(); const [N, MID, FAR] = GRIDS; const nm = groundMaterial(tex.soil, tex.rock); yield;
+  const park = tiled(yield* parkGeometrySteps(), nm, 90, true); yield; park.name = 'park'; yield; g.add(park); yield;
   const hills = tiled(gridGeometry(N.x0, N.z0, 8, N.nx, N.nz, heightAt, (x, z, y, s, c) => { const k = tint(x, z, s, c); if (Math.hypot(x - CIRCLE.c[0], z - CIRCLE.c[1]) < 44) c.lerp(C.gravel, 0.5); return k; }, (a, b, c, d) => a > PARK.x0 + 1 && c < PARK.x1 - 1 && b > PARK.z0 + 1 && d < PARK.z1 - 1,
-    (x, z) => (x > PARK.x0 && x < PARK.x1 && z > PARK.z0 && z < PARK.z1 ? 0.6 : 0)), nm, 400); g.add(hills);
+    (x, z) => (x > PARK.x0 && x < PARK.x1 && z > PARK.z0 && z < PARK.z1 ? 0.6 : 0)), nm, 400); yield; g.add(hills); yield;
   // ---- the plain
-  const cells = cityCells(), ctex = cityTexture(cells), pA = new Color('#b3a287'), pB = new Color('#9d9075'), pG = new Color('#8f946c'), hA = new Color('#9a8674'), hB = new Color('#7f6f66');
-  const field = (x, z) => Math.abs(Math.sin(Math.floor(x / 210 + z / 900) * 12.9898 + Math.floor(z / 260 - x / 1100) * 78.233) * 43758.5453) % 1;
-  const plain = (x, z, y, s, c) => { const n = fbm(nB, x * 0.003, z * 0.003, 4), f = field(x, z), hill = sat((s - 0.07) * 9); c.copy(pA).lerp(pB, n); if (hill < 0.5 && f > 0.52) c.lerp(pG, (f - 0.52) * 1.5); c.lerp(n > 0.5 ? hA : hB, hill * 0.9); return 0; };
-  const inN = (x, z, m) => x > N.x0 + m && x < N.x1 - m && z > N.z0 + m && z < N.z1 - m;
-  const cx1 = CITY.x0 + CITY.nx * CITY.cell, cz1 = CITY.z0 + CITY.nz * CITY.cell, mm = new MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 0, map: ctex });
+  const cells = cityCells(); yield; const ctex = cityTexture(cells); yield; const pA = new Color('#b3a287'); const pB = new Color('#9d9075'); const pG = new Color('#8f946c'); const hA = new Color('#9a8674'); const hB = new Color('#7f6f66'); yield;
+  const field = (x, z) => Math.abs(Math.sin(Math.floor(x / 210 + z / 900) * 12.9898 + Math.floor(z / 260 - x / 1100) * 78.233) * 43758.5453) % 1; yield;
+  const plain = (x, z, y, s, c) => { const n = fbm(nB, x * 0.003, z * 0.003, 4), f = field(x, z), hill = sat((s - 0.07) * 9); c.copy(pA).lerp(pB, n); if (hill < 0.5 && f > 0.52) c.lerp(pG, (f - 0.52) * 1.5); c.lerp(n > 0.5 ? hA : hB, hill * 0.9); return 0; }; yield;
+  const inN = (x, z, m) => x > N.x0 + m && x < N.x1 - m && z > N.z0 + m && z < N.z1 - m; yield;
+  const cx1 = CITY.x0 + CITY.nx * CITY.cell; const cz1 = CITY.z0 + CITY.nz * CITY.cell; const mm = new MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 0, map: ctex }); yield;
   mm.onBeforeCompile = (sh) => {
     sh.uniforms.uLamps = U.uLamps;
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWp;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvWp = position;');
@@ -121,13 +123,13 @@ export function build(ctx) {
         vec2 cu = vec2((vWp.x - ${CITY.x0.toFixed(1)}) / ${(cx1 - CITY.x0).toFixed(1)}, 1.0 - (vWp.z - ${CITY.z0.toFixed(1)}) / ${(cz1 - CITY.z0).toFixed(1)});
         float inC = step(0.0, cu.x) * step(cu.x, 1.0) * step(0.0, cu.y) * step(cu.y, 1.0);
         vec4 ct = texture2D(map, clamp(cu, 0.0, 1.0)); diffuseColor.rgb = mix(diffuseColor.rgb, ct.rgb, inC * 0.9 * smoothstep(0.35, 0.95, ct.a));`);
-  };
-  hazy(mm, 8000, 0.8); const mid = tiled(gridGeometry(MID.x0, MID.z0, MID.dx, MID.nx, MID.nz, heightAt, plain, (a, b, c, d) => inN(a, b, 30) && inN(c, d, 30), (x, z) => (inN(x, z, -30) ? 3 : 0)), mm, 3000); g.add(mid);
+  }; yield;
+  hazy(mm, 8000, 0.8); yield; const mid = tiled(gridGeometry(MID.x0, MID.z0, MID.dx, MID.nx, MID.nz, heightAt, plain, (a, b, c, d) => inN(a, b, 30) && inN(c, d, 30), (x, z) => (inN(x, z, -30) ? 3 : 0)), mm, 3000); yield; g.add(mid); yield;
   // ---- the ranges: the fine sector ahead, the coarse grid elsewhere
-  const rA = new Color('#a08a7a'), rB = new Color('#85756c'), rC = new Color('#b39c86');
-  const range = (x, z, y, s, c) => { const n = fbm(nC, x * 0.0006, z * 0.0006, 4), h = sat((s - 0.04) * 8); c.copy(pA).lerp(pB, n * 0.8); if (field(x * 0.4, z * 0.4) > 0.6 && h < 0.4) c.lerp(pG, 0.35); c.lerp(n > 0.52 ? rA : rB, h); if (n < 0.4) c.lerp(rC, h * 0.5); return 0; };
-  const fm = new MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 0 }), inM = (x, z, m) => x > MID.x0 + m && x < MID.x1 - m && z > MID.z0 + m && z < MID.z1 - m, sector = (x, z) => { const d = Math.hypot(x, z), b = Math.atan2(x, -z) * 180 / Math.PI; return d > 7500 && d < 60000 && b > RIDGES.b0 + 1 && b < RIDGES.b0 + RIDGES.db * (RIDGES.nb - 1) - 1; };
-  hazy(fm, 8000, 0.8); const ridge = tiled(ridgeGeometry(range, (x, z) => inM(x, z, 500)), fm, 12000); g.add(ridge);
-  const far = tiled(gridGeometry(FAR.x0, FAR.z0, FAR.dx, FAR.nx, FAR.nz, heightAt, range, (a, b, c, d) => (inM(a, b, 100) && inM(c, d, 100)) || [[a, b], [c, b], [a, d], [c, d]].every((p) => sector(...p)), (x, z) => (inM(x, z, 0) ? 12 : 0)), fm, 20000); g.add(far);
-  g.userData = { ground: [park], cells }; return g;
+  const rA = new Color('#a08a7a'); const rB = new Color('#85756c'); const rC = new Color('#b39c86'); yield;
+  const range = (x, z, y, s, c) => { const n = fbm(nC, x * 0.0006, z * 0.0006, 4), h = sat((s - 0.04) * 8); c.copy(pA).lerp(pB, n * 0.8); if (field(x * 0.4, z * 0.4) > 0.6 && h < 0.4) c.lerp(pG, 0.35); c.lerp(n > 0.52 ? rA : rB, h); if (n < 0.4) c.lerp(rC, h * 0.5); return 0; }; yield;
+  const fm = new MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 0 }); const inM = (x, z, m) => x > MID.x0 + m && x < MID.x1 - m && z > MID.z0 + m && z < MID.z1 - m; const sector = (x, z) => { const d = Math.hypot(x, z), b = Math.atan2(x, -z) * 180 / Math.PI; return d > 7500 && d < 60000 && b > RIDGES.b0 + 1 && b < RIDGES.b0 + RIDGES.db * (RIDGES.nb - 1) - 1; }; yield;
+  hazy(fm, 8000, 0.8); yield; const ridge = tiled(ridgeGeometry(range, (x, z) => inM(x, z, 500)), fm, 12000); yield; g.add(ridge); yield;
+  const far = tiled(gridGeometry(FAR.x0, FAR.z0, FAR.dx, FAR.nx, FAR.nz, heightAt, range, (a, b, c, d) => (inM(a, b, 100) && inM(c, d, 100)) || [[a, b], [c, b], [a, d], [c, d]].every((p) => sector(...p)), (x, z) => (inM(x, z, 0) ? 12 : 0)), fm, 20000); yield; g.add(far); yield;
+  g.userData = { ground: [park], cells }; yield; return g;
 }

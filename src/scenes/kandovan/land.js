@@ -6,6 +6,7 @@ import { heights, inRock, along, ss } from './heights.js';
 import { ROCK } from './plan.js';
 import { patch, lampLit, bakeLamps, GLSL, dataTile } from './mats.js';
 import { noise2, fbm, rng } from '../../tex.js';
+import { through } from '../../through.js';
 
 export const meta = {
   id: 'kandovan/land', name: { fa: 'زمین و دامنهٔ سهند', en: 'The ground and the slope of Sahand' }, kind: 'terrain', place: 'kandovan', made: 'code',
@@ -22,23 +23,24 @@ export function groundTile() {
   });
 }
 
-export function build(ctx, env = { lamps: [] }) {
-  const T = heights(), n1 = noise2(5301, 128), n2 = noise2(5302, 128), n3 = noise2(5303, 128);
+export function build(...a) { return through(buildSteps(...a)); }
+export function* buildSteps(ctx, env = { lamps: [] }) {
+  const T = heights(); yield; const n1 = noise2(5301, 128); yield; const n2 = noise2(5302, 128); yield; const n3 = noise2(5303, 128); yield;
   // grid lines: every 1.25 m in the village, wider outside
-  const lines = (a, b, c0, c1, f) => { const o = []; for (let v = a; v <= b;) { o.push(v); const e = Math.max(c0 - v, v - c1, 0); v += e === 0 ? f : Math.min(60, Math.max(f, f + e * 0.055)); } if (o[o.length - 1] < b) o.push(b); return o; };
-  const xs = lines(-2000, 2000, -205, 275, 1.3), ds = lines(-600, 3200, -8, 172, 1.3), NX = xs.length, ND = ds.length;
-  const pos = new Float32Array(NX * ND * 3), col = new Float32Array(NX * ND * 3), kind = new Uint8Array(NX * ND * 4), c = new Color();
-  for (let j = 0; j < ND; j++) for (let i = 0; i < NX; i++) { const k = (j * NX + i) * 3; pos[k] = xs[i]; pos[k + 1] = T.height(xs[i], ds[j]); pos[k + 2] = -ds[j]; }
-  const idx = new Uint32Array((NX - 1) * (ND - 1) * 6); let q = 0;
-  for (let j = 0; j < ND - 1; j++) for (let i = 0; i < NX - 1; i++) { const a = j * NX + i, b = a + 1, d = a + NX, e = d + 1; idx[q++] = a; idx[q++] = b; idx[q++] = d; idx[q++] = b; idx[q++] = e; idx[q++] = d; }
-  const g = new BufferGeometry(); g.setAttribute('position', new BufferAttribute(pos, 3)); g.setIndex(new BufferAttribute(idx, 1)); g.computeVertexNormals();
+  const lines = (a, b, c0, c1, f) => { const o = []; for (let v = a; v <= b;) { o.push(v); const e = Math.max(c0 - v, v - c1, 0); v += e === 0 ? f : Math.min(60, Math.max(f, f + e * 0.055)); } if (o[o.length - 1] < b) o.push(b); return o; }; yield;
+  const xs = lines(-2000, 2000, -205, 275, 1.3); yield; const ds = lines(-600, 3200, -8, 172, 1.3); yield; const NX = xs.length; const ND = ds.length; yield;
+  const pos = new Float32Array(NX * ND * 3); const col = new Float32Array(NX * ND * 3); const kind = new Uint8Array(NX * ND * 4); const c = new Color(); yield;
+  for (let j = 0; j < ND; j++) { for (let i = 0; i < NX; i++) { const k = (j * NX + i) * 3; pos[k] = xs[i]; pos[k + 1] = T.height(xs[i], ds[j]); pos[k + 2] = -ds[j]; } yield; } yield;
+  const idx = new Uint32Array((NX - 1) * (ND - 1) * 6); yield; let q = 0; yield;
+  for (let j = 0; j < ND - 1; j++) { for (let i = 0; i < NX - 1; i++) { const a = j * NX + i, b = a + 1, d = a + NX, e = d + 1; idx[q++] = a; idx[q++] = b; idx[q++] = d; idx[q++] = b; idx[q++] = e; idx[q++] = d; } yield; } yield;
+  const g = new BufferGeometry(); yield; g.setAttribute('position', new BufferAttribute(pos, 3)); yield; g.setIndex(new BufferAttribute(idx, 1)); yield; g.computeVertexNormals(); yield;
   // how far from a street or lane (a coarse look-up is enough: their own cells are 1.3 m)
-  const near = new Map(), mark = (x, d, w, v) => { for (let a = -Math.ceil(w); a <= w; a++) for (let b = -Math.ceil(w); b <= w; b++) { const k = (Math.round(x) + a) * 8192 + Math.round(d) + b, r = Math.hypot(a, b) / w; const o = near.get(k); if (r <= 1 && (!o || o[0] > r)) near.set(k, [r, v]); } };
-  for (const r of T.roads) for (const p of r.pts) mark(p[0], p[1], r.w + 0.8, r.id === 'orchard-road' ? 2 : 1);
-  for (const r of T.lanes) for (const p of r.pts) mark(p[0], p[1], 1.9, 3);
-  const C = { ash: new Color('#cdbca6'), ash2: new Color('#b7a58d'), earth: new Color('#9a8468'), rubble: new Color('#8a7862'), grass: new Color('#6f7340'), dry: new Color('#bfa275'), steppe: new Color('#ae946a'), scrub: new Color('#8d7f58'), rock: new Color('#7f7364'), asphalt: new Color('#77736d'), lane: new Color('#a8957b'), field: new Color('#5d7135'), bed: new Color('#7d776a') };
-  const N = g.attributes.normal;
-  for (let j = 0; j < ND; j++) for (let i = 0; i < NX; i++) {
+  const near = new Map(); const mark = (x, d, w, v) => { for (let a = -Math.ceil(w); a <= w; a++) for (let b = -Math.ceil(w); b <= w; b++) { const k = (Math.round(x) + a) * 8192 + Math.round(d) + b, r = Math.hypot(a, b) / w; const o = near.get(k); if (r <= 1 && (!o || o[0] > r)) near.set(k, [r, v]); } }; yield;
+  for (const r of T.roads) { for (const p of r.pts) mark(p[0], p[1], r.w + 0.8, r.id === 'orchard-road' ? 2 : 1); yield; } yield;
+  for (const r of T.lanes) { for (const p of r.pts) mark(p[0], p[1], 1.9, 3); yield; } yield;
+  const C = { ash: new Color('#cdbca6'), ash2: new Color('#b7a58d'), earth: new Color('#9a8468'), rubble: new Color('#8a7862'), grass: new Color('#6f7340'), dry: new Color('#bfa275'), steppe: new Color('#ae946a'), scrub: new Color('#8d7f58'), rock: new Color('#7f7364'), asphalt: new Color('#77736d'), lane: new Color('#a8957b'), field: new Color('#5d7135'), bed: new Color('#7d776a') }; yield;
+  const N = g.attributes.normal; yield;
+  for (let j = 0; j < ND; j++) { for (let i = 0; i < NX; i++) {
     const k = j * NX + i, x = xs[i], d = ds[j], y = pos[k * 3 + 1], a = fbm(n1, x * 0.03, d * 0.03, 3), b = fbm(n2, x * 0.008, d * 0.008, 3), e = n3(x * 0.16, d * 0.16), slope = 1 - N.getY(k);
     let shrub = 0, tracks = 0, stone = 0.5;
     const top = along(ROCK.top, x), bot = along(ROCK.bot, x), w = Math.abs(d) < 200 ? T.waterAt(x) : null;
@@ -64,8 +66,8 @@ export function build(ctx, env = { lamps: [] }) {
     if (w && Math.abs(d - w[1]) < 3.8) { c.copy(C.bed); shrub = 0; stone = 1; }
     const v = 0.93 + 0.14 * e; col[k * 3] = c.r * v; col[k * 3 + 1] = c.g * v; col[k * 3 + 2] = c.b * v;
     kind[k * 4] = shrub * 255; kind[k * 4 + 1] = tracks * 255; kind[k * 4 + 2] = stone * 255; kind[k * 4 + 3] = road * 255; void bot; void y;
-  }
-  g.setAttribute('color', new BufferAttribute(col, 3)); g.setAttribute('aKind', new BufferAttribute(kind, 4, true)); bakeLamps(g, env.lamps);
+  } yield; } yield;
+  g.setAttribute('color', new BufferAttribute(col, 3)); yield; g.setAttribute('aKind', new BufferAttribute(kind, 4, true)); yield; bakeLamps(g, env.lamps); yield;
   const mat = lampLit(patch(new MeshStandardMaterial({ vertexColors: true, roughness: 0.98, metalness: 0 }), {
     uniforms: { uGround: { value: groundTile() } },
     vHead: 'attribute vec4 aKind; varying vec4 vKind; varying vec3 vWP;', vMain: 'vKind = aKind; vWP = (modelMatrix * vec4(position, 1.0)).xyz;',
@@ -85,8 +87,8 @@ export function build(ctx, env = { lamps: [] }) {
         diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.5, 0.52, 0.4), t.x * (0.5 + 0.5 * t.y) * smoothstep(18.0, 60.0, dist)); diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.7, 0.72, 0.55), u.x * (1.0 - far) * smoothstep(9.0, 26.0, dist)); }
       kH = (a.g * 0.05 * rough + b.g * 0.25 * rough * (1.0 - vKind.a)) ; }`,
     normal: 'normal = kbump(-vViewPosition, normal, kH, 1.0);',
-  }, 'land'), 1.3);
-  const m = new Mesh(g, mat); m.receiveShadow = true; const G = new Group(); G.add(m); G.userData.mesh = m;
-  G.userData.applyColors = (col2, night) => mat.color.setScalar(1 - 0.5 * night);
+  }, 'land'), 1.3); yield;
+  const m = new Mesh(g, mat); yield; m.receiveShadow = true; yield; const G = new Group(); yield; G.add(m); yield; G.userData.mesh = m; yield;
+  G.userData.applyColors = (col2, night) => mat.color.setScalar(1 - 0.5 * night); yield;
   return G;
 }

@@ -198,18 +198,18 @@ export function backdrop(U) {
 // A top-down map over the ship, in world xz: r = white water (the churn where the hull meets the sea, strongest where
 // the bow goes under), g = sunk deck just under the surface (pale shallows), b = oil sheen, a = burning oil.
 // `inside(x, z)` gives the depth of the ship's hull or deck under the point (or -1 outside), from the hull module.
-export function foamMap(rect, hull, slick, S = 512) {
-  const W = S, H = S >> 1;
-  const solid = new Float32Array(W * H), deckUnder = new Float32Array(W * H);
-  for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
+export function* foamMapSteps(rect, hull, slick, S = 512) {
+  const W = S, H = S >> 1; yield;
+  const solid = new Float32Array(W * H); const deckUnder = new Float32Array(W * H); yield;
+  for (let j = 0; j < H; j++) { for (let i = 0; i < W; i++) {
     const x = rect.x + (i + 0.5) / W * rect.w, z = rect.z + (j + 0.5) / H * rect.h;
     const s = hull.atSurface(x, z);
     solid[j * W + i] = s.hull ? 1 : 0;
     deckUnder[j * W + i] = s.deck;
-  }
+  } yield; } yield;
   // distance to the hull's waterline, in texels, by a few passes of a chamfer transform
-  const dist = new Float32Array(W * H).fill(1e4);
-  for (let k = 0; k < W * H; k++) if (solid[k]) dist[k] = 0;
+  const dist = new Float32Array(W * H).fill(1e4); yield;
+  for (let k = 0; k < W * H; k++) { if (solid[k]) dist[k] = 0; } yield;
   const pass = (dir) => {
     const [i0, i1, di, j0, j1, dj] = dir ? [0, W, 1, 0, H, 1] : [W - 1, -1, -1, H - 1, -1, -1];
     for (let j = j0; j !== j1; j += dj) for (let i = i0; i !== i1; i += di) {
@@ -220,11 +220,11 @@ export function foamMap(rect, hull, slick, S = 512) {
       if (pi >= 0 && pi < W && pj >= 0 && pj < H) d = Math.min(d, dist[pj * W + pi] + 1.414);
       dist[k] = d;
     }
-  };
-  pass(true); pass(false); pass(true); pass(false);
-  const mpt = rect.w / W, r = rng(808);
-  const px = new Uint8Array(W * H * 4);
-  for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
+  }; yield;
+  pass(true); yield; pass(false); yield; pass(true); yield; pass(false); yield;
+  const mpt = rect.w / W; const r = rng(808); yield;
+  const px = new Uint8Array(W * H * 4); yield;
+  for (let j = 0; j < H; j++) { for (let i = 0; i < W; i++) {
     const k = j * W + i, x = rect.x + (i + 0.5) / W * rect.w, z = rect.z + (j + 0.5) / H * rect.h;
     const d = dist[k] * mpt;   // metres from the hull
     const du = deckUnder[k];
@@ -237,10 +237,10 @@ export function foamMap(rect, hull, slick, S = 512) {
     const sl = slick(x, z);
     px[k * 4] = Math.min(255, foam * 255); px[k * 4 + 1] = Math.min(255, shallow * 255);
     px[k * 4 + 2] = Math.min(255, sl.oil * 255); px[k * 4 + 3] = Math.min(255, sl.fire * 255);
-  }
-  const t = new DataTexture(px, W, H, RGBAFormat, UnsignedByteType);
-  t.wrapS = t.wrapT = ClampToEdgeWrapping; t.magFilter = LinearFilter; t.minFilter = LinearFilter;
-  t.colorSpace = NoColorSpace; t.needsUpdate = true;
+  } yield; } yield;
+  const t = new DataTexture(px, W, H, RGBAFormat, UnsignedByteType); yield;
+  t.wrapS = t.wrapT = ClampToEdgeWrapping; yield; t.magFilter = LinearFilter; yield; t.minFilter = LinearFilter; yield;
+  t.colorSpace = NoColorSpace; yield; t.needsUpdate = true; yield;
   return t;
 }
 

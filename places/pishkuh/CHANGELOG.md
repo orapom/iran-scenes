@@ -2,6 +2,11 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-26: no standstill while it opens, the picture the same
+- **Changed:** the build goes in steps, with stops between its parts and inside the heavy ones (it was one piece), so the page stays alive meanwhile; nothing is built differently.
+- **Measured** (phone emulated, processor slowed four times, one run each): longest stop 6.0 to 0.54 s. Still open: what is left over half a second.
+- **Checked:** every shape and drawn sheet equal by checksum, old against new. Nothing new was built, so no review.
+
 ## 2026-12-24: the shadows go with the sun
 - The light that throws the shadows stands where the real sun stands at the clock's hour, by night the moon (`src/lib/sun-light.js`); between the last sun and the night the sky's own light opens a little. Before, it followed the drawn sun, which is turned into the picture, and the shadows were drawn anew every three seconds.
 - Opens at the visitor's own hour, as before. Baked and left: the light and dark sides of the trees' crowns.

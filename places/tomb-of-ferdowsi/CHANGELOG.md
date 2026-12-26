@@ -2,6 +2,11 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-26: no standstill while it opens, the picture the same
+- **Changed:** the build goes in steps, with stops between its parts and inside the heavy ones (it was one piece), so the page stays alive meanwhile; nothing is built differently.
+- **Measured** (phone emulated, processor slowed four times, one run each): longest stop 3.4 to 0.46 s.
+- **Checked:** every shape and drawn sheet equal by checksum, old against new. Nothing new was built, so no review.
+
 ## 2026-12-25: rooms keep their own light
 - The hall under the terrace, the gallery and the shaft; most of the hall lights itself, so it shows on the visitors and their clothes. The rooms and their openings: `rooms.js` in the scene's folder, used by the shared sky (`src/lib/sky/rooms.js`).
 - Reviewed by: two blind Opus 5.6 judges, live beside new (light and colour only); the new one better in every pair, a court unchanged.

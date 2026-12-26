@@ -19,7 +19,7 @@ import { build as walls } from './dowlatabad-garden/garden/walls.js';
 import { build as planting } from './dowlatabad-garden/garden/planting.js';
 import { box } from './dowlatabad-garden/geom.js';
 import { pool } from './dowlatabad-garden/water.js';
-import { makePeople } from '../lib/people.js';
+import { peopleSteps } from '../lib/people.js';
 import { partHooks } from '../lib/part.js';
 import { rng } from '../tex.js';
 
@@ -30,8 +30,8 @@ const CAM = { pos: new Vector3(0, 1.65, 0), look: new Vector3(0, 11.6, -46), fov
 const PHONE = typeof innerWidth !== 'undefined' && innerWidth / Math.max(1, innerHeight) < 0.8;
 const SUN_NDC = PHONE ? [0.42, 0.86] : [0.2, 0.84];
 
-function build(ctx) {
-  const t0 = performance.now(), { scene, renderer, lights } = ctx, debug = /[?&]debug=1/.test(location.search);
+function* build(ctx) {
+  const t0 = performance.now(); yield; const { scene, renderer, lights } = ctx; const debug = /[?&]debug=1/.test(location.search);
   scene.fog = new FogExp2(ctx.col.sky3.clone(), 0.003); ctx.camera.far = 2000;
   const sunDir = (() => {
     const c = new PerspectiveCamera(CAM.fov, 1.6, 0.1, 100); c.position.copy(CAM.pos); c.lookAt(CAM.look); c.updateMatrixWorld();
@@ -40,10 +40,10 @@ function build(ctx) {
   // the light: afternoon, from the right and a little in front of the pavilion: its front in grazing light, the right
   // chamfer bright, the left one in shade (w01)
   const lightDir = new Vector3(0.72, 0.6, 0.36).normalize();
-  const S = shared(ctx), { U, noise } = S; S.sun = lightDir;
+  const S = shared(ctx); yield; const { U, noise } = S; S.sun = lightDir;
 
-  const P = pavilion(ctx), I = interior(ctx, P.userData.glass), gr = ground(ctx), ba = basin(ctx), fu = furniture(ctx), la = lamps(ctx), pl = planting({ ...ctx, sun: lightDir });
-  const wi = wings(ctx), wa = walls(ctx), sa = sardar(ctx), pm = palm(ctx);
+  const P = pavilion(ctx); yield; const I = interior(ctx, P.userData.glass); yield; const gr = ground(ctx); yield; const ba = basin(ctx); yield; const fu = furniture(ctx); yield; const la = lamps(ctx); const pl = planting({ ...ctx, sun: lightDir }); yield;
+  const wi = wings(ctx); const wa = walls(ctx); yield; const sa = sardar(ctx); yield; const pm = palm(ctx);
   const parts = [P, I, wi, wa, sa, pm, gr, ba, fu, la, pl]; scene.add(...parts);
   const hooks = parts.map(partHooks);
 
@@ -51,7 +51,7 @@ function build(ctx) {
   const pr = rng(3301), spots = [];
   for (const [gx, gz, n] of [[-9.6, -37.5, 2], [6.4, -38.4, 3], [12.4, -33.6, 2]]) for (let k = 0; k < n; k++) spots.push({ x: gx + (pr() - 0.5) * 1.6, y: 0, z: gz + (pr() - 0.5), pose: pr() < 0.7 ? 'stand' : 'phone', rot: Math.PI + (pr() - 0.5) * 2.4 });
   for (const [x, z] of [[-7.6, -27], [7.4, -29], [-4.6, -30]]) spots.push({ x, y: 0, z, pose: 'walk', rot: pr() < 0.5 ? 0 : Math.PI });
-  const crowd = makePeople({ points: spots, palette: 'city', seed: 1402, camera: CAM.pos, move: false, still: ctx.STILL, mix: { manteau: 0.32, chador: 0.26, shirt: 0.2, jacket: 0.14, girl: 0.08 } });
+  const crowd = yield* peopleSteps({ points: spots, palette: 'city', seed: 1402, camera: CAM.pos, move: false, still: ctx.STILL, mix: { manteau: 0.32, chador: 0.26, shirt: 0.2, jacket: 0.14, girl: 0.08 } });
   scene.add(crowd.group);
 
   // the pool's mirror; what cannot show in it, or only as noise, stays out

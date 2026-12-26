@@ -11,7 +11,7 @@
 // downwind; a lenj far off for scale.
 import { Vector3, Fog, Color, MathUtils, Group, Matrix4, PerspectiveCamera, PointLight, DirectionalLight, Vector4, BufferGeometry, Float32BufferAttribute, ShaderMaterial, Points, AdditiveBlending } from 'three';
 import { noiseTexture } from './carrier-wreck/noise.js';
-import { waterUniforms, seaSurface, backdrop, underwater, foamMap } from './carrier-wreck/water.js';
+import { waterUniforms, seaSurface, backdrop, underwater, foamMapSteps } from './carrier-wreck/water.js';
 import { buildHull, hb, L, DECK, DECK_UNDER, OUTLINE, HOLE, ISLAND, outlineZ } from './carrier-wreck/hull.js';
 import { deckTexture } from './carrier-wreck/deck.js';
 import { buildIsland } from './carrier-wreck/island.js';
@@ -47,15 +47,15 @@ const DRIFT = lvlDir(-0.95, -0.3);
 export default {
   id: 'carrier-wreck',
   label: { province: '', city: 'دریای عمان', place: 'ناو هواپیمابر در حال غرق شدن (خیالی)' },
-  build(ctx) {
-    const { scene, camera, lights, STILL, renderer } = ctx;
+  *build(ctx) {
+    const { scene, camera, lights, STILL, renderer } = ctx; yield;
     scene.fog = new Fog(new Color(), 2000, 6000);
     camera.near = 1; camera.far = 30000;
     const isPhone0 = (() => { try { return innerWidth / innerHeight < 0.8; } catch { return false; } })();
     const V = isPhone0 ? VIEW.phone : VIEW.desk;
     const camPos = lvl(V.pos), camLook = lvl(V.look), sky = { ndc: (isPhone0 ? SKY_P : SKY_D).slice() };
 
-    const noise = noiseTexture();
+    const noise = noiseTexture(); yield;
     const U = waterUniforms(noise);
     U.uSoot = { value: Array.from({ length: 4 }, () => new Vector4(0, 0, 0, 0)) };
     U.uHot = { value: 1 }; U.uWet = { value: new Vector4(POSE.cross + 5, POSE.cross + 60, 26, 40) };
@@ -73,8 +73,8 @@ export default {
     const baseY = pose.position.y;
 
     let lampPx = null;
-    const deck = deckTexture();
-    const hull = buildHull(U, deck, underwater); body.add(hull.group);
+    const deck = deckTexture(); yield;
+    const hull = buildHull(U, deck, underwater); yield; body.add(hull.group);
     const island = buildIsland(U, underwater); body.add(island.group);
     body.add(buildHole(U, underwater).group);
 
@@ -198,8 +198,8 @@ export default {
     const rect = (() => { let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9;
       for (const [x, z] of OUTLINE) { const p = toWorld(x, DECK, z); x0 = Math.min(x0, p.x); x1 = Math.max(x1, p.x); z0 = Math.min(z0, p.z); z1 = Math.max(z1, p.z); }
       const m = 110, w = x1 - x0 + 2 * m, h = z1 - z0 + 2 * m, S = Math.max(w, h * 2);
-      return { x: (x0 + x1) / 2 - S / 2, z: (z0 + z1) / 2 - S / 4, w: S, h: S / 2 }; })();
-    U.uFoam.value = foamMap(rect, { atSurface, churn, extra }, slick, 640);
+      return { x: (x0 + x1) / 2 - S / 2, z: (z0 + z1) / 2 - S / 4, w: S, h: S / 2 }; })(); yield;
+    U.uFoam.value = yield* foamMapSteps(rect, { atSurface, churn, extra }, slick, 640); yield;
     U.uFoamRect.value.set(rect.x, rect.z, rect.w, rect.h);
 
     // ------------------------------------------------------------ the sea
@@ -209,7 +209,7 @@ export default {
 
     // ------------------------------------------------------------ what she carries, the fires, the far boat
     const ctxShip = { U, body, pose, world, toWorld, toShip, atSurface, WIND, STILL, underwater, island, hull, renderer, slick, holeW, patches, sunkJet };
-    const cargo = buildCargo(ctx, ctxShip); world.add(cargo.group);
+    const cargo = buildCargo(ctx, ctxShip); world.add(cargo.group); yield;
     const fire = buildFire(ctx, ctxShip); world.add(fire.group);
     const lenj = buildLenj(ctx, U, underwater); scene.add(lenj.group);
     const pours = buildPours(ctx, ctxShip); world.add(...pours.objects);

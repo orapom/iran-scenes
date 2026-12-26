@@ -29,21 +29,22 @@ const CAM = { pos: new Vector3(6, 3.1, 84), look: new Vector3(6, 9.8, 0), fov: 4
 // the sun (by night the moon) high on the right, in the open sky over the mountain's falling crest
 const SUN_NDC = [0.6, 0.87];
 
-function build(ctx) {
-  const t0 = performance.now(), TM = {}; let tl = t0; const { scene, renderer, lights } = ctx, T = shared(ctx);
+function* build(ctx) {
+  const t0 = performance.now(); yield; const TM = {}; let tl = t0; const { scene, renderer, lights } = ctx, T = shared(ctx);
   scene.fog = new FogExp2(ctx.col.sky3.clone(), 0.0011);
   ctx.camera.near = 0.3; ctx.camera.far = 3000; ctx.camera.updateProjectionMatrix();
-  const add = (k, P, ...a) => { const o = P.build(ctx, ...a); scene.add(o); const n = performance.now(); TM[k] = Math.round(n - tl); tl = n; return o; };
+  const put = (k, o) => { scene.add(o); const n = performance.now(); TM[k] = Math.round(n - tl); tl = n; return o; };
+  const add = (k, P, ...a) => put(k, P.build(ctx, ...a));
 
   const lightDir = new Vector3(0.45, 0.62, 0.64).normalize();
-  const cliff = add('cliff', cliffP), massif = add('massif', massifP), ground = add('ground', groundP), bench = add('bench', benchP), big = add('big', bigP), small = add('small', smallP), panel = add('panel', panelP), culvert = add('culvert', culvertP);
-  const park = add('park', parkP, cliff.userData.face, lightDir), grass = add('grass', grassP), hill = add('hill', hillP), lamps = add('lamps', lampsP), floods = add('floods', floodsP), visitors = add('visitors', visitorsP), life = add('life', lifeP);
+  const cliff = put('cliff', yield* cliffP.buildSteps(ctx)); yield; const massif = add('massif', massifP); yield; const ground = add('ground', groundP); yield; const bench = add('bench', benchP); yield; const big = add('big', bigP); yield; const small = add('small', smallP); const panel = add('panel', panelP); yield; const culvert = add('culvert', culvertP); yield;
+  const park = add('park', parkP, cliff.userData.face, lightDir); yield; const grass = add('grass', grassP); const hill = add('hill', hillP); const lamps = add('lamps', lampsP); const floods = add('floods', floodsP); yield; const visitors = put('visitors', yield* visitorsP.buildSteps(ctx)); yield; const life = put('life', yield* lifeP.buildSteps(ctx)); yield;
   const hooks = [park, grass, lamps, floods, visitors, life].map(partHooks);
 
   // the mirror over the pond and the channel; the stars, the sun's glare and what is too small to see stay out of it
   const skip = [grass, floods, bench.userData.pier]; scene.traverse((o) => { if (o.isPoints && o.geometry.attributes.position.count > 5000) skip.push(o); });
   const { x0, x1, z1, water: y } = SITE.pond;
-  const water = pond(renderer, T.noise, lightDir, { x0, x1, z0: SITE.channel.z0 - 0.6, z1: z1 + 2, y }, (sc) => { skip.sprites ||= sc.children.filter((o) => o.isSprite); return skip.concat(skip.sprites); }, [[cliff.userData.cliff], [cliff.userData.lo]]);
+  const water = pond(renderer, T.noise, lightDir, { x0, x1, z0: SITE.channel.z0 - 0.6, z1: z1 + 2, y }, (sc) => { skip.sprites ||= sc.children.filter((o) => o.isSprite); return skip.concat(skip.sprites); }, [[cliff.userData.cliff], [cliff.userData.lo]]); yield;
   scene.add(water.mesh);
 
   // sunlight from where the sun really stands (from noon on it lies behind the visitor); its shadows are drawn again only

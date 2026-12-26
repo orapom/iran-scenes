@@ -7,7 +7,7 @@
 import { Vector3, Color, Group, Mesh, DirectionalLight, Fog, MathUtils, PCFSoftShadowMap, Matrix4 } from 'three';
 import { partHooks } from '../lib/part.js';
 import { CAM_SITE, HEADING, ROT, toWorld, groundY, ringPoint, CHANNEL_N } from './takht-e-soleyman/geo.js';
-import { shared } from './takht-e-soleyman/context.js';
+import { sharedSteps } from './takht-e-soleyman/context.js';
 import { U } from './takht-e-soleyman/shade.js';
 import { build as terrain } from './takht-e-soleyman/terrain.js';
 import { build as rim } from './takht-e-soleyman/rim.js';
@@ -25,15 +25,15 @@ import { build as southwestRooms } from './takht-e-soleyman/southwest-rooms.js';
 import { build as councilHall } from './takht-e-soleyman/council-hall.js';
 import { build as ringWall } from './takht-e-soleyman/ring-wall.js';
 import { lake, channel } from './takht-e-soleyman/lake.js';
-import { life } from './takht-e-soleyman/life.js';
+import { lifeSteps } from './takht-e-soleyman/life.js';
 
 const EYE = 1.62, V = (sx, y, sz) => { const [x, z] = toWorld(sx, sz); return new Vector3(x, y, z); };
 // a view from a site point along a compass bearing, the horizon `up` radians below the middle
 const view = (x, z, bearing, up, fov, eye = EYE) => { const y = groundY(x, z) + eye, a = MathUtils.degToRad(bearing); return { pos: V(x, y, z), look: V(x + Math.sin(a) * 100, y + 100 * Math.tan(up), z - Math.cos(a) * 100), fov }; };
 const VIEW = { wide: view(CAM_SITE.x, CAM_SITE.z, HEADING, 0.035, 35), tall: view(CAM_SITE.x - 2.5, CAM_SITE.z - 2.5, 312.6, 0.045, 49) };
 
-function build(ctx) {
-  const t0 = performance.now(), times = {}, T = (k, f) => { const a = performance.now(), r = f(); times[k] = Math.round(performance.now() - a); return r; };
+function* build(ctx) {
+  const t0 = performance.now(); yield; const times = {}; const T = (k, f) => { const a = performance.now(), r = f(); times[k] = Math.round(performance.now() - a); return r; };
   const { scene, renderer, lights, camera, STILL } = ctx;
   camera.near = 0.2; camera.far = 30000; camera.updateProjectionMatrix();
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = PCFSoftShadowMap; renderer.shadowMap.autoUpdate = false;
@@ -41,15 +41,15 @@ function build(ctx) {
 
   const site = new Group(); site.rotation.y = ROT; scene.add(site); site.updateMatrixWorld();
   U.uRotM.value.setFromMatrix4(new Matrix4().makeRotationY(ROT));
-  const tex = T('tex', () => shared(ctx).tex), P = {};
-  for (const [k, f] of Object.entries({ ground: terrain, rim, zendan, plants, westIwan, annex, scaffold, portico, fireTemple, hypostyle, eastHalls, enclosure, southwestRooms, councilHall, ringWall })) site.add(P[k] = T(k, () => f(ctx)));
+  const tex = (yield* sharedSteps(ctx)).tex; yield; const P = {};
+  for (const [k, f] of Object.entries({ ground: terrain, rim, zendan, plants, westIwan, annex, scaffold, portico, fireTemple, hypostyle, eastHalls, enclosure, southwestRooms, councilHall, ringWall })) { site.add(P[k] = T(k, () => f(ctx))); yield; }
   const hooks = partHooks(site);
 
   // the mirror: small things and what lies behind the viewer stay out of it
   const water = T('lake', () => lake(renderer, tex.detail, () => [P.plants, P.eastHalls, P.enclosure, P.hypostyle, P.ringWall, P.councilHall]));
   site.add(water.mesh);
-  const runs = [channel(tex.detail), channel(tex.detail, CHANNEL_N)]; for (const c of runs) site.add(c.mesh);
-  const folk = T('life', () => life({ still: STILL, camera: VIEW.wide.pos })); scene.add(folk.group);
+  const runs = [channel(tex.detail), channel(tex.detail, CHANNEL_N)]; for (const c of runs) site.add(c.mesh); yield;
+  const folk = yield* lifeSteps({ still: STILL, camera: VIEW.wide.pos }); yield; scene.add(folk.group);
 
   // ------------------------------------------------------------------ light: the real sun (by night the moon), shadow-mapped
   const sun = new DirectionalLight(0xffffff, 3); sun.castShadow = true;

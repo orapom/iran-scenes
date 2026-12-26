@@ -5,10 +5,10 @@
 // doubled in the dark water between the lamps. One part per file in ./tomb-of-ferdowsi/; places/tomb-of-ferdowsi/ has
 // the measurements and sources.
 import { Vector3, Color, DirectionalLight, FogExp2, MathUtils, PCFShadowMap, Group } from 'three';
-import { shared, LIGHT_DIR } from './tomb-of-ferdowsi/context.js';
-import { tomb } from './tomb-of-ferdowsi/tomb.js';
+import { sharedSteps, LIGHT_DIR } from './tomb-of-ferdowsi/context.js';
+import { tombSteps } from './tomb-of-ferdowsi/tomb.js';
 import { build as terrace } from './tomb-of-ferdowsi/terrace.js';
-import { build as garden, plants } from './tomb-of-ferdowsi/garden.js';
+import { buildSteps as gardenSteps, plants } from './tomb-of-ferdowsi/garden.js';
 import { build as fountains, CLUSTER } from './tomb-of-ferdowsi/fountain.js';
 import { lamps } from './tomb-of-ferdowsi/lamps.js';
 import { pool } from './tomb-of-ferdowsi/water.js';
@@ -32,23 +32,23 @@ const VIEW = {
 const CAM = { pos: new Vector3(), look: new Vector3(), fov: 54 };
 const SUN_NDC = [-0.12, 0.76];   // high on the left over the trees beside the tomb, the side the key light comes from
 
-function build(ctx) {
-  const t0 = performance.now();
-  const { scene, renderer, lights } = ctx, S = shared(ctx), { U, noise, marble } = S, lightDir = LIGHT_DIR;
+function* build(ctx) {
+  const t0 = performance.now(); yield;
+  const { scene, renderer, lights } = ctx; const S = yield* sharedSteps(ctx); yield; const { U, noise, marble } = S; const lightDir = LIGHT_DIR;
   scene.fog = new FogExp2(ctx.col.sky3.clone(), 0.0028);
   ctx.camera.far = 2000;
   const out = new Group(); scene.add(out);   // everything under the sky (hidden while one is down in the hall)
 
-  const TB = tomb(U, marble); out.add(TB.group);
-  const TR = terrace(ctx), G = garden(ctx), FT = fountains(ctx), LM = lamps(ctx, LAMPS); out.add(TR, G, FT, LM);
+  const TB = yield* tombSteps(U, marble); yield; out.add(TB.group);
+  const TR = terrace(ctx); yield; const G = yield* gardenSteps(ctx); yield; const FT = fountains(ctx); const LM = lamps(ctx, LAMPS); out.add(TR, G, FT, LM);
   const ST = statue(U, { x: STATUE.x, z: STATUE.z, wy: WATER, yaw: STATUE.yaw, still: !!ctx.STILL }); out.add(ST.group);
   let statueDone = ctx.STILL ? ST.step(1e9) : false;   // a still picture renders once: carve it now
   let aspect0 = 0;
   const setView = (a, camera) => { const v = a < 0.8 ? VIEW.tall : VIEW.wide; CAM.pos.copy(v.pos); CAM.look.copy(v.look); CAM.fov = v.fov;
     if (camera && a !== aspect0) { aspect0 = a; camera.fov = v.fov * (a < 0.8 ? 1.3 : 1); camera.updateProjectionMatrix(); } };
   setView((renderer.domElement.parentElement?.clientWidth || innerWidth) / (renderer.domElement.parentElement?.clientHeight || innerHeight));
-  const T3 = trees3d(undefined, U.uLamp), trees = plants(); T3.plant(out, trees, lightDir);
-  const people = visitors(ctx, 'out', CAM.pos); for (const c of people) out.add(c.group);
+  const T3 = trees3d(undefined, U.uLamp), trees = plants(); yield; T3.plant(out, trees, lightDir); yield;
+  const people = visitors(ctx, 'out', CAM.pos); yield; for (const c of people) out.add(c.group);
 
   // the two mirrors: the long pool and the statue's pond. Left out of them: halos, jets, people, the low garden (none of it stands high enough to be mirrored), and for the pond's
   // soft mirror the fine carving (its coarse one stands in)
@@ -56,7 +56,7 @@ function build(ctx) {
   const skip = () => [...glow, FT, G, ...people.map((c) => c.group), ...(ST.mirror.fine ? [ST.mirror.fine] : [])], only = () => (ST.mirror.coarse ? [ST.mirror.coarse] : []);
   const water = pool(renderer, noise, lightDir, { w: POOL.hw * 2, l: POOL.zNear - POOL.zFar, cx: 0, cz: (POOL.zNear + POOL.zFar) / 2, y: POOL.water, step: CLUSTER.step, first: CLUSTER.first, ring: CLUSTER.ring }, skip, only);
   out.add(water.mesh);
-  const PE = pond(ctx, { side: 1, mirror: { renderer, sunDir: lightDir, skip, only } }), PW = pond(ctx, { side: -1 }), pondW = PE.userData.water; out.add(PE, PW, pondW.mesh);
+  const PE = pond(ctx, { side: 1, mirror: { renderer, sunDir: lightDir, skip, only } }), PW = pond(ctx, { side: -1 }), pondW = PE.userData.water; yield; out.add(PE, PW, pondW.mesh);
 
   // the real sun, by night the moon, with shadows (src/lib/sun-light.js), fitted round the tomb, the plaza and the ponds
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = PCFShadowMap; renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = true;

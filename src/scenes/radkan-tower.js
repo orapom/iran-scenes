@@ -4,8 +4,8 @@
 // This file only puts the scene together: the tower (radkan-tower/tower/), the land (radkan-tower/land/), the people, the light.
 import { FogExp2, Vector3 } from 'three';
 import { DOOR_AZ, WALL, at } from './radkan-tower/frame.js';
-import { build as tower } from './radkan-tower/tower/index.js';
-import { build as land } from './radkan-tower/land/index.js';
+import { buildSteps as towerSteps } from './radkan-tower/tower/index.js';
+import { buildSteps as landSteps } from './radkan-tower/land/index.js';
 import { build as visitors } from './radkan-tower/land/visitors.js';
 import { build as glare } from './radkan-tower/land/glare.js';
 import { makeLight } from './radkan-tower/land/light.js';
@@ -23,10 +23,10 @@ export default {
     { id: 'winter-sunrise', fa: 'طلوع اول زمستان', en: 'Winter solstice sunrise', date: '2026-12-22', time: '06:49' },
     { id: 'equinox', fa: 'صبح نوروز', en: 'Equinox morning', date: '2027-03-21', time: '08:38' },
     { id: 'summer-sunset', fa: 'غروب اول تابستان', en: 'Summer solstice sunset', date: '2027-06-21', time: '18:51' }] },
-  build(ctx) {
-    const { scene, camera } = ctx, [cx, cz] = at(DOOR_AZ + 180, DIST), t0 = performance.now();
+  *build(ctx) {
+    const { scene, camera } = ctx; yield; const [cx, cz] = at(DOOR_AZ + 180, DIST); const t0 = performance.now();
     camera.near = 0.1; camera.far = 140000; scene.fog = new FogExp2(0xffffff, 0.0000155);
-    const T = tower(ctx), t1 = performance.now(), L = land(ctx), t2 = performance.now(), V = visitors(ctx), G = glare(ctx), light = makeLight(ctx);
+    const T = yield* towerSteps(ctx); yield; const t1 = performance.now(); const L = yield* landSteps(ctx); yield; const t2 = performance.now(); const V = visitors(ctx); const G = glare(ctx); const light = makeLight(ctx);
     scene.add(T, L, V, G); V.userData.onchange(() => light.refresh());
     if (/[?&]debug=1/.test(location.search)) window.__radkan = { T, L, V, G, light, ms: { tower: t1 - t0, land: t2 - t1, ...L.userData.ms } };
     const edge = [[72, -40], [52, -48.5], [14, -66.8], [-14, -76], [-26, -79], [-25, -66]], hooks = [T.userData, L.userData, V.userData];

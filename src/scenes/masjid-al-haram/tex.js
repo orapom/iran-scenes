@@ -8,6 +8,7 @@
 import { DataTexture, RepeatWrapping, LinearMipmapLinearFilter, LinearFilter, RGBAFormat, UnsignedByteType, NoColorSpace, SRGBColorSpace, CanvasTexture, ClampToEdgeWrapping } from 'three';
 import { rng, noise2, fbm } from '../../tex.js';
 import { KAABA } from './plan.js';
+import { through } from '../../through.js';
 
 
 export function dataTex(px, S, T = S, srgb = false) {
@@ -29,11 +30,12 @@ export function normalTex(h, S, strength, T = S) {
 // The mataf: white marble slabs (MARBLE_M metres a sheet) in running courses, each slab its own tint and vein
 // direction; joints thin and pale grey; A = roughness (polished, worn duller where feet pass).
 export const MARBLE_M = 4.8;
-export function marbleTextures(S = 1024) {
-  const r = rng(4411), nA = noise2(41, 16), nC = noise2(43, 128), nW = noise2(44, 32), nB = noise2(45, 8);
-  const px = new Uint8Array(S * S * 4), h = new Float32Array(S * S);
-  const rows = 8, cols = 4, rh = S / rows, cw = S / cols;   // slabs 1.2 m x 0.6 m
-  const tint = Array.from({ length: rows * (cols + 1) }, () => ({ v: 0.93 + r() * 0.07, w: r() * 0.03 - 0.015, ang: r() * Math.PI, o: r() * 40, vk: 0.4 + r() * 0.8 }));
+export function marbleTextures(...a) { return through(marbleTexturesSteps(...a)); }
+export function* marbleTexturesSteps(S = 1024) {
+  const r = rng(4411); yield; const nA = noise2(41, 16); yield; const nC = noise2(43, 128); yield; const nW = noise2(44, 32); yield; const nB = noise2(45, 8); yield;
+  const px = new Uint8Array(S * S * 4); const h = new Float32Array(S * S); yield;
+  const rows = 8, cols = 4, rh = S / rows, cw = S / cols; yield;   // slabs 1.2 m x 0.6 m
+  const tint = Array.from({ length: rows * (cols + 1) }, () => ({ v: 0.93 + r() * 0.07, w: r() * 0.03 - 0.015, ang: r() * Math.PI, o: r() * 40, vk: 0.4 + r() * 0.8 })); yield;
   for (let y = 0; y < S; y++) {
     const j = Math.floor(y / rh), fy = y - j * rh, off = (j % 2) * 0.5;
     for (let x = 0; x < S; x++) {
@@ -53,7 +55,7 @@ export function marbleTextures(S = 1024) {
       px[k + 3] = Math.min(255, (0.08 + (1 - jm) * 0.3 + wear * 0.14) * 255);
       h[y * S + x] = jm * 0.6 + (fine - 0.5) * 0.01;
     }
-  }
+   yield; } yield;
   return { map: dataTex(px, S, S, true), normalMap: dataTex(normalTex(h, S, 1.4), S) };
 }
 

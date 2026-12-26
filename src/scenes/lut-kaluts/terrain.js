@@ -2,6 +2,7 @@
 // set view sees are made at the start; the rest when the visitor turns or walks, a few a frame, the nearest first; a
 // coarse tile stays until the finer ones that replace it are ready. Tile edges hang a skirt so no gap shows.
 import { MeshStandardMaterial, PerspectiveCamera, BufferGeometry, BufferAttribute, Mesh, Group, Box3, Sphere, Vector3, Frustum, Matrix4 } from 'three';
+import { through } from '../../through.js';
 
 export const meta = {
   id: 'lut-kaluts/terrain', name: { fa: 'زمین لوت: کف شنی و دامنه‌های سیلتی', en: 'Land: sand floors and silt ramps' }, kind: 'terrain', place: 'lut-kaluts', made: 'code',
@@ -18,9 +19,10 @@ function index() {   // shared by all tiles: the grid, then the skirt round it
   INDEX = { attr: new BufferAttribute(new Uint16Array(ix), 1), ring }; return INDEX;
 }
 
-export function makeTerrain(ground, material, { split = 1.9 } = {}) {
-  const group = new Group(), { attr, ring } = index(), o = {}, H = new Float32Array(W * W); group.name = 'land';
-  const nodes = new Map(); let made = 0;
+export function makeTerrain(...a) { return through(makeTerrainSteps(...a)); }
+export function* makeTerrainSteps(ground, material, { split = 1.9 } = {}) {
+  const group = new Group(); const { attr, ring } = index(); yield; const o = {}; const H = new Float32Array(W * W); yield; group.name = 'land'; yield;
+  const nodes = new Map(); yield; let made = 0; yield;
   function tile(x, z, s) {
     const c = s / N, nv = V * V + ring.length, pos = new Float32Array(nv * 3), nor = new Int8Array(nv * 4), mt = new Uint8Array(nv * 4);
     let lo = 1e9, hi = -1e9;
@@ -37,9 +39,9 @@ export function makeTerrain(ground, material, { split = 1.9 } = {}) {
     const m = new Mesh(g, material); m.receiveShadow = true; m.castShadow = s < 400; m.visible = false; group.add(m); made++;
     return m;
   }
-  const key = (x, z, s) => `${x},${z},${s}`, box = new Box3(), fr = new Frustum(), pm = new Matrix4(), eyeV = new Vector3();
-  let want = [], shown = new Set(), clock = 0, whole = false;
-  const node = (x, z, s) => nodes.get(key(x, z, s));
+  const key = (x, z, s) => `${x},${z},${s}`; const box = new Box3(); const fr = new Frustum(); const pm = new Matrix4(); const eyeV = new Vector3(); yield;
+  let want = []; let shown = new Set(); let clock = 0; let whole = false; yield;
+  const node = (x, z, s) => nodes.get(key(x, z, s)); yield;
   function see(x, z, s) { box.min.set(x, -70, z); box.max.set(x + s, 110, z + s); return fr.intersectsBox(box); }
   // choose the tiles for this eye; what is missing goes on the wanted list, and its nearest made parent shows meanwhile
   function pick(x, z, s, out) {

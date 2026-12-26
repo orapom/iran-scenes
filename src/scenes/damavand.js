@@ -41,8 +41,8 @@ function glareTexture() {
   const t = new CanvasTexture(c); t.colorSpace = SRGBColorSpace; return t;
 }
 
-function build(ctx) {
-  const { scene, lights, renderer } = ctx;
+function* build(ctx) {
+  const { scene, lights, renderer } = ctx; yield;
   ctx.camera.near = 0.3; ctx.camera.far = 90000; ctx.camera.updateProjectionMatrix();
   scene.fog = new FogExp2(ctx.col.sky3.clone(), 1e-5); // main.js recolours it each frame; our shaders use their own haze
 
@@ -54,8 +54,8 @@ function build(ctx) {
   U.uSunSeen.value.copy(sunSeen);
 
   const small = matchMedia('(pointer: coarse)').matches || Math.min(innerWidth, innerHeight) < 500;
-  const tex = detailTextures(), lines = makeLines();
-  const H = makeHeights(renderer, lines, small); H.follow(0, 0);
+  const tex = detailTextures(); yield; const lines = makeLines(); yield;
+  const H = makeHeights(renderer, lines, small); yield; H.follow(0, 0);
   const shadows = makeShadows(renderer, H, small), mat = landMaterial(H, shadows, tex, small ? 40 : 48), land = landMesh(H, mat, small);
   const Y0 = H.height(0, 0); CAM.pos.set(0, Y0 + 1.65, 0); CAM.look.set(0, Y0 + 4.3, -100);
   scene.add(land.mesh);
@@ -64,11 +64,11 @@ function build(ctx) {
     land(x, z, o) { if (o) { const w = lines.near(x, z); o.rd = w.d; o.rw = w.hw * 2; o.rl = w.y; } return H.height(x, z); },
     river: { dist: (x, z) => lines.near(x, z).d, width: (x, z) => lines.near(x, z).hw * 2 },
     flowers: (x, z) => MathUtils.clamp((fbm2(nF, x * 0.012, z * 0.012, 3) + 0.12) * 2.2, 0, 1), yellow: yellowAt(tex),
-  };
-  const grass = grassField(L), flowers = flowerField(L);
+  }; yield;
+  const grass = grassField(L); yield; const flowers = flowerField(L); yield;
   grass.renderOrder = -1; for (const f of flowers.children) f.renderOrder = -1; // drawn first, so the ground under them is skipped by the depth test
-  const herd = sheep(L), stones = rocks(L, tex);
-  scene.add(grass, flowers, stones, cushions(L, new Group()), herd.mesh);
+  const herd = sheep(L), stones = rocks(L, tex); yield;
+  scene.add(grass, flowers, stones, cushions(L, new Group()), herd.mesh); yield;
   const turf = makeTurf(H, tex, small); scene.add(turf.group);
   const camp = makeCamp(H, scene); let vents = null;
   if (/[?&]debug=1/.test(location.search)) { window.__dmv = { ctx, scene, grass, flowers, L, H, land, tiles: 0 }; console.log('damavand land', Math.round(H.ms()), 'ms'); }

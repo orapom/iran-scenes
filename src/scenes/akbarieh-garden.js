@@ -1,8 +1,8 @@
 // Looking south along the pine avenue at the garden-facing Qajar arcade.
 import { BoxGeometry, Color, DirectionalLight, FogExp2, MathUtils, Matrix4, Mesh, PCFShadowMap, PerspectiveCamera, PointLight, Vector3 } from 'three';
-import { makePeople } from '../lib/people.js';
+import { peopleSteps } from '../lib/people.js';
 import { mansionColliders } from './akbarieh-garden/colliders.js';
-import { kit } from './akbarieh-garden/kit.js';
+import { kitSteps } from './akbarieh-garden/kit.js';
 import { BASIN_Z, BEDS, court, ridge } from './akbarieh-garden/court.js';
 import { FRONT, mansion } from './akbarieh-garden/mansion.js';
 import { nightWash } from './akbarieh-garden/materials.js';
@@ -10,7 +10,7 @@ import { build as buildStairs } from './akbarieh-garden/stairs.js';
 import { build as buildMirrorHall } from './akbarieh-garden/mirror-hall.js';
 import { build as buildDomeRoom } from './akbarieh-garden/dome-room.js';
 import { build as buildBasinRoom } from './akbarieh-garden/basin-room.js';
-import { gardenBeyond } from './akbarieh-garden/garden.js';
+import { gardenBeyondSteps } from './akbarieh-garden/garden.js';
 import { level, NORTH, REAR, WALL, WEST } from './akbarieh-garden/layout.js';
 import { planting } from './akbarieh-garden/planting.js';
 import { basin } from './akbarieh-garden/water.js';
@@ -18,15 +18,15 @@ import { basinOutline } from './akbarieh-garden/court.js';
 import { sunLight } from '../lib/sun-light.js';
 const BASIN_OUTLINE = basinOutline().getPoints(12);
 
-function build(ctx) {
-  const { scene, renderer, camera, lights, noise2, fbm, rng } = ctx;
-  const material = kit(ctx).m;
+function* build(ctx) {
+  const { scene, renderer, camera, lights, noise2, fbm, rng } = ctx; yield;
+  const material = (yield* kitSteps(ctx)).m; yield;
   scene.fog = new FogExp2(ctx.col.sky3.clone(), 0.0016);
   camera.near = 0.2;
   camera.far = 1350;
   camera.layers.enable(1);
-  const facade = mansion(material);
-  const courtyard = court(material, rng);
+  const facade = mansion(material); yield;
+  const courtyard = court(material, rng); yield;
   // Keep the sun and moon clear: drop needle tufts lying on the line of sight to
   // the sky body from the landscape and portrait stops.
   const view = { pos: new Vector3(0, 3.42, 2.8), look: new Vector3(0, 3.45, FRONT), fov: 47 };
@@ -46,16 +46,16 @@ function build(ctx) {
     return along > 0 && rel.addScaledVector(dir, -along).length() < pad * 0.5 + along * 0.05;
   });
   const clock = { value: 0 };
-  const plants = planting(material, rng, skyClear, clock);
-  const beyond = gardenBeyond(ctx, material, clock);
+  const plants = planting(material, rng, skyClear, clock); yield;
+  const beyond = yield* gardenBeyondSteps(ctx, material, clock); yield;
   const water = basin();
   // The rooms behind the upper gallery are shown only to a visitor who is near them.
-  const stairs = buildStairs(ctx), mirrorHall = buildMirrorHall(ctx), domeRoom = buildDomeRoom(ctx), basinRoom = buildBasinRoom(ctx);
+  const stairs = buildStairs(ctx); yield; const mirrorHall = buildMirrorHall(ctx); yield; const domeRoom = buildDomeRoom(ctx); yield; const basinRoom = buildBasinRoom(ctx); yield;
   scene.add(beyond.group, facade, courtyard.group, plants.group, water.mesh, stairs, mirrorHall, domeRoom, basinRoom);
 
   // Visitors in the court and on the entrance steps, in everyday city dress
   // (lastsecond-07 shows a few people standing and walking in front of the pool).
-  const visitors = makePeople({
+  const visitors = yield* peopleSteps({
     palette: 'city', seed: 1371, camera: new Vector3(0, 3.42, 2.8), move: false, still: ctx.STILL,
     lod: { near: 18, far: 45 },
     points: [
@@ -74,8 +74,8 @@ function build(ctx) {
     const p = BASIN_OUTLINE[Math.floor(i * BASIN_OUTLINE.length / 64)];
     basinPosts.push([p.x, BASIN_Z - p.y, 0.32]);
   }
-  const bedPosts = BEDS.flatMap(bd => [-0.55, 0, 0.55].map(u => [bd.x + u * bd.rx, bd.z, Math.min(bd.rz, bd.rx * 0.5) + 0.05]));
-  ridge(scene, material, noise2, fbm);
+  const bedPosts = BEDS.flatMap(bd => [-0.55, 0, 0.55].map(u => [bd.x + u * bd.rx, bd.z, Math.min(bd.rz, bd.rx * 0.5) + 0.05])); yield;
+  ridge(scene, material, noise2, fbm); yield;
 
   const sun = new DirectionalLight(0xffe7cd, 2.4);
   sun.shadow.mapSize.set(2048, 2048);

@@ -2,6 +2,11 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-26: no standstill while it opens, the picture the same
+- **Changed:** the build goes in steps, with stops between its parts and inside the heavy ones (it was one piece), so the page stays alive meanwhile; nothing is built differently.
+- **Measured** (phone emulated, processor slowed four times, one run each): longest stop 4.5 to 0.47 s.
+- **Checked:** every shape and drawn sheet equal by checksum, old against new. Nothing new was built, so no review.
+
 ## 2026-12-22: the castle rebuilt at its true plan, outside and inside
 - **Changed:** a measured plan was found, and the old castle proved about 1.6 times too broad with five of its eight
   towers. Rebuilt from the plan: hill, road, retaining wall, eight towers, walls, merlons, gate; the set view solved

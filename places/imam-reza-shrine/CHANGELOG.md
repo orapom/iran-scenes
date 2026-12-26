@@ -9,6 +9,11 @@ the files each commit adds. The scene had no uncommitted changes when this folde
 - **Checked:** the same views of both versions point by point, phone by day and desktop by night, six each: equal but for birds. Nothing new was built, so no review.
 - **Left:** still far over 256 MB: the painted fronts, each a sheet of its own.
 
+## 2026-12-26: no standstill while it opens, the picture the same
+- **Changed:** the build goes in steps, with stops between its parts and inside the heavy ones (it was one piece), so the page stays alive meanwhile; nothing is built differently.
+- **Measured** (phone emulated, processor slowed four times, one run each): longest stop 13.5 to 1.3 s. Still open: what is left over half a second.
+- **Checked:** every shape and drawn sheet equal by checksum, old against new. Nothing new was built, so no review.
+
 ## 2026-12-25: rooms keep their own light
 - The halls round the tomb, worked out from the plan's walls and doors; before sunset silver and marble turned orange, in the blue hour the people turned blue. The rooms and their openings: `rooms.js` in the scene's folder, used by the shared sky (`src/lib/sky/rooms.js`).
 - Reviewed by: two blind Opus 5.6 judges, live beside new (light and colour only); the new one better in every pair, a court unchanged.

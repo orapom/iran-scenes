@@ -21,7 +21,7 @@ import { build as horizon } from './si-o-se-pol/horizon.js';
 import { water } from './si-o-se-pol/water.js';
 import { trees3d } from './si-o-se-pol/trees.js';
 import { treeList, city, lamps } from './si-o-se-pol/city.js';
-import { people } from './si-o-se-pol/people.js';
+import { bridgePeopleSteps } from './si-o-se-pol/people.js';
 import { cloudLayer } from './si-o-se-pol/clouds.js';
 import { walk } from './si-o-se-pol/walk.js';
 import { sunLight } from '../lib/sun-light.js';
@@ -41,8 +41,8 @@ const live = (key) => { const v = new Vector3(); for (const a of ['x', 'y', 'z']
 const CAM = { pos: live('pos'), look: live('look'), fov: 44 };
 const SUN_NDC = []; for (const i of [0, 1]) Object.defineProperty(SUN_NDC, i, { get: () => pick().sun[i] });
 
-function build(ctx) {
-  const t0 = performance.now();
+function* build(ctx) {
+  const t0 = performance.now(); yield;
   const { scene, renderer, lights } = ctx;
   viewCam = ctx.camera;
   scene.fog = new FogExp2(ctx.col.sky3.clone(), 0.0016);
@@ -61,7 +61,7 @@ function build(ctx) {
   }
   // the light itself comes from the same side but further round to the left (the disc sits at the frame's edge)
   const lightDir = new Vector3(-0.807, 0.407, -0.429).normalize();
-  const S = shared(ctx), { U, L, bays, tex } = S; U.sunDir.copy(sunDir);
+  const S = shared(ctx); yield; const { U, L, bays, tex } = S; U.sunDir.copy(sunDir);
 
   // the bridge's frame in the world: near entrance just off the right of the view, running away to the left
   const G = new Group();
@@ -70,7 +70,7 @@ function build(ctx) {
   scene.add(G); G.updateMatrixWorld();
   U.uBridgeRot.value.setFromMatrix4(G.matrixWorld);
 
-  for (const part of [arcade, gallery, towers, corridor, stairs, pavilion, windows]) G.add(part(ctx));
+  for (const part of [arcade, gallery, towers, corridor, stairs, pavilion, windows]) { G.add(part(ctx)); yield; }
 
   // the riverside around it
   const land = ground(ctx); G.add(land);
@@ -80,8 +80,8 @@ function build(ctx) {
   const treeGroup = new Group(); G.add(treeGroup);
   const localSun = lightDir.clone().applyMatrix3(new Matrix3().setFromMatrix4(G.matrixWorld).transpose());
   const planted = treeList(NEAR, FAR);
-  T3.plant(treeGroup, planted, localSun);
-  const folk = people(G, L, bays, CAM.pos.clone()); scene.add(folk.group);
+  T3.plant(treeGroup, planted, localSun); yield;
+  const folk = yield* bridgePeopleSteps(G, L, bays, CAM.pos.clone()); yield; scene.add(folk.group);
   const hills = horizon(ctx); scene.add(hills);
   const fall = weir(ctx); G.add(fall);
   const explore = walk(G, L, bays, land.children[0], [...lp.posts, ...planted.filter((t) => t.kind !== 'bush').map((t) => [t.x, t.z, 0.35])]);

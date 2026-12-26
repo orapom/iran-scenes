@@ -16,22 +16,24 @@ import { build as floor } from './floor.js';
 import { build as rods } from './tie-rods.js';
 import { wallsWalk } from './walls-walk.js';
 import { build as sunbeam } from './sunbeam.js';
+import { through } from '../../../through.js';
 
 export const meta = {
   id: 'radkan-tower/tower', name: { fa: 'برج رادکان', en: 'Radkan Tower' }, kind: 'building', place: 'radkan-tower', made: 'code',
   size: { w: 12.7, d: 12.7, h: 25.3 }, sources: ['places/radkan-tower/NOTES.md#size', 'photos c04, c05, c12, c24, c49'], budget: { tris: 450000 },
 };
-export function build(ctx) {
-  const g = new Group(); g.name = 'Radkan Tower'; const P = {}, ms = {};
-  for (const [k, f] of Object.entries({ plinth, columns, heads, band, cone, walls, domeFoot, coneInside, windows, slits, stair, doors, floor, rods, sunbeam })) { const t = performance.now(); g.add(P[k] = f(ctx)); ms[k] = Math.round(performance.now() - t); }
-  const beam = { ...P.sunbeam.userData }; delete P.sunbeam.userData.update; delete P.sunbeam.userData.applyColors;   // called once, from here
-  const ledge = ledgeWalk(), shut = wallsWalk(); g.add(ledge, shut);
-  const ring = Array.from({ length: 16 }, (_, i) => [Math.cos(i * Math.PI / 8) * 7, Math.sin(i * Math.PI / 8) * 7]), walk = P.stair.userData.walk;
+export function build(...a) { return through(buildSteps(...a)); }
+export function* buildSteps(ctx) {
+  const g = new Group(); yield; g.name = 'Radkan Tower'; yield; const P = {}, ms = {}; yield;
+  for (const [k, f] of Object.entries({ plinth, columns, heads, band, cone, walls, domeFoot, coneInside, windows, slits, stair, doors, floor, rods, sunbeam })) { const t = performance.now(); g.add(P[k] = f(ctx)); ms[k] = Math.round(performance.now() - t);  yield; } yield;
+  const beam = { ...P.sunbeam.userData }; yield; delete P.sunbeam.userData.update; yield; delete P.sunbeam.userData.applyColors; yield;   // called once, from here
+  const ledge = ledgeWalk(); yield; const shut = wallsWalk(); yield; g.add(ledge, shut); yield;
+  const ring = Array.from({ length: 16 }, (_, i) => [Math.cos(i * Math.PI / 8) * 7, Math.sin(i * Math.PI / 8) * 7]); yield; const walk = P.stair.userData.walk; yield;
   Object.assign(g.userData, {
     ms, beams: beam.beams, ground: [P.floor], solids: [shut, P.cone],
     // the stair is on both upper floors, so that the walk carries over by itself; it starts at its doorway, 3 m up, without steps
     levels: [{ id: 'stair', ground: [walk], solids: () => [], bounds: ring, cell: 0.08 }, { id: 'ring', ground: [ledge, walk], solids: () => [], bounds: ring, cell: 0.08 }],
     update(t, dt, cam) { beam.update(t, dt, cam); }, applyColors(col, night, sky) { beam.applyColors(col, night, sky); },
-  });
+  }); yield;
   return g;
 }

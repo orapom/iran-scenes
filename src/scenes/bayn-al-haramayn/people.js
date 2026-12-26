@@ -3,10 +3,11 @@
 // the two shrines, small groups standing, some sitting at the edges of the open floor (p02 by day, p12 by night, when there are more).
 // Walkers keep to the open floor between the stalls, go round those who stand, and leave free the place the scene opens in.
 import { Group } from 'three';
-import { makePeople, PALETTES } from '../../lib/people.js';
+import { peopleSteps, PALETTES } from '../../lib/people.js';
 import { rng } from '../../tex.js';
 import { AXIS, KIOSK, RY, STALL, STALLS, uv } from './plaza-plan.js';
 import { VIEW } from './plan.js';
+import { through } from '../../through.js';
 
 export const meta = {
   id: 'bayn-al-haramayn/people', name: { fa: 'زائران', en: 'Pilgrims' },
@@ -47,27 +48,28 @@ function seated(seed, n) {
   return out;
 }
 
-export function build(ctx) {
-  const small = Math.min(innerWidth, innerHeight) < 600;
-  const common = { palette: PAL, still: ctx.STILL, ground: () => 0, lod: small ? { near: 7, far: 28 } : { near: 11, far: 38 } };
-  const strip = { poly: [uv(U0, -D), uv(U1, -D), uv(U1, D), uv(U0, D)] };
-  const walk = { ...common, area: strip, flow: EAST, poses: { walk: 1 }, groups: { family: 0.16, pair: 0.3 } };
-  const st = standing(5, 22), st2 = standing(17, 14);
-  const day = [makePeople({ ...walk, seed: 11, count: small ? 90 : 130 }), makePeople({ ...common, seed: 12, points: st.out }), makePeople({ ...common, seed: 13, points: seated(23, 9) })];
+export function build(...a) { return through(buildSteps(...a)); }
+export function* buildSteps(ctx) {
+  const small = Math.min(innerWidth, innerHeight) < 600; yield;
+  const common = { palette: PAL, still: ctx.STILL, ground: () => 0, lod: small ? { near: 7, far: 28 } : { near: 11, far: 38 } }; yield;
+  const strip = { poly: [uv(U0, -D), uv(U1, -D), uv(U1, D), uv(U0, D)] }; yield;
+  const walk = { ...common, area: strip, flow: EAST, poses: { walk: 1 }, groups: { family: 0.16, pair: 0.3 } }; yield;
+  const st = standing(5, 22); yield; const st2 = standing(17, 14); yield;
+  const day = [yield* peopleSteps({ ...walk, seed: 11, count: small ? 90 : 130 }), yield* peopleSteps({ ...common, seed: 12, points: st.out }), yield* peopleSteps({ ...common, seed: 13, points: seated(23, 9) })]; yield;
   // before the two fronts, near the gates: coming and going, some standing (clear of the big screen's foot and of the walls)
-  const front = { ...common, poses: { walk: 0.6, stand: 0.36, phone: 0.04 }, groups: { family: 0.15, pair: 0.3 } };
-  day.push(makePeople({ ...front, seed: 41, count: 30, flow: 0.15, area: { poly: [[-108, 11], [-95, 11], [-97, 56], [-115.5, 56], [-111.5, 33]] } }), makePeople({ ...front, seed: 42, count: 30, flow: 0.15, area: { poly: [[84, -13], [90.5, -13], [90.5, -30], [97, -60], [84, -62]] } }));
-  const more = [makePeople({ ...walk, seed: 21, count: small ? 40 : 80 }), makePeople({ ...common, seed: 22, points: st2.out }), makePeople({ ...common, seed: 24, points: seated(31, 12) })];      // only by night
-  const all = [...day, ...more], G = new Group(); G.name = 'people'; for (const s of all) G.add(s.group);
-  G.userData.noCollide = true; G.traverse((o) => { o.userData.noCollide = true; });
+  const front = { ...common, poses: { walk: 0.6, stand: 0.36, phone: 0.04 }, groups: { family: 0.15, pair: 0.3 } }; yield;
+  day.push(yield* peopleSteps({ ...front, seed: 41, count: 30, flow: 0.15, area: { poly: [[-108, 11], [-95, 11], [-97, 56], [-115.5, 56], [-111.5, 33]] } }), yield* peopleSteps({ ...front, seed: 42, count: 30, flow: 0.15, area: { poly: [[84, -13], [90.5, -13], [90.5, -30], [97, -60], [84, -62]] } })); yield;
+  const more = [yield* peopleSteps({ ...walk, seed: 21, count: small ? 40 : 80 }), yield* peopleSteps({ ...common, seed: 22, points: st2.out }), yield* peopleSteps({ ...common, seed: 24, points: seated(31, 12) })]; yield;      // only by night
+  const all = [...day, ...more]; const G = new Group(); yield; G.name = 'people'; yield; for (const s of all) { G.add(s.group); yield; } yield;
+  G.userData.noCollide = true; yield; G.traverse((o) => { o.userData.noCollide = true; }); yield;
 
   // nobody starts inside the clear place or in a group
-  const avoid = (list) => [[...HOME, CLEAR], ...list];
-  const dayRound = avoid(st.at), nightRound = avoid([...st.at, ...st2.at]);
-  for (const s of [day[0], more[0]]) for (const r of s.people) {
+  const avoid = (list) => [[...HOME, CLEAR], ...list]; yield;
+  const dayRound = avoid(st.at); yield; const nightRound = avoid([...st.at, ...st2.at]); yield;
+  for (const s of [day[0], more[0]]) { for (const r of s.people) {
     if (r.follow) continue; r.dir = Math.cos(r.rot - EAST) > 0 ? 1 : -1;
     for (const [x, z, R] of nightRound) { const dx = r.x - x, dz = r.z - z, d = Math.hypot(dx, dz) || 1; if (d < R + 0.6) { r.x += dx / d * (R + 0.6 - d); r.z += dz / d * (R + 0.6 - d); } }
-  }
+  } yield; } yield;
 
   // each walker keeps to the axis, turns back at its ends and steers round what stands in the way: `round` is [x, z, radius]
   function steer(s, dt, round) {
@@ -87,16 +89,16 @@ export function build(ctx) {
     }
   }
 
-  const eye = [0, 0, 1.4]; let night = 0;
+  const eye = [0, 0, 1.4]; yield; let night = 0; yield;
   G.userData.update = (t, dt, camera) => {
     const busy = night > 0.5; for (const s of more) s.group.visible = busy;
     const list = busy ? nightRound : dayRound, p = camera.position, near = p.y < 3 && Math.hypot(p.x - HOME[0], p.z - HOME[1]) > 0.5;
     eye[0] = p.x; eye[1] = p.z; const round = near ? [...list, eye] : list;
     if (!ctx.STILL) { steer(day[0], Math.min(dt, 0.1), round); if (busy) steer(more[0], Math.min(dt, 0.1), round); }
     for (const s of all) if (s.group.visible) s.update(t, dt, camera);
-  };
-  G.userData.applyColors = (col, n, lamps = n) => { night = n; for (const s of all) { s.applyColors(col, n); s.setFill(0.58 * lamps, 0.55 * lamps, 0.48 * lamps); } };
-  G.userData.stats = () => all.map((s) => ({ on: s.group.visible, ...s.stats() }));
-  G.userData.sets = all;
+  }; yield;
+  G.userData.applyColors = (col, n, lamps = n) => { night = n; for (const s of all) { s.applyColors(col, n); s.setFill(0.58 * lamps, 0.55 * lamps, 0.48 * lamps); } }; yield;
+  G.userData.stats = () => all.map((s) => ({ on: s.group.visible, ...s.stats() })); yield;
+  G.userData.sets = all; yield;
   return G;
 }

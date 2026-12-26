@@ -41,8 +41,8 @@ const TREES = [{ az: -47, d: 12.5, h: 6.2, spread: 0.85, bare: false }];
 }
 for (const t of TREES) { t.x = Math.sin(t.az * DEG) * t.d; t.z = -Math.cos(t.az * DEG) * t.d; }
 
-function build(ctx) {
-  const { scene, lights, renderer } = ctx;
+function* build(ctx) {
+  const { scene, lights, renderer } = ctx; yield;
   scene.fog = new FogExp2(ctx.col.sky3.clone(), 0.0002); // recoloured by the engine; our shaders use their own haze
 
   const look = new Vector3(0, CAM.pos.y + Math.tan(CAM.pitch * DEG) * 30, -30);
@@ -50,13 +50,13 @@ function build(ctx) {
   U.uSunDir.value.set(Math.sin(la) * Math.cos(le), Math.sin(le), -Math.cos(la) * Math.cos(le));
 
   const L = makeLand();
-  scene.add(groundMesh(L));
-  scene.add(ridgeMesh(L, { r0: 560, r1: 760, seed: 301, crest: [2.6, 4.6, 1.0], base: -14, tone: '#ffffff', hazeMul: 4 }));
-  scene.add(ridgeMesh(L, { r0: 820, r1: 990, seed: 401, crest: [3.8, 5.6, 0.8], base: -20, tone: '#e4e6ea', hazeMul: 6.5 }));
-  const field = narcissusField(L);
+  scene.add(groundMesh(L)); yield;
+  scene.add(ridgeMesh(L, { r0: 560, r1: 760, seed: 301, crest: [2.6, 4.6, 1.0], base: -14, tone: '#ffffff', hazeMul: 4 })); yield;
+  scene.add(ridgeMesh(L, { r0: 820, r1: 990, seed: 401, crest: [3.8, 5.6, 0.8], base: -20, tone: '#e4e6ea', hazeMul: 6.5 })); yield;
+  const field = narcissusField(L); yield;
   scene.add(field);
   const mist = groundMist(L);
-  scene.add(...konarTrees(L, TREES), scrubBand(L), rangeBushes(L), mist);
+  scene.add(...konarTrees(L, TREES), scrubBand(L), rangeBushes(L), mist); yield;
   if (/[?&]debug=1/.test(location.search)) { window.__narg = { scene, L, field }; console.log('narcissus', JSON.stringify(field.userData.stats)); }
 
   const sun = new DirectionalLight(0xffffff, 3); sun.position.copy(U.uSunDir.value).multiplyScalar(100); scene.add(sun);

@@ -1,17 +1,19 @@
 // What the parts of the garden share, made once for a scene context: the outdoor materials, and the materials of the
 // rooms, whose light (daylight from the garden windows, a chandelier after dark) is worked out in the shader so that
 // the rooms cost no real lights.
+import { through } from '../../through.js';
 import { Color, DoubleSide, MeshStandardMaterial, Vector3 } from 'three';
-import { materials } from './materials.js';
+import { materialsSteps } from './materials.js';
 import { FRONT, K } from './plan.js';
 import { shrineShared } from '../../lib/shrine/context.js';
 import { mirrorMaterial } from '../../lib/shrine/mirror.js';
 
 const KITS = new WeakMap();
-export function kit(ctx) {
+export function kit(...a) { return through(kitSteps(...a)); }
+export function* kitSteps(ctx) {
   let k = KITS.get(ctx);
   if (!k) {
-    const m = materials(ctx);
+    const m = yield* materialsSteps(ctx);
     m.fixture = m.solid('Chandelier glass', 0x7b694a, { emissive: 0xffb447, emissiveIntensity: 0 });
     m.eaveLight = m.solid('Cool roof floodlight glass', 0xb9bbba, { emissive: 0xc7e9ff, emissiveIntensity: 0 });
     m.gateSteel = m.solid('White gate steel', 0xe8e6e0, { roughness: 0.5 });

@@ -15,13 +15,13 @@ import { build as pickers } from './saffron-fields/pickers.js';
 
 const CAM = { pos: new Vector3(0.1, land(0.1, 0) + 0.46, 0), look: new Vector3(-1.2, land(0, -30) - 1.4, -30), fov: 44 };
 
-function build(ctx) {
-  const { scene, lights, renderer, STILL } = ctx;
+function* build(ctx) {
+  const { scene, lights, renderer, STILL } = ctx; yield;
   scene.fog = new FogExp2(ctx.col.sky3.clone(), 0.00011);
   ctx.camera.near = 0.05; ctx.camera.far = Math.max(ctx.camera.far, 14000); ctx.camera.updateProjectionMatrix();
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = PCFSoftShadowMap; renderer.shadowMap.autoUpdate = false;
 
-  const ground = hills(), soil = soilMesh({ land, tint: (x, z) => { const t = onTrack(x, z); if (!t) return [1, 1, 1]; const w = rut(trackAt(x, z)), q = 1 + t * (0.05 + 0.35 * w); return [q, q * (1 + 0.02 * t), q * (1 + 0.05 * t * w)]; } }), field = rows({ land }), clods = tilth({ land }), edges = banks({ land }), straw = litter({ land }), wild = scrub({ land }), people = pickers({ land, camera: CAM.pos, still: STILL });
+  const ground = hills(); yield; const soil = soilMesh({ land, tint: (x, z) => { const t = onTrack(x, z); if (!t) return [1, 1, 1]; const w = rut(trackAt(x, z)), q = 1 + t * (0.05 + 0.35 * w); return [q, q * (1 + 0.02 * t), q * (1 + 0.05 * t * w)]; } }); yield; const field = rows({ land }); yield; const clods = tilth({ land }); yield; const edges = banks({ land }); yield; const straw = litter({ land }); const wild = scrub({ land }); yield; const people = pickers({ land, camera: CAM.pos, still: STILL }); yield;
   soil.userData.moveTo(CAM.pos.x, CAM.pos.z); straw.userData.moveTo(CAM.pos.x, CAM.pos.z); let sx = CAM.pos.x, sz = CAM.pos.z;
   // what stands in front is drawn first, so that the ground's costly earth is worked out only where it is seen
   for (const [o, n] of [[field, 1], [straw, 2], [wild, 1], [clods, 2], [soil, 3], [edges, 4], [ground, 5]]) o.traverse((m) => { m.renderOrder = n; });

@@ -10,7 +10,7 @@
 import { Group, Vector3, DirectionalLight, FogExp2, MathUtils, PCFShadowMap, Color, PerspectiveCamera, Quaternion } from 'three';
 import { lampsOn } from '../lib/sky.js';
 import { ROT, CAM_LOCAL, COURT, BEARING_X } from './masjid-al-haram/plan.js';
-import { materials } from './masjid-al-haram/mats.js';
+import { materialsSteps } from './masjid-al-haram/mats.js';
 import { build as kaaba } from './masjid-al-haram/kaaba.js';
 import { build as hijr } from './masjid-al-haram/hijr.js';
 import { build as maqam } from './masjid-al-haram/maqam.js';
@@ -18,11 +18,12 @@ import { build as mataf } from './masjid-al-haram/mataf.js';
 import { unseen } from './masjid-al-haram/unseen.js';
 import { build as ottoman } from './masjid-al-haram/ottoman.js';
 import { build as ring, G0, ROOF } from './masjid-al-haram/ring.js';
-import { build as minarets } from './masjid-al-haram/minarets.js';
-import { build as city } from './masjid-al-haram/city.js';
+import { greyMarble } from './masjid-al-haram/gates/materials.js';
+import { buildSteps as minaretsSteps } from './masjid-al-haram/minarets.js';
+import { buildSteps as citySteps } from './masjid-al-haram/city.js';
 import { build as pilgrims } from './masjid-al-haram/pilgrims.js';
 import { build as tawafNear } from './masjid-al-haram/tawaf-near.js';
-import { buildSections, mergeLevels } from './masjid-al-haram/sections.js';
+import { buildSectionsSteps, mergeLevels } from './masjid-al-haram/sections.js';
 import { BOUNDS } from './masjid-al-haram/gates/bounds.js';
 import { frames } from './masjid-al-haram/path.js';
 import { RING, KAABA, HIJR } from './masjid-al-haram/plan.js';
@@ -31,18 +32,18 @@ const toWorld = ([x, y, z]) => new Vector3(x, y, z).applyAxisAngle(new Vector3(0
 const CAM = { pos: toWorld(CAM_LOCAL.pos), look: toWorld(CAM_LOCAL.look), fov: 50 };
 const HEADING = (() => { const d = CAM.look.clone().sub(CAM.pos); return (Math.atan2(d.x, -d.z) * 180 / Math.PI + 360) % 360; })();
 
-function build(ctx) {
-  const t0 = performance.now();
+function* build(ctx) {
+  const t0 = performance.now(); yield;
   const { scene, renderer, lights } = ctx;
   scene.fog = new FogExp2(ctx.col.sky3.clone(), 0.00028);
   ctx.camera.far = 14000;
   const sunDir = new Vector3(-0.5, 0.75, 0.3).normalize();
-  const M = materials(renderer, sunDir);
+  const M = yield* materialsSteps(renderer, sunDir); yield;
   const root = new Group(); root.rotation.y = ROT; scene.add(root);
-  const K = kaaba(M), H = hijr(M), Q = maqam(M), F = mataf(M), O = ottoman(M), R = ring(M), MN = minarets(M), C = city(M);
+  const K = kaaba(M); yield; const H = hijr(M); yield; const Q = maqam(M); const F = mataf(M); const O = ottoman(M); yield; const R = ring(M); yield; yield* greyMarble.ahead(); const MN = yield* minaretsSteps(M); yield; const C = yield* citySteps(M); yield;
   root.add(K, H, Q, F.group, O, R, MN, C);
   // the sections beyond the mataf ring (halls, gates and plazas, the Mas'a, inside the Kaaba): sections.js
-  const SEC = buildSections(M, ctx); for (const s of SEC) if (s.group) root.add(s.group);
+  const SEC = yield* buildSectionsSteps(M, ctx); yield; for (const s of SEC) if (s.group) root.add(s.group);
   // people standing and sitting still: under the Ottoman arcade, on the expansion's first floor and roof
   const still = [], rr = (s => () => (s = (s * 16807) % 2147483647) / 2147483647)(9);
   for (const f of frames(1.5, 1.1)) if (rr() < 0.55) still.push([f.x + f.nx * rr() * 7, f.z + f.nz * rr() * 7, f.ry + Math.PI + (rr() - 0.5), 0]);
@@ -54,7 +55,7 @@ function build(ctx) {
       if (w < 0.3) continue;
       still.push([(rr() * 2 - 1) * w, z, Math.PI + (rr() - 0.5) * 2, 0]);
     } }
-  const P = pilgrims(M, { count: 20000, still });
+  const P = pilgrims(M, { count: 20000, still }); yield;
   root.add(P.group);
   const NEAR = tawafNear(ctx); root.add(NEAR);
   const camLocal = new Vector3(), UPY = new Vector3(0, 1, 0), eye = toWorld(CAM_LOCAL.pos);

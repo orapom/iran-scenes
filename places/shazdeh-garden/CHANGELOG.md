@@ -2,6 +2,11 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-26: no standstill while it opens, the picture the same
+- **Changed:** the build goes in steps, with stops between its parts and inside the heavy ones (it was one piece), so the page stays alive meanwhile; nothing is built differently.
+- **Measured** (phone emulated, processor slowed four times, one run each): longest stop 3.8 to 0.39 s.
+- **Checked:** every shape and drawn sheet equal by checksum, old against new. Nothing new was built, so no review.
+
 ## 2026-12-22: the site map in three dimensions
 - **Changed:** `sitemap.js` only: the garden's terraces, side strips and channel at their own heights (1.36 m a wall, `layout.js`), tall slim trees along the axis and low ones in the groves, the pavilion's middle block and lower wings, the gatehouse, the ground behind the pavilion from the OpenStreetMap wall.
 - **Reviewed by:** own check, day and night, desktop and phone, five or more parts clicked. Codex: not asked (the map, not

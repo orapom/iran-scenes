@@ -2,6 +2,11 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-26: no standstill while it opens, the picture the same
+- **Changed:** the build goes in steps, with stops between its parts and inside the heavy ones (it was one piece), so the page stays alive meanwhile; nothing is built differently.
+- **Measured** (phone emulated, processor slowed four times, one run each): longest stop 1.9 to 0.49 s.
+- **Checked:** every shape and drawn sheet equal by checksum, old against new. Nothing new was built, so no review.
+
 ## 2026-12-22: pass 5, part B6-B8, dry light earth, the land round the field, a readable night, 6 ms
 - **Changed:** soil: dry, light and matt, the clods the same warm brown as the ground with paler tops, rounder and crumbly instead of faceted. Clothes: the bright specks along
   the outlines gone, the flower prints much smaller and quieter. Middle distance: earth banks of uneven width and height with heaps thrown up on them, plot edges no longer ruled, rows thick and thin

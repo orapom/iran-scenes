@@ -12,18 +12,18 @@
 // A section that loads late or heavily may build lazily inside update() once the eye comes near.
 import * as plan from './plan.js';
 import { build as halls } from './halls/index.js';
-import { build as gates } from './gates/index.js';
+import { build as gates, buildSteps as gatesSteps } from './gates/index.js';
 import { build as masa } from './masa/index.js';
 import { build as kaabaInside } from './kaaba-inside/index.js';
 
 export const SECTIONS = { halls, gates, masa, kaabaInside };
 
-export function buildSections(M, ctx) {
-  const out = [];
+export function* buildSectionsSteps(M, ctx) {
+  const out = []; yield;
   for (const [key, build] of Object.entries(SECTIONS)) {
-    const s = build({ M, ctx, plan }) || {};
+    const s = (key === 'gates' ? yield* gatesSteps({ M, ctx, plan }) : build({ M, ctx, plan })) || {};
     out.push({ key, group: s.group, ground: s.ground || [], solids: s.solids || [], levels: s.levels || [], update: s.update, applyColors: s.applyColors });
-  }
+   yield; } yield;
   return out;
 }
 

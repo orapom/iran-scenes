@@ -14,26 +14,28 @@ import { cityCells } from './land.js';
 import { MARKS } from './landmarks.js';
 import { shared, hazy } from './shared.js';
 import { rng } from '../../tex.js';
+import { through } from '../../through.js';
 
 export const meta = {
   id: 'pishkuh/city', name: { fa: 'شهر تربت حیدریه از دور', en: 'The city from afar' }, kind: 'building', place: 'pishkuh', made: 'code',
   size: { w: 9900, d: 8300, h: 160 }, sources: ['places/pishkuh/NOTES.md#city'], budget: { tris: 2200000 },
 };
 const B0 = 0, B1 = 118;         // bearings (compass degrees) of the city that can be seen from the park
-export function build(ctx) {
-  const { U } = shared(ctx), cells = cityCells(), { nx, nz, cell, x0, z0 } = CITY, r = rng(77), at = (i, j) => (i < 0 || j < 0 || i >= nx || j >= nz) ? 0 : cells[j * nx + i];
-  const seen = (x, z) => { const d = Math.hypot(x, z), b = Math.atan2(x, -z) * 180 / Math.PI; return d > 700 && d < 11000 && b > B0 && b < B1 && !(x < 860 && z > -790); };
-  const mark = (x, z) => { for (const m of MARKS) if (Math.abs(x - m.c[0]) < m.clear && Math.abs(z - m.c[1]) < m.clear) return true; return false; };
+export function build(...a) { return through(buildSteps(...a)); }
+export function* buildSteps(ctx) {
+  const { U } = shared(ctx); yield; const cells = cityCells(); yield; const { nx, nz, cell, x0, z0 } = CITY; const r = rng(77); yield; const at = (i, j) => (i < 0 || j < 0 || i >= nx || j >= nz) ? 0 : cells[j * nx + i]; yield;
+  const seen = (x, z) => { const d = Math.hypot(x, z), b = Math.atan2(x, -z) * 180 / Math.PI; return d > 700 && d < 11000 && b > B0 && b < B1 && !(x < 860 && z > -790); }; yield;
+  const mark = (x, z) => { for (const m of MARKS) if (Math.abs(x - m.c[0]) < m.clear && Math.abs(z - m.c[1]) < m.clear) return true; return false; }; yield;
   // local grid direction from the main streets around (their cells' spread), else the city's NNE grid
-  const memo = new Map(), angAt = (i, j) => {
+  const memo = new Map(); const angAt = (i, j) => {
     const key = (j >> 2) * 1000 + (i >> 2); if (memo.has(key)) return memo.get(key);
     let sxx = 0, szz = 0, sxz = 0, n = 0;
     for (let b = -9; b <= 9; b++) for (let a = -9; a <= 9; a++) if (at(i + a, j + b) === 3) { sxx += a * a; szz += b * b; sxz += a * b; n++; }
     const v = n < 6 ? 0.42 : 0.5 * Math.atan2(2 * sxz, sxx - szz); memo.set(key, v); return v;
-  };
-  const B = [], T = [], L = [];
-  const walls = ['#b79f82', '#b89e80', '#c9b496', '#d8cdb9', '#e4ded2', '#b39c83', '#bfa68a', '#d1bfa3', '#ece8df', '#ae9a86', '#c8bba8', '#a8937d', '#cbb08c', '#ddd3c2'].map((h) => new Color(h));
-  for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) {
+  }; yield;
+  const B = [], T = [], L = []; yield;
+  const walls = ['#b79f82', '#b89e80', '#c9b496', '#d8cdb9', '#e4ded2', '#b39c83', '#bfa68a', '#d1bfa3', '#ece8df', '#ae9a86', '#c8bba8', '#a8937d', '#cbb08c', '#ddd3c2'].map((h) => new Color(h)); yield;
+  for (let j = 0; j < nz; j++) { for (let i = 0; i < nx; i++) {
     const v = cells[j * nx + i]; if (!v) continue;
     const cx = x0 + (i + 0.5) * cell, cz = z0 + (j + 0.5) * cell; if (!seen(cx, cz) || mark(cx, cz)) continue;
     const d = Math.hypot(cx, cz);
@@ -55,12 +57,12 @@ export function build(ctx) {
     }
     if (r() < (main ? 0.3 : 0.2)) L.push([x + (r() - 0.5) * 15, y + 3.5 + r() * 3, z + (r() - 0.5) * 15, r() < 0.5 ? 1 : r() < 0.6 ? 0 : 2, 0.35 + r() * 0.35]);   // yard and lane lights
     if (r() < 0.2) { const [a, b] = off(w * 0.7, dd * 0.6); T.push([a, y, b, 3.5 + r() * 5, r()]); }
-  }
+  } yield; } yield;
 
   // ---- buildings: one instanced unit box, facades drawn in the shader
-  const g = new BoxGeometry(1, 1, 1); g.translate(0, 0.5, 0); g.setIndex([...g.index.array].filter((_, i) => i < 18 || i >= 24)); g.clearGroups();   // no undersides
-  const m = new MeshLambertMaterial();
-  const o = new Object3D(), root = new Group(), TX = Math.ceil(nx * cell / 1500), tile = (x, z) => Math.floor((z - z0) / 1500) * TX + Math.floor((x - x0) / 1500), tiles = [...new Set(B.concat(T.map((t) => ({ x: t[0], z: t[2] }))).map((b) => tile(b.x, b.z)))];
+  const g = new BoxGeometry(1, 1, 1); yield; g.translate(0, 0.5, 0); yield; g.setIndex([...g.index.array].filter((_, i) => i < 18 || i >= 24)); yield; g.clearGroups(); yield;   // no undersides
+  const m = new MeshLambertMaterial(); yield;
+  const o = new Object3D(); const root = new Group(); const TX = Math.ceil(nx * cell / 1500); yield; const tile = (x, z) => Math.floor((z - z0) / 1500) * TX + Math.floor((x - x0) / 1500); const tiles = [...new Set(B.concat(T.map((t) => ({ x: t[0], z: t[2] }))).map((b) => tile(b.x, b.z)))]; yield;
   // one draw for each 1.5 km square, so what is out of the frame is not drawn
   for (const q of tiles) {
     const L0 = B.filter((b) => tile(b.x, b.z) === q); if (!L0.length) continue;
@@ -70,7 +72,7 @@ export function build(ctx) {
       mesh.setMatrixAt(k, o.matrix); mesh.setColorAt(k, b.c); box.set([b.w, b.h + 1, b.d, b.seed + b.shop * 2], k * 4);
     });
     gq.setAttribute('aBox', new InstancedBufferAttribute(box, 4)); mesh.computeBoundingSphere(); mesh.castShadow = mesh.receiveShadow = false; root.add(mesh);
-  }
+   yield; } yield;
   m.onBeforeCompile = (sh) => {
     sh.uniforms.uNight = U.uNight; sh.uniforms.uLamps = U.uLamps;
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 aBox; varying vec3 vFc; varying vec4 vBox; varying float vDist;')
@@ -112,23 +114,23 @@ export function build(ctx) {
         }`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
         totalEmissiveRadiance += winGlow * uLamps;`);
-  };
-  hazy(m);
+  }; yield;
+  hazy(m); yield;
 
   // ---- trees of the gardens and boulevards: low crowns (two blobs each)
-  const tm = hazy(new MeshLambertMaterial()), trees = new Group(), tc = new Color(), greens = ['#4a5636', '#59653d', '#6a7348', '#3f4b30', '#757c50'].map((h) => new Color(h));
-  for (const [near, detail] of [[true, 1], [false, 0]]) for (const q of tiles) {
+  const tm = hazy(new MeshLambertMaterial()); yield; const trees = new Group(); const tc = new Color(); const greens = ['#4a5636', '#59653d', '#6a7348', '#3f4b30', '#757c50'].map((h) => new Color(h)); yield;
+  for (const [near, detail] of [[true, 1], [false, 0]]) { for (const q of tiles) {
     const tg = new IcosahedronGeometry(1, detail), p = tg.attributes.position; for (let i = 0; i < p.count; i++) { const k = 0.85 + 0.3 * Math.abs(Math.sin(p.getX(i) * 12.9 + p.getY(i) * 7.3 + p.getZ(i) * 5.1)), n = [p.getX(i), p.getY(i), p.getZ(i)]; p.setXYZ(i, n[0] * k, n[1] * k * 0.9 + 0.9, n[2] * k); tg.attributes.normal.setXYZ(i, ...n); }
     const list = T.filter((t) => (Math.hypot(t[0], t[2]) < 2300) === near && tile(t[0], t[2]) === q); if (!list.length) continue; const im = new InstancedMesh(tg, tm, list.length);
     list.forEach((t, k) => { const s = t[3] * 0.5; o.position.set(t[0], t[1] - curve(t[0], t[2]) + t[3] * 0.1, t[2]); o.rotation.set(0, t[4] * 6, 0); o.scale.set(s, t[3] * 0.44, s); o.updateMatrix(); im.setMatrixAt(k, o.matrix); im.setColorAt(k, tc.copy(greens[Math.floor(t[4] * 5) % 5])); });
     im.computeBoundingSphere(); trees.add(im);
-  }
+  } yield; } yield;
 
   // ---- night lights: points that keep a few pixels' size, dimming into the haze
-  const lp = new Float32Array(L.length * 3), lc = new Float32Array(L.length * 3), ls = new Float32Array(L.length);
-  const kinds = [new Color(1.0, 0.6, 0.24), new Color(0.92, 0.95, 1.0), new Color(1.0, 0.78, 0.5)];
-  L.forEach((l, k) => { lp.set([l[0], l[1] - curve(l[0], l[2]), l[2]], k * 3); const c = kinds[l[3]]; lc.set([c.r, c.g, c.b], k * 3); ls[k] = l[4] * (0.7 + r() * 0.6); });
-  const pg = new BufferGeometry(); pg.setAttribute('position', new Float32BufferAttribute(lp, 3)); pg.setAttribute('color', new Float32BufferAttribute(lc, 3)); pg.setAttribute('aSize', new Float32BufferAttribute(ls, 1));
+  const lp = new Float32Array(L.length * 3); const lc = new Float32Array(L.length * 3); const ls = new Float32Array(L.length); yield;
+  const kinds = [new Color(1.0, 0.6, 0.24), new Color(0.92, 0.95, 1.0), new Color(1.0, 0.78, 0.5)]; yield;
+  L.forEach((l, k) => { lp.set([l[0], l[1] - curve(l[0], l[2]), l[2]], k * 3); const c = kinds[l[3]]; lc.set([c.r, c.g, c.b], k * 3); ls[k] = l[4] * (0.7 + r() * 0.6); }); yield;
+  const pg = new BufferGeometry(); yield; pg.setAttribute('position', new Float32BufferAttribute(lp, 3)); yield; pg.setAttribute('color', new Float32BufferAttribute(lc, 3)); yield; pg.setAttribute('aSize', new Float32BufferAttribute(ls, 1)); yield;
   const pm = new ShaderMaterial({
     uniforms: { uOn: U.uLamps, uPx: U.uPx, uHaze: U.uHaze },
     vertexShader: `attribute float aSize; attribute vec3 color; varying vec3 vC; varying float vA; uniform float uPx; uniform float uHaze;
@@ -139,7 +141,7 @@ export function build(ctx) {
       void main() { vec2 p = gl_PointCoord * 2.0 - 1.0; float r = dot(p, p); if (r > 1.0) discard; float k = exp(-r * 4.0) + 0.35 * exp(-r * 1.2);
         gl_FragColor = vec4(vC * k * vA * uOn * 1.6, 1.0); }`,
     transparent: true, depthWrite: false, blending: AdditiveBlending,
-  });
-  const lights = new Points(pg, pm); lights.frustumCulled = false; lights.renderOrder = 5;
-  root.add(trees, lights); root.userData = { count: { buildings: B.length, trees: T.length, lights: L.length }, applyColors: () => { lights.visible = U.uLamps.value > 0.01; } }; return root;
+  }); yield;
+  const lights = new Points(pg, pm); yield; lights.frustumCulled = false; yield; lights.renderOrder = 5; yield;
+  root.add(trees, lights); yield; root.userData = { count: { buildings: B.length, trees: T.length, lights: L.length }, applyColors: () => { lights.visible = U.uLamps.value > 0.01; } }; yield; return root;
 }

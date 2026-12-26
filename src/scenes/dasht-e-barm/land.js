@@ -6,6 +6,7 @@
 import { BufferGeometry, Float32BufferAttribute, Uint32BufferAttribute, Mesh, MeshLambertMaterial, CanvasTexture, LinearFilter, MathUtils } from 'three';
 import { simplex2, fbm2, ridged, smooth } from './noise.js';
 import { U, addUniforms, hazeFrag, GLSL_NOISE, GLSL_SHADE } from './shade.js';
+import { through } from '../../through.js';
 
 const DEG = Math.PI / 180;
 
@@ -68,18 +69,18 @@ export function makeLand() {
 }
 
 // ------------------------------------------------------------------ a polar grid round the camera
-function polarGrid(r0, r1, NR, a0, a1, NA, fn, oz = 0) {
-  const pos = new Float32Array((NR + 1) * (NA + 1) * 3), idx = [];
+function* polarGridSteps(r0, r1, NR, a0, a1, NA, fn, oz = 0) {
+  const pos = new Float32Array((NR + 1) * (NA + 1) * 3); const idx = []; yield;
   for (let i = 0; i <= NR; i++) {
     const t = i / NR, r = r0 * Math.pow(r1 / r0, t);
     for (let j = 0; j <= NA; j++) {
       const a = a0 + (a1 - a0) * j / NA, x = Math.sin(a) * r, z = oz - Math.cos(a) * r, k = (i * (NA + 1) + j) * 3;
       pos[k] = x; pos[k + 1] = fn(x, z); pos[k + 2] = z;
     }
-  }
-  for (let i = 0; i < NR; i++) for (let j = 0; j < NA; j++) { const a = i * (NA + 1) + j, b = a + NA + 1; idx.push(a, a + 1, b, a + 1, b + 1, b); }
-  const g = new BufferGeometry(); g.setAttribute('position', new Float32BufferAttribute(pos, 3)); g.setIndex(new Uint32BufferAttribute(idx, 1));
-  g.computeVertexNormals(); return g;
+   yield; } yield;
+  for (let i = 0; i < NR; i++) { for (let j = 0; j < NA; j++) { const a = i * (NA + 1) + j, b = a + NA + 1; idx.push(a, a + 1, b, a + 1, b + 1, b); } yield; } yield;
+  const g = new BufferGeometry(); yield; g.setAttribute('position', new Float32BufferAttribute(pos, 3)); yield; g.setIndex(new Uint32BufferAttribute(idx, 1)); yield;
+  g.computeVertexNormals(); yield; return g;
 }
 
 // ------------------------------------------------------------------ baked oak shadows on the land
@@ -108,14 +109,15 @@ export function bakeShadows(trees, sunDir, box) {
 }
 
 // ------------------------------------------------------------------ the ground
-export function groundMesh(L, oz = 0) {
-  const g = polarGrid(0.25, 700 + oz, 280, -78 * DEG, 78 * DEG, 260, L.height, oz);
+export function groundMesh(...a) { return through(groundMeshSteps(...a)); }
+export function* groundMeshSteps(L, oz = 0) {
+  const g = yield* polarGridSteps(0.25, 700 + oz, 280, -78 * DEG, 78 * DEG, 260, L.height, oz);
   const p = g.attributes.position, n = p.count, at = new Float32Array(n * 3);
-  for (let i = 0; i < n; i++) { const x = p.getX(i), z = p.getZ(i); at[i * 3] = L.trackDist(x, z); at[i * 3 + 1] = L.poppy(x, z); at[i * 3 + 2] = L.mustard(x, z); }
+  for (let i = 0; i < n; i++) { if (!(i & 4095)) yield; const x = p.getX(i), z = p.getZ(i); at[i * 3] = L.trackDist(x, z); at[i * 3 + 1] = L.poppy(x, z); at[i * 3 + 2] = L.mustard(x, z); }
   g.setAttribute('aLand', new Float32BufferAttribute(at, 3));
   // the broad, slow variation of the meadow, worked out once per vertex (the fragment shader adds the fine grain)
   const nV = simplex2(91), bv = new Float32Array(n);
-  for (let i = 0; i < n; i++) { const x = p.getX(i), z = p.getZ(i); bv[i] = 0.5 + 0.5 * fbm2(nV, x * 0.03, z * 0.03, 4); }
+  for (let i = 0; i < n; i++) { if (!(i & 4095)) yield; const x = p.getX(i), z = p.getZ(i); bv[i] = 0.5 + 0.5 * fbm2(nV, x * 0.03, z * 0.03, 4); }
   const bb = new Float32Array(n); for (let i = 0; i < n; i++) bb[i] = L.bare(p.getX(i), p.getZ(i));
   g.setAttribute('aBroad', new Float32BufferAttribute(bv, 1)); g.setAttribute('aBare', new Float32BufferAttribute(bb, 1));
   const m = new MeshLambertMaterial();

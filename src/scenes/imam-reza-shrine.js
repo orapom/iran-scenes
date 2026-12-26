@@ -10,6 +10,7 @@ import { partHooks } from '../lib/part.js';
 import { BOUNDS, COURTS, DOORS, HALLS, MINARETS, NORTH, VIEW } from './imam-reza-shrine/plan.js';
 import { ROOMS } from './imam-reza-shrine/rooms.js';
 import { mats } from './imam-reza-shrine/kit/mats.js';
+import { goldTextures, marbleTextures } from './imam-reza-shrine/tex.js';
 import { courtyard } from './imam-reza-shrine/kit/court.js';
 import { hall } from './imam-reza-shrine/kit/hall.js';
 import { nearLamps } from './imam-reza-shrine/kit/chandelier.js';
@@ -51,16 +52,16 @@ const GATES = HALLS.map((H) => DOORS.filter((d) => onWall(d, H) && HALLS.filter(
 const through = (i, e) => e.y < 14 && GATES[i].some((d) => { const a = (d.ax === 'z' ? e.x - d.x : e.z - d.z) * d.out, b = Math.abs(d.ax === 'z' ? e.z - d.z : e.x - d.x); return a > 0 && a < (d.far ? 80 : 20) && b < a * 0.6 + d.w; });
 const HULL = { x0: -52, x1: 87, z0: -60, z1: -9 };      // the halls round the tomb, seen through one another's doors
 
-function build(ctx) {
-  const t0 = performance.now(), { scene, renderer, camera, lights } = ctx, q = new URLSearchParams(location.search), DEBUG = q.get('debug') === '1', T = [];
+function* build(ctx) {
+  const t0 = performance.now(); yield; const { scene, renderer, camera, lights } = ctx; const q = new URLSearchParams(location.search); const DEBUG = q.get('debug') === '1'; const T = [];
   scene.fog = new FogExp2(ctx.col.sky3.clone(), 0.0011); camera.near = 0.12; camera.far = 5000;
-  const K = mats(ctx), root = new Group(), P = {}, add = (k, f) => { const t = performance.now(), o = f(); root.add(o); T.push([k, Math.round(performance.now() - t)]); return o; }; root.name = 'imam-reza-shrine'; scene.add(root);
-  const hero = new Group(); hero.name = 'hero'; root.add(hero);
-  for (const [k, m] of Object.entries(HERO)) { P[k] = add(k, () => m.build(ctx)); hero.add(P[k]); }
+  const K = mats(ctx), root = new Group(), P = {}, add = (k, f) => { const t = performance.now(), o = f(); root.add(o); T.push([k, Math.round(performance.now() - t)]); return o; }; yield; root.name = 'imam-reza-shrine'; scene.add(root);
+  const hero = new Group(); hero.name = 'hero'; root.add(hero); yield* marbleTextures.ahead(1024); yield* goldTextures.ahead(1536);
+  for (const [k, m] of Object.entries(HERO)) { P[k] = add(k, () => m.build(ctx)); hero.add(P[k]); yield; }
   root.add(P.goldDome, P.minaret, P.lantern, P.roofRooms);
-  const courts = COURTS.map((C) => add(C.id, () => courtyard(ctx, C, { noPaving: C.id === 'enghelab' })));
-  const halls = HALLS.map((H) => add(H.id, () => hall(ctx, H)));
-  P.zarih = add('zarih', () => zarih.build(ctx)); P.domes = add('domes', () => domes.build(ctx)); P.fabric = add('fabric', () => fabric.build(ctx)); P.pilgrims = add('pilgrims', () => pilgrims.build(ctx));
+  const courts = []; for (const C of COURTS) { courts.push(add(C.id, () => courtyard(ctx, C, { noPaving: C.id === 'enghelab' }))); yield; }
+  const halls = []; for (const H of HALLS) { halls.push(add(H.id, () => hall(ctx, H))); yield; }
+  P.zarih = add('zarih', () => zarih.build(ctx)); yield; P.domes = add('domes', () => domes.build(ctx)); yield; P.fabric = add('fabric', () => fabric.build(ctx)); yield; P.pilgrims = add('pilgrims', () => pilgrims.build(ctx)); yield;
   const towers = []; for (const m of MINARETS) { if (m.look === 'gold') { const t = twin(P.minaret); t.position.set(m.x, 0, m.z + 15); towers.push(t); root.add(t); } else { const t = (m.look === 'goldtile' ? jomhouriMinaret(K, m) : minaretInto(K, m)); t.position.set(m.x, 0, m.z); towers.push(t); root.add(t); } }
 
   ctx.unmirrored = [...halls, P.fabric, P.pilgrims, P.zarih, P.visitors];   // left out of the wet paving's reflection

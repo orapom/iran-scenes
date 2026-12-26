@@ -22,7 +22,7 @@ import { plantingList } from './shazdeh-garden/planting.js';
 import { CAM, PAV, NB, WALLS, X, BIG, UP, COURT, bay, bayAt, sideX, level } from './shazdeh-garden/layout.js';
 import { POSTS } from './shazdeh-garden/lamps.js';
 import { POOL, CT } from './shazdeh-garden/gate-plan.js';
-import { makePeople } from '../lib/people.js';
+import { makePeople, peopleSteps } from '../lib/people.js';
 import { partHooks } from '../lib/part.js';
 
 // from r01: 4 m over the forecourt, looking 4 degrees up, 43 degrees across
@@ -40,12 +40,12 @@ function waterEdges() {
   return P;
 }
 
-function build(ctx) {
-  const t0 = performance.now(), { scene, renderer, lights } = ctx;
+function* build(ctx) {
+  const t0 = performance.now(); yield; const { scene, renderer, lights } = ctx;
   scene.fog = new FogExp2(ctx.col.sky3.clone(), 0.0012); ctx.camera.near = 0.3; ctx.camera.far = 40000;
-  const S = shared(ctx), lightDir = S.env.sunDir, PL = plantingList();
-  const T = terraces.build(ctx), TR = trees.build(ctx, PL), P = pavilion.build(ctx), Gt = gatehouse.build(ctx), Fr = front.build(ctx), M = mountains(S.noise);
-  const parts = [T, water.build(ctx), jets.build(ctx), beds.build(ctx), pots.build(ctx), lamps.build(ctx), boundary.build(ctx), TR, P, Gt, Fr];
+  const S = shared(ctx); yield; const lightDir = S.env.sunDir; const PL = plantingList();
+  const T = yield* terraces.buildSteps(ctx); yield; const TR = yield* trees.buildSteps(ctx, PL); yield; const P = pavilion.build(ctx); yield; const Gt = gatehouse.build(ctx); yield; const Fr = front.build(ctx); yield; const M = mountains(S.noise); yield;
+  const parts = [T, water.build(ctx), jets.build(ctx), beds.build(ctx), pots.build(ctx), lamps.build(ctx), boundary.build(ctx), TR, P, Gt, Fr]; yield;
   const WALL = parts[6];
   scene.add(...parts, M.mesh);
 
@@ -57,9 +57,9 @@ function build(ctx) {
     const x = i < 7 ? s * (3 + rr() * 18) : s * (k === 1 || k === NB ? 14.3 + rr() * 3 : rr() < 0.3 ? 2.9 + rr() * 0.8 : 7 + rr() * 3);
     pts.push({ x, y: level(z) + 0.01, z, rot: rr() < 0.5 ? Math.PI + (rr() - 0.5) * 0.7 : (rr() - 0.5) * 0.7 });
   }
-  const crowd = makePeople({ points: pts, palette: 'city', seed: 9, camera: VIEW.pos, still: ctx.STILL, lod: { near: 12, far: 45 }, ground: (x, z) => level(z) });
+  const crowd = yield* peopleSteps({ points: pts, palette: 'city', seed: 9, camera: VIEW.pos, still: ctx.STILL, lod: { near: 12, far: 45 }, ground: (x, z) => level(z) });
   // and a few standing before the gate (r86)
-  const by = Array.from({ length: 9 }, (_, i) => ({ x: (rr() - 0.5) * 17, y: i < 5 ? 0.01 : CT.y1 + 0.01, z: i < 5 ? 20 + rr() * 5 : 38.4 + rr() * 1.6, rot: rr() * 6.28 }));
+  const by = Array.from({ length: 9 }, (_, i) => ({ x: (rr() - 0.5) * 17, y: i < 5 ? 0.01 : CT.y1 + 0.01, z: i < 5 ? 20 + rr() * 5 : 38.4 + rr() * 1.6, rot: rr() * 6.28 })); yield;
   const callers = makePeople({ points: by, palette: 'city', seed: 21, move: false, camera: VIEW.pos, still: ctx.STILL, lod: { near: 12, far: 45 }, ground: (x, z) => (z > CT.z0 ? CT.y1 : 0) });
   scene.add(crowd.group, callers.group);
 

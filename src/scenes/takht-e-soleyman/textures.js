@@ -5,6 +5,7 @@
 // brick(): a 2 m tile of fired brick (27 x 7 cm faces, 8 cm courses), same channels; stretched it serves as ashlar.
 import { DataTexture, RepeatWrapping, LinearMipmapLinearFilter, LinearFilter, RGBAFormat, UnsignedByteType, NoColorSpace } from 'three';
 import { noise2, fbm, rng } from '../../tex.js';
+import { through } from '../../through.js';
 
 function dataTex(px, S) {
   const t = new DataTexture(px, S, S, RGBAFormat, UnsignedByteType);
@@ -23,15 +24,16 @@ function normalMap(H, S, k) {
   return dataTex(nm, S);
 }
 
-export function detailTextures(S = 512) {
-  const n1 = noise2(101, 64), n2 = noise2(202, 32), n3 = noise2(303, 16), n4 = noise2(404, 128), r = rng(55);
-  const R = new Float32Array(S * S), G = new Float32Array(S * S), B = new Float32Array(S * S), A = new Float32Array(S * S);
-  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
+export function detailTextures(...a) { return through(detailTexturesSteps(...a)); }
+export function* detailTexturesSteps(S = 512) {
+  const n1 = noise2(101, 64); yield; const n2 = noise2(202, 32); yield; const n3 = noise2(303, 16); yield; const n4 = noise2(404, 128); yield; const r = rng(55); yield;
+  const R = new Float32Array(S * S); const G = new Float32Array(S * S); const B = new Float32Array(S * S); const A = new Float32Array(S * S); yield;
+  for (let y = 0; y < S; y++) { for (let x = 0; x < S; x++) {
     const u = x / S, v = y / S, i = y * S + x;
     R[i] = fbm(n1, u * 64, v * 64, 4);
     G[i] = fbm(n2, u * 32, v * 4, 4) * 0.7 + fbm(n4, u * 128, v * 16, 2) * 0.3;
     A[i] = fbm(n3, u * 16, v * 16, 4);
-  }
+  } yield; } yield;
   for (let k = 0; k < 7000; k++) {
     const cx = r() * S, cy = r() * S, rad = 0.7 + r() * 1.5, val = 0.5 + r() * 0.5;
     for (let dy = -3; dy <= 3; dy++) for (let dx = -3; dx <= 3; dx++) {
@@ -39,15 +41,15 @@ export function detailTextures(S = 512) {
       const x = ((Math.floor(cx) + dx) % S + S) % S, y = ((Math.floor(cy) + dy) % S + S) % S, i = y * S + x;
       B[i] = Math.max(B[i], val * (1 - d * d));
     }
-  }
-  const px = new Uint8Array(S * S * 4);
-  const norm = (a) => { let lo = 1e9, hi = -1e9; for (const v of a) { lo = Math.min(lo, v); hi = Math.max(hi, v); } return (v) => (v - lo) / (hi - lo); };
-  const nr = norm(R), ng = norm(G), na = norm(A);
-  const H = new Float32Array(S * S);
+   if (!(k & 4095)) yield; } yield;
+  const px = new Uint8Array(S * S * 4); yield;
+  const norm = (a) => { let lo = 1e9, hi = -1e9; for (const v of a) { lo = Math.min(lo, v); hi = Math.max(hi, v); } return (v) => (v - lo) / (hi - lo); }; yield;
+  const nr = norm(R); yield; const ng = norm(G); yield; const na = norm(A); yield;
+  const H = new Float32Array(S * S); yield;
   for (let i = 0; i < S * S; i++) {
     px[i * 4] = nr(R[i]) * 255; px[i * 4 + 1] = ng(G[i]) * 255; px[i * 4 + 2] = B[i] * 255; px[i * 4 + 3] = na(A[i]) * 255;
     H[i] = R[i] + A[i] * 0.5 + B[i] * 0.04;
-  }
+   if (!(i & 4095)) yield; } yield;
   return { detail: dataTex(px, S), normal: normalMap(H, S, 9) };
 }
 
@@ -100,13 +102,13 @@ function masonryTile(seed, S, M, { lo, hi, lenLo, lenHi, gap, dome, wobble, regu
 
 // a tile of rubble masonry as the ruins show it close up (NOTES.md, "Masonry"): rounded field stones of every size,
 // 10-45 cm, packed in rough courses, in thick lime and mud mortar weathered back between them. Same channels.
-function rubbleTile(seed, S, M, cw, ch) {
-  const r = rng(seed), nx = Math.round(M / cw), ny = Math.round(M / ch), C = [];
-  for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++)
-    C.push([(i + 0.5 + (j % 2) * 0.5 + (r() - 0.5) * 0.75) / nx, (j + 0.5 + (r() - 0.5) * 0.6) / ny, r(), r(), r() < 0.16 ? 0.35 : r() * 0.16, 0.75 + r() * 0.5]);
-  const nF = noise2(seed + 2, 128), nW = noise2(seed + 1, 64);
-  const px = new Uint8Array(S * S * 4), H = new Float32Array(S * S);
-  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
+function* rubbleTileSteps(seed, S, M, cw, ch) {
+  const r = rng(seed); yield; const nx = Math.round(M / cw); yield; const ny = Math.round(M / ch); yield; const C = []; yield;
+  for (let j = 0; j < ny; j++) { for (let i = 0; i < nx; i++)
+    C.push([(i + 0.5 + (j % 2) * 0.5 + (r() - 0.5) * 0.75) / nx, (j + 0.5 + (r() - 0.5) * 0.6) / ny, r(), r(), r() < 0.16 ? 0.35 : r() * 0.16, 0.75 + r() * 0.5]); yield; } yield;
+  const nF = noise2(seed + 2, 128); yield; const nW = noise2(seed + 1, 64); yield;
+  const px = new Uint8Array(S * S * 4); const H = new Float32Array(S * S); yield;
+  for (let y = 0; y < S; y++) { for (let x = 0; x < S; x++) {
     const fine = fbm(nF, x / S * 128, y / S * 128, 3), w1 = fbm(nW, x / S * 64, y / S * 64, 2) - 0.5, w2 = fbm(nW, x / S * 64 + 9, y / S * 64 + 5, 2) - 0.5;
     const u = x / S * nx + w1 * 0.35, v = y / S * ny + w2 * 0.35, jc = Math.floor(v), ic = Math.floor(u);
     let d1 = 9, d2 = 9, b = C[0];
@@ -121,10 +123,11 @@ function rubbleTile(seed, S, M, cw, ch) {
     const h = st * (0.45 + 0.5 * dome + (b[2] - 0.5) * 0.25) + (fine - 0.5) * 0.45, i = (y * S + x) * 4;
     px[i] = Math.min(255, Math.max(0, (b[2] * 0.7 + fine * 0.5) * 255)); px[i + 1] = (1 - st) * 255; px[i + 2] = b[3] * 255; px[i + 3] = Math.min(255, Math.max(0, h * 230));
     H[y * S + x] = h;
-  }
+  } yield; } yield;
   return { map: dataTex(px, S), normal: normalMap(H, S, S / M * 0.013) };
 }
 
 export const MASONRY_M = 4.2, BRICK_M = 2;
-export function masonry() { return rubbleTile(4242, 512, MASONRY_M, 0.247, 0.183); }
+export function masonry() { return through(masonrySteps()); }
+export function masonrySteps() { return rubbleTileSteps(4242, 512, MASONRY_M, 0.247, 0.183); }
 export function brick() { return masonryTile(777, 512, BRICK_M, { lo: 0.08, hi: 0.08, lenLo: 0.286, lenHi: 0.286, gap: 0.011, dome: 0.25, wobble: 0.014, regular: true }); }

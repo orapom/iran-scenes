@@ -6,6 +6,11 @@ One entry per round of work, newest first. Add the entry in the same commit as t
 - **Changed:** glow, roughness and relief stood in pictures of four channels of which one or two are read; now only those are kept (`RedFormat`, `RGFormat`). Textures on the emulated phone 230 to 194 MB, at most 266 to 229.
 - **Checked:** the same views of both versions point by point, phone by day and desktop by night, six each: equal but for birds. Nothing new was built, so no review.
 
+## 2026-12-26: no standstill while it opens, the picture the same
+- **Changed:** the build goes in steps, with stops between its parts and inside the heavy ones (it was one piece), so the page stays alive meanwhile; nothing is built differently.
+- **Measured** (phone emulated, processor slowed four times, one run each): longest stop 1.7 to 0.49 s.
+- **Checked:** every shape and drawn sheet equal by checksum, old against new. Nothing new was built, so no review.
+
 ## 2026-12-24: the shadows go with the sun
 - The light that throws the shadows stands where the real sun stands at the clock's hour, by night the moon (`src/lib/sun-light.js`); between the last sun and the night the sky's own light opens a little. Before, it stood still at bearing 112, 35 up.
 - The scene opens on 2 April at 08:50, when the real sun stands just there. The view looks north, so the sun is no longer drawn turned round into the picture (`exact: 'sun'`): it stands behind the right shoulder, where the front is lit from.

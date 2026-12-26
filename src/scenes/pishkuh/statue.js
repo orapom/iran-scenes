@@ -4,6 +4,7 @@
 import { Group, Mesh, BufferGeometry, Float32BufferAttribute } from 'three';
 import { Kit } from './kit.js';
 import { shared } from './shared.js';
+import { readyAhead } from '../../through.js';
 
 export const meta = {
   id: 'pishkuh/climber', name: { fa: 'تندیس کوهنورد', en: 'The climber statue' }, kind: 'statue', place: 'pishkuh', made: 'code',
@@ -36,26 +37,28 @@ function field(p) {
   return d;
 }
 // surface nets over a box: one vertex per crossed cell, quads across crossed edges
-export function netMesh(f, lo, hi, s) {
-  const n = lo.map((v, i) => Math.ceil((hi[i] - v) / s) + 1), [nx, ny, nz] = n, V = new Float32Array(nx * ny * nz), at = (i, j, k) => (k * ny + j) * nx + i;
-  for (let k = 0; k < nz; k++) for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) V[at(i, j, k)] = f([lo[0] + i * s, lo[1] + j * s, lo[2] + k * s]);
-  const id = new Int32Array(nx * ny * nz).fill(-1), P = [], I = [];
-  for (let k = 0; k < nz - 1; k++) for (let j = 0; j < ny - 1; j++) for (let i = 0; i < nx - 1; i++) {
+export const netMesh = readyAhead(netMeshSteps);
+export function* netMeshSteps(f, lo, hi, s) {
+  const n = lo.map((v, i) => Math.ceil((hi[i] - v) / s) + 1); yield; const [nx, ny, nz] = n; const V = new Float32Array(nx * ny * nz); const at = (i, j, k) => (k * ny + j) * nx + i; yield;
+  for (let k = 0; k < nz; k++) { for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) V[at(i, j, k)] = f([lo[0] + i * s, lo[1] + j * s, lo[2] + k * s]); yield; } yield;
+  const id = new Int32Array(nx * ny * nz).fill(-1); yield; const P = []; const I = []; yield;
+  for (let k = 0; k < nz - 1; k++) { for (let j = 0; j < ny - 1; j++) for (let i = 0; i < nx - 1; i++) {
     let c = 0, x = 0, y = 0, z = 0; const e = (a, b, p, q) => { const u = V[a], v = V[b]; if ((u < 0) === (v < 0)) return; const t = u / (u - v); x += p[0] + (q[0] - p[0]) * t; y += p[1] + (q[1] - p[1]) * t; z += p[2] + (q[2] - p[2]) * t; c++; };
     for (let a = 0; a < 2; a++) for (let b = 0; b < 2; b++) { e(at(i, j + a, k + b), at(i + 1, j + a, k + b), [0, a, b], [1, a, b]); e(at(i + a, j, k + b), at(i + a, j + 1, k + b), [a, 0, b], [a, 1, b]); e(at(i + a, j + b, k), at(i + a, j + b, k + 1), [a, b, 0], [a, b, 1]); }
     if (c) { id[at(i, j, k)] = P.length / 3; P.push(lo[0] + (i + x / c) * s, lo[1] + (j + y / c) * s, lo[2] + (k + z / c) * s); }
-  }
-  for (let k = 1; k < nz - 1; k++) for (let j = 1; j < ny - 1; j++) for (let i = 1; i < nx - 1; i++) {
+  } yield; } yield;
+  for (let k = 1; k < nz - 1; k++) { for (let j = 1; j < ny - 1; j++) for (let i = 1; i < nx - 1; i++) {
     const v = V[at(i, j, k)] < 0, q = (b, c, d, e2, w) => { if (v === w) return; if (v) I.push(b, c, d, b, d, e2); else I.push(b, d, c, b, e2, d); };
     q(id[at(i, j - 1, k - 1)], id[at(i, j, k - 1)], id[at(i, j, k)], id[at(i, j - 1, k)], V[at(i + 1, j, k)] < 0);
     q(id[at(i - 1, j, k - 1)], id[at(i - 1, j, k)], id[at(i, j, k)], id[at(i, j, k - 1)], V[at(i, j + 1, k)] < 0);
     q(id[at(i - 1, j - 1, k)], id[at(i, j - 1, k)], id[at(i, j, k)], id[at(i - 1, j, k)], V[at(i, j, k + 1)] < 0);
-  }
-  const g = new BufferGeometry(); g.setAttribute('position', new Float32BufferAttribute(P, 3)); g.setIndex(I);
-  const N = [], e = s * 0.7; for (let i = 0; i < P.length; i += 3) { const p = [P[i], P[i + 1], P[i + 2]], d = [0, 1, 2].map((a) => { const q = p.slice(), r = p.slice(); q[a] += e; r[a] -= e; return f(q) - f(r); }), l = len(...d) || 1; N.push(d[0] / l, d[1] / l, d[2] / l); }
-  g.setAttribute('normal', new Float32BufferAttribute(N, 3)); g.setAttribute('color', new Float32BufferAttribute(P.map(() => 1), 3)); g.setAttribute('uv', new Float32BufferAttribute(new Float32Array(P.length / 3 * 2), 2)); return g;
+  } yield; } yield;
+  const g = new BufferGeometry(); yield; g.setAttribute('position', new Float32BufferAttribute(P, 3)); yield; g.setIndex(I); yield;
+  const N = [], e = s * 0.7; yield; for (let i = 0; i < P.length; i += 3) { const p = [P[i], P[i + 1], P[i + 2]], d = [0, 1, 2].map((a) => { const q = p.slice(), r = p.slice(); q[a] += e; r[a] -= e; return f(q) - f(r); }), l = len(...d) || 1; N.push(d[0] / l, d[1] / l, d[2] / l);  yield; } yield;
+  g.setAttribute('normal', new Float32BufferAttribute(N, 3)); yield; g.setAttribute('color', new Float32BufferAttribute(P.map(() => 1), 3)); yield; g.setAttribute('uv', new Float32BufferAttribute(new Float32Array(P.length / 3 * 2), 2)); yield; return g;
 }
+const BODY = [field, [-0.46, -0.03, -0.36], [0.46, 1.84, 0.42], 0.026]; export const ahead = () => netMesh.ahead(...BODY);
 export function build(ctx) {
-  const { M } = shared(ctx), g = new Group(), m = new Mesh(netMesh(field, [-0.46, -0.03, -0.36], [0.46, 1.84, 0.42], 0.026), M.bronze); m.scale.setScalar(1.92); m.castShadow = m.receiveShadow = true; g.add(m);
+  const { M } = shared(ctx), g = new Group(), m = new Mesh(netMesh(...BODY), M.bronze); m.scale.setScalar(1.92); m.castShadow = m.receiveShadow = true; g.add(m);
   const K = new Kit(); K.cyl('stone', -0.4, -0.7, 0, 0.85, 0.52, 0.71, 7, { rot: 0.4, smooth: false }); K.cyl('stone', 0.27, -0.7, -0.27, 0.72, 0.42, 1.03, 6, { rot: 0.9, smooth: false }); const b = K.group(M); g.add(b); return g;      // the rock under each foot
 }

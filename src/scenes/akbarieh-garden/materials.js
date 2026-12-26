@@ -307,8 +307,8 @@ function friezeMaterial() {
   return m;
 }
 
-export function materials({ noise2, rng }) {
-  let seed = 120;
+export function* materialsSteps({ noise2, rng }) {
+  let seed = 120; yield;
   const mapped = (name, sample, scale, size, extra) => {
     seed += 7;
     const mat = new MeshStandardMaterial({
@@ -317,43 +317,43 @@ export function materials({ noise2, rng }) {
     });
     mat.name = name;
     return mat;
-  };
+  }; yield;
   const solid = (name, color, extra) => new MeshStandardMaterial({
     name, color, vertexColors: true, roughness: 0.85, ...extra,
-  });
-  const relief = { normalScale: new Vector2(0.8, 0.8) };
-  const brick = wallWeather(mapped('Buff fired stretcher brick', bricks(false, 0.58), 2.56, 512, relief));
-  const bond = wallWeather(mapped('Interlocking diagonal brick panels', bricks(true, 0.68), 2.85, 512, relief));
-  const cobble = groundWash(mapped('Rounded river cobbles and recessed joints', cobbles, 1.85, 512, { normalScale: new Vector2(0.55, 0.55) }));
-  const stone = mapped('Buff limestone coping', plain(0xc6b7a1, 0.81, 0.23), 1.7, 128);
-  const liner = mapped('Blue painted plaster at the wet line', plain(0x2a8fc2, 0.73, 0.16), 1.5, 128);
-  const path = mapped('Pale walkway flagstone', plain(0xbdb3a3, 0.78, 0.12), 2, 128);
-  const plaster = mapped('Lime-plastered vaults', limewash, 3.1, 256, { normalScale: new Vector2(0.3, 0.3) });
-  const coolVault = plaster.clone();
-  const warmVault = plaster.clone();
-  const wingVault = plaster.clone();
-  const galleryVault = plaster.clone();
+  }); yield;
+  const relief = { normalScale: new Vector2(0.8, 0.8) }; yield;
+  const brick = wallWeather(mapped('Buff fired stretcher brick', bricks(false, 0.58), 2.56, 512, relief)); yield;
+  const bond = wallWeather(mapped('Interlocking diagonal brick panels', bricks(true, 0.68), 2.85, 512, relief)); yield;
+  const cobble = groundWash(mapped('Rounded river cobbles and recessed joints', cobbles, 1.85, 512, { normalScale: new Vector2(0.55, 0.55) })); yield;
+  const stone = mapped('Buff limestone coping', plain(0xc6b7a1, 0.81, 0.23), 1.7, 128); yield;
+  const liner = mapped('Blue painted plaster at the wet line', plain(0x2a8fc2, 0.73, 0.16), 1.5, 128); yield;
+  const path = mapped('Pale walkway flagstone', plain(0xbdb3a3, 0.78, 0.12), 2, 128); yield;
+  const plaster = mapped('Lime-plastered vaults', limewash, 3.1, 256, { normalScale: new Vector2(0.3, 0.3) }); yield;
+  const coolVault = plaster.clone(); yield;
+  const warmVault = plaster.clone(); yield;
+  const wingVault = plaster.clone(); yield;
+  const galleryVault = plaster.clone(); yield;
   for (const [mat, color] of [[coolVault, 0xadcce3], [warmVault, 0xf8d5a3], [wingVault, 0xe4eef7], [galleryVault, 0xf1f1ea]]) {
     mat.emissive.set(color);
     mat.emissiveMap = plaster.map;
     mat.emissiveIntensity = 0;
-  }
-  const clay = mapped('Weathered adobe and roof', plain(0x9f7958, 0.89, 0.3), 3.2, 128);
-  const soil = mapped('Dry irrigated garden soil', soilSample, 3.6, 256);
-  const bark = mapped('Fissured pine bark', barkSample, 1.45, 192);
-  const wood = mapped('Oiled dark door wood', plain(0x634031, 0.69, 1), 1.45, 128);
-  const boards = mapped('Herringbone pine boards', boardSample, 1.6, 256);
-  const rail = solid('Painted blue-grey steel lattice', 0x557d96, { roughness: 0.57, metalness: 0.18, side: DoubleSide });
-  const sprig = solid('Dry green stems and small leaves', 0x6f7e56, { side: DoubleSide });
-  const litter = solid('Dry pine needles on soil', 0xe4d1ad, { side: DoubleSide });
-  const dark = solid('Rear passage shadows', 0x18140f);
-  const plainGlass = solid('Unlit door glazing', 0x36332a, { roughness: 0.41 });
+   yield; } yield;
+  const clay = mapped('Weathered adobe and roof', plain(0x9f7958, 0.89, 0.3), 3.2, 128); yield;
+  const soil = mapped('Dry irrigated garden soil', soilSample, 3.6, 256); yield;
+  const bark = mapped('Fissured pine bark', barkSample, 1.45, 192); yield;
+  const wood = mapped('Oiled dark door wood', plain(0x634031, 0.69, 1), 1.45, 128); yield;
+  const boards = mapped('Herringbone pine boards', boardSample, 1.6, 256); yield;
+  const rail = solid('Painted blue-grey steel lattice', 0x557d96, { roughness: 0.57, metalness: 0.18, side: DoubleSide }); yield;
+  const sprig = solid('Dry green stems and small leaves', 0x6f7e56, { side: DoubleSide }); yield;
+  const litter = solid('Dry pine needles on soil', 0xe4d1ad, { side: DoubleSide }); yield;
+  const dark = solid('Rear passage shadows', 0x18140f); yield;
+  const plainGlass = solid('Unlit door glazing', 0x36332a, { roughness: 0.41 }); yield;
   const warmGlass = solid('Faint light behind selected wood casements', 0x463529, {
     emissive: 0xfec88d, emissiveIntensity: 0, roughness: 0.59,
-  });
+  }); yield;
   const glass = [0x37261d, 0x5a2518, 0x243c42, 0x303e2e].map((color, i) => solid('Colored sash glass', color, {
     emissive: new Color([0xffc674, 0xee442b, 0x69b9de, 0x6fa674][i]), emissiveIntensity: 0, roughness: 0.32,
-  }));
-  const frieze = friezeMaterial(); frieze.userData.ownUV = true;
+  })); yield;
+  const frieze = friezeMaterial(); yield; frieze.userData.ownUV = true; yield;
   return { boards, frieze, brick, bond, cobble, stone, liner, path, plaster, coolVault, warmVault, wingVault, galleryVault, clay, soil, bark, wood, rail, sprig, litter, dark, glass, plainGlass, warmGlass, solid };
 }

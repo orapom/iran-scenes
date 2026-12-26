@@ -9,7 +9,7 @@
 import { Vector3, Fog, Color, PerspectiveCamera, MathUtils, Group, Matrix4 } from 'three';
 import { noiseTexture } from './raffaello-wreck/noise.js';
 import { waterUniforms, seaSurface, meniscus, shafts, particles } from './raffaello-wreck/water.js';
-import { buildShip, FUNNELS } from './raffaello-wreck/ship.js';
+import { buildShipSteps, FUNNELS } from './raffaello-wreck/ship.js';
 import { seabed } from './raffaello-wreck/seabed.js';
 import { buoys } from './raffaello-wreck/buoys.js';
 import { life } from './raffaello-wreck/life.js';
@@ -24,19 +24,19 @@ const SKY = [-0.5, 0.78];   // nearer the middle than the corner, so the wide le
 export default {
   id: 'raffaello-wreck',
   label: { province: 'بوشهر', city: 'بوشهر', place: 'کشتی غرق‌شده رافائل' },
-  build(ctx) {
-    const { scene, camera, lights, STILL, renderer } = ctx;
+  *build(ctx) {
+    const { scene, camera, lights, STILL, renderer } = ctx; yield;
     scene.fog = new Fog(new Color(), 300, 3200);
     camera.near = 0.05; camera.far = 3200;
 
-    const noise = noiseTexture();
+    const noise = noiseTexture(); yield;
     const U = waterUniforms(noise);
     const sea = seaSurface(U), lip = meniscus(U), rays = shafts(U), motes = particles(U);
     scene.add(sea, lip, rays, motes);
 
-    const world = new Group(); world.matrixAutoUpdate = false; scene.add(world);
-    const ship = buildShip(ctx, U, LIE); world.add(ship.group);
-    const bed = seabed(U, ship, CAM); world.add(bed.group);
+    const world = new Group(); world.matrixAutoUpdate = false; scene.add(world); yield;
+    const ship = yield* buildShipSteps(ctx, U, LIE); yield; world.add(ship.group);
+    const bed = seabed(U, ship, CAM); yield; world.add(bed.group);
     const marks = buoys(ctx); scene.add(marks.group);
     const F = ship.world((FUNNELS[0] + FUNNELS[1]) / 2, 36, 0);
     const spots = {

@@ -20,19 +20,19 @@ import * as folk from './kandovan/folk.js';
 
 const SUN_NDC = [0.56, 0.86];
 
-function build(ctx) {
-  const { scene, renderer, lights, camera } = ctx, t0 = performance.now(), MK = {}; let tl = t0; const mk = (n) => { const t = performance.now(); MK[n] = Math.round(t - tl); tl = t; };
-  const T = heights(); mk('heights');
+function* build(ctx) {
+  const { scene, renderer, lights, camera } = ctx; yield; const t0 = performance.now(); const MK = {}; let tl = t0; const mk = (n) => { const t = performance.now(); MK[n] = Math.round(t - tl); tl = t; };
+  const T = heights(); yield; mk('heights');
   const eye = new Vector3(CAM.x, T.height(CAM.x, CAM.d) + CAM.up, -CAM.d), a = CAM.yaw * Math.PI / 180;
   const view = (yaw, pitch) => new Vector3(eye.x - Math.sin(yaw) * 200, eye.y + Math.tan(pitch) * 200, eye.z - Math.cos(yaw) * 200);
   const LOOK = view(a, 0.012), PHONE = view(a - 0.1, 0.05), cam = { pos: eye.clone(), look: LOOK.clone(), fov: CAM.fov };
   scene.fog.near = 260; scene.fog.far = 6500; camera.near = 0.15; camera.far = 6000; camera.updateProjectionMatrix();
 
   const env = { T, lamps: [] }, parts = [];
-  const put = (m, n) => { const o = m.build(ctx, env); scene.add(o); parts.push(o); mk(n); return o; };
-  const village = put(houses, 'houses');   // first: its lamps light the ground and the rock
-  const L = put(lanes, 'lanes'), C = put(niches, 'niches'), room = put(home, 'home'); village.userData.finish(); mk('houses2');
-  const ground = put(land, 'land'), rock = put(karan, 'karan'), stream = put(river, 'river'), wood = put(trees, 'trees'); put(stones, 'stones'); put(cars, 'cars'); put(folk, 'folk'); put(lampGlow, 'lights');
+  const put = function* (m, n) { const o = m.buildSteps ? yield* m.buildSteps(ctx, env) : m.build(ctx, env); scene.add(o); parts.push(o); mk(n); return o; };
+  const village = yield* put(houses, 'houses'); yield;   // first: its lamps light the ground and the rock
+  const L = yield* put(lanes, 'lanes'); yield; const C = yield* put(niches, 'niches'); yield; const room = yield* put(home, 'home'); yield; village.userData.finish(); yield; mk('houses2');
+  const ground = yield* put(land, 'land'); yield; const rock = yield* put(karan, 'karan'); yield; const stream = yield* put(river, 'river'); yield; const wood = yield* put(trees, 'trees'); yield; yield* put(stones, 'stones'); yield; yield* put(cars, 'cars'); yield* put(folk, 'folk'); yield; yield* put(lampGlow, 'lights');
 
   // the sun, with shadows drawn again only when it has moved
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = PCFShadowMap; renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = true;

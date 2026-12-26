@@ -8,6 +8,7 @@ import { Group, TorusGeometry, SphereGeometry, MeshStandardMaterial, Color } fro
 import { BEARING_X } from './plan.js';
 import { Kit, onWall, arch } from './gates/kit.js';
 import { gateMaterials, siteMats, hookNight } from './gates/materials.js';
+import { through } from '../../through.js';
 
 export const meta = {
   id: 'masjid-al-haram/minarets', name: { fa: 'مناره‌ها', en: 'The minarets' }, kind: 'building-part', place: 'masjid-al-haram', made: 'code',
@@ -67,17 +68,18 @@ export function minaret(kit, s) {
   kit.geo('gold', new TorusGeometry(L * 0.058, L * 0.013, 5, 16, Math.PI * 1.55).rotateZ(Math.PI * 0.725), '#fff', 0, y(0.928), 0);
 }
 
-export function build(ctx) {
-  const M = siteMats(ctx);
-  const G = new Group(); G.name = 'minarets';
+export function build(...a) { return through(buildSteps(...a)); }
+export function* buildSteps(ctx) {
+  const M = siteMats(ctx); yield;
+  const G = new Group(); yield; G.name = 'minarets'; yield;
   // the green of the upper galleries' glazing: grey-green by day, glowing green-white at night
-  const green = new MeshStandardMaterial({ color: 0x5f8a72, roughness: 0.35, metalness: 0.2, envMap: M.env.day, emissive: new Color(0.25, 1.0, 0.5), emissiveIntensity: 0 });
-  M.envMats.push(green); G.userData.green = green;
-  const mats = { ...gateMaterials(M), green };
+  const green = new MeshStandardMaterial({ color: 0x5f8a72, roughness: 0.35, metalness: 0.2, envMap: M.env.day, emissive: new Color(0.25, 1.0, 0.5), emissiveIntensity: 0 }); yield;
+  M.envMats.push(green); yield; G.userData.green = green; yield;
+  const mats = { ...gateMaterials(M), green }; yield;
   for (const [stage, list, name] of [[A, LOW, 'minaret'], [B, HIGH, 'minaret-high']]) {
     const k = new Kit(); minaret(k, stage);
     k.into(G, mats, { name, list: list.map(([x, z, a]) => { const t = a * Math.PI / 180; return onWall(x, z, Math.sin(t), Math.cos(t)); }) });
-  }
+   yield; } yield;
   if (ctx !== M) G.userData.applyColors = (col, night) => { green.emissiveIntensity = 1.4 * night; };
   return hookNight(G, ctx);
 }

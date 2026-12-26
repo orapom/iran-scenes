@@ -7,6 +7,7 @@ import {
   NoColorSpace, SRGBColorSpace,
 } from 'three';
 import { rng, noise2, fbm } from '../../tex.js';
+import { readyAhead } from '../../through.js';
 
 function dataTex(px, S, T = S, srgb = false) {
   const t = new DataTexture(px, S, T, RGBAFormat, UnsignedByteType);
@@ -45,11 +46,12 @@ export function noiseTexture(S = 256) {
 // Paving: big pale slabs of warm grey-buff stone laid in courses across the walk (0.6 m rows, 0.6-1.2 m long),
 // each its own shade, worn smooth, dusty joints, a few cracks, chips and darker damp patches. Spans PAVE_M metres.
 export const PAVE_M = 6;
-export function pavingTextures(seed = 77) {
-  const S = 1024, M = PAVE_M, P = S / M, r = rng(seed), R = (a, b) => a + r() * (b - a);
-  const ca = canvas(S), cd = canvas(S), a = ca.getContext('2d'), d = cd.getContext('2d');
-  a.fillStyle = '#a08d78'; a.fillRect(0, 0, S, S); d.fillStyle = 'rgb(0,210,40)'; d.fillRect(0, 0, S, S);
-  const rowH = 0.4;
+export const pavingTextures = readyAhead(pavingTexturesSteps);
+export function* pavingTexturesSteps(seed = 77) {
+  const S = 1024; const M = PAVE_M; const P = S / M; const r = rng(seed); yield; const R = (a, b) => a + r() * (b - a); yield;
+  const ca = canvas(S); yield; const cd = canvas(S); yield; const a = ca.getContext('2d'); yield; const d = cd.getContext('2d'); yield;
+  a.fillStyle = '#a08d78'; yield; a.fillRect(0, 0, S, S); yield; d.fillStyle = 'rgb(0,210,40)'; yield; d.fillRect(0, 0, S, S); yield;
+  const rowH = 0.4; yield;
   for (let j = 0; j < M / rowH; j++) {
     let x = -R(0, 0.9); const y = j * rowH;
     while (x < M) {
@@ -63,9 +65,9 @@ export function pavingTextures(seed = 77) {
       if (r() < 0.12) { a.strokeStyle = 'rgba(95,85,72,.5)'; a.lineWidth = 1.2; a.beginPath(); let cx = (x + R(0, w)) * P, cy = y * P; a.moveTo(cx, cy); for (let k = 0; k < 6; k++) { cx += R(-12, 12); cy += rowH * P / 6; a.lineTo(cx, cy); } a.stroke(); }
       x += w;
     }
-  }
-  for (let k = 0; k < 260; k++) { a.fillStyle = `rgba(110,98,80,${R(0.02, 0.06)})`; a.beginPath(); a.ellipse(R(0, S), R(0, S), R(10, 80), R(6, 40), R(0, 3), 0, 6.28); a.fill(); }
-  const map = ctex(ca, true), rough = ctex(cd, false), nrm = ctex(normalCanvas(cd, 2.0), false);
+   yield; } yield;
+  for (let k = 0; k < 260; k++) { a.fillStyle = `rgba(110,98,80,${R(0.02, 0.06)})`; a.beginPath(); a.ellipse(R(0, S), R(0, S), R(10, 80), R(6, 40), R(0, 3), 0, 6.28); a.fill();  yield; } yield;
+  const map = ctex(ca, true); yield; const rough = ctex(cd, false); yield; const nrm = ctex(normalCanvas(cd, 2.0), false); yield;
   return { map, roughnessMap: rough, normalMap: nrm };
 }
 
@@ -154,15 +156,16 @@ export function plasterTextures(S = 512, seed = 431) {
 // buff, ochre, pinkish brown and grey, each face flat with broken edges. A cell pattern (nearest and second nearest of
 // jittered, uneven seeds) gives the stones and their joints. RUB_M metres square.
 export const RUB_M = 2.6;
-export function rubbleTextures(S = 768, seed = 501) {
-  const N = 14, r = rng(seed), px = new Uint8Array(S * S * 4), h = new Float32Array(S * S);
-  const nB = noise2(seed + 2, 64), nC = noise2(seed + 3, 16), seeds = [];
-  const cols = [[150, 118, 86], [166, 134, 98], [138, 110, 88], [152, 128, 108], [176, 148, 114], [128, 104, 86], [146, 134, 120], [160, 120, 92], [120, 98, 80]];
-  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+export const rubbleTextures = readyAhead(rubbleTexturesSteps);
+export function* rubbleTexturesSteps(S = 768, seed = 501) {
+  const N = 14; const r = rng(seed); yield; const px = new Uint8Array(S * S * 4); const h = new Float32Array(S * S); yield;
+  const nB = noise2(seed + 2, 64); yield; const nC = noise2(seed + 3, 16); yield; const seeds = []; yield;
+  const cols = [[150, 118, 86], [166, 134, 98], [138, 110, 88], [152, 128, 108], [176, 148, 114], [128, 104, 86], [146, 134, 120], [160, 120, 92], [120, 98, 80]]; yield;
+  for (let j = 0; j < N; j++) { for (let i = 0; i < N; i++) {
     const c = cols[Math.floor(r() * cols.length)], L = 0.94 + r() * 0.24;
     seeds.push({ x: (i + (j % 2) * 0.5 + 0.12 + r() * 0.76) / N, y: (j + 0.12 + r() * 0.76) / N, w: 0.75 + r() * 0.6, c: c.map((v, i) => (v * 0.62 + [158, 130, 101][i] * 0.38) * L * 1.12), a: r() * 6.28, t: r() * 0.35 });
-  }
-  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
+  } yield; } yield;
+  for (let y = 0; y < S; y++) { for (let x = 0; x < S; x++) {
     const u0 = x / S, v0 = y / S, wob = fbm(nC, u0 * 16, v0 * 16, 3) - 0.5, wob2 = fbm(nC, u0 * 16 + 5, v0 * 16 + 9, 3) - 0.5;
     const u = u0 + wob * 0.035, v = v0 + wob2 * 0.035, ci = Math.floor(u * N), cj = Math.floor(v * N);
     let d1 = 9, d2 = 9, b = null, bx = 0, by = 0;
@@ -177,7 +180,7 @@ export function rubbleTextures(S = 768, seed = 501) {
     const L = (0.9 + 0.5 * fine) * (0.9 + 0.12 * edge) * (1 + face * 0.4), ml = 0.62 + 0.3 * fine;
     for (let c = 0; c < 3; c++) px[k + c] = Math.min(255, b.c[c] * L * 1.06 * m + [178, 152, 122][c] * ml * (1 - m));
     px[k + 3] = 255; h[y * S + x] = m * (0.55 + 0.45 * Math.sqrt(edge)) + face * m * 0.8 + (fine - 0.5) * 0.22;
-  }
+  } yield; } yield;
   return { map: dataTex(px, S, S, true), normalMap: dataTex(normalTex(h, S, 2.0), S) };
 }
 

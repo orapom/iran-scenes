@@ -7,6 +7,7 @@
 // - lawn: blades of grass on dark earth for the lawns under the trees.
 import { DataTexture, RepeatWrapping, LinearMipmapLinearFilter, LinearFilter, RGBAFormat, UnsignedByteType, NoColorSpace, SRGBColorSpace, CanvasTexture } from 'three';
 import { rng, noise2, fbm } from '../../tex.js';
+import { through } from '../../through.js';
 
 export function dataTex(px, S, T = S, srgb = false) {
   const t = new DataTexture(px, S, T, RGBAFormat, UnsignedByteType);
@@ -57,16 +58,17 @@ export function blockTone(r) {
 
 // Marble ashlar: the texture spans MARBLE_M metres square; 16 courses of 40 cm.
 export const MARBLE_M = 6.4;
-export function marbleTextures(S = 1024) {
-  const r = rng(1934), nA = noise2(71, 16), nB = noise2(72, 128), nV = noise2(73, 32), nD = noise2(74, 8);
-  const rows = 16, rh = S / rows, px = new Uint8Array(S * S * 4), h = new Float32Array(S * S);
-  const cuts = [], tones = [];
+export function marbleTextures(...a) { return through(marbleTexturesSteps(...a)); }
+export function* marbleTexturesSteps(S = 1024) {
+  const r = rng(1934); yield; const nA = noise2(71, 16); yield; const nB = noise2(72, 128); yield; const nV = noise2(73, 32); yield; const nD = noise2(74, 8); yield;
+  const rows = 16; const rh = S / rows; const px = new Uint8Array(S * S * 4); const h = new Float32Array(S * S); yield;
+  const cuts = [], tones = []; yield;
   for (let j = 0; j < rows; j++) {
     const c = []; let x = r() * 80;
     while (x < S + 40) { c.push(x); x += S * (0.08 + r() * 0.17); }
     cuts.push(c.map((v) => v % S).sort((a, b) => a - b));
     tones.push(Array.from({ length: c.length + 1 }, () => [...blockTone(r), r() * 10, r()]));
-  }
+   yield; } yield;
   for (let y = 0; y < S; y++) {
     const j = Math.floor(y / rh), fy = (y - j * rh) / rh, c = cuts[j];
     for (let x = 0; x < S; x++) {
@@ -97,7 +99,7 @@ export function marbleTextures(S = 1024) {
       px[k + 3] = (0.55 + (1 - m) * 0.35 + pit * 0.2 + (fine - 0.5) * 0.1) * 255;   // roughness: polished-ish faces
       h[y * S + x] = m * (0.85 + 0.15 * edge) - pit * 0.25 + (fine - 0.5) * 0.06;
     }
-  }
+   yield; } yield;
   return { map: dataTex(px, S, S, true), normalMap: dataTex(normalFromHeight(h, S, S, 1.4), S) };
 }
 

@@ -5,6 +5,7 @@
 //   (edges lift a little as the mud dries), A a normal-ish slope for the curl.
 import { DataTexture, RepeatWrapping, LinearMipmapLinearFilter, LinearFilter, RGBAFormat, UnsignedByteType, NoColorSpace } from 'three';
 import { noise2, fbm, rng } from '../../tex.js';
+import { readyAhead } from '../../through.js';
 
 function dataTex(px, S) {
   const t = new DataTexture(px, S, S, RGBAFormat, UnsignedByteType);
@@ -44,12 +45,13 @@ export function detailTextures(S = 512) {
 }
 
 // Voronoi plates: F2 - F1 gives the distance to the nearest crack; cracks are thin, a little wider where three meet.
-export function crackTexture(S = 512, cells = 15) {
-  const r = rng(808), pts = [];
-  for (let j = 0; j < cells; j++) for (let i = 0; i < cells; i++) pts.push([(i + 0.15 + r() * 0.7) / cells, (j + 0.15 + r() * 0.7) / cells, r()]);
-  const nn = noise2(77, 32);
-  const px = new Uint8Array(S * S * 4);
-  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
+export const crackTexture = readyAhead(crackTextureSteps);
+export function* crackTextureSteps(S = 512, cells = 15) {
+  const r = rng(808); yield; const pts = []; yield;
+  for (let j = 0; j < cells; j++) { for (let i = 0; i < cells; i++) pts.push([(i + 0.15 + r() * 0.7) / cells, (j + 0.15 + r() * 0.7) / cells, r()]); yield; } yield;
+  const nn = noise2(77, 32); yield;
+  const px = new Uint8Array(S * S * 4); yield;
+  for (let y = 0; y < S; y++) { for (let x = 0; x < S; x++) {
     // a little warp so the cracks wander
     const u = x / S + (fbm(nn, x / S * 32, y / S * 32, 2) - 0.5) * 0.012, v = y / S + (fbm(nn, x / S * 32 + 9, y / S * 32, 2) - 0.5) * 0.012;
     const ci = Math.floor(u * cells), cj = Math.floor(v * cells);
@@ -65,6 +67,6 @@ export function crackTexture(S = 512, cells = 15) {
     const curl = Math.max(0, 1 - e / 0.22);           // plates lift at their edges
     const i = (y * S + x) * 4;
     px[i] = crack * 255; px[i + 1] = tone * 255; px[i + 2] = curl * 255; px[i + 3] = Math.min(1, e * 2) * 255;
-  }
+  } yield; } yield;
   return dataTex(px, S);
 }

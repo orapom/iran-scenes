@@ -14,11 +14,11 @@ function tex(px, S, srgb) {
   return t;
 }
 
-export function steelTextures(S = 1024) {
-  const r = rng(41), nA = noise2(42, 16), nB = noise2(43, 64), nC = noise2(44, 256), nD = noise2(45, 32), nE = noise2(46, 4);
-  const N = S * S, h = new Float32Array(N), R = new Float32Array(N), Gc = new Float32Array(N), B = new Float32Array(N), rough = new Float32Array(N);
-  const mpx = 9.6 / S;   // metres per pixel
-  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
+export function* steelTexturesSteps(S = 1024) {
+  const r = rng(41); yield; const nA = noise2(42, 16); yield; const nB = noise2(43, 64); yield; const nC = noise2(44, 256); yield; const nD = noise2(45, 32); yield; const nE = noise2(46, 4); yield;
+  const N = S * S; const h = new Float32Array(N); const R = new Float32Array(N); const Gc = new Float32Array(N); const B = new Float32Array(N); const rough = new Float32Array(N); yield;
+  const mpx = 9.6 / S; yield;   // metres per pixel
+  for (let y = 0; y < S; y++) { for (let x = 0; x < S; x++) {
     const i = y * S + x, u = x / S, v = y / S;
     const big = fbm(nE, u * 4, v * 4, 3) * 0.65 + fbm(nA, u * 16, v * 16, 3) * 0.35, mid = fbm(nB, u * 64, v * 64, 3), fine = fbm(nC, u * 256, v * 256, 2), pat = fbm(nD, u * 32, v * 32, 4);
     // what covers the steel here: 0 rust showing, 1 turf and silt; coralline and paint in patches
@@ -37,16 +37,16 @@ export function steelTextures(S = 1024) {
     R[i] = cr * shade; Gc[i] = cg * shade; B[i] = cb * shade;
     h[i] = crust * (0.45 + fine * 0.7) + mid * 0.3 + coral * 0.3 - paint * 0.2;
     rough[i] = 0.75 + crust * 0.2 - paint * 0.2;
-  }
+  } yield; } yield;
   // the plating: horizontal seams between strakes, butt joints staggered strake by strake, weld beads raised a little
-  const strake = Math.round(2.4 / mpx), butt = Math.round(9.6 / mpx);
-  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
+  const strake = Math.round(2.4 / mpx); yield; const butt = Math.round(9.6 / mpx); yield;
+  for (let y = 0; y < S; y++) { for (let x = 0; x < S; x++) {
     const i = y * S + x, sy = y % strake, row = Math.floor(y / strake), bx = (x + (row % 2) * (butt / 2)) % butt;
     const seam = Math.min(sy, strake - sy), bseam = Math.min(bx, butt - bx);
     if (seam < 3) { h[i] += 0.04 * (1 - seam / 3); R[i] *= 0.95; Gc[i] *= 0.94; B[i] *= 0.95; }
     else if (seam < 7) h[i] -= 0.03;
     if (bseam < 3) { h[i] += 0.03 * (1 - bseam / 3); R[i] *= 0.96; Gc[i] *= 0.95; B[i] *= 0.96; }
-  }
+  } yield; } yield;
   // rust streaks running down from the seams (on the wreck "down" was once down the side: along -v)
   for (let k = 0; k < 260; k++) {
     const x0 = Math.floor(r() * S), y0 = Math.floor(r() * S), len = 20 + r() * 140, w = 2 + r() * 5, a = 0.15 + r() * 0.3;
@@ -54,7 +54,7 @@ export function steelTextures(S = 1024) {
       const x = (x0 + Math.round(dx) + S) % S, y = (y0 + s) % S, i = y * S + x, f = a * (1 - s / len) * (1 - Math.abs(dx) / (w + 1));
       R[i] += (0.45 - R[i]) * f; Gc[i] += (0.2 - Gc[i]) * f; B[i] += (0.08 - B[i]) * f;
     }
-  }
+   yield; } yield;
   // shells: barnacles (small cones), rock oysters (flat irregular discs, pale grey-purple), tube worms (short white lines)
   const blob = (cx, cy, rad, hh, cr, cg, cb, sq) => {
     for (let y = -rad; y <= rad; y++) for (let x = -rad; x <= rad; x++) {
@@ -63,34 +63,34 @@ export function steelTextures(S = 1024) {
       h[i] += hh * f; const m = Math.min(1, f * 2.5);
       R[i] += (cr - R[i]) * m; Gc[i] += (cg - Gc[i]) * m; B[i] += (cb - B[i]) * m; rough[i] = 0.6;
     }
-  };
+  }; yield;
   // barnacles: small, in clusters, grey-white; oysters: flat, irregular, grey-purple, the same tone as the crust
   for (let k = 0; k < 140; k++) {
     const cx = r() * S, cy = r() * S, n = 6 + Math.floor(r() * 30), spread = 8 + r() * 30;
     for (let j = 0; j < n; j++) { const x = Math.floor(cx + (r() - 0.5) * spread), y = Math.floor(cy + (r() - 0.5) * spread);
       const c = 0.46 + r() * 0.16; blob(x, y, 1 + Math.floor(r() * 3), 0.5, c, c * 0.96, c * 0.9, 1); }
-  }
+   yield; } yield;
   for (let k = 0; k < 260; k++) { const x = Math.floor(r() * S), y = Math.floor(r() * S); if (fbm(nA, x / S * 16, y / S * 16, 2) < 0.45) continue;
-    const c = 0.36 + r() * 0.14; blob(x, y, 5 + Math.floor(r() * 10), 0.7, c * 1.05, c * 0.9, c * 0.95, 0.5 + r() * 0.9); }
+    const c = 0.36 + r() * 0.14; blob(x, y, 5 + Math.floor(r() * 10), 0.7, c * 1.05, c * 0.9, c * 0.95, 0.5 + r() * 0.9);  yield; } yield;
   // sponges: dull orange, ochre and wine-red encrusting patches
   for (let k = 0; k < 24; k++) { const x = Math.floor(r() * S), y = Math.floor(r() * S), t = r();
     const [cr, cg, cb] = t < 0.4 ? [0.55, 0.4, 0.26] : t < 0.7 ? [0.52, 0.48, 0.32] : [0.42, 0.26, 0.24];
-    blob(x, y, 6 + Math.floor(r() * 18), 0.5, cr, cg, cb, 0.6 + r() * 0.8); }
+    blob(x, y, 6 + Math.floor(r() * 18), 0.5, cr, cg, cb, 0.6 + r() * 0.8);  yield; } yield;
   for (let k = 0; k < 220; k++) {
     let x = r() * S, y = r() * S; const a = r() * Math.PI * 2, L = 4 + r() * 12;
     for (let s = 0; s < L; s++) { const i = ((Math.floor(y) + S) % S) * S + ((Math.floor(x) + S) % S); R[i] = R[i] * 0.5 + 0.36; Gc[i] = Gc[i] * 0.5 + 0.35; B[i] = B[i] * 0.5 + 0.32; h[i] += 0.3; x += Math.cos(a); y += Math.sin(a); }
-  }
-  const alb = new Uint8ClampedArray(N * 4), nrm = new Uint8ClampedArray(N * 4), rgh = new Uint8ClampedArray(N * 4);
+   yield; } yield;
+  const alb = new Uint8ClampedArray(N * 4); const nrm = new Uint8ClampedArray(N * 4); const rgh = new Uint8ClampedArray(N * 4); yield;
   for (let i = 0; i < N; i++) {
     alb[i * 4] = Math.min(1, R[i]) * 255; alb[i * 4 + 1] = Math.min(1, Gc[i]) * 255; alb[i * 4 + 2] = Math.min(1, B[i]) * 255; alb[i * 4 + 3] = 255;
     const g = Math.min(1, Math.max(0, rough[i])) * 255; rgh[i * 4] = rgh[i * 4 + 1] = rgh[i * 4 + 2] = g; rgh[i * 4 + 3] = 255;
-  }
-  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
+   if (!(i & 4095)) yield; } yield;
+  for (let y = 0; y < S; y++) { for (let x = 0; x < S; x++) {
     const at = (xx, yy) => h[((yy + S) % S) * S + ((xx + S) % S)];
     const dx = (at(x + 1, y) - at(x - 1, y)) * 3.5, dy = (at(x, y + 1) - at(x, y - 1)) * 3.5;
     let nx = -dx, ny = dy, nz = 1; const l = Math.hypot(nx, ny, nz); const i = (y * S + x) * 4;
     nrm[i] = (nx / l * 0.5 + 0.5) * 255; nrm[i + 1] = (ny / l * 0.5 + 0.5) * 255; nrm[i + 2] = (nz / l * 0.5 + 0.5) * 255; nrm[i + 3] = 255;
-  }
+  } yield; } yield;
   return { map: tex(alb, S, true), normalMap: tex(nrm, S, false), roughnessMap: tex(rgh, S, false) };
 }
 

@@ -6,9 +6,9 @@
 // through the leaves and every shadow falls toward us. Modules live in ./dasht-e-barm/.
 import { Vector3, Color, DirectionalLight, FogExp2, MathUtils, AdditiveBlending, BasicShadowMap } from 'three';
 import { U } from './dasht-e-barm/shade.js';
-import { makeLand, groundMesh, bakeShadows } from './dasht-e-barm/land.js';
-import { oakStand } from './dasht-e-barm/oak.js';
-import { meadow } from './dasht-e-barm/meadow.js';
+import { makeLand, groundMeshSteps, bakeShadows } from './dasht-e-barm/land.js';
+import { oakStandSteps } from './dasht-e-barm/oak.js';
+import { meadowSteps } from './dasht-e-barm/meadow.js';
 import { farOaks } from './dasht-e-barm/far.js';
 import { rng } from '../tex.js';
 
@@ -25,8 +25,8 @@ const NEAR = [
   { crown: true, x: 2.5, z: -48, h: 8.0, w: 10.0, base: 2.2, stems: 1, trunkH: 2.5, r0: 0.34, lean: 17, shift: 0.22, oneSided: true, gnarl: 0.65, limbs: 4, clumps: 120, clumpR: [0.7, 1.15], sprigs: 1, fill: 45, leafScale: 1.2, seed: 303 },
 ];
 
-function build(ctx) {
-  const { scene, lights, renderer } = ctx;
+function* build(ctx) {
+  const { scene, lights, renderer } = ctx; yield;
   scene.fog = new FogExp2(ctx.col.sky3.clone(), 0.0002);
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = BasicShadowMap; renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = true;
   let frameNo = 0;
@@ -59,9 +59,9 @@ function build(ctx) {
     specs.push({ crown: true, x, z, y: L.height(x, z), h, w: h * (1.15 + r() * 0.35), base: 1.5 + r() * 0.8, stems: r() < 0.35 ? 2 : 1, trunkH: 1.2 + r() * 1.2, r0: 0.25 + r() * 0.1, lean: 3 + r() * 16, shift: r() * 0.25, oneSided: r() < 0.3,
       gnarl: 0.5, limbs: 3, clumps: 16 + Math.floor(r() * 8), clumpR: [1.1, 1.7], attract: 5, fill: 3.6, sprayScale: 3.6, coreShrink: 0.7, coreCap: 0.86, sprigs: 0, lod: 2, seed: 600 + i, rot: r() * 6.28, shadow: false, minWood: 0.09, step: 0.45 });
   }
-  const oaks = oakStand(specs);
+  const oaks = yield* oakStandSteps(specs); yield;
   scene.add(...oaks.meshes);
-  const far = farOaks(L);
+  const far = farOaks(L); yield;
   scene.add(...far);
 
   // shadows: the near and middle oaks into a shadow map (leaf by leaf, moving with the wind); every other tree baked
@@ -72,8 +72,8 @@ function build(ctx) {
   }
   bakeShadows(baked, U.uSunDir.value, { x0: -400, z0: -720, size: 800 });
 
-  scene.add(groundMesh(L, camZ));
-  const mead = meadow(L, { oz: camZ }); scene.add(mead);
+  scene.add(yield* groundMeshSteps(L, camZ)); yield;
+  const mead = yield* meadowSteps(L, { oz: camZ }); yield; scene.add(mead);
 
   const sun = new DirectionalLight(0xffffff, 3);
   sun.castShadow = true;

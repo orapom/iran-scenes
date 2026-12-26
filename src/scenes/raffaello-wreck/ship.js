@@ -10,7 +10,7 @@ import {
   Matrix4, Quaternion, Vector3, Euler, MathUtils, Shape, ExtrudeGeometry, PlaneGeometry, MeshStandardMaterial, DoubleSide, Color,
 } from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { steelTextures, shipSteel } from './steel.js';
+import { steelTexturesSteps, shipSteel } from './steel.js';
 import { underwater } from './water.js';
 import { rng } from '../../tex.js';
 import { growth } from './growth.js';
@@ -238,154 +238,154 @@ function splitHouses() {
   return out;
 }
 
-export function buildShip(ctx, U, place) {
-  const r = rng(1965);
-  const T = steelTextures();
+export function* buildShipSteps(ctx, U, place) {
+  const r = rng(1965); yield;
+  const T = yield* steelTexturesSteps(); yield;
   // what is left of the white paint shows in patches (strongest on the houses, which faced the weather least)
-  const hullMat = underwater(shipSteel(T, U, 'hull', { holes: 0.05, white: 0.7 }), U);
-  const houseMat = underwater(shipSteel(T, U, 'house', { holes: 0.16, white: 0.9 }), U);
-  const plainMat = underwater(shipSteel(T, U, 'plain', { holes: 0.08, white: 0.25, color: 0xcfc8b8, deck: true }), U);   // decks: silt and turf over the teak
-  const solidMat = underwater(shipSteel(T, U, 'plain', { white: 0.75 }), U);
-  const hoodMat = underwater(shipSteel(T, U, 'plain', { holes: 0.06, color: 0x1e1d1c, white: 0 }), U, { caustic: 0.5 });   // the hoods were black
-  const poolMat = underwater(shipSteel(T, U, 'plain', { color: 0xa9bcbc, white: 0.3 }), U);
-  const darkMat = underwater(new MeshStandardMaterial({ color: 0x141513, roughness: 1 }), U);
+  const hullMat = underwater(shipSteel(T, U, 'hull', { holes: 0.05, white: 0.7 }), U); yield;
+  const houseMat = underwater(shipSteel(T, U, 'house', { holes: 0.16, white: 0.9 }), U); yield;
+  const plainMat = underwater(shipSteel(T, U, 'plain', { holes: 0.08, white: 0.25, color: 0xcfc8b8, deck: true }), U); yield;   // decks: silt and turf over the teak
+  const solidMat = underwater(shipSteel(T, U, 'plain', { white: 0.75 }), U); yield;
+  const hoodMat = underwater(shipSteel(T, U, 'plain', { holes: 0.06, color: 0x1e1d1c, white: 0 }), U, { caustic: 0.5 }); yield;   // the hoods were black
+  const poolMat = underwater(shipSteel(T, U, 'plain', { color: 0xa9bcbc, white: 0.3 }), U); yield;
+  const darkMat = underwater(new MeshStandardMaterial({ color: 0x141513, roughness: 1 }), U); yield;
 
-  const ship = new Group(), aft = new Group(), fore = new Group();
-  fore.matrixAutoUpdate = false; fore.matrix.copy(FORE);
-  ship.add(aft, fore);
-  const part = (x) => (x > BRK ? fore : aft);
+  const ship = new Group(); const aft = new Group(); const fore = new Group(); yield;
+  fore.matrixAutoUpdate = false; yield; fore.matrix.copy(FORE); yield;
+  ship.add(aft, fore); yield;
+  const part = (x) => (x > BRK ? fore : aft); yield;
 
-  const xs = stations();
-  const xa = [...xs.filter((x) => x < BRK - GAP / 2), BRK - GAP / 2], xf = [BRK + GAP / 2, ...xs.filter((x) => x > BRK + GAP / 2)];
+  const xs = stations(); yield;
+  const xa = [...xs.filter((x) => x < BRK - GAP / 2), BRK - GAP / 2], xf = [BRK + GAP / 2, ...xs.filter((x) => x > BRK + GAP / 2)]; yield;
   for (const [g, X] of [[aft, xa], [fore, xf]]) {
     for (const s of [1, -1]) g.add(new Mesh(hullSide(s, X), hullMat));
     g.add(new Mesh(hullDeck(X), plainMat));
-  }
-  aft.add(new Mesh(stepWall(9, 14.6, 17.3), hullMat), new Mesh(stepWall(19, 17.3, 20), hullMat));
+   yield; } yield;
+  aft.add(new Mesh(stepWall(9, 14.6, 17.3), hullMat), new Mesh(stepWall(19, 17.3, 20), hullMat)); yield;
 
-  const houses = splitHouses();
+  const houses = splitHouses(); yield;
   for (const [x0, x1, w, y0, y1, rA, rF, f] of houses) {
     const h = house(x0, x1, w, y0, y1, rA, rF);
     warp(h.walls, 0.9);
     (f ? fore : aft).add(new Mesh(h.walls, houseMat), new Mesh(h.deck, plainMat));
-  }
+   yield; } yield;
 
   // the pool on the stern terrace: a basin 1.8 m deep sunk into the deck (the deck's own steel is cut away over it
   // in the shader), its coping, steps down at the forward end and a ladder, the tiles grey-blue under silt
   {
-    const x0 = 10.4, x1 = 17.4, w = 4.6, y = 17.3, dp = 1.8, t = 0.3;
+    const x0 = 10.4, x1 = 17.4, w = 4.6, y = 17.3, dp = 1.8, t = 0.3; yield;
     const walls = [
       new BoxGeometry(x1 - x0, dp, t).translate((x0 + x1) / 2, y - dp / 2, w),
       new BoxGeometry(x1 - x0, dp, t).translate((x0 + x1) / 2, y - dp / 2, -w),
       new BoxGeometry(t, dp, 2 * w).translate(x0, y - dp / 2, 0),
       new BoxGeometry(t, dp, 2 * w).translate(x1, y - dp / 2, 0),
-    ].map((g) => g.toNonIndexed());
-    const floor = new BoxGeometry(x1 - x0, 0.2, 2 * w).translate((x0 + x1) / 2, y - dp, 0).toNonIndexed();
-    aft.add(new Mesh(mergeGeometries([...walls, floor]), poolMat));
+    ].map((g) => g.toNonIndexed()); yield;
+    const floor = new BoxGeometry(x1 - x0, 0.2, 2 * w).translate((x0 + x1) / 2, y - dp, 0).toNonIndexed(); yield;
+    aft.add(new Mesh(mergeGeometries([...walls, floor]), poolMat)); yield;
     const coping = [
       new BoxGeometry(x1 - x0 + 1, 0.16, 0.5).translate((x0 + x1) / 2, y + 0.08, w + 0.25),
       new BoxGeometry(x1 - x0 + 1, 0.16, 0.5).translate((x0 + x1) / 2, y + 0.08, -w - 0.25),
       new BoxGeometry(0.5, 0.16, 2 * w).translate(x0 - 0.25, y + 0.08, 0),
       new BoxGeometry(0.5, 0.16, 2 * w).translate(x1 + 0.25, y + 0.08, 0),
-    ].map((g) => g.toNonIndexed());
-    for (let k = 0; k < 3; k++) coping.push(new BoxGeometry(0.45, 0.3, 3.2).translate(x1 - 0.4 - k * 0.45, y - 0.45 - k * 0.45, -2.2).toNonIndexed());
+    ].map((g) => g.toNonIndexed()); yield;
+    for (let k = 0; k < 3; k++) { coping.push(new BoxGeometry(0.45, 0.3, 3.2).translate(x1 - 0.4 - k * 0.45, y - 0.45 - k * 0.45, -2.2).toNonIndexed()); yield; } yield;
     // the ladder: two bent rails and rungs on the aft wall
-    for (const z of [2.1, 2.7]) coping.push(new CylinderGeometry(0.035, 0.035, 2.4, 6).translate(x0 + 0.3, y - 0.6, z).toNonIndexed(),
-      new CylinderGeometry(0.035, 0.035, 0.6, 6).rotateZ(Math.PI / 2).translate(x0 + 0.05, y + 0.55, z).toNonIndexed());
-    for (let k = 0; k < 4; k++) coping.push(new BoxGeometry(0.06, 0.05, 0.6).translate(x0 + 0.3, y - 1.5 + k * 0.4, 2.4).toNonIndexed());
-    aft.add(new Mesh(mergeGeometries(coping), solidMat));
-  }
+    for (const z of [2.1, 2.7]) { coping.push(new CylinderGeometry(0.035, 0.035, 2.4, 6).translate(x0 + 0.3, y - 0.6, z).toNonIndexed(),
+      new CylinderGeometry(0.035, 0.035, 0.6, 6).rotateZ(Math.PI / 2).translate(x0 + 0.05, y + 0.55, z).toNonIndexed()); yield; } yield;
+    for (let k = 0; k < 4; k++) { coping.push(new BoxGeometry(0.06, 0.05, 0.6).translate(x0 + 0.3, y - 1.5 + k * 0.4, 2.4).toNonIndexed()); yield; } yield;
+    aft.add(new Mesh(mergeGeometries(coping), solidMat)); yield;
+  } yield;
   // doors in the steps between the terraces, most of them gone: dark openings 1 m wide
   {
-    const dg = [];
-    for (const [x, y0] of [[9, 14.6], [19, 17.3]]) for (const z of [-6.5, -2.2, 2.2, 6.5]) dg.push(new BoxGeometry(0.12, 2.05, 1.0).translate(x + 0.04, y0 + 1.03, z).toNonIndexed());
-    aft.add(new Mesh(mergeGeometries(dg), darkMat));
-  }
+    const dg = []; yield;
+    for (const [x, y0] of [[9, 14.6], [19, 17.3]]) { for (const z of [-6.5, -2.2, 2.2, 6.5]) dg.push(new BoxGeometry(0.12, 2.05, 1.0).translate(x + 0.04, y0 + 1.03, z).toNonIndexed()); yield; } yield;
+    aft.add(new Mesh(mergeGeometries(dg), darkMat)); yield;
+  } yield;
 
   // funnels: solids, cage struts (instanced), hood
-  const strutGeo = new BoxGeometry(1, 1, 1);
-  const mats = [];
+  const strutGeo = new BoxGeometry(1, 1, 1); yield;
+  const mats = []; yield;
   FUNNELS.forEach((xc, k) => {
     const parts = funnelSolids(xc, SUN_DECK, k === 0 ? 1.6 : 0.5);
     const hood = parts.pop();
     aft.add(new Mesh(mergeGeometries(parts), solidMat), new Mesh(hood, hoodMat));
     mats.push(...cageStruts(xc, SUN_DECK, k === 0 ? 0.12 : 0.05, r));
-  });
-  const strutMat = underwater(shipSteel(T, U, 'plain', { color: 0xe0ddd4, white: 1.0 }), U);
-  const struts = new InstancedMesh(strutGeo, strutMat, mats.length);
-  mats.forEach((m, i) => struts.setMatrixAt(i, m)); aft.add(struts);
+  }); yield;
+  const strutMat = underwater(shipSteel(T, U, 'plain', { color: 0xe0ddd4, white: 1.0 }), U); yield;
+  const struts = new InstancedMesh(strutGeo, strutMat, mats.length); yield;
+  mats.forEach((m, i) => struts.setMatrixAt(i, m)); yield; aft.add(struts); yield;
 
   // under the stern: the rudder, and the starboard propeller on its shaft and A-bracket (the port one was taken off by
   // salvagers, as the reports say; only its bare shaft end remains)
   {
-    const rud = new BoxGeometry(6.2, 9.5, 0.9); rud.translate(22.5, 5.6, 0);
-    const parts = [rud.toNonIndexed()];
+    const rud = new BoxGeometry(6.2, 9.5, 0.9); yield; rud.translate(22.5, 5.6, 0); yield;
+    const parts = [rud.toNonIndexed()]; yield;
     for (const zs of [1, -1]) {
       const shaft = new CylinderGeometry(0.45, 0.45, 26, 10); shaft.rotateZ(Math.PI / 2); shaft.translate(42, 4.2, 6.8 * zs); parts.push(shaft.toNonIndexed());
       const strut = new BoxGeometry(0.5, 5, 0.6); strut.rotateX(zs * 0.6); strut.translate(31, 2.4, 5.4 * zs); parts.push(strut.toNonIndexed());
-    }
-    const hub = new CylinderGeometry(0.7, 1.0, 1.6, 12); hub.rotateZ(Math.PI / 2); hub.translate(28.6, 4.2, 6.8); parts.push(hub.toNonIndexed());
+     yield; } yield;
+    const hub = new CylinderGeometry(0.7, 1.0, 1.6, 12); yield; hub.rotateZ(Math.PI / 2); yield; hub.translate(28.6, 4.2, 6.8); yield; parts.push(hub.toNonIndexed()); yield;
     for (let k = 0; k < 4; k++) {   // blades 2.9 m long, twisted a little
       const b = new BoxGeometry(0.25, 2.9, 1.5); b.translate(0, 1.9, 0); b.rotateY(0.5); b.rotateX(k * Math.PI / 2 + 0.3); b.translate(28.6, 4.2, 6.8); parts.push(b.toNonIndexed());
-    }
-    aft.add(new Mesh(mergeGeometries(parts), solidMat));
-  }
+     yield; } yield;
+    aft.add(new Mesh(mergeGeometries(parts), solidMat)); yield;
+  } yield;
 
   // the aft mast, broken off a few metres up (the foremast lies on the seabed)
-  const mast = new CylinderGeometry(0.55, 0.7, 9, 12, 4, true); mast.translate(46, 28.1 + 4.5, 0);
-  aft.add(new Mesh(mast, solidMat));
+  const mast = new CylinderGeometry(0.55, 0.7, 9, 12, 4, true); yield; mast.translate(46, 28.1 + 4.5, 0); yield;
+  aft.add(new Mesh(mast, solidMat)); yield;
 
   // davits along the promenade house, the boats long gone; some torn off
-  const davit = new BoxGeometry(0.32, 3.4, 0.32); davit.translate(0, 1.7, 0);
-  const arm = new BoxGeometry(0.28, 0.28, 2.2); arm.translate(0, 3.4, 0.9);
-  const dGeo = mergeGeometries([davit.toNonIndexed(), arm.toNonIndexed()]);
-  const dav = { [aft.id]: [], [fore.id]: [] };
-  for (let x = 66; x < 196; x += 8.7) for (const s of [1, -1]) {
+  const davit = new BoxGeometry(0.32, 3.4, 0.32); yield; davit.translate(0, 1.7, 0); yield;
+  const arm = new BoxGeometry(0.28, 0.28, 2.2); yield; arm.translate(0, 3.4, 0.9); yield;
+  const dGeo = mergeGeometries([davit.toNonIndexed(), arm.toNonIndexed()]); yield;
+  const dav = { [aft.id]: [], [fore.id]: [] }; yield;
+  for (let x = 66; x < 196; x += 8.7) { for (const s of [1, -1]) {
     if (r() < 0.3) continue;
     dav[part(x).id].push(new Matrix4().compose(new Vector3(x, 25.4, s * 13.3), new Quaternion().setFromEuler(new Euler(0, s > 0 ? 0 : Math.PI, (r() - 0.5) * 0.3)), new Vector3(1, 1, 1)));
-  }
-  for (const g of [aft, fore]) { const L = dav[g.id]; const m = new InstancedMesh(dGeo, solidMat, L.length); L.forEach((M, i) => m.setMatrixAt(i, M)); g.add(m); }
+  } yield; } yield;
+  for (const g of [aft, fore]) { const L = dav[g.id]; const m = new InstancedMesh(dGeo, solidMat, L.length); L.forEach((M, i) => m.setMatrixAt(i, M)); g.add(m);  yield; } yield;
 
   // railings: posts along the deck edges of the terraces, half of them fallen
-  const post = new BoxGeometry(0.07, 1.05, 0.07); post.translate(0, 0.52, 0);
-  const rails = [];
-  const railAlong = (y, x0, x1, side, step) => { for (let x = x0; x < x1; x += step) { if (r() < 0.35) continue; const w = hw(x, y) - 0.3; rails.push(new Matrix4().compose(new Vector3(x, y, side * w), new Quaternion().setFromEuler(new Euler((r() - 0.5) * 0.5, 0, (r() - 0.5) * 0.5)), new Vector3(1, 1, 1))); } };
-  for (const s of [1, -1]) { railAlong(14.6, 2, 9, s, 1.4); railAlong(17.3, 9, 19, s, 1.4); railAlong(20.0, 19, 30, s, 1.4); }
-  const railMesh = new InstancedMesh(post, solidMat, rails.length); rails.forEach((m, i) => railMesh.setMatrixAt(i, m)); aft.add(railMesh);
+  const post = new BoxGeometry(0.07, 1.05, 0.07); yield; post.translate(0, 0.52, 0); yield;
+  const rails = []; yield;
+  const railAlong = (y, x0, x1, side, step) => { for (let x = x0; x < x1; x += step) { if (r() < 0.35) continue; const w = hw(x, y) - 0.3; rails.push(new Matrix4().compose(new Vector3(x, y, side * w), new Quaternion().setFromEuler(new Euler((r() - 0.5) * 0.5, 0, (r() - 0.5) * 0.5)), new Vector3(1, 1, 1))); } }; yield;
+  for (const s of [1, -1]) { railAlong(14.6, 2, 9, s, 1.4); railAlong(17.3, 9, 19, s, 1.4); railAlong(20.0, 19, 30, s, 1.4);  yield; } yield;
+  const railMesh = new InstancedMesh(post, solidMat, rails.length); yield; rails.forEach((m, i) => railMesh.setMatrixAt(i, m)); yield; aft.add(railMesh); yield;
   // the top rail: lengths of tube along each terrace's curved edge, broken and missing in places, some sagging
   {
-    const seg = [], tube = new BoxGeometry(1, 0.08, 0.08);
-    for (const [y, xa, xb] of [[14.6, 1.5, 9], [17.3, 9, 19], [20.0, 19, 30]]) for (const sg of [1, -1]) {
+    const seg = []; const tube = new BoxGeometry(1, 0.08, 0.08); yield;
+    for (const [y, xa, xb] of [[14.6, 1.5, 9], [17.3, 9, 19], [20.0, 19, 30]]) { for (const sg of [1, -1]) {
       for (let x = xa; x < xb - 0.2; x += 1.4) {
         if (r() < 0.3) continue;
         const xe = Math.min(xb, x + 1.4), a = new Vector3(x, y + 1.05, sg * (hw(x, y) - 0.3)), b = new Vector3(xe, y + 1.05 - (r() < 0.2 ? 0.5 : 0), sg * (hw(xe, y) - 0.3));
         const d = b.clone().sub(a), q = new Quaternion().setFromUnitVectors(new Vector3(1, 0, 0), d.clone().normalize());
         seg.push(new Matrix4().compose(a.clone().add(b).multiplyScalar(0.5), q, new Vector3(d.length(), 1, 1)));
       }
-    }
-    const m = new InstancedMesh(tube, solidMat, seg.length); seg.forEach((M, i) => m.setMatrixAt(i, M)); aft.add(m);
-  }
+    } yield; } yield;
+    const m = new InstancedMesh(tube, solidMat, seg.length); yield; seg.forEach((M, i) => m.setMatrixAt(i, M)); yield; aft.add(m); yield;
+  } yield;
 
   // what stood on her open decks and house tops: mushroom ventilators, skylights, deck lockers, bollards and the
   // mooring capstans on the stern terraces and the foredeck, the hatch coamings forward; many knocked flat or gone
   {
     const vent = mergeGeometries([new CylinderGeometry(0.32, 0.36, 1.3, 10, 1).translate(0, 0.65, 0).toNonIndexed(),
-      new CylinderGeometry(0.62, 0.4, 0.35, 12, 1).translate(0, 1.42, 0).toNonIndexed()]);
+      new CylinderGeometry(0.62, 0.4, 0.35, 12, 1).translate(0, 1.42, 0).toNonIndexed()]); yield;
     const sky = mergeGeometries([new BoxGeometry(3.2, 0.7, 2.0).translate(0, 0.35, 0).toNonIndexed(),
-      new BoxGeometry(3.2, 0.5, 1.4).rotateX(0.0).translate(0, 0.95, 0).toNonIndexed()]);
-    const locker = new BoxGeometry(1.8, 0.7, 0.7).translate(0, 0.35, 0);
+      new BoxGeometry(3.2, 0.5, 1.4).rotateX(0.0).translate(0, 0.95, 0).toNonIndexed()]); yield;
+    const locker = new BoxGeometry(1.8, 0.7, 0.7).translate(0, 0.35, 0); yield;
     const bollard = mergeGeometries([new CylinderGeometry(0.26, 0.3, 0.75, 10).translate(-0.45, 0.37, 0).toNonIndexed(),
-      new CylinderGeometry(0.26, 0.3, 0.75, 10).translate(0.45, 0.37, 0).toNonIndexed(), new BoxGeometry(1.6, 0.12, 0.7).translate(0, 0.06, 0).toNonIndexed()]);
+      new CylinderGeometry(0.26, 0.3, 0.75, 10).translate(0.45, 0.37, 0).toNonIndexed(), new BoxGeometry(1.6, 0.12, 0.7).translate(0, 0.06, 0).toNonIndexed()]); yield;
     const capstan = mergeGeometries([new CylinderGeometry(0.55, 0.75, 1.1, 14).translate(0, 0.55, 0).toNonIndexed(),
-      new CylinderGeometry(0.8, 0.8, 0.12, 14).translate(0, 1.15, 0).toNonIndexed(), new CylinderGeometry(1.0, 1.05, 0.25, 14).translate(0, 0.12, 0).toNonIndexed()]);
-    const hatch = new BoxGeometry(6.5, 0.8, 5.5).translate(0, 0.4, 0);
-    const put = { vent: {}, sky: {}, locker: {}, bollard: {}, capstan: {}, hatch: {} };
+      new CylinderGeometry(0.8, 0.8, 0.12, 14).translate(0, 1.15, 0).toNonIndexed(), new CylinderGeometry(1.0, 1.05, 0.25, 14).translate(0, 0.12, 0).toNonIndexed()]); yield;
+    const hatch = new BoxGeometry(6.5, 0.8, 5.5).translate(0, 0.4, 0); yield;
+    const put = { vent: {}, sky: {}, locker: {}, bollard: {}, capstan: {}, hatch: {} }; yield;
     const at = (kind, x, y, z, ry = 0, fallen = 0) => {
       const g = x > BRK ? 'f' : 'a';
       const q = new Quaternion().setFromEuler(new Euler(fallen ? (r() < 0.5 ? 1.4 : -1.4) : (r() - 0.5) * 0.12, ry, (r() - 0.5) * 0.12));
       (put[kind][g] ||= []).push(new Matrix4().compose(new Vector3(x, y, z), q, new Vector3(1, 1, 1)));
-    };
-    const nearFunnel = (x, z) => FUNNELS.some((xc) => Math.hypot(x - xc, z) < 9);
+    }; yield;
+    const nearFunnel = (x, z) => FUNNELS.some((xc) => Math.hypot(x - xc, z) < 9); yield;
     for (const [x0, x1, w, , y1] of HOUSES) {
       const top = y1 + 0.35, n = Math.round((x1 - x0) * w / 55);
       for (let k = 0; k < n; k++) {
@@ -394,58 +394,58 @@ export function buildShip(ctx, U, place) {
         const t = r();
         if (t < 0.5) at('vent', x, top, z, 0, r() < 0.25); else if (t < 0.7) at('sky', x, top, z * 0.5, 0); else at('locker', x, top, Math.sign(z) * (w - 1.2), 0, r() < 0.2);
       }
-    }
+     yield; } yield;
     // stern terraces: bollards along the rail, a capstan each side on the lowest terrace, lockers against the steps
     for (const s of [1, -1]) {
       for (const x of [3.5, 12.5, 23]) at('bollard', x, ytop(x), s * (hw(x, ytop(x)) - 1.6), Math.PI / 2 + (r() - 0.5) * 0.2);
       at('capstan', 5.2, 14.6, s * 5.5); at('locker', 8.0, 14.6, s * 9.5, Math.PI / 2); at('locker', 18.1, 17.3, s * 9.0, Math.PI / 2);
       at('vent', 6.5, 14.6, s * 2.2); 
-    }
+     yield; } yield;
     // the foredeck: windlass, capstans, bollards, two hatches
     for (const s of [1, -1]) {
       at('capstan', 258, ytop(258), s * 3.2); at('capstan', 246, ytop(246), s * 7.5);
       for (const x of [226, 240, 252]) at('bollard', x, ytop(x), s * (hw(x, ytop(x)) - 1.5), Math.PI / 2);
-    }
-    at('hatch', 222, ytop(222), 0); at('hatch', 234, ytop(234), 0);
-    const geos = { vent, sky, locker, bollard, capstan, hatch };
-    for (const [k, byG] of Object.entries(put)) for (const [g, list] of Object.entries(byG)) {
+     yield; } yield;
+    at('hatch', 222, ytop(222), 0); yield; at('hatch', 234, ytop(234), 0); yield;
+    const geos = { vent, sky, locker, bollard, capstan, hatch }; yield;
+    for (const [k, byG] of Object.entries(put)) { for (const [g, list] of Object.entries(byG)) {
       const m = new InstancedMesh(geos[k], k === 'sky' || k === 'hatch' ? plainMat : solidMat, list.length);
       list.forEach((M, i) => m.setMatrixAt(i, M)); (g === 'f' ? fore : aft).add(m);
-    }
-  }
+    } yield; } yield;
+  } yield;
 
   // ---------------------------------------------------------------- lay her down: heel, heading, depth
-  const root = new Group(); root.add(ship);
-  ship.rotation.order = 'YXZ';
-  ship.rotation.x = -MathUtils.degToRad(place.heel);    // heeled onto her port side
-  ship.rotation.y = MathUtils.degToRad(place.yaw);
-  ship.updateMatrixWorld(true);
+  const root = new Group(); yield; root.add(ship); yield;
+  ship.rotation.order = 'YXZ'; yield;
+  ship.rotation.x = -MathUtils.degToRad(place.heel); yield;    // heeled onto her port side
+  ship.rotation.y = MathUtils.degToRad(place.yaw); yield;
+  ship.updateMatrixWorld(true); yield;
   // place her keel amidships at the point asked, then lift or lower her so her highest steel is 7 m down
-  const mid = new Vector3(L / 2, 0, 0).applyMatrix4(ship.matrixWorld);
-  ship.position.set(place.x - mid.x, 0, place.z - mid.z);
-  ship.updateMatrixWorld(true);
-  let top = -1e9;
-  const v = new Vector3();
-  ship.traverse((o) => { if (o.isMesh && !o.isInstancedMesh) { const p = o.geometry.attributes.position; for (let i = 0; i < p.count; i += 5) { v.fromBufferAttribute(p, i).applyMatrix4(o.matrixWorld); top = Math.max(top, v.y); } } });
-  ship.position.y = place.top - top;
-  ship.updateMatrixWorld(true);
+  const mid = new Vector3(L / 2, 0, 0).applyMatrix4(ship.matrixWorld); yield;
+  ship.position.set(place.x - mid.x, 0, place.z - mid.z); yield;
+  ship.updateMatrixWorld(true); yield;
+  let top = -1e9; yield;
+  const v = new Vector3(); yield;
+  ship.traverse((o) => { if (o.isMesh && !o.isInstancedMesh) { const p = o.geometry.attributes.position; for (let i = 0; i < p.count; i += 5) { v.fromBufferAttribute(p, i).applyMatrix4(o.matrixWorld); top = Math.max(top, v.y); } } }); yield;
+  ship.position.y = place.top - top; yield;
+  ship.updateMatrixWorld(true); yield;
   // which way is down for her now, in ship coordinates (rust runs and silt follow it)
-  const downL = new Vector3(0, -1, 0).transformDirection(new Matrix4().extractRotation(ship.matrixWorld).invert());
-  for (const m of [hullMat, houseMat, plainMat, solidMat, hoodMat, poolMat, strutMat]) m.userData.down.value.copy(downL);
+  const downL = new Vector3(0, -1, 0).transformDirection(new Matrix4().extractRotation(ship.matrixWorld).invert()); yield;
+  for (const m of [hullMat, houseMat, plainMat, solidMat, hoodMat, poolMat, strutMat]) { m.userData.down.value.copy(downL); yield; } yield;
 
   // where growth gathers: along the deck edges, the hull's upper edge, the funnel rings and the hood rims (ship coords)
-  const anchors = [];
-  const fa = (a) => { if (a[0] <= BRK) return a; const p = new Vector3(a[0], a[1], a[2]).applyMatrix4(FORE), n = new Vector3(a[3], a[4], a[5]).transformDirection(FORE); return [p.x, p.y, p.z, n.x, n.y, n.z]; };
+  const anchors = []; yield;
+  const fa = (a) => { if (a[0] <= BRK) return a; const p = new Vector3(a[0], a[1], a[2]).applyMatrix4(FORE), n = new Vector3(a[3], a[4], a[5]).transformDirection(FORE); return [p.x, p.y, p.z, n.x, n.y, n.z]; }; yield;
   // on the house tops, along their edges (moved with the same sag as the walls, so they stay on the steel)
-  for (const [x0, x1, w, y0, y1, rA, rF] of houses) for (const [x, z] of outline(x0 + 0.4, x1 - 0.4, w - 0.4, rA > 0 ? rA - 0.4 : 0, rF > 0 ? rF - 0.4 : 0, 10)) {
+  for (const [x0, x1, w, y0, y1, rA, rF] of houses) { for (const [x, z] of outline(x0 + 0.4, x1 - 0.4, w - 0.4, rA > 0 ? rA - 0.4 : 0, rF > 0 ? rF - 0.4 : 0, 10)) {
     const [wx, wy, wz] = warpPt(x, y1 + 0.35, z, 0.9); anchors.push(fa([wx, wy, wz, 0, 1, 0]));
-  }
-  for (let x = 2; x < 214; x += 1.1) for (const sg of [1, -1]) { const y = ytop(x); anchors.push(fa([x, y, (hw(x, y) - 0.5) * sg, 0, 1, 0])); }
-  for (const xc of FUNNELS) for (let k = 0; k < 40; k++) { const a = k / 40 * Math.PI * 2; for (const [y, rad, ny] of [[0.45, 7.0, 1], [8.45, 5.8, 1], [15.3, 5.6, 1]]) anchors.push([xc + Math.cos(a) * rad, SUN_DECK + y, Math.sin(a) * rad, 0, ny, 0]); }
-  const result = { group: root, ship, steel: T, anchors, solidMat, plainMat, houseMat, hullMat, dGeo };
-  root.add(...growth(result, U, T, place.cam));
+  } yield; } yield;
+  for (let x = 2; x < 214; x += 1.1) { for (const sg of [1, -1]) { const y = ytop(x); anchors.push(fa([x, y, (hw(x, y) - 0.5) * sg, 0, 1, 0])); } yield; } yield;
+  for (const xc of FUNNELS) { for (let k = 0; k < 40; k++) { const a = k / 40 * Math.PI * 2; for (const [y, rad, ny] of [[0.45, 7.0, 1], [8.45, 5.8, 1], [15.3, 5.6, 1]]) anchors.push([xc + Math.cos(a) * rad, SUN_DECK + y, Math.sin(a) * rad, 0, ny, 0]); } yield; } yield;
+  const result = { group: root, ship, steel: T, anchors, solidMat, plainMat, houseMat, hullMat, dGeo }; yield;
+  root.add(...growth(result, U, T, place.cam)); yield;
   // a point on the ship in the world (ship coords in, accounting for the break)
-  result.world = (x, y, z) => { const p = new Vector3(x, y, z); if (x > BRK) p.applyMatrix4(FORE); return p.applyMatrix4(ship.matrixWorld); };
-  result.update = () => {}; result.applyColors = () => {};
+  result.world = (x, y, z) => { const p = new Vector3(x, y, z); if (x > BRK) p.applyMatrix4(FORE); return p.applyMatrix4(ship.matrixWorld); }; yield;
+  result.update = () => {}; yield; result.applyColors = () => {}; yield;
   return result;
 }

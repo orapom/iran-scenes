@@ -8,7 +8,8 @@ import { Vector3, Color, DirectionalLight, FogExp2, MathUtils, PCFSoftShadowMap,
 import { makePlan } from './lut-kaluts/plan.js';
 import { makeGround } from './lut-kaluts/ground.js';
 import { road } from './lut-kaluts/road-line.js';
-import { makeTerrain } from './lut-kaluts/terrain.js';
+import { crackTexture } from './lut-kaluts/textures.js';
+import { makeTerrainSteps } from './lut-kaluts/terrain.js';
 import { makeCastles } from './lut-kaluts/castles.js';
 import { landMaterial, U } from './lut-kaluts/material.js';
 import { makeRanges } from './lut-kaluts/ranges.js';
@@ -22,8 +23,8 @@ import { towards } from '../lib/sun-light.js';
 
 const SUN_NDC = [-0.8, 0.76];
 
-function build(ctx) {
-  const { scene, lights, renderer, camera } = ctx;
+function* build(ctx) {
+  const { scene, lights, renderer, camera } = ctx; yield;
   const dbg = /[?&]debug=1/.test(location.search), t0 = performance.now(), times = {};
   const T = (k, f) => { const a = performance.now(), r = f(); times[k] = Math.round(performance.now() - a); return r; };
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = PCFSoftShadowMap; renderer.shadowMap.autoUpdate = false;
@@ -31,18 +32,18 @@ function build(ctx) {
   camera.near = 0.25; camera.far = 16000; camera.updateProjectionMatrix();
 
   const phone = Math.min(innerWidth, innerHeight) < 600, aspect = innerWidth / Math.max(1, innerHeight), narrow = aspect < 0.8;
-  const P = T('plan', makePlan), ground = makeGround(P);
+  const P = T('plan', makePlan); yield; const ground = makeGround(P);
   road.setLevels((x, z) => { const [x0, z0, x1, z1] = P.BOX, e = MathUtils.smoothstep(Math.min(x - x0, x1 - x, z - z0, z1 - z), 60, 260); return e * P.base(x, z) + (1 - e) * (P.farLow(x, z) - 0.6); });
-  const mat = landMaterial(), land = makeTerrain(ground, mat, { split: phone ? 1.5 : 1.9 }), castles = makeCastles(P, ground, mat, { phone }), ranges = makeRanges(), fort = makeCaravanserai(mat, { phone });
+  yield* crackTexture.ahead(); const mat = landMaterial(); yield; const land = yield* makeTerrainSteps(ground, mat, { split: phone ? 1.5 : 1.9 }); const castles = makeCastles(P, ground, mat, { phone }); const ranges = makeRanges(); const fort = makeCaravanserai(mat, { phone });
   // narrow (phone) screens turn a little toward the big left castle, so it fills the frame rather than the empty floor
   const pan = (narrow ? -13 : 1.5) * Math.PI / 180, eyeY = ground(0, 0) + 1.7;
   const camPos = new Vector3(0, eyeY, 0), camLook = new Vector3(Math.sin(pan) * 100, eyeY + Math.tan(6.2 * Math.PI / 180) * 100, -Math.cos(pan) * 100);
   scene.add(ranges.group, land.group, castles.group, fort.group);
-  T('castles', () => castles.start(camPos, (k) => k.cz < 40 && Math.abs(Math.atan2(k.cx, -k.cz)) < 1.0));
-  T('land', () => { const c = new PerspectiveCamera((narrow ? 1.3 : 1) * 42, aspect, 0.25, 16000); c.position.copy(camPos); c.lookAt(camLook); land.update(c, 0, true); });
-  const people = T('people', () => visitors({ land: ground }, ctx)); scene.add(people.group);
+  T('castles', () => castles.start(camPos, (k) => k.cz < 40 && Math.abs(Math.atan2(k.cx, -k.cz)) < 1.0)); yield;
+  T('land', () => { const c = new PerspectiveCamera((narrow ? 1.3 : 1) * 42, aspect, 0.25, 16000); c.position.copy(camPos); c.lookAt(camLook); land.update(c, 0, true); }); yield;
+  const people = T('people', () => visitors({ land: ground }, ctx)); yield; scene.add(people.group);
 
-  const stones = T('stones', () => makeStones(P, ground, { phone })), parked = T('cars', () => cars(ground)); scene.add(stones.group, parked, makeRoad());
+  const stones = T('stones', () => makeStones(P, ground, { phone })), parked = T('cars', () => cars(ground)); yield; scene.add(stones.group, parked, makeRoad());
 
   // the key light: from where the real sun stands, by night the moon (src/lib/sun-light.js); its shadows cover the ground round the eye
   const sun = new DirectionalLight(0xffffff, 3), HALF = 330;

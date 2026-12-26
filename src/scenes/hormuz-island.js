@@ -81,8 +81,8 @@ const RAD = Math.PI / 180, DEEP = -0.01;
 // the views, as metres east and north of the origin: by day the travel photo's (x62); by night down on the strand by the water
 const DAY = { e: 78, n: -9, h: 2.2, yaw: 5, pitch: -13 }, NIGHT = { wide: { e: 92, n: -62, h: 1.9, yaw: 24, pitch: -11 }, narrow: { e: 92, n: -70, h: 1.8, yaw: 9, pitch: -14 } };
 
-function build(ctx) {
-  const { scene, lights, renderer } = ctx;
+function* build(ctx) {
+  const { scene, lights, renderer } = ctx; yield;
   const dbg = /[?&]debug=1/.test(location.search), t0 = performance.now(), times = {};
   const T = (k, f) => { const a = performance.now(), r = f(); times[k] = Math.round(performance.now() - a); return r; };
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = PCFShadowMap; renderer.shadowMap.autoUpdate = false;
@@ -92,13 +92,13 @@ function build(ctx) {
   const cv = (dbg && new URLSearchParams(location.search).get('cv') || '').split(',').map(Number);
   const V = cv.length === 5 ? { e: cv[0], n: cv[1], h: cv[2], yaw: cv[3], pitch: cv[4] } : DAY; V.x = -V.n; V.z = -V.e;
 
-  const tex = T('tex', () => detailTextures());
+  const tex = T('tex', () => detailTextures()); yield;
   const K = T('terrain', () => makeTerrain()), paint = makeGeology();
   U.uDetail = { value: tex.detail };
   const land = makeLand(K, paint, landMaterial(tex));
-  const water = T('sea', () => sea(tex, offshoreTextures(K)));
-  const stones = T('rocks', () => rocks(K, paint, U, V, tex));
-  const lit = lamps(), folk = T('people', () => visitors(ctx, K));
+  const water = T('sea', () => sea(tex, offshoreTextures(K))); yield;
+  const stones = T('rocks', () => rocks(K, paint, U, V, tex)); yield;
+  const lit = lamps(); const folk = T('people', () => visitors(ctx, K)); yield;
   const fleet = ships(), pin = pinnacle(); { const e = 1128, n = -34; let y = 1e9; for (let i = 0; i < 8; i++) y = Math.min(y, K.land(-n + 4 * Math.cos(i * 0.785), -e + 4 * Math.sin(i * 0.785))); pin.position.set(-n, y - 0.8, -e); }
   scene.add(land.group, water.mesh, ...stones, lit, folk.group, pin, fleet);
 

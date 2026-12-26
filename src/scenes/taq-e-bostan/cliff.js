@@ -7,6 +7,7 @@ import { noise2, fbm } from '../../tex.js';
 import { shared } from './context.js';
 import { SITE, YB, sm, arch } from './site.js';
 import { axis, gridGeo } from './grid.js';
+import { through } from '../../through.js';
 
 export const meta = {
   id: 'taq-e-bostan/cliff', name: { fa: 'صخرهٔ طاق بستان', en: 'The cliff' }, kind: 'terrain', place: 'taq-e-bostan', made: 'code',
@@ -60,9 +61,10 @@ function surface(H, k) {
   } });
 }
 
-export function build(ctx) {
-  const T = shared(ctx), g = new Group(), H = T.heights;
-  const cliff = T.mesh(surface(H, T.half ? 1.5 : 1), T.cliffMat), lo = T.mesh(surface(H, 3), T.cliffMat, false);
-  lo.visible = false; g.add(cliff, lo); g.userData.cliff = cliff; g.userData.lo = lo; g.userData.face = (x, y) => face(H, x, y);
+export function build(...a) { return through(buildSteps(...a)); }
+export function* buildSteps(ctx) {
+  const T = shared(ctx); yield; const g = new Group(); const H = T.heights; yield;
+  const cliff = T.mesh(surface(H, T.half ? 1.5 : 1), T.cliffMat); yield; const lo = T.mesh(surface(H, 3), T.cliffMat, false); yield;
+  lo.visible = false; yield; g.add(cliff, lo); yield; g.userData.cliff = cliff; yield; g.userData.lo = lo; yield; g.userData.face = (x, y) => face(H, x, y); yield;
   return g;
 }

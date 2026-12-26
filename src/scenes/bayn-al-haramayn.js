@@ -34,11 +34,11 @@ import { sunLight } from '../lib/sun-light.js';
 // a phone held upright: a wider lens, but close on the gate, both minarets and the dome, which fill its width; looking level, so that the sky takes a third
 const TALL = { look: [-174, -1, 39], fov: 33 };
 
-function build(ctx) {
-  const { scene, renderer, camera, lights } = ctx, DEBUG = new URLSearchParams(location.search).get('debug') === '1';
+function* build(ctx) {
+  const { scene, renderer, camera, lights } = ctx; yield; const DEBUG = new URLSearchParams(location.search).get('debug') === '1';
   scene.fog = new FogExp2(ctx.col.sky3.clone(), 0.0007); camera.near = 0.3; camera.far = 6000;
-  const C = materials(ctx), plates = platesMaterial(ctx), root = new Group(), P = {}; root.name = 'bayn-al-haramayn'; scene.add(root);
-  for (const [k, mod] of Object.entries({ ground, massing, shell, dome, minaret, facade, husaynFront, roofUnits, canopy, rib, lamp, palm, roof, ornament, edge, people, birds, roofWell })) root.add(P[k] = mod.build(ctx));
+  const C = materials(ctx); yield; const plates = platesMaterial(ctx); const root = new Group(); const P = {}; root.name = 'bayn-al-haramayn'; scene.add(root);
+  for (const [k, mod] of Object.entries({ ground, massing, shell, dome, minaret, facade, husaynFront, roofUnits, canopy, rib, lamp, palm, roof, ornament, edge, people, birds, roofWell })) { root.add(P[k] = mod.buildSteps ? yield* mod.buildSteps(ctx) : mod.build(ctx)); yield; }
   const parts = Object.values(P), walls = barriers(P.massing.userData.bounds, [P.husaynFront, P.facade].flatMap((p) => p.userData.halls || [])); root.add(walls);
   // the inside of the Husayn shrine: its own light, built after the first frame; while one stands in it, what cannot be seen from there is not drawn
   const IN = inside(ctx), outside = [P.ground, P.massing, P.facade, P.husaynFront, P.canopy, P.rib, P.lamp, P.palm, P.roof, P.ornament, P.edge, P.people, P.birds, P.roofUnits]; root.add(IN.root, IN.crowd, IN.guests, IN.ghosts); let frames = 0;

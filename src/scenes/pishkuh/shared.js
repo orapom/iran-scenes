@@ -1,5 +1,6 @@
 // What Pishkuh's parts share: the uniforms (night, lamps) and one material for each real material, made once per
 // scene context (or per part shown alone). Uvs are in metres, so every texture's repeat is a true size.
+import { through } from '../../through.js';
 import { MeshStandardMaterial, Color, DoubleSide } from 'three';
 import { soilDetail, rockDetail, asphaltDetail, wallDetail, cobbleDetail, brickPaving, roofSheet, fineDetail } from './tex.js';
 
@@ -13,12 +14,13 @@ export function hazy(m, depth = 6500, cap = 0.8) {
   #endif`); };
   m.customProgramCacheKey = () => 'hazy' + depth + cap + (prev ? prev.toString().length : ''); return m;
 }
-export function shared(ctx) {
+export function shared(...a) { return through(sharedSteps(...a)); }
+export function* sharedSteps(ctx) {
   let v = S.get(ctx); if (v) return v;
   const U = { uNight: { value: 0 }, uLamps: { value: 0 }, uPx: { value: Math.min(2, ctx.renderer?.getPixelRatio?.() ?? 1) }, uHaze: { value: 0.00009 }, uTime: { value: 0 } };
   const rep = (t, m) => { const o = {}; for (const k of ['map', 'normalMap']) { const c = t[k].clone(); c.repeat.set(1 / m, 1 / m); c.needsUpdate = true; o[k] = c; } return o; };
   const std = (o) => new MeshStandardMaterial({ roughness: 0.9, metalness: 0, vertexColors: true, ...o });
-  const tex = { soil: soilDetail(512), rock: rockDetail(512), asphalt: asphaltDetail(256), wall: wallDetail(256), cobble: cobbleDetail(512), brick: brickPaving(512), roof: roofSheet(128), fine: fineDetail(256) };
+  const tex = { soil: (yield, soilDetail(512)), rock: (yield, rockDetail(512)), asphalt: (yield, asphaltDetail(256)), wall: (yield, wallDetail(256)), cobble: (yield, cobbleDetail(512)), brick: (yield, brickPaving(512)), roof: (yield, roofSheet(128)), fine: (yield, fineDetail(256)) };
   const M = {
     // the memorial
     pier: std({ color: '#b1b0ab', roughness: 0.62, ...rep(tex.fine, 5) }), shell: std({ color: '#eeeeea', roughness: 0.38, side: DoubleSide }), line: std({ color: '#2f3032', roughness: 0.5, side: DoubleSide }),

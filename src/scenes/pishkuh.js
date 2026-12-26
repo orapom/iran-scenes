@@ -5,45 +5,45 @@
 // and moon. The whole upper park can be walked and flown through at true scale.
 // The plan is in ./pishkuh/site.js, the levelled ground in relief.js, each thing in its own file; this file assembles.
 import { Group, Vector3, Color, Fog, DirectionalLight, MathUtils, PCFShadowMap } from 'three';
-import { shared } from './pishkuh/shared.js';
+import { sharedSteps } from './pishkuh/shared.js';
 import { groundY, EYE } from './pishkuh/relief.js';
 import { KIOSK, PAVILION, Y } from './pishkuh/site.js';
-import { build as land } from './pishkuh/land.js';
-import { build as city } from './pishkuh/city.js';
+import { buildSteps as landSteps } from './pishkuh/land.js';
+import { buildSteps as citySteps } from './pishkuh/city.js';
 import { build as landmarks } from './pishkuh/landmarks.js';
 import { build as halls } from './pishkuh/halls.js';
 import { build as roads } from './pishkuh/roads.js';
 import { build as kiosk } from './pishkuh/kiosk.js';
 import { build as memorial } from './pishkuh/memorial.js';
 import { build as pavilion } from './pishkuh/pavilion.js';
-import { build as square } from './pishkuh/square.js';
+import { buildSteps as squareSteps } from './pishkuh/square.js';
 import { build as promenade } from './pishkuh/promenade.js';
 import { build as waterGarden } from './pishkuh/watergarden.js';
 import { build as upperGarden } from './pishkuh/uppergarden.js';
 import { build as lampLight } from './pishkuh/nightlights.js';
 import { planting } from './pishkuh/planting.js';
 import { trees3d } from './pishkuh/trees.js';
-import { visitors } from './pishkuh/visitors.js';
+import { visitorsSteps } from './pishkuh/visitors.js';
 import { partHooks } from '../lib/part.js';
 import { lampsOn } from '../lib/sky.js';
 import { sunLight } from '../lib/sun-light.js';
 
 const HEADING = 47.5, FOV = 25, PITCH = -2.2;       // bearings and lens from the photographs (places/pishkuh/NOTES.md, "Viewpoint")
 
-function build(ctx) {
-  const { scene, renderer, lights, camera } = ctx, S = shared(ctx), { M, U } = S, TM = {}; let tl = performance.now(); const t0 = tl, mark = (k) => { const n = performance.now(); TM[k] = Math.round(n - tl); tl = n; };
+function* build(ctx) {
+  const { scene, renderer, lights, camera } = ctx; yield; const S = yield* sharedSteps(ctx); yield; const { M, U } = S; const TM = {}; let tl = performance.now(); const t0 = tl, mark = (k) => { const n = performance.now(); TM[k] = Math.round(n - tl); tl = n; };
   scene.fog = new Fog(new Color('#c9c6bd'), 300, 40000); camera.near = 0.3; camera.far = 120000; camera.updateProjectionMatrix(); mark('materials');
   const add = (name, o, p) => { if (p) o.position.set(...p); o.name = name; scene.add(o); mark(name); return o; };
-  const L = add('land', land(ctx)); add('city', city(ctx)); add('landmarks', landmarks(ctx)); const HL = add('halls', halls(ctx));
-  const RD = add('roads', roads(ctx)), KI = add('kiosk', kiosk(ctx), [KIOSK[0], Y.terrace + 0.05, KIOSK[1]]); KI.rotation.y = 0.24;
-  const ME = add('memorial', memorial(ctx)), PV = add('pavilion', pavilion(ctx), [PAVILION[0], Y.lot, PAVILION[1]]), SQ = add('square', square(ctx)), PR = add('promenade', promenade(ctx)), WG = add('water', waterGarden(ctx)), UG = add('upper', upperGarden(ctx));
+  const L = add('land', yield* landSteps(ctx)); yield; add('city', yield* citySteps(ctx)); yield; add('landmarks', landmarks(ctx)); const HL = add('halls', halls(ctx)); yield;
+  const RD = add('roads', roads(ctx)); yield; const KI = add('kiosk', kiosk(ctx), [KIOSK[0], Y.terrace + 0.05, KIOSK[1]]); KI.rotation.y = 0.24;
+  const ME = add('memorial', memorial(ctx)); const PV = add('pavilion', pavilion(ctx), [PAVILION[0], Y.lot, PAVILION[1]]); yield; const SQ = add('square', yield* squareSteps(ctx)); yield; const PR = add('promenade', promenade(ctx)); const WG = add('water', waterGarden(ctx)); const UG = add('upper', upperGarden(ctx));
   const parts = [L, RD, ME, SQ, PR, WG, UG], lamps = parts.flatMap((p) => p.userData.lamps || []); add('lamplight', lampLight(ctx, lamps));
-  const sunDir = new Vector3(0.75, 0.55, -0.2).normalize(), T1 = trees3d(undefined, true), T2 = trees3d(undefined, false), { trees, shrubs } = planting(), needle = (t) => t.kind !== 'ash' && t.kind !== 'locust' && t.kind !== 'bush';
+  const sunDir = new Vector3(0.75, 0.55, -0.2).normalize(); const T1 = trees3d(undefined, true); const T2 = trees3d(undefined, false); yield; const { trees, shrubs } = planting(); yield; const needle = (t) => t.kind !== 'ash' && t.kind !== 'locust' && t.kind !== 'bush';
   // planted in squares of 150 m, a draw each, so what is out of the frame is not drawn
   const by = new Map(), green = new Group(); green.name = 'trees'; scene.add(green); let leaves = 0;
   for (const t of [...trees, ...shrubs]) { const k = (Math.floor((t.x + 1500) / 150) * 40 + Math.floor((t.z + 1500) / 150)) * 2 + (needle(t) ? 1 : 0); if (!by.has(k)) by.set(k, []); by.get(k).push(t); }
-  for (const [k, list] of by) leaves += (k & 1 ? T1 : T2).plant(green, list, sunDir, 41 + k, 1 + Math.hypot(list[0].x - EYE[0], list[0].z - EYE[2]) / 1000).leaves; mark('trees');
-  const V = visitors(ctx, EYE); scene.add(V.group); mark('people');
+  for (const [k, list] of by) { leaves += (k & 1 ? T1 : T2).plant(green, list, sunDir, 41 + k, 1 + Math.hypot(list[0].x - EYE[0], list[0].z - EYE[2]) / 1000).leaves; yield; } mark('trees');
+  const V = yield* visitorsSteps(ctx, EYE); yield; scene.add(V.group); mark('people');
 
   // the sun (or the moon) with shadows over the upper park; the sky aims it from where it is drawn
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = PCFShadowMap; renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = true;

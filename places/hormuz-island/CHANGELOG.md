@@ -2,6 +2,11 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-26: no standstill while it opens, the picture the same
+- **Changed:** the build goes in steps, with stops between its parts and inside the heavy ones (it was one piece), so the page stays alive meanwhile; nothing is built differently.
+- **Measured** (phone emulated, processor slowed four times, one run each): longest stop 1.8 to 1.1 s. Still open: what is left over half a second.
+- **Checked:** every shape and drawn sheet equal by checksum, old against new. Nothing new was built, so no review.
+
 ## 2026-12-22: castle, town, harbour, Majara, plants
 - **Changed:** the Portuguese castle from its plan, walls with arched openings, gate, platform, tower, bastions, cannon, and
   inside it the vaulted church under the court and the cistern, both walkable; Hormuz town's houses along its real streets,

@@ -14,6 +14,7 @@ import { build as ablution } from './ablution.js';
 import { build as people } from './people.js';
 import { siteMats } from './materials.js';
 import { inside, onPlaza } from './bounds.js';
+import { through } from '../../../through.js';
 
 export { BOUNDS, cityMask } from './bounds.js';
 export const meta = {
@@ -27,17 +28,18 @@ export const GATE_NEW = [[2, -370.3, 0, -1]];
 // inside the mosque's own ring the plazas cannot be seen: this outline is a little inside the outer walls
 const CORE = [[-240, -40], [-240, 45], [-205, 85], [-130, 90], [-85, 130], [30, 140], [120, 60], [140, -80], [105, -115], [50, -160], [-40, -165], [-95, -140], [-130, -95], [-205, -95]];
 
-export function build(env = {}) {
-  const group = new Group(); group.name = 'gates'; const ctx = { M: siteMats(env) };
-  const old = facadeOld(ctx), neu = facadeNew(ctx), g1 = gateBlock(ctx, { at: GATES_OLD, kind: OLD_GATE }), g2 = gateBlock(ctx, { at: GATE_NEW, kind: NEW_GATE });
-  const P = plaza(ctx), W = wc(ctx), A = ablution(ctx), M = mast(ctx), F = fan(ctx), B = barrier(ctx), H = people(ctx);
-  const onIt = new Group(); onIt.name = 'plaza-things'; onIt.add(P, W, A, M, F, B, H);
-  group.add(...P.userData.ground);   // the paving stays shown: explore mode reads the ground when it starts, from inside
-  group.add(old, neu, g1, g2, onIt);
+export function build(...a) { return through(buildSteps(...a)); }
+export function* buildSteps(env = {}) {
+  const group = new Group(); yield; group.name = 'gates'; yield; const ctx = { M: siteMats(env) }; yield;
+  const old = facadeOld(ctx); yield; const neu = facadeNew(ctx); yield; const g1 = gateBlock(ctx, { at: GATES_OLD, kind: OLD_GATE }); yield; const g2 = gateBlock(ctx, { at: GATE_NEW, kind: NEW_GATE }); yield;
+  const P = plaza(ctx); yield; const W = wc(ctx); yield; const A = ablution(ctx); yield; const M = mast(ctx); yield; const F = fan(ctx); yield; const B = barrier(ctx); yield; const H = people(ctx); yield;
+  const onIt = new Group(); yield; onIt.name = 'plaza-things'; yield; onIt.add(P, W, A, M, F, B, H); yield;
+  group.add(...P.userData.ground); yield;   // the paving stays shown: explore mode reads the ground when it starts, from inside
+  group.add(old, neu, g1, g2, onIt); yield;
   // from inside the ring only wall tops and towers show over the roofs: what faces outward low on the walls is not drawn
-  const low = []; for (const [g, keep] of [[old, /crest|wall/], [neu, /crest|wall|arch-bay|^bridge:/], [g1, /:(stone|trim)$/], [g2, /:(stone|trim|lattice|grille)$/]]) g.traverse((m) => { if (m.isMesh && !keep.test(m.name)) low.push(m); });
-  group.updateMatrixWorld(true); group.traverse((m) => { m.matrixAutoUpdate = false; });   // nothing here moves but the people, who move in their own data
-  let was = null;
+  const low = []; yield; for (const [g, keep] of [[old, /crest|wall/], [neu, /crest|wall|arch-bay|^bridge:/], [g1, /:(stone|trim)$/], [g2, /:(stone|trim|lattice|grille)$/]]) { g.traverse((m) => { if (m.isMesh && !keep.test(m.name)) low.push(m); }); yield; } yield;
+  group.updateMatrixWorld(true); yield; group.traverse((m) => { m.matrixAutoUpdate = false; }); yield;   // nothing here moves but the people, who move in their own data
+  let was = null; yield;
   return {
     group, levels: [], ground: P.userData.ground,
     solids: [old.userData.solid, neu.userData.solid, g1, g2, W, A, F, B, M],

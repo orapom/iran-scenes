@@ -3,11 +3,13 @@
 // chute between two stone cheeks in the middle, a flight of brick steps either side, and outside the steps a paved ramp;
 // the walks either side of the channel paved in pinkish-buff stone; along both sides a low stone wall that climbs with
 // the ramps, a clipped hedge on it, and the ground of the groves behind; the raised rim of the big pool.
+import { pavingTextures, rubbleTextures } from './tex.js';
 import { Group } from 'three';
 import { box, flat, prism, span, merged } from './geo.js';
 import { PAVE_M, RUB_M, BRK_M, STONE_M, SOIL_M, HDG_M } from './tex.js';
 import { WALLS, WALL_H, NB, TOP, X, RAMP, RUN, NSTEP, PARAPET, sideX, bay, COURT, BIG, UP, FRONT } from './layout.js';
 import { shared, stonework } from './context.js';
+import { through } from '../../through.js';
 
 export const meta = {
   id: 'shazdeh-garden/terraces', name: { fa: 'سکوها، دیوارها و پله‌ها', en: 'Terraces, walls and steps' }, kind: 'building-part',
@@ -16,10 +18,11 @@ export const meta = {
 // the channel across the forecourt, just inside the gate (r55)
 export const CROSS = { z0: -6.9, z1: -8.1, hw: 11 };
 
-export function build(ctx) {
-  const M = stonework(shared(ctx)), group = new Group();
-  const pave = [], beds = [], soil = [], cope = [], rubble = [], wet = [], tread = [], hedge = [], H = WALL_H;
-  const well = NSTEP * RUN, k12 = [1, NB];
+export function build(...a) { return through(buildSteps(...a)); }
+export function* buildSteps(ctx) {
+  yield* pavingTextures.ahead(77); yield* rubbleTextures.ahead(); const M = stonework(shared(ctx)); yield; const group = new Group(); yield;
+  const pave = [], beds = [], soil = [], cope = [], rubble = [], wet = [], tread = [], hedge = [], H = WALL_H; yield;
+  const well = NSTEP * RUN, k12 = [1, NB]; yield;
 
   for (let k = 0; k <= NB; k++) {
     const y = k * H, [zf, zb] = bay(k), last = k === NB, S = sideX(k), wide = k12.includes(k);
@@ -87,30 +90,30 @@ export function build(ctx) {
     }
     // the chute: dark wet brick behind the falling water, its lip
     if (!last) { wet.push(box(-X.water, X.water, y - 0.5, up(k) - 0.03, zb - 0.02, zb - 0.5)); }
-  }
+   yield; } yield;
   function up(k) { return (k + 1) * H; }
 
   // the forecourt's cross channel
-  for (const [a, b] of [[CROSS.z0 + 0.3, CROSS.z0]]) cope.push(box(-CROSS.hw, CROSS.hw, -0.5, 0.06, a, b));
-  for (const s of [1, -1]) cope.push(box(...span(s, X.rim, CROSS.hw), -0.5, 0.06, CROSS.z1, CROSS.z1 - 0.3));
-  pave.push(flat(-X.rim, X.rim, FRONT, CROSS.z0 + 0.3, 0));
+  for (const [a, b] of [[CROSS.z0 + 0.3, CROSS.z0]]) { cope.push(box(-CROSS.hw, CROSS.hw, -0.5, 0.06, a, b)); yield; } yield;
+  for (const s of [1, -1]) { cope.push(box(...span(s, X.rim, CROSS.hw), -0.5, 0.06, CROSS.z1, CROSS.z1 - 0.3)); yield; } yield;
+  pave.push(flat(-X.rim, X.rim, FRONT, CROSS.z0 + 0.3, 0)); yield;
   // the big pool: the sheet's flush kerb, the raised rim of the inner basin (the pots stand on it)
   {
-    const y = H, o = BIG.out, c = 0.35;
+    const y = H, o = BIG.out, c = 0.35; yield;
     for (const s of [1, -1]) {
       cope.push(box(...span(s, o.hw, o.hw + c), y - 0.5, y + 0.05, o.z0 + c, o.z1 - c), box(...span(s, X.water, o.hw), y - 0.5, y + 0.05, o.z0 + c, o.z0), box(...span(s, X.water, o.hw), y - 0.5, y + 0.05, o.z1, o.z1 - c));
       cope.push(box(...span(s, BIG.hw, BIG.hw + BIG.rim), y - 0.5, y + 0.2, BIG.z0 + BIG.rim, BIG.z1 - BIG.rim));
-    }
-    cope.push(box(-BIG.hw, BIG.hw, y - 0.5, y + 0.2, BIG.z0 + BIG.rim, BIG.z0), box(-BIG.hw, BIG.hw, y - 0.5, y + 0.2, BIG.z1, BIG.z1 - BIG.rim));
-  }
+     yield; } yield;
+    cope.push(box(-BIG.hw, BIG.hw, y - 0.5, y + 0.2, BIG.z0 + BIG.rim, BIG.z0), box(-BIG.hw, BIG.hw, y - 0.5, y + 0.2, BIG.z1, BIG.z1 - BIG.rim)); yield;
+  } yield;
   // the upper pool's kerb, open on the axis
   {
-    const y = TOP, c = 0.4;
-    for (const s of [1, -1]) cope.push(box(...span(s, UP.hw, UP.hw + c), y - 0.5, y + 0.14, UP.z0 + c, UP.z1 - c), box(...span(s, X.water, UP.hw), y - 0.5, y + 0.14, UP.z0 + c, UP.z0), box(...span(s, X.water, UP.hw), y - 0.5, y + 0.14, UP.z1, UP.z1 - c));
-  }
+    const y = TOP, c = 0.4; yield;
+    for (const s of [1, -1]) { cope.push(box(...span(s, UP.hw, UP.hw + c), y - 0.5, y + 0.14, UP.z0 + c, UP.z1 - c), box(...span(s, X.water, UP.hw), y - 0.5, y + 0.14, UP.z0 + c, UP.z0), box(...span(s, X.water, UP.hw), y - 0.5, y + 0.14, UP.z1, UP.z1 - c)); yield; } yield;
+  } yield;
   // the low wall behind the upper terrace, and the pavilion's court on it, with steps up either side
   {
-    const y0 = TOP, y1 = COURT.y, z = COURT.z;
+    const y0 = TOP, y1 = COURT.y, z = COURT.z; yield;
     for (const s of [1, -1]) {
       rubble.push(box(...span(s, X.rim, 7), y0 - 0.3, y1, z, z - 0.5), box(...span(s, 9, X.edge), y0 - 0.3, y1, z, z - 0.5));
       cope.push(box(...span(s, X.rim, 7.02), y1, y1 + 0.08, z + 0.06, z - 0.45), box(...span(s, 8.98, X.edge), y1, y1 + 0.08, z + 0.06, z - 0.45));
@@ -118,16 +121,16 @@ export function build(ctx) {
       wet.push(box(...span(s, X.water, X.rim), y0 - 0.4, y1 + 0.1, z + 0.2, z - 0.5));
       pave.push(flat(...span(s, X.rim, 7), z, -319.5, y1), flat(...span(s, 7, 9), z - 1.3, -319.5, y1), flat(...span(s, 9, 32), z, -319.5, y1));
       cope.push(box(...span(s, X.water, X.rim), y1 - 0.4, y1 + 0.06, z, -318.9));
-    }
-    wet.push(box(-X.water, X.water, y0 - 0.4, y1 - 0.03, z - 0.02, z - 0.5));
-    cope.push(box(-X.rim, X.rim, y1 - 0.4, y1 + 0.06, -318.6, -318.9));
-    pave.push(flat(-32, 32, -318.9, -341, y1)); // the court's ground behind, inside the curve of the back wall
-    for (const s of [1, -1]) soil.push(flat(...span(s, 32, X.edge), z, -341, y1 - 0.02));
-    for (let q = 0; q < 14; q++) { const za = -341 - q * 2, w = Math.sqrt(77 * 77 - (za - 2 + 292.4) ** 2) + 0.4; soil.push(flat(-w, w, za, za - 2, y1 - 0.02)); }
-  }
+     yield; } yield;
+    wet.push(box(-X.water, X.water, y0 - 0.4, y1 - 0.03, z - 0.02, z - 0.5)); yield;
+    cope.push(box(-X.rim, X.rim, y1 - 0.4, y1 + 0.06, -318.6, -318.9)); yield;
+    pave.push(flat(-32, 32, -318.9, -341, y1)); yield; // the court's ground behind, inside the curve of the back wall
+    for (const s of [1, -1]) { soil.push(flat(...span(s, 32, X.edge), z, -341, y1 - 0.02)); yield; } yield;
+    for (let q = 0; q < 14; q++) { const za = -341 - q * 2, w = Math.sqrt(77 * 77 - (za - 2 + 292.4) ** 2) + 0.4; soil.push(flat(-w, w, za, za - 2, y1 - 0.02));  yield; } yield;
+  } yield;
 
   group.add(merged(pave, M.pave, PAVE_M, { cast: false }), merged(soil, M.soil, SOIL_M, { cast: false }), merged(beds, M.bed, SOIL_M, { cast: false }),
-    merged(rubble, M.rubble, RUB_M), merged(cope, M.cope, STONE_M), merged(wet, M.wet, BRK_M), merged(tread, M.tread, BRK_M));
-  const hd = merged(hedge, M.hedge, HDG_M, { name: 'hedge' }); group.add(hd);
+    merged(rubble, M.rubble, RUB_M), merged(cope, M.cope, STONE_M), merged(wet, M.wet, BRK_M), merged(tread, M.tread, BRK_M)); yield;
+  const hd = merged(hedge, M.hedge, HDG_M, { name: 'hedge' }); yield; group.add(hd); yield;
   return group;
 }

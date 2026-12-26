@@ -1,15 +1,17 @@
 // What the parts of Takht-e Soleyman share, made once per context: the generated textures and the masonry material.
+import { through } from '../../through.js';
 import { Mesh, Group, Matrix3, Matrix4 } from 'three';
-import { detailTextures, masonry, brick } from './textures.js';
+import { detailTexturesSteps, masonrySteps, brick } from './textures.js';
 import { stoneMaterial } from './stone.js';
 import { Batch } from './wall.js';
 import { U } from './shade.js';
 
 const cache = new WeakMap();
-export function shared(ctx) {
+export function shared(...a) { return through(sharedSteps(...a)); }
+export function* sharedSteps(ctx) {
   let s = cache.get(ctx);
   if (!s) {
-    const tex = { ...detailTextures(512), masonry: masonry(), brick: brick() };
+    const tex = { ...(yield* detailTexturesSteps(512)), masonry: yield* masonrySteps(), brick: (yield, brick()) };
     cache.set(ctx, s = { tex, stone: stoneMaterial(tex) });
     if (ctx.standalone) { U.uRotM.value = new Matrix3(); }
   }

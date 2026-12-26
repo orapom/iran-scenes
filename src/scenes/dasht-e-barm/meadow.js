@@ -73,8 +73,8 @@ function swayMaterial(colorFrag, emissiveFrag = '', side = DoubleSide) {
   return m;
 }
 
-export function meadow(L, { r1 = 60, a0 = -62 * DEG, a1 = 62 * DEG, oz = 0 } = {}) {
-  const group = new Group();
+export function* meadowSteps(L, { r1 = 60, a0 = -62 * DEG, a1 = 62 * DEG, oz = 0 } = {}) {
+  const group = new Group(); yield;
   // ---------------------------------------------------------------- grass
   const gm = swayMaterial(`
     diffuseColor.rgb *= vColor.rgb;
@@ -84,16 +84,16 @@ export function meadow(L, { r1 = 60, a0 = -62 * DEG, a1 = 62 * DEG, oz = 0 } = {
     diffuseColor.rgb *= 1.0 - 0.12 * smoothstep(30.0, 60.0, vDist);
     float lum = dot(diffuseColor.rgb, vec3(0.3, 0.55, 0.15));
     diffuseColor.rgb = mix(diffuseColor.rgb, vec3(lum) * vec3(0.75, 0.9, 1.2), 0.5 * uNight);`,
-  `totalEmissiveRadiance += diffuseColor.rgb * vec3(0.5, 0.7, 0.2) * smoothstep(0.35, 1.0, vT) * mix(0.28, 0.0, uNight) * oakShade(vXZ);`, FrontSide);
-  const r = rng(91), o = new Object3D(), c = new Color();
-  const greens = ['#78a42a', '#88b232', '#6e9a28', '#94bc3c', '#80aa30', '#9cc244', '#74a02c'].map((h) => new Color(h));
-  const yg = [new Color('#9ab232'), new Color('#a6b83a'), new Color('#b0bd48')];
-  const nW = simplex2(717);
+  `totalEmissiveRadiance += diffuseColor.rgb * vec3(0.5, 0.7, 0.2) * smoothstep(0.35, 1.0, vT) * mix(0.28, 0.0, uNight) * oakShade(vXZ);`, FrontSide); yield;
+  const r = rng(91); yield; const o = new Object3D(); const c = new Color(); yield;
+  const greens = ['#78a42a', '#88b232', '#6e9a28', '#94bc3c', '#80aa30', '#9cc244', '#74a02c'].map((h) => new Color(h)); yield;
+  const yg = [new Color('#9ab232'), new Color('#a6b83a'), new Color('#b0bd48')]; yield;
+  const nW = simplex2(717); yield;
   // two layers: fine tufts close by, fewer, coarser and wider ones further out (the ground's colour carries on beyond)
   const layers = [
     { geos: [tuftGeometry(7, 11, 3), tuftGeometry(8, 11, 3), tuftGeometry(9, 10, 3)], count: 11000, r0: 0.8, r1: 16, wide: 19 },
     { geos: [tuftGeometry(10, 8, 2), tuftGeometry(11, 7, 2)], count: 5000, r0: 15, r1: r1, wide: 10 },
-  ];
+  ]; yield;
   for (const ly of layers) {
     const per = Math.ceil(ly.count / ly.geos.length);
     for (const geo of ly.geos) {
@@ -121,10 +121,10 @@ export function meadow(L, { r1 = 60, a0 = -62 * DEG, a1 = 62 * DEG, oz = 0 } = {
       if (ly.r0 > 1) group.userData.far = (group.userData.far || []).concat([[mesh, n]]);   // the outer grass (thinned at night)
       group.add(mesh);
     }
-  }
+   yield; } yield;
   // ---------------------------------------------------------------- flowers
-  group.add(flowers(L, oz));
-  group.add(stones(L, oz));
+  group.add(yield* flowersSteps(L, oz)); yield;
+  group.add(stones(L, oz)); yield;
   return group;
 }
 
@@ -211,7 +211,7 @@ function headsGeometry(seed, kind) {
   g.setIndex(idx); return g;
 }
 
-function flowers(L, oz) {
+function* flowersSteps(L, oz) {
   const m = swayMaterial(`
     vec3 stem = vec3(0.10, 0.17, 0.04) * mix(0.5, 1.0, vT);
     vec3 c = vR < 0.5 ? stem : (vR < 1.5 ? vColor.rgb : vColor.rgb * vec3(0.06, 0.05, 0.05) + vec3(0.0));
@@ -220,9 +220,9 @@ function flowers(L, oz) {
     float pet = step(0.5, vR) * step(vR, 1.5) * step(vColor.g * 2.0, vColor.r);   // poppy petals
     c = mix(c, mix(vec3(lum) * vec3(0.8, 0.85, 1.0), c * vec3(0.42, 0.22, 0.26) + vec3(0.025, 0.025, 0.04), pet), mix(0.65, 1.0, pet) * uNight) * (1.0 - 0.1 * uNight);   // under the moon red goes dark wine-red, not black
     diffuseColor.rgb = c;`,
-  `if (vR > 0.5 && vR < 1.5) totalEmissiveRadiance += diffuseColor.rgb * mix(0.3, 0.0, uNight) * oakShade(vXZ);`);
-  const g = new Group(), o = new Object3D(), c = new Color(), r = rng(123);
-  const PC = ['#d42a1c', '#c4201a', '#de3a22', '#b8180f'];
+  `if (vR > 0.5 && vR < 1.5) totalEmissiveRadiance += diffuseColor.rgb * mix(0.3, 0.0, uNight) * oakShade(vXZ);`); yield;
+  const g = new Group(); const o = new Object3D(); const c = new Color(); const r = rng(123); yield;
+  const PC = ['#d42a1c', '#c4201a', '#de3a22', '#b8180f']; yield;
   const kinds = [
     { geo: poppyGeometry(0, 3), count: 2200, w: (x, z) => L.poppy(x, z), cols: PC, s: [0.6, 0.92], r1: 60, drift: true },
     { geo: poppyGeometry(0.15, 8, 1.15), count: 1100, w: (x, z) => L.poppy(x, z), cols: PC, s: [0.6, 0.92], r1: 50, drift: true },
@@ -231,7 +231,7 @@ function flowers(L, oz) {
     { geo: poppyGeometry(0, 11, 1, true), count: 700, w: (x, z) => L.poppy(x, z), cols: PC, s: [0.7, 1.0], r1: 16, drift: true },   // nodding buds
     { geo: headsGeometry(5, 'mustard'), count: 1700, w: (x, z) => L.mustard(x, z), cols: ['#e8cc2a', '#f0d63a', '#d9bd22'], s: [0.8, 1.2], r1: 55 },
     { geo: headsGeometry(6, 'daisy'), count: 1900, w: (x, z) => Math.min(1, L.mustard(z + 40, x) * 1.4), cols: ['#f2efe6', '#ebe8dc'], s: [0.8, 1.1], r1: 35 },
-  ];
+  ]; yield;
   for (const k of kinds) {
     const mesh = new InstancedMesh(k.geo, m, k.count); let n = 0, tries = 0;
     const cols = k.cols.map((h) => new Color(h));
@@ -249,7 +249,7 @@ function flowers(L, oz) {
     }
     mesh.count = n; mesh.frustumCulled = false; mesh.receiveShadow = true; mesh.renderOrder = -1;
     g.add(mesh);
-  }
+   yield; } yield;
   return g;
 }
 

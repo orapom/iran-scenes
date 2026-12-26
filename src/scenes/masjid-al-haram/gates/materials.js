@@ -5,6 +5,7 @@ import { Vector3, MeshStandardMaterial, CanvasTexture, RepeatWrapping, SRGBColor
 import { rng, noise2, fbm } from '../../../tex.js';
 import { dataTex, normalTex, MARBLE_M } from '../tex.js';
 import { materials } from '../mats.js';
+import { readyAhead } from '../../../through.js';
 
 export const meta = {
   id: 'masjid-al-haram/gates-materials', name: { fa: 'مصالح نما', en: 'Facade materials' }, kind: 'material', place: 'masjid-al-haram', made: 'code',
@@ -26,9 +27,10 @@ const rep = (t, x, y = x) => { t.repeat.set(x, y); return t; };
 
 // grey marble in slabs 1.5 x 0.75 m, the veins of each slab running its own way (gates-06, 27); GREY_M metres a sheet
 const GREY_M = 6;
-function greyMarble(S = 1024) {
-  const r = rng(907), nA = noise2(51, 32), nB = noise2(52, 64), nC = noise2(53, 128), px = new Uint8Array(S * S * 4), H = new Float32Array(S * S), rows = 8, cols = 4, rh = S / rows, cw = S / cols;
-  const T = Array.from({ length: rows * cols }, () => ({ a: (r() - 0.5) * 2.4 + 0.7, o: r() * 60, v: 0.9 + r() * 0.17, k: 0.7 + r() * 0.6 }));
+export const greyMarble = readyAhead(greyMarbleSteps);
+function* greyMarbleSteps(S = 1024) {
+  const r = rng(907); yield; const nA = noise2(51, 32); yield; const nB = noise2(52, 64); yield; const nC = noise2(53, 128); yield; const px = new Uint8Array(S * S * 4); const H = new Float32Array(S * S); const rows = 8; const cols = 4; const rh = S / rows; const cw = S / cols; yield;
+  const T = Array.from({ length: rows * cols }, () => ({ a: (r() - 0.5) * 2.4 + 0.7, o: r() * 60, v: 0.9 + r() * 0.17, k: 0.7 + r() * 0.6 })); yield;
   for (let y = 0; y < S; y++) { const j = Math.floor(y / rh), fy = y - j * rh;
     for (let x = 0; x < S; x++) {
       const gx = x / cw + (j % 2) * 0.5, i = Math.floor(gx), fx = (gx - i) * cw, t = T[j * cols + (i % cols)];
@@ -40,7 +42,7 @@ function greyMarble(S = 1024) {
       const jd = Math.min(fy, rh - fy, fx, cw - fx), jm = Math.min(1, Math.max(0, (jd - 0.3) / 1.2)); L = Math.max(0.16, L); L *= 0.72 + 0.28 * jm;
       const k = (y * S + x) * 4; px[k] = Math.min(255, L * 262); px[k + 1] = Math.min(255, L * 262); px[k + 2] = Math.min(255, L * 251);   // a neutral, faintly green grey under the blue sky (g02-129226)
       px[k + 3] = 255; H[y * S + x] = jm;
-    } }
+    }  yield; } yield;
   return { map: rep(dataTex(px, S, S, true), 1 / GREY_M), normalMap: rep(dataTex(normalTex(H, S, 0.8), S), 1 / GREY_M) };
 }
 // an eight-pointed star lattice: strokes only, tiles on a square of side s

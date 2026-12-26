@@ -32,8 +32,8 @@ export default {
   id: 'falak-ol-aflak',
   sitemap: () => import('./falak-ol-aflak/sitemap.js'),   // the site map (src/lib/sitemap/README.md)
   label: { province: 'لرستان', city: 'خرم‌آباد', place: 'قلعه فلک‌الافلاک' },
-  build(ctx) {
-    const { scene, rng, noise2, fbm, renderer } = ctx;
+  *build(ctx) {
+    const { scene, rng, noise2, fbm, renderer } = ctx; yield;
     const t0 = performance.now(), TM = {}; let tl = t0; const mark = (k) => { const n = performance.now(); TM[k] = Math.round(n - tl); tl = n; };
     scene.fog.near = 150; scene.fog.far = 7000;
     ctx.camera.near = 0.3; ctx.camera.far = 9000; ctx.camera.updateProjectionMatrix();
@@ -49,11 +49,11 @@ export default {
     // the key light from the left and our side: the faces toward the town lit, the right flanks of the drums in shade
     const KEY = new Vector3(-0.62, 0.6, 0.5).normalize();
 
-    const brickT = brickTextures(), stoneT = stoneTextures(), rockT = rockTextures(), groundT = groundTextures(), openT = openingTextures(), blockT = blockTextures();
+    const brickT = brickTextures(); yield; const stoneT = stoneTextures(); yield; const rockT = rockTextures(); yield; const groundT = groundTextures(); yield; const openT = openingTextures(); const blockT = blockTextures(); yield;
 
     mark('tex');
     // ---------------------------------------------------------------- the castle
-    const castle = buildShell({ noise: (a, b) => fbm(vn, a, b, 2), rnd: r });
+    const castle = buildShell({ noise: (a, b) => fbm(vn, a, b, 2), rnd: r }); yield;
     buildGate({ brick: castle.brick, open: castle.open, dark: castle.dark, F: castle.gate.F, c: castle.gate.c });
     const insideCastle = castle.inside;
     const outD = outDist;
@@ -86,7 +86,7 @@ export default {
       flatPoly(paving, YARD, G0 + YARD_H, { tile: 3, col: (x, z) => { const k = 0.94 + (fbm(vn, x * 0.3, z * 0.3, 3) - 0.5) * 0.2; return [k, k * 0.98, k * 0.94]; } });
       for (let s = 7; s < sHair; s += 13) { const [x, z, h] = roadPoint(s, 1.0); lamps.push({ x, y: G0 + h + 2.5, z, post: [x, G0 + h, z], I: 4, L: 6.5 }); }
       for (const s of [sHair + 9, sHair + 20]) { const [x, z, h] = roadPoint(s, -1.0); lamps.push({ x, y: G0 + h + 2.5, z, post: [x, G0 + h, z], I: 4, L: 6.5 }); }
-    }
+    } yield;
     // the park: a path along the hill's foot with lanterns
     const parkZ = 84;
     for (let x = -130; x < 140; x += 17) if (Math.abs(x - CAM.pos.x) > 20) lamps.push({ x, y: heightAt(x, parkZ) + 3.6, z: parkZ, post: [x, heightAt(x, parkZ), parkZ], I: 4, L: 7 });
@@ -98,22 +98,22 @@ export default {
     for (let z = -700; z <= 700;) { zs.push(z); z += z > 0 && z < 86 ? 1 : z > -112 && z < 110 ? 1.8 : z > -200 ? 5 : 14; }
     const NX = xs.length, NZ = zs.length;
     const tp = new Float32Array(NX * NZ * 3), tuv = new Float32Array(NX * NZ * 2);
-    for (let j = 0; j < NZ; j++) for (let i = 0; i < NX; i++) {
+    for (let j = 0; j < NZ; j++) { for (let i = 0; i < NX; i++) {
       const k = j * NX + i, x = xs[i], z = zs[j];
       tp[k * 3] = x; tp[k * 3 + 1] = heightAt(x, z); tp[k * 3 + 2] = z; tuv[k * 2] = x / 5; tuv[k * 2 + 1] = z / 5;
-    }
+    } yield; }
     const tidx = new Uint32Array((NX - 1) * (NZ - 1) * 6); let ti = 0;
     for (let j = 0; j < NZ - 1; j++) for (let i = 0; i < NX - 1; i++) { const a = j * NX + i, b = a + 1, c = a + NX, d = c + 1; tidx[ti++] = a; tidx[ti++] = c; tidx[ti++] = b; tidx[ti++] = b; tidx[ti++] = c; tidx[ti++] = d; }
     const tg = new BufferGeometry();
     tg.setAttribute('position', new Float32BufferAttribute(tp, 3)); tg.setAttribute('uv', new Float32BufferAttribute(tuv, 2));
-    tg.setIndex(new Uint32BufferAttribute(tidx, 1)); tg.computeVertexNormals();
+    tg.setIndex(new Uint32BufferAttribute(tidx, 1)); yield; tg.computeVertexNormals();
     mark('terrain');
-    const normalAt = (x, z, e = 0.8) => new Vector3(heightAt(x - e, z) - heightAt(x + e, z), 2 * e, heightAt(x, z - e) - heightAt(x, z + e)).normalize();
+    const normalAt = (x, z, e = 0.8) => new Vector3(heightAt(x - e, z) - heightAt(x + e, z), 2 * e, heightAt(x, z - e) - heightAt(x, z + e)).normalize(); yield;
     { // colour: soil, grey rock and dry grass under the walls; the dark ivy below the ramp; the pale ramp; the lawn
       const col = new Float32Array(NX * NZ * 3), c = new Color(), nrm = tg.attributes.normal;
       const rock = new Color('#8f877a'), rockD = new Color('#6e675c'), dry = new Color('#9a8a62'), soil = new Color('#7a6a52'), grassT = new Color('#5d6a35');
       const tmpTown = new Color(), ivy = new Color('#2e3d1d'), ivyL = new Color('#46582a'), pave = new Color('#bdb3a0'), lawn = new Color('#6f8a3c'), path = new Color('#b0a898');
-      for (let k = 0; k < NX * NZ; k++) {
+      for (let k = 0; k < NX * NZ; k++) { if (!(k & 1023)) yield;
         const x = tp[k * 3], y = tp[k * 3 + 1], z = tp[k * 3 + 2], ny = nrm.getY(k), zone = zoneAt(x, z), d = outD(x, z);
         const pn = fbm(vn, x * 0.05 + 3, z * 0.05, 3), pn2 = fbm(cn, x * 0.012, z * 0.012, 3), fine = fbm(cn, x * 0.3, z * 0.3, 2);
         if (zone === 'court') c.copy(pave).lerp(soil, 0.3);
@@ -131,7 +131,7 @@ export default {
         col[k * 3] = c.r; col[k * 3 + 1] = c.g; col[k * 3 + 2] = c.b;
       }
       tg.setAttribute('color', new Float32BufferAttribute(col, 3));
-    }
+    } yield;
 
     // ---------------------------------------------------------------- rock: the knob of pale conglomerate with its
     // cave at the foot of the ramp wall on the right, grey ledges of the hill's rock breaking through under the walls
@@ -148,7 +148,7 @@ export default {
     // under the towers behind (itto-shapurkhast-citadel from the air)
     for (const [x, z, s] of [[-10.5, 24, 1.1], [-6, 18.6, 1.3], [-1.5, 17.2, 1.0], [7, 24, 1.2], [9, 25.5, 0.9], [-14, 14, 1.2], [-3.5, 30, 0.8]]) {
       const y = heightAt(x, z), n = normalAt(x, z); angularRock(rocks, { ...rockArgs, x, y, z, sx: s * 1.6, sy: s * 0.6, sz: s, seed: 40 + x, cuts: 5, bed: 0.45, tint: [0.95, 0.9, 0.8], yaw: Math.atan2(n.x, n.z) });
-    }
+    } yield;
     for (let k = 0, tries = 0; k < 30 && tries < 900; tries++) {
       const x = R(-66, 58), z = R(-104, 22), d = outD(x, z); if (d < 0.5 || d > 20 || zoneAt(x, z) !== 'dry') continue;
       const y = hillAt(x, z), s = R(1.2, 3.4) * (d < 9 ? 1.35 : 0.8), n = normalAt(x, z);
@@ -165,7 +165,7 @@ export default {
     const FLW = [[1.15, 0.22, 0.16], [1.2, 0.5, 0.12], [1.2, 0.95, 0.2], [0.8, 0.45, 1.05], [1.1, 0.3, 0.45], [1.15, 0.6, 0.2]];
     const JUN = [[0.78, 0.8, 0.76], [0.7, 0.74, 0.7], [0.86, 0.86, 0.78]];
     const vis = (x, y, z, m = 0.08) => inView(x, y, z, m) || inView(x, y + 2, z, m);
-    const ivyT = (k) => [0.78 * k, 0.84 * k, 0.46 * k], ORANGE = [[1.75, 0.72, 0.42], [1.6, 0.85, 0.4], [1.9, 0.6, 0.45]], RED = [[2.0, 0.42, 0.55], [1.7, 0.38, 0.6]], YEL = [[1.5, 1.45, 0.45], [1.35, 1.4, 0.5]];
+    const ivyT = (k) => [0.78 * k, 0.84 * k, 0.46 * k], ORANGE = [[1.75, 0.72, 0.42], [1.6, 0.85, 0.4], [1.9, 0.6, 0.45]], RED = [[2.0, 0.42, 0.55], [1.7, 0.38, 0.6]], YEL = [[1.5, 1.45, 0.45], [1.35, 1.4, 0.5]]; yield;
     { // between the walls and the long wall (itto-ghaleye): connected masses of low planting, shrubs of many greens, with
       // spreading grey-green junipers, a few drifts of rusty and dark red ground cover under the great tower
       for (let x = -44; x < 40; x += 0.8) for (let z = 1; z < 56; z += 0.8) {
@@ -185,7 +185,7 @@ export default {
         if (roadAt(x, z)[0] < roadAt(x, z)[2] + 1.4) continue;
         const y = heightAt(x, z); if (kind === 'pine') veg.pine(x, y, z, h, [0.95, 1, 0.95], KEY); else if (kind === 'cypress') veg.cypress(x, y, z, h, [0.85, 0.9, 0.85], KEY); else veg.broadleaf(x, y, z, h, [1.05, 1.15, 0.8], KEY);
       }
-    }
+    } yield;
     { // below the long wall: dense ivy with the long arching branches of spreading junipers, silvery shrubs, bright grass at the right
       for (let x = -56; x < 28; x += 0.75) for (let z = 14; z < parkZ - 4; z += 0.75) {
         const px = x + R(-0.35, 0.35), pz = z + R(-0.35, 0.35); if (zoneAt(px, pz) !== 'ivy') continue;
@@ -198,7 +198,7 @@ export default {
         if (j > 0.53 && pz < 71 && r() < 0.2) veg.juniper(px, py, pz, n, R(1.0, 1.9), R(0.5, 0.9), [0.66 * R(0.85, 1.1), 0.84 * R(0.9, 1.1), 0.5]);
         else if (r() < 0.02) veg.shrub(px, py, pz, R(0.7, 1.4), mulc(r() < 0.5 ? [1.0, 1.05, 0.95] : pick(SHR), 0.95), false, KEY);
       }
-    }
+    } yield;
     // ivy hanging over the long wall: whole curtains on its right half, single tongues on the left
     { const at = (s) => { const [x, z, h, nx, nz] = roadPoint(s, 1.12); return { x: x + nx * 0.08, z: z + nz * 0.08, top: G0 + h + 1.08, nx, nz }; };
       for (let s = 3; s < ROAD_LEN - 30; s += R(0.9, 2.2)) {
@@ -231,7 +231,7 @@ export default {
       veg.shrub(x, y, z, R(0.5, 1.1), mulc(r() < 0.3 ? pick(RED) : pick(SHR), R(0.85, 1.1)), r() < 0.1, KEY);
     }
     { const f = parkFence({ z: 77.5, x0: -34, x1: 34, y: (x, z) => heightAt(x, z) }); masonryFence = f; for (const l of f.lamps) lamps.push(l); }
-    mark('veg');
+    mark('veg'); yield;
     const vegG = veg.build();
     // ---------------------------------------------------------------- lantern posts
     const posts = new Geo(), glass = new Geo(); if (masonryFence) glass.idx = masonryFence.glass.idx, glass.p = masonryFence.glass.p, glass.n = masonryFence.glass.n, glass.uv = masonryFence.glass.uv, glass.c = masonryFence.glass.c, glass.vc = masonryFence.glass.vc;
@@ -347,15 +347,15 @@ export default {
     // ---------------------------------------------------------------- meshes and materials
     const brickG = castle.brick.build(), stoneG = castle.stone.build(), masonG = masonry.build(), rockG = rocks.build(), paveG = paving.build();
     const castleLights = [...floods, ...hots];
-    for (const g of [brickG, stoneG, masonG, paveG]) { bakeShadows(g, 0.45); bakeLamps(g, castleLights); }
-    bakeShadows(tg, 0.4); bakeShadows(rockG, 0.4);
+    for (const g of [brickG, stoneG, masonG, paveG]) { bakeShadows(g, 0.45); bakeLamps(g, castleLights); yield; }
+    bakeShadows(tg, 0.4); yield; bakeShadows(rockG, 0.4);
     mark('bakeCastle');
     const lampList = [...lamps.map((l) => ({ x: l.x, y: l.y, z: l.z, I: l.I * 2.6, L: 4.2, c: SODIUM })), ...bollards];
-    const groundLights = [...floods.map((f) => ({ ...f, beam: 0, I: f.I * 0.25, L: f.L * 0.4 })), ...hots.map((f) => ({ ...f, beam: 0, I: f.I * 0.6 })), ...lampList];
-    bakeLamps(tg, groundLights, 0.8);
+    const groundLights = [...floods.map((f) => ({ ...f, beam: 0, I: f.I * 0.25, L: f.L * 0.4 })), ...hots.map((f) => ({ ...f, beam: 0, I: f.I * 0.6 })), ...lampList]; yield;
+    bakeLamps(tg, groundLights, 0.8); yield;
     bakeLamps(paveG, groundLights, 0.8);
-    bakeLamps(rockG, [...floods.map((f) => ({ ...f, I: f.I * 0.08, L: f.L * 0.4 })), ...lampList.map((l) => ({ ...l, I: l.I * 0.3 }))], 0.8);
-    bakeLamps(vegG.cards, groundLights, 0.5); bakeLamps(vegG.wood, groundLights, 0.6);
+    bakeLamps(rockG, [...floods.map((f) => ({ ...f, I: f.I * 0.08, L: f.L * 0.4 })), ...lampList.map((l) => ({ ...l, I: l.I * 0.3 }))], 0.8); yield;
+    bakeLamps(vegG.cards, groundLights, 0.5); yield; bakeLamps(vegG.wood, groundLights, 0.6);
     // the lantern light on the masonry too
     { const a = masonG.attributes.aLamp.array, tmp = masonG.clone(); bakeLamps(tmp, lampList, 0.8); const b = tmp.attributes.aLamp.array; for (let i = 0; i < a.length; i++) a[i] += b[i]; }
 
@@ -381,8 +381,8 @@ export default {
     scene.add(new Mesh(posts.build(), postMat));
     const glassMat = new MeshBasicMaterial({ vertexColors: true }); scene.add(new Mesh(glass.build(), glassMat));
     if (masonryFence) { scene.add(new Mesh(masonryFence.iron.build(), postMat)); const g = masonryFence.brick.build(); bakeLamps(g, lampList, 0.7); scene.add(new Mesh(g, masonMat)); }
-    const vegU = { uTime: { value: 0 }, uNight: nightU.uNight };
-    const vegMat = vegMaterial(vegU);
+    const vegU = { uTime: { value: 0 }, uNight: nightU.uNight }; yield;
+    const vegMat = vegMaterial(vegU); yield;
     const vegMesh = new Mesh(vegG.cards, vegMat); vegMesh.frustumCulled = false; scene.add(vegMesh);
     const woodMat = nightPatch(new MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 0, side: DoubleSide }), 1.3);
     scene.add(new Mesh(vegG.wood, woodMat));
@@ -414,7 +414,7 @@ export default {
       const nn = g.attributes.normal; for (let i = 0; i < nn.count; i++) nn.setXYZ(i, -nn.getX(i), -nn.getY(i), -nn.getZ(i));
       const m = new MeshStandardMaterial({ vertexColors: true, roughness: 1, map: rockT.map, emissive: 0x8a96a8, emissiveIntensity: 0.4 });
       const mesh = new Mesh(g, m); mesh.frustumCulled = false; scene.add(mesh); return m;
-    })();
+    })(); yield;
     const town = new Geo(), townLights = [];
     for (let k = 0; k < 900; k++) {   // blocks of 2-6 floors beyond the hill, either side
       const side = r() < 0.35 ? -1 : 1, x = side * R(80, 620) + 8, z = R(-620, 240), y = heightAt(x, z) - 0.5;

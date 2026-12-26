@@ -2,6 +2,11 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-26: no standstill while it opens, the picture the same
+- **Changed:** the build goes in steps, with stops between its parts and inside the heavy ones (it was one piece), so the page stays alive meanwhile; nothing is built differently.
+- **Measured** (phone emulated, processor slowed four times, one run each): longest stop 3.4 to 0.86 s. Still open: what is left over half a second.
+- **Checked:** every shape and drawn sheet equal by checksum, old against new. Nothing new was built, so no review.
+
 ## 2026-12-22: pass 10, the Green Palace's lower floor
 - **Added:** the lower floor, down two stairs from two low doors that now stand open on both sides of the entrance hall. South-west: the stair hung with flame-stitch cloth, its arch, runner and corridor. Below: the lobby with its ledges of short
   columns, watered silk and coves of dark panes in a gilt lattice; the reception hall with the white fluted columns, grey damask, chimneypiece and gilt mirror, bookcase, cases, urns, crystal lights and seats round two carpets; the red dining

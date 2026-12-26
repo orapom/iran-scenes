@@ -4,6 +4,7 @@
 // Albedo in RGB with roughness in A; normals from the relief. Nothing is loaded from files.
 import { DataTexture, RepeatWrapping, LinearMipmapLinearFilter, LinearFilter, RGBAFormat, UnsignedByteType, NoColorSpace, SRGBColorSpace } from 'three';
 import { rng, noise2, fbm } from '../../tex.js';
+import { readyAhead } from '../../through.js';
 
 export function dataTex(px, S, T = S, srgb = false) {
   const t = new DataTexture(px, S, T, RGBAFormat, UnsignedByteType);
@@ -38,13 +39,14 @@ export function noiseTexture(S = 256) {
 // 9.6 m a straight strip of darker grey stone each way, the lines that run across the courtyard in the photos.
 // The texture spans MARBLE_M metres and repeats.
 export const MARBLE_M = 9.6;
-export function marbleTextures(S = 1024) {
-  const r = rng(907), nA = noise2(71, 16), nB = noise2(72, 64), nC = noise2(73, 128), nW = noise2(74, 32);
-  const px = new Uint8Array(S * S * 4), h = new Float32Array(S * S);
-  const COLS = 6, ROWS = 10, cw = 1 / COLS, rh = 1 / ROWS;   // a hex lattice that tiles the sheet: columns 1.6 m, rows 0.96 m
-  const tint = Array.from({ length: COLS * ROWS * 2 }, () => ({ v: 0.88 + r() * 0.12, w: r() * 0.05 - 0.025, ang: r() * Math.PI, o: r() * 50 }));
-  const bandW = 0.26 / MARBLE_M;
-  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
+export const marbleTextures = readyAhead(marbleTexturesSteps);
+export function* marbleTexturesSteps(S = 1024) {
+  const r = rng(907); yield; const nA = noise2(71, 16); yield; const nB = noise2(72, 64); yield; const nC = noise2(73, 128); yield; const nW = noise2(74, 32); yield;
+  const px = new Uint8Array(S * S * 4); const h = new Float32Array(S * S); yield;
+  const COLS = 6, ROWS = 10, cw = 1 / COLS, rh = 1 / ROWS; yield;   // a hex lattice that tiles the sheet: columns 1.6 m, rows 0.96 m
+  const tint = Array.from({ length: COLS * ROWS * 2 }, () => ({ v: 0.88 + r() * 0.12, w: r() * 0.05 - 0.025, ang: r() * Math.PI, o: r() * 50 })); yield;
+  const bandW = 0.26 / MARBLE_M; yield;
+  for (let y = 0; y < S; y++) { for (let x = 0; x < S; x++) {
     const u = x / S, v = y / S;
     // nearest and second-nearest lattice centre (odd columns shifted half a row): the joint is where they tie
     let d1 = 9, d2 = 9, id = 0;
@@ -79,7 +81,7 @@ export function marbleTextures(S = 1024) {
     px[k] = Math.min(255, R * 255); px[k + 1] = Math.min(255, G * 255); px[k + 2] = Math.min(255, B * 255);
     px[k + 3] = Math.min(255, (0.1 + (1 - jm) * 0.2 + wear * 0.18 + (band ? 0.05 : 0)) * 255);
     h[y * S + x] = jm * 0.9 + (fine - 0.5) * 0.02;
-  }
+  } yield; } yield;
   return { map: dataTex(px, S, S, true), normalMap: dataTex(normalTex(h, S, 1.2), S) };
 }
 
@@ -87,11 +89,12 @@ export function marbleTextures(S = 1024) {
 // different gold and polish, a little dark in the seams where dust lodges. RGB is a tint multiplied into the metal's
 // gold; A is roughness.
 export const GOLD_M = 4.8;
-export function goldTextures(S = 512) {
-  const r = rng(1201), nA = noise2(81, 32), nB = noise2(82, 256);
-  const px = new Uint8Array(S * S * 4), h = new Float32Array(S * S);
-  const rows = 24, cols = 18, ch = S / rows, cw = S / cols;
-  const pl = Array.from({ length: rows * (cols + 1) }, () => [0.8 + Math.pow(r(), 0.6) * 0.2, 0.16 + r() * 0.12, r(), r()]);
+export const goldTextures = readyAhead(goldTexturesSteps);
+export function* goldTexturesSteps(S = 512) {
+  const r = rng(1201); yield; const nA = noise2(81, 32); yield; const nB = noise2(82, 256); yield;
+  const px = new Uint8Array(S * S * 4); const h = new Float32Array(S * S); yield;
+  const rows = 24, cols = 18, ch = S / rows, cw = S / cols; yield;
+  const pl = Array.from({ length: rows * (cols + 1) }, () => [0.8 + Math.pow(r(), 0.6) * 0.2, 0.16 + r() * 0.12, r(), r()]); yield;
   for (let y = 0; y < S; y++) {
     const j = Math.floor(y / ch), fy = y - j * ch, off = (j % 2) * 0.5;
     for (let x = 0; x < S; x++) {
@@ -107,7 +110,7 @@ export function goldTextures(S = 512) {
       const cx = (fx / cw - 0.5), cy = (fy / ch - 0.5);
       h[y * S + x] = m * (0.8 - (cx * cx + cy * cy) * 0.6) + (fine - 0.5) * 0.04 + (p[2] - 0.5) * 0.05;
     }
-  }
+   yield; } yield;
   return { map: dataTex(px, S, S, true), normalMap: dataTex(normalTex(h, S, 0.7), S) };
 }
 

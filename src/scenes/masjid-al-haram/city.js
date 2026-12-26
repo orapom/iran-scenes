@@ -7,16 +7,18 @@ import { build as land } from './city/land.js';
 import { build as houses } from './city/houses.js';
 import { build as clockTower } from './city/clock-tower.js';
 import { build as nearHotels } from './city/near-hotels.js';
+import { through } from '../../through.js';
 
 export const meta = {
   id: 'masjid-al-haram/city', name: { fa: 'شهر مکه و کوه‌ها', en: 'Mecca and its mountains' }, kind: 'terrain', place: 'masjid-al-haram', made: 'code',
   size: { w: 26000, d: 26000, h: 601 }, sources: ['places/masjid-al-haram/notes/city.md'], budget: { tris: 450000 },
 };
 
-export function build(M) {
-  const G = new Group(); G.name = 'city'; const L = land(M), H = houses(M), C = clockTower(M), N = nearHotels(M); G.add(L, H, C, N);
-  G.userData.face = C.userData.face; G.userData.setTime = C.userData.setTime;
+export function build(...a) { return through(buildSteps(...a)); }
+export function* buildSteps(M) {
+  const G = new Group(); yield; G.name = 'city'; yield; const L = land(M); yield; const H = houses(M); yield; const C = clockTower(M); yield; const N = nearHotels(M); yield; G.add(L, H, C, N); yield;
+  G.userData.face = C.userData.face; yield; G.userData.setTime = C.userData.setTime; yield;
   if (C.userData.applyColors) G.userData.applyColors = C.userData.applyColors;
-  G.updateMatrixWorld(true); G.traverse((m) => { m.matrixAutoUpdate = false; });
+  G.updateMatrixWorld(true); yield; G.traverse((m) => { m.matrixAutoUpdate = false; }); yield;
   return G;
 }

@@ -4,7 +4,8 @@
 // a white floor; night: a black sky, the floodlit arcades as a bright band round the horizon, the lit floor below).
 // `U` carries uLamp (0 by day, 1 at night, as the lamps come on) to every material that glows.
 import { Scene, Mesh, SphereGeometry, ShaderMaterial, BackSide, PMREMGenerator, MeshStandardMaterial, Color, Vector3 } from 'three';
-import { marbleTextures, stoneTextures, MARBLE_M, STONE_M } from './tex.js';
+import { marbleTexturesSteps, stoneTextures, MARBLE_M, STONE_M } from './tex.js';
+import { through } from '../../through.js';
 
 
 function environments(renderer, sunDir) {
@@ -67,10 +68,11 @@ function worldUV(m, metres, key) {
   return m;
 }
 
-export function materials(renderer, sunDir) {
-  const env = environments(renderer, sunDir);
-  const marble = marbleTextures(1024), stone = stoneTextures(512, 7);
-  const U = { uLamp: { value: 0 }, uNight: { value: 0 } };
+export function materials(...a) { return through(materialsSteps(...a)); }
+export function* materialsSteps(renderer, sunDir) {
+  const env = environments(renderer, sunDir); yield;
+  const marble = yield* marbleTexturesSteps(1024); yield; const stone = stoneTextures(512, 7); yield;
+  const U = { uLamp: { value: 0 }, uNight: { value: 0 } }; yield;
   const M = {
     env, U, marbleTex: marble,
     // the mataf floor itself is made in mataf.js (it reflects); this is the marble of the Hijr wall and plinths
@@ -88,8 +90,8 @@ export function materials(renderer, sunDir) {
     // the openings of the arcades: by day deep shade, at night lit warm from inside
     opening: new MeshStandardMaterial({ color: 0x2a2520, roughness: 0.95, emissive: new Color(1.0, 0.74, 0.42), emissiveIntensity: 0 }),
     openingW: new MeshStandardMaterial({ color: 0x8a8378, roughness: 0.95, emissive: new Color(0.95, 0.9, 0.8), emissiveIntensity: 0 }),
-  };
-  M.envMats = [M.marble, M.stone, M.stoneW, M.stoneDark, M.gold, M.brass, M.silver, M.glass];
+  }; yield;
+  M.envMats = [M.marble, M.stone, M.stoneW, M.stoneDark, M.gold, M.brass, M.silver, M.glass]; yield;
   M.setNight = (lamp, night) => {
     U.uLamp.value = lamp; U.uNight.value = night;
     const e = night > 0.5 ? env.night : env.day;
@@ -102,6 +104,6 @@ export function materials(renderer, sunDir) {
     M.plaster.emissive.setRGB(0.3, 0.28, 0.24).multiplyScalar(lamp);
     M.gold.emissive.setRGB(0.32, 0.2, 0.06).multiplyScalar(lamp); M.brass.emissive.setRGB(0.24, 0.15, 0.05).multiplyScalar(lamp);
     M.marble.emissive.setRGB(0.3, 0.29, 0.27).multiplyScalar(lamp);
-  };
+  }; yield;
   return M;
 }

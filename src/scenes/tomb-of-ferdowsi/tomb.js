@@ -27,6 +27,7 @@ import { tombPatch } from './stone.js';
 import { ringBox } from './shapes.js';
 import { shared, nightHook } from './context.js';
 import { TER, TOMB } from './plan.js';
+import { through } from '../../through.js';
 
 export const meta = {
   id: 'tomb-of-ferdowsi/tomb', name: { fa: 'بنای آرامگاه', en: 'The mausoleum' },
@@ -344,70 +345,71 @@ function ring(w, steps, t = 1.0) {
   return steps.flatMap(([o, y0, y1]) => ringBox(w / 2 + o, y0, y1, t));
 }
 
-export function tomb(U, marble) {
-  const group = new Group();
-  const stoneMat = new MeshStandardMaterial({ map: marble.map, normalMap: marble.normalMap, roughness: 0.62, metalness: 0, normalScale: new Vector2(0.8, 0.8) });
-  tombPatch(stoneMat, U, 'stone', PATCH());
+export function tomb(...a) { return through(tombSteps(...a)); }
+export function* tombSteps(U, marble) {
+  const group = new Group(); yield;
+  const stoneMat = new MeshStandardMaterial({ map: marble.map, normalMap: marble.normalMap, roughness: 0.62, metalness: 0, normalScale: new Vector2(0.8, 0.8) }); yield;
+  tombPatch(stoneMat, U, 'stone', PATCH()); yield;
   // the pool face and the other three: the emblem and the plinth's band on the pool face only
-  const mat = (t, key, rough = 0.6) => { const m = new MeshStandardMaterial({ map: t.map, normalMap: t.normalMap, roughness: rough, metalness: 0, normalScale: new Vector2(1, 1) }); tombPatch(m, U, key, PATCH()); return m; };
-  const faceMat = mat(paintFace(true), 'face'), faceSide = mat(paintFace(false), 'face-s');
-  const plinMat = mat(paintPlinth(true), 'plin', 0.62), plinSide = mat(paintPlinth(false), 'plin-s', 0.62);
+  const mat = (t, key, rough = 0.6) => { const m = new MeshStandardMaterial({ map: t.map, normalMap: t.normalMap, roughness: rough, metalness: 0, normalScale: new Vector2(1, 1) }); tombPatch(m, U, key, PATCH()); return m; }; yield;
+  const faceMat = mat(paintFace(true), 'face'); yield; const faceSide = mat(paintFace(false), 'face-s'); yield;
+  const plinMat = mat(paintPlinth(true), 'plin', 0.62); yield; const plinSide = mat(paintPlinth(false), 'plin-s', 0.62); yield;
 
   // ------------------------------------------------------------------ the lower tier (with the door's opening) and the skirt
-  const S = [];
+  const S = []; yield;
   {
-    const h = T.lowW / 2, t = 0.55, y1 = Y.low;
-    S.push(box(-h, h, 0, y1, h - t, h), box(-h, h, 0, y1, -h, -h + t), box(h - t, h, 0, y1, -h + t, h - t));
-    S.push(box(-h, -h + t, 0, y1, -h + t, -DOOR.hw), box(-h, -h + t, 0, y1, DOOR.hw, h - t), box(-h, -h + t, DOOR.y1, y1, -DOOR.hw, DOOR.hw), box(-h, -h + t, 0, DOOR.y0, -DOOR.hw, DOOR.hw));
+    const h = T.lowW / 2, t = 0.55, y1 = Y.low; yield;
+    S.push(box(-h, h, 0, y1, h - t, h), box(-h, h, 0, y1, -h, -h + t), box(h - t, h, 0, y1, -h + t, h - t)); yield;
+    S.push(box(-h, -h + t, 0, y1, -h + t, -DOOR.hw), box(-h, -h + t, 0, y1, DOOR.hw, h - t), box(-h, -h + t, DOOR.y1, y1, -DOOR.hw, DOOR.hw), box(-h, -h + t, 0, DOOR.y0, -DOOR.hw, DOOR.hw)); yield;
     // the skirt (r074): from the tier up, a slope, a step, a slope, a step, a last slope to the plinth's foot
-    const b = T.plinW / 2 + 0.1, w = h - b, pr = [[h + 0.05, y1 - 0.1], [h + 0.05, y1], [h - w * 0.3, y1 + 0.3], [h - w * 0.3, y1 + 0.42], [h - w * 0.65, y1 + 0.66], [h - w * 0.65, y1 + 0.78], [b + 0.02, y1 + 0.98], [b + 0.02, Y.skirt], [b - 0.2, Y.skirt]], pos = [];
-    const c = [[-1, -1], [1, -1], [1, 1], [-1, 1]];
+    const b = T.plinW / 2 + 0.1, w = h - b, pr = [[h + 0.05, y1 - 0.1], [h + 0.05, y1], [h - w * 0.3, y1 + 0.3], [h - w * 0.3, y1 + 0.42], [h - w * 0.65, y1 + 0.66], [h - w * 0.65, y1 + 0.78], [b + 0.02, y1 + 0.98], [b + 0.02, Y.skirt], [b - 0.2, Y.skirt]], pos = []; yield;
+    const c = [[-1, -1], [1, -1], [1, 1], [-1, 1]]; yield;
     for (let k = 0; k < pr.length - 1; k++) { const [a0, y0] = pr[k], [a1, yb] = pr[k + 1]; for (let i = 0; i < 4; i++) {
       const [x0, z0] = c[i], [x1, z1] = c[(i + 1) % 4], A = [x0 * a0, y0, z0 * a0], B = [x1 * a0, y0, z1 * a0], C = [x1 * a1, yb, z1 * a1], D = [x0 * a1, yb, z0 * a1];
       pos.push(...A, ...C, ...B, ...A, ...D, ...C);
-    } }
-    const g = new BufferGeometry(); g.setAttribute('position', new Float32BufferAttribute(pos, 3)); g.computeVertexNormals(); S.push(g);
-  }
+    }  yield; } yield;
+    const g = new BufferGeometry(); yield; g.setAttribute('position', new Float32BufferAttribute(pos, 3)); yield; g.computeVertexNormals(); yield; S.push(g); yield;
+  } yield;
   // plinth top slab and the cornice band of the plinth
-  S.push(...ring(T.plinW, [[0.3, Y.plin - 0.26, Y.plin], [0.1, Y.plin, Y.cube0]], 2.2));
+  S.push(...ring(T.plinW, [[0.3, Y.plin - 0.26, Y.plin], [0.1, Y.plin, Y.cube0]], 2.2)); yield;
   // the cube's base course, the dentils' backing, frieze, cornice, the attic steps
-  const c0 = Y.cube0;
-  S.push(...ring(T.cubeW, [[0.06, c0, c0 + 0.35]]));
-  S.push(...ring(T.cubeW, [[0.1, c0 + 8.8, c0 + 9.3], [0.26, c0 + 9.3, c0 + 9.45], [0.44, c0 + 9.45, c0 + 9.78], [0.34, c0 + 9.78, c0 + T.cubeH]]));
-  S.push(box(-CH - 0.2, CH + 0.2, Y.cube1 - 0.12, Y.cube1 - 0.02, T.att1W / 2 - 0.4, CH + 0.2), box(-CH - 0.2, CH + 0.2, Y.cube1 - 0.12, Y.cube1 - 0.02, -CH - 0.2, -T.att1W / 2 + 0.4), box(T.att1W / 2 - 0.4, CH + 0.2, Y.cube1 - 0.12, Y.cube1 - 0.02, -CH, CH), box(-CH - 0.2, -T.att1W / 2 + 0.4, Y.cube1 - 0.12, Y.cube1 - 0.02, -CH, CH));
-  S.push(...ring(T.att1W, [[0, Y.cube1, Y.att1 - 0.22], [0.12, Y.att1 - 0.22, Y.att1]]));
-  S.push(...ring(T.att2W, [[0, Y.att1, Y.att2 - 0.16]], 0.5), box(-T.att2W / 2 - 0.1, T.att2W / 2 + 0.1, Y.att2 - 0.16, Y.att2, -T.att2W / 2 - 0.1, T.att2W / 2 + 0.1));
-  for (const s of [-1, 1]) S.push(box(-T.att1W / 2, T.att1W / 2, Y.att1 - 0.1, Y.att1 - 0.01, s > 0 ? T.att2W / 2 - 0.3 : -T.att1W / 2, s > 0 ? T.att1W / 2 : -T.att2W / 2 + 0.3), box(s > 0 ? T.att2W / 2 - 0.3 : -T.att1W / 2, s > 0 ? T.att1W / 2 : -T.att2W / 2 + 0.3, Y.att1 - 0.1, Y.att1 - 0.01, -T.att2W / 2, T.att2W / 2));
+  const c0 = Y.cube0; yield;
+  S.push(...ring(T.cubeW, [[0.06, c0, c0 + 0.35]])); yield;
+  S.push(...ring(T.cubeW, [[0.1, c0 + 8.8, c0 + 9.3], [0.26, c0 + 9.3, c0 + 9.45], [0.44, c0 + 9.45, c0 + 9.78], [0.34, c0 + 9.78, c0 + T.cubeH]])); yield;
+  S.push(box(-CH - 0.2, CH + 0.2, Y.cube1 - 0.12, Y.cube1 - 0.02, T.att1W / 2 - 0.4, CH + 0.2), box(-CH - 0.2, CH + 0.2, Y.cube1 - 0.12, Y.cube1 - 0.02, -CH - 0.2, -T.att1W / 2 + 0.4), box(T.att1W / 2 - 0.4, CH + 0.2, Y.cube1 - 0.12, Y.cube1 - 0.02, -CH, CH), box(-CH - 0.2, -T.att1W / 2 + 0.4, Y.cube1 - 0.12, Y.cube1 - 0.02, -CH, CH)); yield;
+  S.push(...ring(T.att1W, [[0, Y.cube1, Y.att1 - 0.22], [0.12, Y.att1 - 0.22, Y.att1]])); yield;
+  S.push(...ring(T.att2W, [[0, Y.att1, Y.att2 - 0.16]], 0.5), box(-T.att2W / 2 - 0.1, T.att2W / 2 + 0.1, Y.att2 - 0.16, Y.att2, -T.att2W / 2 - 0.1, T.att2W / 2 + 0.1)); yield;
+  for (const s of [-1, 1]) { S.push(box(-T.att1W / 2, T.att1W / 2, Y.att1 - 0.1, Y.att1 - 0.01, s > 0 ? T.att2W / 2 - 0.3 : -T.att1W / 2, s > 0 ? T.att1W / 2 : -T.att2W / 2 + 0.3), box(s > 0 ? T.att2W / 2 - 0.3 : -T.att1W / 2, s > 0 ? T.att1W / 2 : -T.att2W / 2 + 0.3, Y.att1 - 0.1, Y.att1 - 0.01, -T.att2W / 2, T.att2W / 2)); yield; } yield;
   // dentils along all four sides
-  for (let x = -CH + 0.15; x < CH - 0.1; x += 0.26) for (const [sx, sz, rot] of [[1, 1, 0], [1, -1, 0], [1, 1, 1], [-1, 1, 1]]) {
+  for (let x = -CH + 0.15; x < CH - 0.1; x += 0.26) { for (const [sx, sz, rot] of [[1, 1, 0], [1, -1, 0], [1, 1, 1], [-1, 1, 1]]) {
     const t = x, o = CH + 0.06;
     if (rot) S.push(box(sx * o - 0.06, sx * o + 0.06, c0 + 8.52, c0 + 8.78, t - 0.07, t + 0.07)); else S.push(box(t - 0.07, t + 0.07, c0 + 8.52, c0 + 8.78, sz * o - 0.06, sz * o + 0.06));
-  }
-  const sg = mergeGeometries(S.map((g) => { for (const k of Object.keys(g.attributes)) if (!['position', 'normal'].includes(k)) g.deleteAttribute(k); return planarUV(g); }));
-  const stone = new Mesh(sg, stoneMat); stone.castShadow = stone.receiveShadow = true; group.add(stone);
+  } yield; } yield;
+  const sg = mergeGeometries(S.map((g) => { for (const k of Object.keys(g.attributes)) if (!['position', 'normal'].includes(k)) g.deleteAttribute(k); return planarUV(g); })); yield;
+  const stone = new Mesh(sg, stoneMat); yield; stone.castShadow = stone.receiveShadow = true; yield; group.add(stone); yield;
 
   // ------------------------------------------------------------------ the cube's walls (the painted faces) and the plinth faces
   {
-    const g = new BoxGeometry(2 * CH, 8.45, 2 * CH); g.translate(0, c0 + 0.35 + 8.45 / 2, 0);
-    const p = g.attributes.position, n = g.attributes.normal, uv = new Float32Array(p.count * 2);
+    const g = new BoxGeometry(2 * CH, 8.45, 2 * CH); yield; g.translate(0, c0 + 0.35 + 8.45 / 2, 0); yield;
+    const p = g.attributes.position; const n = g.attributes.normal; const uv = new Float32Array(p.count * 2); yield;
     for (let i = 0; i < p.count; i++) {
       const az = Math.abs(n.getZ(i)) > 0.5, ax = Math.abs(n.getX(i)) > 0.5;
       const t = az ? p.getX(i) * Math.sign(n.getZ(i)) : ax ? -p.getZ(i) * Math.sign(n.getX(i)) : p.getX(i);
       uv[i * 2] = (t + CH) / T.cubeW; uv[i * 2 + 1] = (p.getY(i) - c0) / T.cubeH;
-    }
-    g.setAttribute('uv', new Float32BufferAttribute(uv, 2));
-    g.clearGroups(); { const ix = g.index.array, keepI = [...ix.slice(0, 12), ...ix.slice(24, 36)]; g.setIndex(keepI); g.addGroup(0, 12, 1); g.addGroup(12, 6, 0); g.addGroup(18, 6, 1); }   // the four walls only
-    const m = new Mesh(g, [faceMat, faceSide]); m.castShadow = m.receiveShadow = true; group.add(m);
-  }
+     yield; } yield;
+    g.setAttribute('uv', new Float32BufferAttribute(uv, 2)); yield;
+    g.clearGroups(); yield; { const ix = g.index.array, keepI = [...ix.slice(0, 12), ...ix.slice(24, 36)]; yield; g.setIndex(keepI); yield; g.addGroup(0, 12, 1); yield; g.addGroup(12, 6, 0); yield; g.addGroup(18, 6, 1); yield; } yield;   // the four walls only
+    const m = new Mesh(g, [faceMat, faceSide]); yield; m.castShadow = m.receiveShadow = true; yield; group.add(m); yield;
+  } yield;
   // the four verse panels, each laid in its sunk field a few millimetres proud of it: south (the pool face, +z), east
   // (+x), north, west
   {
-    const F = [['south', 0, 2001], ['east', Math.PI / 2, 2002], ['north', Math.PI, 2003], ['west', -Math.PI / 2, 2004]];
-    const off = CH + 0.004;   // just proud of the face's painted field (the frame's depth is in its normal map)
+    const F = [['south', 0, 2001], ['east', Math.PI / 2, 2002], ['north', Math.PI, 2003], ['west', -Math.PI / 2, 2004]]; yield;
+    const off = CH + 0.004; yield;   // just proud of the face's painted field (the frame's depth is in its normal map)
     // painted one by one just after the first frames (each ~50 ms of canvas work, kept out of the start-up), the pool
     // face first, then the east face the camera also sees, then the far two
-    const paint = (m, k, seed) => { const t = paintPanel(PANELS[k], seed); m.map = t.map; m.normalMap = t.normalMap; m.visible = true; m.needsUpdate = true; };
-    let wait = 0;
+    const paint = (m, k, seed) => { const t = paintPanel(PANELS[k], seed); m.map = t.map; m.normalMap = t.normalMap; m.visible = true; m.needsUpdate = true; }; yield;
+    let wait = 0; yield;
     for (const [k, rot, seed] of F) {
       const m = new MeshStandardMaterial({ roughness: 0.55, metalness: 0, normalScale: new Vector2(1.2, 1.2), polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
       m.visible = false; setTimeout(() => paint(m, k, seed), 60 + 90 * wait++);
@@ -415,40 +417,40 @@ export function tomb(U, marble) {
       const g = new PlaneGeometry(FIELD.w, FIELD.h); g.rotateY(rot);
       const mesh = new Mesh(g, m); mesh.receiveShadow = true;
       mesh.position.set(Math.sin(rot) * off, c0 + (PANEL.y0 + PANEL.y1) / 2, Math.cos(rot) * off); group.add(mesh);
-    }
-  }
+     yield; } yield;
+  } yield;
   {
-    const g = new BoxGeometry(T.plinW, T.plinH - 0.22, T.plinW); g.translate(0, Y.skirt + (T.plinH - 0.22) / 2, 0);
-    const p = g.attributes.position, n = g.attributes.normal, uv = new Float32Array(p.count * 2);
+    const g = new BoxGeometry(T.plinW, T.plinH - 0.22, T.plinW); yield; g.translate(0, Y.skirt + (T.plinH - 0.22) / 2, 0); yield;
+    const p = g.attributes.position; const n = g.attributes.normal; const uv = new Float32Array(p.count * 2); yield;
     for (let i = 0; i < p.count; i++) {
       const az = Math.abs(n.getZ(i)) > 0.5, ax = Math.abs(n.getX(i)) > 0.5;
       const t = az ? p.getX(i) * Math.sign(n.getZ(i)) : ax ? -p.getZ(i) * Math.sign(n.getX(i)) : p.getX(i);
       uv[i * 2] = (t + T.plinW / 2) / T.plinW; uv[i * 2 + 1] = (p.getY(i) - Y.skirt) / T.plinH;
-    }
-    g.setAttribute('uv', new Float32BufferAttribute(uv, 2));
-    g.clearGroups(); { const ix = g.index.array, keepI = [...ix.slice(0, 12), ...ix.slice(24, 36)]; g.setIndex(keepI); g.addGroup(0, 12, 1); g.addGroup(12, 6, 0); g.addGroup(18, 6, 1); }
-    const m = new Mesh(g, [plinMat, plinSide]); m.castShadow = m.receiveShadow = true; group.add(m);
-  }
+     yield; } yield;
+    g.setAttribute('uv', new Float32BufferAttribute(uv, 2)); yield;
+    g.clearGroups(); yield; { const ix = g.index.array, keepI = [...ix.slice(0, 12), ...ix.slice(24, 36)]; yield; g.setIndex(keepI); yield; g.addGroup(0, 12, 1); yield; g.addGroup(12, 6, 0); yield; g.addGroup(18, 6, 1); yield; } yield;
+    const m = new Mesh(g, [plinMat, plinSide]); yield; m.castShadow = m.receiveShadow = true; yield; group.add(m); yield;
+  } yield;
 
   // ------------------------------------------------------------------ the twelve columns
   {
-    const cg = columnGeometry(), cgC = columnGeometry(1.4), list = [];
-    const zF = CH + 0.12;
+    const cg = columnGeometry(); yield; const cgC = columnGeometry(1.4); yield; const list = []; yield;
+    const zF = CH + 0.12; yield;
     for (const sgn of [-1, 1]) {
       list.push([sgn * COL_IN, zF, 0], [sgn * COL_IN, -zF, Math.PI]);   // front and back faces
       list.push([zF, sgn * COL_IN, Math.PI / 2], [-zF, sgn * COL_IN, -Math.PI / 2]);   // the sides
-    }
-    for (const [sx, sz] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) list.push([sx * COL_CORNER, sz * COL_CORNER, Math.atan2(sx, sz) + Math.PI / 4 * 0, true]);
-    const parts = list.map(([x, z, rot, corner]) => { const g = (corner ? cgC : cg).clone(); g.rotateY(rot); g.translate(x, c0 + 0.35 - 0.25, z); return g; });
-    const g = mergeGeometries(parts); planarUV(g, 1 / MARBLE_M, 0.2, 0.1);
-    const colMat = stoneMat.clone(); tombPatch(colMat, U, 'cols', PATCH(1.25));
-    const m = new Mesh(g, colMat); m.castShadow = m.receiveShadow = true; group.add(m);
-  }
+     yield; } yield;
+    for (const [sx, sz] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) { list.push([sx * COL_CORNER, sz * COL_CORNER, Math.atan2(sx, sz) + Math.PI / 4 * 0, true]); yield; } yield;
+    const parts = list.map(([x, z, rot, corner]) => { const g = (corner ? cgC : cg).clone(); g.rotateY(rot); g.translate(x, c0 + 0.35 - 0.25, z); return g; }); yield;
+    const g = mergeGeometries(parts); yield; planarUV(g, 1 / MARBLE_M, 0.2, 0.1); yield;
+    const colMat = stoneMat.clone(); yield; tombPatch(colMat, U, 'cols', PATCH(1.25)); yield;
+    const m = new Mesh(g, colMat); yield; m.castShadow = m.receiveShadow = true; yield; group.add(m); yield;
+  } yield;
 
   // ------------------------------------------------------------------ the pilasters over the capitals, each with a raised
   // frame round a sunk square panel (r096), running up to the dentils
   {
-    const P = [], y0 = c0 + 0.1 + 7.0, y1 = c0 + 8.52, fr = 0.07;
+    const P = [], y0 = c0 + 0.1 + 7.0, y1 = c0 + 8.52, fr = 0.07; yield;
     const pil = (x, z, rot) => {
       const g = [box(-0.48, 0.48, y0, y1, -0.02, 0.16), box(-0.4, 0.4, y0 + 0.12, y0 + 0.12 + fr, 0.16, 0.2), box(-0.4, 0.4, y1 - 0.12 - fr, y1 - 0.12, 0.16, 0.2),
         box(-0.4, -0.4 + fr, y0 + 0.12, y1 - 0.12, 0.16, 0.2), box(0.4 - fr, 0.4, y0 + 0.12, y1 - 0.12, 0.16, 0.2),
@@ -456,38 +458,38 @@ export function tomb(U, marble) {
         box(-0.54, 0.54, y1, y1 + 0.28, 0, 0.24), box(-0.52, 0.52, y1 + 0.28, y1 + 0.78, 0, 0.3), box(-0.6, 0.6, y1 + 0.78, y1 + 0.94, 0, 0.42), box(-0.74, 0.74, y1 + 0.94, y1 + 1.3, 0, 0.62), box(-0.66, 0.66, y1 + 1.3, y1 + 1.62, 0, 0.5),
         ...[-0.42, -0.21, 0, 0.21, 0.42].map((u) => box(u - 0.055, u + 0.055, y1 + 0.02, y1 + 0.25, 0.24, 0.33))];
       for (const q of g) { q.rotateY(rot); q.translate(x, 0, z); P.push(q); }
-    };
-    const zF = CH;
-    for (const sgn of [-1, 1]) { pil(sgn * COL_IN, zF, 0); pil(sgn * COL_IN, -zF, Math.PI); pil(zF, sgn * COL_IN, Math.PI / 2); pil(-zF, sgn * COL_IN, -Math.PI / 2); }
+    }; yield;
+    const zF = CH; yield;
+    for (const sgn of [-1, 1]) { pil(sgn * COL_IN, zF, 0); pil(sgn * COL_IN, -zF, Math.PI); pil(zF, sgn * COL_IN, Math.PI / 2); pil(-zF, sgn * COL_IN, -Math.PI / 2);  yield; } yield;
     // (none over the corner columns: their capitals run up to the entablature, d3)
-    const g = mergeGeometries(P.map((q) => { for (const k of Object.keys(q.attributes)) if (!['position', 'normal'].includes(k)) q.deleteAttribute(k); return planarUV(q); }));
-    const m = new Mesh(g, stoneMat); m.castShadow = m.receiveShadow = true; group.add(m);
-  }
+    const g = mergeGeometries(P.map((q) => { for (const k of Object.keys(q.attributes)) if (!['position', 'normal'].includes(k)) q.deleteAttribute(k); return planarUV(q); })); yield;
+    const m = new Mesh(g, stoneMat); yield; m.castShadow = m.receiveShadow = true; yield; group.add(m); yield;
+  } yield;
   // ------------------------------------------------------------------ the pierced crosses in the lower attic block (r048 at
   // 5x, shots/r8/attic.jpg; r091, r314): on every side seven columns 0.88 m apart over the middle 5.3 m, the 1st, 3rd, 5th and
   // 7th with a cross high and a cross low, the others one between them; each cross four small square holes set as an X
   {
-    const X = [], hw = T.att1W / 2, yT = Y.att1 - 0.69, yM = Y.att1 - 1.0, yB = Y.att1 - 1.3;
-    const spots = [];
-    for (let i = 0; i < 7; i++) { const u = (i - 3) * 0.88; if (i % 2 === 0) spots.push([u, yT], [u, yB]); else spots.push([u, yM]); }
-    for (const [u, y] of spots) for (const [dx, dy, e] of [[-1, 1, 0.036], [1, 1, 0.036], [-1, -1, 0.036], [1, -1, 0.036], [0, 0, 0.026]]) {
+    const X = [], hw = T.att1W / 2, yT = Y.att1 - 0.69, yM = Y.att1 - 1.0, yB = Y.att1 - 1.3; yield;
+    const spots = []; yield;
+    for (let i = 0; i < 7; i++) { const u = (i - 3) * 0.88; if (i % 2 === 0) spots.push([u, yT], [u, yB]); else spots.push([u, yM]);  yield; } yield;
+    for (const [u, y] of spots) { for (const [dx, dy, e] of [[-1, 1, 0.036], [1, 1, 0.036], [-1, -1, 0.036], [1, -1, 0.036], [0, 0, 0.026]]) {
       const hx = u + dx * 0.085, hy = y + dy * 0.085;
       for (const [rot, ox, oz] of [[0, 0, hw], [Math.PI, 0, -hw], [Math.PI / 2, hw, 0], [-Math.PI / 2, -hw, 0]]) {
         const q = box(hx - e, hx + e, hy - e, hy + e, -0.12, 0.006); q.rotateY(rot); q.translate(ox, 0, oz); X.push(q);
       }
-    }
-    const g = mergeGeometries(X.map((q) => { for (const k of Object.keys(q.attributes)) if (!['position', 'normal'].includes(k)) q.deleteAttribute(k); return q; }));
-    const m = new Mesh(g, new MeshStandardMaterial({ color: 0x2e2a26, roughness: 1, metalness: 0 })); group.add(m);
-  }
+    } yield; } yield;
+    const g = mergeGeometries(X.map((q) => { for (const k of Object.keys(q.attributes)) if (!['position', 'normal'].includes(k)) q.deleteAttribute(k); return q; })); yield;
+    const m = new Mesh(g, new MeshStandardMaterial({ color: 0x2e2a26, roughness: 1, metalness: 0 })); yield; group.add(m); yield;
+  } yield;
 
   // the door: two bronze leaves with raised lozenges, standing open inward (s224)
   {
-    const L = [], hx = -T.lowW / 2 + 0.3;
+    const L = [], hx = -T.lowW / 2 + 0.3; yield;
     for (const s of [-1, 1]) { const w = DOOR.hw, gs = [box(0, w, DOOR.y0, DOOR.y1, -0.03, 0.03)]; for (const [u, v] of [[0.3, 0.8], [0.62, 0.8], [0.46, 1.25], [0.3, 1.7], [0.62, 1.7], [0.46, 2.15]]) { const q = box(-0.09, 0.09, -0.09, 0.09, -0.055, 0.055); q.rotateZ(Math.PI / 4); q.translate(u * w / 0.92, DOOR.y0 + v, 0); gs.push(q); }
-      for (const q of gs) { q.rotateY(-s * 0.12); q.translate(hx, 0, s * w); L.push(q); } }
-    const m = new Mesh(mergeGeometries(L.map((q) => { q.deleteAttribute('uv'); return q; })), new MeshStandardMaterial({ color: 0x3a332a, roughness: 0.42, metalness: 0.75 })); m.castShadow = true; m.userData.noCollide = true; group.add(m);
-  }
-  group.position.y = TER.h; group.scale.set(TOMB.kx, TOMB.ky, TOMB.kx);
+      for (const q of gs) { q.rotateY(-s * 0.12); q.translate(hx, 0, s * w); L.push(q); }  yield; } yield;
+    const m = new Mesh(mergeGeometries(L.map((q) => { q.deleteAttribute('uv'); return q; })), new MeshStandardMaterial({ color: 0x3a332a, roughness: 0.42, metalness: 0.75 })); yield; m.castShadow = true; yield; m.userData.noCollide = true; yield; group.add(m); yield;
+  } yield;
+  group.position.y = TER.h; yield; group.scale.set(TOMB.kx, TOMB.ky, TOMB.kx); yield;
   return { group, stoneMat, faceMat };
 }
 export function build(ctx) { const S = shared(ctx), { group } = tomb(S.U, S.marble); group.userData.applyColors = nightHook(S); return group; }

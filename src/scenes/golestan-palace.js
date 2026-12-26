@@ -7,7 +7,7 @@
 // still water. Modules live in ./golestan-palace/.
 import { Mesh, BoxGeometry, MeshBasicMaterial, Vector3, Color, DirectionalLight, FogExp2, MathUtils, PCFShadowMap, PerspectiveCamera } from 'three';
 import { stoneTextures } from './golestan-palace/tex.js';
-import { palace } from './golestan-palace/palace.js';
+import { palaceSteps } from './golestan-palace/palace.js';
 import { garden, plants, POOL } from './golestan-palace/garden.js';
 import { pool } from './golestan-palace/water.js';
 import { trees3d } from './golestan-palace/trees.js';
@@ -16,7 +16,7 @@ import { litPatch } from './golestan-palace/materials.js';
 import { sharedUniforms } from './golestan-palace/alone.js';
 import { site } from './golestan-palace/site/site.js';
 import { BOUNDS, BOUNDS_UP, VISITORS } from './golestan-palace/site/plan.js';
-import { makePeople } from '../lib/people.js';
+import { makePeople, peopleSteps } from '../lib/people.js';
 import { sunLight } from '../lib/sun-light.js';
 
 const CAM = { pos: new Vector3(0, 1.75, 1.2), look: new Vector3(0, 5.2, -74), fov: 46 };
@@ -34,8 +34,8 @@ function cutEast(g0, e) {
   g.computeBoundingSphere(); g.computeBoundingBox(); return g;
 }
 
-function build(ctx) {
-  const t0 = performance.now();
+function* build(ctx) {
+  const t0 = performance.now(); yield;
   const { scene, renderer, lights } = ctx;
   scene.fog = new FogExp2(ctx.col.sky3.clone(), 0.003);
   ctx.camera.far = 2000;
@@ -47,11 +47,11 @@ function build(ctx) {
   // the light: from the right (east), high, only just in front of the facade so it rakes the south-facing tile from
   // the same side as the sun in the frame
   const lightDir = new Vector3(0.8, 0.58, 0.2).normalize();
-  const U = sharedUniforms(), noise = U.noise;
-  const stone = stoneTextures(512);
+  const U = sharedUniforms(); yield; const noise = U.noise;
+  const stone = stoneTextures(512); yield;
 
-  const P = palace(U, stone); scene.add(P.group);
-  const G = garden(U, stone);
+  const P = yield* palaceSteps(U, stone); yield; scene.add(P.group);
+  const G = garden(U, stone); yield;
   for (const k of Object.keys(G.parts)) if (k !== 'glow') scene.add(G.parts[k]);
 
   // the oval basin before the iwan's carved base, on the paved crossing past the end of the pool
@@ -63,13 +63,13 @@ function build(ctx) {
   const spots = [];
   for (const [gx, gz, n] of [[-7.2, -69.0, 3], [6.8, -69.4, 2], [-2.4, -68.6, 2], [3.2, -68.2, 3], [-8.2, -72.4, 2], [9.5, -72.6, 1]]) for (let k = 0; k < n; k++) spots.push({ x: gx + (pr() - 0.5) * 1.8, y: 0, z: gz + (pr() - 0.5) * 1.0, pose: pr() < 0.75 ? 'stand' : 'phone', rot: Math.PI + (pr() - 0.5) * 2.2 });
   for (const [x, z] of [[-6.2, -40], [-4.9, -22], [5.8, -47], [7.4, -30], [-8.3, -55]]) spots.push({ x, y: 0, z, pose: 'walk', rot: pr() < 0.5 ? 0 : Math.PI });
-  const crowd = makePeople({ points: spots, palette: 'city', seed: 1401, camera: CAM.pos, move: false, still: ctx.STILL, mix: { manteau: 0.42, chador: 0.12, shirt: 0.18, jacket: 0.16, coatW: 0.06, girl: 0.06 } });
+  const crowd = yield* peopleSteps({ points: spots, palette: 'city', seed: 1401, camera: CAM.pos, move: false, still: ctx.STILL, mix: { manteau: 0.42, chador: 0.12, shirt: 0.18, jacket: 0.16, coatW: 0.06, girl: 0.06 } });
   scene.add(crowd.group);
 
   const T3 = trees3d(undefined, U);
   const PL = plants();
-  for (const t of PL) t.far = t.x > 33 || (t.x > 15 && t.z < -70);   // the backdrop trees that stand where the real buildings are
-  const TR = T3.plant(scene, PL, lightDir);
+  for (const t of PL) t.far = t.x > 33 || (t.x > 15 && t.z < -70); yield;   // the backdrop trees that stand where the real buildings are
+  const TR = T3.plant(scene, PL, lightDir); yield;
 
   // explore mode: what is walked on. The garden's paving, lawns, the pool's kerb, the basin's rim and the stairs are
   // real meshes; the iwan's veranda base and the hall floor are given as a hidden slab (the facade mesh also carries

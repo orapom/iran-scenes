@@ -2,6 +2,11 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-26: no standstill while it opens, the picture the same
+- **Changed:** the build goes in steps, with stops between its parts and inside the heavy ones (it was one piece), so the page stays alive meanwhile; nothing is built differently.
+- **Measured** (phone emulated, processor slowed four times, one run each): longest stop 2.3 to 0.36 s.
+- **Checked:** every shape and drawn sheet equal by checksum, old against new. Nothing new was built, so no review.
+
 ## 2026-12-24: the shadows go with the sun
 - The key light stands where the real sun stands, by night the moon (`src/lib/sun-light.js`), and is drawn anew only when it has turned half a degree. Before, it followed the drawn sun, held between south-east and south: in the afternoon the kaluts now stand in the light from the south-west, by night the moon lights them from as high as it is. Nothing jumps as the moon takes over.
 - The scene's own sky (sun and moon in the picture, dense stars) is as it was. Checked: eight hours beside the live version, on foot, phone, the clock dragged; no console errors.
