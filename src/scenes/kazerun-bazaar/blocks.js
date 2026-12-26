@@ -18,7 +18,8 @@ const TODAY = ['#eae0cb', '#ddd0b6', '#f0ebe0', '#d9cfba', '#d6c5a8', '#e6e2d8']
 const DOOR = [[0.05, 0.12, 0.16], [0.16, 0.05, 0.04], [0.1, 0.1, 0.1], [0.2, 0.2, 0.19], [0.03, 0.1, 0.06]];
 export const trees = [];   // [x, z, kind, scale]: courts and alleys give the trees their places
 
-export function houses(M, old) {
+export function houses(M, old) { const it = housesSteps(M, old); for (;;) { const r = it.next(); if (r.done) return r.value; } }
+export function* housesSteps(M, old) {   // the same with a stop after each row of blocks, each alley and each tile (a build in steps: the page goes on meanwhile)
   const group = new Group(), tiles = {}, r = rng(old ? 5 : 6), LIM = 330; group.name = 'houses'; trees.length = 0;
   const B = (x, z) => (tiles[`${Math.floor(x / 90)},${Math.floor(z / 90)}`] ||= new Bufs());
   const world = (a, b) => [a * CO + b * SI, -a * SI + b * CO];
@@ -52,10 +53,10 @@ export function houses(M, old) {
       if (!old && Math.min(w, d) > 4) { const p = world(a + (r() - 0.5) * w * 0.5, b + (r() - 0.5) * d * 0.5), k = r(); if (k < 0.3) t.of('paint').box(p[0], h - 0.4, p[1], 0.95, 0.95, 0.9, { yaw: TH, col: [0.45, 0.5, 0.5] }); else if (k < 0.55) { t.of('paint').lathe(p[0], h - 0.1, p[1], [[0.55, 0], [0.6, 0.1], [0.6, 1.2], [0.3, 1.4], [0.01, 1.42]], 10, { col: k < 0.42 ? [0.75, 0.76, 0.76] : [0.06, 0.16, 0.35] }); } else if (k < 0.68) block(t, ...p, 2.6, 2.6, h + 2.2, col, 0.1); }
     }
   }
-  for (let a = -LIM - 100; a < LIM + 100; a += 28) for (let b = -LIM - 100; b < LIM + 100; b += 28) { const [x, z] = world(a + 14, b + 14); if (Math.hypot(x - 20, z + 60) < LIM + 20) { near = gather(x, z); cell(a + 14, b + 14, 28, 28); } }
+  for (let a = -LIM - 100; a < LIM + 100; a += 28) for (let b = -LIM - 100; b < LIM + 100; b += 28) { const [x, z] = world(a + 14, b + 14); if (Math.hypot(x - 20, z + 60) < LIM + 20) { near = gather(x, z); cell(a + 14, b + 14, 28, 28); yield; } }
   // the alleys: a wall each side with doors, stone and plaster below, a paved or earthen strip between
   for (const l of ALLEYS) {
-    const q = l.path, n = Math.round(q.len / 3), hw = l.w / 2, L = q.len;
+    const q = l.path, n = Math.round(q.len / 3), hw = l.w / 2, L = q.len; yield;
     for (let i = 0; i < n; i++) {
       const s0 = i * L / n, s1 = (i + 1) * L / n, m = q.at((s0 + s1) / 2, 0), b = B(m[0], m[1]), F = b.of(old ? 'earth' : 'asphalt'), P = (s, t, y) => { const k = q.at(s, t); return [k[0], y, k[1]]; };
       F.quad(P(s0, -hw, -0.02), P(s0, hw, -0.02), P(s1, hw, -0.02), P(s1, -hw, -0.02), { uv: [[0, s0], [l.w, s0], [l.w, s1], [0, s1]], sky: 0.85, lamp: 0.3 });
@@ -68,7 +69,7 @@ export function houses(M, old) {
       if (i % 5 === 2 && !old) { const c = q.at((s0 + s1) / 2, hw - 0.12); b.of('paint').bar([c[0], 0, c[1]], [c[0], 6, c[1]], 0.1, { col: [0.36, 0.34, 0.31] }); b.of('glow').bar([c[0], 5.2, c[1]], [m[0] + (c[0] - m[0]) * 0.5, 5.3, m[1] + (c[1] - m[1]) * 0.5], 0.1, { col: [1, 1, 1] }); }
     }
   }
-  for (const [k, b] of Object.entries(tiles)) { const g = new Group(); g.name = `tile ${k}`; b.meshes(M, g); group.add(g); }
+  for (const [k, b] of Object.entries(tiles)) { const g = new Group(); g.name = `tile ${k}`; b.meshes(M, g); group.add(g); yield; }
   void free; return group;
 }
 export function build(ctx) { return houses(mats(ctx), false); }

@@ -2,6 +2,11 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-26: the build in steps, the picture the same
+- **Changed:** the houses round the bazaar, the squares, the mosques and the malls are made one after another with a stop between (`blocks.js`, `kazerun-bazaar.js`), so that the page goes on while it opens: longest step 13.2 to 1.8 s with the processor slowed six times (the emulated phone).
+- **Checked:** all shapes of both states equal by checksum; four views on a phone equal. Nothing new was built, so no review: Codex not asked.
+- **Left:** two steps of 1.3 and 1.8 s near the end (cars and trees; goods and people); what was left in pass 46.
+
 ## 2026-12-23: forty-sixth pass, plaster that does not repeat
 - **Changed (both eras):** the stains, patches and lost lime of the walls jump to another part of their sheet from patch to patch (`vary` in `mats.js`), so the same blots no longer come back on every pier; each rib of the old vaults wears in its own way (`vault.js`).
 - **Changed (today):** in the metal-roofed lanes most lime is lost at the foot of the walls and under the roof, and an old pinkish wash lies over parts of the plaster (`negah-4`). Where exactly each patch lies is INFERRED. The cracks of the old plaster are fainter and fewer, in the 1920s too.
