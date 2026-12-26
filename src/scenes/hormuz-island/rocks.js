@@ -9,6 +9,7 @@ import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { simplex2, fbm2 } from './noise.js';
 import { SHELVES } from './terrain.js';
 import { detailTextures } from './textures.js';
+import { inCells } from '../../lib/cells.js';
 
 // a stone: a sphere cut by a few soft planes (beds and joints) into a slab, then worn by noise; aCav marks the
 // hollows and cracks (where salt crusts and dust lie)
@@ -146,7 +147,7 @@ export function rocks(K, paint, U, V, tex) {
       if ((near < 2.2 && p.size > 0.09) || near < 1.0 || (near < 12 && p.size > 0.2 + near * 0.06)) continue;          // keep our feet clear; no block fills the view
       seat(mesh, k++, p.x, p.z, p.size * (0.85 + r() * 0.5), p.size * (p.flat ?? 0.55), p.size * (0.85 + r() * 0.5), p.sink ?? 0.35, p.tilt ?? 0.6, p.tint, p.size < 0.35, p.wade);
     }
-    mesh.count = k; mesh.castShadow = shadow; mesh.receiveShadow = true; mesh.userData.solid = solid; mesh.computeBoundingSphere(); group.push(mesh); return mesh;
+    mesh.count = k; mesh.castShadow = shadow; mesh.receiveShadow = true; mesh.userData.solid = solid; mesh.computeBoundingSphere(); if (solid) group.push(mesh); else group.push(inCells(mesh, { cells: 48, pad: 0.1 }));
   }
   const slope = (x, z) => Math.hypot(...grad(x, z));
   const ahead = (R, w) => { const a = V.yaw * Math.PI / 180 + (r() - 0.5) * w; return [V.x + Math.sin(a) * R, V.z - Math.cos(a) * R]; };

@@ -6,6 +6,7 @@ import { fbm2 } from './land.js';
 import { hash } from './tex.js';
 import { surf } from './materials.js';
 import { standalone } from './env.js';
+import { inCells } from '../../lib/cells.js';
 export const meta = { id: 'apadana-of-susa/dig-walls', name: { fa: 'دیوارهای خشتی کاوش', en: 'Excavated mud-brick walls' }, kind: 'building-part', place: 'apadana-of-susa', made: 'code', size: { w: 12, d: 0.9, h: 0.9 }, sources: ['NOTES.md#missing'], budget: { tris: 70000 } };
 /** one wall from a to b, w thick and about h high, on the ground f(x, z) */
 export function wallLine(g, a, b, w, h, f, s) {
@@ -27,6 +28,6 @@ export function rubble(env, lines, f, cap = 3000) {
   lines.forEach(([a, b, w], s) => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.round(l * 4.2); for (let k = 0; k < n; k++) { const r = (m) => hash(k, s, 50 + m); if (hash(Math.floor(k / 9), s, 49) < 0.35) continue; const t = r(1) * l, d = (r(2) < 0.5 ? -1 : 1) * (w / 2 + 0.05 + r(3) ** 2 * 1.5), z = 0.05 + 0.17 * r(4) ** 3; L.push([a[0] + (b[0] - a[0]) * t / l - (b[1] - a[1]) / l * d, a[1] + (b[1] - a[1]) * t / l + (b[0] - a[0]) / l * d, z, r(5), r(6)]); } });
   const st = Math.max(1, L.length / cap), n = Math.floor(L.length / st), m = new InstancedMesh(g.build(), surf(env.u, { tex: 'kahgel', tile: [0.9, 0.9], tri: true, stain: 0.3 }), n), M = new Matrix4(), Q = new Quaternion(), E = new Euler(), P = new Vector3(), S = new Vector3(), C = new Color();
   for (let k = 0; k < n; k++) { const [x, z, q, a, b] = L[Math.floor(k * st)]; m.setMatrixAt(k, M.compose(P.set(x, f(x, z) + q * 0.15, z), Q.setFromEuler(E.set(a * 0.7 - 0.35, a * 6.28, b * 0.7 - 0.35)), S.set(q * 1.5, q * (0.5 + 0.4 * b), q))); m.setColorAt(k, C.setRGB(0.9 + 0.3 * b, 0.88 + 0.26 * b, 0.84 + 0.22 * b)); }
-  m.receiveShadow = true; m.userData.noCollide = true; m.name = 'dig-rubble'; m.computeBoundingSphere(); return m;
+  m.receiveShadow = true; m.userData.noCollide = true; m.name = 'dig-rubble'; return inCells(m, { pad: 0 });
 }
 export function build(env) { env = standalone(env, 'today'); const g = new Geo(), G = new Group(), f = () => 0; wallLine(g, [-6, 0], [6, 0], 0.8, 0.9, f, 3); wallLine(g, [2, 0], [2, 5], 0.6, 0.7, f, 4); const m = new Mesh(g.build(), surf(env.u, { tex: 'kahgel', tile: [1.6, 1.6], tex2: 'brick', tile2: [2.7, 1.36], face: true, side: 2 })); G.add(m, rubble(env, [[[-6, 0], [6, 0], 0.8], [[2, 0], [2, 5], 0.6]], f)); return G; }

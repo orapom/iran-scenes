@@ -5,12 +5,13 @@
 // Units are metres near the camera; far away the world is quietly miniaturised (the massif stands ~230 units high at
 // ~1000 units) so its angular size is what the photos from the pastures show, inside the camera's far plane.
 // One polar grid around the camera carries all of it, so detail is spread evenly over the screen.
-import { BufferGeometry, Float32BufferAttribute, Uint32BufferAttribute, MeshStandardMaterial, Color, Vector2, Vector3, MathUtils } from 'three';
+import { BufferGeometry, Group, Float32BufferAttribute, Uint32BufferAttribute, MeshStandardMaterial, Color, Vector2, Vector3, MathUtils } from 'three';
 import { simplex2, fbm2, ridged, billow, softRidged, smooth } from './noise.js';
 import { U, addUniforms, hazeFrag } from './shade.js';
 import { erode } from './erosion.js';
 import { BOX } from './massif-detail.js';
 import { cutGrid } from './sectors.js';
+import { meshInCells } from '../../lib/cells.js';
 
 const DEG = Math.PI / 180;
 export const KNOLL = 2.2;
@@ -517,5 +518,5 @@ export function landMesh(L, mat, { A0 = -64 * DEG, A1 = 64 * DEG, nA = 960, nG =
     return true;
   }, { row0: Math.floor(Math.log(30 / R0) * lnK), stride: 3, t0: (x, z) => Math.max(1.5, Math.hypot(x, z) * 0.012), steps: 14, growth: 1.4 });
   let jf = 0; while (jf < nR && ring(jf) < FAR_R) jf++;
-  return cutGrid(g, mat, nA, nR, cut, jf);
+  const out = new Group(); for (const m of [...cutGrid(g, mat, nA, nR, cut, jf).children]) { const q = meshInCells(m, { cells: 16 }); out.add(...(q === m ? [m] : q.children)); } return out;
 }

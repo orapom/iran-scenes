@@ -3,6 +3,7 @@
 // visitor (tufts on a square that repeats round the camera; their height and where they may grow are read from a map).
 import { DataTexture, RGBAFormat, FloatType, LinearFilter, InstancedMesh, Object3D, Color, Group } from 'three';
 import { rng } from '../../tex.js';
+import { roamCells } from '../../lib/cells.js';
 import { landMesh } from './terrain.js';
 import { tuftGeometry, swayMaterial, GRASS_FRAG } from './grass.js';
 import { buttercupGeometry, FLOWER_FRAG } from './flowers.js';
@@ -12,7 +13,7 @@ export const AREA = { x0: -190, z0: -250, w: 380, d: 330 };
 
 export function backLand(L, mat) {
   const g = new Group();
-  g.add(landMesh(L, mat, { A0: 64 * DEG, A1: 296 * DEG, nA: 220 }), landMesh(L, mat, { A0: -180 * DEG, A1: 180 * DEG, nA: 48, nG: 10, nL: 0, R0: 0.01, RG: 1.5, R1: 1.5 }));
+  g.add(landMesh(L, mat, { A0: 64 * DEG, A1: 296 * DEG, nA: 220, cut: 5 }), landMesh(L, mat, { A0: -180 * DEG, A1: 180 * DEG, nA: 48, nG: 10, nL: 0, R0: 0.01, RG: 1.5, R1: 1.5 }));
   return g;
 }
 
@@ -46,12 +47,12 @@ function patch(geo, frag, count, size, map, mask, colours, seed, s0, s1) {
     o.position.set((r() - 0.5) * size, 0, (r() - 0.5) * size); o.rotation.set((r() - 0.5) * 0.25, r() * 6.283, (r() - 0.5) * 0.25); const s = s0 + r() * (s1 - s0); o.scale.set(s * 1.25, s * (0.6 + r() * 0.7), s * 1.25); o.updateMatrix(); mesh.setMatrixAt(i, o.matrix);
     mesh.setColorAt(i, c.set(colours[Math.floor(r() * colours.length)]).multiplyScalar(0.8 + r() * 0.35));
   }
-  mesh.frustumCulled = false; mesh.renderOrder = -1; return mesh;
+  mesh.renderOrder = -1; return mesh;
 }
 
 export function roamTurf(L) {
-  const map = groundMap(L), g = new Group();
-  g.add(patch(tuftGeometry(7), GRASS_FRAG, 26000, 34, map, 'gm.g', ['#4f6c2a', '#5a7430', '#46622a', '#62783a', '#6b7a3c', '#7f8a3a', '#9a8c58'], 12, 0.6, 1.1),
-    patch(buttercupGeometry(), FLOWER_FRAG, 5000, 34, map, 'gm.b', ['#f2d21c', '#e8c818', '#f6dc3a'], 13, 0.8, 1.3));
-  return g;
+  const map = groundMap(L), g = new Group(), squares = roamCells();
+  g.add(squares.add(patch(tuftGeometry(7), GRASS_FRAG, 26000, 34, map, 'gm.g', ['#4f6c2a', '#5a7430', '#46622a', '#62783a', '#6b7a3c', '#7f8a3a', '#9a8c58'], 12, 0.6, 1.1), 34),
+    squares.add(patch(buttercupGeometry(), FLOWER_FRAG, 5000, 34, map, 'gm.b', ['#f2d21c', '#e8c818', '#f6dc3a'], 13, 0.8, 1.3), 34));
+  g.userData.look = squares.look; return g;
 }

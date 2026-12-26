@@ -2,6 +2,9 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-26: what stands outside the picture is not drawn
+The houses of the town, the rubble of the dig and the stones of the hall stand in cells. On a phone view (412 x 915), triangles at the most while walking: 2.4 to 0.92 million. The picture is the same (old build against new, phone by day and computer by night, opening and five spots each: only birds differ). Shared: `src/lib/cells.js`. No look was changed, no review needed.
+
 ## 2026-12-26: the court robes closed (by the people library's work)
 - The shared `thobe` worn under the robes came through sleeves, chest and skirt in grey and brown patches near. Under them people now wear the library's close-fitting `underRobe`, and stand
   without the library's bends (`stance: false`), so robe and body keep together. Looked at by day in the east court, the porch and the hall, and by night. Reviewer: the maker's own eyes only.

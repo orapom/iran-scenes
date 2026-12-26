@@ -5,6 +5,7 @@ import { mergeVertices, toCreasedNormals } from 'three/examples/jsm/utils/Buffer
 import { rng } from '../../tex.js';
 import { simplex2, fbm2 } from './noise.js';
 import { addUniforms, hazeFrag } from './shade.js';
+import { cut } from '../../lib/cells.js';
 
 const DEG = Math.PI / 180;
 
@@ -136,6 +137,7 @@ export function rocks(L, tex) {
     im.count++;
     if (s > 0.38) posts.push([x, z, s * 0.75]);
   }
+  cut(group, { cells: 32, pad: 0.1 });
   return { group, posts };
 }
 

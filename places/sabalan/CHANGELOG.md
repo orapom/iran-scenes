@@ -2,6 +2,9 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-26: what stands outside the picture is not drawn
+The land in small pieces, grass and stones in cells, the turf that travels with the visitor in squares. On a phone view (412 x 915), triangles at the most while walking: 3.7 to 1.7 million (what is left: the land and stones really in the picture). The picture is the same (old build against new, phone by day and computer by night, opening and five spots each: only birds differ). Shared: `src/lib/cells.js`. No look was changed, no review needed.
+
 ## 2026-12-26: the build in steps, the picture the same
 - **Changed:** the parts are made one after another with a stop between, so that the page goes on while it opens: longest step 3.6 to 2.1 s with the processor slowed twice. The time to the first picture is not shorter for it.
 - **Checked:** every shape equal by checksum. Nothing new was built, so no review.

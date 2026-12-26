@@ -7,6 +7,7 @@ import { rng, noise2, fbm } from '../../tex.js';
 import { WALL, OUT, WALL_TOP, wallS, heightAt } from './land.js';
 import { build as stone, tone, bare, boulder } from './stone.js';
 import { EYE, osm } from './plan.js';
+import { meshInCells } from '../../lib/cells.js';
 
 export const meta = {
   id: 'soltaniyeh/citadel-wall', name: { fa: 'دیوار سنگی ارگ', en: 'The citadel wall' }, kind: 'building-part', place: 'soltaniyeh', made: 'code',
@@ -66,7 +67,7 @@ export function build(ctx) {
   { const g = new BoxGeometry(1.9, 0.3, 1.5, 4, 1, 4); list.push(tone(bare(put(g, STEPS_U, WALL_TOP - 0.1, -0.35)), 0.95, 0.01)); }
   const G = new Group(); G.name = meta.id;
   const a = new Mesh(mergeGeometries(list), stone(ctx, { color: 0xbd9a6a })), b = new Mesh(mergeGeometries(rocks), stone(ctx, { color: 0xe6c99c }));
-  for (const m of [a, b]) { m.castShadow = m.receiveShadow = true; G.add(m); }
+  for (const m of [a, b]) { m.castShadow = m.receiveShadow = true; G.add(meshInCells(m, { cells: 12 })); }
   void wallS; void heightAt;
   return G;
 }

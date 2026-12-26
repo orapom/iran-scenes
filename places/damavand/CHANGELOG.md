@@ -2,6 +2,9 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-26: what stands outside the picture is not drawn
+Grass, flowers, stones and cushions stand in cells, and the turf that travels with the visitor in squares; three.js leaves out those outside the picture. On a phone view (412 x 915), triangles at the most while walking: 4.7 to 1.1 million. The picture is the same (old build against new, phone by day and computer by night, opening and five spots each: only birds differ). Shared: `src/lib/cells.js`. No look was changed, no review needed.
+
 ## 2026-12-26: no standstill while it opens, the picture the same
 - **Changed:** the build goes in steps, with stops between its parts and inside the heavy ones (it was one piece), so the page stays alive meanwhile; nothing is built differently.
 - **Measured** (phone emulated, processor slowed four times, one run each): longest stop 1.5 to 0.23 s.

@@ -2,6 +2,9 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-26: what stands outside the picture is not drawn
+Forest, crowns, land, far ranges, walls and roofs stand in cells. On a phone view (412 x 915), triangles at the most while walking: 3.4 to under 0.9 million. The picture is the same (old build against new, phone by day and computer by night, opening and five spots each: only birds differ). Shared: `src/lib/cells.js`. No look was changed, no review needed.
+
 ## 2026-12-26: no standstill while it opens, the picture the same
 - **Changed:** the build stops between the sheets, the ground, the houses, the forest and the people (it was one piece); nothing is built differently.
 - **Measured** (emulated phone, processor slowed four times): longest stop 4.9 to 0.39 s; the first picture comes as before (5.6 s).

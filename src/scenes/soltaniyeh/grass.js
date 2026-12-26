@@ -6,6 +6,7 @@ import { rng, noise2, fbm } from '../../tex.js';
 import { EYE } from './plan.js';
 import { heightAt, wallS, siteFree } from './land.js';
 import { shared } from './shared.js';
+import { inCells } from '../../lib/cells.js';
 
 export const meta = {
   id: 'soltaniyeh/grass', name: { fa: 'علف خشک دشت', en: 'Dry steppe grass' }, kind: 'plant', place: 'soltaniyeh', made: 'code',
@@ -67,7 +68,7 @@ export function build(ctx) {
       const edge = ss(s0, 0.3, 5);
       put(mesh, n++, x, z, scale * (0.7 + r() * 0.6) * (0.7 + dens * 0.6) * MathUtils.lerp(0.42, 1, edge), 1 + Math.max(0, q - 26) / 40, r);
     }
-    mesh.count = n; mesh.frustumCulled = false; G.add(mesh);
+    mesh.count = n; G.add(inCells(mesh, { cells: 48, pad: 0.5 }));
   };
   const k = small ? 0.65 : 1;
   fan(tuft(17, 16, 4, 4, 2), Math.round(5000 * k), 12.6, 27, 0.42, 93, 0.44);

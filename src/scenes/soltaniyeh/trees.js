@@ -8,6 +8,7 @@ import {
   InstancedBufferAttribute, MeshStandardMaterial, MeshLambertMaterial, Object3D, Color, Vector3, Quaternion, LinearMipmapLinearFilter,
 } from 'three';
 import { rng } from '../../tex.js';
+import { inCells } from '../../lib/cells.js';
 
 // crown shape per kind: radius across (x h), height of the crown (x h), where its middle sits (x h), clumps, clump size
 const SHAPE = {
@@ -144,7 +145,7 @@ export function trees3d(patchMist = () => {}) {
       cen.set([L.center.x, L.center.y, L.center.z], i * 3); wnd.set(L.wind, i * 4);
     });
     lg.setAttribute('aCenter', new InstancedBufferAttribute(cen, 3)); lg.setAttribute('aWind', new InstancedBufferAttribute(wnd, 4));
-    lm.frustumCulled = false; scene.add(lm);
+    scene.add(inCells(lm, { cells: 32, pad: 1.5 }));
     // wood
     const wg = new CylinderGeometry(1, 1, 1, 7, 1, true); wg.translate(0, 0.5, 0);
     // taper: the top ring is narrower, set per instance by scaling → use a cone ratio in the geometry and the instance's r0
@@ -157,7 +158,7 @@ export function trees3d(patchMist = () => {}) {
       wm.setColorAt(i, col.setRGB(...w.col)); ww.set([...w.wind, 0], i * 4);
     });
     wg.setAttribute('aWind', new InstancedBufferAttribute(ww, 4));
-    wm.frustumCulled = false; scene.add(wm);
+    scene.add(inCells(wm, { cells: 32, pad: 1.5 }));
     return { leaves: leaves.length, wood: wood.length };
   }
   return { uniforms, leafMat, woodMat, plant };

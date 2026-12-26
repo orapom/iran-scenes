@@ -10,6 +10,7 @@ import { bellBase } from './column.js';
 import { brokenBulls, bullHead, join, part } from './sculpt.js';
 import { hash } from './tex.js';
 import { surf } from './materials.js';
+import { meshInCells } from '../../lib/cells.js';
 export const meta = { id: 'apadana-of-susa/remains', name: { fa: 'پایه‌ستون‌ها و سرستون گاو', en: 'Column bases and the bull capital' }, kind: 'building-part', place: 'apadana-of-susa', made: 'code', size: { w: 110, d: 82, h: 7.5 }, sources: ['NOTES.md#today'], budget: { tris: 210000 } };
 // how each base survives, row by row from north to south (satellite view): 2 a tall block, 1 a low one, 0 only the slab in the ground
 const HALL = ['222211', '212112', '022122', '111201', '201121', '021122'];
@@ -54,7 +55,7 @@ export function* build(env) {
   // the gate's four bases and the socle of the statue
   for (const a of [-4.6, 4.6]) for (const b of [-4.6, 4.6]) rock(st, GATE.x + a, y(GATE.x + a, GATE.z + b) - 0.15, GATE.z + b, 2.5, 0.75, 2.5, 500 + a * 10 + b, { cuts: 3, rough: 0.05, n: 8 }); rock(st, 156.4, y(156.4, 144.4) - 0.1, 144.4, 1.7, 0.5, 1.5, 520, { cuts: 2, n: 7 });
   const add = (g, m, n, sh = true) => { const o = new Mesh(g.build(), m); o.castShadow = sh; o.receiveShadow = true; o.name = n; G.add(o); return o; };
-  add(st, surf(env.u, { tex: 'limestone', tile: [2.2, 2.2], tri: true, stain: 0.4, color: 0xf0e8da, bump: 0.8 }), 'stones'); const wood = add(wd, surf(env.u, { tex: 'wood', tile: [1.2, 0.6], color: 0xf2ece4 }), 'boardwalk'); wood.userData.noCollide = true; add(bd, surf(env.u, { tex: 'plaster', tile: [0.5, 0.5], stain: 0.3 }), 'boards').userData.noCollide = true; add(mt, surf(env.u, { tex: 'plaster', tile: [1, 1], rough: 0.7, stain: 0.05 }), 'metal').userData.noCollide = true; add(rf, surf(env.u, { tex: 'plaster', tile: [2, 2], color: 0xa9a08c, side: 2, stain: 0.5 }), 'shelter-roofs').userData.noCollide = true; add(rp, surf(env.u, { tex: 'plaster', tile: [1, 1], color: 0xbdb6a4 }), 'ropes', false).userData.noCollide = true;
+  add(st, surf(env.u, { tex: 'limestone', tile: [2.2, 2.2], tri: true, stain: 0.4, color: 0xf0e8da, bump: 0.8 }), 'stones'); { const m = G.children.at(-1); G.remove(m); G.add(meshInCells(m, { cells: 48 })); } const wood = add(wd, surf(env.u, { tex: 'wood', tile: [1.2, 0.6], color: 0xf2ece4 }), 'boardwalk'); wood.userData.noCollide = true; add(bd, surf(env.u, { tex: 'plaster', tile: [0.5, 0.5], stain: 0.3 }), 'boards').userData.noCollide = true; add(mt, surf(env.u, { tex: 'plaster', tile: [1, 1], rough: 0.7, stain: 0.05 }), 'metal').userData.noCollide = true; add(rf, surf(env.u, { tex: 'plaster', tile: [2, 2], color: 0xa9a08c, side: 2, stain: 0.5 }), 'shelter-roofs').userData.noCollide = true; add(rp, surf(env.u, { tex: 'plaster', tile: [1, 1], color: 0xbdb6a4 }), 'ropes', false).userData.noCollide = true;
   const sm = new Mesh(solid.build(), surf(env.u, { tex: 'plaster' })); sm.material.visible = false; sm.name = 'stops'; G.add(sm); return G;
 }
 /** a turned stone broken off at height h and chipped: its points pulled in by noise */

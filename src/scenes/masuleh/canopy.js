@@ -9,6 +9,7 @@ import {
 } from 'three';
 import { rng } from '../../tex.js';
 import { leafTexture } from './trees3d.js';
+import { inCells } from '../../lib/cells.js';
 
 const MathClamp = (v) => Math.max(-1, Math.min(1, v));
 // a tiling texture of leaf clusters: bright round clumps with dark gaps (colour), the same as height (bump)
@@ -136,13 +137,13 @@ export function canopy(patchMist) {
         for (let k = 0; k < ns; k++) { const a = r() * 6.28, e = r() * 1.5 - 0.35, ce = Math.cos(e), dx = Math.cos(a) * ce, dy = Math.sin(e), dz = Math.sin(a) * ce, up = 0.62 + 0.45 * Math.max(0, dy) + r() * 0.2; sk.push([t.x + dx * rx * 0.98, o.position.y + dy * ry * 0.95, t.z + dz * rx * 0.98, rx * (gi < 4 ? 0.95 : 1.2) * (0.7 + r() * 0.5), dx, dy, dz, t.tint[0] * 1.5 * up, t.tint[1] * 1.35 * up, t.tint[2] * 1.5 * up]); }
         m.setColorAt(i, c.setRGB(t.tint[0] * 1.7 * v * (1 + hj), t.tint[1] * 1.45 * v, t.tint[2] * 1.75 * v * (1 - hj)));   // less yellow: the photos' forest is a deep green
       });
-      m.instanceMatrix.needsUpdate = true; m.instanceColor.needsUpdate = true; m.frustumCulled = false; scene.add(m);
+      scene.add(inCells(m, { cells: 32, pad: 1.5 }));
       tris += SHAPES[gi].index.count / 3 * G.length;
     });
     if (sk.length) {
       const g = new PlaneGeometry(1, 1), m = new InstancedMesh(g, leafMat, sk.length), out = new Float32Array(sk.length * 3);
       sk.forEach((q, i) => { o.position.set(q[0], q[1], q[2]); o.rotation.set(0, 0, 0); o.scale.setScalar(q[3]); o.updateMatrix(); m.setMatrixAt(i, o.matrix); m.setColorAt(i, c.setRGB(q[7], q[8], q[9])); out.set([q[4], q[5], q[6]], i * 3); });
-      g.setAttribute('aOut', new InstancedBufferAttribute(out, 3)); m.frustumCulled = false; scene.add(m); tris += sk.length * 2;
+      g.setAttribute('aOut', new InstancedBufferAttribute(out, 3)); scene.add(inCells(m, { cells: 32, pad: 1.5 })); tris += sk.length * 2;
     }
     return { tris, sprays: sk.length };
   }

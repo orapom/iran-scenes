@@ -4,6 +4,7 @@ import { BufferGeometry, Float32BufferAttribute, InstancedMesh, MeshLambertMater
 import { rng } from '../../tex.js';
 import { simplex2, fbm2 } from './noise.js';
 import { cutInstances } from './sectors.js';
+import { cut } from '../../lib/cells.js';
 import { U, WIND, addUniforms, hazeFrag } from './shade.js';
 
 const DEG = Math.PI / 180;
@@ -125,5 +126,5 @@ export function grassField(L, { count = 36000, r0 = 1.6, r1 = 95, a0 = -58 * DEG
     mesh.setColorAt(n, c); n++;
   }
   mesh.count = n;
-  return cutInstances(mesh, a0, a1, 4, tuftGeometry(7, 8, 1));
+  return cut(cutInstances(mesh, a0, a1, 8, tuftGeometry(7, 8, 1)), { cells: 4, pad: 1 });
 }

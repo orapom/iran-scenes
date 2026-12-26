@@ -26,6 +26,7 @@ import { nightLights } from './masuleh/nightlights.js';
 import { plantForest } from './masuleh/forest.js';
 import { shrine as buildShrine } from './masuleh/shrine.js';
 import { buildTown } from './masuleh/town.js';
+import { meshInCells } from '../lib/cells.js';
 
 const HEADING = 13, HR = HEADING * Math.PI / 180, FWD = new Vector3(Math.sin(HR), 0, -Math.cos(HR)), RIGHT = new Vector3(Math.cos(HR), 0, Math.sin(HR));
 // solved from flickr042 and page192 (places/masuleh/NOTES.md, "The set view"): 65 m west and 412 m south of the town's middle, 1024 m up
@@ -70,9 +71,12 @@ export default {
     const inside = { wallMat: mats.wall, roofMat: mats.roof, timberMat: mats.timber, bake: bakeIn }, tal = talarHouse(env, P.list.find((h) => h.kind === 'talar'), inside), tea = teahouse(env, P.list.find((h) => h.opt.includes('e')), inside);
     const wallMesh = new Mesh(bake(env.walls.build()), mats.wall), roofMesh = new Mesh(bake(env.roofs.build()), mats.roof), winMesh = new Mesh(env.wins.build(), mats.win), overMesh = new Mesh(bake(town.over.build()), mats.timber);
     lamps.bake(terrain.geometry, env.lampList, 0.8);
+    // drawn in cells: an upright phone sees a part of it
+    const land = meshInCells(terrain, { cells: 32 }), ranges = meshInCells(far, { cells: 16 }); scene.remove(terrain, far); scene.add(land, ranges);
     const townG = new Group(); townG.add(wallMesh, roofMesh, winMesh, overMesh, ...shr.meshes, ...tal.meshes, ...tea.meshes); scene.add(townG); mark('meshes'); yield;
     // the town never moves and neither does this light, so its shadows are drawn once
     shadow.draw(renderer, scene, [wallMesh, roofMesh, overMesh, tea.roof, ...shr.casters], KEY, [[-265, -32, -235], [262, 138, 245]]);
+    const walls = meshInCells(wallMesh, { cells: 32 }), roofs = meshInCells(roofMesh, { cells: 16 }); townG.remove(wallMesh, roofMesh); townG.add(walls, roofs);
     const riv = riverMesh(G, tex.earth, wrap, r); scene.add(riv.water, riv.stones); mark('river'); yield;
 
     // ---- the trees
@@ -89,7 +93,7 @@ export default {
 
     const tmpC = new Color(), nightMist = new Color('#5b6b85'); let away = false;
     // is one walking? (the engine puts the camera at the set view before update, so it is asked where the frame is drawn from)
-    terrain.onBeforeRender = (rr, s, c) => { if (c === ctx.camera) away = c.position.distanceToSquared(camOut.pos) > 400; };
+    for (const m of land.children) m.onBeforeRender = (rr, s, c) => { if (c === ctx.camera) away = c.position.distanceToSquared(camOut.pos) > 400; };
     return {
       camera: camOut,
       sky: { ndc: SUN_NDC, heading: HEADING, cloudFloor: 11 },
@@ -97,11 +101,11 @@ export default {
       // walk the lanes, stairs and roofs of the whole town, go into the shrine, fly over the valley
       explore: {
         bounds: [[-300, -262], [250, -262], [250, 235], [110, 290], [-10, 420], [-120, 420], [-300, 300]],
-        ground: [terrain, roofMesh],
-        solids: () => [wallMesh, tea.furn, ...shr.casters],
+        ground: [land, roofs],
+        solids: () => [walls, tea.furn, ...shr.casters],
         posts: [[...shr.tomb.slice(0, 2), 3.6]], cell: 0.2, fly: { maxY: 330, up: 26, speed: 16 }, debug,
-        levels: [{ id: 'shrine', ground: [shr.inFloor], solids: () => [wallMesh, ...shr.solids], posts: [shr.tomb], bounds: shr.bounds, cell: 0.1 },
-          { id: 'talar-0', ground: [tal.f0], solids: () => [wallMesh, tal.iw, tal.ic], bounds: tal.b0, cell: 0.06 }, { id: 'talar-1', ground: [tal.f1], solids: () => [wallMesh, tal.iw, tal.ic], bounds: tal.b1, cell: 0.06 }],
+        levels: [{ id: 'shrine', ground: [shr.inFloor], solids: () => [walls, ...shr.solids], posts: [shr.tomb], bounds: shr.bounds, cell: 0.1 },
+          { id: 'talar-0', ground: [tal.f0], solids: () => [walls, tal.iw, tal.ic], bounds: tal.b0, cell: 0.06 }, { id: 'talar-1', ground: [tal.f1], solids: () => [walls, tal.iw, tal.ic], bounds: tal.b1, cell: 0.06 }],
       },
       update(t, dt, camera) {
                 if (camera.near !== (away ? 0.12 : 2)) { camera.near = away ? 0.12 : 2; camera.updateProjectionMatrix(); }

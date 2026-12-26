@@ -4,6 +4,7 @@
 // slope, water, roads, snow) whether it grows. Round the opening viewpoint the hand-planted meadow stands instead.
 import { InstancedMesh, Object3D, Color, Group, Vector3 } from 'three';
 import { rng } from '../../tex.js';
+import { roamCells } from '../../lib/cells.js';
 import { LAND_GLSL } from './heights.js';
 import { U } from './shade.js';
 import { tuftGeometry, grassMaterial } from './grass.js';
@@ -60,14 +61,14 @@ function roam(m, H, W, kind) {
 }
 
 export function makeTurf(H, tex, small) {
-  const g = new Group(), o = new Object3D(), c = new Color(), f = small ? 0.45 : 1; g.visible = false;
+  const g = new Group(), o = new Object3D(), c = new Color(), f = small ? 0.45 : 1, squares = roamCells(); g.visible = false;
   function put(geo, mat, W, kind, n, seed, size, colours, sink = 0, squash = 1) {
     const r = rng(seed), N = Math.round(n * f), im = new InstancedMesh(geo, roam(mat, H, W, kind), N), cs = colours.map((h) => new Color(h));
     for (let i = 0; i < N; i++) {
       const s = size(r); o.position.set(r() * W, -s * sink, r() * W); o.rotation.set((r() - 0.5) * 0.3, r() * 6.2832, (r() - 0.5) * 0.3); o.scale.set(s, s * squash * (0.75 + r() * 0.6), s); o.updateMatrix();
       im.setMatrixAt(i, o.matrix); im.setColorAt(i, c.copy(cs[Math.floor(r() * cs.length)]).lerp(cs[Math.floor(r() * cs.length)], r()).multiplyScalar(0.8 + r() * 0.35));
     }
-    im.frustumCulled = false; g.add(im);
+    g.add(squares.add(im, W, n > 5000 ? 6 : 3));
   }
   put(tuftGeometry(7), grassMaterial(), 34, 'grass', 19000, 11, (r) => 0.7 + r() * 0.5, ['#5f7236', '#697640', '#727a42', '#7f8a3a', '#9a8c58'], 0.02);
   put(tuftGeometry(13, 7, 2), grassMaterial(), 100, 'grass', 19000, 12, (r) => 1.5 + r() * 1.3, ['#5f7236', '#697640', '#727a42', '#8d8c42', '#a89b62'], 0.02, 0.55);
@@ -77,5 +78,5 @@ export function makeTurf(H, tex, small) {
   const stone = ['#8a7a70', '#96857a', '#77685f', '#a3937f', '#6c6260'];
   put(boulderGeometry(23, 1), rockMaterial(tex), 44, 'stone', 9000, 16, (r) => 0.025 + r() ** 4 * 0.15, stone, 0.12, 0.8);
   put(boulderGeometry(37, 2), rockMaterial(tex), 170, 'stone', 700, 17, (r) => 0.14 + r() ** 5 * 1.0, stone, 0.22, 0.8);
-  return { group: g, follow(p, up) { eye.value.copy(p); g.visible = up < 60 && Math.hypot(p.x, p.z) > 4; } };
+  return { group: g, follow(p, up, cam) { eye.value.copy(p); g.visible = up < 60 && Math.hypot(p.x, p.z) > 4; if (g.visible) squares.look(cam); } };
 }

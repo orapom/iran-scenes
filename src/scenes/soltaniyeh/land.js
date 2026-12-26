@@ -5,6 +5,7 @@ import { noise2, fbm } from '../../tex.js';
 import { osm, OUTLINE, ROT, CH, EYE } from './plan.js';
 import { PATHS, PATH_W, BATH, BUILDINGS } from './osm.js';
 import { shared } from './shared.js';
+import { meshInCells } from '../../lib/cells.js';
 
 export const meta = {
   id: 'soltaniyeh/land', name: { fa: 'زمین ارگ و دشت', en: 'The citadel ground and the plain' }, kind: 'terrain', place: 'soltaniyeh', made: 'code',
@@ -62,7 +63,7 @@ export function build(ctx) {
       const inn = kind === 'far' && x > X0 - 20 && x < X1 + 20 && z > Z0 - 20 && z < Z1 + 20;
       p.setY(i, heightAt(x, z) - (inn ? 3 : kind === 'far' ? 0.15 : 0));
     }
-    g.computeVertexNormals(); const q = new Mesh(g, m); q.receiveShadow = true; (kind === 'far' ? G : near).add(q);
+    g.computeVertexNormals(); const q = new Mesh(g, m); q.receiveShadow = true; (kind === 'far' ? G : near).add(meshInCells(q, { cells: 16 }));
   }
   G.add(near);
   G.userData.near = near; void OUTLINE; void ROT; void CH;

@@ -61,6 +61,11 @@ The scene file then only assembles: it builds each part, adds it, and calls the 
 `swap(shader, 'fragment' | 'vertex', a, b)` (25 Dec 2026): changes shader text like `replace`, but throws when `a` is not there. For every step of one's own hung on a material, most of all one
 that wraps another's `onBeforeCompile`: the shrine's marble, gold, glaze and mirror replace `<roughnessmap_fragment>`, and a step hung there was dead for days without a word. Hang it on `<lights_physical_fragment>`.
 
+## cells.js
+26 Dec 2026. A thing set up many times, or one large mesh, cut into cells that three.js leaves out when they stand outside the picture; the picture stays the same.
+`scene.add(cut(group, { cells: 32, pad: 0.5 }))` for every finished InstancedMesh in it, `inCells(mesh, o)` and `meshInCells(mesh, o)` for one; `pad`: metres a copy sways or grows beyond its place in the shader. A tile that repeats round the eye: `roamCells()`.
+Not for sets that are filled anew while one walks (`count` changes). Each cell is a draw: 16 to 64, no more. Used by Damavand, Sabalan, Masuleh, Susa, Hormuz and Soltaniyeh.
+
 ## The part viewer
 
 `/parts/` (`site/parts.html`, `src/pages/parts.js`) lists every part by place and kind with both names, and shows any

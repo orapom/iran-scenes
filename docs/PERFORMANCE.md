@@ -41,11 +41,13 @@ A place may grow with every pass; **the time to its first picture must not.** Th
 - [ ] **A sheet of numbers keeps only the channels the shader reads**: bump, glow, a mask: `texture.format = RedFormat` (a quarter); a normal map, or glow and roughness: `RGFormat` (half; three.js works out a normal's third number, but a shader text of your own that reads `normalMap` must do so itself). The canvas stays as it is.
   Phones never make such sheets small, so this is the only saving there. **[measured]** (Imam Reza 909 to 570 MB, Golestan 230 to 194, the Arg 221 to 175; the same picture)
 - [ ] Shadow pictures hold depth only (`target.userData = { depthOnly: true }`). **[measured]** (1,177 to 675 MB)
-- [ ] The sun's shadow map is 16 bits deep on phones: nothing to do (`src/fit.js`), if the light's bias is at least 6 / 65535 of its range. **[measured]** (34 MB less for a map of 4096; only hairlines at shadow edges differ, compared by day)
+- [ ] The sun's shadow map is 16 bits deep on phones: nothing to do (`src/fit.js`), if the light's bias is at least 6 / 65535 of its range. **[measured]** (34 MB less for a map of 4096; only hairlines at shadow edges differ, compared by day and, 26 Dec 2026, by night in six scenes)
 
 ### Shapes
 - [ ] Keep the **index**: no `toNonIndexed()` before merging without need. **[measured]** (shapes about halved, with 16-bit normals)
 - [ ] What repeats is instanced; what is merged is merged **per unit**, never across the whole site, or nothing can be left out. **[measured]**
+- [ ] **An upright phone sees a fifth of the round**: a set of many things (grass, stones, trees, houses) and a large mesh stand in **cells**, so that three.js leaves out what is outside the picture: `cut()`, `inCells()`, `meshInCells()`, and `roamCells()` for a tile that travels with the eye
+  (`src/lib/cells.js`). A line each; the picture stays the same. **[measured]** (triangles just gone in: Damavand 3.5 to 2.2 M, Susa 2.5 to 1.6, Hormuz 1.4 to 1.0; little where one looks at the whole from outside: Masuleh 2.3 to 1.9, Soltaniyeh 2.2 to 2.0)
 - [ ] Far levels for everything heavy, leaving out only what is under ONE pixel. No more triangles than points in the picture (about 1.1 million on a phone). **[phone]** (Bishapur's opening 3.8 to 1.8 million, walking 17.5 to 23 pictures a second)
 - [ ] What cannot be seen from a room or court is not drawn. **[measured]** (1,008,000 to 572,000 triangles)
 - [ ] What never moves is told so (`calm.js` in Persepolis, `idle.js` in the shrine). **[measured]**
@@ -110,11 +112,14 @@ Written by `node tools/phone-weight.mjs --from runs.json --table docs/PERFORMANC
 | prophets-mosque | 2026-12-26 | 17 of 17 | nothing |
 | shahr-e-sukhteh | 2026-12-26 | 17 of 18 | longest step of the build 884 ms |
 | bagh-e-nazar | 2026-12-26 | 17 of 18 | longest step of the build 587 ms |
+| golestan-palace | 2026-12-26 | 16 of 17 | longest stop after the first picture 1883 ms |
+| masuleh | 2026-12-26 | 16 of 17 | longest step of the build 724 ms |
 | tomb-of-ferdowsi | 2026-12-26 | 16 of 17 | longest step of the build 1917 ms |
 | akbarieh-garden | 2026-12-26 | 16 of 17 | longest step of the build 1884 ms |
 | si-o-se-pol | 2026-12-26 | 16 of 17 | longest step of the build 843 ms |
 | dowlatabad-garden | 2026-12-26 | 16 of 17 | longest stop after the first picture 1350 ms |
 | lut-kaluts | 2026-12-26 | 16 of 17 | longest step of the build 1144 ms |
+| soltaniyeh | 2026-12-26 | 16 of 17 | longest step of the build 564 ms |
 | naqsh-e-rostam | 2026-12-26 | 17 of 18 | longest step of the build 717 ms |
 | narges-plain | 2026-12-26 | 10 of 11 | longest step of the build 754 ms |
 | dasht-e-barm | 2026-12-26 | 10 of 11 | longest step of the build 1574 ms |
@@ -122,33 +127,30 @@ Written by `node tools/phone-weight.mjs --from runs.json --table docs/PERFORMANC
 | pishkuh | 2026-12-26 | 16 of 17 | longest step of the build 2942 ms |
 | raffaello-wreck | 2026-12-26 | 10 of 11 | longest stop after the first picture 867 ms |
 | carrier-wreck | 2026-12-26 | 10 of 11 | longest step of the build 772 ms |
-| apadana-of-susa | 2026-12-26 | 17 of 18 | triangles while walking 2426k |
 | radkan-tower | 2026-12-26 | 15 of 17 | longest step of the build 1171 ms; triangles while walking 1106k |
-| masuleh | 2026-12-26 | 15 of 17 | longest step of the build 2617 ms; triangles while walking 3444k |
-| hormuz-island | 2026-12-26 | 15 of 17 | longest step of the build 919 ms; triangles while walking 1821k |
+| hormuz-island | 2026-12-26 | 15 of 17 | longest step of the build 879 ms; triangles while walking 905k |
 | chogha-zanbil | 2026-12-26 | 16 of 18 | longest step of the build 978 ms; triangles while walking 1257k |
 | falak-ol-aflak | 2026-12-26 | 15 of 17 | longest step of the build 2391 ms; longest stop after the first picture 1047 ms |
 | taq-e-bostan | 2026-12-26 | 15 of 17 | longest step of the build 2411 ms; longest stop after the first picture 1033 ms |
-| soltaniyeh | 2026-12-26 | 15 of 17 | longest step of the build 571 ms; triangles while walking 1645k |
 | alamut-castle | 2026-12-26 | 16 of 18 | longest step of the build 933 ms; triangles while walking 990k |
 | kandovan | 2026-12-26 | 15 of 17 | longest step of the build 2216 ms; triangles while walking 1027k |
 | bishapur | 2026-12-26 | 16 of 18 | after a jump 29 pictures a second; triangles while walking 1256k |
 | baqi | 2026-12-26 | 16 of 18 | longest step of the build 1783 ms; moved by the change of state 1.64 m |
+| apadana-of-susa | 2026-12-26 | 16 of 18 | longest step of the build 1129 ms; triangles while walking 923k |
 | tang-e-tikab | 2026-12-26 | 14 of 17 | longest step of the build 4072 ms; longest stop after the first picture 1533 ms; after a jump 32 pictures a second |
 | saadabad-palace | 2026-12-26 | 14 of 17 | longest step of the build 1507 ms; longest stop after the first picture 1117 ms; shaders in all 121 |
-| golestan-palace | 2026-12-26 | 14 of 17 | longest step of the build 875 ms; longest stop after the first picture 1740 ms; textures 266 MB |
-| damavand | 2026-12-26 | 14 of 17 | longest step of the build 1065 ms; longest stop after the first picture 789 ms; triangles while walking 4708k |
 | persepolis-site | 2026-12-26 | 15 of 18 | longest stop after the first picture 1433 ms; after a jump 24 pictures a second; the page's own memory 2134 MB |
 | takht-e-soleyman | 2026-12-26 | 14 of 17 | longest step of the build 1697 ms; longest stop after the first picture 752 ms; triangles while walking 922k |
 | shapur-cave | 2026-12-26 | 15 of 18 | longest stop after the first picture 900 ms; after a jump 14 pictures a second; triangles while walking 1207k |
 | shazdeh-garden | 2026-12-26 | 14 of 17 | longest step of the build 1899 ms; longest stop after the first picture 867 ms; triangles while walking 1210k |
 | kazerun-bazaar | 2026-12-26 | 14 of 18 | shaders before it 62; longest step of the build 510 ms; own work while walking 13.4 ms; shapes 248 MB |
 | bayn-al-haramayn | 2026-12-26 | 13 of 17 | first picture 15.6 s; shaders before it 78; shaders in all 169; textures 293 MB |
-| sabalan | 2026-12-26 | 13 of 17 | shaders before it 63; longest step of the build 2071 ms; longest stop after the first picture 884 ms; triangles while walking 3693k |
-| arg-karim-khan | 2026-12-26 | 13 of 17 | first picture 23.7 s; shaders before it 66; longest step of the build 3649 ms; textures 302 MB |
+| damavand | 2026-12-26 | 13 of 17 | longest step of the build 1233 ms; longest stop after the first picture 800 ms; triangles while walking 1094k; reading from the card 0.7 s |
+| sabalan | 2026-12-26 | 13 of 17 | shaders before it 63; longest step of the build 2954 ms; longest stop after the first picture 986 ms; triangles while walking 1683k |
+| arg-karim-khan | 2026-12-26 | 13 of 17 | first picture 24.6 s; shaders before it 67; longest step of the build 3583 ms; textures 261 MB |
 | imam-ali-shrine | 2026-12-26 | 13 of 17 | first picture 26.1 s; shaders before it 80; longest step of the build 2163 ms; shaders in all 141 |
 | nasir-al-mulk | 2026-12-26 | 11 of 17 | first picture 21.7 s; shaders before it 68; longest step of the build 3670 ms; longest stop after the first picture 1233 ms; textures 394 MB; reading from the card 1.3 s |
-| imam-reza-shrine | 2026-12-26 | 9 of 17 | first picture 27.6 s; shaders before it 76; longest step of the build 7550 ms; longest stop after the first picture 1217 ms; after a jump 37 pictures a second; shaders in all 147; textures 1008 MB; reading from the card 1 s |
+| imam-reza-shrine | 2026-12-26 | 11 of 17 | first picture 20.8 s; shaders before it 76; longest stop after the first picture 1000 ms; shaders in all 145; textures 700 MB; reading from the card 0.9 s |
 | masjid-al-haram | 2026-12-26 | 9 of 17 | first picture 23.1 s; shaders before it 94; longest step of the build 4451 ms; longest stop after the first picture 1153 ms; own work while walking 11.5 ms; triangles while walking 981k; shaders in all 182; reading from the card 1.1 s |
 | alaeddin-hossein-shrine | 2026-12-26 | 6 of 17 | first picture 16.7 s; shaders before it 95; longest step of the build 1047 ms; longest stop after the first picture 885 ms; walking 26 pictures a second; after a jump 18 pictures a second; own work while walking 11.8 ms; shaders in all 239; textures 468 MB; the page's own memory 747 MB; reading from the card 0.7 s |
 <!-- end of table -->

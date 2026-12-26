@@ -20,6 +20,7 @@ import { grassField } from './damavand/grass.js';
 import { flowerField } from './damavand/flowers.js';
 import { cushions } from './damavand/cushions.js';
 import { rocks, sheep } from './damavand/props.js';
+import { cut } from '../lib/cells.js';
 
 // We look east-north-east up the Lar valley. The sun stands high on the left, in clear sky (the engine's few clouds
 // start on the right and drift right); the light we shade with comes from the same side, lower and further round, so
@@ -68,7 +69,7 @@ function* build(ctx) {
   const grass = grassField(L); yield; const flowers = flowerField(L); yield;
   grass.renderOrder = -1; for (const f of flowers.children) f.renderOrder = -1; // drawn first, so the ground under them is skipped by the depth test
   const herd = sheep(L), stones = rocks(L, tex); yield;
-  scene.add(grass, flowers, stones, cushions(L, new Group()), herd.mesh); yield;
+  scene.add(cut(grass, { cells: 128 }), cut(flowers, { cells: 64 }), cut(stones, { pad: 0.1, least: 3000 }), cut(cushions(L, new Group()), { pad: 0.2 }), herd.mesh); yield;
   const turf = makeTurf(H, tex, small); scene.add(turf.group);
   const camp = makeCamp(H, scene); let vents = null;
   if (/[?&]debug=1/.test(location.search)) { window.__dmv = { ctx, scene, grass, flowers, L, H, land, tiles: 0 }; console.log('damavand land', Math.round(H.ms()), 'ms'); }
@@ -78,7 +79,7 @@ function* build(ctx) {
     if (!cam.isPerspectiveCamera) return;
     if (H.follow(cam.position.x, cam.position.z)) land.moved();
     shadows.turn(U.uSunDir.value);   // (here, not in applyColors: the first frame's drawing is held back)
-    turf.follow(cam.position, cam.position.y - H.height(cam.position.x, cam.position.z));
+    turf.follow(cam.position, cam.position.y - H.height(cam.position.x, cam.position.z), cam);
     camp.follow(cam.position, U.uNight.value, U.uSkyHi.value);
     { const near = Math.hypot(cam.position.x - 2380, cam.position.z + 11980) < 640; if (near && !vents) { scene.add(vents = fumaroles({ height: H.height })); vents.add(crag({ height: H.height })); } if (vents) { vents.visible = near; vents.userData.size(renderer.domElement.height, cam.fov); } }
     const n = land.select(cam); if (window.__dmv) window.__dmv.tiles = n;

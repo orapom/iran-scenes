@@ -62,6 +62,7 @@ function* build(ctx) {   // stops at each yield: the page goes on while the land
   const eye = new PerspectiveCamera(); eye.position.copy(CAM.pos);
   for (const m of front.children) m.onBeforeRender = (_r, _s, cam) => { if (cam !== mcam) eye.position.copy(cam.position); };
   let roam = null;
+  scene.onBeforeRender = (_r, _s, cam) => { if (roam?.visible) roam.children[1].userData.look(cam); };
   const roamGround = () => { if (!roam) { roam = new Group(); roam.add(backLand(L, landMat), roamTurf(L)); scene.add(roam); } roam.visible = true; return [front, roam.children[0], tents.deck]; };
   if (/[?&]debug=1/.test(location.search)) window.__sab = { scene, grass, flowers, L };
 
