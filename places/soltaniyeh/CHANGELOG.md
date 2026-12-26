@@ -2,6 +2,11 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-26: the build in steps, the picture the same
+- **Changed:** the parts are made one after another with a stop between, so that the page goes on while it opens: longest step 2.8 to 0.5 s with the processor slowed twice. The time to the first picture is not shorter for it.
+- **Checked:** every shape equal by checksum. Nothing new was built, so no review.
+- **Left:** nothing of this; what was left in the pass before.
+
 ## 2026-12-22: the site map in three dimensions
 - **Changed:** `sitemap.js` only: true heights for the walls (26.8 m), the chapel, the eight minarets and the turquoise dome; the walls cut open round the hall and its bays, four floors that can be pulled apart.
 - **Reviewed by:** own check, day and night, desktop and phone, five or more parts clicked. Codex: not asked (the map, not

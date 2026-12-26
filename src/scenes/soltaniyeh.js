@@ -31,18 +31,18 @@ import { lampsOn } from '../lib/sky.js';
 const CAM = { pos: new Vector3(...EYE), look: new Vector3(0, 28.4, 0), fov: 11.2 };
 const LIGHT_DIR = new Vector3(-0.60, 0.60, 0.53).normalize();   // from the front-left, as in the classic photo
 
-function build(ctx) {
+function* build(ctx) {   // stops at each yield: the page goes on while the place is made
   const t0 = performance.now(), times = {}, T = (k, f) => { const a = performance.now(), r = f(); times[k] = Math.round(performance.now() - a); return r; };
   const { scene, renderer, lights } = ctx;
   scene.fog = new FogExp2(ctx.col.sky3.clone(), 0.0006); ctx.camera.near = 0.15; ctx.camera.far = 4200;
   const lightDir = LIGHT_DIR.clone(), C2 = { ...ctx, lightDir };
-  const S = T('tex', () => shared(C2)), U = S.U;
+  const S = T('tex', () => shared(C2)), U = S.U; yield;
 
   // ---- the mausoleum, turned a little against the view
   const G = new Group(); G.rotation.y = ROT; scene.add(G);
-  const P = {}; for (const [k, f] of Object.entries({ body, gallery, cornice, dome, minarets, scaffold, chapel, hall })) G.add(P[k] = T(k, () => f(C2)));
+  const P = {}; for (const [k, f] of Object.entries({ body, gallery, cornice, dome, minarets, scaffold, chapel, hall })) { G.add(P[k] = T(k, () => f(C2))); yield; }
   // ---- the citadel and the country round it
-  for (const [k, f] of Object.entries({ land, citadelWall, site, bath, town, grass, planting })) scene.add(P[k] = T(k, () => f(C2)));
+  for (const [k, f] of Object.entries({ land, citadelWall, site, bath, town, grass, planting })) { scene.add(P[k] = T(k, () => f(C2))); yield; }
   const parts = Object.values(P);
 
   // ---- people: visitors on the gravel, in the hall, on the bath's terrace; birds: swifts and pigeons at the dome
