@@ -67,11 +67,12 @@ export function placeHouses(G, r) {
 }
 
 // the ground as a grid of its own (xs, zs: the lines), fine in the town, wide apart far out; heightAt reads it back
-export function shapeGround(G, P) {
+export function* shapeGround(G, P) {
   const xs = [], zs = [], line = (a, lo, hi, end0, end1, fine) => { const neg = []; for (let x = lo, d = fine; x > end0;) { d = Math.min(30, d * 1.055); x -= d; neg.push(x); } a.push(...neg.reverse()); for (let x = lo; x < hi; x += fine) a.push(x); for (let x = hi, d = fine; x < end1;) { a.push(x); d = Math.min(30, d * 1.055); x += d; } a.push(end1); };
   line(xs, -262, 216, -1500, 2600, 1.7); line(zs, -242, 252, -3200, 640, 1.7);
   const NX = xs.length, NZ = zs.length, H = new Float32Array(NX * NZ), flag = new Uint8Array(NX * NZ);   // 1 under a house, 2 lane
   for (let j = 0; j < NZ; j++) for (let i = 0; i < NX; i++) {
+    if (!i && j % 60 === 59) yield;
     const x = xs[i], z = zs[j], k = j * NX + i; let h = G.natural(x, -z);
     if (x > -270 && x < 280 && z > -245 && z < 290) { const p = P.pad(x, z); if (p) { h = MathUtils.lerp(h, p.h, p.k); if (p.in) flag[k] = 1; else if (p.court) flag[k] = 4; else if (p.k > 0.75) flag[k] = 2; } }
     H[k] = h;

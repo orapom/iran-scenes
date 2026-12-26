@@ -8,12 +8,13 @@ import { sample, inPoly } from './lines.js';
 
 const UP = new Vector3(0, 1, 0), STONE = [0.3, 0.285, 0.25];
 
-export function buildTown(env, { G, T, P }) {
+export function* buildTown(env, { G, T, P }) {
   const { walls, roofs, wins, kit, r, R, pick, lampList, folk } = env, over = new Geo();   // over: what hangs overhead (awnings, wires): not walked on
   const suv = (f, x, y, z) => f === 't' ? [x / 2, z / 2] : [(x + z) / 2, y / 2], buv = kit.ruvB;
   const lane = (h) => { const [x, z] = h.at(0, 2.2), p = G.nearPath(x, -z, 7); return p ? p.d : 99; };
 
-  for (const h of P.list) {
+  let n = 0; for (const h of P.list) {
+    if (++n % 24 === 0) yield;
     if (h.kind === 'shrine' || h.kind === 'talar') continue;
     if (h.kind === 'yard') { yard(h); continue; }
     if (h.kind === 'hotel' || h.kind === 'hall') {

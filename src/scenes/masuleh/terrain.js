@@ -7,7 +7,7 @@ import { rawDem } from './ground.js';
 const C = (h) => new Color(h);
 const K = { street: C('#b0a385'), stone: C('#a39c8b'), bank: C('#998a68'), scrub: C('#5a7032'), grass: C('#7c8654'), dry: C('#a59a76'), floor: C('#34481f'), rock: C('#8b8577'), bed: C('#918c80'), cut: C('#c29a6c'), gravel: C('#a79c86'), asphalt: C('#6f6d69'), earth: C('#9a7c58'), yard: C('#a49a86') };
 
-export function terrainMesh(G, T, P, mat) {
+export function* terrainMesh(G, T, P, mat) {
   const { xs, zs, NX, NZ, H, flag } = T, { hn, vn, S } = G, N = NX * NZ, pos = new Float32Array(N * 3), uv = new Float32Array(N * 2), nor = new Float32Array(N * 3), col = new Float32Array(N * 3);
   for (let j = 0; j < NZ; j++) for (let i = 0; i < NX; i++) {
     const k = j * NX + i, x = xs[i], z = zs[j]; pos[k * 3] = x; pos[k * 3 + 1] = H[k]; pos[k * 3 + 2] = z; uv[k * 2] = x / 6; uv[k * 2 + 1] = z / 6;
@@ -15,8 +15,9 @@ export function terrainMesh(G, T, P, mat) {
     const nx = -(H[b] - H[a]) / (xs[Math.min(NX - 1, i + 1)] - xs[Math.max(0, i - 1)]), nz = -(H[d] - H[c]) / (zs[Math.min(NZ - 1, j + 1)] - zs[Math.max(0, j - 1)]), l = 1 / Math.hypot(nx, 1, nz);
     nor[k * 3] = nx * l; nor[k * 3 + 1] = l; nor[k * 3 + 2] = nz * l;
   }
-  const c = new Color(), wood = new Float32Array(N);
+  yield; const c = new Color(), wood = new Float32Array(N);
   for (let k = 0; k < N; k++) {
+    if (k % 9000 === 8999) yield;
     const x = pos[k * 3], z = pos[k * 3 + 2], n = -z, ny = nor[k * 3 + 1], rim = z < -242 || x > 216, w = wood[k] = rim ? (G.wood(x, n) + G.wood(x + 16, n + 9) + G.wood(x - 11, n - 15)) / 3 : G.wood(x, n), f1 = G.fbm(hn, x * 0.021 + 2, n * 0.03, 3), f2 = G.fbm(vn, x * 0.13, n * 0.13, 2);
     c.copy(K.grass).lerp(K.dry, S(0.38, 0.6, f1)).lerp(K.earth, S(0.55, 0.75, f2) * S(0.93, 0.78, ny) * 0.7);
     c.lerp(K.floor, S(0.2, 0.8, w) * 0.95).multiplyScalar(0.8 + 0.4 * f2);

@@ -17,7 +17,7 @@ import { talarHouse } from './masuleh/talar-house.js';
 import { teahouse } from './masuleh/teahouse.js';
 import { lampSystem } from './masuleh/lamps.js';
 import { staticShadow } from './masuleh/shadow.js';
-import { textures, writers, materials } from './masuleh/context.js';
+import { textures, drawTextures, writers, materials } from './masuleh/context.js';
 import { makeGround } from './masuleh/ground.js';
 import { placeHouses, shapeGround } from './masuleh/place.js';
 import { terrainMesh, farMesh } from './masuleh/terrain.js';
@@ -37,12 +37,12 @@ export default {
   id: 'masuleh',
   label: { province: 'گیلان', city: 'فومن', place: 'ماسوله' },
   sitemap: () => import('./masuleh/sitemap.js'),
-  build(ctx) {
+  *build(ctx) {   // stops at each yield: the page goes on while the town is made
     const { scene, rng, renderer } = ctx, t0 = performance.now(), marks = [], mark = (k) => marks.push([k, Math.round(performance.now() - t0)]);
     scene.fog.near = 420; scene.fog.far = 7800;
     ctx.camera.near = 2; ctx.camera.far = 9000; ctx.camera.updateProjectionMatrix();
     const r = rng(1301), G = makeGround(ctx);
-    const P = placeHouses(G, r), T = shapeGround(G, P); mark('ground');
+    const P = placeHouses(G, r), T = yield* shapeGround(G, P); mark('ground'); yield;
 
     const viewCams = [new PerspectiveCamera(CAM.fov * 1.12, 2.4, 1, 9000), new PerspectiveCamera(CAM.fov * 1.3 * 1.1, 0.5, 1, 9000)];
     for (const [i, c] of viewCams.entries()) { c.position.copy(CAM.pos); c.lookAt(CAM.look.clone().add(i ? PHONE.look : new Vector3())); c.updateMatrixWorld(); c.updateProjectionMatrix(); }
@@ -50,7 +50,7 @@ export default {
     // the sun stands on the right in the view; its light is brought round a little so the fronts are lit, as in the photos
     const KEY = new Vector3().addScaledVector(RIGHT, 0.62).addScaledVector(FWD, -0.5).add(new Vector3(0, 0.66, 0)).normalize();
 
-    const tex = textures(), lamps = lampSystem(), mist = mistSystem(tex.mist), shadow = staticShadow(4096); mark('textures');
+    yield* drawTextures(); const tex = textures(), lamps = lampSystem(), mist = mistSystem(tex.mist), shadow = staticShadow(4096); mark('textures'); yield;
     const STEPS = { wall: 2, roof: 2, win: 2, timber: 2 }, wrap = (m, key) => mist.patch(m, { key, steps: STEPS[key] ?? 3 });
     const mats = materials({ wrap: (m, key) => wrap(key === 'win' ? shadow.patch(m, 0.05) : shadow.patch(lamps.patch(m)), key) });
     const terrainMat = wrap(shadow.patch(lamps.patch(new MeshStandardMaterial({ map: tex.earth.map, normalMap: tex.earth.normalMap, vertexColors: true, roughness: 0.97, metalness: 0 })), 0.3), 'terrain'); terrainMat.normalScale.set(1.1, 1.1);
@@ -60,25 +60,25 @@ export default {
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vHole;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvHole = position.xz;');
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vHole; uniform vec4 uHA[2]; uniform vec2 uHB[2];').replace('#include <map_fragment>', '#include <map_fragment>\nfor (int i = 0; i < 2; i++) { vec2 q = vHole - uHA[i].xy; if (abs(dot(q, uHA[i].zw)) < uHB[i].x && abs(dot(q, vec2(-uHA[i].w, uHA[i].z))) < uHB[i].y) discard; }'); }; }
     const farMat = mist.patch(new MeshStandardMaterial({ vertexColors: true, roughness: 1, map: tex.earth.map }), { key: 'far', fogK: 0.9, mistK: 0.35 });
-    const terrain = terrainMesh(G, T, P, terrainMat), far = farMesh(G, T, farMat); scene.add(terrain, far); mark('terrain');
+    const terrain = yield* terrainMesh(G, T, P, terrainMat), far = farMesh(G, T, farMat); scene.add(terrain, far); mark('terrain'); yield;
 
     // ---- the town
     const env = writers(1307); env.r2 = r;
-    const town = buildTown(env, { G, T, P }); mark('houses');
+    const town = yield* buildTown(env, { G, T, P }); mark('houses'); yield;
     const bake = (g) => lamps.bake(g, env.lampList), bakeIn = (g) => lamps.bake(g, env.lampList.filter((l) => l[4] === 1));   // inside: no green or amber through the walls
     const shr = buildShrine(env, P.list.find((h) => h.kind === 'shrine'), { wrap, wallMat: mats.wall, roofMat: mats.roof, timberMat: mats.timber, bake: bakeIn });
     const inside = { wallMat: mats.wall, roofMat: mats.roof, timberMat: mats.timber, bake: bakeIn }, tal = talarHouse(env, P.list.find((h) => h.kind === 'talar'), inside), tea = teahouse(env, P.list.find((h) => h.opt.includes('e')), inside);
     const wallMesh = new Mesh(bake(env.walls.build()), mats.wall), roofMesh = new Mesh(bake(env.roofs.build()), mats.roof), winMesh = new Mesh(env.wins.build(), mats.win), overMesh = new Mesh(bake(town.over.build()), mats.timber);
     lamps.bake(terrain.geometry, env.lampList, 0.8);
-    const townG = new Group(); townG.add(wallMesh, roofMesh, winMesh, overMesh, ...shr.meshes, ...tal.meshes, ...tea.meshes); scene.add(townG); mark('meshes');
+    const townG = new Group(); townG.add(wallMesh, roofMesh, winMesh, overMesh, ...shr.meshes, ...tal.meshes, ...tea.meshes); scene.add(townG); mark('meshes'); yield;
     // the town never moves and neither does this light, so its shadows are drawn once
     shadow.draw(renderer, scene, [wallMesh, roofMesh, overMesh, tea.roof, ...shr.casters], KEY, [[-265, -32, -235], [262, 138, 245]]);
-    const riv = riverMesh(G, tex.earth, wrap, r); scene.add(riv.water, riv.stones); mark('river');
+    const riv = riverMesh(G, tex.earth, wrap, r); scene.add(riv.water, riv.stones); mark('river'); yield;
 
     // ---- the trees
     const woods = canopy(mist.patch), woods3 = trees3d(mist.patch), treeG = new Group(); scene.add(treeG);
-    const forest = plantForest({ G, T, P, r, woods, woods3, cam: CAM.pos, KEY, inView, group: treeG }); scene.add(forest.outer); mark('forest');
-    const folk = visitors({ T, folk: env.folk, seats: tea.seats, camera: CAM.pos, still: ctx.STILL }); scene.add(folk.group);
+    const forest = yield* plantForest({ G, T, P, r, woods, woods3, cam: CAM.pos, KEY, inView, group: treeG }); scene.add(forest.outer); mark('forest'); yield;
+    const folk = yield* visitors({ T, folk: env.folk, seats: tea.seats, camera: CAM.pos, still: ctx.STILL }); scene.add(folk.group);
     scene.add(opaqueAlpha());
     const lights = nightLights(env, glowSprite(), r); scene.add(...lights.objects);
     mist.sheet(scene, { x: 500, y: 330, z: -2300, w: 4200, h: 190, opacity: 0.4, seed: 0.1 }); mist.sheet(scene, { x: 1600, y: 520, z: -3600, w: 5200, h: 240, opacity: 0.35, seed: 0.6 });

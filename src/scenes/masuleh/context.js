@@ -7,7 +7,9 @@ import { houseKit, wallShader } from './houses.js';
 import { rng } from '../../tex.js';
 
 let T = null;   // the drawn textures, once
-export const textures = () => (T ??= { plaster: plasterTextures(), win: windowTextures(), earth: earthTextures(), mist: mistTexture(), grain: grain() });
+const MAKE = { plaster: plasterTextures, win: windowTextures, earth: earthTextures, mist: mistTexture, grain };
+export function* drawTextures() { if (T) return; const D = {}; for (const k in MAKE) { D[k] = MAKE[k](); yield; } T ??= D; }   // one after another, with a stop between
+export const textures = () => { if (!T) for (const _ of drawTextures()); return T; };
 
 // timber and cloth: a fine long grain, nearly white, so the part's own colour shows
 function grain(S = 256) {

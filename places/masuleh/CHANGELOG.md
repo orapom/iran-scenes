@@ -2,6 +2,11 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-26: no standstill while it opens, the picture the same
+- **Changed:** the build stops between the sheets, the ground, the houses, the forest and the people (it was one piece); nothing is built differently.
+- **Measured** (emulated phone, processor slowed four times): longest stop 4.9 to 0.39 s; the first picture comes as before (5.6 s).
+- **Checked:** every shape and sheet equal by checksum; views by day on a computer and by night on a phone equal but for birds, clouds and mist. Nothing new was built, so no review.
+
 ## 2026-12-22: truer fronts
 - **Changed:** rows of tall timber windows on most storeys, more loggias and balconies, some bare stone and white fronts,
   timber galleries over the bazaar's shops; less yellow walls and sunlight; softer edges between grass and forest on the slope;

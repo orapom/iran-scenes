@@ -8,7 +8,7 @@ export const SETTLED = [[-49, 172], [-13, 200], [12, 162], [62, 131], [78, 142],
 const greens = [[0.12, 0.185, 0.055], [0.095, 0.16, 0.05], [0.14, 0.205, 0.07], [0.105, 0.17, 0.07], [0.15, 0.195, 0.055], [0.08, 0.14, 0.055], [0.12, 0.17, 0.08]];
 const TALL = ['beech', 'beech', 'beech2', 'hornbeam', 'hornbeam', 'alder', 'oak'], LOW = ['hornbeam', 'oak', 'bush', 'beech2'], GARDEN = ['walnut', 'walnut', 'walnut', 'poplar', 'alder', 'bush', 'oak'];
 
-export function plantForest({ G, T, P, r, woods, woods3, cam, KEY, inView, group }) {
+export function* plantForest({ G, T, P, r, woods, woods3, cam, KEY, inView, group }) {
   const R = (a, b) => a + r() * (b - a), pick = (a) => a[Math.floor(r() * a.length)], tint = () => { const g = pick(greens), k = R(0.8, 1.16); return [g[0] * k, g[1] * k, g[2] * k]; };
   const near = [], far = [], nearOut = [], farOut = [], ok = (x, z, m) => { const p = G.nearPath(x, -z, 5), d = G.nearRoad(x, -z, 12), v = G.nearRiver(x, -z, 8); return !P.inside(x, z, m) && !(p && p.d < p.item.w / 2 + 0.9) && !(d && d.d < d.item.w / 2 + (d.item.cut ? 5 : 2)) && !(v && v.d < 6.5) && !G.parking(x, -z) && !(inPoly(COURT, x, -z) && r() < 0.93); };
   // the sight line from the set view to the foot of the town: nothing before it may stand taller
@@ -36,7 +36,7 @@ export function plantForest({ G, T, P, r, woods, woods3, cam, KEY, inView, group
       if (dc < 130) (seen ? near : nearOut).push(t); else (seen ? far : farOut).push(t);
     }
   };
-  band(-560, 560, -560, 520, 6.4, 1, 0, 470); band(-1100, 1250, -1250, 640, 9.2, 1.35, 470, 1080); band(-1500, 2600, -2500, 640, 17, 2.2, 1080, 2500);
+  band(-560, 560, -560, 520, 6.4, 1, 0, 470); yield; band(-1100, 1250, -1250, 640, 9.2, 1.35, 470, 1080); yield; band(-1500, 2600, -2500, 640, 17, 2.2, 1080, 2500); yield;
   const t3 = woods3.plant(group, near, KEY), cn = woods.plant(group, far, cam, 420, 760);
   // what stands behind the set view is planted when one first walks
   const outer = new Group(); outer.visible = false; let done = false;
