@@ -2,6 +2,11 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-26: the build in steps, the picture the same
+- **Changed:** the parts are made one after another with a stop between, so that the page goes on while it opens: longest step 3.6 to 2.1 s with the processor slowed twice. The time to the first picture is not shorter for it.
+- **Checked:** every shape equal by checksum. Nothing new was built, so no review.
+- **Left:** one step of 2.1 s (the land); what was left in the pass before.
+
 ## 2026-12-22: the site map in three dimensions
 - **Changed:** `sitemap.js` only: the land in 3D with contour lines, sampled once from the scene's own height function (`src/scenes/sabalan/relief.js`), the tents and the ravine wall at their heights; the full map opens looking south to the massif.
 - **Reviewed by:** own check, day and night, desktop and phone, five or more parts clicked. Codex: not asked (the map, not

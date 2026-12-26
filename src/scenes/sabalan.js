@@ -37,7 +37,7 @@ function glareTexture() {
   const t = new CanvasTexture(c); t.colorSpace = SRGBColorSpace; return t;
 }
 
-function build(ctx) {
+function* build(ctx) {   // stops at each yield: the page goes on while the land is made
   const { scene, lights, renderer } = ctx;
   scene.fog = new FogExp2(ctx.col.sky3.clone(), 0.0009);
   ctx.camera.far = 2600; ctx.camera.updateProjectionMatrix();
@@ -48,17 +48,17 @@ function build(ctx) {
   U.uSunDir.value.set(Math.sin(la) * Math.cos(le), Math.sin(le), -Math.cos(la) * Math.cos(le));
   U.uSunSeen.value.copy(sunSeen);
 
-  const tex = detailTextures();
-  tex.massif = massifDetail(renderer);
-  const L = makeLand();
+  const tex = detailTextures(); yield;
+  tex.massif = massifDetail(renderer); yield;
+  const L = makeLand(); yield;
   const landMat = landMaterial(tex), front = landMesh(L, landMat);
-  scene.add(front);
-  const grass = grassField(L), flowers = flowerField(L);
+  scene.add(front); yield;
+  const grass = grassField(L); yield; const flowers = flowerField(L); yield;
   for (const g of [grass, flowers]) g.traverse((o) => { o.renderOrder = -1; });
   scene.add(grass, flowers);
-  const river = riverMesh(L, tex), herd = flock(L, [{ x: 22, z: -89, rx: 6, rz: 3.5, n: 34, lie: true }, { x: 20, z: -118, rx: 15, rz: 7, n: 62 }, { x: -14, z: -138, rx: 13, rz: 7, n: 40 }, { x: 47, z: -140, rx: 6, rz: 8, n: 16 }]);
+  const river = riverMesh(L, tex), herd = flock(L, [{ x: 22, z: -89, rx: 6, rz: 3.5, n: 34, lie: true }, { x: 20, z: -118, rx: 15, rz: 7, n: 62 }, { x: -14, z: -138, rx: 13, rz: 7, n: 40 }, { x: 47, z: -140, rx: 6, rz: 8, n: 16 }]); yield;
   const tents = camp(L, tex, { still: ctx.STILL }), stones = rocks(L, tex), wall = ravine(L, tex);
-  scene.add(river.mesh, stones.group, cushions(L), herd.group, wall, tents.group);
+  scene.add(river.mesh, stones.group, cushions(L), herd.group, wall, tents.group); yield;
   const eye = new PerspectiveCamera(); eye.position.copy(CAM.pos);
   for (const m of front.children) m.onBeforeRender = (_r, _s, cam) => { if (cam !== mcam) eye.position.copy(cam.position); };
   let roam = null;
