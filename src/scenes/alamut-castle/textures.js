@@ -40,10 +40,11 @@ function greyPixels(v, W, H) {
 
 // The rock: one tile is 14 m x 14 m of face. Near-neutral albedo (the vertex colour carries the hue), so it can show
 // the mottling, the thin beds of pebbles and sand, the pits and the fractures.
-export function rockTextures(S = 512) {
+export function* rockTextures(S = 512) {
   const r = rng(601), n1 = noise2(602, 32), n2 = noise2(603, 128), n3 = noise2(604, 16), n4 = noise2(605, 64);
   const h = new Float32Array(S * S), alb = new Float32Array(S * S * 3), rough = new Float32Array(S * S);
   for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
+    if (!x && y % 180 === 179) yield;
     const u = x / S, v = y / S, i = y * S + x;
     const big = fbm(n1, u * 8, v * 8, 4), grain = fbm(n2, u * 128, v * 128, 2), mott = fbm(n3, u * 4, v * 4, 3);
     // layered conglomerate: thin beds dipping ~38deg down to the right (as the slab's big beds), of uneven thickness;
@@ -59,6 +60,7 @@ export function rockTextures(S = 512) {
     alb[i * 3] = k * (1.0 + 0.04 * (bt - 0.5)); alb[i * 3 + 1] = k * 0.98; alb[i * 3 + 2] = k * (0.96 - 0.04 * (bt - 0.5));
     rough[i] = 0.88 + (grain - 0.5) * 0.12;
   }
+  yield;
   // pebbles set in the conglomerate: small rounded bumps, some paler, some darker
   for (let k = 0; k < 4200; k++) {
     const x0 = r() * S, y0 = r() * S, rad = 0.7 + Math.pow(r(), 3) * 3.4, l = r() < 0.5 ? 1.12 : 0.82;

@@ -2,6 +2,11 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-26: opens sooner and without a standstill, the picture the same
+- **Changed:** the build stops between the pieces of the rock, the land, the sheets and the orchards; each tone of the ground is read once and not once for every point (`land.js`).
+- **Measured** (emulated phone, processor slowed four times): first picture 9.6 to 5.3 s, longest stop 1.5 to 0.6 s.
+- **Checked:** every shape and sheet of both eras equal by checksum; three views equal but for birds and clouds. Nothing new was built, so no review.
+
 ## 2026-12-23 · Site map mended
 - **Changed:** the site map shows one state at a time (today or complete), and the castle stands on its rock. Checked at phone size in both states.
 - **Left:** see README, Known gaps.

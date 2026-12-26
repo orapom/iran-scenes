@@ -81,19 +81,20 @@ export function makeLand(noise2, fbm) {
   };
   let laneD = () => 1e9;
   const setLanes = (f) => { laneD = f; };
+  const KNOWN = new Map(), HEX = (h) => { let c = KNOWN.get(h); if (!c) KNOWN.set(h, c = new Color(h)); return c; };   // (each tone read once, not once for every point)
   function colourAt(x, z, y, ny, c) {
     const west = smooth(-290, -520, x + (fbm(gn, z * 0.004, 3, 2) - 0.5) * 120), east = smooth(230, 480, x);
     const n1 = fbm(vn, x * 0.01, z * 0.01, 3), n2 = fbm(gn, x * 0.03, z * 0.03, 2), n3 = fbm(hn, x * 0.0025 + 3, z * 0.0025, 3);
     // the base: dry khaki-pink steppe, mottled with dark cushions of thorn and patches of grass
-    c.set('#a8937a').lerp(TMP.set('#9c8a6a'), n2 * 0.6).lerp(TMP.set('#7c7a52'), smooth(0.5, 0.7, fbm(vn, x * 0.05 + 3, z * 0.05, 2)) * 0.5);
+    c.copy(HEX('#a8937a')).lerp(TMP.copy(HEX('#9c8a6a')), n2 * 0.6).lerp(TMP.copy(HEX('#7c7a52')), smooth(0.5, 0.7, fbm(vn, x * 0.05 + 3, z * 0.05, 2)) * 0.5);
     { const h = Math.sin(x * 12.9898 + z * 78.233) * 43758.5453; c.multiplyScalar(0.9 + 0.14 * (h - Math.floor(h))); }
     // the orchard floor: green grass in the shade of the trees; fields: brighter green and yellow strips
     const orch = orchardAt(x, z), open = openAt(x, z);
     if ((z < -30 && z > -680) || z > 90) {
       const fld = smooth(0.45, 0.6, fbm(vn, x * 0.004 + 11, z * 0.02, 2)) * (1 - west) * (1 - orch);
-      c.lerp(TMP.set(n1 > 0.5 ? '#7f8f3d' : '#a39a55'), fld * 0.8);
+      c.lerp(TMP.copy(HEX(n1 > 0.5 ? '#7f8f3d' : '#a39a55')), fld * 0.8);
     }
-    c.lerp(TMP.set('#4f6030').lerp(TMP2.set('#64703a'), n2), orch * 0.95);
+    c.lerp(TMP.copy(HEX('#4f6030')).lerp(TMP2.copy(HEX('#64703a')), n2), orch * 0.95);
     // the badlands: pink, ochre and red-brown bands of bare marl, pale where the gullies cut
     const bare = Math.max(west, behind(x, z));
     if (bare > 0) {
@@ -101,46 +102,46 @@ export function makeLand(noise2, fbm) {
       // thickness, warped a little; dark scrub on the gentler slopes; gullies in shade-dark, spurs pale
       const yy = y + (fbm(gn, x * 0.003, z * 0.003, 2) - 0.5) * 40;
       const b1 = Math.sin(yy * 0.11 + n3 * 3) * 0.5 + 0.5, b2 = Math.sin(yy * 0.37 + 1.3) * 0.5 + 0.5, b3 = Math.sin(yy * 0.045 + 2) * 0.5 + 0.5;
-      TMP.set('#a98a72').lerp(TMP2.set('#8f5f4a'), smooth(0.6, 0.85, b1) * 0.75).lerp(TMP2.set('#b9a27c'), smooth(0.55, 0.8, b3) * 0.5)
-        .lerp(TMP2.set('#8d8c72'), smooth(0.75, 0.95, b2) * smooth(0.4, 0.6, b3) * 0.6).lerp(TMP2.set('#cdbda4'), smooth(0.85, 0.97, b2) * 0.4);
-      TMP.lerp(TMP2.set('#6f6c48'), smooth(0.88, 0.97, ny) * smooth(0.45, 0.65, n2) * 0.55);   // scrub and grass on the flats
+      TMP.copy(HEX('#a98a72')).lerp(TMP2.copy(HEX('#8f5f4a')), smooth(0.6, 0.85, b1) * 0.75).lerp(TMP2.copy(HEX('#b9a27c')), smooth(0.55, 0.8, b3) * 0.5)
+        .lerp(TMP2.copy(HEX('#8d8c72')), smooth(0.75, 0.95, b2) * smooth(0.4, 0.6, b3) * 0.6).lerp(TMP2.copy(HEX('#cdbda4')), smooth(0.85, 0.97, b2) * 0.4);
+      TMP.lerp(TMP2.copy(HEX('#6f6c48')), smooth(0.88, 0.97, ny) * smooth(0.45, 0.65, n2) * 0.55);   // scrub and grass on the flats
       TMP.multiplyScalar(0.8 + 0.3 * ridged(x * 0.011 + 2, z * 0.004, 3));
       c.lerp(TMP, bare);
     }
     if (east > 0) {   // terraced fields and orchards on the east hills
       const terr = Math.sin(y * 0.6) > 0.2 ? 1 : 0.5;
-      TMP.set(n1 > 0.55 ? '#6f8037' : n1 > 0.45 ? '#9a9a58' : '#a48e70').multiplyScalar(0.92 + 0.08 * terr);
+      TMP.copy(HEX(n1 > 0.55 ? '#6f8037' : n1 > 0.45 ? '#9a9a58' : '#a48e70')).multiplyScalar(0.92 + 0.08 * terr);
       c.lerp(TMP, east * 0.85);
     }
     // the meadow in front of us: dry grass, a greener strip
-    c.lerp(TMP.set(n1 > 0.52 ? '#8f8a4e' : '#a39a62'), open * 0.85);
+    c.lerp(TMP.copy(HEX(n1 > 0.52 ? '#8f8a4e' : '#a39a62')), open * 0.85);
     // the road and the car park: packed pale earth and gravel
     const rd = roadD(x, z), park = smooth(26, 14, Math.hypot(x - 8, (z + 22) * 1.4));
-    c.lerp(TMP.set('#b3a28c'), Math.max(smooth(5.5, 3.5, rd), park) * (z < 200 ? 1 : 0));
+    c.lerp(TMP.copy(HEX('#b3a28c')), Math.max(smooth(5.5, 3.5, rd), park) * (z < 200 ? 1 : 0));
     // the lanes: packed dirt with two wheel ruts and a grassy middle strip, a worn verge
     const ld = (z > -320 && z < 160 && Math.abs(x) < 140) ? laneD(x, z) : 1e9;
     if (ld < 3.5) {
-      c.lerp(TMP.set('#a08c78').multiplyScalar(0.92 + 0.12 * n2), smooth(3.2, 2.0, ld));
-      c.lerp(TMP.set('#7d6c5c'), smooth(0.35, 0.1, Math.abs(ld - 0.85)) * 0.5);
-      c.lerp(TMP.set('#8a8450'), smooth(0.35, 0.1, ld) * 0.4);
+      c.lerp(TMP.copy(HEX('#a08c78')).multiplyScalar(0.92 + 0.12 * n2), smooth(3.2, 2.0, ld));
+      c.lerp(TMP.copy(HEX('#7d6c5c')), smooth(0.35, 0.1, Math.abs(ld - 0.85)) * 0.5);
+      c.lerp(TMP.copy(HEX('#8a8450')), smooth(0.35, 0.1, ld) * 0.4);
     }
     // the spur: dry, stony ground as in stan_image020 and c10 (summer): thin straw-brown grass, green only in patches in
     // the hollows, bare red-brown earth and grey scree where it is steep or worn, broken by ledges of the rock
     { const sp = spurH(x, z) - heightAt0(x, z);
       if (sp > -2) {
         const k = smooth(-2, 6, sp), f1 = fbm(vn, x * 0.045 + 5, z * 0.045, 3), f2 = fbm(gn, x * 0.13, z * 0.13, 2), f3 = fbm(hn, x * 0.06, z * 0.06, 3);
-        TMP.set('#8e8058').lerp(TMP2.set('#9d8f63'), f2);                                         // straw grass
-        TMP.lerp(TMP2.set('#6d7440'), smooth(0.56, 0.7, f1) * 0.7);                                // green in the hollows
-        TMP.lerp(TMP2.set('#8c6a54'), smooth(0.5, 0.64, f3) * 0.75);                              // bare red-brown earth
-        TMP.lerp(TMP2.set('#8a8078'), smooth(0.62, 0.74, fbm(vn, x * 0.11 + 9, z * 0.11, 2)) * 0.6);   // grey scree
-        TMP.lerp(TMP2.set('#8f725f'), smooth(0.9, 0.75, ny) * 0.7);                               // steep: earth and loose stone
+        TMP.copy(HEX('#8e8058')).lerp(TMP2.copy(HEX('#9d8f63')), f2);                                         // straw grass
+        TMP.lerp(TMP2.copy(HEX('#6d7440')), smooth(0.56, 0.7, f1) * 0.7);                                // green in the hollows
+        TMP.lerp(TMP2.copy(HEX('#8c6a54')), smooth(0.5, 0.64, f3) * 0.75);                              // bare red-brown earth
+        TMP.lerp(TMP2.copy(HEX('#8a8078')), smooth(0.62, 0.74, fbm(vn, x * 0.11 + 9, z * 0.11, 2)) * 0.6);   // grey scree
+        TMP.lerp(TMP2.copy(HEX('#8f725f')), smooth(0.9, 0.75, ny) * 0.7);                               // steep: earth and loose stone
         TMP.multiplyScalar(0.84 + 0.26 * f2);
         c.lerp(TMP, k * 0.97);
       } }
     // the scree at the rock's foot: fallen blocks and grey-brown rubble
-    c.lerp(TMP.set('#857066'), smooth(-560, -620, z) * (1 - smooth(-680, -720, z)) * 0.7);
+    c.lerp(TMP.copy(HEX('#857066')), smooth(-560, -620, z) * (1 - smooth(-680, -720, z)) * 0.7);
     // steep ground: bare earth
-    c.lerp(TMP.set('#9a7f6a'), smooth(0.8, 0.6, ny) * 0.6);
+    c.lerp(TMP.copy(HEX('#9a7f6a')), smooth(0.8, 0.6, ny) * 0.6);
     return c;
   }
   const TMP = new Color(), TMP2 = new Color();
@@ -158,7 +159,7 @@ export function makeLand(noise2, fbm) {
     // (split along b-c, as the index below)
     return u + v <= 1 ? Y(0, 0) + (Y(1, 0) - Y(0, 0)) * u + (Y(0, 1) - Y(0, 0)) * v : Y(1, 1) + (Y(0, 1) - Y(1, 1)) * (1 - u) + (Y(1, 0) - Y(1, 1)) * (1 - v);
   }
-  function terrainGeometry() {
+  function* terrainGeometry() {
     const xs = [], zs = [];
     // (nothing behind the phone's camera at z = 120 is ever seen)
     for (let x = -2600; x <= 2600;) { xs.push(x); const a = Math.abs(x); x += a < 260 ? 5.5 : a < 1500 ? (x < 0 ? 11 : 18) : 30; }
@@ -168,16 +169,16 @@ export function makeLand(noise2, fbm) {
       const k = j * NX + i, x = xs[i], z = zs[j];
       P[k * 3] = x; P[k * 3 + 1] = heightAt(x, z); P[k * 3 + 2] = z; UV[k * 2] = x / 6; UV[k * 2 + 1] = z / 6;
     }
-    grid = { xs, zs, P, NX };
+    grid = { xs, zs, P, NX }; yield;
     const idx = new Uint32Array((NX - 1) * (NZ - 1) * 6); let q = 0;
     for (let j = 0; j < NZ - 1; j++) for (let i = 0; i < NX - 1; i++) { const a = j * NX + i, b = a + 1, c = a + NX, d = c + 1; idx[q++] = a; idx[q++] = b; idx[q++] = c; idx[q++] = b; idx[q++] = d; idx[q++] = c; }
     const g = new BufferGeometry();
     g.setAttribute('position', new Float32BufferAttribute(P, 3)); g.setAttribute('uv', new Float32BufferAttribute(UV, 2));
     g.setIndex(new Uint32BufferAttribute(idx, 1)); g.computeVertexNormals();
     const nrm = g.attributes.normal, C = new Float32Array(NX * NZ * 3), c = new Color();
-    for (let k = 0; k < NX * NZ; k++) { colourAt(P[k * 3], P[k * 3 + 2], P[k * 3 + 1], nrm.getY(k), c); C[k * 3] = c.r; C[k * 3 + 1] = c.g; C[k * 3 + 2] = c.b; }
+    yield; for (let k = 0; k < NX * NZ; k++) { if (k % 22000 === 21999) yield; colourAt(P[k * 3], P[k * 3 + 2], P[k * 3 + 1], nrm.getY(k), c); C[k * 3] = c.r; C[k * 3 + 1] = c.g; C[k * 3 + 2] = c.b; }
     g.setAttribute('color', new Float32BufferAttribute(C, 3));
-    const BA = new Float32Array(NX * NZ);
+    yield; const BA = new Float32Array(NX * NZ);
     for (let k = 0; k < NX * NZ; k++) { const x = P[k * 3], z = P[k * 3 + 2]; BA[k] = Math.max(smooth(-290, -520, x + (fbm(gn, z * 0.004, 3, 2) - 0.5) * 120), behind(x, z)) * (spurH(x, z) > P[k * 3 + 1] - 2 ? 0 : 1); }
     g.setAttribute('aBare', new Float32BufferAttribute(BA, 1));
     return g;

@@ -77,7 +77,7 @@ export default {
     const pv = new Vector3();
     const inView = (x, y, z, m = 0.05) => viewCams.some((c) => { pv.set(x, y, z).project(c); return pv.z < 1 && Math.abs(pv.x) < 1 + m && Math.abs(pv.y) < 1 + m; });
 
-    const rockTex = rockTextures(), ground = groundTextures(), walls = wallTextures(), mason = masonryTextures();
+    const rockTex = yield* rockTextures(); yield; const ground = groundTextures(), walls = wallTextures(); yield; const mason = masonryTextures();
     const U = { night: { value: 0 }, time: { value: 0 }, lights: { value: Array.from({ length: MAXLIGHTS }, () => new Vector4(0, 0, 0, 0)) } };
     const nightU = { uNight: U.night };
     mk('tex'); yield;
@@ -85,7 +85,7 @@ export default {
     // ---------------------------------------------------------------- the rock
     const palette = { mauve: new Color('#b8a596'), pink: new Color('#bb8f75'), brown: new Color('#987460'), pale: new Color('#d8ccbe'),
       lichen: new Color('#cbc8b6'), stain: new Color('#4f4239'), grass: new Color('#7a7c52') };
-    const rock = rockGeometry({ noise2, fbm, key: KEY, palette });
+    const rock = yield* rockGeometry({ noise2, fbm, key: KEY, palette });
     // grass and low scrub hold on the ledges and the gentler slopes (green in early summer, as in the photographs),
     // thickest on the crest's shoulders and the east ridge, none on the steep faces
     {
@@ -124,7 +124,7 @@ export default {
     scene.add(rockMesh);
 
     // ---------------------------------------------------------------- the land
-    const terrainGeo = land.terrainGeometry();
+    const terrainGeo = yield* land.terrainGeometry();
     mk('terrain'); yield;
     const terrainMat = new MeshStandardMaterial({ map: ground.map, normalMap: ground.normalMap, vertexColors: true, roughness: 0.97, metalness: 0 });
     // by moonlight the colours fade: the meadow, the hills and the far mountains go to a cool grey
@@ -184,7 +184,7 @@ export default {
         .replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb = mix(diffuseColor.rgb, vec3(dot(diffuseColor.rgb, vec3(0.3, 0.55, 0.15))), 0.8 * uNight);')
         .replace('#include <fog_fragment>', '#include <fog_fragment>\ngl_FragColor.rgb = mix(gl_FragColor.rgb, uHaze, (1.0 - exp(-max(0.0, vDist - 2500.0) / 7000.0)) * mix(0.75, 0.5, uNight));');
     };
-    scene.add(new Mesh(land.mountainGeometry(), mtnMat));
+    scene.add(new Mesh(land.mountainGeometry(), mtnMat)); yield;
     const mist = makeMist(scene, U, rng(3321));
     mk('mountains'); yield;
 
@@ -203,7 +203,9 @@ export default {
     const tint = (g) => { const c = pick(g), m = R(0.85, 1.12); return [c[0] * m, c[1] * m, c[2] * m]; };
     // the orchards (in 1200 fewer: walnut and fruit gardens round the village, fields between)
     const orchK = complete ? 0.45 : 1;
+    let rows = 0;
     for (let z = 500; z > -650; z -= R(5.2, 6.4)) {
+      if (++rows % 60 === 0) yield;
       for (let x = -360 + R(0, 5); x < 400; x += R(4.8, 6.2)) {
         const o = land.orchardAt(x, z) * orchK; if (o < 0.3 || r() > o) continue;
         const y = land.heightAt(x, z), h = R(4.2, 6.4);
@@ -211,6 +213,7 @@ export default {
         (seen ? T : later.trees).push({ kind: 'cherryFar', x: x + R(-1.4, 1.4), y: y - 0.2, z: z + R(-1.4, 1.4), h, tint: tint(cherryG) });
       }
     }
+    yield;
     for (let k = 0; k < 900; k++) {
       const x = R(280, 900), z = R(-150, -900), y = land.heightAt(x, z), h = R(4, 6);
       if (fbm(noise2(8301, 64), x * 0.006, z * 0.006, 2) < (complete ? 0.6 : 0.52) || !inView(x, y + 3, z, 0.04)) continue;
@@ -230,6 +233,7 @@ export default {
     for (let k = 0; k < 40; k++) bigTree(R(-320, 320), R(-300, -40));
     // shrubs and tufts rooted in the ruin's joints and ledges (today)
     for (const b of castle.bushes || []) T.push({ kind: 'bush', x: b.x, y: b.y, z: b.z, h: b.h, tint: tint([[0.2, 0.24, 0.1], [0.28, 0.3, 0.14]]) });
+    yield;
     // wild shrubs and briars in the scree at the rock's foot
     // (on the dry spur only a few low thorn cushions and dry briars, in the hollows, of varied size and tone)
     const shrubG = [[0.2, 0.26, 0.12], [0.26, 0.3, 0.15], [0.32, 0.33, 0.18]], dryG = [[0.34, 0.3, 0.19], [0.38, 0.32, 0.21], [0.29, 0.27, 0.16], [0.42, 0.36, 0.25]];
@@ -291,12 +295,12 @@ export default {
     const roofMat = new MeshStandardMaterial({ vertexColors: true, roughness: 0.55, metalness: 0.35 });
     const plainMat = new MeshStandardMaterial({ vertexColors: true, roughness: 0.9, metalness: 0 });
     const addHouses = () => { for (const [g, m] of [[wallG, wallMat], [roofG, roofMat], [plainG, plainMat]]) if (g.vc) { const o = new Mesh(g.build(), m); scene.add(o); } };
-    addHouses();
+    addHouses(); yield;
     const spots = Object.values(VIEW).map((v) => v.pos);   // (no crown right in the face where one lands from the set view)
     const clear = (L) => L.filter((t) => !spots.some((p) => Math.hypot(p.x - t.x, p.z - t.z) < 20) && !houses.some((h) => Math.hypot(h[0] - t.x, h[1] - t.z) < h[2] * 0.9 + (t.kind === 'poplar' ? 2 : 4.5))), T2 = clear(T);
     const woods = trees3d();
     const treeInfo = woods.plant(scene, T2, KEY);
-    woods.leafMat.roughness = 1;
+    woods.leafMat.roughness = 1; yield;
     if (!complete) {   // street lamps along the road
       for (let x = -300; x < 320; x += R(34, 50)) { const z = -28 + x * 0.12 + 12 * Math.sin(x * 0.01) - 6, y = land.heightAt(x, z); lamps.push(x, y + 7, z, 0); }
     }

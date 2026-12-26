@@ -96,7 +96,7 @@ export function makeRelief(noise2, fbm) {
 
 // Builds the slab. key: direction to the sun (for the baked self-shadow). Returns the geometry (with aSh: how much
 // sun each vertex gets, 0..1), and crest(s) → the world point on the crest at s.
-export function rockGeometry({ noise2, fbm, key, palette }) {
+export function* rockGeometry({ noise2, fbm, key, palette }) {
   const relief = makeRelief(noise2, fbm);
   const E = 46, NS = 470, NT = 205, sMin = -E, sMax = ROCK.L + 6;
   const cn = noise2(7201, 64), cn2 = noise2(7202, 128), cn3 = noise2(7203, 32);
@@ -135,13 +135,14 @@ export function rockGeometry({ noise2, fbm, key, palette }) {
     a.set(p1[0] - p0[0], p1[1] - p0[1], p1[2] - p0[2]); b.set(q1[0] - q0[0], q1[1] - q0[1], q1[2] - q0[2]);
     n.crossVectors(a, b).normalize(); const k = (j * NS + i) * 3; N0[k] = n.x; N0[k + 1] = n.y; N0[k + 2] = n.z;
   }
-  const D = new Float32Array(NS * NT), G = new Float32Array(NS * NT), J = new Float32Array(NS * NT), Lp = new Float32Array(NS * NT), Bk = new Float32Array(NS * NT);
+  yield; const D = new Float32Array(NS * NT), G = new Float32Array(NS * NT), J = new Float32Array(NS * NT), Lp = new Float32Array(NS * NT), Bk = new Float32Array(NS * NT);
   for (let k = 0; k < NS * NT; k++) {
     const t = Math.floor(k / NS) / (NT - 1), fade = smooth(0.0, 0.1, t) * (1 - 0.5 * smooth(0.93, 1, t));   // the foot is buried
     const r = relief(S[k], F[k]);
     D[k] = r.d * fade; G[k] = r.cleft * fade; J[k] = r.joint; Lp[k] = r.lip; Bk[k] = r.back;
     P[k * 3] += N0[k * 3] * D[k]; P[k * 3 + 1] += N0[k * 3 + 1] * D[k]; P[k * 3 + 2] += N0[k * 3 + 2] * D[k];
   }
+  yield;
   // the self-shadow: march from each point toward the sun over the face, in face coordinates (along s, up f, out d)
   const sh = new Float32Array(NS * NT);
   { const Xf = new Vector3(1, 0, 0), Yf = new Vector3(0, 1, -ROCK.lean).normalize(), Nf = new Vector3().crossVectors(Xf, Yf).normalize();
@@ -159,13 +160,13 @@ export function rockGeometry({ noise2, fbm, key, palette }) {
       }
       return lit;
     };
-    for (let j = 0; j < NT; j += 2) for (let i = 0; i < NS; i += 2) sh[j * NS + i] = march(j * NS + i);
+    for (let j = 0; j < NT; j += 2) { for (let i = 0; i < NS; i += 2) sh[j * NS + i] = march(j * NS + i); if (j % 70 === 68) yield; }
     for (let j = 0; j < NT; j += 2) for (let i = 1; i < NS; i += 2) { const k = j * NS + i; sh[k] = i + 1 < NS ? (sh[k - 1] + sh[k + 1]) / 2 : sh[k - 1]; }
     for (let j = 1; j < NT; j += 2) for (let i = 0; i < NS; i++) { const k = j * NS + i; sh[k] = j + 1 < NT ? (sh[k - NS] + sh[k + NS]) / 2 : sh[k - NS]; }
   }
   // the colour: mauve-pink-grey with brown patches, pale on the beds' backs and lips, dark in the clefts and joints,
   // varnish stains run down from the lips, pale lichen in blotches, a little grass and soil on the ledges up top
-  const C = new Float32Array(NS * NT * 3);
+  yield; const C = new Float32Array(NS * NT * 3);
   const { mauve, pink, brown, pale, lichen, stain, grass } = palette;
   const c = { r: 0, g: 0, b: 0 }, mix = (y, k) => { k = MathUtils.clamp(k, 0, 1); c.r += (y.r - c.r) * k; c.g += (y.g - c.g) * k; c.b += (y.b - c.b) * k; };
   for (let k = 0; k < NS * NT; k++) {
@@ -186,7 +187,7 @@ export function rockGeometry({ noise2, fbm, key, palette }) {
     mix(grass, g * 0.6);
     C[k * 3] = c.r; C[k * 3 + 1] = c.g; C[k * 3 + 2] = c.b;
   }
-  const UV = new Float32Array(NS * NT * 2);
+  yield; const UV = new Float32Array(NS * NT * 2);
   for (let k = 0; k < NS * NT; k++) { UV[k * 2] = (P[k * 3] + P[k * 3 + 2] * 0.3) / 14; UV[k * 2 + 1] = P[k * 3 + 1] / 14; }
   const idx = new Uint32Array((NS - 1) * (NT - 1) * 6); let q = 0;
   for (let j = 0; j < NT - 1; j++) for (let i = 0; i < NS - 1; i++) { const a0 = j * NS + i, b0 = a0 + 1, c0 = a0 + NS, d0 = c0 + 1; idx[q++] = a0; idx[q++] = b0; idx[q++] = c0; idx[q++] = b0; idx[q++] = d0; idx[q++] = c0; }
