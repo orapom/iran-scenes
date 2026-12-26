@@ -167,6 +167,9 @@ A phone's processor is about four to six times slower than the desk's and its pa
 - **Ask small questions:** a "reader" of the ground for the whole site went through every track and dig for each sherd; one for the 24 m round the heap gives the same answers at a fiftieth of the time. Distance to an outline: one root at the end, and none where the outline's box is out of reach.
 
 ## What did not work, and why
+- **One clock for all late work** (26 Dec 2026): shaders ahead, parts near by, walking floors, skyline, making pictures small and what a scene adds in `update()` shared 5 ms a picture while walking, 14 standing, and what a step took too much was owed by the next pictures. Six scenes, phone emulated, in turn, two runs each
+  (Imam Reza, Bayn al-Haramayn, Masjid al-Haram, Nasir al-Mulk, Hormuz, Tang-e Tikab): walking 46.4 before, 43.4 with it, turning 54.9 and 52.3, jumps 45.7 and 40.6 pictures a second: nothing gained, the difference is noise. Why: only 5 pictures in 100 carried more than 6 ms of late work, 1.5 in 100 more than 16 ms, and those were single
+  steps that no clock can cut (`yield` inside them does). What stops a walk is elsewhere: shaders and pictures handed to the card. Left out.
 - **Keeping light things on the device:** a sheet drawn in 20 ms reads back no faster, and the second visit gained nothing (Kazerun). Only what takes many times its reading time is kept.
 - **Building the inside when the visitor enters:** 3.8 to 10.1 s of standstill.
 - **Taking night lamps out by `visible`:** the first change to night recompiles everything, 11.7 s under load. The `if` does the same without it.
