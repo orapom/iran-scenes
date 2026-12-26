@@ -20,7 +20,7 @@ export function heaps(H, x0, z0, seed, clear = () => true) {
   G.name = 'sherd-heaps'; return G;
 }
 export function sherdHeaps(G) {   // all of them; each group is drawn only from near by
-  const A = new Group(), rd = G.reader(-200, -700, 700, 120), L = GROUPS.map(([x, z], i) => { const g = heaps(G.height, x, z, 611 + i * 37, (u, v) => { const s = rd(u, v, true); return s.coat < 0.3 && s.torn < 0.3 && s.way < 0.4; }); g.visible = false; A.add(g); return [g, x, z]; });
+  const A = new Group(), L = GROUPS.map(([x, z], i) => { const rd = G.reader(x - 12, z - 12, x + 12, z + 12), g = heaps(G.height, x, z, 611 + i * 37, (u, v) => { const s = rd(u, v, true); return s.coat < 0.3 && s.torn < 0.3 && s.way < 0.4; }); g.visible = false; A.add(g); return [g, x, z]; });
   A.name = 'sherd-heaps-all'; A.userData.follow = (p) => { let ch = false; for (const [g, x, z] of L) { const v = Math.hypot(p.x - x, p.z - z) < 70; if (v !== g.visible) { g.visible = v; ch = true; } } return ch; }; return A;
 }
 export function build() { return heaps(() => 0, 0, 0, 611); }

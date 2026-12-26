@@ -2,7 +2,7 @@
 // The mound comes from ../relief-today.js (elevation data, its foot and valleys after the satellite image); this adds what is smaller than its
 // 10 m grid: clods and hummocks on the mound, and the ridges the 120-day wind has cut into the silt of the plain. The gullies: gullies.js.
 // `before`: the same from ../relief.js, the relief that the city of 2500 BC was laid out on (whole/land.js closes its valleys anyway).
-import { noise2 } from '../../../tex.js';
+import { noise2 } from '../../../noise.js';
 import { NEAR as OLD, FAR } from '../relief.js';
 import { NEAR } from '../relief-today.js';
 const bytes = (s) => { const b = atob(s), a = new Uint8Array(b.length); for (let i = 0; i < a.length; i++) a[i] = b.charCodeAt(i); return a; };

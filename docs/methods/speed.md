@@ -161,6 +161,10 @@ A phone's processor is about four to six times slower than the desk's and its pa
 - **The trap in giving way:** `scheduler.yield()` comes back before the workers' answers and other messages are heard, so everything handed out arrived only when the scene stood. The engine now gives way over a `MessageChannel`.
 - **Work done again hides under small names:** in Kazerun `[...poly, poly[0]]` stood in the question "is this point near the street?", so a cache kept by the outline never hit: 2 of 4.8 s. `tools/check-shapes.mjs` proves afterwards that every shape and picture is the same (checksums, both versions), `tools/check-visits.mjs` times first and second visits and the longest stop.
 - **People in steps:** `yield* peopleSteps({ ... })` instead of `makePeople({ ... })` in a scene built in steps: a crowd of many kinds was one stop of up to 0.25 s at the desk, 1.3 s on a phone.
+- **The short recipe for an old scene** (Chogha Zanbil 9.4 to 5.7 s, Shahr-e Sukhteh 13 to 8 s, no stop over half a second, 26 Dec 2026): (1) profile the build; (2) move arithmetic that knows no three.js into files of its own (`../../noise.js` instead of `tex.js`), list it in
+  `made-list.js`, ask for it first thing in build() over `maker()` of `src/beside.js`; textures stand at once with one point and are filled when the answer comes, so nothing else in the scene changes; (3) give what remains long a `make.steps = function* ...` with `yield`
+  between its pieces; (4) `check-shapes` for both eras, `check-visits --cpu 4`, `same-view`. A canvas with `willReadFrequently` whose points are read gave the same bits in a worker as on the page.
+- **Ask small questions:** a "reader" of the ground for the whole site went through every track and dig for each sherd; one for the 24 m round the heap gives the same answers at a fiftieth of the time. Distance to an outline: one root at the end, and none where the outline's box is out of reach.
 
 ## What did not work, and why
 - **Keeping light things on the device:** a sheet drawn in 20 ms reads back no faster, and the second visit gained nothing (Kazerun). Only what takes many times its reading time is kept.

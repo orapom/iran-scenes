@@ -49,3 +49,14 @@ export function beside(ctx, load, run) {
     *all() { while (open.size) yield Promise.all([...open]); },
   };
 }
+
+// The same for a scene whose files ask for their numbers here and there (a scene's made.js):
+//   export const M = maker(() => import('./made.job.js'), make);
+//   build(): M.begin(ctx); ... M.get(['crack', 512], (r) => ...) in any file ...; yield* M.all(); M.end();
+// Outside begin() .. end(), and in a view made in one go, get() does the work on the page before it comes back.
+export function maker(load, run) {
+  let B = null; return {
+    begin(ctx) { B = ctx.soon ? beside(ctx, load, run) : null; }, end() { B = null; }, *all() { if (B) yield* B.all(); },
+    get(args, done) { if (B) return B.get(args, done); const r = run(...args); done?.(r); return Promise.resolve(r); },
+  };
+}

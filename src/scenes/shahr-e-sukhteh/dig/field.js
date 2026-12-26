@@ -3,8 +3,8 @@
 // height, `coat` how much of the surface is mud plaster, `kind` the floor (0 soil .. 1 cracked salty mud), `ao` the light
 // that reaches it. ground.js puts it on the land; everything is seen as one surface.
 import { height as land } from '../land/height.js';
-import { graveSpots, digGraves } from './graves.js';
-import { noise2 } from '../../../tex.js';
+import { graveSpots, digGraves } from './grave-pits.js';
+import { noise2 } from '../../../noise.js';
 const nA = noise2(77, 256), nB = noise2(52, 256), ss = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
 const hash = (x, z) => { const s = Math.sin(x * 12.9898 + z * 78.233) * 43758.5453; return s - Math.floor(s); };
 function blur(a, W, H, r) {   // box blur, both ways
@@ -54,11 +54,12 @@ export function levelAt(L, T, x, z) { let i = 0, j = 0; while (i < L.x.length - 
 const mid = (r) => { let x = 0, z = 0; for (const p of r) { x += p[0]; z += p[1]; } return [x / r.length, z / r.length]; };
 export const roomsOf = (P) => P.walls.flatMap((w) => w.slice(1)).map((ring) => ({ ring, at: mid(ring) }));
 
+const blank = (w, h) => { if (typeof document === 'undefined') return new OffscreenCanvas(w, h); const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
 export function* makeField(area, era) {
   const whole = era === 'complete', c = area.cell, B = area.plans.map((p) => p.box);
   const x0 = Math.min(...B.map((b) => b[0])), z0 = Math.min(...B.map((b) => b[1])), x1 = Math.max(...B.map((b) => b[2])), z1 = Math.max(...B.map((b) => b[3]));
   const W = Math.ceil((x1 - x0) / c) + 1, H = Math.ceil((z1 - z0) / c) + 1, n = W * H;
-  const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d', { willReadFrequently: true });
+  const cv = blank(W, H), g = cv.getContext('2d', { willReadFrequently: true });
   const path = (rings) => { g.beginPath(); for (const r of rings) { r.forEach(([x, z], i) => (i ? g.lineTo((x - x0) / c, (z - z0) / c) : g.moveTo((x - x0) / c, (z - z0) / c))); g.closePath(); } };
   const read = (ch = 0) => { const d = g.getImageData(0, 0, W, H).data, a = new Float32Array(n); for (let i = 0; i < n; i++) a[i] = d[i * 4 + ch] / 255; return a; };
   const clear = (v) => { g.fillStyle = v; g.fillRect(0, 0, W, H); };

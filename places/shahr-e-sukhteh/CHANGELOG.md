@@ -2,6 +2,11 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-26: opens sooner and without a standstill, the picture the same
+- **Changed:** the dug areas (`dig/field.js`) and the six drawn sheets of the ground (`land/sheets.js`) are worked out by workers beside the page (`made.js`, `made-list.js`; src/beside.js); the heaps of sherds ask only the ground round each heap, not that of the whole site (0.46 s at the desk).
+- **Measured** (emulated phone, processor slowed four times): first picture 12.7-13.3 to 7.3-9.0 s, longest stop 2.8-3.2 to 0.35-0.44 s.
+- **Checked:** every shape and sheet of both eras equal by checksum; six views, day on a computer and night on a phone, equal (a bird apart). Nothing new was built, so no review.
+
 ## 2026-12-24: a night without a moon
 - The light already followed the real sun. On nights without a moon in today's state it went on shining from under the ground; now a faint light comes from above. By day nothing changed. Checked beside the live version at 9:00, dusk, 20:00 and 22:00, and with the clock dragged; no console errors.
 

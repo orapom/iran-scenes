@@ -5,7 +5,9 @@
 // Frame: metres, x east, z south, true north; origin 30.5953 N, 61.3264 E; y = 0 is the plain. The rest is in PLAN.md there.
 import { Color, DirectionalLight, FogExp2, MathUtils, PCFShadowMap, Vector3 } from 'three';
 import { AREAS, PLANS, VIEW } from './shahr-e-sukhteh/plan/index.js';
-import { makeField } from './shahr-e-sukhteh/dig/field.js';
+import { M } from './shahr-e-sukhteh/made.js';
+import { takeField } from './shahr-e-sukhteh/made-list.js';
+import { askSheet } from './shahr-e-sukhteh/today/mud-kit.js';
 import { stairs } from './shahr-e-sukhteh/dig/stairs.js';
 import { hearths } from './shahr-e-sukhteh/dig/hearth.js';
 import { makeGround } from './shahr-e-sukhteh/land/ground.js';
@@ -24,8 +26,9 @@ function* build(ctx) {
   scene.fog = new FogExp2(ctx.col.sky3.clone(), 0.0002); camera.near = 0.15; camera.far = 90000; camera.updateProjectionMatrix();
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = PCFShadowMap; renderer.shadowMap.autoUpdate = false;
 
+  M.begin(ctx); const fields = []; if (!whole) { AREAS.forEach((a, i) => M.get(['field', i, era], (r) => { fields[i] = takeField(i, r); })); askSheet(); }
   const mat = yield* groundMaterial({ phone, fresh: whole }); lap('material'); yield;
-  const fields = [], OLD = whole ? plan() : null; if (!whole) for (const a of AREAS) { fields.push(yield* makeField(a, era)); yield; } lap('fields'); if (whole) yield;
+  const OLD = whole ? plan() : null; yield* M.all(); M.end(); lap('fields'); if (whole) yield;
   const G = whole ? OLD.G : makeGround(fields), land = makeTerrain(G, mat, phone ? { split: 0.9, fine: 2.2 } : whole ? { split: 0.7, fine: 1.6 } : {});
   const yaw = MathUtils.degToRad(VIEW.yaw), eye = new Vector3(VIEW.x, VIEW.y, VIEW.z), dir = new Vector3(Math.sin(yaw), 0, -Math.cos(yaw)), look = eye.clone().addScaledVector(dir, 100); look.y -= Math.tan(MathUtils.degToRad(phone ? 7.5 : VIEW.pitch)) * 100;
   if (whole) land.group.renderOrder = 1;   // (the ground after what stands on it: what is hidden behind the walls is not worked out for nothing)
