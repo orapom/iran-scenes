@@ -2,6 +2,12 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-26: opens without a standstill, the picture the same
+- **Changed:** the build stops after every part (and within the land, the grove, the birds and the falling water), so the page goes on while it opens. "How far from this line, this outline?" was asked a million times with a square root for every side: now one root for the nearest, and none at all where the place's box is out of reach (`field.js`).
+- **Measured** (emulated phone, processor slowed four times): longest stop 7.8-8.6 to 0.52 s, first picture 8.6-9.6 to 6.3-6.7 s.
+- **Checked:** every shape equal by checksum; seven views, day on a computer and night on a phone, equal but for clouds and flying birds. Nothing new was built, so no review.
+- **Left:** the falling water looks for the rock step by step (0.35 s at the desk).
+
 ## 2026-12-25: jumps on the map without a standstill (shared work, not a pass of the scene)
 - Parts made when a visitor comes near go through one queue (`nearPart`, `src/parts.js`), 10 ms a picture; Salman Park's ground (`salman-ground.js`, 10.3 s in one piece at a slowed processor) is made in slices. Same pictures as before at the
   opening and three spots over the park, desktop and phone (clouds aside). Longest stop over two jumps 13.9 to 3.6 s.

@@ -11,16 +11,17 @@ import { setSky } from './tang-e-tikab/water-material.js';
 import { PARTS, DECK, groundAt, blockedAt } from './tang-e-tikab/parts.js';
 import { partHooks } from '../lib/part.js';
 import { lampsOn } from '../lib/sky.js';
+import { birdShapes } from '../lib/birds.js';
 
 const RAD = Math.PI / 180;
 
-function build(ctx) {
+function* build(ctx) {   // a stop after each part
   const { scene, lights, renderer } = ctx, dbg = /[?&]debug=1/.test(location.search), times = {}, t0 = performance.now();
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = PCFShadowMap; renderer.shadowMap.autoUpdate = false;
   scene.fog = new FogExp2(ctx.col.sky3.clone(), 0.0001); ctx.camera.near = 0.15; ctx.camera.far = 22000; ctx.camera.updateProjectionMatrix();
-  shared(ctx);
-  const hooks = [], objs = {};
-  for (const [id, make] of PARTS) { const a = performance.now(), o = make(ctx); if (o) { objs[id] = o; scene.add(o); hooks.push(partHooks(o)); } times[id] = Math.round(performance.now() - a); }
+  shared(ctx); yield;
+  const hooks = [], objs = {}; yield* birdShapes('rockPigeon', 'houseSparrow');
+  for (const [id, make] of PARTS) { const a = performance.now(), o = make.steps ? yield* make.steps(ctx) : make(ctx); if (o) { objs[id] = o; scene.add(o); hooks.push(partHooks(o)); } times[id] = Math.round(performance.now() - a); yield; }
 
   // ---- the view (debug: ?cv=x,y,z,bearing,pitch,fov)
   const cv = (dbg && new URLSearchParams(location.search).get('cv') || '').split(',').map(Number), own = cv.length === 6;

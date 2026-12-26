@@ -55,7 +55,8 @@ export function places(rng) {
   for (const t of O) { if (t.x < -4 || inPoly(LAWN, t.x, t.z) || inPoly(TERRACE, t.x, t.z) || inPoly(RED_PAD, t.x, t.z)) continue; let m = t.y; for (let a = 0; a < 6; a++) m = Math.min(m, groundY(t.x + Math.cos(a * 1.047) * 0.45 * t.s, t.z + Math.sin(a * 1.047) * 0.45 * t.s) + 0.3 * t.s); t.y = Math.max(m, t.y - 1.6 * t.s); }
   return O;   // on the terraces the ground's own mesh lies lower beside the wide steps
 }
-export const build = (ctx) => plant(ctx, places(ctx.rng));
+export function build(ctx) { return plant(ctx, places(ctx.rng)); }
+build.steps = function* (ctx) { const L = places(ctx.rng); yield; return plant(ctx, L); };
 // draws a list of trees { k, x, y, z, s, a }; far: how many metres off they are still drawn
 export function plant(ctx, T, far = 1e9) {
   const g = new Group(), leaf = foliage(ctx), wood = bark(ctx), sets = [], c = new Color(), M = new Matrix4(), Q = new Quaternion(), E = new Euler(), P = new Vector3(), S = new Vector3();

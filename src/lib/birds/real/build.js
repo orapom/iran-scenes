@@ -32,13 +32,14 @@ const arms = (st, sk, plan, lod, sh) => {   // the front of the wing: flesh and 
 };
 
 const GEO = new Map();
-export function realGeometry(name, S, lod) {
-  const plan = S.plan, key = `${name}:sk`; if (!GEO.has(key)) GEO.set(key, skinOf(plan)); const sk = GEO.get(key);
+export function realGeometry(name, S, lod) { const it = realSteps(name, S, lod); for (;;) { const r = it.next(); if (r.done) return r.value; } }
+export function* realSteps(name, S, lod) {   // the same with a stop after each part of the bird
+  const plan = S.plan, key = `${name}:sk`; if (!GEO.has(key)) GEO.set(key, skinOf(plan)); yield; const sk = GEO.get(key);
   const st = store(), sh = sk.F.B(plan.shoulder.at, plan.shoulder.x);
-  body(st, sk, plan, lod); bill(st, sk, plan, lod); eyes(st, sk, plan, lod); const leg = legs(st, sk, plan, lod); arms(st, sk, plan, lod, sh);
+  body(st, sk, plan, lod); yield; bill(st, sk, plan, lod); eyes(st, sk, plan, lod); yield; const leg = legs(st, sk, plan, lod); arms(st, sk, plan, lod, sh); yield;
   const P = plumer(st, sk, lod);
-  for (const R of plan.rows) (R.on === 'body' ? P.onBody(R) : R.on === 'tail' ? P.tail(R) : R.on === 'coat' ? P.coat(R) : R.on === 'belt' ? P.belt(R) : R.on === 'curl' ? P.curls(R) : R.on === 'thigh' ? P.thighs({ ...R, leg: plan.leg }) : P.row(R, sh));
-  const g = st.geometry(), forms = Object.values(S.morphs || { one: S });
+  for (const R of plan.rows) { yield; (R.on === 'body' ? P.onBody(R) : R.on === 'tail' ? P.tail(R) : R.on === 'coat' ? P.coat(R) : R.on === 'belt' ? P.belt(R) : R.on === 'curl' ? P.curls(R) : R.on === 'thigh' ? P.thighs({ ...R, leg: plan.leg }) : P.row(R, sh)); }
+  yield; const g = st.geometry(), forms = Object.values(S.morphs || { one: S });
   g.userData = {
     real: true, tris: st.tris, hb: plan.hb, hip: [0, sk.F.hip[1], sk.F.hip[2]], shoulder: sh, wristX: plan.wrist[0] - sh[0], wristZ: plan.wrist[1], leg, tilt: sk.tilt, neck: sk.table, top: sk.eye[1], fanZ: (plan.rows.find((r) => r.key === 'tail') ? sk.F.B(plan.rows.find((r) => r.key === 'tail').at)[2] : 0),
     skins: st.paintSkins(forms.map((f) => (part, q) => f.real.skin(part, q))), plumes: plumeTable(P.rows, forms, sk, `${name}`), K,

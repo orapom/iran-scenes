@@ -4,7 +4,7 @@ import { makeBirds } from './birds/flock.js';
 import { Group as _Group, Vector3 } from 'three';
 import { bandAhead, BAND } from './birds/band.js';
 import { SPECIES as _SPECIES } from './birds/species.js';
-export { makeBirds, rngOf } from './birds/flock.js';
+export { makeBirds, birdShapes, rngOf } from './birds/flock.js';
 export { makeBirdPreset, PRESETS } from './birds/presets.js';
 export { SPECIES, HABITATS } from './birds/species.js';
 export { birdGeometry } from './birds/geometry.js';

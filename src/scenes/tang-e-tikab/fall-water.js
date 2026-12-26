@@ -18,7 +18,9 @@ const STREAMS = (() => {
   for (let i = 0; i < 3; i++) L.push([-52.0 + i * 0.35, 30.6 - R(), 24.6, 0.10 + R() * 0.16, 60 + i * 3.1, 0.08]); for (let i = 0; i < 3; i++) L.push([-44.6 + i * 0.5, 30 - R() * 2, 24.6, 0.08 + R() * 0.12, 70 + i * 3.1, 0.08]);
   return L;
 })();
-export function build(ctx) {
+export function build(ctx) { const it = steps(ctx); for (;;) { const r = it.next(); if (r.done) return r.value; } }
+build.steps = steps;
+function* steps(ctx) {   // a stop within and after each stream
   shared(ctx); const g = new Group(), p = [], u = [], I = [], drops = [];
   for (const [x0, y0, y1, w, seed, off] of STREAMS) {
     const n = Math.round((y0 - y1) / 0.32); let z = face(x0, y0 - 0.3) + off, len = 0, py = y0, pz = z; const base = p.length / 3;
@@ -27,7 +29,7 @@ export function build(ctx) {
       z = f > z ? f : z + (f - z) * 0.05; len += Math.hypot(y - py, z - pz); if (f > pz + 0.5) drops.push([x, y + 0.15, f]); py = y; pz = z;
       const h = w * (0.5 + 0.7 * Math.abs(Math.sin(i * 0.31 + seed))) * (1 + i / n * 0.8); p.push(x - h / 2, y, z, x + h / 2, y, z + 0.02); u.push(-1, len + seed * 5, 1, len + seed * 5); if (i) { const a = base + i * 2; I.push(a - 2, a - 1, a, a, a - 1, a + 1); }
     }
-    if (y1 < 25) drops.push([x0, y1 + 0.1, z]);
+    if (y1 < 25) drops.push([x0, y1 + 0.1, z]); yield;
   }
   const geo = new BufferGeometry(); geo.setAttribute('position', new Float32BufferAttribute(p, 3)); geo.setAttribute('uv', new Float32BufferAttribute(u, 2)); geo.setIndex(I);
   const mat = new MeshBasicMaterial({ color: 0xffffff, transparent: true, depthWrite: false, side: DoubleSide }), tint = { value: new Color(1, 1, 1) };

@@ -24,14 +24,20 @@ export function dem(x, z) {
 
 // ---- polygons and lines in plan
 export function inPoly(P, x, z) { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const a = P[i], b = P[j]; if ((a[1] > z) !== (b[1] > z) && x < (b[0] - a[0]) * (z - a[1]) / (b[1] - a[1]) + a[0]) c = !c; } return c; }
-export function polyDist(P, x, z) { let m = 1e9; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const a = P[j], b = P[i], dx = b[0] - a[0], dz = b[1] - a[1], t = Math.min(1, Math.max(0, ((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz))); m = Math.min(m, Math.hypot(x - a[0] - t * dx, z - a[1] - t * dz)); } return inPoly(P, x, z) ? -m : m; }
+export function polyDist(P, x, z) {   // (the square root only of the nearest side: this is asked a million times while the land is made)
+  let m = 1e18, mx = 1e9, mz = 0;
+  for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const a = P[j], b = P[i], dx = b[0] - a[0], dz = b[1] - a[1], t = Math.min(1, Math.max(0, ((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz))), ex = x - a[0] - t * dx, ez = z - a[1] - t * dz, q = ex * ex + ez * ez; if (q < m) { m = q; mx = ex; mz = ez; } }
+  const d = Math.hypot(mx, mz); return inPoly(P, x, z) ? -d : d;
+}
 // nearest point on an open line: { d (signed: + on the south side of a line running east), s: segment + part, y (third value, interpolated) }
-export function onLine(L, x, z, o = {}) {
-  let m = 1e18;
-  for (let i = 0; i < L.length - 1; i++) {
-    const a = L[i], b = L[i + 1], dx = b[0] - a[0], dz = b[1] - a[1], t = Math.min(1, Math.max(0, ((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz))), ex = x - a[0] - t * dx, ez = z - a[1] - t * dz, q = ex * ex + ez * ez;
-    if (q < m) { m = q; o.s = i + t; o.y = a[2] + (b[2] - a[2]) * t; o.d = Math.sign(dx * (z - a[1]) - dz * (x - a[0])) || 1; o.px = a[0] + t * dx; o.pz = a[1] + t * dz; }
+const SEG = new WeakMap(), segs = (L) => { const S = new Float64Array((L.length - 1) * 5); for (let i = 0; i < L.length - 1; i++) { const a = L[i], b = L[i + 1], dx = b[0] - a[0], dz = b[1] - a[1]; S.set([a[0], a[1], dx, dz, dx * dx + dz * dz], i * 5); } SEG.set(L, S); return S; };
+export function onLine(L, x, z, o = {}) {   // (a line's points never change once it is asked about)
+  const S = SEG.get(L) || segs(L); let m = 1e18, n = -1, T = 0;
+  for (let i = 0, k = 0; k < S.length; i++, k += 5) {
+    const fx = x - S[k], fz = z - S[k + 1], dx = S[k + 2], dz = S[k + 3], t = Math.min(1, Math.max(0, (fx * dx + fz * dz) / S[k + 4])), ex = fx - t * dx, ez = fz - t * dz, q = ex * ex + ez * ez;
+    if (q < m) { m = q; n = i; T = t; }
   }
+  if (n >= 0) { const a = L[n], b = L[n + 1], k = n * 5, dx = S[k + 2], dz = S[k + 3]; o.s = n + T; o.y = a[2] + (b[2] - a[2]) * T; o.d = Math.sign(dx * (z - a[1]) - dz * (x - a[0])) || 1; o.px = a[0] + T * dx; o.pz = a[1] + T * dz; }
   o.d *= Math.sqrt(m); return o;
 }
 
@@ -42,18 +48,20 @@ export function padY(x, z) {
   if (x < -4 && (x < -122 || z > 32)) { const w = westPad(x, z); if (w !== undefined) return w; }
   if (x > 32 && x < 52 && z > 1 && z < 20) { const { a, b, w } = STEPS, l = Math.hypot(b[0] - a[0], b[1] - a[1]), s = ((x - a[0]) * (b[0] - a[0]) + (z - a[1]) * (b[1] - a[1])) / l, d = ((z - a[1]) * (b[0] - a[0]) - (x - a[0]) * (b[1] - a[1])) / l; if (s > -0.3 && s < l + 1.2 && Math.abs(d) < w / 2 + 1.7) return Math.min(stepsY(s / l) - 0.6, 32.5); }   // lower than the wide steps, a cell wider than they are: the ground's own mesh is coarse
   if (x > 20 && x < 64 && z < -3 && z > -23) { const v = onLine(GRAVEL, x, z, o1); if (Math.abs(v.d) < 1.35 && polyDist(PLAZA, x, z) > 0.2) return v.y; }
-  { const d = polyDist(PLAZA, x, z); if (d < -1.1 || (d < 0.9 && z > -9 && x > 41)) return plazaY(x, z) - 0.15; if (d < 0.6) return Math.min(floorY(x, z), plazaY(x, z) - 0.6); }   // outside its high wall the ground lies well below the plaza
-  if (polyDist(LAWN, x, z) < -1) return LAWN_Y - 0.12; if (polyDist(TERRACE, x, z) < -1) return TERRACE_Y - 0.12; if (polyDist(RED_PAD, x, z) < -1) return RED_Y - 0.12;
-  const w = onLine(WALK, x, z, o1); if (Math.abs(w.d) < WALK_W / 2 + 1.5) return w.y - 1.25;
-  const h = onLine(CHANNEL, x, z, o1); if (Math.abs(h.d) < 1.7) return h.y - 0.5;
-  const r = onLine(ROAD, x, z, o1); if (Math.abs(r.d) < 3.4) return r.y - 0.15;
+  if (beside(PLAZA, x, z, 0.9)) { const d = polyDist(PLAZA, x, z); if (d < -1.1 || (d < 0.9 && z > -9 && x > 41)) return plazaY(x, z) - 0.15; if (d < 0.6) return Math.min(floorY(x, z), plazaY(x, z) - 0.6); }   // outside its high wall the ground lies well below the plaza
+  if (near2(LAWN, x, z, -1)) return LAWN_Y - 0.12; if (near2(TERRACE, x, z, -1)) return TERRACE_Y - 0.12; if (near2(RED_PAD, x, z, -1)) return RED_Y - 0.12;
+  if (beside(WALK, x, z, WALK_W / 2 + 1.5)) { const w = onLine(WALK, x, z, o1); if (Math.abs(w.d) < WALK_W / 2 + 1.5) return w.y - 1.25; }
+  if (beside(CHANNEL, x, z, 1.7)) { const h = onLine(CHANNEL, x, z, o1); if (Math.abs(h.d) < 1.7) return h.y - 0.5; }
+  if (beside(ROAD, x, z, 3.4)) { const r = onLine(ROAD, x, z, o1); if (Math.abs(r.d) < 3.4) return r.y - 0.15; }
   const q = Math.hypot(x - POOL.x, z - POOL.z); if (q < POOL.r) return POOL.y - 1; if (q < POOL.ring + 1.2) return POOL.y - 0.12;
-  if (Math.hypot(x - BASIN.x, z - BASIN.z) < BASIN.r + 0.1) return BASIN.y - 1; if (polyDist(COURT, x, z) < 1.2) return courtY(x, z) - 0.12;
+  if (Math.hypot(x - BASIN.x, z - BASIN.z) < BASIN.r + 0.1) return BASIN.y - 1; if (near2(COURT, x, z, 1.2)) return courtY(x, z) - 0.12;
 }
 
 // ---- west and south of the gate (west-plan.js): the tops of what is laid there (undefined: open ground), and the ground a little under it
 const box = (P) => P.reduce((b, p) => [Math.min(b[0], p[0]), Math.min(b[1], p[1]), Math.max(b[2], p[0]), Math.max(b[3], p[1])], [1e9, 1e9, -1e9, -1e9]), BOX = new Map(), o3 = {};
-export function near2(P, x, z, m) { let b = BOX.get(P); if (!b) BOX.set(P, b = box(P)); return x > b[0] - m && x < b[2] + m && z > b[1] - m && z < b[3] + m && polyDist(P, x, z) < m; }
+// may (x, z) lie within m of it at all?
+const beside = (P, x, z, m) => { let b = BOX.get(P); if (!b) BOX.set(P, b = box(P)); return x > b[0] - m && x < b[2] + m && z > b[1] - m && z < b[3] + m; };
+export function near2(P, x, z, m) { return beside(P, x, z, m) && polyDist(P, x, z) < m; }
 const stepSide = (x, z) => onLine(W.STEP_LINE, x, z, o3).d;   // > 0 on the higher side of the step across the square
 export const squareY = (x, z) => 13.02 + 0.02 * (x + 126) + (stepSide(x, z) < 0 ? 0.16 : 0);
 export function westTop(x, z, m = 0) {

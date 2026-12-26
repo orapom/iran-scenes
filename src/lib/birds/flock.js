@@ -7,7 +7,7 @@ import { Group, InstancedMesh, InstancedBufferAttribute, BufferGeometry, BufferA
 import { SPECIES } from './species.js';
 import { birdGeometry } from './geometry.js';
 import { birdMaterial } from './material.js';
-import { realGeometry } from './real/build.js';
+import { realGeometry, realSteps } from './real/build.js';
 import { realMaterial } from './real/material.js';
 import { moodOf, posture, soften } from './real/mood.js';
 
@@ -48,6 +48,10 @@ function baseGeometry(name, lod) {
   g.boundingSphere = src.boundingSphere.clone(); g.userData = src.userData;
   return g;
 }
+
+// the shapes of these species made ahead in steps, for a scene that is built in steps (one bird drawn after nature takes 150 ms at the desk, most of a second on a phone):
+//   yield* birdShapes('rockPigeon', 'mallard');   before makeBirds() asks for them
+export function* birdShapes(...names) { for (const n of names) if (SPECIES[n].plan) for (const lod of ['close', 'near', 'far']) if (!GEO.has(`${n}:${lod}`)) { GEO.set(`${n}:${lod}`, yield* realSteps(n, SPECIES[n], lod)); yield; } }
 
 // ---------------------------------------------------------------- areas
 // { x: [x0, x1], y: [y0, y1], z: [z0, z1] } or { center: [x, y, z] | [x, z], r, y: [y0, y1] }

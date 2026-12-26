@@ -197,3 +197,4 @@ its coverts) as rows of single feathers that fold and spread. Names, options, pr
 - Independent reviewers, three at a time, the middle one counts (realism / accuracy, last round): pigeon 6 / 7.5, mallard 6 / 7.5, stork 6.5 / 8. One reviewer differs from another by about half a point.
 - Left: under-wing coverts of pigeon and mallard look like plates and the light front edge ends square at the wrist; primaries in flight stand apart like a saw; the drake's folded wing still reads as one shell;
   the stork's edge of white and black is too regular; leg scales are regular rings.
+- 2026-12-26: `yield* birdShapes('rockPigeon', ...)` before `makeBirds()` in a scene that is built in steps: the shapes of measured birds made ahead, a part of the bird at a time (they were one stop of 150 ms at the desk, most of a second on a phone). Nothing else changes.

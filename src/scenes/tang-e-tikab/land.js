@@ -49,22 +49,24 @@ export function groundMaterial(ctx, earth = false) {
   });
 }
 
-export function build(ctx) {
+export function build(ctx) { const it = steps(ctx); for (;;) { const r = it.next(); if (r.done) return r.value; } }
+build.steps = steps;
+function* steps(ctx) {   // a stop after each sheet
   const g = new Group(), mat = groundMaterial(ctx), c = {};
   const north = (x, z) => { surface(x, z, c); const r = c.rock; return [c.H + r * (swell(x, z) + 0.8 * smooth(0.3, 1, r) * ledge(x, c.H, z, 2.4, 8)) + (1 - r) * 0.05 * vn3(x * 0.4, 2, z * 0.4) - sunk(x, z), r > 0.01 ? r : -1]; };
   const inB = (x, z, m) => x > BAKE.x0 + m && x < BAKE.x1 - m && z > BAKE.z0 + m && z < BAKE.z1 - m;
   const hill = (x, z) => { if (x < -200 && northW(x, z) > 0.5) return north(x, z); const near = x > -260 && x < 470 && z > -176 && z < 200, y = (near || salmanW(x, z) > 0 ? baseHeight(x, z) : dem(x, z)) - salmanSunk(x, z); let r = smooth(17, 30, y); if (x > 226 && inUp(Math.max(x, UP.x0), z)) return [y - 0.4 * r, r]; if (x < -200 && acrossN(x, z) < 70) r = -0.8; return [y + Math.max(0, r) * (vn3(x * 0.03, 1, z * 0.03) * 3 + vn3(x * 0.09, 4, z * 0.09) * 2.2 + (h01(Math.round(x), 3, Math.round(z)) - 0.5) * 1.6) - (inB(x, z, 0) ? 7 : 0), r]; };
   const Y = (x, z) => { if (x < BAKE.x0 + 4) { const h = hill(x, z), b = surface(x, z, c).H, w = smooth(BAKE.x0 + 1, BAKE.x0 - 12, x); return [Math.min(b, c.rock > 0.01 ? 1e9 : b) + w * (h[0] - baseHeight(x, z)) - smooth(BAKE.x0 - 1, BAKE.x0 + 4, x) * 1.2 * c.rock, c.rock]; } surface(x, z, c); return [Math.min(c.H, floorY(x, z) + (c.rock > 0.01 ? 0.1 : 20)) + (1 - c.rock) * (0.05 * vn3(x * 0.4, 2, z * 0.4) + (x < -20 && z > 40 ? 0.12 : 0)) + 0.3 * smooth(0, 0.4, c.rock) - (c.dS > 1.6 || c.dN > 1.6 ? 0.9 : 0), Math.max(c.rock, x > 66 && z < -9 && polyDist(PLAZA, x, z) > 0.8 ? 0.7 * smooth(69.5, 76.5, x + 1.8 * vn3(x * 0.5, 7, z * 0.5)) : 0, x > 20 && x < 66 && z < 0 && z > -26 && polyDist(PLAZA, x, z) > 1.6 ? 0.62 * smooth(4.5, 2, Math.abs(onLine(GRAVEL, x, z, gv).d)) : 0)]; }, gv = {};
-  const floor = sheet(-129, -30, 211, 143, 1, Y, (x, z, r) => r[1] < 0.9999 || (c.dS > 0 && c.dS < 4) || (c.dN > 0 && c.dN < 4) || x < BAKE.x0 + 4);
+  const floor = sheet(-129, -30, 211, 143, 1, Y, (x, z, r) => r[1] < 0.9999 || (c.dS > 0 && c.dS < 4) || (c.dN > 0 && c.dN < 4) || x < BAKE.x0 + 4); yield;
   // west and south of the baked rock: car park, boulevard, square, and the hills' feet behind them; at its rim it meets the coarse sheet
   // bare earth beyond the yard wall and round the square; green under the trees
   const wl = {}, bare = (x, z) => (polyDist(GARDEN, x, z) < 0 ? 2 : z > 40 && x < -150 ? smooth(-7, -3, -onLine(YARD_WALL, x, z, wl).d) : z > 176 ? smooth(0, 6, z - 176) * smooth(0.5, 3, polyDist(SQUARE, x, z)) : x > -90 && z > 104 ? smooth(-84, -68, x + 9 * vn3(x * 0.08, 3, z * 0.08)) * smooth(106, 124, z + 9 * vn3(x * 0.08, 5, z * 0.08)) : x < -188 ? smooth(-192, -222, x + 16 * vn3(x * 0.05, 3, z * 0.05)) * 0.95 : 0) - 0.001;
   // along its rim a corner between two of the coarse land's corners lies on the straight line between them: no slit of sky between the two sheets
   const rim = (x, z) => { const px = ((x + 640) % 8 + 8) % 8, pz = ((z + 700) % 8 + 8) % 8; if ((z === -60 && !inZone(x - px + 4, -64)) || z === 220) { if (!px) return hill(x, z); const a = hill(x - px, z), b = hill(x - px + 8, z), t = px / 8; return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]; } if (x === -16 && z > 108) { if (!pz) return hill(x, z); const a = hill(x, z - pz), b = hill(x, z - pz + 8), t = pz / 8; return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]; } return z === -60 ? hill(x, z) : null; };
   const W = (x, z) => { const E = rim(x, z); if (E) return E; surface(x, z, c); const r = c.rock, h = c.H, e = Math.max(smooth(-254, -264, x), smooth(-50, -60, z), smooth(212, 220, z), smooth(-24, -16, x)); let y = h + r * (vn3(x * 0.03, 1, z * 0.03) * 3 + vn3(x * 0.09, 4, z * 0.09) * 1.6 + vn3(x * 0.31, 2, z * 0.31) * 0.7) + (1 - r) * 0.05 * vn3(x * 0.4, 2, z * 0.4); if (e > 0) { const q = hill(x, z); y += (q[0] - y) * e; } if (inB(x, z, 0)) y -= 1.2 + 2 * r; if (x < -212) y -= sunk(x, z); if (e === 0) y -= salmanSunk(x, z); return [y, r > 0 ? r : -Math.max(bare(x, z), e)]; };
-  const west = sheet(-264, -60, 70, 141, 2, W, () => true), south = sheet(-128, 110, 57, 56, 2, W, () => true);
+  const west = sheet(-264, -60, 70, 141, 2, W, () => true); yield; const south = sheet(-128, 110, 57, 56, 2, W, () => true); yield;
   // the park's north-west half is drawn from its own finer sheet when one comes near; until then these squares belong to the coarse land
-  const outer = sheet(-640, -700, 186, 156, 8, hill, (x, z) => !inB(x, z, 6) && !(x >= -264 && x <= -120 && z >= -60 && z <= 220) && !(x >= -128 && x <= -16 && z >= 108 && z <= 220));
+  const outer = sheet(-640, -700, 186, 156, 8, hill, (x, z) => !inB(x, z, 6) && !(x >= -264 && x <= -120 && z >= -60 && z <= 220) && !(x >= -128 && x <= -16 && z >= 108 && z <= 220)); yield;
   const dryM = groundMaterial(ctx, 'dry'); for (const q of [floor, outer, west, south]) { const m = new Mesh(q, q === outer ? dryM : mat); m.receiveShadow = true; m.renderOrder = 0.5; g.add(m); }
   // behind the corner where three sheets and the baked rock meet: a lower layer, so that no sky shows through the joint
   { const under = new Mesh(sheet(-152, -84, 6, 9, 8, (x, z) => { const q = hill(Math.min(x, -128.01), z); return [q[0] - (x > -128 ? 0.5 : 1.1), q[1]]; }, () => true), mat); under.name = 'joint'; under.renderOrder = 0.5; g.add(under); }
