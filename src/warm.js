@@ -41,7 +41,7 @@ export function warmUp({ renderer, scene, camera, mirrors, prepare = () => {}, m
     const t0 = performance.now();
     if (!document.hidden) {
       for (let i = making.length; i--;) if (!making[i].program) making.splice(i, 1); else if (making[i].isReady()) ready.push(...making.splice(i, 1));   // (no program: thrown away meanwhile)
-      const soon = waiting.some((w) => w.soon); renderer.getContext().__waits?.hurry(soon); const most = soon ? SOON : AHEAD, slice = soon ? 12 : SLICE, any = ready.length;
+      const soon = waiting.some((w) => w.soon); { const w = renderer.getContext().__waits; w?.hurry(soon); w?.ask(waiting.length > 0); } const most = soon ? SOON : AHEAD, slice = soon ? 12 : SLICE, any = ready.length;
       do { if (ready.length) { const p = ready.pop(); if (p.program) { p.getUniforms(); p.getAttributes(); made++; } } } while (soon && ready.length && performance.now() - t0 < slice);   // (three.js asks for these on the first drawing)
       if (soon || !any) while (queue.length && making.length < most && performance.now() - t0 < slice) {
         const n = making.length, q = queue.shift(); try { begin(q); } catch (e) { console.warn('warm-up:', e); } if (making.length > n && !soon) break;
@@ -54,13 +54,13 @@ export function warmUp({ renderer, scene, camera, mirrors, prepare = () => {}, m
   }
   function again() { if (dead) return; if (!may()) { timer = setTimeout(again, START); return; } looks++; prepare(scene); look(scene, true); raf = requestAnimationFrame(step); }
   // a part made later (it may still be hidden, or not yet in the scene): before all else; kept when its shaders are there
-  // (`soon`: someone is waiting for it, so more at a time)
+  // (`soon`: someone is waiting for it, so more at a time; who gives up waiting says so: `.drop()` of the promise)
   function ahead(o, soon) {
     if (dead) return Promise.resolve();
     const rest = queue.splice(0); prepare(o); look(o, false); queue.push(...rest);
     const mine = new Set(); o.traverse((c) => { for (const m of [].concat(c.material || [])) mine.add(m); });
     clearTimeout(timer); if (!raf && !dead) raf = requestAnimationFrame(step);
-    return new Promise((done) => waiting.push({ done, mine, soon }));
+    let w = null; const p = new Promise((done) => waiting.push(w = { done, mine, soon })); p.drop = () => { const i = waiting.indexOf(w); if (i >= 0) { waiting.splice(i, 1); w.done(); } }; return p;   // drop(): nobody waits any longer, what is left is made at leisure
   }
   function kept() {   // which of those are finished?
     for (let i = waiting.length; i--;) { const { done, mine } = waiting[i];

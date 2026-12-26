@@ -9,6 +9,7 @@ export function sizes() {
   const p = { x: 0, y: 0, z: 0, a: 0, b: 0, c: 0, d: 0 };
   return {
     get step() { return k; },
+    get moves() { return last > 0; },   // does the visitor walk, turn or fly just now?
     // before a picture: the part of the canvas's width and height it is drawn into
     now(camera, dt) {
       const o = camera.position, r = camera.quaternion, t = performance.now(), far = Math.hypot(o.x - p.x, o.y - p.y, o.z - p.z), turn = 1 - Math.abs(r.x * p.a + r.y * p.b + r.z * p.c + r.w * p.d);

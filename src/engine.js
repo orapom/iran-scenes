@@ -362,7 +362,7 @@ function* mountSteps(host, sceneDef, opts = {}) {
     if (!ext) for (const c of clouds) { c.position.x += c.userData.v * dt; if (c.position.x > 330) c.position.x = -330; }
     placeFlock(); placeBodies(t);
     for (let i = arts.length; i--;) { const [o, art] = arts[i]; if (o.visible) art.finish(); painted(i); }
-    if (fit) { const s = fit.size.now(camera, dt); if (s !== part) showPart(s); }
+    if (fit) { const s = fit.size.now(camera, dt); if (s !== part) showPart(s); renderer.getContext().__waits?.walk(fit.size.moves); }
     renderer.setViewport(0, 0, W * part, H * part); renderer.clear();
     easeZoom(dt); const zoomed = zm.z > 1.0005;
     if (zoomed) camera.setViewOffset(W, H, zm.x, zm.y, W / zm.z, H / zm.z);

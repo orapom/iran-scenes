@@ -371,7 +371,7 @@ export function explorer(ctx, cfg) {
     for (const l of LV) if (isReady(l) && old(l) && near(l, at().x, at().z, -Infinity, at().y + 1)) while (!round(l, at().x, at().z, bit)) { await frame(); if (off()) return false; }
     globalThis.__took?.('way in: floors', performance.now() - t0);
     // (one shader after another on a card that cannot say when one is ready: what is still missing is left out for a moment there, fit.js holdBack, and comes by itself)
-    if (ctx.warm) { let ok = false; ctx.warm(scene, true).then(() => { ok = true; }); while (!ok && performance.now() - t0 < (ctx.renderer.getContext().__waits ? 2000 : 6000)) { await frame(); if (off()) return false; } }
+    if (ctx.warm) { let ok = false; const w = ctx.warm(scene, true); w.then(() => { ok = true; }); try { while (!ok && performance.now() - t0 < (ctx.renderer.getContext().__waits ? 2000 : 6000)) { await frame(); if (off()) return false; } } finally { w.drop?.(); } }
     return !off();
   }
   function start() {

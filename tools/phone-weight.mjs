@@ -1,18 +1,27 @@
 // What a scene asks of a phone, measured the same way for every scene: the run of ?numbers=1 (src/numbers.js: the opening view, going in,
 // walking, turning, two jumps on the map, standing; about a minute) in an Android-like page: 412 x 915 at ratio 2.625, touch, the processor
-// slowed 6 times, and what a Mali card's driver does and this computer hides: no way to ask whether a shader is ready, and some 80 ms of the card's
+// slowed twice (6 times until 26 Dec 2026: the owner's phone does the speed test of the processor as fast as this computer unslowed), and what a Mali card's driver does and this computer hides: no way to ask whether a shader is ready, and some 80 ms of the card's
 // queue for each shader linked, for which every read from the card waits. The graphics card is this computer's: its times only compare one build with another, they are not a phone's.
-//   node tools/phone-weight.mjs <base url> [ids, comma separated | all] [--cpu 6] [--link 200 (how much each link costs the queue; 0: nothing)] [--ratio 2.625] [--desk (1280 x 800, not slowed)] [--csv out.csv] [--shot folder] [--night] [--blocks (the calls of WebGL that held the page longest, by who called)] [--json out.json] [--query fit=0 (without the light layer) or cook=1 (drawn sheets fetched ready made, src/cooked/)] [--net 1.5 (a line of so many Mbit/s; serve with --gzip)]
+//   node tools/phone-weight.mjs <base url> [ids, comma separated | all] [--cpu 2] [--link phone (each shader holds the card's queue 75 ms, as on the owner's phone, measured first on this computer as busy as it is; a number: so many steps; 0: nothing)] [--ratio 2.625] [--desk (1280 x 800, not slowed)] [--csv out.csv] [--shot folder] [--night] [--blocks (the calls of WebGL that held the page longest, by who called)] [--json out.json] [--query fit=0 (without the light layer) or cook=1 (drawn sheets fetched ready made, src/cooked/)] [--net 1.5 (a line of so many Mbit/s; serve with --gzip)]
 // Prints the text the phone page gives, and per scene the bytes over the net (gzip) and what is over the budget (src/numbers/budget.js).
 import { chromium } from 'playwright'; import { loadavg } from 'node:os'; import { gzipSync } from 'node:zlib'; import { writeFileSync, appendFileSync, mkdirSync, existsSync } from 'node:fs';
 import { runText } from '../src/numbers/store.js'; import { over } from '../src/numbers/budget.js'; import { PLACES } from '../src/places.js';
 const argv = process.argv.slice(2), val = (k, d) => (argv.includes(k) ? argv.splice(argv.indexOf(k), 2)[1] : d), flag = (k) => argv.includes(k) && !!argv.splice(argv.indexOf(k), 1);
-const desk = flag('--desk'), night = flag('--night'), blocks = flag('--blocks'), keep = flag('--parallel'), more = val('--query', ''), line = +val('--net', 0), link = +val('--link', desk ? 0 : 200), cpu = +val('--cpu', desk ? 1 : 6), ratio = +val('--ratio', desk ? 2 : 2.625), csv = val('--csv'), json = val('--json'), shot = val('--shot'), [base, which = 'all'] = argv;
+const desk = flag('--desk'), night = flag('--night'), blocks = flag('--blocks'), keep = flag('--parallel'), more = val('--query', ''), line = +val('--net', 0), asked = val('--link', desk ? 0 : 'phone'), cpu = +val('--cpu', desk ? 1 : 2), ratio = +val('--ratio', desk ? 2 : 2.625), csv = val('--csv'), json = val('--json'), shot = val('--shot'), [base, which = 'all'] = argv;
 if (!base) { console.log('node tools/phone-weight.mjs <base url> [ids|all]'); process.exit(2); }
 const ids = which === 'all' ? PLACES.filter((p) => p.built).map((p) => p.id) : which.split(','), all = {};
 if (shot) mkdirSync(shot, { recursive: true });
 let bad = 0;
+// how many steps make one link cost 75 ms here and now (223 shaders took 16.4 s on the owner's phone)
+async function steps() {
+  const b = await chromium.launch({ channel: 'chrome', headless: true, args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'] }), p = await b.newPage();
+  const one = (n) => p.evaluate((n) => { const g = document.createElement('canvas').getContext('webgl2'), px = new Uint8Array(4), s = Array.from({ length: n }, (_, i) => `v=fract(v.yzx*${(1 + i / 77).toFixed(4)}+sin(v*v.zxy)+u);if(v.x>.${i % 9 + 1})v=cross(v,v.zxy+${i}.0);`).join(''); g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, px);
+    const t = performance.now(); for (let k = 0; k < 8; k++) { const q = g.createProgram(); for (const [y, x] of [[35633, '#version 300 es\nvoid main(){gl_Position=vec4(0.0);}'], [35632, `#version 300 es\nprecision highp float;out vec4 o;uniform float u;void main(){vec3 v=gl_FragCoord.xyx*0.${Math.floor(1e6 + Math.random() * 8e6)};${s}o=vec4(v,1.0);}`]]) { const h = g.createShader(y); g.shaderSource(h, x); g.compileShader(h); g.attachShader(q, h); } g.linkProgram(q); g.validateProgram(q); }
+    g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, px); return (performance.now() - t) / 8; }, n);
+  await one(40); let n = 100; for (let k = 0; k < 3; k++) n = Math.round(Math.min(400, Math.max(5, n * Math.min(3, 75 / await one(n))))); await b.close(); return n;
+}
 for (const id of ids) {
+  const link = asked === 'phone' ? await steps() : +asked; if (asked === 'phone') console.log(`(each shader made as slow as on the phone by ${link} steps)`);
   const b = await chromium.launch({ channel: 'chrome', headless: true, args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist', '--enable-precise-memory-info'] });
   const stop = setTimeout(() => { console.log(id, 'gave no end within 8 minutes'); b.close(); }, 480000);
   try {

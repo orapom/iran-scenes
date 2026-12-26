@@ -6,6 +6,7 @@
 // Letting go of the page's own copies (opts.free) is only for a page that shows one view and opens anew for another (src/pages/scene.js): shapes
 // and canvases shared by a later view could not be read back from a view that is gone.
 // ?fit=1 / ?fit=0 in the address, or opts.fit, turns the phone's part on or off by hand, to compare.
+import { UnsignedIntType, UnsignedShortType } from 'three';
 import { pictures } from './fit/pictures.js';
 import { arrays } from './fit/arrays.js';
 import { numbers } from './fit/data.js';
@@ -24,7 +25,7 @@ class Unready extends Error {}
 export function holdBack(renderer) {
   const gl = renderer.getContext(), par = gl.getExtension('KHR_parallel_shader_compile'), draw = renderer.renderBufferDirect, ask = gl.getProgramParameter; if (!par) return { on: false, held: 0 };
   const wait = new Unready('not ready'), me = { on: false, held: 0, now: 0 }; let may = false;
-  gl.getProgramParameter = function (p, k) { if (may && k === gl.ACTIVE_UNIFORMS && !ask.call(gl, p, par.COMPLETION_STATUS_KHR)) throw wait; return ask.call(gl, p, k); };
+  gl.getProgramParameter = function (p, k) { if (may && k === gl.ACTIVE_UNIFORMS && !ask.call(gl, p, par.COMPLETION_STATUS_KHR)) { gl.__waits?.want(p); throw wait; } return ask.call(gl, p, k); };
   renderer.renderBufferDirect = function (camera, scene, geometry, material, object, group) {
     if (!me.on || renderer.getRenderTarget() !== null) return draw.call(this, camera, scene, geometry, material, object, group);
     if (me.pics && me.pics.spent() > SHARE && unsent(material)) { me.held++; me.now++; return; }
@@ -41,10 +42,15 @@ export function holdBack(renderer) {
 
 // A shadow map is a picture of depth alone, and three.js gives it a picture of colour of the same size that nobody looks at: 64 MB for one of 4096.
 // Taken off as soon as it is made. (A scene's own depth pictures: `target.userData = { depthOnly: true }`.)
-export function depthOnly(renderer) {
+// On a phone it is 16 bits deep instead of 24 (kept in 32): 34 MB less for one of 4096. Its steps are a 65,536th of the light's depth: only where the scene's own bias, which hides
+// such steps on lit walls, is at least STEPS of them.
+const STEPS = 6;
+export function depthOnly(renderer, scene = null) {
+  const half = (t) => { const d = t.depthTexture; if (!scene || d.type !== UnsignedIntType || !d.isDepthTexture || d.isCubeDepthTexture || renderer.properties.get(t).__webglFramebuffer) return; let own = null;
+    scene.traverse((o) => { if (o.isLight && o.shadow?.map === t) own = o.shadow; }); if (own && -own.bias * 65535 >= STEPS) d.type = UnsignedShortType; };
   const gl = renderer.getContext(), set = renderer.setRenderTarget, done = new WeakSet();
   renderer.setRenderTarget = function (t, ...a) {
-    set.call(this, t, ...a); if (!t || !t.depthTexture || t.isWebGLCubeRenderTarget || !(t.depthTexture.name.endsWith('.shadowMap') || t.userData?.depthOnly)) return;
+    if (t?.depthTexture?.name.endsWith('.shadowMap')) half(t); set.call(this, t, ...a); if (!t || !t.depthTexture || t.isWebGLCubeRenderTarget || !(t.depthTexture.name.endsWith('.shadowMap') || t.userData?.depthOnly)) return;
     const f = renderer.properties.get(t).__webglFramebuffer; if (!f || typeof f !== 'object' || Array.isArray(f) || done.has(f)) return; done.add(f);
     gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, null, 0); gl.drawBuffers([gl.NONE]); gl.readBuffer(gl.NONE);
     const c = renderer.properties.get(t.texture).__webglTexture; if (c) gl.deleteTexture(c);
@@ -52,7 +58,7 @@ export function depthOnly(renderer) {
 }
 
 export function fitFor(renderer, scene, opts = {}) {
-  const phone = isPhone(opts); depthOnly(renderer); if (!phone) return null;
+  const phone = isPhone(opts); depthOnly(renderer, phone ? scene : null); if (!phone) return null;
   const pics = pictures(renderer, { free: !!opts.free }), hold = holdBack(renderer), nums = opts.free ? arrays(renderer, scene) : null, data = opts.free ? numbers(renderer, scene) : null; let n = 0; hold.pics = pics;
   return { pics, hold, nums, data, size: sizes(), frame() { if (++n === 4) hold.on = true; hold.now = 0; pics?.fresh(); pics?.step(); pics?.tidy(); nums?.step(); data?.step(); }, dispose() { pics?.dispose(); nums?.dispose(); data?.dispose(); } };
 }
