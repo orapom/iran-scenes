@@ -777,3 +777,6 @@ P27 complete
 P28 complete
 00:49 P29 begun; review after pass 28 read; FIRST STEP was not yet done (TASK.md, first section): that comes first, before the review's points
 02:48 P29 first step proved (walk equal, 85 jumps, held parts shut, culling, day, night, phone, slow line); phone-weight found a fault my debug tests hid (?hold list was false without ?debug): put right; publishing
+02:57 P29 FIRST STEP LIVE (b60af0b4): live page, phone at a quarter speed: 36.2 s before, 8.7 s now; the page seen live day and night. Next: the longest single steps (2.6 s at a quarter speed) cut finer
+03:29 P29 long steps cut into slices (slices.js): walking during the build 8 -> 16 pictures a second on the phone page, longest stop 2.7 -> 1.7 s; publishing
+03:29 SHARED: src/lib/shrine/mirror-drawn.js (285 ms) and marble.js marblePaving at 1024 (260 ms) are the longest single stops left in our late parts; a generator form (yield every 64 rows) would let any scene slice them, as our slices.js does

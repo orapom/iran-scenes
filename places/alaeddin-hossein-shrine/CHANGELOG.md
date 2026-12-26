@@ -2,6 +2,12 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-26: pass 29, second step: the late parts in finer slices
+- The tomb, the great hall, the city, the cars and the trees, and the slowest beaten sheets (gilt doors, their pointed fields, the zarih's blue bands) are built slice by slice (`slices.js`); each was one stop before.
+- **On a phone page, slowed four times:** walking while the rest is built 7 to 8 pictures a second before, 15 to 17 now; longest stop 2.6 to 2.8 s before, 1.65 to 1.75 s now; first step 6.8 to 7.6 s.
+- **Checked:** every shape equal to the former by its numbers; nine spots by day and night equal; 85 jumps; the walk over all floors.
+- **Left:** three slices of about 0.27 s on the Mac come from shared drawing (the drawn mirror panel, the marble sheet) and from the letters of the zarih's south band.
+
 ## 2026-12-26: pass 29, first step: the first step into the shrine no longer waits for all of it
 - **Reviewed by:** the review after pass 28 opened the pass (`reviews/2026-12-26-scores-after-pass28.md`, 32 parts). Nothing in this step changes a picture, so no judges: 26 views, day and night, laid over the old ones (only birds and clouds differ).
 - **What changed:** "Explore" used to build all 24 late parts (halls, tomb, seminary, library, roofs, streets, cars ...) before one could move. Now it waits for the ground one stands on, the walls within reach and what the eye sees first; the rest is built nearest first, a slice in each picture (`arrive.js`). A jump on the map builds its target first and lands when that stands.

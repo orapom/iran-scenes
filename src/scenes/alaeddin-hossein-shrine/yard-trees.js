@@ -2,6 +2,7 @@
 // Sheikh Ruzbehan street and before the square, and four date palms. Places by the satellite pictures (winter and summer); kinds by
 // the crown's look there and in v-kwn93s7-107, v-209IE-102 (broadleaves of the street taken as ash and locust). Drawn with the forest of the
 // Nazar Garden scene (bagh-e-nazar/forest.js: modelled twigs, four grades, real twigs beside the eye).
+import { sliced } from './slices.js';
 import { Group } from 'three';
 import { rng } from '../../tex.js';
 import { trees3d } from '../pishkuh/trees.js';
@@ -41,7 +42,7 @@ function bark() {
 const WEST = [[-54.5, 62.8, 9, 'pine'], [-47.4, 60.4, 8, 'ash'], [-43.4, 71.4, 15.4, 'ash'], [-54.3, 81, 9.6, 'ash'], [-48, 88.8, 9.2, 'pine'], [-53.6, 94, 8.6, 'pine'], [-42.6, 95, 8.8, 'ash'], [-51.4, 102, 9, 'pine'], [-54.8, 73, 8, 'ash'], [-53.9, 25.4, 15, 'ash'], [-49.3, 30.3, 10.5, 'locust'], [-46, 81, 7.8, 'locust']];
 // the seminary's garden (ap-seminary-1, ap-seminary-2): one great dark broadleaf tree west of the pool, evergreens like orange trees in both beds
 const GARDEN = [[-52.4, -1.2, 9.6, 'ash', 1.2], [-52.6, -9.2, 5.8, 'orange', 1], [-43.75, -5.6, 7.0, 'orange', 0.86], [-43.8, 0.4, 6.4, 'orange', 0.9]];
-export function build(ctx) {
+export const build = sliced(function* (ctx) {
   const { M, U, phone } = shared(ctx), S = garden(ctx), F = new Forest(S), G = new Group(), r = rng(58), R = (a, b) => a + (b - a) * r(), low = [], B = new Bag('tree-pits'), L = { b: [], p: [], c: [], o: [] }; G.name = 'yard-trees'; season(S, '2026-10-10'); S.sunDir = SUN_DIR.clone(); S.eye.set(-4, 3, 77);
   // broad crowns: the mulberry-like form for ash, the two feathered ones for locust; each scaled to its height
   const Hb = [10.6, 11.6, 9], Hp = [14.2, 12.2, 15], add = (x, z, h, kind, wide = 1, y = 0) => { if (kind === 'bush') { low.push({ kind, x, y, z, h, tint: [R(0.1, 0.16), R(0.15, 0.2), 0.06], nk: phone ? 0.5 : 0.95 }); return; } const k = kind === 'orange' ? 'o' : kind === 'pine' ? 'p' : kind === 'cypress' ? 'c' : 'b', f = k === 'b' ? (kind === 'ash' ? 0 : r() < 0.5 ? 1 : 2) : Math.floor(r() * 3), t = { x, z, y: y - 0.05, kind: f, s: h / (k === 'b' ? Hb[f] : k === 'p' ? Hp[f] : k === 'o' ? orange.TALL[f] : 9), w: wide }; L[k].push(t); };
@@ -55,11 +56,11 @@ export function build(ctx) {
   row(KERB.map(([x, z]) => [x, z + 1.1]).slice(0, 7), 12.5, 6, 8.8, 20, 0.25);   // before the shops (v-209IE-117)
   // in the houses' courts and yards (houses.js)
   for (const [x, z, h] of quarter().trees) add(x, z, h, r() < 0.16 ? 'pine' : r() < 0.5 ? 'ash' : 'locust', 1.1);
-  F.add({ kinds: broadleaf.kinds(), looks: broadleaf.looks }, L.b, 6); F.add({ kinds: pine.kinds(), looks: pine.looks }, L.p, 4); if (L.o.length) F.add({ kinds: orange.kinds(), looks: orange.looks }, L.o, 4); if (L.c.length) F.add({ kinds: cypress.kinds(), looks: cypress.looks }, L.c, 3);
-  for (const [x, z, a, b, , k] of YARD_LAMPS) S.lamps.push({ x, z, r: Math.max(a, b), k: k * 0.8 }); S.drawPlan();
-  const T = trees3d(undefined, false), T2 = new Group(); T2.name = 'bushes'; T.woodMat.map = bark(); T.plant(T2, low, SUN_DIR.clone()); F.group.name = 'forest'; const dates = datePalms(ctx, DATES); G.add(F.group, T2, dates, B.group(false));
+  yield; F.add({ kinds: broadleaf.kinds(), looks: broadleaf.looks }, L.b, 6); yield; F.add({ kinds: pine.kinds(), looks: pine.looks }, L.p, 4); yield; if (L.o.length) F.add({ kinds: orange.kinds(), looks: orange.looks }, L.o, 4); yield; if (L.c.length) F.add({ kinds: cypress.kinds(), looks: cypress.looks }, L.c, 3);
+  for (const [x, z, a, b, , k] of YARD_LAMPS) S.lamps.push({ x, z, r: Math.max(a, b), k: k * 0.8 }); yield; S.drawPlan(); yield;
+  const T = trees3d(undefined, false), T2 = new Group(); T2.name = 'bushes'; T.woodMat.map = bark(); T.plant(T2, low, SUN_DIR.clone()); yield; F.group.name = 'forest'; const dates = datePalms(ctx, DATES); yield; G.add(F.group, T2, dates, B.group(false));
   G.traverse((o) => { if (o.isInstancedMesh) o.userData.noCollide = true; }); G.userData.posts = [...F.posts.filter(([x, z]) => x > -66 && x < 124 && z > -140 && z < 126).map(([x, z, k]) => [x, z, Math.max(0.2, k * 0.7)]), ...DATES.map(([x, z]) => [x, z, 0.3])];
   G.userData.applyColors = (col, night, sky) => { dates.userData.applyColors(col, night, sky); const l = U.uLamp.value; S.U.uNight.value = night; S.U.uLamp.value = l * 0.75; if (col?.sky2) S.U.uSky.value.copy(col.sky2); for (const o of T2.children) if (o.material?.isMeshLambertMaterial) { o.material.emissive.set('#8a7038'); o.material.emissiveMap = o.material.map; o.material.emissiveIntensity = 0.07 * l; } };
   G.userData.shadows = (x, z, k) => { S.U.uShadow.value.set(x, z, k); F.shadows(x, z, k); }; G.userData.forest = F;
   G.userData.update = (t, dt, camera) => { dates.userData.update(t, dt, camera); if (!ctx.STILL) S.U.uTime.value = T.uniforms.uTime.value = t; if (camera) F.update(camera); }; return G;
-}
+});

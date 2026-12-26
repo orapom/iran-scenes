@@ -6,7 +6,8 @@ import { arab } from '../../lib/shrine/ornament.js';
 import { spiralField } from './spiral-field.js';
 import { rng } from '../../tex.js';
 import { canvas, tex } from './sheets.js';
-import { heights, metal } from './zarih-sheets.js';
+import { sliced } from './slices.js';
+import { heights, metal, metalSteps } from './zarih-sheets.js';
 import { beads, disc, khatai, lotus, ring, rosette } from './khatai.js';
 
 // the glaze as the photos show it, greyer than its pigments, each tile a little uneven
@@ -78,12 +79,12 @@ export function roundel(pear, k = 1) {
 }
 // the gilt tympanum over the end doorway, 2.7 m square of which the arch takes the lower 1.6 m: fine beaten leaves and small peonies, a drop of turquoise enamel in the middle (ls27)
 const YGOLD = ['#6b4d18', '#b98a34', '#ecd08a'];
-export function tympanum(k = 1) {
-  const n = 2.7, P = heights(Math.round(1000 * k), Math.round(1000 * k), n, n, 60), { g, X, Y, u } = P; P.stipple(26000 * k); P.garden(330, 0.026, 0.058, (x, y, r) => y < 1.75 - r && Math.hypot((x - 1.35) / 0.2, (y - 0.82) / 0.36) > 1 + r, 1.35);
+export const tympanum = sliced(function* (k = 1) {
+  const n = 2.7, P = heights(Math.round(1000 * k), Math.round(1000 * k), n, n, 60), { g, X, Y, u } = P; P.stipple(26000 * k); yield; P.garden(330, 0.026, 0.058, (x, y, r) => y < 1.75 - r && Math.hypot((x - 1.35) / 0.2, (y - 0.82) / 0.36) > 1 + r, 1.35);
   const drop = (G, e) => { G.beginPath(); for (let i = 0; i <= 80; i++) { const t = i / 80 * Math.PI * 2, s = Math.sin(t), q = 1 + 0.32 * Math.pow(Math.max(0, -s), 10) + 0.12 * Math.pow(Math.max(0, s), 16); G.lineTo(X(1.35 + Math.cos(t) * (0.17 + e) * q * (1 - 0.1 * s * -1)), Y(0.84 + s * (0.25 + e) * q)); } G.closePath(); };
   for (const [v, e] of [[34, 0.035], [240, 0.024], [100, 0.004]]) { g.fillStyle = `rgb(${v},${v},${v})`; drop(g, e); g.fill(); }
-  return metal(P, ...YGOLD, { k: 2.6, paint(kg, ng) { ng.fillStyle = 'rgb(128,128,255)'; drop(ng, 0); ng.fill(); kg.save(); drop(kg, 0); kg.clip(); kg.fillStyle = '#3f8f92'; kg.fillRect(0, 0, P.W, P.H); const R = rng(5); kg.strokeStyle = '#c9d8c4'; kg.lineWidth = 0.007 * u; for (let i = 0; i < 26; i++) { kg.beginPath(); kg.arc(X(1.35 + (R() - 0.5) * 0.36), Y(0.84 + (R() - 0.5) * 0.56), (0.02 + R() * 0.03) * u, R() * 6, R() * 6 + 4); kg.stroke(); } kg.restore(); } });
-}
+  return yield* metalSteps(P, ...YGOLD, { k: 2.6, paint(kg, ng) { ng.fillStyle = 'rgb(128,128,255)'; drop(ng, 0); ng.fill(); kg.save(); drop(kg, 0); kg.clip(); kg.fillStyle = '#3f8f92'; kg.fillRect(0, 0, P.W, P.H); const R = rng(5); kg.strokeStyle = '#c9d8c4'; kg.lineWidth = 0.007 * u; for (let i = 0; i < 26; i++) { kg.beginPath(); kg.arc(X(1.35 + (R() - 0.5) * 0.36), Y(0.84 + (R() - 0.5) * 0.56), (0.02 + R() * 0.03) * u, R() * 6, R() * 6 + 4); kg.stroke(); } kg.restore(); } });
+});
 // its rims, 0.13 m wide: gold with long blue-grey enamel cartouches, one every 0.42 m along v
 export function rimSheet(k = 1) {
   const P = heights(Math.round(130 * k), Math.round(420 * k), 0.13, 0.42, 90), { g, X, Y, u } = P, cart = (G, a, b) => { G.beginPath(); G.roundRect(X(0.065 - a), Y(0.21 + b), 2 * a * u, 2 * b * u, a * u); }; P.stipple(1500 * k);

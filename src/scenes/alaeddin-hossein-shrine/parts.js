@@ -46,7 +46,7 @@ import * as courtThings from './court-things.js';
 
 const PLAN = 'src/scenes/alaeddin-hossein-shrine/PLAN.md';
 const cost = (ms) => ({ ms, how: "in the whole scene's set view, shown minus hidden, day, 1280x800 dpr 2, a shared machine under load", date: '2026-12-22' });
-const part = (mod, id, about, place, needs, src, ms) => ({ meta: { id, fa: mod.meta.name.fa, en: mod.meta.name.en, about, place, needs, sources: src.map((s) => `${PLAN}#${s}`), cost: cost(ms) }, build: (env) => mod.build(env.ctx) });
+const part = (mod, id, about, place, needs, src, ms) => ({ meta: { id, fa: mod.meta.name.fa, en: mod.meta.name.en, about, place, needs, sources: src.map((s) => `${PLAN}#${s}`), cost: cost(ms) }, build: (env) => mod.build(env.ctx), slow: mod.build.ahead ? mod.build : null });   // slow: cut into slices (slices.js)
 
 export const PARTS = [
   part(court, 'court', { fa: 'کف صحن و میدان، دو کانکس ورودی، سایبان، نرده و نیمکت‌ها.', en: 'The paving of the court and the square, the two entrance cabins, the canopy, fence and benches.' }, { centre: [0, 4.5, 0], size: [440, 9.6, 440] }, [], ['the-square'], 0.2),

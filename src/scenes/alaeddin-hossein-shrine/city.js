@@ -1,6 +1,7 @@
 // The quarter round the shrine: every house at its true outline (OpenStreetMap, quarter-data.js), built by houses.js with
 // parapets, courts and roof things; the big shopping building in the south-west; the
 // mountains of Shiraz on the horizon. Heights are estimates (grade D); streets and houses in detail come in a later pass.
+import { sliced } from './slices.js';
 import { BufferAttribute, BufferGeometry, CircleGeometry, Float32BufferAttribute, Group, Mesh, MeshStandardMaterial } from 'three';
 import { rng } from '../../tex.js';
 import { BLOCKS } from './quarter-data.js';
@@ -50,13 +51,13 @@ function tiles(g) {
   const p = g.attributes.position.array, T = new Map(), n = p.length / 9; for (let t = 0; t < n; t++) { const q = (c) => Math.max(0, Math.min(3, Math.floor(((p[t * 9 + c] + p[t * 9 + 3 + c] + p[t * 9 + 6 + c]) / 3 + 232) / 116))), k = `${q(0)}${q(2)}`; (T.get(k) || T.set(k, []).get(k)).push(t); }
   return [...T].sort().map(([k, L]) => { const o = new BufferGeometry(); for (const [name, a] of Object.entries(g.attributes)) { const w = a.itemSize * 3, b = new a.array.constructor(L.length * w); L.forEach((t, i) => b.set(a.array.subarray(t * w, t * w + w), i * w)); o.setAttribute(name, new BufferAttribute(b, a.itemSize, a.normalized)); } tight(o); o.computeBoundingSphere(); return [k, o]; });
 }
-export function build(ctx) {
-  const G = new Group(), q = rng(24), uLamp = { value: 0 }, Q = quarter(), mat = houseMaterial(uLamp); G.name = 'city'; void q; for (const [k, g] of tiles(Q.geometry())) { const m = new Mesh(g, mat); m.castShadow = m.receiveShadow = true; m.name = `houses-${k}`; G.add(m); }
+export const build = sliced(function* (ctx) {
+  const G = new Group(), q = rng(24), uLamp = { value: 0 }, Q = quarter(), mat = houseMaterial(uLamp); G.name = 'city'; void q; yield; const all = Q.geometry(); yield; for (const [k, g] of tiles(all)) { const m = new Mesh(g, mat); m.castShadow = m.receiveShadow = true; m.name = `houses-${k}`; G.add(m); }
   // the shopping building's roof lights: white pyramids in two rows (satellite picture)
   { const P = [], N = []; for (const [x, z] of [[-73, 53], [-73, 60.4], [-73, 67.8], [-73, 75.1], [-73, 82.4], [-73, 89.8], [-73, 97.1], [-81.4, 89.8], [-96.8, 89.8]]) { const s = 2.1, y = 9.25, t = [x, y + 1.5, z], c = [[-s, -s], [s, -s], [s, s], [-s, s]].map(([a, b]) => [x + a, y, z + b]); for (let i = 0; i < 4; i++) { const a = c[i], b = c[(i + 1) % 4], n = [[0, 0.8, -0.6], [0.6, 0.8, 0], [0, 0.8, 0.6], [-0.6, 0.8, 0]][i]; P.push(...b, ...a, ...t); N.push(...n, ...n, ...n); } } const g = new BufferGeometry(); g.setAttribute('position', new Float32BufferAttribute(P, 3)); g.setAttribute('normal', new Float32BufferAttribute(N, 3)); const k = new Mesh(g, new MeshStandardMaterial({ color: '#e4e4e0', roughness: 0.5 })); k.material.name = 'roof-lights'; k.name = 'roof-lights'; k.castShadow = true; k.userData.noCollide = true; G.add(k); }
   // beyond the mapped quarter: the flat city as plain blocks on its streets' grid, out to 1.6 km (city-far.js), and the valley floor
-  G.add(far2({ phone: ctx.phone, uLamp }));
+  yield; G.add(far2({ phone: ctx.phone, uLamp }));
   { const fl = new Mesh(new CircleGeometry(7000, 48).rotateX(-Math.PI / 2).translate(0, -0.4, 0), yardPools(townGround(), shared(ctx))); fl.userData.noCollide = true; G.add(fl); }
-  G.add(mountains());   // the real ones round the valley (mountains.js); until pass 18 ridges of our own
+  yield; G.add(mountains()); yield;   // the real ones round the valley (mountains.js); until pass 18 ridges of our own
   G.userData.applyColors = (col, night, sky) => { uLamp.value = sky && typeof sky.sunAlt === 'number' ? Math.min(1, Math.max(0, (4 - sky.sunAlt) / 8)) : night; void ctx; }; return G;
-}
+});

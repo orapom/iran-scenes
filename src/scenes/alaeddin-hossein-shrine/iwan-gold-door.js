@@ -6,7 +6,8 @@ import { LatheGeometry, Vector2 } from 'three';
 import { rng } from '../../tex.js';
 import { inside } from './inside.js';
 import { Bag, arch, box, face, moulding } from './kit.js';
-import { heights, metal } from './zarih-sheets.js';
+import { sliced } from './slices.js';
+import { heights, metalSteps } from './zarih-sheets.js';
 
 export const meta = {
   id: 'alaeddin-hossein-shrine/iwan-gold-door', name: { fa: 'در طلاکوب ایوان‌های کناری', en: "The side iwans' gilt doors" },
@@ -25,31 +26,31 @@ const shield = (P, G, e) => { const [w] = LEAF, y0 = 0.14 - e, h = 1.62 + 2 * e,
 const cross = (P, G, x, y, r) => { G.beginPath(); for (let i = 0; i <= 72; i++) { const a = i / 72 * Math.PI * 2, q = r * (0.56 + 0.44 * Math.pow(Math.abs(Math.cos(a * 2)), 1.4)); G.lineTo(P.X(x + Math.cos(a) * q), P.Y(y + Math.sin(a) * q)); } G.closePath(); };
 const cart = (P, G, x, y, a, b) => { G.beginPath(); for (let i = 0; i <= 90; i++) { const t = i / 90 * Math.PI * 2, c = Math.cos(t), s = Math.sin(t); G.lineTo(P.X(x + Math.sign(c) * a * Math.pow(Math.abs(c), 0.8) * (1 - 0.1 * Math.abs(Math.sin(t * 4)))), P.Y(y + b * s * (0.72 + 0.28 * Math.pow(Math.abs(s), 2)))); } G.closePath(); };
 // crowded foliage, no bare ground (eitaa-336-1): under it small leaves lying every way, over them curling sprigs with a rose in the eye, here and there a full rose; `s` a sprig's radius in metres
-function foliage(P, s, inside, m, seed = 5) {
+function* foliage(P, s, inside, m, seed = 5) {
   const R = rng(seed), { w, h } = P, both = (f, x, y, a) => { f(x, y, a, 1); if (m != null) f(2 * m - x, y, Math.PI - a, -1); }, pick = (n, d, S = []) => { for (let i = 0; i < n * 30 && S.length < n; i++) { const x = R() * w, y = R() * h; if ((m != null && x > m + d * 0.2) || !inside(x, y, d * 0.55) || S.some(([a, b]) => Math.hypot(a - x, b - y) < d)) continue; S.push([x, y]); } return S; };
-  for (const [x, y] of pick(1600, s * 0.34)) both((X, Y, a) => P.petal(X, Y, a, s * 0.62, s * 0.2, 165, 62), x, y, R() * 6.28);
+  let n = 0; for (const [x, y] of pick(1600, s * 0.34)) { if (++n % 60 === 0) yield; both((X, Y, a) => P.petal(X, Y, a, s * 0.62, s * 0.2, 165, 62), x, y, R() * 6.28); }
   const rose = (x, y, a, q) => { for (const [n, l, b, hi] of [[6, 1, 0.5, 205], [5, 0.68, 0.38, 230], [3, 0.38, 0.22, 248]]) for (let i = 0; i < n; i++) P.petal(x, y, a + l * 2 + i / n * 6.283, q * l, q * b, hi, 78); P.boss(x, y, q * 0.14); };
-  for (const [x, y] of pick(700, s * 1.35).sort(() => R() - 0.5)) { const full = R() < 0.3, a0 = R() * 6.28, dir = R() < 0.5 ? 1 : -1; both((X, Y, a, g) => { const e = dir * g; if (full) { for (let i = 0; i < 7; i++) P.petal(X + Math.cos(a + i * 0.9) * s * 0.42, Y + Math.sin(a + i * 0.9) * s * 0.42, a + i * 0.9 + 0.35 * e, s * 0.72, s * 0.21, 190, 70); rose(X, Y, a, s * 0.6); return; }
+  for (const [x, y] of pick(700, s * 1.35).sort(() => R() - 0.5)) { if (++n % 12 === 0) yield; const full = R() < 0.3, a0 = R() * 6.28, dir = R() < 0.5 ? 1 : -1; both((X, Y, a, g) => { const e = dir * g; if (full) { for (let i = 0; i < 7; i++) P.petal(X + Math.cos(a + i * 0.9) * s * 0.42, Y + Math.sin(a + i * 0.9) * s * 0.42, a + i * 0.9 + 0.35 * e, s * 0.72, s * 0.21, 190, 70); rose(X, Y, a, s * 0.6); return; }
     const at = (t) => { const v = a + e * t * 4.6, q = s * (1.05 - 0.72 * t); return [X + Math.cos(v) * q, Y + Math.sin(v) * q, v + e * Math.PI / 2]; }; P.stem(Array.from({ length: 22 }, (_, i) => at(i / 21).slice(0, 2)), s * 0.06, 205);
     for (let i = 0; i < 9; i++) { const t = i / 9, [x1, y1, v] = at(t), l = s * (0.62 - 0.3 * t); P.petal(x1, y1, v - e * (0.75 + 0.2 * (i & 1)), l, l * 0.3, 225, 80); if (i & 1) P.petal(x1, y1, v + e * 0.7, l * 0.6, l * 0.2, 205, 80); } rose(X, Y, a, s * 0.33); }, x, y, a0); }
 }
-export function leafSheet(k = 1) {
+export const leafSheet = sliced(function* (k = 1) {
   const [w, h] = LEAF, P = heights(Math.round(560 * k), Math.round(560 * k * h / w), w, h, 62), { g, X, Y, u } = P, m = w / 2; P.stipple(20000 * k);
   const E = [[cross, m, 2.31, 0.115], [cart, m, 2.05, 0.2, 0.085]], enamel = (G, e) => { for (const [f, x, y, ...r] of E) { f(P, G, x, y, ...r.map((q) => q + e)); G.fill(); } for (const x of [0.085, w - 0.085]) { G.beginPath(); G.rect(X(x - 0.04 - e), Y(2.41 + e), (0.08 + 2 * e) * u, (0.1 + 2 * e) * u); G.fill(); } };
   const out = (x, y, r) => { const t = (y - 0.14) / 1.62; return x > 0.05 + r && y > 0.05 + r && y < h - 0.05 - r && !(t > 0 && t < 1 && Math.abs(x - m) < lobe(t) + 0.03 + r) && !(Math.abs(x - m) < 0.24 + r && Math.abs(y - 2.05) < 0.11 + r) && Math.hypot(x - m, y - 2.31) > 0.14 + r && !(x < 0.14 + r && y > 2.28 - r); };
-  foliage(P, 0.056, out, m); for (const [v, e] of [[30, 0.03], [235, 0.02], [70, 0.004]]) { g.fillStyle = `rgb(${v},${v},${v})`; shield(P, g, e); g.fill(); }
-  foliage(P, 0.052, (x, y, r) => { const t = (y - 0.14) / 1.62; return t > 0.02 && t < 0.98 && Math.abs(x - m) < lobe(t) - r * 0.8; }, m); for (const [v, e] of [[30, 0.022], [240, 0.014], [90, 0]]) { g.fillStyle = `rgb(${v},${v},${v})`; enamel(g, e); }
+  yield* foliage(P, 0.056, out, m); for (const [v, e] of [[30, 0.03], [235, 0.02], [70, 0.004]]) { g.fillStyle = `rgb(${v},${v},${v})`; shield(P, g, e); g.fill(); }
+  yield* foliage(P, 0.052, (x, y, r) => { const t = (y - 0.14) / 1.62; return t > 0.02 && t < 0.98 && Math.abs(x - m) < lobe(t) - r * 0.8; }, m); for (const [v, e] of [[30, 0.022], [240, 0.014], [90, 0]]) { g.fillStyle = `rgb(${v},${v},${v})`; enamel(g, e); }
   for (const x of [0.014, w - 0.014]) P.ridge(x, 0, x, h, 0.026); for (const y of [0.014, h - 0.014]) P.ridge(0, y, w, y, 0.026);
-  return metal(P, ...BRASS, { k: 2.2, beat: 0.09, paint(kg, ng) { ng.fillStyle = 'rgb(128,128,255)'; enamel(ng, 0); kg.fillStyle = BLUE; enamel(kg, 0); const blossom = (x, y, r, c = PALE) => { kg.fillStyle = c; for (let i = 0; i < 5; i++) { kg.beginPath(); kg.arc(X(x) + Math.cos(i * 1.257) * r * 0.6 * u, Y(y) + Math.sin(i * 1.257) * r * 0.6 * u, r * 0.45 * u, 0, 7); kg.fill(); } kg.fillStyle = '#d8b04a'; kg.beginPath(); kg.arc(X(x), Y(y), r * 0.32 * u, 0, 7); kg.fill(); };
+  yield; return yield* metalSteps(P, ...BRASS, { k: 2.2, beat: 0.09, paint(kg, ng) { ng.fillStyle = 'rgb(128,128,255)'; enamel(ng, 0); kg.fillStyle = BLUE; enamel(kg, 0); const blossom = (x, y, r, c = PALE) => { kg.fillStyle = c; for (let i = 0; i < 5; i++) { kg.beginPath(); kg.arc(X(x) + Math.cos(i * 1.257) * r * 0.6 * u, Y(y) + Math.sin(i * 1.257) * r * 0.6 * u, r * 0.45 * u, 0, 7); kg.fill(); } kg.fillStyle = '#d8b04a'; kg.beginPath(); kg.arc(X(x), Y(y), r * 0.32 * u, 0, 7); kg.fill(); };
     // a fine white vine on the blue, the same to the left and right
     kg.strokeStyle = PALE; kg.lineWidth = 0.0028 * u; for (const [f, x, y, a, b = a] of E) { kg.save(); for (const s of [-1, 1]) for (const e of [-1, 1]) { kg.beginPath(); const l = f === cross ? 0.72 : 0.8; for (let i = 0; i <= 40; i++) { const t = i / 40; kg.lineTo(X(x + s * a * l * t), Y(y + e * b * 0.42 * Math.sin(t * Math.PI * (f === cross ? 1 : 2.5)) * (1 - 0.3 * t))); } kg.stroke(); for (const t of f === cross ? [0.62] : [0.2, 0.5, 0.78]) blossom(x + s * a * l * t, y + e * b * 0.42 * Math.sin(t * Math.PI * (f === cross ? 1 : 2.5)) * (1 - 0.3 * t), 0.0085); if (f === cross) blossom(x, y + e * a * 0.6, 0.011); } blossom(x, y, 0.017); kg.restore(); } for (const x of [0.085, w - 0.085]) { blossom(x, 2.36, 0.018); for (const [i, j] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) blossom(x + i * 0.026, 2.36 + j * 0.034, 0.006); } } });
-}
+});
 // even: the small regular pattern of the east one; else peonies and leaves by hand
-export function tympanumSheet(k = 1, even = false) {
+export const tympanumSheet = sliced(function* (k = 1, even = false) {
   const [w, h] = TYM, P = heights(Math.round(1100 * k), Math.round(700 * k), w, h, 60), m = w / 2; P.stipple(20000 * k);
-  if (even) { const d = 0.115; for (let j = -1; j < 16; j++) for (let i = -11; i <= 11; i++) { const x = m + (i + (j & 1) / 2) * d, y = j * d * 0.866; P.peony(x, y, d * 0.36, 0.3); for (let q = 0; q < 3; q++) P.petal(x + Math.cos(q * 2.094 + 0.524) * d * 0.36, y + Math.sin(q * 2.094 + 0.524) * d * 0.36, q * 2.094 + 0.524, d * 0.3, d * 0.09, 200, 80); } } else foliage(P, 0.09, (x, y, r) => y > r * 0.6, m, 9);
-  return metal(P, ...BRASS, { k: 2.2, beat: 0.09 });
-}
+  if (even) { const d = 0.115; for (let j = -1; j < 16; j++) for (let i = -11; i <= 11; i++) { const x = m + (i + (j & 1) / 2) * d, y = j * d * 0.866; P.peony(x, y, d * 0.36, 0.3); for (let q = 0; q < 3; q++) P.petal(x + Math.cos(q * 2.094 + 0.524) * d * 0.36, y + Math.sin(q * 2.094 + 0.524) * d * 0.36, q * 2.094 + 0.524, d * 0.3, d * 0.09, 200, 80); } } else yield* foliage(P, 0.09, (x, y, r) => y > r * 0.6, m, 9);
+  yield; return yield* metalSteps(P, ...BRASS, { k: 2.2, beat: 0.09 });
+});
 // z: the wall it stands before; x: its middle
 export function goldDoor(B, M, N, x, z, east) {
   const o = { ...DOOR, x }, t = (g, d) => g.translate(0, 0, z + d), ty = arch({ ...o, y0: LINTEL }, 16), hw = DOOR.w / 2;
