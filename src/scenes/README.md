@@ -36,6 +36,7 @@ export default {
   - **build in slices**: `*build(ctx)` with a `yield` between its parts (each under ~100 ms; a part that is a `function*` of
     its own: `yield* part()`; a parts registry: `yield* partSteps(PARTS, env)` of `src/parts.js`). A plain `build(ctx)` works
     too, but the view stands still while it runs.
+    Where `ctx.soon` is true a build may also `yield` a promise and goes on when it is kept (drawing done by workers: `src/beside.js`, 26 Dec 2026).
     Since 25 Dec 2026 the first opening runs in the same slices, so on a phone a plain `build(ctx)` is one long stop at the door.
   - **parts made only when a visitor comes near**: `nearPart()` of `src/parts.js` (25 Dec 2026), never a part built inside `update()`: that is one long stop after a jump.
   - **`shared: [...]`** in the default export: the objects the scene keeps module-wide and sets for each era (lamp uniforms, a

@@ -4,7 +4,7 @@
 // ./kazerun-bazaar/layout.js, one thing per file beside it; this file only assembles and lights them.
 import { Vector3, Color, DirectionalLight, FogExp2, Group, MathUtils, PCFShadowMap } from 'three';
 import { Bufs } from './kazerun-bazaar/geo.js';
-import { matsBySteps, LIGHT as light } from './kazerun-bazaar/mats.js';
+import { matsBySteps, DRAWN, LIGHT as light } from './kazerun-bazaar/mats.js';
 import { LANES, setEra, fronts, SQ, ROUND } from './kazerun-bazaar/layout.js';
 import { vaultLane, portal } from './kazerun-bazaar/vault.js';
 import { shedLane, boardLane, matLane } from './kazerun-bazaar/shed.js';
@@ -66,16 +66,16 @@ function* steps(ctx) {   // stops at each yield, so that another era can be buil
     B.meshes(M, g); g.name = l.id; lanes.add(g); yield;
   }
   lap('lanes'); yield; const SB = new Bufs(), SG = new Group(); SG.name = 'square'; crossing(SB, old); joints(SB, (l) => (!old ? l.roof : l.roof.startsWith('vault') ? 'vaultOld' : 'mats'), old); open.push(...square(SB, old)); SB.meshes(M, SG);
-  const TB = new Bufs(), TG = new Group(); TG.name = 'streets'; open.push(...streets(TB, old)); TB.meshes(M, TG, { tile: 70 });
+  const TB = new Bufs(), TG = new Group(); TG.name = 'streets'; yield; open.push(...(yield* streets(TB, old))); yield; TB.meshes(M, TG, { tile: 70 });
   lap('streets'); yield; const H = yield* housesSteps(M, old); lap('houses'); yield; const L = land(M, old); lap('land'); yield; const W = wares(M, old); yield; const O = old ? oldTown(M) : null; yield; const PA = old ? packAnimals(M) : null, Mq = old ? null : mosqueAt(M, renderer); yield; const New = []; if (!old) for (const make of [() => marketAt(M), () => shrineAt(M), () => seminaryAt(M), () => bazaarMosqueAt(M), () => hosseiniyehAt(M), () => hoSquareAt(M), () => carParkAt(M), () => northStreetAt(M), () => westCornerAt(M), () => balustradeAt(M), () => mallsAt(M), () => berlianAt(M, open), () => abolfathAt(M)]) { New.push(make()); yield; }
   const cars = old ? null : fleet(M), wheels = old ? [] : carPosts();
   if (old) { const b = open.filter((s) => s.f.lane === 'south').slice(0, 7); for (const s of b) s.trade = 'butcher'; }
   const spots = [...treeSpots, ...(old ? [] : [...GARDEN_TREES, ...STREET_TREES, ...HO_TREES, ...NORTH_TREES, ...ISLE_TREES])];
   if (!old) for (const u of [-10.5, -6.6, 8.6]) { const c = Math.cos(MOSQUE.yaw), s = Math.sin(MOSQUE.yaw); spots.push([MOSQUE.x + u * c + 7.4 * s, MOSQUE.z - u * s + 7.4 * c, 'orange', 1.15]); }   // before the mosque
-  const T = trees(M, spots); lap('trees'); yield; const GD = goods(M, open, old); lap('goods'); yield; const box = goodsBoxes(open, old), people = folk(ctx, open, old, VIEW.pos);
+  const T = trees(M, spots); lap('trees'); yield; const GD = yield* goods(M, open, old); lap('goods'); yield; const box = goodsBoxes(open, old), people = yield* folk(ctx, open, old, VIEW.pos);
   let TR = null; root.add(lanes, SG, TG, H, L, W, T, GD.group, box); if (O) root.add(O, PA); if (Mq) root.add(Mq); if (New.length) { root.add(...New, cars); TR = traffic(M, { still: ctx.STILL }); TR.userData.update(0, VIEW.pos); root.add(TR); } scene.add(root, ...people.groups);
 
-  lap('people'); yield;
+  lap('people'); yield; if (DRAWN.get(M).drawn) yield DRAWN.get(M).drawn; lap('sheets');   // the sheets drawn beside the page
   // the sun, its shadows drawn round the visitor and only when they have moved
   const RAD = 46, SM = ctx.quality === 'low' || matchMedia('(pointer: coarse)').matches ? 2048 : 4096, sun = new DirectionalLight(0xffffff, 3), dir = new Vector3(0.4, 0.8, 0.45).normalize(), mid = new Vector3(1e9, 0, 0), tmp = new Vector3(), aimed = new Vector3();
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = PCFShadowMap; renderer.shadowMap.autoUpdate = false;

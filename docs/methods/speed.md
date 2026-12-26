@@ -152,8 +152,15 @@ A phone's processor is about four to six times slower than the desk's and its pa
   people, beasts, leaves and pierced things must not count as standing in front; when one of the things in front goes or changes, all comes back at once; nothing is asked while shaders are linked (`gl.__waits`).
 - **A jump on the map flies over places:** above 90 m a second nothing is begun there (gorge and river bank were built while one stood in the valley 3 km on).
 - **Tried and taken out:** working out the places of still things only now and then. In groups inside groups the turns never met, and new things stayed at the origin; it had saved 0.02 to 0.5 ms a picture.
+- **Work beside the page** (26 Dec 2026, `src/beside.js`, its head says how): two or three workers do pure arithmetic (points of drawn sheets, numbers of shapes); the same to the last bit; without workers the page does it itself. What is much dearer to make than to read
+  is kept on the device (`src/keep.js`, at most 150 MB, by the built file's own hashed name, so a new publish never meets an old thing). Kazerun's 31 sheets took 1.5 s off the page's own work at a quarter of the speed.
+  Workers reach arithmetic only: not shaders, uploads or drawing.
+- **The trap in giving way:** `scheduler.yield()` comes back before the workers' answers and other messages are heard, so everything handed out arrived only when the scene stood. The engine now gives way over a `MessageChannel`.
+- **Work done again hides under small names:** in Kazerun `[...poly, poly[0]]` stood in the question "is this point near the street?", so a cache kept by the outline never hit: 2 of 4.8 s. `tools/check-shapes.mjs` proves afterwards that every shape and picture is the same (checksums, both versions), `tools/check-visits.mjs` times first and second visits and the longest stop.
+- **People in steps:** `yield* peopleSteps({ ... })` instead of `makePeople({ ... })` in a scene built in steps: a crowd of many kinds was one stop of up to 0.25 s at the desk, 1.3 s on a phone.
 
 ## What did not work, and why
+- **Keeping light things on the device:** a sheet drawn in 20 ms reads back no faster, and the second visit gained nothing (Kazerun). Only what takes many times its reading time is kept.
 - **Building the inside when the visitor enters:** 3.8 to 10.1 s of standstill.
 - **Taking night lamps out by `visible`:** the first change to night recompiles everything, 11.7 s under load. The `if` does the same without it.
 - **Hiding what stands behind low or open walls** (lanes at Kazerun): 10 % fewer triangles and visible things missing.

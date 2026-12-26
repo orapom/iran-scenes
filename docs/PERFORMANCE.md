@@ -21,7 +21,8 @@ A place may grow with every pass; **the time to its first picture must not.** Th
 - [ ] Order: opening view, then the first picture, then the nearest units; far ones when one comes near (`nearPart` in `src/parts.js`). **[measured]** (a jump 13.9 to 3.6 s)
 - [ ] What a scene starts by its own clock (a timer, a promise, a second WebGL context) says **`await ctx.shown`** first: before the first picture it stands in its way. **[measured]** (Bishapur 23.1 to 18.8 s, a phone emulated)
 - [ ] Late work in **short slices while somebody moves** (8 ms, then twice as long a rest). After a jump on the map only what stands there in a hurry, the rest slowly: slices of 90 ms gave 7 pictures a second. **[phone]**
-- [ ] Heavy sums (levels of detail, floors, sheets) in a **worker**; but `build()` never waits for a worker or a timer (`opening()` does). **[measured]**
+- [ ] Heavy sums (levels of detail, floors, sheets) in a **worker**; the shared way is `src/beside.js`. `build()` waits for one only with `yield promise` (or `yield* B.all()`) where `ctx.soon` is true, else a view made in one go would hang. **[measured]**
+- [ ] **Look for work done again and again before anything else**: profile the build (`PLAIN=1 node tools/build.mjs <id>`), and ask of the dearest function how often it gets the same input. One outline remade for every point was 2 of 4.8 s in Kazerun. Workers gave a tenth of that. **[measured]**
 - [ ] Count waiting **by the clock, not in pictures**: a phone draws six a second while opening. **[measured]**
 
 ### Materials and shaders

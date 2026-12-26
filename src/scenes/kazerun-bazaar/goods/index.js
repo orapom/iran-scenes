@@ -18,7 +18,7 @@ const CLUTTER = { pots: {}, cloth: { kinds: [0, 1, 3] }, clothes: { kinds: [0, 1
 const UP = new Vector3(0, 1, 0), CLOSE = 7;
 
 // shops: what shop() returns for the open ones
-export function goods(M, shops, old, { near = 26, far = 120, variants = 3 } = {}) {
+export function* goods(M, shops, old, { near = 26, far = 120, variants = 3 } = {}) {
   const group = new Group(), T = old ? OLD : TODAY, sets = {}, r = rng(77); group.name = 'goods';
   for (const s of shops) { const sq = !old && s.f.lane === 'square'; s.key = `${sq ? 'potshop' : s.trade || s.f.trade}/${s.f.seed % (sq ? 5 : variants)}`; if (!T[s.key.split('/')[0]]) continue; (sets[s.key] ||= []).push(s); const q = new Quaternion().setFromAxisAngle(UP, s.yaw), k = Math.min(1.15, s.w / 2.5); s.m = new Matrix4().compose(new Vector3(s.f.x, 0, s.f.z), q, new Vector3(k, s.top < 2.4 ? 0.86 : 1, s.D / 4.4)); }
   const parts = [], capNear = 22;
@@ -31,7 +31,7 @@ export function goods(M, shops, old, { near = 26, far = 120, variants = 3 } = {}
     const c = (!old && FARCOL[t]) || { pots: [0.4, 0.2, 0.12], cloth: [0.28, 0.14, 0.1], clothes: [0.5, 0.47, 0.4], shoes: [0.5, 0.47, 0.4] }[t] || [0.33, 0.26, 0.18]; for (let i = 0; i < 14; i++) { const e = i % 2 ? 1 : -1, z = i < 4 ? 0.35 : -0.6 - (i % 5) * 0.75, w = 0.6 + r() * 0.7; F.of('paint').box(e * (0.85 + r() * 0.1), i < 4 ? 0 : (i % 3) * 0.75 + 0.2, z, 0.5, w, 0.6, { col: c.map((x) => x * (0.6 + r() * 0.9)), sky: i < 4 ? 0.5 : 0.24, lamp: i < 4 ? 0.6 : 1.1 }); }
     F.meshes(M, h);
     const inst = (src, cap) => src.children.map((m) => { const im = new InstancedMesh(m.geometry, m.material, cap); im.count = 0; im.frustumCulled = false; im.castShadow = cap === capNear && m.castShadow; im.receiveShadow = true; im.name = `${key}/${m.name}`; im.userData.noCollide = true; group.add(im); return im; });
-    parts.push({ list, near: inst(g, capNear), mid: inst(e3, capNear), far: inst(h, list.length) });
+    yield; parts.push({ list, near: inst(g, capNear), mid: inst(e3, capNear), far: inst(h, list.length) });
   }
   const last = new Vector3(1e9, 0, 0);
   function place(cam) {

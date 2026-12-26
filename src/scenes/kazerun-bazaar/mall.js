@@ -5,7 +5,7 @@ import { Group } from 'three';
 import { Bufs } from './geo.js';
 import { mats } from './mats.js';
 import { rng } from '../../tex.js';
-import { LANES, MALLS, distTo, inside } from './layout.js';
+import { LANES, MALLS, distTo, ring, inside } from './layout.js';
 import { front, sheet } from './north-kit.js';
 import { tube } from './prayer-kit.js';
 export const meta = {
@@ -36,7 +36,7 @@ export function mallShells(B) {
     // the roof in panels with tar joints, coolers and vents on it
     const e0 = Math.min(...P.map((p) => p[0])), e1 = Math.max(...P.map((p) => p[0])), z0 = Math.min(...P.map((p) => p[1])), z1 = Math.max(...P.map((p) => p[1])), c = Math.cos(0.76), s = Math.sin(0.76), M = [(e0 + e1) / 2, (z0 + z1) / 2], R = Math.hypot(e1 - e0, z1 - z0) / 2, at = (u, v) => [M[0] + c * u + s * v, M[1] - s * u + c * v];
     for (const w of [0, 1]) for (let v = -R; v < R; v += 5.2) for (let u = -R; u < R; u += 1.3) { const a = w ? at(v, u) : at(u, v), b = w ? at(v, u + 1.3) : at(u + 1.3, v); if (inside(P, ...a) && inside(P, ...b)) B.of('paint').bar([a[0], H - 0.44, a[1]], [b[0], H - 0.44, b[1]], 0.06, { col: [0.16, 0.16, 0.15] }); }
-    for (let i = 0; i < 26; i++) { const p = at((r() - 0.5) * 2 * R, (r() - 0.5) * 2 * R); if (!inside(P, ...p) || distTo([...P, P[0]], ...p) < 1.5) continue; if (i % 3) B.of('paint').box(p[0], H - 0.42, p[1], 1, 0.95, 0.95, { yaw: 0.76, col: [0.5, 0.52, 0.5] }); else B.of('metal').lathe(p[0], H - 0.45, p[1], [[0.12, 0], [0.12, 0.8], [0.2, 0.85], [0.2, 1], [0.004, 1.1]], 8, { col: [0.45, 0.45, 0.44] }); }
+    for (let i = 0; i < 26; i++) { const p = at((r() - 0.5) * 2 * R, (r() - 0.5) * 2 * R); if (!inside(P, ...p) || distTo(ring(P), ...p) < 1.5) continue; if (i % 3) B.of('paint').box(p[0], H - 0.42, p[1], 1, 0.95, 0.95, { yaw: 0.76, col: [0.5, 0.52, 0.5] }); else B.of('metal').lathe(p[0], H - 0.45, p[1], [[0.12, 0], [0.12, 0.8], [0.2, 0.85], [0.2, 1], [0.004, 1.1]], 8, { col: [0.45, 0.45, 0.44] }); }
   });
 }
 export function mallsAt(M) { const B = new Bufs(), g = new Group(); g.name = 'malls'; mallShells(B); return B.meshes(M, g, { tile: 60 }); }

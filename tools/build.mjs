@@ -45,7 +45,7 @@ const strays = (e) => { try {   // what git does not know among the files it sto
   if (odd.length) console.error(`git does not know ${odd.join(', ')}: a stray copy? Remove it, or finish it, and build again.`); } catch { /* no git here */ } throw e; };
 const out = await build({
   entryPoints: { home: 'src/pages/home.js', map: 'src/pages/map.js', scene: 'src/pages/scene.js', parts: 'src/pages/parts.js', treasury: 'src/pages/treasury.js', 'treasury-pictures': 'src/pages/treasury-pictures.js', phone: 'src/pages/phone.js', 'cooked-worker': 'src/pages/cooked-worker.js', 'iran-scenes': 'src/view.js' }, plugins: [partsPlugin],
-  bundle: true, splitting: true, format: 'esm', minify: true, target: 'es2022', outdir: `${D}/assets`,
+  bundle: true, splitting: true, format: 'esm', minify: !process.env.PLAIN, target: 'es2022', outdir: `${D}/assets`,
   chunkNames: 'chunks/[name]-[hash]', metafile: true, logLevel: 'error', legalComments: 'none',
 }).catch(strays);
 // every lazy import of our own chunks reports a chunk that is gone (the site was updated since the page opened): site/fresh.js

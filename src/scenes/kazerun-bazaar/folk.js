@@ -4,7 +4,7 @@ import { bathers } from './bath.js';
 import { travellers } from './serai.js';
 import { clerks } from './telegraph.js';
 import { berlianFolk, berlianWays } from './berlian-life.js';
-import { makePeople } from '../../lib/people.js';
+import { peopleSteps } from '../../lib/people.js';
 import { LANES } from './layout.js';
 import { mouth } from './square.js';
 import { stalls, pavement, mouths } from './bazaar-front.js';
@@ -38,7 +38,7 @@ function bags(ctx, people) {
     for (const e of [-1, 1]) { const a = at(0, e * 0.015), b = at(0, 0); k.bar([a[0], y + h - 0.02, a[1]], [b[0], y + h + 0.16, b[1]], 0.014, { col, ...o }); } }
   if (i) B.meshes(mats(ctx), g); g.traverse((m) => { m.userData.noCollide = true; }); return g;
 }
-export function folk(ctx, shops, old, camera) {
+export function* folk(ctx, shops, old, camera) {
   const seats = [], r = rng(old ? 31 : 30), mix = old ? OLD : TODAY, walk = [], still = [], W = [], yawTo = (a, b) => Math.atan2(b[0] - a[0], b[1] - a[1]);
   for (const l of LANES) {
     const q = l.path, n = Math.round(q.len / 4.6);
@@ -78,7 +78,7 @@ export function folk(ctx, shops, old, camera) {
   if (!old) still.forEach((p, i) => { if (p.pose === 'stand' && !p.body && p.outfit !== 'chador' && p.outfit !== 'boy' && i % 5 < 2) p.pose = 'holdBag'; });
   const o = { palette: old ? 'village' : 'city', camera, still: ctx.STILL, groups: {}, variants: 2, keepClear: camera ? { x: camera.x, z: camera.z, r: 1.6 } : undefined, lod: { near: 5, far: 17 } };
   let tick = 0;
-  const A = makePeople({ ...o, points: walk, seed: 5 }), B = makePeople({ ...o, points: still, seed: 6, move: false });
+  const A = yield* peopleSteps({ ...o, points: walk, seed: 5 }); yield; const B = yield* peopleSteps({ ...o, points: still, seed: 6, move: false }); yield;
   return {
     groups: [A.group, B.group, stools(ctx, seats), bags(ctx, still)], A, B,
     update(t, dt, cam) {
@@ -94,4 +94,4 @@ export function folk(ctx, shops, old, camera) {
     applyColors(col, night, lamps) { A.applyColors(col, night); B.applyColors(col, night); const k = 0.1 + 0.34 * lamps; for (const c of [A, B]) c.setFill(0.55 * k, 0.47 * k, 0.36 * k); },
   };
 }
-export function build(ctx) { const c = makePeople({ count: 24, area: { x: [-12, 12], z: [-7, 7] }, palette: 'city', seed: 3, still: true }); c.group.userData.update = (t, dt, cam) => c.update(t, dt, cam); void ctx; return c.group; }
+export function build(ctx) { const c = peopleSteps({ count: 24, area: { x: [-12, 12], z: [-7, 7] }, palette: 'city', seed: 3, still: true }); c.group.userData.update = (t, dt, cam) => c.update(t, dt, cam); void ctx; return c.group; }

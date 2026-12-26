@@ -71,7 +71,9 @@ function areaFns(a) {
   return { box: [Math.min(x0, x1), Math.max(x0, x1), Math.min(z0, z1), Math.max(z0, z1)], inside: (x, z) => x >= Math.min(x0, x1) && x <= Math.max(x0, x1) && z >= Math.min(z0, z1) && z <= Math.max(z0, z1) };
 }
 
-export function makePeople(opts = {}) {
+export function makePeople(opts = {}) { const it = peopleSteps(opts); for (;;) { const r = it.next(); if (r.done) return r.value; } }
+// The same crowd made in steps, for a scene that is built in steps: const people = yield* peopleSteps({ ... }). A stop after each new figure's shape (3 to 15 ms on a computer, some 5 times that on a phone).
+export function* peopleSteps(opts = {}) {
   const o = { count: 40, seed: 1, palette: 'city', move: true, minGap: 0.75, shadow: true, variants: 2, ground: () => 0, ...opts };
   const R = rng(o.seed * 7919 + 13);
   const pal = typeof o.palette === 'string' ? PALETTES[o.palette] || PALETTES.city : { ...PALETTES.city, ...o.palette };
@@ -251,7 +253,7 @@ export function makePeople(opts = {}) {
   matFar.userData.pdata = { value: ptex };
   if (tiers.length && recs.length) {
     const keys = new Set(); for (const r of recs) for (const t of tiers) keys.add(keyOf(r, t));
-    let nv = 0, ni = 0; for (const k of keys) { const g = geoOf(k); nv += g.attributes.position.count; ni += g.index.count; }
+    let nv = 0, ni = 0; for (const k of keys) { const had = CACHE.size, g = geoOf(k); if (CACHE.size > had) yield; nv += g.attributes.position.count; ni += g.index.count; }
     batch = new BatchedMesh(recs.length, nv, ni, matFar);
     batch.sortObjects = false; batch.name = 'people-batch';
     for (const k of keys) geoIds.set(k, batch.addGeometry(geoOf(k)));

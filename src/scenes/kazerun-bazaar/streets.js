@@ -23,7 +23,7 @@ const WALLS = ['#d9cbb0', '#cbbd9f', '#e2dccd', '#bfae8f', '#d8d3c6'].map(hex), 
 export const posts = [];
 const near = (x, z, me, pad) => LANES.some((l) => distTo(l.pts, x, z) < l.w / 2 + pad) || ALLEYS.some((l) => distTo(l.pts, x, z) < l.w / 2 + pad) || STREETS.some((l) => l !== me && distTo(l.pts, x, z) < l.w / 2 + pad) || PLACES.some((p) => p !== me && inside(p.poly, x, z));
 
-export function streets(B, old) {
+export function* streets(B, old) {
   const open = [], A = B.of('asphalt'), p = B.of('house'), r = rng(8); posts.length = 0;
   const poly = (P, y, m, col, lamp) => { const v = P.map((q) => new Vector2(q[0], -q[1])), tri = ShapeUtils.triangulateShape(v, []), b = B.of(m), i0 = b.count; for (const q of P) b.v(q[0], y, q[1], 0, 1, 0, q[0], q[1], col, 1, lamp); for (const t of tri) { const [p0, p1, p2] = t.map((k) => v[k]), up = (p1.x - p0.x) * (p2.y - p0.y) - (p1.y - p0.y) * (p2.x - p0.x) > 0; b.i.push(...(up ? t : [...t].reverse()).map((k) => i0 + k)); } };
   for (const q of PLACES) if (q.id !== 'coppersmiths' && q.id !== 'crossing' && (q.both || !old)) poly(q.poly, q.id === 'dyers' ? 0 : -0.05, old ? 'earth' : q.id === 'dyers' ? 'terrazzo' : 'asphalt', [1, 1, 1], old ? 0.12 : q.id === 'dyers' ? 0.4 : 0.95);
@@ -43,7 +43,7 @@ export function streets(B, old) {
     const lit = (seed * 17) % 10 < 4 ? 0.9 : 0.05, yaw = Math.atan2(f.out[0], f.out[1]); for (const u of f.w > 3.6 ? [-0.25, 0.25] : [0]) { const k = P(u * f.w, 0, -0.26); B.of('paint').box(k[0], 5.4, k[2], 1.15, 1.35, 0.05, { yaw, col: [0.7, 0.7, 0.68], sky: 1, lamp: 0.2 }); B.of('paint').box(k[0], 5.46, k[2], 1.03, 1.23, 0.07, { yaw, col: lit > 0.5 ? [0.35, 0.3, 0.2] : GLASS, sky: 1, lamp: lit }); }
   };
   const edges = (P, me) => { const v = P.map((q) => new Vector2(q[0], -q[1])), Q = ShapeUtils.isClockWise(v) ? P : [...P].reverse(); Q.forEach((a, i) => { const b = Q[(i + 1) % Q.length], L = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.round(L / 3.6)); for (let k = 0; k < n; k++) { const e = (t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]; facade(e(k / n), e((k + 1) / n), 100 + i * 41 + k * 7, me); } }); };
-  for (const q of PLACES) if (q.id === 'shohada' || q.id === 'dyers') edges(q.poly, q);
+  for (const q of PLACES) if (q.id === 'shohada' || q.id === 'dyers') { edges(q.poly, q); yield; }
   if (old) return open;
   for (const s of STREETS) {
     const q = s.path, hw = s.w / 2, n = Math.ceil(q.len / 4);
@@ -57,9 +57,10 @@ export function streets(B, old) {
       }
       const u = a % 24; if (u <= 12 && u + q.len / n > 12) for (const e of [i % 2 ? 1 : -1]) { const c = q.at((a + b) / 2, e * (hw - 2.7)), d = q.at((a + b) / 2, e * (hw - 5)); if (!near(c[0], c[1], s, 1)) lampPost(B, c, d); }
     }
-    const m = Math.round(q.len / 4.3); for (const e of [-1, 1]) for (let i = 0; i < m; i++) { const a = q.at(i * q.len / m, e * hw), b = q.at((i + 1) * q.len / m, e * hw); e > 0 ? facade(b, a, 300 + i * 13 + s.w, s) : facade(a, b, 700 + i * 17 + s.w, s); }
+    const m = Math.round(q.len / 4.3); for (const e of [-1, 1]) for (let i = 0; i < m; i++) { const a = q.at(i * q.len / m, e * hw), b = q.at((i + 1) * q.len / m, e * hw); e > 0 ? facade(b, a, 300 + i * 13 + s.w, s) : facade(a, b, 700 + i * 17 + s.w, s); if (i % 4 === 3) yield; }
+    yield;
   }
-  garden(B); squareStreet(B); gates(B); posts.push(...gardenPosts, ...streetPosts);
+  garden(B); yield; squareStreet(B); gates(B); posts.push(...gardenPosts, ...streetPosts);
   // cars: some parked along the kerbs, those that drive are in traffic.js
   let k = 0; for (const s of STREETS) for (let u = 14 + r() * 8; u < s.path.len - 14; u += 9 + r() * 26) for (const e of [-1, 1]) { if (r() < 0.45) continue; const c = s.path.at(u, e * (s.w / 2 - 4.1)), d = s.path.dir(u); if (near(c[0], c[1], s, 4) || Math.hypot(c[0], c[1]) > 330) continue; park(c[0], c[1], Math.atan2(d[0] * e, d[1] * e), COLS[k++ % 8]); }
   // what drives round the island and through the square: traffic.js
@@ -68,4 +69,4 @@ export function streets(B, old) {
 function lampPost(B, c, d) {
   const m = B.of('paint'), col = [0.3, 0.32, 0.33]; m.lathe(c[0], 0, c[1], [[0.12, 0], [0.12, 0.4], [0.07, 0.5], [0.05, 8]], 8, { col }); m.bar([c[0], 7.9, c[1]], [d[0], 8.5, d[1]], 0.06, { col }); B.of('glow').bar([d[0] + (c[0] - d[0]) * 0.3, 8.33, d[1] + (c[1] - d[1]) * 0.3], [d[0], 8.42, d[1]], 0.16, { col: [1, 1, 1] }); posts.push([c[0], c[1], 0.2]);
 }
-export function build(ctx) { const B = new Bufs(); streets(B, false); return B.meshes(mats(ctx), new Group()); }
+export function build(ctx) { const B = new Bufs(); for (const _ of streets(B, false)); return B.meshes(mats(ctx), new Group()); }

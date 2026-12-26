@@ -42,12 +42,14 @@ export function webglOK() {
 // A scene's build() may be a generator (`*build(ctx)`, a `yield` between its parts): opened alone it is run through at once;
 // mountSoon() makes it in slices of a few ms, so that the view shown meanwhile goes on (the switch between two eras).
 export function mount(host, sceneDef, opts) { const it = mountSteps(host, sceneDef, opts); for (;;) { const r = it.next(); if (r.done) return r.value; } }
+// (scheduler.yield() comes back before anything else that waits: the answers of workers were left lying until the whole scene stood)
+const turn = () => new Promise((f) => { const c = new MessageChannel(); c.port1.onmessage = () => { c.port1.close(); f(); }; c.port2.postMessage(0); });
 export async function mountSoon(host, sceneDef, opts, off = () => false) {   // off(): true when it is not wanted any more (then null)
   const it = mountSteps(host, sceneDef, opts);
   for (;;) {
-    const t = performance.now(); let r; do { const t1 = performance.now(); r = it.next(); globalThis.__took?.('scene build', performance.now() - t1); } while (!r.done && performance.now() - t < (opts.soon?.slice || 8));
-    if (r.done) return r.value;
-    await (opts.soon?.slice ? globalThis.scheduler?.yield?.() ?? new Promise((f) => setTimeout(f)) : new Promise((f) => requestAnimationFrame(f))); if (off()) { it.return(); return null; }
+    const t = performance.now(); let r; do { const t1 = performance.now(); r = it.next(); globalThis.__took?.('scene build', performance.now() - t1); } while (!r.done && !r.value?.then && performance.now() - t < (opts.soon?.slice || 8));
+    if (r.done) return r.value; if (typeof r.value?.then === 'function') { await r.value; if (off()) { it.return(); return null; } continue; }   // (it waits for work beside the page: beside.js)
+    await (opts.soon?.slice ? turn() : new Promise((f) => requestAnimationFrame(f))); if (off()) { it.return(); return null; }
   }
 }
 
@@ -128,6 +130,7 @@ function* mountSteps(host, sceneDef, opts = {}) {
   const eras = Array.isArray(sceneDef.eras) && sceneDef.eras.length ? sceneDef.eras.slice() : null;
   const era = eras ? (eras.includes(opts.era) ? opts.era : eras[0]) : undefined;
   let first = null;
+  // ctx.soon: made in slices, so build() may `yield` a promise and is called again once it is kept (beside.js)
   // ctx.opened(): the first picture is on the screen (`calm` ms ago). Until then only what is in it is made: on a slow phone every helper's own clock (1 s, 3 s) runs out
   // under the loading bar, and what is for later stood in the card's queue before the first picture (3 of 20 s, 26 Dec 2026)
   let shownAt = 0, held = false; const opened = (calm = 0) => { if (first && !first.done) return false; shownAt ||= performance.now(); return performance.now() - shownAt >= calm; };
@@ -136,8 +139,8 @@ function* mountSteps(host, sceneDef, opts = {}) {
   let warm = null;   // ctx.warm(object): a promise, kept once a part made later has its shaders (show it then, and nothing stops)
   const own = sharedState(sceneDef.shared); own.claim();   // (shared-state.js)
   let place, made = false;
-  try { place = sceneDef.build({ later, opened, shown, hurry, claim: () => own.claim(), warm: (o, soon) => (warm ? warm.ahead(o, soon) : Promise.resolve()), scene, camera, col, rng, noise2, fbm, STILL, renderer, era, lights: { hemi, back, key } });
-    if (typeof place?.next === 'function') { const it = place; for (;;) { own.claim(); const r = it.next(); if (r.done) { place = r.value; break; } yield; } } made = true;
+  try { place = sceneDef.build({ soon: !!opts.soon, later, opened, shown, hurry, claim: () => own.claim(), warm: (o, soon) => (warm ? warm.ahead(o, soon) : Promise.resolve()), scene, camera, col, rng, noise2, fbm, STILL, renderer, era, lights: { hemi, back, key } });
+    if (typeof place?.next === 'function') { const it = place; for (;;) { own.claim(); const r = it.next(); if (r.done) { place = r.value; break; } yield r.value; } } made = true;
   } finally { if (!made) { own.release(); renderer.dispose(); renderer.forceContextLoss(); cv.remove(); } }
   skyDist.value = sceneSkyRadius(scene) * 0.98;   // a scene's own depth-writing sky sphere: the bodies just in front of it
   const camBase = place.camera.pos, lookBase = place.camera.look; camera.fov = place.camera.fov || 42;

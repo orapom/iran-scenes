@@ -2,6 +2,12 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-26: opens in half the time on a phone, the picture the same
+- **Changed:** the 31 drawn sheets of the walls and floors are made by workers beside the page (`sheets.js`, `src/beside.js`); the outline of the north street, the mall and the market and its box, which was made anew for every point asked about (2 s of the build), is made once (`ring` in `layout.js`); streets, goods and people are made in steps.
+- **Measured** (emulated phone, processor slowed four times): first picture 18.3-19.8 to 8.1-10.7 s, longest stop 1.2-1.4 to 0.35-0.46 s, none over half a second. The second visit is not faster than the first: 8 to 16 of the 31 sheets come from the device, the rest is quicker drawn than read.
+- **Checked:** all shapes and pictures of both states equal by checksum (one felt sheet varies by itself from run to run); nine views, computer by day and phone by night, equal within the noise of water, grain and light. Nothing new was built, so no review.
+- **Left:** as below, without the two long steps.
+
 ## 2026-12-26: the build in steps, the picture the same
 - **Changed:** the houses round the bazaar, the squares, the mosques and the malls are made one after another with a stop between (`blocks.js`, `kazerun-bazaar.js`), so that the page goes on while it opens: longest step 13.2 to 1.8 s with the processor slowed six times (the emulated phone).
 - **Checked:** all shapes of both states equal by checksum; four views on a phone equal. Nothing new was built, so no review: Codex not asked.

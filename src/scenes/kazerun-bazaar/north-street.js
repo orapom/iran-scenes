@@ -4,7 +4,7 @@
 import { Group, ShapeUtils, Vector2 } from 'three';
 import { Bufs } from './geo.js';
 import { mats } from './mats.js';
-import { STREETS, LANES, ALLEYS, distTo } from './layout.js';
+import { STREETS, LANES, ALLEYS, distTo, ring } from './layout.js';
 import { rng } from '../../tex.js';
 import { park } from './fleet.js';
 import { COLS } from './car.js';
@@ -21,7 +21,7 @@ export const meta = {
 const FRAME = en([[-111, 183], [-98, 185], [-100, 197], [-113, 195]]);   // the concrete frame behind the corner building
 const MOUTH = en([[-74.4, 173], [-66, 165.5], [-61, 173.2], [-67.1, 179.4], [-80, 193.4], [-86, 200], [-92, 194], [-82.5, 182.5], [-75.8, 175.2]]);   // the alley between the two buildings
 const isIn = (P, x, z) => { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const a = P[i], b = P[j]; if ((a[1] > z) !== (b[1] > z) && x < ((b[0] - a[0]) * (z - a[1])) / (b[1] - a[1]) + a[0]) c = !c; } return c; };
-export const inNorth = (x, z, pad = 0) => [BB, GG, YARD, MOUTH, FRAME].some((P) => isIn(P, x, z) || (pad && distTo([...P, P[0]], x, z) < pad));
+export const inNorth = (x, z, pad = 0) => [BB, GG, YARD, MOUTH, FRAME].some((P) => isIn(P, x, z) || (pad && distTo(ring(P), x, z) < pad));
 const NS = STREETS.find((s) => s.id === 'shohada-north');
 const clear = (x, z, r) => !LANES.some((l) => distTo(l.pts, x, z) < l.w / 2 + r) && !ALLEYS.some((l) => distTo(l.pts, x, z) < l.w / 2 + r) && !STREETS.some((s) => s !== NS && distTo(s.pts, x, z) < s.w / 2 + r - 1);
 export const northPosts = [];

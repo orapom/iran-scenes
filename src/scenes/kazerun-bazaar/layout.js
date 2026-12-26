@@ -115,6 +115,7 @@ const seg2 = (px, pz, a, b) => {
   return Math.hypot(px - a[0] - dx * t, pz - a[1] - dz * t);
 };
 const bb = (pts) => (pts.bb ||= [Math.min(...pts.map((p) => p[0])), Math.min(...pts.map((p) => p[1])), Math.max(...pts.map((p) => p[0])), Math.max(...pts.map((p) => p[1]))]);
+export const ring = (poly) => (poly.ring ||= [...poly, poly[0]]);   // an outline closed, made once (made anew for every point it was half the time the town took)
 export const distTo = (pts, x, z) => { const q = bb(pts), X = Math.max(q[0] - x, 0, x - q[2]), Z = Math.max(q[1] - z, 0, z - q[3]); if (X > 14 || Z > 14) return Math.max(X, Z); let d = 1e9; for (let i = 1; i < pts.length; i++) d = Math.min(d, seg2(x, z, pts[i - 1], pts[i])); return d; };
 export const inside = (poly, x, z) => {
   let c = false;
