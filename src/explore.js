@@ -533,11 +533,11 @@ export function explorer(ctx, cfg) {
 
   const api = {
     get active() { return state !== 'off'; }, get fly() { return fly; }, get state() { return starting ? 'starting' : state; }, get camera() { return camera; }, get level() { return cur.id; },
-    levels: LV, get waiting() { return wait.on; },   // the floors, the first one first: levels.find((l) => l.id === 'roof').stale(); waiting: on the way to a place not there yet
+    levels: LV, get waiting() { return wait.on || !!wish; },   // the floors, the first one first: levels.find((l) => l.id === 'roof').stale(); waiting: on the way to a place not there yet
     onchange: null, moved: false,   // moved: taken over from another view (stay), nothing eases in
     enter, exit, start, prepare, quit, toggle() { if (starting) stopStart(); else if (state === 'on') exit(); else start(); },
     setFly(b) {
-      if (state !== 'on' || fly === !!b) return;
+      if (state !== 'on' || fly === !!b) return; unwish();
       const need = () => (MANY || large(LV[0])) && unmade(pos.x, pos.z, pos.y + 0.2, () => true);
       if (!b && !wait.on && need()) {   // landing on a floor without its grid: it is made in slices first, while one hovers
         wait.hold(null, function* (over) { for (let l; !over() && (l = need());) while (!round(l, pos.x, pos.z, 10)) yield; }, () => { requestAnimationFrame(() => api.setFly(false)); return true; }); return;
@@ -617,16 +617,18 @@ export function explorer(ctx, cfg) {
   // a jump (the site map's click): fly in an arc to (x, z), turning to (y, p); y high above the ground there: fly mode
   // (on the floor `level` when given, else the one nearest below p's height; with no height, the first floor)
   function goto(p, y = yaw, pt = 0, o = {}) {
-    claim(); noFloor = 0;
+    claim(); unwish(); noFloor = 0;
     if (typeof o === 'string') o = { level: o }; o = o || {};
     if (state !== 'on') enter();
     if (state !== 'on' || !G) return false;
     const L = LV.find((l) => l.id === o.level), ask = asked(cfg, [p[0], p[1] ?? null, p[2]], o.level);
+    const go = (cut) => state === 'on' && jump(p, y, pt, { ...o, cut }), need = () => (L && isReady(L) ? lacks(L, p[0], p[2]) && L : MANY && p[1] != null ? unmade(p[0], p[2], p[1] + 1, () => true) : large(first()) && lacks(first(), p[0], p[2]) && first());
+    const longer = (waits) => ({ waits, unseen: ctx.unseen, press: ctx.press, haste: (b) => ctx.renderer.getContext().__waits?.hurry(b, 'jump'), wish: () => (waits() || mayCome(p[0], p[2])) && wished(p, need, waits, go) });
     if (!ask && !(L && isReady(L) && !there(L))) {
-      wait.stop(); const need = () => (L && isReady(L) ? lacks(L, p[0], p[2]) && L : MANY && p[1] != null ? unmade(p[0], p[2], p[1] + 1, () => true) : large(first()) && lacks(first(), p[0], p[2]) && first());
-      if (!need()) return jump(p, y, pt, o);
+      wait.stop();
+      if (!need()) { if (jump(p, y, pt, o)) return true; if (!longer(need).wish()) { wait.failed(); return false; } return true; }
       keys.clear(); vel.set(0, 0, 0); push = 0; lift = 0;   // a floor's grid is missing: made in slices, a moment later one is on the way
-      wait.hold(null, function* (over) { for (let l; !over() && (l = need());) while (!round(l, p[0], p[2], 10)) yield; }, (cut) => state === 'on' && jump(p, y, pt, { ...o, cut }));
+      wait.hold(null, function* (over) { for (let l; !over() && (l = need());) while (!round(l, p[0], p[2], 10)) yield; }, go, longer(need));
       return true;
     }
     // still being fetched or built: the picture is veiled until it is there (explore-wait.js)
@@ -635,16 +637,30 @@ export function explorer(ctx, cfg) {
       while (L && !isReady(L) && !over()) yield;
       if (L && isReady(L)) while ((lacks(L, p[0], p[2]) || old(L)) && !round(L, p[0], p[2], 10)) yield;
       for (let l; !over() && (l = unmade(p[0], p[2], p[1] ?? Infinity, () => true));) while (!round(l, p[0], p[2], 10)) yield;
-      if (ctx.warm && !over()) { let ok = false; const t0 = performance.now(); ctx.warm(scene, true).then(() => { ok = true; }); while (!ok && performance.now() - t0 < 4000) yield; }
-    }, (cut) => state === 'on' && jump(p, y, pt, { ...o, cut }));
+      if (ctx.warm && !over() && ctx.unseen?.() == null) { let ok = false; const t0 = performance.now(), w = ctx.warm(scene, true); w.then(() => { ok = true; }); try { while (!ok && performance.now() - t0 < 4000) yield; } finally { w.drop?.(); } }   // (nobody waits any longer: what is left is made at leisure, not in a hurry for half a minute after. On a phone the shaders of the picture THERE are waited for instead, once one is there: explore-wait.js)
+    }, go, longer(() => (L && !isReady(L)) || need()));
     return true;
   }
+  // A place whose floor has not come within the wait stays wished for: the veil goes, a small sign says that it is coming, and as soon as there is a floor
+  // one is on the way there. The visitor's own step, another jump, the sign's button, Esc or flying ends it; so do WISH seconds.
+  const WISH = 180000;
+  let wish = null;
+  const unwish = () => { if (!wish) return false; wish = null; wait.sign(null); if (state === 'on' && !fly && !Number.isFinite(hAt(pos.x, pos.z))) noFloor = performance.now(); return true; };
+  function wished(p, need, waits, go) { wish = { p, need, waits, go, t: performance.now(), tried: performance.now() }; wait.sign(unwish); return true; }
+  // is there still something to come at (x, z)? A floor that is a function of its own (`terrain`) may have an answer later; a grid that is there has none.
+  const mayCome = (x, z) => LV.some((l) => (isReady(l) ? !!l.terrain : true) && inside(l.bounds, x, z));
+  function seek() {   // true when it has used this picture's share of work
+    const w = wish, now = performance.now(); if (now - w.t > WISH) { unwish(); wait.failed(); return false; }
+    if (w.waits()) { const l = w.need(); if (!l) return false; if (!round(l, w.p[0], w.p[2], 8)) return true; if (w.waits()) return true; w.tried = 0; }
+    if (now - w.tried < 500) return false; w.tried = now;
+    if (w.go()) { wish = null; wait.sign(null); } else if (!mayCome(w.p[0], w.p[2])) { unwish(); wait.failed(); } return true;
+  }
   function jump(p, y, pt, o) {
-    let [x, yy, z] = p;
+    let [x, yy, z] = p; const c0 = cur;
     if (MANY) use(LV.find((l) => l.id === o.level && isReady(l)) || (yy == null ? first() : levelBelow(x, z, yy)));
     let h = hAt(x, z);
     const wantFly = o.fly ?? (yy != null && Number.isFinite(h) && yy - h > EYE + 2.5);
-    if (!wantFly && (!Number.isFinite(h) || !free(x, z, h) || walled(x, z))) { const f = nearestFree(x, z); if (!f) return false; [x, z] = f; h = hAt(x, z); }
+    if (!wantFly && (!Number.isFinite(h) || !free(x, z, h) || walled(x, z))) { const f = nearestFree(x, z); if (!f) { cur = c0; G = c0.G; return false; } [x, z] = f; h = hAt(x, z); }
     if (!Number.isFinite(h)) h = yy ?? pos.y - EYE;   // (a floor may answer nothing at all: the place must not become no number for good)
     const to = new Vector3(x, wantFly ? Math.min(FLY_MAX, yy) : h + EYE, z);
     let dy = (y - yaw) % TAU; if (dy > Math.PI) dy -= TAU; if (dy < -Math.PI) dy += TAU;
@@ -684,7 +700,7 @@ export function explorer(ctx, cfg) {
   }
   function exit() {
     if (state !== 'on') return;
-    glide = null; noEdge(); wait.stop();
+    glide = null; noEdge(); wait.stop(); unwish();
     state = 'leaving'; keys.clear(); stick.on = false; looks.clear(); pinch = null;
     pad.hidden = true; hint.classList.remove('xp-show');
     removeEventListener('keydown', onKey, true); removeEventListener('keyup', onKey, true); removeEventListener('blur', onBlur);
@@ -764,7 +780,7 @@ export function explorer(ctx, cfg) {
     e.preventDefault();
     if (e.type === 'keyup') { keys.delete(e.code); return; }
     if (!e.repeat) {
-      if (e.code === 'Escape') { if (!wait.stop()) exit(); return; }
+      if (e.code === 'Escape') { if (!wait.stop() && !unwish()) exit(); return; }
       if (wait.on) return;
       if (e.code === 'KeyC' && !fly && below) { goDown(); return; }
       if (e.code === 'KeyF') { api.setFly(!fly); return; }
@@ -837,10 +853,11 @@ export function explorer(ctx, cfg) {
     enterT += dt; if (making) lookOn();
     if (glide) return glideStep(dt, cam);
     for (const l of LV) isReady(l); if (remade && !wait.on) { settle(); if (glide) return glideStep(dt, cam); }
-    if (noFloor && !wait.on) awaited();
+    if (noFloor && !wait.on && !wish) awaited();
     if (wanted && (wanted.G || !isReady(wanted))) wanted = null;
     const next = wait.on ? 0 : patchDue(dt), busy = wanted || LV.find((l) => l.job) || LV.find(old); checkT += dt; soonT += dt;
-    if (next) round(due, pos.x + MathUtils.clamp(vel.x * 1.5, -9, 9), pos.z + MathUtils.clamp(vel.z * 1.5, -9, 9), 8, 3, next);
+    if (wish && !wait.on && seek()) { /* the floor one waits for goes first */ }
+    else if (next) round(due, pos.x + MathUtils.clamp(vel.x * 1.5, -9, 9), pos.z + MathUtils.clamp(vel.z * 1.5, -9, 9), 8, 3, next);
     else if (busy && busy === wanted && large(busy)) { if (round(busy, pos.x, pos.z, 8) && fly) seeAround(); }
     else if (busy) { if (work(busy, busy === wanted ? 8 : 4) && fly) seeAround(); }   // parts that came or changed are read a bit each frame
     else if (checkT > 2) { checkT = 0; if (signature() !== G.sig) work(cur, 4); else if (!fly && shownLater(cur)) readLater(cur); }
@@ -855,6 +872,7 @@ export function explorer(ctx, cfg) {
     if (keys.has('KeyE') || keys.has('Space') || keys.has('PageUp')) u += 1; if (keys.has('KeyQ') || keys.has('KeyC') || keys.has('PageDown')) u -= 1;
     if (wait.on) { f = s = u = push = 0; }
     else if (stick.on) { const m = Math.hypot(stick.dx, stick.dy), g = m < 0.12 ? 0 : (m - 0.12) / 0.88 / m; f -= stick.dy * g; s += stick.dx * g; }
+    if (wish && (f || s || u || push)) unwish();   // (the visitor goes their own way)
     const l = Math.hypot(f, s); if (l > 1) { f /= l; s /= l; }
     const speed = (fly ? cfg.fly?.speed ?? 11 : 2.1) * (run ? 2.6 : stick.on && Math.hypot(stick.dx, stick.dy) > 0.97 ? 1.7 : 1);
     fwd.set(-Math.sin(yaw), 0, -Math.cos(yaw)); side.set(-fwd.z, 0, fwd.x);
@@ -951,6 +969,7 @@ function addStyle() {
 .xp-veil>small{opacity:.75;font-size:14px}.xp-veil button{margin-top:14px;padding:8px 20px;border:1px solid rgba(236,230,216,.35);border-radius:999px;background:none;color:inherit;font:inherit;font-size:14px;cursor:pointer}
 .xp-veil button small{opacity:.75;font-size:12px}
 .xp-edge small{display:block;font-size:11px;opacity:.8}.xp-edge[hidden]{display:none}
+.xp-soon{z-index:2;white-space:normal;width:max-content;max-width:min(88vw,440px)}
 @media (max-width:600px){.xp-edge{bottom:150px}}
 @media (max-width:600px){.xp-hint{font-size:13px;padding:10px 14px;bottom:96px}}
 @media (prefers-reduced-motion:reduce){.xp-hint,.xp-stick i{transition:none}}`;

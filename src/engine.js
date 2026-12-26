@@ -139,7 +139,7 @@ function* mountSteps(host, sceneDef, opts = {}) {
   let warm = null;   // ctx.warm(object): a promise, kept once a part made later has its shaders (show it then, and nothing stops)
   const own = sharedState(sceneDef.shared); own.claim();   // (shared-state.js)
   let place, made = false;
-  try { place = sceneDef.build({ soon: !!opts.soon, later, opened, shown, hurry, claim: () => own.claim(), warm: (o, soon) => (warm ? warm.ahead(o, soon) : Promise.resolve()), scene, camera, col, rng, noise2, fbm, STILL, renderer, era, lights: { hemi, back, key } });
+  try { place = sceneDef.build({ soon: !!opts.soon, later, opened, shown, hurry, claim: () => own.claim(), unseen: () => (fit?.hold.on ? fit.hold.last + (warm?.needed() || 0) : null), press: () => warm?.press(), warm: (o, soon) => (warm ? warm.ahead(o, soon) : Promise.resolve()), scene, camera, col, rng, noise2, fbm, STILL, renderer, era, lights: { hemi, back, key } });
     if (typeof place?.next === 'function') { const it = place; for (;;) { own.claim(); const r = it.next(); if (r.done) { place = r.value; break; } yield r.value; } } made = true;
   } finally { if (!made) { own.release(); renderer.dispose(); renderer.forceContextLoss(); cv.remove(); } }
   skyDist.value = sceneSkyRadius(scene) * 0.98;   // a scene's own depth-writing sky sphere: the bodies just in front of it

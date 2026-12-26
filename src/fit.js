@@ -24,7 +24,7 @@ const SHARE = 14;   // ms of handing pictures over in one frame; what needs more
 class Unready extends Error {}
 export function holdBack(renderer) {
   const gl = renderer.getContext(), par = gl.getExtension('KHR_parallel_shader_compile'), draw = renderer.renderBufferDirect, ask = gl.getProgramParameter; if (!par) return { on: false, held: 0 };
-  const wait = new Unready('not ready'), me = { on: false, held: 0, now: 0 }; let may = false;
+  const wait = new Unready('not ready'), me = { on: false, held: 0, now: 0, last: 0 }; let may = false;
   gl.getProgramParameter = function (p, k) { if (may && k === gl.ACTIVE_UNIFORMS && !ask.call(gl, p, par.COMPLETION_STATUS_KHR)) { gl.__waits?.want(p); throw wait; } return ask.call(gl, p, k); };
   renderer.renderBufferDirect = function (camera, scene, geometry, material, object, group) {
     if (!me.on || renderer.getRenderTarget() !== null) return draw.call(this, camera, scene, geometry, material, object, group);
@@ -60,5 +60,5 @@ export function depthOnly(renderer, scene = null) {
 export function fitFor(renderer, scene, opts = {}) {
   const phone = isPhone(opts); depthOnly(renderer, phone ? scene : null); if (!phone) return null;
   const pics = pictures(renderer, { free: !!opts.free }), hold = holdBack(renderer), nums = opts.free ? arrays(renderer, scene) : null, data = opts.free ? numbers(renderer, scene) : null; let n = 0; hold.pics = pics;
-  return { pics, hold, nums, data, size: sizes(), frame() { if (++n === 4) hold.on = true; hold.now = 0; pics?.fresh(); pics?.step(); pics?.tidy(); nums?.step(); data?.step(); }, dispose() { pics?.dispose(); nums?.dispose(); data?.dispose(); } };
+  return { pics, hold, nums, data, size: sizes(), frame() { if (++n === 4) hold.on = true; hold.last = hold.now; hold.now = 0; pics?.fresh(); pics?.step(); pics?.tidy(); nums?.step(); data?.step(); }, dispose() { pics?.dispose(); nums?.dispose(); data?.dispose(); } };
 }

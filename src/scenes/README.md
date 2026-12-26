@@ -187,7 +187,9 @@ return { camera, flock, update, applyColors,
   `[x, y or null, z]`, level a floor's id or null) or `{ ready: promise, fa, en }` with words of your own; return nothing for a place that is there. It is
   asked by `goto()` (so by the site map's click), by stepping in (`start()`, `?explore=1`) and by a change of era. A jump then waits: after a
   quarter of a second the picture is veiled behind a line that says so; when the promise is kept, the floor `ready` and its grid and the shaders are made,
-  one is there. Esc, the button or another jump give it up; after `arriveMax` seconds (20) one goes there with what there is; a promise that fails (or
+  one is there. Esc, the button or another jump give it up; after `arriveMax` seconds (20) one goes there with what there is.
+  Since 27 Dec 2026: if the FLOOR is still missing then, the wish is kept: the veil goes, a small sign says that the place is on its way, and one goes there as soon as there is a floor (at most 3 minutes; the visitor's own
+  step, Esc, the sign or another jump end it); and on a phone the veil stays until the picture there is whole (10 s at most), parts waiting hidden for `ctx.warm(part, true)` too, instead of 4 s for every shader of the scene. A promise that fails (or
   gives `false`) leaves one where one was and says so. Stepping in and a change of era go on showing the old picture meanwhile; the
   new era's `update()` is then called with the camera at the visitor's place, so what you build as one comes near gets built. Fetch in the hook itself
   or in `update()`. `view.explore.waiting` is true during a jump's wait. Check for both: `node tools/check-explore-late.mjs`.
