@@ -16,7 +16,7 @@ const mid = at ? at.split(',').map(Number) : [(lo[0] + hi[0]) / 2, (lo[1] + hi[1
 const b = await chromium.launch({ channel: 'chrome', headless: true, args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'] });
 try {
   const p = await b.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: 2 });
-  await p.goto(`${base}/${id}/?debug=1&theme=day&time=12:00${era && '&era=' + era}`, { timeout: 120000 }); await p.waitForFunction(() => window.__view, null, { timeout: 180000 }); await p.waitForTimeout(3000);
+  await p.goto(`${base}/${id}/?debug=1&theme=day&time=12:00${era && '&era=' + era}`, { timeout: 120000 }); await p.waitForFunction(() => window.__view && (!window.__ld || window.__ld.stage === 'done'), null, { timeout: 180000 }); await p.waitForTimeout(3000);
   const r = await p.evaluate(({ N, unit, mid, span, W, H, top, hide, areas }) => {
     const v = window.__view, { scene, renderer } = v; v.frame(); let hid = 0, cam = null; const re = hide && new RegExp(hide, 'i');
     scene.traverse((o) => { if (o.isDirectionalLight && o.shadow) cam ||= o.shadow.camera; if (re && [o.name, o.userData?.k, o.userData?.kind].some((q) => q && re.test(q))) { o.visible = false; hid++; } });

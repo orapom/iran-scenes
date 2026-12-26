@@ -14,6 +14,7 @@
 //   A place whose inside is built some seconds after the start reads too slow in the default 4 frames, 1.5 s in: --frames 60 or more.
 //   SHOT_TIMEOUT: seconds to wait for the scene (default 90), and then for its late parts (src/lib/ready.js); "ready": false
 //   and "pending" in what is printed: these had not come by then, and are missing in the picture.
+//   "black": true and exit code 3: nothing was drawn; never judge or publish by such a picture.
 // Needs Playwright and Chrome: npm i --no-save playwright   (not a dependency of the site build)
 let chromium;
 try { ({ chromium } = await import('playwright')); } catch {
@@ -37,6 +38,8 @@ const u = new URL(url); if (!u.searchParams.has('debug')) u.searchParams.set('de
 await page.goto(u.href.replace(/%3A/g, ':'));
 await page.waitForFunction(() => window.__view, null, { timeout: (Number(process.env.SHOT_TIMEOUT) || 90) * 1000 });
 const startup = Date.now() - t0;
+// (window.__view is there before the first picture: until the loading bar goes, nothing is drawn on the screen and a picture taken by hand is black)
+await page.waitForFunction(() => !window.__ld || window.__ld.stage === 'done', null, { timeout: (Number(process.env.SHOT_TIMEOUT) || 90) * 1000 });
 await page.waitForTimeout(1500);
 let stood = null;
 if (at) {
@@ -62,11 +65,14 @@ const res = await page.evaluate(async ({ frames, shoot, k4, zoomN, gpu }) => {
     t.sort((a, b) => a - b); if (t.length) gpuMs = { min: +t[0].toFixed(2), median: +t[t.length >> 1].toFixed(2) };
   }
   v.frame(); const c = document.querySelector('canvas.scene3d');
-  return { ms, url: c.toDataURL('image/jpeg', k4 ? 0.95 : 0.9), w: c.width, h: c.height, gpuMs, calls: R?.info.render.calls, tris: R?.info.render.triangles };
+  const url = c.toDataURL('image/jpeg', k4 ? 0.95 : 0.9), k = document.createElement('canvas'); k.width = 48; k.height = 30;
+  const g = k.getContext('2d'); g.drawImage(c, 0, 0, 48, 30); const black = !g.getImageData(0, 0, 48, 30).data.some((x, i) => i % 4 < 3 && x > 8);   // (the darkest night still has its moon, lamps or sky)
+  return { ms, url, black, w: c.width, h: c.height, gpuMs, calls: R?.info.render.calls, tris: R?.info.render.triangles };
 }, { frames, shoot, k4, zoomN, gpu });
 const fs = await import('node:fs'), { loadavg } = await import('node:os');
 const path = await import('node:path');
 fs.mkdirSync(path.dirname(path.resolve(out)), { recursive: true });
 fs.writeFileSync(out, Buffer.from(res.url.split(',')[1], 'base64'));
-console.log(JSON.stringify({ out, size: [res.w, res.h], frameMs: +res.ms.toFixed(2), startupMs: startup, ...(stood ? { at: stood } : {}), ready: !late.length, ...(late.length ? { pending: late } : {}), ...(gpu ? { gpuMs: res.gpuMs } : {}), calls: res.calls, tris: res.tris, load: +loadavg()[0].toFixed(1), errors }));
+console.log(JSON.stringify({ out, size: [res.w, res.h], frameMs: +res.ms.toFixed(2), startupMs: startup, ...(stood ? { at: stood } : {}), ready: !late.length, ...(late.length ? { pending: late } : {}), ...(gpu ? { gpuMs: res.gpuMs } : {}), calls: res.calls, tris: res.tris, ...(res.black ? { black: true } : {}), load: +loadavg()[0].toFixed(1), errors }));
+if (res.black) { console.error('shot.mjs: the picture is BLACK'); process.exitCode = 3; }
 await browser.close();

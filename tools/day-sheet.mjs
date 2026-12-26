@@ -10,7 +10,7 @@ const b = await chromium.launch({ channel: 'chrome', headless: true, args: ['--u
 for (const base of bases) {
   const p = await b.newPage({ ...(mobile ? { viewport: { width: 375, height: 812 }, isMobile: true, hasTouch: true } : { viewport: { width: 1280, height: 800 } }), deviceScaleFactor: mobile ? 2 : 1 }), err = [];
   p.on('pageerror', (e) => err.push(String(e))); p.on('console', (m) => { if (m.type() === 'error' && !/favicon/.test(m.location().url)) err.push(m.text().slice(0, 200)); });
-  await p.goto(`${base}/${id}/?debug=1&date=${date}&time=12:00${era ? '&era=' + era : ''}`); await p.waitForFunction(() => window.__view && window.__clock, null, { timeout: 180000 }); await p.waitForTimeout(3000); await p.evaluate(() => Promise.race([window.__view.ready, new Promise((r) => setTimeout(r, 40000))]));
+  await p.goto(`${base}/${id}/?debug=1&date=${date}&time=12:00${era ? '&era=' + era : ''}`); await p.waitForFunction(() => window.__view && window.__clock && (!window.__ld || window.__ld.stage === 'done'), null, { timeout: 180000 }); await p.waitForTimeout(3000); await p.evaluate(() => Promise.race([window.__view.ready, new Promise((r) => setTimeout(r, 40000))]));
   if (at.length > 1) { await p.evaluate(async ([x, y, z, a, q]) => { const e = window.__view.explore, R = Math.PI / 180; await e.start(); e.goto([x, y, z], a * R, q * R); }, at); await p.waitForTimeout(6000); }
   const r = await p.evaluate(async ({ hours, north }) => {
     const v = window.__view, out = [], w = (ms) => new Promise((f) => setTimeout(f, ms)), hhmm = (h) => `${String(Math.floor(h)).padStart(2, '0')}:${String(Math.round(h % 1 * 60)).padStart(2, '0')}`;
