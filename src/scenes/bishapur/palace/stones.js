@@ -9,6 +9,7 @@ import { coatEdge } from './masonry.js';
 import { skyAt } from './shade.js';
 import { fbm } from '../site.js';
 import { mulberry, toWorld, PF } from './plan.js';
+import { slice, spent } from '../share.js';
 
 export const meta = {
   id: 'bishapur/palace-stones', name: { fa: 'سنگ‌های نمای دیوارهای کاخ', en: 'Palace: the walls\' facing stones' },
@@ -143,7 +144,7 @@ export function palaceStones(faces, tops, arches, mat) {
       if (P.g?.parent) { P.g.visible = d < SHOW; P.near.visible = d < CLOSE; P.mid.visible = d >= CLOSE && d < MID; P.far.visible = d >= MID; } else if (d < bd && P !== job?.P) { bd = d; best = P; }
     }
     if (!job && best) job = { P: best, it: make(best) };
-    if (job) { const t = performance.now(); let r; do r = job.it.next(); while (!r.done && performance.now() - t < 7); if (r.done) { job = null; changed = true; } }   // (what is laid stays: a patch begun is finished, then the nearest)
+    const ms = job ? slice(7) : 0; if (ms) { const t = performance.now(); let r; do r = job.it.next(); while (!r.done && performance.now() - t < ms); spent(t); if (r.done) { job = null; changed = true; } }   // (what is laid stays: a patch begun is finished, then the nearest)
     last = best || job; return changed || !!job;
   };
   G.userData.stats = () => { let n = 0, t = 0, b = 0; for (const P of all) if (P.g?.parent) { b++; for (const m of P.near.children) n += m.count; for (const m of (P.near.visible ? P.near : P.mid.visible ? P.mid : P.far).children) { if (P.g.visible) t += m.count * (m.geometry.index ? m.geometry.index.count : m.geometry.attributes.position.count) / 3; } } return { patches: all.length, built: b, stones: n, shownTris: Math.round(t), busy: !!last }; };

@@ -15,6 +15,8 @@ export class SetView {
     this.views = shapes.map(() => null); this.weights = shapes.map((s) => tris(s.g));
   }
   levels(shapes) { this.shapes = shapes; this.views.length = shapes.length; for (let l = 1; l < shapes.length; l++) this.views[l] ??= null; this.weights = shapes.map((s) => tris(s.g)); this.dirty = true; this.wait = 0; }
+  // all copies laid out anew (./patches.js): sc, their sizes
+  anew(mats, cols, cells, sc) { const n = cells.length; Object.assign(this, { mats, cols, cells, sc, lv: this.lv?.length === sc.length ? this.lv : new Int8Array(sc.length), laid: new Int8Array(n).fill(-1), need: new Int8Array(n), slack: new Float32Array(n), cost: new Float64Array(n), hid: null, hidRun: null, box: [], dirty: true, wait: 0, cone: null, turn: (this.turn || 0) + 1 }); this.edits++; }
   changed(i) { this.edits++; if (this.hid) this.hid[i] = 0; this.dirty = true; this.laid[i] = -2; if (!this.sc) return; const { a, n } = this.cells[i], A = this.mats; for (let j = a, o = a * 16; j < a + n; j++, o += 16) this.sc[j] = scaleOf(A, o); }   // (a cell planted anew: laid down with the next ones, a few pictures later)
   // the sizes of the copies, worked out when they are first asked for
   sizes() { if (this.sc) return this.sc; const { mats: A } = this, n = A.length / 16, r = (this.sc = new Float32Array(n)); this.lv = new Int8Array(n); for (let i = 0, o = 0; i < n; i++, o += 16) r[i] = scaleOf(A, o); return r; }
@@ -94,7 +96,7 @@ export class SetView {
     for (let i = 0; i < cells.length; i++) {
       const c = cells[i]; if (!c.n || c.on === false || c.n * this.weights[0] < 150) continue; ball.center.set(c.x, c.y, c.z); ball.radius = c.r; if (!frame.intersectsSphere(ball)) continue; let b = this.box[i];
       if (!b || b.e !== this.edits) { b = this.box[i] = [1e9, 1e9, 1e9, -1e9, -1e9, -1e9]; b.e = this.edits; for (let j = c.a, o = j * 16 + 12; j < c.a + c.n; j++, o += 16) { const s = sc[j] * r * 1.1; if (s) for (let k = 0; k < 3; k++) { const x = A[o + k]; if (x - s < b[k]) b[k] = x - s; if (x + s > b[k + 3]) b[k + 3] = x + s; } } }
-      list.push({ view: this, i, box: b, q: null, hid: false });
+      list.push({ view: this, i, turn: this.turn, box: b, q: null, hid: false });
     }
   }
   room(l, n, views = this.views) {
@@ -122,7 +124,7 @@ async function makeShapes(g, soft) {
     const T = g.attributes, r = [T.position, T.normal, T.aT].every((a) => a?.array instanceof Float32Array && !a.isInterleavedBufferAttribute) ? await ask('thinBlades', { pos: T.position.array, nor: T.normal.array, aT: T.aT.array, I: g.index ? g.index.array : null, ks: [1, 2, 4, 8] }) : null; let last = tris(g);
     for (const [i, t] of (r?.list || []).entries()) { const k = 1 << i, n = t.aT.length / 3; if (n < 4 || n > last * 0.75) continue; const q = new BufferGeometry(); for (const [name, a, s] of [['position', t.pos, 3], ['normal', t.nor, 3], ['aT', t.aT, 1]]) q.setAttribute(name, new BufferAttribute(a, s)); out.push({ g: q, size: Math.max(t.bend, k > 1 ? t.wide * k : 0) / soft }); last = n; } return out; }
   if (!g.boundingBox) g.computeBoundingBox(); const e = g.boundingBox.getSize(v).length(), A = {}; for (const [k, a] of Object.entries(g.attributes)) { if (!(a.array instanceof Float32Array) || a.isInterleavedBufferAttribute) return out; A[k] = [a.array, a.itemSize]; }
-  if (!g.attributes.uv && !g.attributes.color && tris(g) <= 700) {   // (stones, clods: edges drawn together, shrink.js; not where the corners carry a shade that runs out, as under the shrubs)
+  if (!g.attributes.uv && (!g.attributes.color || g.userData.stone) && tris(g) <= 700) {   // (stones, clods: edges drawn together, shrink.js; not where the corners carry a shade that runs out, as under the shrubs)
     const r = await ask('shrinkShape', { A, I: g.index ? g.index.array : null, parts: [0.5, 0.27, 0.14] }); let last = tris(g);
     for (const t of r?.list || []) { const n = t.index.length / 3; if (n > last * 0.75) continue; const q = new BufferGeometry(); for (const [k, [a, s]] of Object.entries(t.A)) q.setAttribute(k, new BufferAttribute(a, s)); q.setIndex(new BufferAttribute(t.index, 1)); out.push({ g: q, size: Math.max(t.stray * 1.2, e * 0.01) / soft }); last = n; }
     return out;

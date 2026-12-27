@@ -71,7 +71,7 @@ export function resting(renderer) {
   function answers() {   // asked for picture by picture; none is waited for
     const r = run, gl = renderer.getContext(); if (!r.depth || r.wait) return; if (!calm()) return; if (r.at < r.list.length) { r.wait = true; setTimeout(() => { r.wait = false; if (!r.dead && !dead) boxes(r); }); return; }
     r.seen ??= 0; for (; r.seen < r.list.length; r.seen++) { const b = r.list[r.seen]; if (!b.q) continue; if (!gl.getQueryParameter(b.q, gl.QUERY_RESULT_AVAILABLE)) return; b.hid = !gl.getQueryParameter(b.q, gl.QUERY_RESULT); }
-    let n = 0; for (const b of r.list) { const w = b.view; if (w.hidRun !== r) { w.hidRun = r; w.hidAt = R.mask; w.hid = new Uint8Array(w.n ?? w.cells.length); } if (b.hid) { w.hid[b.i] = 1; n++; } }
+    let n = 0; for (const b of r.list) { const w = b.view; if (w.turn !== b.turn) continue; if (w.hidRun !== r) { w.hidRun = r; w.hidAt = R.mask; w.hid = new Uint8Array(w.n ?? w.cells.length); } if (b.hid) { w.hid[b.i] = 1; n++; } }
     R.found = [n, r.list.length]; hides = r.front; stop(); R.id++;
   }
   R.front = () => (hides || []).map(({ e }) => `${e.m.name || e.m.parent?.name} [${e.m.material.name || e.m.material.type}]`);   // (for looking into it)

@@ -4,6 +4,38 @@ One entry per round of work, newest first. Add the entry in the same commit as t
 Commit hashes are on `origin/main` (git log of `src/scenes/bishapur.js` and `src/scenes/bishapur/`). Times are local
 (+03:30), from the build logs.
 
+## 2026-12-27, morning: the valley no longer draws every stone in full (part "phone-light", pass 6)
+Begun from the first full run on a real phone (Mali card, the version of pass 5): 5 to 9 million triangles at three places of the valley, 12 to 16 pictures a second in the temple's SW corridor, a stop of 7.5 s from today to complete.
+- **Worse than before, told first** (`phone-weight.mjs --link 90`, four runs each by turns, means, live -> now):
+  - going in (the first moments of walking) 55 -> 42 pictures a second; first step 1.6 -> 2.1 s, in all four runs;
+  - first picture 8.6 -> 9.0 s; longest stop 1.11 -> 1.18 s; opening 56.0 -> 55.3 pictures a second;
+  - after the switch of state at the valley village one stood some 20 m too high, on the coarse land, until the valley had come: in one of four runs before, in all four now. Both come down to the right height by themselves;
+  - in one full run rain stopped the picture once for 7.4 s (live 0.15 s in the same run). Rain alone, twice each: longest stop 2.6 and 2.7 s live, 0.7 and 0.8 s now. The 7.4 s did not come again and its cause is not known.
+- **Why the valley drew millions:** its stones, brooms and trees are laid anew round the visitor every few steps, and `far/index.js` gave a set up after its eighth change: from then on every copy was drawn in full, seen or not. A test from a fresh page never walked that far, so pass 5 had measured 0.5 million.
+  Now such a set sorts its own copies by squares and hands them over whole (`far/patches.js`, new); stones and brooms have lighter forms.
+- **Script in every picture:** thousands of small sets that stand still had their place worked out anew each time (`far/gather.js`), and up to four parts built themselves in the same picture. Now one builds in each (`share.js`, new); the place one stands in does not queue.
+- **Today to complete:** the rooms of all blocks were built in one go for the solids. Now those round the visitor come first, the rest house by house (`city/complete.js`).
+- **Measured with the phone's own full run here** (phone size, processor slowed four times, once each, live -> now):
+
+| place | triangles | pictures a second (standing / turning / walking / looking up) | script a picture, ms |
+|---|---|---|---|
+| valley-cliff-band | 1,204,000 -> 457,000 | 30/53/59/60 -> 60/60/60/60 | 14.6 -> 7.8 |
+| valley-bridge | 5,070,000 -> 247,000 | 38/54/57/60 -> 60/55/59/60 | 13.5 -> 9.8 |
+| valley-way | 8,586,000 -> 611,000 | 20/26/28/31 -> 43/30/44/53 | 31.9 -> 21.5 |
+| temple-corridor-sw | 819,000 -> 754,000 | 14/15/17/20 -> 36/37/33/32 | 38.3 -> 18.3 |
+| nw-gate | 591,000 -> 574,000 | 33/21/31/33 -> 49/53/45/58 | 30.1 -> 18.1 |
+
+  Today to complete 24.8 -> 16.3 s, its longest stop 10.4 -> 1.6 s; flying 20 -> 43 pictures a second. In the corridor one stop rose from 0.27 to 0.58 s. Shapes on the card at the most 516 -> 532 MB, pictures 447 -> 448 MB: no gain.
+- **Kept from passes 4 and 5** (`phone-weight.mjs`, as above): walking 59.8 -> 59.8 pictures a second at 0.63 million triangles; jumps 26.9 -> 43.7; standing after them 35.2 -> 47.2.
+- **The 1.6 m one moves at the switch** is right: today's road goes over the stream on a hump of 1.7 m that 270 has not.
+- **The same picture? Not quite in the valley:** brooms and stones stand at other places than before. What a square held used to depend on the way one came to it; now each square has its own seed. So up to 4 % of the points differ there (valley-bridge 4.1 %, climb-foot 3.8 % on the phone; 2.5 to 4.0 % at three places on the desktop).
+  Elsewhere, 47 pairs beside live in both states, day and night: at most 0.55 %, but for the grass in the wind at the mosque's hall (5 %, looked at). Shapur Cave's page, 6 pairs: at most 0.004 %. No console errors.
+- **Switch of state** (`check-switch.mjs`): 33 of 34 right; the mosque's hall, going back to today, measured 1.93 m (1.9 allowed), because its ground queued. Mended, and that place and the baths measured again: 1.62 m. The other places were not run again after that mend.
+- **Not confirmed on a real phone.** Only a run at `/phone/` there can say what it gives.
+- **Reviewed by:** numbers and pictures beside the live version only; no blind review (a lightness pass). `SCORES.csv` has no new rows.
+- **Left, worst first:** (1) going in and the first step are slower than before, probably because the parts now take turns (not proved); (2) after landing from the flight the night, day and rain steps of the full run still draw 13 to 14 million triangles (live 16 to 17), not looked into; (3) one stands 20 m too high at the valley village until the valley has come;
+  (4) memory: pictures 448 MB and shapes 532 MB at the most, growing with every place visited.
+
 ## 2026-12-27, night: a jump no longer asks for every shader at once (part "phone-light", pass 5)
 - **Why jumps had become slow:** `world/world.js` asked in a hurry for all shaders of the cave, the valley and their parts, seen or not, and never let go: 88 in 30 s after a jump to the cave, at 4 to 16 pictures a second.
 - **Now only what is in the picture is waited for** (`inView()` in `world/world.js`); the rest is left out of the making ahead for 12 s, then comes one in 1.2 s, also while one stands (`far/rest.js`). The hurry ends after 9 s. Models of the cave outside the picture (statue, fragments) wait too.

@@ -1,6 +1,6 @@
 // The same shape set out in many small sets (the gorge's trees and shrubs: a few copies in each square, near and far ones shown by turns) costs a call to the graphics card for each: over a
 // thousand there. Here all sets of one shape and one material are drawn as one: each stays what it was, shows and hides itself as before, and only its copies are laid into a common buffer.
-import { InstancedMesh, Matrix4, Sphere } from 'three';
+import { InstancedMesh, Matrix4, Object3D, Sphere } from 'three';
 import { SetView, shapesOf } from './set-cells.js';
 
 const M = new Matrix4(), ball = new Sphere();
@@ -19,18 +19,29 @@ export class Gathered {
       this.cellsOf.push(mine);
     }
     const like = new InstancedMesh(g, L.material, 1); for (const k of ['name', 'castShadow', 'receiveShadow', 'renderOrder', 'customDepthMaterial']) if (L[k] !== undefined) like[k] = L[k]; like.layers.mask = L.layers.mask;
-    this.view = new SetView({ like, mats, cols, cells, shapes: [{ g, size: 0 }], root }); this.sets = sets; this.g = g; this.mat = L.material; this.mask = L.layers.mask; this.seen = sets.map((m) => [m.instanceMatrix.version, m.count, m.instanceColor?.version]); this.up = new Map();
-    for (const m of sets) { m.layers.mask = 0; m.dispose(); }      // (the sets themselves are drawn no more; walk, rays and parts find them as before)
+    this.view = new SetView({ like, mats, cols, cells, shapes: [{ g, size: 0 }], root }); this.sets = sets; this.g = g; this.mat = L.material; this.mask = L.layers.mask; this.seen = sets.map((m) => [m.instanceMatrix.version, m.count, m.instanceColor?.version]);
+    for (const P of new Set(sets.map((m) => m.parent))) if (P) Gathered.short(P);
+    this.on = new Uint8Array(sets.length); this.turn = 0; this.auto = sets.map((m) => m.matrixAutoUpdate);
+    for (const m of sets) { m.layers.mask = 0; m.matrixAutoUpdate = m.matrixWorldAutoUpdate = false; m.dispose(); }      // (where they stand is laid down here: 8,000 of them had their matrices worked out anew in every picture, 27 Dec 2026)
+         // (the sets themselves are drawn no more; walk, rays and parts find them as before)
     const S = shapesOf(g, soft); if (S.then) S.then((L) => { if (!this.dead) this.view.levels(L); }); else this.view.levels(S);
   }
-  // which of them show themselves now; false: one was changed since, all of it is to be gathered anew
-  look(shown) {
-    const { sets, seen, up, cellsOf } = this; up.clear(); let any = false;
+  // (and nobody walks through them for it: a group asks only those of its children that may move)
+  static short(P) {
+    if (P.userData.short || P.updateMatrixWorld !== Object3D.prototype.updateMatrixWorld) { if (P.userData.short) P.userData.short.n = -1; return; } const S = P.userData.short = { n: -1, L: [] };
+    P.updateMatrixWorld = function (force) {
+      if (this.matrixAutoUpdate) this.updateMatrix(); if (this.matrixWorldNeedsUpdate || force) { if (this.matrixWorldAutoUpdate) { if (this.parent) this.matrixWorld.multiplyMatrices(this.parent.matrixWorld, this.matrix); else this.matrixWorld.copy(this.matrix); } this.matrixWorldNeedsUpdate = false; force = true; }
+      if (S.n !== this.children.length) { S.n = this.children.length; S.L = this.children.filter((c) => c.matrixWorldAutoUpdate || c.children.length); } for (const c of S.L) c.updateMatrixWorld(force);
+    };
+  }
+  // which of them show themselves now (shown(parent), asked once for each parent: `up`); false: one was changed since, all of it is to be gathered anew (looked at as it appears, then in every eighth picture)
+  look(shown, up) {
+    const { sets, seen, cellsOf, on: was } = this, turn = this.turn++; let any = false;
     for (let i = 0; i < sets.length; i++) {
-      const m = sets[i]; let on = m.visible; if (on) { const s = seen[i]; if (m.geometry !== this.g || m.material !== this.mat || m.instanceMatrix.version !== s[0] || m.count !== s[1] || m.instanceColor?.version !== s[2]) return false; let u = up.get(m.parent); if (u === undefined) up.set(m.parent, u = !!m.parent && shown(m.parent)); on = u; }
-      for (const c of cellsOf[i]) c.on = on; any = any || on;
+      const m = sets[i]; let on = m.visible; if (on) { let u = up.get(m.parent); if (u === undefined) up.set(m.parent, u = !!m.parent && shown(m.parent)); on = u; } if (on && (!was[i] || !((i + turn) & 7))) { const s = seen[i]; if (m.geometry !== this.g || m.material !== this.mat || m.instanceMatrix.version !== s[0] || m.count !== s[1] || m.instanceColor?.version !== s[2]) return false; }
+      if (+on !== was[i]) { was[i] = +on; for (const c of cellsOf[i]) c.on = on; } any = any || on;
     }
     this.any = any; return true;
   }
-  gone() { this.dead = true; for (const m of this.sets) m.layers.mask = this.mask; this.view.gone(); }
+  gone() { this.dead = true; this.sets.forEach((m, i) => { m.layers.mask = this.mask; m.matrixAutoUpdate = this.auto[i]; m.matrixWorldAutoUpdate = true; if (m.parent?.userData.short) m.parent.userData.short.n = -1; }); this.view.gone(); }
 }

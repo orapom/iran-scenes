@@ -193,6 +193,10 @@ A phone's processor is about four to six times slower than the desk's and its pa
 - **The noise is 2.5 times quicker** (`noise2` in `src/noise.js`, 26 Dec 2026): it asked for 16 remainders a point, now for 2; four million points gave the same bits. It was the dearest function of nearly every build, so look at what all scenes share before mending one.
 - **Ask small questions:** a "reader" of the ground for the whole site went through every track and dig for each sherd; one for the 24 m round the heap gives the same answers at a fiftieth of the time. Distance to an outline: one root at the end, and none where the outline's box is out of reach.
 
+- **Measure after a long walk, not only from a fresh page** (Bishapur, 27 Dec 2026): on a real phone the valley drew 5 to 9 million triangles, here 0.5 million by the short test. The levels of detail gave up a set after its eighth change, and nobody who had just come had walked that far. The phone's own tour, the same places in the same order in one visit,
+  showed it here at once, without slowing the processor. Any rule of the kind "after n times leave it alone" needs a test that goes past n, and should say so on the console when it applies.
+- **Script in every picture can come from things that are not drawn:** `updateMatrixWorld` walks invisible objects as well. In Bishapur's temple corridor (processor slowed 4 times) that and parts building all at once were 48 ms a picture, then 29.
+
 ## What did not work, and why
 - **One clock for all late work** (26 Dec 2026): shaders ahead, parts near by, walking floors, skyline, making pictures small and what a scene adds in `update()` shared 5 ms a picture while walking, 14 standing, and what a step took too much was owed by the next pictures. Six scenes, phone emulated, in turn, two runs each
   (Imam Reza, Bayn al-Haramayn, Masjid al-Haram, Nasir al-Mulk, Hormuz, Tang-e Tikab): walking 46.4 before, 43.4 with it, turning 54.9 and 52.3, jumps 45.7 and 40.6 pictures a second: nothing gained, the difference is noise. Why: only 5 pictures in 100 carried more than 6 ms of late work, 1.5 in 100 more than 16 ms, and those were single

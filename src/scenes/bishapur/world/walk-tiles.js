@@ -71,7 +71,7 @@ export function walkTiles({ turn, bounds, ground, solids, posts = [], rough, ope
   function* all() {
     made(); if (!worker) return;
     for (const f of ground()) { yield; const o = f(); for (const q of [].concat(o || [])) { const L = []; q.traverse((m) => { if (isMesh(m) && [].concat(m.material).some((e) => e?.visible) && seen(m)) L.push(m); }); for (const m of L) { yield; m.updateWorldMatrix(true, false); if (hits(inside(m))) give(m, false); } } }
-    for (const o of solids()) { if (!o) continue; yield; for (const m of found(o)) { m.updateWorldMatrix(true, false); if (hits(inside(m))) give(m, true); else given.add(m); yield; } }
+    for (const o of solids()) { yield; if (!o) continue; for (const m of found(o)) { m.updateWorldMatrix(true, false); if (hits(inside(m))) give(m, true); else given.add(m); yield; } }
     told = true;
   }
   const ask = (i, j) => { const k = key(i, j); if (tiles.has(k)) return; if ((i + 1) * SIDE < box[0] || i * SIDE > box[1] || (j + 1) * SIDE < box[2] || j * SIDE > box[3]) return; tiles.set(k, { i, j, turn: ++turnNo, H: null, blk: null }); worker.postMessage({ i, j, turn: turnNo }); };

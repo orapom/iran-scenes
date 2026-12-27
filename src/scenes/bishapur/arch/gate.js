@@ -6,6 +6,7 @@ import { stoneMat } from '../mats.js';
 import { STATE } from '../outline.js';
 import { DATUM, FLOOR, PIERS, TOPS, WHOLE, COLUMNS, BOULDER, at, inside } from './plan.js';
 import { covers, groundAt, sheet, scatter } from './ground.js';
+import { turn } from '../share.js';
 
 const MID = at(10.5, -4), dim = new Color();
 // the piers as upright prisms; in 270 their straightened outlines
@@ -19,7 +20,7 @@ function solids(whole) {
   const g = new BufferGeometry(); g.setAttribute('position', new Float32BufferAttribute(P, 3)); const m = new Mesh(g, new MeshBasicMaterial({ visible: false })); m.name = 'arch-solid'; return m;
 }
 export function arch(ctx, { scene, real = scene, renderer, onshow }) {
-  const whole = ctx.era === 'complete', night = { value: 0 }, wait = () => new Promise((r) => setTimeout(r)); let arrived = null, G = null, asked = false, was = false, land = null, solid = null, last = null, d = 1e9, mats = null, shown = 0;
+  const whole = ctx.era === 'complete', night = { value: 0 }, wait = turn; let arrived = null, G = null, asked = false, was = false, land = null, solid = null, last = null, d = 1e9, mats = null, shown = 0;
   // (both states can be alive: while this one's parts are made the land's state is its own, and given back at every rest)
   const mine = (f) => { const s = STATE.complete; STATE.complete = whole; try { return f(); } finally { STATE.complete = s; } }, rest = async () => { STATE.complete = was; await wait(); was = STATE.complete; STATE.complete = whole; };
   const drain = async (g) => { let t = performance.now(); for (;;) { const s = g.next(); if (s.done) return s.value; if (performance.now() - t > 6) { await rest(); t = performance.now(); } } };

@@ -30,6 +30,7 @@ import * as stucco from './palace/stucco.js';
 import * as shells from './palace/niche-shells.js';
 import { palaceStones } from './palace/stones.js';
 import { visitors } from './palace/visitors.js';
+import { slice, spent } from './share.js';
 
 export const meta = {
   id: 'bishapur/palace', name: { fa: 'کاخ شاپور', en: 'The palace of Shapur I' },
@@ -61,7 +62,7 @@ export function* palace(mats, era = 'today') {
   else solid.add(shelters.build(ctx), props.build(ctx), shells.build(ctx));
   // today's grass and grit are laid the first time the eye comes near, a few ms a frame
   const draw = []; if (complete) solid.traverse((m) => { if (m.userData.jobs) draw.push(...m.userData.jobs); });
-  const late = complete ? [] : [plants, gravel, scrub], making = { it: null }, lay = () => { const t = performance.now(); making.it ??= late[0].steps(ctx); let q; do q = making.it.next(); while (!q.done && performance.now() - t < 7); if (!q.done) return; making.it = null; late.shift(); const g = q.value; if (g.userData.near) { small.add(g); near.push(g); } else { wide = g; root.add(g); } }, near = []; let wide = null;
+  const late = complete ? [] : [plants, gravel, scrub], making = { it: null }, lay = () => { const ms = slice(7), t = performance.now(); if (!ms) return; making.it ??= late[0].steps(ctx); let q; do q = making.it.next(); while (!q.done && performance.now() - t < ms); spent(t); if (!q.done) return; making.it = null; late.shift(); const g = q.value; if (g.userData.near) { small.add(g); near.push(g); } else { wide = g; root.add(g); } }, near = []; let wide = null;
   yield; const st = complete ? null : palaceStones(ctx.faces, ctx.tops, ctx.arches, mats.stone); if (st) Q.add(st);
   const at = new Vector3(PALACE.x - 5, PALACE.y, PALACE.z), people = visitors(Q, era);
   root.userData.ground = () => [F.getObjectByName('palace-ground'), S.getObjectByName('palace-stair-ground'), ...(K ? [K, K.children[0]] : []), ...(HP ? [HP.getObjectByName('palace-heap-cores')] : [])];

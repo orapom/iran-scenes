@@ -3,10 +3,12 @@
 import { Color } from 'three';
 import { STATE } from '../outline.js';
 import { PLACES, FIRE } from './plan.js';
+import { turn } from '../share.js';
 
 const D = new Color(), PATCH = [0, 2, 1];   // (plan.js lists the bath before the fire temple, the pieces of ground the other way round)
 export function west(ctx, { scene, real = scene, renderer, onshow }) {
-  const whole = ctx.era === 'complete', wait = () => new Promise((r) => setTimeout(r)), lists = [ctx.mid.geometry.index]; let kit = null, last = null;
+  const whole = ctx.era === 'complete', wait = () => (L.some((q) => q.busy && q.d <= 0) ? new Promise((r) => setTimeout(r)) : turn()), lists = [ctx.mid.geometry.index]; let kit = null, last = null;
+  // (the place one stands in does not queue: its fine ground is what the feet are on)
   // (both states can be alive: while this one's parts are made the flag of the land's state is its own, and given back at every rest)
   const hold = () => { let was = STATE.complete; STATE.complete = whole; return { rest: async () => { STATE.complete = was; await wait(); was = STATE.complete; STATE.complete = whole; }, end() { STATE.complete = was; } }; };
   const L = PLACES.map(([at, r], i) => ({ i, at, r, d: 1e9 })).filter((q) => !whole || q.i === 2);

@@ -8,13 +8,14 @@ import { inHill } from '../fortress/plan.js';
 import { bridgeFloor, bridgeStop } from '../bridges/plan.js';
 import { RING, EAST, uv, edgeDist } from '../outline.js';
 import { towers } from '../city/wall.js';
+import { turn } from '../share.js';
 import { drawn } from '../neighbours/plan.js';   // S of the gorge's own sheet the land is drawn on its 10 m grid
 
 const MOUTH = [600, -450, 95];   // the road's bridge: the gorge's own ground, water and trees only when one is close to it (the third number is added to the distance)
 const MARKS = [MOUTH, [760, -330], [860, -420], [950, -350], [1060, -300], [1160, -280], [1300, -330], [1390, -330]];
 export function gorge(ctx, { scene, real = scene, renderer, city, onshow }) {
   let G = null, asked = false, on = false, seen = 1e9, last = null, posts = [], cells = new Map();
-  const away = (p) => MARKS.reduce((m, [x, z, more = 0]) => Math.min(m, more + Math.hypot(p.x - x, p.y < 160 ? p.y - 20 : 140 + (p.y - 160) * 0.1, p.z - z)), 1e9), pause = () => new Promise((r) => setTimeout(r)), whole = ctx.era === 'complete';
+  const away = (p) => MARKS.reduce((m, [x, z, more = 0]) => Math.min(m, more + Math.hypot(p.x - x, p.y < 160 ? p.y - 20 : 140 + (p.y - 160) * 0.1, p.z - z)), 1e9), pause = turn, whole = ctx.era === 'complete';
   async function load() {
     const m = await import('./index.js'); G = await m.build(ctx, pause); G.visible = false; if (last) G.userData.applyColors(...last);
     for (const p of G.userData.posts) { const k = Math.floor(p[0] / 4) + ',' + Math.floor(p[1] / 4); cells.has(k) ? cells.get(k).push(p) : cells.set(k, [p]); }

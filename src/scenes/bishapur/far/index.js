@@ -25,25 +25,29 @@ export function farLevels(scene, renderer, sun) {
   const state = { on: q !== '0', give: phone() ? 2.2 : 0.9, soft: 1, known, own, kin, made: 0, get busy() { if (jobs || wish.length) return true; for (const k of kin.values()) if (k.wait) return true; return false; } };
 
   S.rest = rest; if (typeof location !== 'undefined' && new URLSearchParams(location.search).get('rest') === '0') rest.off = true;
-  const sets = () => { const L = own.filter((w) => shown(w.like)); for (const e of known.values()) if (e.view?.cells && e.m.isInstancedMesh && shown(e.m)) L.push(e.view); for (const k of kin.values()) if (k.one?.any) L.push(k.one.view); return L; };
+  const sets = () => { const L = own.filter((w) => shown(w.like)); for (const e of known.values()) if (e.view?.cells && e.m.isInstancedMesh && shown(e.m)) L.push(e.view); for (const k of kin.values()) for (const o of k.ones) if (o.any) L.push(o.view); return L; };
   // on phones src/fit/arrays.js lets go of a shape's numbers once they were sent and reads them back from the card; of buffers that leave the card here nothing could be read back (all zeros, 25 Dec 2026): such a shape keeps its own
   const stay = (g) => { for (const k in g.attributes) { const a = g.attributes[k]; if (a.__back !== 2) { void a.array; a.__back = 2; } } };
   const want = (e) => { if (wish.includes(e)) return; const g = e.m.geometry; if (!Object.values(g.attributes).some((a) => a.isInterleavedBufferAttribute)) stay(g); wish.push(e); };   // (kept from the start: a reading back waits for the whole queue of the card)
   function look(now = false) {   // parts that have come since
     looked = performance.now();
     scene.traverse((m) => {
-      if (!m.isMesh || m.userData.far) return; let e = known.get(m); const g = m.geometry; if (e && e.g === g && !e.view?.stale && (!m.isInstancedMesh || (e.ver === m.instanceMatrix.version && e.count === m.count))) return;
+      if (!m.isMesh || m.userData.far) return; let e = known.get(m); if (e?.one) return;   // (gathered: looked at picture by picture, below)
+      const g = m.geometry; if (e && e.g === g && !e.view?.stale && (!m.isInstancedMesh || (e.ver === m.instanceMatrix.version && e.count === m.count))) return;
       if (e) { if (e.view && !m.isInstancedMesh && e.g === g && e.view.cutOnly) { for (const k of e.kept || []) k.gone(); e.kept = [e.view]; } else e.view?.gone(); if (++e.turns > 8) { e.view = null; e.g = g; e.ver = m.instanceMatrix?.version; e.count = m.count; return; } } else known.set(m, e = { m, turns: 0 });   // (what changes again and again is left alone)
       e.view = null; e.g = g; e.ver = m.instanceMatrix?.version; e.count = m.count; if (!fit(m)) return; if (!m.isInstancedMesh || weight(m) >= SOLE || (weight(m) >= HEAVY && wideSet(m))) { if (weight(m) >= HEAVY) want(e); return; }
-      const k = alike(m); let q = kin.get(k); if (!q) kin.set(k, q = { sets: [], one: null, wait: 0 }); q.sets = q.sets.filter((o) => o !== m); q.sets.push(m); q.wait = 2;
+      const k = alike(m); let q = kin.get(k); if (!q) kin.set(k, q = { fresh: new Set(), ones: [], wait: 0 }); q.fresh.add(m); q.wait = 2;
     });
     // small sets of one shape are drawn as one, once no more of them have come for a while
     for (const [k, q] of kin) {
-      if (!q.wait || (--q.wait && !now)) continue; q.wait = 0; q.one?.gone(); q.one = null; q.sets = q.sets.filter((m) => m.parent && known.get(m)?.turns < 4);
-      if (q.sets.length >= FEW && !q.sets[0].material.transparent) { q.one = new Gathered(q.sets, root, state.soft); continue; }
-      kin.delete(k); for (const m of q.sets) { const e = known.get(m); if (m.count >= MANY && weight(m) >= HEAVY) want(e); }
+      if (!q.wait || (--q.wait && !now)) continue; q.wait = 0; let L = [...q.fresh].filter((m) => m.parent && known.get(m)?.turns < 4 && !known.get(m).one); q.fresh.clear(); if (!L.length) { if (!q.ones.length) kin.delete(k); continue; }
+      // (what came later is gathered by itself, and with what was there only when that is not much more: a palace comes patch by patch, and all its stones were gathered anew for each)
+      while (q.ones.length && !L[0].material.transparent && (q.ones.at(-1).sets.length < L.length * 2 || L.length < FEW)) L = [...part(q, q.ones.at(-1)).filter((m) => m.parent), ...L];
+      if (L.length >= FEW && !L[0].material.transparent) { const o = new Gathered(L, root, state.soft); q.ones.push(o); for (const m of L) known.get(m).one = o; continue; }
+      if (!q.ones.length) kin.delete(k); for (const m of L) { const e = known.get(m); if (m.count >= MANY && weight(m) >= HEAVY) want(e); }
     }
   }
+  const part = (q, o) => { q.ones = q.ones.filter((p) => p !== o); o.gone(); for (const m of o.sets) { const e = known.get(m); if (e) e.one = null; } return o.sets; };
   const wideSet = (m) => { if (!m.boundingSphere) m.computeBoundingSphere(); return m.boundingSphere.radius > WIDE; };
   const shown = (m) => { for (let p = m; p; p = p.parent) if (!p.visible) return false; return true; };
   function work() { let n = -1; while (jobs < LANES && wish.length && wish.length !== n) { n = wish.length; one(); } }
@@ -70,10 +74,10 @@ export function farLevels(scene, renderer, sun) {
       if (!view || !m.visible || m.geometry !== e.g || !shown(m)) continue;
       if (m.isInstancedMesh) { if (m.instanceMatrix.version !== e.ver || m.count !== e.count) continue; changed.push(m, null, null, true); m.visible = false; view.settle(S); view.show(true); shownSets.push(view); } else { view.settle(S); view.put(changed); }
     }
-    if (state.on) for (const [k, q] of kin) { if (!q.one) continue; if (!q.one.look(shown)) { q.one.gone(); for (const m of q.sets) { const e = known.get(m); if (e) { e.turns += 2; e.g = null; } } kin.delete(k); continue; } if (q.one.any) { q.one.view.settle(S); q.one.view.show(true); shownSets.push(q.one.view); } }
+    parents.clear(); if (state.on) for (const q of kin.values()) for (const o of q.ones) { if (!o.look(shown, parents)) { for (const m of part(q, o)) { const e = known.get(m); if (e) { e.turns += 2; e.g = null; } } continue; } if (o.any) { o.view.settle(S); o.view.show(true); shownSets.push(o.view); } }
     for (const view of own) if (view.like.visible && shown(view.like)) { view.like.visible = false; changed.push(view.like, null, null, true); view.settle(S); view.show(true); shownSets.push(view); }
   }
-  const shownSets = [];
+  const shownSets = [], parents = new Map();
   function back() {   // and all as it was made
     held = false; for (let i = 0; i < changed.length; i += 4) { const m = changed[i]; if (changed[i + 1]) { m.geometry = changed[i + 1]; m.material = changed[i + 2]; } m.visible = changed[i + 3]; } changed.length = 0; for (const s of shownSets) s.show(false); shownSets.length = 0;
   }
@@ -89,7 +93,7 @@ export function farLevels(scene, renderer, sun) {
     if (dead) return; state.took = Math.round(performance.now() - t); camera.updateMatrixWorld(); held = true; high = tall; swap(camera, true); high = 0;
   };
   state.free = () => { if (held) back(); };
-  state.gone = () => { if (dead) return; if (held) back(); dead = true; rest.gone(); scene.onBeforeRender = before; scene.onAfterRender = after; for (const e of known.values()) { e.view?.gone(); if (!e.m.isInstancedMesh) for (const k of e.kept || []) k.gone(); } known.clear(); for (const q of kin.values()) q.one?.gone(); kin.clear(); wish.length = 0; leave(); };
+  state.gone = () => { if (dead) return; if (held) back(); dead = true; rest.gone(); scene.onBeforeRender = before; scene.onAfterRender = after; for (const e of known.values()) { e.view?.gone(); if (!e.m.isInstancedMesh) for (const k of e.kept || []) k.gone(); } known.clear(); for (const q of kin.values()) for (const o of q.ones) o.gone(); kin.clear(); wish.length = 0; leave(); };
   // a part's own set, whose copies change (plain/meadow.js): { like, mats, cols, cells, least }, its shape like.geometry; drawn by its cells from the start
   state.add = (o) => { const v = new SetView({ ...o, shapes: [{ g: o.like.geometry, size: 0 }], root }); own.push(v); shapesOf(o.like.geometry, state.soft).then((L) => v.levels(L)); return v; };
   state.root = root; state.rest = rest; state.S = S; return state;

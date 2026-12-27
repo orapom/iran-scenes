@@ -8,7 +8,8 @@ import { steps as gravel } from '../gorge/gravel-tex.js';
 import { GRAVEL } from '../landscape.js';
 import { STATE } from '../outline.js';
 import { COURSE, bedAt } from './course.js';
-const rested = async (g, pause) => { let t = performance.now(); for (;;) { const q = g.next(); if (q.done) return q.value; if (performance.now() - t > 9) { await pause(); t = performance.now(); } } };
+import { long } from '../share.js';
+const rested = async (g, pause) => { let t = performance.now(); for (;;) { const q = g.next(); if (q.done) return q.value; if (performance.now() - t > long()) { await pause(); t = performance.now(); } } };
 export async function build(ctx, rest) {
   // (both states can be alive: the flag of the land's state is this one's own while it builds, and given back at every rest)
   let was = STATE.complete; STATE.complete = ctx.era === 'complete'; const pause = async () => { STATE.complete = was; await rest(); was = STATE.complete; STATE.complete = ctx.era === 'complete'; };

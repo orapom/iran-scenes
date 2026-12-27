@@ -22,9 +22,10 @@ import * as r3 from './relief-3.js';
 import * as r4 from './relief-4.js';
 import * as r5 from './relief-5.js';
 import * as r6 from './relief-6.js';
+import { long } from '../share.js';
 
 // what a part does in steps, with a rest after each
-const rested = async (g, pause) => { let t = performance.now(); for (;;) { const q = g.next(); if (q.done) return q.value; if (performance.now() - t > 9) { await pause(); t = performance.now(); } } };   // (short steps run on together)
+const rested = async (g, pause) => { let t = performance.now(); for (;;) { const q = g.next(); if (q.done) return q.value; if (performance.now() - t > long()) { await pause(); t = performance.now(); } } };   // (short steps run on together)
 export async function build(ctx, rest) {
   // both states can be alive: while this one's gorge is made the flag of the land's state is its own, and given back at every rest
   let was = STATE.complete; STATE.complete = ctx.era === 'complete'; const away = async (p) => { STATE.complete = was; try { return await p; } finally { was = STATE.complete; STATE.complete = ctx.era === 'complete'; } }, pause = () => away(rest());

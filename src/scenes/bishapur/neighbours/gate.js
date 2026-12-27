@@ -6,6 +6,7 @@ import { groundSheets } from './madrasa-floor.js';
 import { proxies } from './masses.js';
 import { PLACES } from './plan.js';
 import { turfMat } from '../palace/turf.js';
+import { turn } from '../share.js';
 
 // the bank's finer ground (bank/ground.js) has no turf of its own: round the arch it gets the same coat, with the bare gravel (b087)
 const dim = new Color(), APRON = [402, 640, -374, -296];
@@ -13,7 +14,7 @@ function clip(g) { const p = g.attributes.position, I = g.index, n = I ? I.count
 
 export function neighbours({ whole, detail, turf, ground, camera }, { scene, real = scene, renderer, onshow, bank }) {
   if (whole) return { on: false, busy: false, ground: () => [], solids: () => [], update() {}, applyColors() {} };   // (270: city/complete.js builds what stood then)
-  let G = null, asked = false, on = false, last = null, coat = null, skin = null, solid = null, sheets = null; const pause = () => new Promise((r) => setTimeout(r)), root = new Group(), far = (p, m) => PLACES.some(([x, z]) => Math.hypot(x - p.x, z - p.z, Math.max(0, p.y - 8)) < m);
+  let G = null, asked = false, on = false, last = null, coat = null, skin = null, solid = null, sheets = null; const pause = turn, root = new Group(), far = (p, m) => PLACES.some(([x, z]) => Math.hypot(x - p.x, z - p.z, Math.max(0, p.y - 8)) < m);
   const earth = stoneMat(detail, '#e2d8c4', { scale: 0.8, amp: 0.5, bump: 0.3, roughness: 1, vertexColors: true, bounce: true });
   root.name = 'neighbours-land'; scene.add(root);
   // the madrasa's ground: its floor and the banks outside, those under the turf's own coat

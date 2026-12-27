@@ -41,9 +41,9 @@ const W = (P) => P.map(([e, s]) => [e + E0, s + S0]), STREAM = W(RIVER).filter((
 // near the cave its own slope, elsewhere the sheets
 const ground = (cave) => (x, z) => { const [a, b] = toCave(x, z), q = cave.slopeY(a, b); return q == null ? bare(x, z) : q + UP; };
 // what stands in the valley (../valley/): from the cave's address it comes before the city's side does
-export function parts({ whole, cave }) { return partSteps({ whole, cave, land: ground(cave) }); }
+export function parts({ whole, cave, far }) { return partSteps({ whole, cave, far, land: ground(cave) }); }
 
-export function* join({ ctx, city, cave, root, made }) {
+export function* join({ ctx, city, cave, root, made, far }) {
   const G = new Group(), whole = ctx.era === 'complete'; G.name = 'valley'; const { mesh, mat } = cave.land;
   // ---- the cave's sheet without what the city's land and the strip cover
   const g = mesh.geometry, P = g.attributes.position, I = [], used = (i) => X0 + i * D; let t = performance.now(); const rest = () => performance.now() - t > 6;
@@ -56,7 +56,7 @@ export function* join({ ctx, city, cave, root, made }) {
     const h = new BufferGeometry(); h.setAttribute('position', new BufferAttribute(V, 3)); h.setAttribute('uv', new BufferAttribute(U, 2)); h.setAttribute('aW', new BufferAttribute(A, 1)); h.setIndex(J); h.computeVertexNormals();
     const m = mat[0].clone(); m.onBeforeCompile = mat[0].onBeforeCompile; m.defines = { ...m.defines, SEAM: 1 }; m.customProgramCacheKey = () => 'cave-land-seam'; const s = new Mesh(h, m); s.name = 'seam'; cave.cave.add(s); yield; }
   // ---- the ground under foot: near the cave its own slope, elsewhere the sheets; the road and its bridge on top
-  const land = ground(cave), V = made || (yield* parts({ whole, cave })), H = new Map(), put = (x, z, r, q) => { const n = Math.ceil(r / 16) + 1, i = Math.floor(x / 16), j = Math.floor(z / 16); for (let a = -n; a <= n; a++) for (let b = -n; b <= n; b++) { const k = (i + a) + ',' + (j + b); (H.get(k) ?? H.set(k, []).get(k)).push(q); } };
+  const land = ground(cave), V = made || (yield* parts({ whole, cave, far })), H = new Map(), put = (x, z, r, q) => { const n = Math.ceil(r / 16) + 1, i = Math.floor(x / 16), j = Math.floor(z / 16); for (let a = -n; a <= n; a++) for (let b = -n; b <= n; b++) { const k = (i + a) + ',' + (j + b); (H.get(k) ?? H.set(k, []).get(k)).push(q); } };
   for (const [x, z, w, d, a] of V.blocks) put(x, z, Math.hypot(w, d) / 2, [x, z, Math.cos(a), Math.sin(a), w / 2 + 0.25, d / 2 + 0.25]);
   for (const [[a, , b], [u, , v]] of V.walls) { const l = Math.hypot(u - a, v - b); put((a + u) / 2, (b + v) / 2, l / 2, [(a + u) / 2, (b + v) / 2, (u - a) / l, (v - b) / l, l / 2 + 0.2, 0.32]); }
   const height = (x, z) => { const y = land(x, z), r = whole ? 99 : near(WAYS.road, x, z, 5); return r < 5 ? y + 0.1 * sm(3.6, 3.1, r) + BUMP(x, z) * sm(4.6, 3.9, r) : y; };

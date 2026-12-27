@@ -9,6 +9,7 @@ import { block } from '../neighbours/laid-block.js';
 import { LOOK } from './wall-kind.js';
 import { DATUM, PIERS, TOPS, STRIPS, COLUMNS, SLOTS, DROOM, LIDS, BOULDER, EDGING, at, dir, to, inside, edge } from './plan.js';
 import { groundAt } from './ground.js';
+import { slice, spent } from '../share.js';
 
 export const meta = {
   id: 'bishapur/triumphal-arch-today', name: { fa: 'طاق پیروزی بیرون بارو، امروز', en: 'Triumphal arch outside the rampart, today' }, kind: 'building', place: 'bishapur', made: 'code',
@@ -55,8 +56,8 @@ export function* parts({ cut, lime, bounce = { value: new Color(0.3, 0.27, 0.24)
   // one wall at a time does its work, the one whose wanting piece is nearest to the eye; until a face is painted it shows a plain stone colour
   const wants = (w) => { let d = 1e9; for (const B of w.userData.bays) if (!B.painted || (B.want !== 'far' && !B.set)) d = Math.min(d, (B.d ?? 500) + (B.want === 'far' ? 30 : 0)); return d; }; let now = null;
   G.userData.busy = true; G.userData.near = (cam, t = 0, dt = 0) => {
-    let best = 1e9, next = null; for (const w of W) { w.userData.o.ms = 0; const d = wants(w) - (w === now ? 1.5 : 0); if (d < best) { best = d; next = w; } } now = best < 1e8 ? next : null; if (now) now.userData.o.ms = best < 40 ? 9 : 5; G.userData.busy = !!now;
-    for (const w of W) { w.userData.update(t, dt, cam); for (const B of w.userData.bays) if (B.mats) for (const m of Object.values(B.mats)) warm(m, bounce); } };
+    let best = 1e9, next = null; for (const w of W) { w.userData.o.ms = 0; const d = wants(w) - (w === now ? 1.5 : 0); if (d < best) { best = d; next = w; } } now = best < 1e8 ? next : null; const ms = now ? slice(best < 40 ? 9 : 5) : 0, t0 = performance.now(); if (ms) now.userData.o.ms = ms; G.userData.busy = !!now;
+    for (const w of W) { w.userData.update(t, dt, cam); for (const B of w.userData.bays) if (B.mats) for (const m of Object.values(B.mats)) warm(m, bounce); } if (ms) spent(t0); };
   for (const w of W) for (const f of w.userData.faces) { warm(f.far.material, bounce); f.map.tex.needsUpdate = true; }
   // the piers' inside: a dark core behind the stones where no channel runs, and each pier whole for the sun's shadow map alone (the sheets of the sides leave slits at the corners)
   { const V = [], S = [], up = (B, q, lo, hi) => { q.forEach((a, i) => { const b = q[(i + 1) % q.length], [x0, z0] = at(...a), [x1, z1] = at(...b); B.push(x0, lo, z0, x1, lo, z1, x1, hi(b), z1, x0, lo, z0, x1, hi(b), z1, x0, hi(a), z0); }); }, lid = (B, q, hi) => { for (let i = 1; i + 1 < q.length; i++) for (const p of [q[0], q[i + 1], q[i]]) { const [x, z] = at(...p); B.push(x, hi(p), z); } };

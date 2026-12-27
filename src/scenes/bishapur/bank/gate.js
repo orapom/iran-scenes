@@ -10,10 +10,11 @@ import { towers } from '../city/wall.js';
 import { chunks } from '../city/plan.js';
 import { bridgeFloor, bridgeStop } from '../bridges/plan.js';
 import { patchAt, westStop, westFloor } from '../west/plan.js';
+import { turn } from '../share.js';
 
 const MUSEUM = [[378, -340], [413, -346], [418, -320], [383, -314]];
 export function bank(ctx, { scene, real = scene, renderer, city, low = [] }) {
-  let G = null, asked = false, on = false, last = null; const whole = ctx.era === 'complete', cells = new Map(), node = new Map(), pause = () => new Promise((r) => setTimeout(r)), put = (p) => { const k = Math.floor(p[0] / 4) + ',' + Math.floor(p[1] / 4); cells.has(k) ? cells.get(k).push(p) : cells.set(k, [p]); };
+  let G = null, asked = false, on = false, last = null; const whole = ctx.era === 'complete', cells = new Map(), node = new Map(), pause = turn, put = (p) => { const k = Math.floor(p[0] / 4) + ',' + Math.floor(p[1] / 4); cells.has(k) ? cells.get(k).push(p) : cells.set(k, [p]); };
   const { mid, near: fineRing, NR } = ctx.land, midIndex = mid.geometry.index, water = []; scene.traverse((m) => { if (m.name === 'river-city' || m.name === 'river-trees-city') water.push(m); });
   async function load() {
     const m = await import('./index.js'); G = await m.build({ ...ctx, band: ctx.land.band, mid, midIndex }, pause); if (last) G.userData.applyColors(...last); G.userData.posts.forEach(put);

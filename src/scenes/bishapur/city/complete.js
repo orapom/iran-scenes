@@ -37,7 +37,7 @@ const WALKS = [along(-190, -36, 22), along(17, 190, 20), across(32, 200, 24), ac
 export function* completeCity(mat, leaf, bounds, still = false) {
   const root = new Group(), Q = new Group(); root.name = 'city-complete'; Q.rotation.y = GRID; root.add(Q);
   const lm = leafMat(leaf, 0.34); lm.userData.whole = () => leafMat(leaf, 0); const lamps = [], shops = [], list = [], floorOf = (r) => { let y = -1e9; for (const [a, b] of [[0, 1], [2, 1], [0, 3], [2, 3]]) y = Math.max(y, groundY(...xz(r[a], r[b]))); return y + 0.06; };
-  const make = (c, near) => { const G = new Geo(), o = { trees: [], lamps: [], shops: near ? null : shops }, g = new Group(); for (const p of c.plots) { p.y ??= floorOf(p.r); (p.kind === 'garden' ? garden : house)(G, p, p.y, near, o); } g.add(G.mesh(mat, 'city-block-' + c.id + (near ? '-near' : ''))); if (o.trees.length) g.add(plant(o.trees, lm, near)); g.userData.lamps = o.lamps; return g; };
+  const making = function* (c, near) { const G = new Geo(), o = { trees: [], lamps: [], shops: near ? null : shops }, g = new Group(); for (const p of c.plots) { p.y ??= floorOf(p.r); (p.kind === 'garden' ? garden : house)(G, p, p.y, near, o); yield; } g.add(G.mesh(mat, 'city-block-' + c.id + (near ? '-near' : ''))); if (o.trees.length) g.add(plant(o.trees, lm, near)); g.userData.lamps = o.lamps; return g; }, make = (c, near) => { const it = making(c, near); let r; do r = it.next(); while (!r.done); return r.value; };
   let tick = performance.now(); for (const c of chunks()) { const far = make(c, false); lamps.push(...far.userData.lamps); Q.add(far); list.push({ c, far, near: null, d: 1e9 }); if (performance.now() - tick > 7) { yield; tick = performance.now(); } }
   const S = new Geo(); S.raw = true; { const [x, z, b] = WELL, [u, v] = uv(x, z); well(S, u, v, (b - 55) * Math.PI / 180, groundY(x, z) + 0.02); }
   const goods = S.mesh(mat, 'city-street-goods'); Q.add(goods);
@@ -56,7 +56,7 @@ export function* completeCity(mat, leaf, bounds, still = false) {
   root.userData.people = null; townsfolk(groundY, WALKS.map(([P, n, way], i) => [P.map(([u, v]) => xz(u, v)), n, 60 + i, way]), still, shops.filter((s) => s[0] !== undefined).map(([u, , v, du, dv, w]) => { const [x, z] = xz(u, v), [a, b] = xz(du, dv); return [x, z, a, b, w]; })).then((p) => { root.userData.people = p; p.onchange = () => root.userData.onready?.();   // (their shadows go with them)
     root.add(...p.groups); root.userData.onpeople?.(p); root.userData.onready?.(); });
   const E = new Vector3(), dist = (b) => Math.hypot(Math.max(b[0] - E.x, E.x - b[2], 0), Math.max(b[1] - E.z, E.z - b[3], 0), Math.max(0, E.y - 8));
-  const wake = (q) => { if (!q.near) { q.near = make(q.c, true); q.near.visible = false; Q.add(q.near); } return q.near; };
+  const put = (q, g) => { if (!q.near) { q.near = g; g.visible = false; Q.add(g); } return q.near; }, wake = (q) => q.near || put(q, make(q.c, true));
   let due = 0;   // (a block changed between near and far: the sun's map is drawn once more when no other has for a moment; before, the shade of palms that came late was missing)
   root.userData.near = (cam) => {
     for (const h of beasts) h.userData.near(cam);
@@ -67,7 +67,10 @@ export function* completeCity(mat, leaf, bounds, still = false) {
   const inB = (b) => { const m = [[0, 1], [2, 1], [2, 3], [0, 3]].map(([i, j]) => xz(b[i], b[j])), xs = bounds.map((p) => p[0]), zs = bounds.map((p) => p[1]); return Math.max(...m.map((p) => p[0])) > Math.min(...xs) && Math.min(...m.map((p) => p[0])) < Math.max(...xs) && Math.max(...m.map((p) => p[1])) > Math.min(...zs) && Math.min(...m.map((p) => p[1])) < Math.max(...zs); };
   // (explore mode skips what is hidden, and a block out of sight is: its walls are handed over as a mesh of their own, never drawn)
   const solidOf = (q) => { if (!q.solid) { const m = wake(q).children[0]; m.updateWorldMatrix(true, false); q.solid = new Mesh(m.geometry, mat); q.solid.matrixAutoUpdate = q.solid.matrixWorldAutoUpdate = false; q.solid.matrixWorld.copy(m.matrixWorld); } return q.solid; };
-  root.userData.solids = () => [goods, gates, wall, door, ...list.filter((q) => inB(q.c.box)).map(solidOf)];
+  // for explore mode: what stands so far (the blocks round the visitor do). For the floor squares (world/walk-tiles.js): all, each block made as it is come to, house by house with a rest after each (null).
+  // Asked for in one go, all the blocks' rooms were built without a break: 4.8 s on a slowed computer, 7.5 s on the owner's phone, at each change to this state (27 Dec 2026)
+  root.userData.solids = () => [goods, gates, wall, door, ...list.filter((q) => q.near && inB(q.c.box)).map(solidOf)];
+  root.userData.allSolids = function* () { yield* [goods, gates, wall, door]; for (const q of list) { if (!inB(q.c.box)) continue; if (!q.near) { const it = making(q.c, true); let r; while (!(r = it.next()).done) { yield null; if (q.near) break; } if (r.done) put(q, r.value); } yield solidOf(q); } };
   root.userData.posts = [...DONKEYS.map((a) => [a, 0.35, [-0.35, 0.35]]), ...CAMELS.map((a) => [a, 0.5, [-0.6, 0.1, 0.8]])].flatMap(([[x, z, b], r, L]) => L.map((q) => [x + Math.sin(b * Math.PI / 180) * q, z - Math.cos(b * Math.PI / 180) * q, r]));   // the animals, as discs
   root.userData.lamps = lamps.map(([u, y, v]) => { const [x, z] = xz(u, v); return [x, y, z]; });
   // what they light the walls from: a point a little out from the wall (its strength last), and the lamps inside the rooms

@@ -186,10 +186,11 @@ export function* build(ctx, stage) {
   if (/[?&]debug=1/.test(location.search)) window.__bsp = { groundY, GORGE, RB, NB, AR, BR, WE, PLAIN, scene, P, CITY, CAM, TM, buildMs: Math.round(performance.now() - t0), sun, tris: () => renderer.info.render.triangles };
 
   TIN.userData.walk = true;   // (counts for the walk though it is hidden from afar)
-  const SOLIDS = () => (stage.far.free(), [COL, ...NB.solids(), ...AR.solids(), ...(whole ? CITY.userData.solids() : [CITY]), ...P.userData.solids(), T.getObjectByName('temple-walls'), TIN, T.getObjectByName('temple-carved')].filter(Boolean));
+  const SOLIDS = (town = whole ? CITY.userData.solids() : [CITY]) => (stage.far.free(), [COL, ...NB.solids(), ...AR.solids(), ...town, ...P.userData.solids(), T.getObjectByName('temple-walls'), TIN, T.getObjectByName('temple-carved')].filter(Boolean));
+  const FLOORED = whole ? function* () { yield* SOLIDS([]); yield* CITY.userData.allSolids(); } : () => SOLIDS();   // (for the floor's squares)
   // the rough ground, off the land's own points (where a square is not read yet): the finest sheet that lies there, for under it the coarser ones are sunk by 4 to 9 m
   const roughOf = (m, [x0, x1, z0, z1], s) => { const p = m.geometry.attributes.position, nx = Math.round((x1 - x0) / s) + 1; return (x, z) => (x < x0 || x >= x1 || z < z0 || z >= z1 ? NaN : p.getY(Math.floor((z - z0) / s) * nx + Math.floor((x - x0) / s))); }, rFine = L.grids.map((g) => roughOf(...g)), rMid = roughOf(L.mid, L.MR, 10);
-  const WALK = walkTiles({ turn: GRID, bounds: BOUNDS, posts: whole ? CITY.userData.posts : [], open: [[TPOS.x, TPOS.z, 32]], rough: (x, z) => { for (const f of rFine) { const y = f(x, z); if (y === y) return y; } return rMid(x, z) + 0.3; }, solids: SOLIDS,
+  const WALK = walkTiles({ turn: GRID, bounds: BOUNDS, posts: whole ? CITY.userData.posts : [], open: [[TPOS.x, TPOS.z, 32]], rough: (x, z) => { for (const f of rFine) { const y = f(x, z); if (y === y) return y; } return rMid(x, z) + 0.3; }, solids: FLOORED,
     ground: () => [() => (stage.far.free(), [...L.meshes, ...FG]), () => GORGE.ground(), () => RB.ground(), () => NB.ground(), () => AR.ground(), () => T.getObjectByName('temple-ground'), () => P.userData.ground()] });
 
   // the temple's passages under the ground, a floor of their own, read by a worker too: explore mode's own way draws it on the graphics card and fetches it back, and on the owner's phone that one fetch
@@ -221,7 +222,7 @@ export function* build(ctx, stage) {
     walk: {
       bounds: BOUNDS, terrain: WALK.terrain, tiles: WALK, court: COURT,
       levels: [{ id: 'court', bounds: COURTS, terrain: COURT.terrain }, GORGE.level, RB.level],   // the gorge: its ground worked out, no grid (gorge/gate.js)
-      solids: SOLIDS,
+      solids: () => SOLIDS(),
     },
     flock: { yMin: 40, yMax: 90, zMin: -120, zMax: -20 },
     gone() { WALK.gone(); COURT.gone(); },

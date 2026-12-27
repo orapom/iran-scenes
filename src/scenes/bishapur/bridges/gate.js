@@ -3,10 +3,11 @@
 import { Color } from 'three';
 import { STATE } from '../outline.js';
 import { ANC, GOR, ROADB, TOWER, EGATE } from './plan.js';
+import { turn } from '../share.js';
 
 const mid = (B) => B.at((B.s0 + B.s1) / 2, 0), D = new Color();
 export function bridges(ctx, { scene, real = scene, renderer, onshow }) {
-  const whole = ctx.era === 'complete', pause = () => new Promise((r) => setTimeout(r)); let kit = null, last = null, was = false;
+  const whole = ctx.era === 'complete', pause = turn; let kit = null, last = null, was = false;
   // (both states can be alive: while this one's parts are made the flag of the land's state is its own, and given back at every rest)
   const own = async (f) => { was = STATE.complete; STATE.complete = whole; try { return await f(); } finally { STATE.complete = was; } }, rest = async () => { STATE.complete = was; await pause(); was = STATE.complete; STATE.complete = whole; };
   // the parts: where, from how far fetched, how far seen, who builds it
