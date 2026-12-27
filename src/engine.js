@@ -26,6 +26,7 @@ import { mirrorPrograms } from './mirror-programs.js';
 import { firstShaders } from './first-shaders.js';
 import { fitFor } from './fit.js';
 import { standStill } from './still.js';
+import { noEmpty } from './empty.js';
 import { later, pending, ready as allReady } from './lib/ready.js';
 import { shaderWait } from './shader-wait.js';
 
@@ -87,6 +88,7 @@ function* mountSteps(host, sceneDef, opts = {}) {
 
   // ------------------------------------------------------------------ the sky
   const scene = new Scene(), fit = fitFor(renderer, scene, opts);   // (fit.js: what a phone can carry)
+  noEmpty(renderer);
   const camera = new PerspectiveCamera(42, 1, 0.1, 1200);
   scene.fog = new Fog(new Color(), 30, 330);
   const skyMat = new ShaderMaterial({
