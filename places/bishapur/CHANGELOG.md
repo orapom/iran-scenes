@@ -4,6 +4,29 @@ One entry per round of work, newest first. Add the entry in the same commit as t
 Commit hashes are on `origin/main` (git log of `src/scenes/bishapur.js` and `src/scenes/bishapur/`). Times are local
 (+03:30), from the build logs.
 
+## 2026-12-27, evening: landing from the air, the valley's ground after a switch, rain (part "phone-light", pass 7)
+A short pass on the four things pass 6 left or made worse. "Live" is the version of pass 6 on the same shared code (490c37f7).
+- **Flying and landing between the parts:** nobody can walk out of the town, the gorge, the bank or the valley onto the land between them, but one can fly there and come down. No floor answered there, so the eye's height became no number: the picture went blank for the rest of the flight or until the next jump,
+  every test of what is in view passed, and 12 to 16 million triangles were drawn. This was the riddle of pass 6 ("which sets is not known"), not a fault of the far levels. Now the land between has a floor of its own (`world/open-land.js`): one lands, stands, and can walk back in, not out.
+  The full run now draws 35,000 to 60,000 triangles after landing, and its steps from high above show something at all: on the live version all of them are blank.
+  Still open: past the outer edge of all parts together there is no floor (explore mode lets one fly a tenth farther); only `src/explore.js` can end that.
+- **The valley after a switch of state on a phone:** the page opens anew there, and until the valley had come one stood on coarse land 20 m too high and then sank. Now that land is moved under the feet of the visitor, whose height is known: at the valley's village 72.79 m from the first picture on (live 92.53, sinking for 3 to 5 s).
+  A first way, waiting for the valley's module, made the switch 2.5 to 2.9 s slower and was dropped.
+- **Rain:** the first rain after some minutes of walking stopped the picture 6 to 8 s (four times slowed), because the shared `src/lib/weather/shelter.js` measured every shape of the scene. Found here, mended there (17d2a754). In the full run now 0.3 s; nothing of it is in Bishapur's own files.
+- **Going in and the first step:** no difference left. With today's shared code pass 5, pass 6 and this one gave 31.5, 28.3 and 31.5 pictures a second and 2.1 to 2.2 s (five runs each by turns); the loss told in pass 6 does not show any more.
+- **Measured** (`phone-weight.mjs --link 90`, three pairs by turns, means, live -> now): first picture 11.6 -> 10.3 s, first step 1.8 -> 1.8 s, longest stop 1.8 -> 1.6 s; opening 55.9 -> 54.3 pictures a second, going in 51.6 -> 50.0, walking 59.8 -> 59.3, jumps 42.7 -> 40.6, standing after them 46.7 -> 46.1.
+  Switch of state 11.0 -> 12.8 s: two of the three pairs 10.5, 10.5 -> 10.5, 10.8, the third 12.0 -> 17.2 with one stop of 7.9 s, not explained. By turns at the orchards, four times slowed, twice each: 17.0 -> 13.7 s, longest gap 2.5 -> 1.2 s.
+  The third pair began on the coarse land before the switch in both versions; there the visitor was moved to the true ground (19.75 m).
+- **The full run, four times slowed, once each, live -> now:** rain's stop 0.2 -> 0.3 s (both have the shared mend, and live had a blank picture), night 57 -> 49 pictures a second and flying 40 -> 39 (live's night shows nothing, see above). From high above, live blank; now 40 to 52 pictures a second at 40, 150 and 384 m, 80,000 to 642,000 triangles, no stop over 0.22 s, coming down 42, up again 38.
+  The temple's SW corridor 33/35/34/33 -> 29/34/28/31 pictures a second (standing, turning, walking, looking up) and nw-gate 45/46/44/49 -> 38/38/43/39 in that run. By turns afterwards, twice each, standing / walking: corridor 42/24 -> 28/38, nw-gate 49/36 -> 59/56, valley-way 40/32 -> 40/36.
+  **So standing in the corridor may be slower than live** (in both runs), walking there is faster; the cause is not known. The new floor is not it: it takes some millionths of a second a picture.
+  Switch of state 17.6 -> 21.5 s, its stop 1.8 -> 4.2 s; live came from no place at all there and opened at the set view, so the two do not compare.
+- **The same picture:** 31 pairs beside live, phone and desktop, both states, day and night: at most 0.97 % (grass in the wind at the mosque's hall), median 0.02 %. Shapur Cave's page opens, one can explore, no console errors.
+- **Switch of state** (`check-switch.mjs`): 17 places, both ways: all 34 right, the floor 1.55 to 1.74 m under the eye.
+- **Not confirmed on a real phone.**
+- **Reviewed by:** numbers and pictures beside the live version only; no blind review (a lightness pass). `SCORES.csv` has no new rows.
+- **Left, worst first:** (1) standing in the SW corridor, 42 -> 28 pictures a second four times slowed, to be looked at in pass 8; (2) single pictures of 1.8 to 8.5 million triangles while climbing to 150 m and 400 m (pass 8, the view from above); (3) a first jump from the town into the valley still lands on the coarse land until the valley has come, as on live; (4) memory grows with every place visited: pictures 422 MB, shapes 633 MB at the most.
+
 ## 2026-12-27, morning: the valley no longer draws every stone in full (part "phone-light", pass 6)
 Begun from the first full run on a real phone (Mali card, the version of pass 5): 5 to 9 million triangles at three places of the valley, 12 to 16 pictures a second in the temple's SW corridor, a stop of 7.5 s from today to complete.
 - **Worse than before, told first** (`phone-weight.mjs --link 90`, four runs each by turns, means, live -> now):

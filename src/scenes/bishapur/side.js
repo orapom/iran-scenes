@@ -212,7 +212,7 @@ export function* build(ctx, stage) {
   turn(innerWidth < innerHeight);
   return {
     look(cam) { P.userData.near(cam); TURF.userData.near(cam); },   // (what a place shows, before the first picture is prepared)
-    camera: CAM, groundY: heightHere, detail: stone, take, leave() { lead = false; }, stale() { sunAt = -1; }, gorge: GORGE, bank: RB,
+    camera: CAM, groundY: heightHere, lift: L.lift, detail: stone, take, leave() { lead = false; }, stale() { sunAt = -1; }, gorge: GORGE, bank: RB,
     get busy() { return !!(GORGE.busy || RB.busy || NB.busy || AR.busy || BR.busy || WE.busy); },
     sky: { ndc: { get 0() { return tall ? 0.72 : SUN_NDC[0]; }, get 1() { return tall ? 0.6 : SUN_NDC[1]; } } },   // (bearing 102° in both)
     // explore mode (src/explore.js): the site from the columns to the palace and the museum by the river, the grid

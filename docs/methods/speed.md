@@ -46,6 +46,10 @@ waits for all that is queued: ask between two pictures, in strips (`idle()` in `
 **5. Walk it by program:** `node tools/check-walk.mjs <id> [--reach]` (214 doorways, 200 jumps in seconds; scenes whose ground is a function), `tools/walk-explore.mjs` on grids. After new glass or
 panels too: a strip 1 mm wide left beside a cut-out shuts a way and shows in no picture.
 
+   Land from the air too, where no floor reaches: an eye height that is not a number passes every sight test, so the picture is blank and everything is drawn in full
+   (Bishapur 13 million triangles for the rest of the visit, taken for a fault of the far levels at first). `Number.isFinite` on the eye after each step of a test finds it at once.
+   And test a thing after minutes of walking, not only from a fresh page: rain measured every shape in the scene anew, 6 to 8 s at four times slowed after ten places, nothing to see when tried alone.
+
 **6. Give speed a pass of its own, early.** Bishapur logged "over, as before" in every pass and stands at 13 to 20 ms against 6.
 
 ### Working beside others

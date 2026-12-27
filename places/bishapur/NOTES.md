@@ -455,6 +455,7 @@ Palace-neighbours pass 1, 23 Dec 2026 (`neighbours/plan.js`). A measured on a pl
 - **Way (B, OpenStreetMap):** valley road 318203824, 485867206, 485867205, 318205399, 737395889; dirt track 1549096803; footpath 408009928; stair 408009929. From relief II to the cisterns about 7.9 km on foot. The bridge stands where road and river cross, at (4840, -1755); its form is ours (D), no photo of it was found.
 - **270 (D):** that a trodden way followed the valley then, its line, the ford at the bridge's place and the earthen bank up to the cave's mouth are assumed. No source for the fields of that time: a few by the water are drawn.
 - **Between cliff and land (D):** the ground beside and over the cave's measured cliff is a smooth fill; boulders, shrubs and orchard trees along the way are set by rule after mountain-from-below, stairs-up and view-out-plain.
+- **Land between the walkable parts:** nobody walks out onto it, but who flies may come down there (`world/open-land.js`). Its height is that of the drawn land, 0.3 m higher over the two mountains' drawn beds; no source of its own. Beyond the outlines of all parts together there is still no floor.
 - **Flag:** the only flag of today known from the photos is the one on the mast at the cave's mouth (pano-360).
 
 ## The valley floor

@@ -6,9 +6,10 @@
 import { Color, DirectionalLight, FogExp2, Frustum, Group, MathUtils, Matrix4, PCFShadowMap, PerspectiveCamera, Quaternion, Vector3 } from 'three';
 import { VALLEY } from './bounds.js';
 import { MOUTH, toCave, toWorld, UP } from './frame.js';
-import { REACH } from './seam.js';
+import { EAST, REACH } from './seam.js';
 import { roughFloor } from './rough-floor.js';
 import { veil } from './veil.js';
+import { openLand } from './open-land.js';
 import { farLevels } from '../far/index.js';
 import { fresh, hurry } from '../share.js';
 
@@ -49,9 +50,9 @@ export function* buildWorld(ctx, { home, side, load, shared }) {
   const ask = () => {
     if (asked) return; asked = true;
     ctx.later?.(new Promise((done) => { made = done; }), fromCity ? 'shapur-cave' : 'bishapur');
-    Promise.all([HAVE[other] || load[other](), HAVE.valley || load.valley()]).then(([a, b]) => { HAVE[other] = a; HAVE.valley = b; gen = rest(); }, (e) => { console.warn('the other side:', e); made(); asked = ++failed > 3; });
+    Promise.all([HAVE[other] || load[other](), HAVE.valley || load.valley()]).then(([a, b]) => { HAVE[other] = a; HAVE.valley = b; truth?.(); gen = rest(); }, (e) => { console.warn('the other side:', e); made(); asked = ++failed > 3; });
   };
-  const ready = () => { stage.land.visible = true; joined = true; made?.(); lens.near = 0; partsRoot.userData.ready = true; show(near.cave); };
+  const ready = () => { stage.land.visible = true; joined = true; made?.(); lens.near = 0; hold = east.position.y = 0; partsRoot.userData.ready = true; show(near.cave); };
   const feed = (ms) => {
     if (first) return early(ms); if (!gen) return; const t = performance.now(); let r; do r = gen.next(); while (!r.done && performance.now() - t < ms); if (!r.done) return; gen = null;
     const g = roots[other], all = [g, valleyRoot, partsRoot, ...(other === 'city' ? [stage.land] : [])], w = slow ? [ctx.warm(inView(all), true)] : all.map((o) => ctx.warm(o, true));
@@ -90,24 +91,30 @@ export function* buildWorld(ctx, { home, side, load, shared }) {
   }
 
   // ---- explore mode: floors of both sides. Those of a side not there yet answer roughly, so that a jump lands; being asked for a place twice over fetches it
-  let ax = NaN, az = NaN; const asks = (x, z) => { if (Math.abs(x - ax) < 1 && Math.abs(z - az) < 1) ask(); ax = x; az = z; };
+  let ax = NaN, az = NaN, hold = 0; const asks = (x, z) => { if (Math.abs(x - ax) < 1 && Math.abs(z - az) < 1) ask(); ax = x; az = z; };
   const caveFloor = { height: (x, z) => { const [a, b] = toCave(x, z); if (S.cave) return S.cave.walk.grid().height(a, b) + UP; asks(x, z); return roughFloor(a, b, whole) + UP; }, blocked: (x, z) => !!S.cave && S.cave.walk.grid().blocked(...toCave(x, z)) };
-  const way = { height: (x, z) => { if (valley) return valley.height(x, z); if (fromCity) return S.city.groundY(x, z); const q = S.cave.slopeY(...toCave(x, z)); return Math.max(q == null ? -1e9 : q + UP, UP + S.cave.land.height(x, z)); }, blocked: (x, z) => !!valley && valley.blocked(x, z) };
+  const way = { height: (x, z) => { if (valley) return valley.height(x, z); if (fromCity) return S.city.groundY(x, z) + (x > EAST[0] ? hold : 0); const q = S.cave.slopeY(...toCave(x, z)); return Math.max(q == null ? -1e9 : q + UP, UP + S.cave.land.height(x, z)); }, blocked: (x, z) => !!valley && valley.blocked(x, z) };
   const CAVE = { id: 'cave', bounds: null, terrain: caveFloor }, WAY = { id: 'valley', bounds: VALLEY, terrain: { height: (x, z) => { const [a, b] = toCave(x, z); return b < 52 && b > -20 && a > -36 && a < 57 ? NaN : way.height(x, z); }, blocked: way.blocked } };      // (close under the mouth the cave's own floor alone holds one)
   CAVE.bounds = [[-22, -96], [21, -96], [22, -60], [24, -8], [56, -6], [58, 54], [-36, 54], [-34, 2], [-17, -2], [-19, -60]].map(([a, b]) => toWorld(a, b));
+  let land = null; const LAND = (list) => land = openLand({ outlines: [...list, VALLEY, CAVE.bounds], height: (x, z) => { const l = S.city?.lift(x, z); return way.height(x, z) + (l ? l + 0.3 : 0); }, eye: p });
   const fly = { get speed() { return !near.moved || p.x < 1300 || near.mouth < 250 ? (near.mouth < 250 ? 9 : 11) : 11 + 34 * Math.min(smooth(p.x, 1300, 1800), smooth(near.mouth, 250, 700)); }, maxY: 760, up: fromCity ? 18 : 1.5 };
   const body = { arriveMax: 60, eye: 1.6, step: 0.5, head: 2.0, radius: 0.2, turn: GRID, fly, debug: /[?&]debug=1/.test(location.search) }; let explore, townFloor = null;
   // (a place in the town one is about to stand on: its squares of the floor are read first)
-  const arriving = ([x, , z], level) => (level === 'court' ? S.city?.walk.court.need(x, z) || null : level && level !== 'g' ? null : S.city?.walk.tiles.need(x, z) || null);
+  // (a page opened anew with the visitor in the valley, as a phone does for the other state: until the valley has come the city's coarse land E of the seam is drawn there, up to 48 m off the true ground, and
+  // one stood on that and dropped later. Now it is moved up or down as a whole, so that it lies under the feet where one stood: their height is known, nobody waits for anything. Who was flying low is put
+  // right when the valley's module is there; the map's jumps carry no height and are left alone)
+  let truth = null; const level0 = (x, y, z) => { const g = S.city.groundY(x, z), d = y - body.eye - g, set = (h) => { hold = east.position.y = h; }; if (d < -50 || d > 36) return; set(d); truth = () => { const h = HAVE.valley.bare(x, z) - g; if (!joined && Math.abs(h - d) > 8) set(h); }; if (HAVE.valley) truth(); };
+  const arriving = ([x, y, z], level) => (fromCity && level === 'valley' && Number.isFinite(y) && !near.moved && !joined && x > EAST[0] ? level0(x, y, z) || null : level === 'court' ? S.city?.walk.court.need(x, z) || null : level && level !== 'g' ? null : S.city?.walk.tiles.need(x, z) || null);
   // (the square one stood on is read at last: explore mode looks again whether one can stand there; world/walk-tiles.js)
   const listen = () => { S.city.walk.tiles.came = () => townFloor?.stale?.(); };
-  if (fromCity) { explore = townFloor = { ...body, ...H.walk, arriving, levels: [...H.walk.levels, WAY, CAVE] }; listen(); }
+  if (fromCity) { explore = townFloor = { ...body, ...H.walk, arriving, levels: [...H.walk.levels, WAY, CAVE, LAND([H.walk.bounds, ...H.walk.levels.filter((l) => l.id !== 'court').map((l) => l.bounds)])] }; listen(); }
   else {
     // the city's own floors: rough until it is there, then its true ones
     const late = (k, id, bounds, rough) => ({ id, bounds, terrain: { height: (x, z) => { const l = S.city?.[k]?.level; if (l) return l.terrain.height(x, z); asks(x, z); return rough(x, z); }, blocked: (x, z, h) => !!S.city?.[k]?.level.terrain.blocked(x, z, h) } });
     const field = (x, z) => 0.0105 * x - 0.006 * z;
     const G = { id: 'g', bounds: CITY, terrain: { height: (x, z) => { if (S.city && joined) return S.city.walk.terrain.height(x, z); if (S.city) return S.city.groundY(x, z); asks(x, z); return field(x, z); }, blocked: (x, z) => !!S.city && joined && S.city.walk.terrain.blocked(x, z) }, solids: () => (S.city && joined ? S.city.walk.solids() : []) };
-    townFloor = G; explore = { ...body, arriving, startLevel: 'cave', levelId: 'cave', bounds: CAVE.bounds, terrain: caveFloor, levels: [WAY, late('gorge', 'gorge', box(560, 1412, -590, -112), (x) => 6.9 + (x - 560) * 0.0066), late('bank', 'bank', box(-830, 590, -700, 760), field), G] };
+    const others = [late('gorge', 'gorge', box(560, 1412, -590, -112), (x) => 6.9 + (x - 560) * 0.0066), late('bank', 'bank', box(-830, 590, -700, 760), field)];
+    townFloor = G; explore = { ...body, arriving, startLevel: 'cave', levelId: 'cave', bounds: CAVE.bounds, terrain: caveFloor, levels: [WAY, ...others, G, LAND([CITY, ...others.map((l) => l.bounds)])] };
   }
 
   const V = veil(renderer); let t0 = 0; const waits = () => {      // is what the visitor stands before still on its way?
@@ -136,7 +143,7 @@ export function* buildWorld(ctx, { home, side, load, shared }) {
     camera: CAM, sky: H.sky, flock: H.flock, explore, gone() { V.gone(); FAR.gone(); S.city?.gone(); },
     update(t, dt, cam) {
       eye = cam; p.copy(cam.position); near.mouth = Math.hypot(p.x - MOUTH[0], p.y - UP, p.z - MOUTH[1]); near.moved = p.distanceTo(base) > 4 || base.distanceTo(CAM.pos) > 4;
-      LAST.p.copy(p); LAST.q.copy(cam.quaternion); LAST.away = near.moved; LAST.t = performance.now();
+      land.look(); LAST.p.copy(p); LAST.q.copy(cam.quaternion); LAST.away = near.moved; LAST.t = performance.now();
       if (!asked && (fromCity ? p.x > 1150 || (p.y > 160 && p.x > 600) || near.mouth < 1500 : near.mouth > 900)) ask();
       if (slow) spare(); const w = waits(); fresh(w || !near.moved || document.querySelector('.xp-veil') ? Infinity : 8); feed(w ? 90 : 6); if (w) V.show(true, ...w); else V.show(false);
       const far = p.x > (near.cave ? 1050 : 1150); if (fromCity && far !== near.cave) { near.cave = far; show(far); }
