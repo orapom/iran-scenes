@@ -20,9 +20,9 @@ export function calm(scene, roots) {
   const pass = (n) => { if (!n.o.visible) return; if (n.old && performance.now() < until) measure(n); if (!n.old && n.sph && !n.sph.isEmpty() && !sight.intersectsSphere(n.sph)) { if (holds(n)) { n.o.visible = false; hid.push(n.o); return; } n.old = true; } for (const k of n.kids) pass(k); };
   // ------------------------------------------------------------------ the places
   const watch = (o, wake) => o.traverse((c) => { if (c.userData.calm) return; Object.defineProperty(c.userData, 'calm', { value: true }); c.addEventListener('childadded', (e) => { wake(); watch(e.child, wake); }); c.addEventListener('childremoved', wake); });
-  for (const o of roots) { if (!o || parts.some((p) => p.o === o)) continue; const p = { o, due: 2, moves: false, tree: tree(o) }, up = o.updateMatrixWorld; parts.push(p);
+  state.add = (more) => { for (const o of more) { if (!o || parts.some((p) => p.o === o)) continue; const p = { o, due: 2, moves: false, tree: tree(o) }, up = o.updateMatrixWorld; parts.push(p);
     watch(o, () => { p.due = 2; p.fresh = true; p.tree = null; });
-    o.updateMatrixWorld = function (force) { if (p.due <= 0 && !p.moves && state.on) return; p.due--; up.call(this, p.moves ? force : true); }; }
+    o.updateMatrixWorld = function (force) { if (p.due <= 0 && !p.moves && state.on) return; p.due--; up.call(this, p.moves ? force : true); }; } }; state.add(roots);   // (more may be hung in later)
   const round = () => { const p = parts[turn++ % parts.length]; if (!p) return; if (p.fresh) { p.fresh = false; p.tree = p.moves ? null : tree(p.o); }
     if (!p.moves && p.due <= 0) { const was = p.o.children.length ? sum(p.o) : 0; p.o.updateMatrixWorld.call(p.o, (p.due = 1, true)); if (was && Math.abs(sum(p.o) - was) > 1e-6 * (1 + Math.abs(was))) { p.moves = true; p.tree = null; state.moving.push(p.o.name); } } };
   const sum = (o) => { let t = 0, k = 1; o.traverse((c) => { const e = c.matrixWorld.elements; k = (k * 1.37) % 7; t += k * (e[12] + e[13] * 1.7 + e[14] * 2.3 + e[0] + e[2] * 1.3 + e[5]); }); return t; };

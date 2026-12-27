@@ -921,4 +921,12 @@ Pictures on the card, today, at the end of the same round of jumps, all parts th
 
 A relief sheet is 33 to 43 MB when whole; it is whole only while one stands before it. As built the list was not taken; the paint sheets there are not loaded by nearness yet.
 
+Round two (26 Dec 2026, `tools/phone-weight.mjs`, a quarter of the processor), most in the first minute, in which the whole place now gets made: pictures 182 to 215 MB, shapes 266 to 268 MB, 227 to 234 shaders. After 20 minutes of jumps to every kind of place: shapes 587 MB today and 533 as built, where they level off (live after 8 minutes 590 and 543); the page's heap 206 and 179 MB beside 1.2 to 1.5 GB of number arrays, level as well.
+
+Like for like (whole place made, the same twelve jumps, live and new): today pictures 248 and 248 MB, shapes 454 and 443; as built 340 and 359, 510 and 503.
+
+**Numbers read back from a buffer that was gone** (seen once in 20 minutes on 26 Dec 2026, source unknown then; found and mended 27 Dec 2026): `apadana-stair.js` lets go of the middle shape of the east and north reliefs (149,488 and 151,437 corners) once the finer carving has come and puts a new one; the tiles that `tiles.js` had cut from the old shape shared its numbers and stayed in the scene, never drawn; explore mode's check for walls goes over the whole scene, hidden things too, and read them back: zeros. The live build did not show it, because there the parts are cut into tiles later. Now the tiles go when their mesh has another shape. The new middle shape is drawn whole, not in tiles. The walk of 20 minutes in each state was done before the last mend of the tombs' floor; on the final build only walks of 4 to 5 minutes.
+
+**A page that stood still for good** (found and mended 27 Dec 2026; round one had it too): the sheets of two reliefs came from the worker together; the second was known to the card already (sent blank), waited in the line of `feed()` (`ahead.js`), and `sheetTick()` (`sheet-size.js`) let its numbers go as those of a sheet far off; `pour()` then read a null, and one throw ends the picture loop. Now the line keeps the numbers it was given, and a sheet that stands in it is left alone.
+
 Still heavy: the page's own number arrays, 1.2 to 1.45 GB over 20 minutes of walking (up to 1.76 GB as built, still rising slowly). By holder, today, 1,047 MB: relief sheets' numbers about 220, a sheet's working arrays 109, light near by about 150, the walk's grids 135 (shared code), shapes 300. The first three were taken up afterwards; the sum was not measured again.

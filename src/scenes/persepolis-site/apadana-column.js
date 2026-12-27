@@ -92,10 +92,10 @@ const sst = (e0, e1, x) => { const t = Math.min(1, Math.max(0, (x - e0) / (e1 - 
 
 // a turned body whose radius is any function of (height, angle), from y0 up to a ragged top: rows every dy, segs
 // round; R(y, a) -> [radius, broken 0..1]. top(a): the ragged top's height (a break, honey); indexed, smooth normals.
-function carvedTurn(y0, top, segs, dy, R, whole = false) {
+const carvedTurn = whole(function* carvedTurn(y0, top, segs, dy, R, whole = false) {
   let yMax = 0; for (let s = 0; s < segs; s++) yMax = Math.max(yMax, top((s / segs) * Math.PI * 2));
   const rows = Math.max(2, Math.ceil((yMax - y0) / dy)), W = segs + 1, pos = [], ak = [], idx = [];
-  for (let i = 0; i <= rows; i++) for (let s = 0; s <= segs; s++) {
+  for (let i = 0; i <= rows; i++) for (let s = 0; s <= segs; s++) { if (s === 0 && i % 16 === 15) yield;
     const a = (s / segs) * Math.PI * 2, yt = top(a), y = Math.min(y0 + (i / rows) * (yMax - y0), yt);
     const [r, k] = R(y, a); const brk = whole ? 0 : sst(yt - 0.12, yt, y + 1e-4) * (i === rows ? 1 : 0.6);
     // at the break the body thins a little, torn
@@ -108,11 +108,12 @@ function carvedTurn(y0, top, segs, dy, R, whole = false) {
   let ym = 0; for (let s = 0; s < segs; s++) ym += pos[(base + s) * 3 + 1]; ym /= segs;
   pos.push(0, ym - (whole ? 0 : 0.08), 0); ak.push(whole ? 0 : 1);
   for (let s = 0; s < segs; s++) idx.push(c0, base + s + 1, base + s);
+  yield;
   const g = new BufferGeometry();
   g.setAttribute('position', new Float32BufferAttribute(pos, 3)); g.setAttribute('aK', new Float32BufferAttribute(ak, 1));
   g.setIndex(idx); g.computeVertexNormals();
   return g;
-}
+});
 
 // the radius of the composite capital (hall, north portico) at c metres over the shaft's head, angle a; rs the
 // shaft's head radius. From photographs of the standing capitals (cm-08, cm-12, cm-14, cm-15, lv capital4): the
@@ -205,7 +206,7 @@ const spalled = (R, list) => (y, a) => {
 // shaft (east, west), no breaks, spalls or wear; the beasts' unit over it is sculpted apart (apadana-capital.js).
 // Its levels: 'near' (144 round, the 48 flutes cut, the capital 128 x 5 cm), 'mid' (48, flutes left to the light,
 // 64 x 10 cm), 'far' (16, 20 x 35 cm)
-function columnGeo(kind, st, seed, lv) {
+const columnGeo = whole(function* columnGeo(kind, st, seed, lv) {
   const W = st.whole, near = W ? lv === 'near' : lv !== 'far';
   const O = ORDER[kind], r = rnd(seed), segs = W ? { near: 144, mid: 144, far: 16 }[lv] : near ? 160 : 24, flutes = near || (W && lv === 'mid') ? 48 : 0;   // (as built the flutes stay in the middle level: they are few triangles and read across the whole hall)
   const gs = [baseGeo(kind === 'hall' ? 'hall' : 'bell', 'full', kind === 'east', W ? lv !== 'far' : near)];
@@ -227,7 +228,7 @@ function columnGeo(kind, st, seed, lv) {
     if (!comp) return { body: merge(gs), cap: null, top: yS };
     const yT = yS + O.droop + O.risen + O.vol, [sg, dy] = { near: [128, 0.05], mid: [64, 0.1], far: [20, 0.35] }[lv];
     const R = compositeR(O, r1, seed, 0.003);
-    return { body: merge(gs), cap: carvedTurn(yS, () => yT, sg, dy, (yy, a) => R(yy - yS, a), true), top: yT };
+    return { body: merge(gs), cap: yield* carvedTurn.steps(yS, () => yT, sg, dy, (yy, a) => R(yy - yS, a), true), top: yT };
   }
   if (!brokeShaft) {
     const comp = kind === 'hall' || kind === 'north', yS = y0 + full, R = comp ? compositeR(O, r1, seed) : impostR(r1, seed);
@@ -239,11 +240,11 @@ function columnGeo(kind, st, seed, lv) {
     const RR = spalled((yy, a) => R(yy - yS, a), sp);
     // levels: 'carved' (near, 288 round, 2.5 cm rows: the leaves' points and the breaks' edges), 'mid', 'far'
     const [sg, dy] = lv === 'carved' ? [288, 0.025] : lv === 'mid' ? [112, 0.05] : [28, 0.22];
-    cap = carvedTurn(yS, tp, sg, dy, RR);
+    yield; cap = yield* carvedTurn.steps(yS, tp, sg, dy, RR); yield;
     top = h;
   }
   return { body: merge(gs), cap, top };
-}
+});
 
 // a fallen fluted drum (on its side), for the instanced debris
 function drumGeo() { const rings = [[0, 0.78], [1.2, 0.76]]; const g = lathe(rings, { segs: 48, n: 48, depth: () => 0.05 }); const m = merge([g, lathe([[1.2, 0.76], [1.2, 0.0]], { segs: 48 }), lathe([[0, 0.0], [0, 0.78]], { segs: 48 })]); m.translate(0, -0.6, 0); return m; }
@@ -280,16 +281,16 @@ export const apadanaColumns = whole(function* apadanaColumns(era = 'today') {
   // the standing columns, each a LOD
   for (const [i, c] of standing.entries()) {
     const lod = new LOD(); lod.position.set(c.tx, c.y, c.tz); lod.rotation.y = r() * Math.PI * 2; lod.name = `apadana-column-${c.id}`;
-    const level = (lv) => { const q = columnGeo(c.kind, c.st, 11 + i * 3.1, lv), g = new Group(); g.add(shadowy(new Mesh(q.body, mat))); if (q.cap) g.add(shadowy(new Mesh(q.cap, mat))); g.userData.top = q.top; return g; };
-    const nearG = level('carved'); yield;
-    lod.addLevel(nearG, 0); lod.addLevel(level('mid'), 45); lod.addLevel(level('far'), 140);
+    const level = function* (lv) { const q = yield* columnGeo.steps(c.kind, c.st, 11 + i * 3.1, lv), g = new Group(); g.add(shadowy(new Mesh(q.body, mat))); if (q.cap) g.add(shadowy(new Mesh(q.cap, mat))); g.userData.top = q.top; return g; };
+    const nearG = yield* level('carved'); yield;
+    lod.addLevel(nearG, 0); lod.addLevel(yield* level('mid'), 45); lod.addLevel(yield* level('far'), 140);
     lod.userData = { id: c.id, top: c.y + nearG.userData.top };
     site.add(lod); yield;
   }
   // the fallen pieces (pass 2): big rough blocks of capitals, imposts and lintels lying in the grass (1-3 m, many
   // half sunk), drums on their sides, gathered more along the north edge, the porticoes and beside the bases
   {
-    const d = drumGeo(), blocks = [1.1, 2.3, 3.7, 5.2, 6.4, 7.9, 9.3].map(brokenStone), NB = blocks.length, mBlock = apaMaterial('carved', { seed: 3.6, footY: 2.6, rock: true, stair: true });
+    const d = drumGeo(), blocks = []; for (const k of [1.1, 2.3, 3.7, 5.2, 6.4, 7.9, 9.3]) { blocks.push(brokenStone(k)); yield; } const NB = blocks.length, mBlock = apaMaterial('carved', { seed: 3.6, footY: 2.6, rock: true, stair: true });
     const dl = [], bl = blocks.map(() => []);
     const spot = () => {
       const q = r();

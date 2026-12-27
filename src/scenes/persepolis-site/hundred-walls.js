@@ -2,6 +2,7 @@
 // walls' plan (hundred-plan.js). Today: the restored footings, about a metre high, plastered in straw-tempered mud, their tops rounded over
 // and worn, the outer faces broken by niches stepped back three times (photographs). As built: the same outline carried up to its height,
 // plastered, with its openings. The hall's own walls stand on a stone course 0.55 m high (the report).
+import { whole } from './slices.js';
 import { Mesh } from 'three';
 import { FRAMES, G, HC, KIND, WALLS, halfW, hallGroup, yF, fullTop } from './hundred-plan.js';
 import { SB, vn, rnd } from './tachara-geo.js';
@@ -64,19 +65,19 @@ export function frameCuts(w, low) {
   }
   return { cut, thin };
 }
-export function hundredWalls(era = 'today') {
+export const hundredWalls = whole(function* hundredWalls(era = 'today') {
   const { site, g } = hallGroup('hundred-walls'); if (era === 'complete') return site;
   const h = new SB(), c = new SB(), st = new SB();
-  WALLS.forEach((w, i) => {
+  for (const [i, w] of WALLS.entries()) { if (i % 4 === 3) yield;
     const hall = w.g === 'hall', { cut, thin } = frameCuts(w, true);
     mudWall(w.g === 'court' ? c : h, w, { h: hall ? 1.32 : w.g === 'low' ? 1.0 : w.g === 'wing' ? 1.25 : 1.12, y0: yF, cut, thin, seed: i * 3.7, st: hall ? st : null, course: 0.5 });
     // under and before the niches the wall's own stone course runs on, a ledge at the niche's foot
     for (const q of thin) { const p = w.ax === 'u' ? (q[2] > 0 ? [HC.h, q[2]] : [q[3], -HC.h]) : (q[2] > 0 ? [HC.h, q[2]] : [q[3], -HC.h]); const B = [q[0], q[1], yF - 0.3, yF + KIND.W.base, Math.min(...p), Math.max(...p)]; w.ax === 'u' ? st.box(...B, { id: q[0] % 1, fin: 0.4, skip: '-y' }) : st.box(B[4], B[5], B[2], B[3], B[0], B[1], { id: q[0] % 1, fin: 0.4, skip: '-y' }); }
-  });
+  }
   const T = (b, m, L, n) => { const o = new Mesh(b.build(), m); o.name = n; L.casts(o); L.hook(o); g.add(o); };
-  T(h, HALL.ground('mud'), HALL, 'hundred-footings'); T(c, ROAD.ground('mud'), ROAD, 'hundred-court-footings'); T(st, HALL.stone({ seed: 2.2 }), HALL, 'hundred-course');
+  yield; T(h, HALL.ground('mud'), HALL, 'hundred-footings'); yield; T(c, ROAD.ground('mud'), ROAD, 'hundred-court-footings'); T(st, HALL.stone({ seed: 2.2 }), HALL, 'hundred-course');
   site.userData.tris = h.tris + c.tris + st.tris; return site;
-}
+});
 export const meta = {
   id: 'persepolis-site/hundred-walls', name: { fa: 'پی دیوارهای تالار صدستون', en: 'The footings of the Hall of a Hundred Columns' }, kind: 'building-part', place: 'persepolis-site', made: 'code',
   size: { w: 90, d: 194, h: 1.6 }, sources: ['src/scenes/persepolis-site/PLAN.md#part-5-the-hall-of-a-hundred-columns'], budget: { tris: 120000 },

@@ -4,7 +4,7 @@
 //   - what a part makes later (the signs of a text as one comes near, the stones round the feet) is asked for by the part itself: whenReady(object, then).
 import { Box3, Object3D } from 'three';
 import { standIns } from './stand-in.js';
-import { pouring, poured } from './sheet-size.js';
+import { pouring, poured, inLine } from './sheet-size.js';
 
 const warmOf = (o) => { let r = o; while (r.parent) r = r.parent; return r.userData.warm; };
 // asks for the shaders of o (it must hang in the scene, hidden) and calls then() when they are there; at once where there is nothing to ask (the part viewer, tests)
@@ -13,11 +13,11 @@ export function whenReady(o, then, soon = false) { const w = warmOf(o); if (w) w
 // one that is there already is written over from the top.
 const LINE = [], BYTES = 2.5e6;
 // only: by that state's view alone (its numbers are dropped once they are there); else by whichever view is awake: another one that needs it takes it whole from its numbers
-export const feed = (t, era, only = false) => new Promise((ok) => LINE.push({ t, era, only, ok, y: -1 }));
+export const feed = (t, era, only = false) => new Promise((ok) => { inLine(t, true); LINE.push({ t, era, only, ok, y: -1, data: t.image.data }); });   // (its numbers are kept here till its turn: the sheets' own keeper let them go while one waited behind another, and the page stood still for good, 27 Dec 2026)
 // the state is being built anew: what was still on its way to its old view is let go (its paint is sent again: repaint(), relief-paint.js)
-export const feedsOff = (era) => { for (let i = LINE.length; i--;) if (LINE[i].era === era) LINE.splice(i, 1); };
+export const feedsOff = (era) => { for (let i = LINE.length; i--;) if (LINE[i].era === era) inLine(LINE.splice(i, 1)[0].t, false); };
 function pour(renderer, era) {
-  const q = LINE.find((e) => !e.only || e.era === era); if (!q) return; const { t } = q, { width: w, height: h, data } = t.image, gl = renderer.getContext(), of = () => renderer.properties.get(t).__webglTexture;
+  const q = LINE.find((e) => !e.only || e.era === era); if (!q) return; const { t, data } = q, { width: w, height: h } = t.image, gl = renderer.getContext(), of = () => renderer.properties.get(t).__webglTexture;
   if (q.y >= 0 && !of()) q.y = -1;   // (another view has taken over meanwhile: begin again)
   if (q.y < 0) { q.y = 0; pouring(renderer, t); if (!t.version) t.needsUpdate = true; if (!of()) { t.source.dataReady = false; renderer.initTexture(t); t.source.dataReady = true; } return; }   // its room on the card, empty
   // (by hand: three.js writes part of a texture one row a call, and only the first of them arrived)
@@ -32,9 +32,9 @@ function inTurn(scene, warm, eye) {
   for (const { o } of L) last = warm(o, false); return Promise.resolve(last).then(() => warm(scene, false));
 }
 //   more: what else is to be made ahead, a piece a call until it says true; only before one sets off (still(): the opening view is shown), for each piece costs a frame or two
-export function warmAll(scene, warm, renderer, era, eye) {
+export function warmAll(scene, warm, renderer, era, eye, opened = null) {   // opened(): the first picture is on the screen (src/engine.js)
   scene.userData.warm = warm; const S = standIns(renderer, scene, era); let frames = 0, over = false;
-  return (more = null, still = true) => { S.tick(); if (++frames === 12) S.start(), inTurn(scene, warm, eye); pour(renderer, era); if (!over && more && still && frames > 60 && frames % 6 === 0 && more()) { over = true; warm(scene, false); } };
+  return (more = null, still = true) => { S.tick(); if (opened?.() !== false && ++frames === 12) S.start(), inTurn(scene, warm, eye); pour(renderer, era); if (!over && more && still && frames > 60 && frames % 6 === 0 && more()) { over = true; warm(scene, false); } };
 }
 export const meta = {
   id: 'persepolis-site/ahead', name: { fa: 'آماده‌سازی پیش از نیاز', en: 'Made ahead of need' }, kind: 'material', place: 'persepolis-site', made: 'code', sources: ['places/persepolis-site/README.md#no-stops'],

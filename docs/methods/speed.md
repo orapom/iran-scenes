@@ -199,6 +199,14 @@ A phone's processor is about four to six times slower than the desk's and its pa
   showed it here at once, without slowing the processor. Any rule of the kind "after n times leave it alone" needs a test that goes past n, and should say so on the console when it applies.
 - **Script in every picture can come from things that are not drawn:** `updateMatrixWorld` walks invisible objects as well. In Bishapur's temple corridor (processor slowed 4 times) that and parts building all at once were 48 ms a picture, then 29.
 
+**The rest of a large place while one is already there** (Persepolis, second round, 26 Dec 2026; processor slowed 4 times, live and new by turns):
+- **In units, the nearest first, each finished by itself** (`src/scenes/persepolis-site/units.js`): a jump asked for at once waited for the whole site, 44 s; now for what stands within 45 m of its goal, 17 to 20 s. What the others are cut and laid to comes first.
+- **A builder that stops at its own seams** (`yield` between rooms, walls, materials) costs one line a seam, and a list of the slices over 40 ms by name shows where the next belongs: from 0.95 s in one piece to 0.35 s at most, the shapes the same bit for bit (a hash of every shape, before and after).
+- **What is only sums goes to a worker** made from the functions' own source text; three.js's own sums over a shape are five times quicker written out over plain arrays, to the last bit the same (`swift.js`).
+- **Nothing else is begun while somebody waits or lands,** and under a loading page the pieces are long (150 ms): change of state far from the opening view 48 to 51 s -> 22 to 25 s.
+- **What waits in a line keeps hold of what it waits with.** Two helpers, each right by itself (one pours big pictures in turn, one lets go what nobody looks at), froze the page together in one jump of six to nine, and no single run of any check showed it: a check that failed once is run 20 times with the error's stack before it is called chance.
+- **Pictures of two builds only once the light has settled** (45 s in halls and doorways): at 15 s the same doorway differed by 32 of 255.
+
 ## What did not work, and why
 - **One clock for all late work** (26 Dec 2026): shaders ahead, parts near by, walking floors, skyline, making pictures small and what a scene adds in `update()` shared 5 ms a picture while walking, 14 standing, and what a step took too much was owed by the next pictures. Six scenes, phone emulated, in turn, two runs each
   (Imam Reza, Bayn al-Haramayn, Masjid al-Haram, Nasir al-Mulk, Hormuz, Tang-e Tikab): walking 46.4 before, 43.4 with it, turning 54.9 and 52.3, jumps 45.7 and 40.6 pictures a second: nothing gained, the difference is noise. Why: only 5 pictures in 100 carried more than 6 ms of late work, 1.5 in 100 more than 16 ms, and those were single
@@ -209,6 +217,8 @@ A phone's processor is about four to six times slower than the desk's and its pa
 - **Hiding what stands behind low or open walls** (lanes at Kazerun): 10 % fewer triangles and visible things missing.
 - **A resolution that adapts while moving:** each change stops the picture 0.13 to 0.2 s. **Nearest-first drawing or a depth pass for people:** no gain.
 - **Single numbers from a wrong unit:** head maps fifteen times too fine cost 48 s, a blur that was not needed 0.5 s. Print cells per kind before making anything faster.
+- **One shader for materials that differ in a few numbers** (Persepolis, 224 -> 186 shaders, the numbers as uniforms, texts equal): 3 s fewer links once, but each picture 40 to 60 % dearer (harem 14.6 -> 21.4 ms), because the numbers are sent anew at each change of material; with a shader each they stay where they are. Share a shader
+  only where the numbers are the same too.
 
 ## Open: not good enough yet
 - Few scenes were measured on a quiet machine; the shrine in Shiraz stood there at 8.1 ms a frame (5.4 on the graphics card), Bishapur at 13 to 20. An empty page takes 2.3 to 2.8.

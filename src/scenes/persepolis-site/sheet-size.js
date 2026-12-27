@@ -10,7 +10,8 @@ export const phone = typeof window !== 'undefined' && isPhone();
 export const SHEET_GLSL = `
   uniform float shB; vec4 sheetLod(sampler2D s, vec2 p, float l) { return textureLod(s, p, max(0.0, l - shB)); }`;
 // tex: a DataTexture; texel: metres. Gives the uniform shB of whoever reads it
-export function sheet(tex, texel) { let s = SHEETS.get(tex); if (!s) SHEETS.set(tex, s = { tex, texel, base: { value: 0 }, cut: 0, blobs: null, own: null, hold: false, ver: -1, now: null, boxes: [] }); return s.base; }
+const WAITING = new WeakSet();
+export function sheet(tex, texel) { let s = SHEETS.get(tex); if (!s) SHEETS.set(tex, s = { tex, texel, base: { value: 0 }, cut: 0, blobs: null, own: null, hold: WAITING.has(tex), ver: -1, now: null, boxes: [] }); return s.base; }
 export const uses = (material, ...tex) => { if (phone) material.userData.sheets = [...(material.userData.sheets || []), ...tex]; return material; };
 
 const params = (gl, from, to, S) => { const P = [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER, gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T], e = gl.getExtension('EXT_texture_filter_anisotropic'); if (e) P.push(e.TEXTURE_MAX_ANISOTROPY_EXT);
@@ -41,9 +42,11 @@ const store = (gl, S, a) => { for (const [k, v] of [[gl.UNPACK_FLIP_Y_WEBGL, fal
 // somebody is about to write the whole sheet anew: it needs its whole room (what stood there is lost, for a moment the wall is plain)
 export function whole(R, tex) { const s = SHEETS.get(tex); if (!s || !s.cut) return; const gl = R.getContext(), p = R.properties.get(tex); swap(gl, R.state, p, room(gl, R.state, p.__webglTexture, tex.image.width, tex.image.height, 0)); s.cut = s.base.value = 0; s.now = null; }
 
+// the sheet stands in the line for the card (ahead.js): till it is there nothing of it is let go or made smaller
+export function inLine(tex, on) { on ? WAITING.add(tex) : WAITING.delete(tex); const s = SHEETS.get(tex); if (s) s.hold = on; }
 // the sheet is poured from the page (ahead.js): begin, end
 export function pouring(R, tex) { const s = SHEETS.get(tex); if (!s || !phone) return; whole(R, tex); s.now = null; s.hold = true; }
-export function poured(tex) { const s = SHEETS.get(tex); if (!s) return; s.hold = false; s.ver = -1; s.own = null; }
+export function poured(tex) { WAITING.delete(tex); const s = SHEETS.get(tex); if (!s) return; s.hold = false; s.ver = -1; s.own = null; }
 
 // each picture, before it is drawn
 export function sheetTick(renderer, scene) {

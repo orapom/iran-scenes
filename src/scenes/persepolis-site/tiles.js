@@ -7,7 +7,7 @@ import { BufferAttribute, BufferGeometry, Group, InstancedBufferAttribute, Insta
 
 const HEAVY = 15000, WIDE = 30, FEW = 6000, SMALL = 14;   // triangles and metres from which a shape is parted; triangles or metres at which a tile is small enough
 // n things with their middles C (x, y, z of each) and w triangles each: their numbers in the order of the tiles, and where each tile begins
-function halves(C, n, w) {
+export function halves(C, n, w, FEW, SMALL) {   // (this one, middles() and around() stand alone: they run in a worker too, lean-away.js)
   const order = new Uint32Array(n).map((_, i) => i), cuts = [], tmp = new Uint32Array(n), todo = [[0, n]];
   while (todo.length) { const [a, b] = todo.pop(), lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9]; for (let i = a; i < b; i++) for (let k = 0; k < 3; k++) { const v = C[order[i] * 3 + k]; if (v < lo[k]) lo[k] = v; if (v > hi[k]) hi[k] = v; }
     const s = [hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]], k = s[0] >= s[1] && s[0] >= s[2] ? 0 : s[2] >= s[1] ? 2 : 1; if ((b - a) * w <= FEW || s[k] < SMALL) { cuts.push([a, b]); continue; }
@@ -19,8 +19,15 @@ function halves(C, n, w) {
 const still = (m) => m.isMesh && !m.isSkinnedMesh && !m.children.length && !Array.isArray(m.material) && !m.material.transparent && (m.frustumCulled || m.userData.sway) && m.layers.mask === 1 && !m.geometry.isInstancedBufferGeometry && !Object.keys(m.geometry.morphAttributes).length
   && m.geometry.drawRange.count === Infinity && m.geometry.drawRange.start === 0 && !m.geometry.groups.length && m.geometry.attributes.position && !m.geometry.attributes.position.isInterleavedBufferAttribute;
 const c0 = new Vector3(), M = new Matrix4(), S = new Sphere();
-const around = (P, idx, a, b) => { let x0 = 1e9, y0 = 1e9, z0 = 1e9, x1 = -1e9, y1 = -1e9, z1 = -1e9; for (let i = a; i < b; i++) { const j = idx[i] * 3, x = P[j], y = P[j + 1], z = P[j + 2]; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; if (z < z0) z0 = z; if (z > z1) z1 = z; }
-  return new Sphere(new Vector3((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2), Math.hypot(x1 - x0, y1 - y0, z1 - z0) / 2 * 1.0001 + 1e-4); };
+export const around = (P, idx, a, b) => { let x0 = 1e9, y0 = 1e9, z0 = 1e9, x1 = -1e9, y1 = -1e9, z1 = -1e9; for (let i = a; i < b; i++) { const j = idx[i] * 3, x = P[j], y = P[j + 1], z = P[j + 2]; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; if (z < z0) z0 = z; if (z > z1) z1 = z; }
+  return [(x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2, Math.hypot(x1 - x0, y1 - y0, z1 - z0) / 2 * 1.0001 + 1e-4]; };
+// a shape's triangles in the order of its tiles: the index, where each tile begins and ends, the ball round it
+export const middles = (p, x, T) => { const C = new Float32Array(T * 3); for (let t = 0; t < T; t++) for (let k = 0; k < 3; k++) { const j = (x ? x[t * 3 + k] : t * 3 + k) * 3; C[t * 3] += p[j] / 3; C[t * 3 + 1] += p[j + 1] / 3; C[t * 3 + 2] += p[j + 2] / 3; } return C; };
+export const sorted = (p, x, T, count, { middles, halves, around, few, small }) => { const { order, cuts } = halves(middles(p, x, T), T, 1, few, small); if (cuts.length < 2) return null; const I = count > 65535 ? new Uint32Array(T * 3) : new Uint16Array(T * 3); for (let t = 0; t < T; t++) for (let k = 0; k < 3; k++) I[t * 3 + k] = x ? x[order[t] * 3 + k] : order[t] * 3 + k; return { I, cuts, balls: cuts.map(([a, b]) => around(p, I, a * 3, b * 3)) }; };
+export const TILE = { heavy: HEAVY, wide: WIDE, few: FEW, small: SMALL };
+const AHEAD = new WeakMap(); export const tiledAhead = (g, r) => AHEAD.set(g, { r, x: g.index, p: g.attributes.position });   // (worked out in the worker already, for the shape as it is now)
+// is it one to be parted? how many triangles, how much its place enlarges it (0: no)
+export const partable = (m) => { const g = m.geometry, P = g?.attributes.position; if (!P || m.isInstancedMesh || (g.index ? g.index.count : P.count) / 3 < HEAVY || !still(m) || !(P.array instanceof Float32Array)) return 0; m.updateWorldMatrix(true, false); return m.matrixWorld.getMaxScaleOnAxis(); };
 
 // one shape: its tiles, or null
 function part(m) {
@@ -28,24 +35,25 @@ function part(m) {
   m.updateWorldMatrix(true, false); const G = new Group(), put = (t, sph) => { t.geometry.boundingSphere = sph;  t.matrixAutoUpdate = t.matrixWorldAutoUpdate = false; t.matrixWorld = m.matrixWorld; t.receiveShadow = m.receiveShadow; t.renderOrder = m.renderOrder; t.userData = m.userData; t.name = 'tile'; if (Object.prototype.hasOwnProperty.call(m, 'onBeforeRender')) t.onBeforeRender = (...a) => m.onBeforeRender(...a); if (Object.prototype.hasOwnProperty.call(m, 'onAfterRender')) t.onAfterRender = (...a) => m.onAfterRender(...a); G.add(t); };
   if (!m.isInstancedMesh) {
     if (!g.boundingSphere) g.computeBoundingSphere(); if (g.boundingSphere.radius * m.matrixWorld.getMaxScaleOnAxis() * 2 < WIDE) return null;
-    const p = P.array, x = g.index?.array, T = Math.floor(tris), C = new Float32Array(T * 3); for (let t = 0; t < T; t++) for (let k = 0; k < 3; k++) { const j = (x ? x[t * 3 + k] : t * 3 + k) * 3; C[t * 3] += p[j] / 3; C[t * 3 + 1] += p[j + 1] / 3; C[t * 3 + 2] += p[j + 2] / 3; }
-    const { order, cuts } = halves(C, T, 1); if (cuts.length < 2) return null; const I = P.count > 65535 ? new Uint32Array(T * 3) : new Uint16Array(T * 3); for (let t = 0; t < T; t++) for (let k = 0; k < 3; k++) I[t * 3 + k] = x ? x[order[t] * 3 + k] : order[t] * 3 + k;
-    const index = new BufferAttribute(I, 1); for (const [a, b] of cuts) { const q = new BufferGeometry(); q.attributes = g.attributes; q.index = index; q.setDrawRange(a * 3, (b - a) * 3); put(new Mesh(q, m.material), around(p, I, a * 3, b * 3)); }
+    const T = Math.floor(tris), had = AHEAD.get(g), S9 = had && had.x === g.index && had.p === P ? had.r : sorted(P.array, g.index?.array, T, P.count, { middles, halves, around, few: FEW, small: SMALL }); AHEAD.delete(g); if (!S9) return null; const { I, cuts, balls } = S9;
+    const index = new BufferAttribute(I, 1); cuts.forEach(([a, b], i) => { const q = new BufferGeometry(), [x, y, z, r] = balls[i]; q.attributes = g.attributes; q.index = index; q.setDrawRange(a * 3, (b - a) * 3); put(new Mesh(q, m.material), new Sphere(new Vector3(x, y, z), r)); });
     return { m, G, g, n: 1, ver: 0, bytes: I.byteLength };
   }
   const A = m.instanceMatrix.array, C = new Float32Array(n * 3); if (!g.boundingSphere) g.computeBoundingSphere(); for (let i = 0; i < n; i++) { c0.copy(g.boundingSphere.center).applyMatrix4(M.fromArray(A, i * 16)); C[i * 3] = c0.x; C[i * 3 + 1] = c0.y; C[i * 3 + 2] = c0.z; }
-  const { order, cuts } = halves(C, n, tris); if (cuts.length < 2) return null; let bytes = 0; const own = Object.entries(g.attributes).filter(([, a]) => a.isInstancedBufferAttribute); if (own.some(([, a]) => a.meshPerAttribute !== 1 || a.count < n) || m.morphTexture) return null;
+  const { order, cuts } = halves(C, n, tris, FEW, SMALL); if (cuts.length < 2) return null; let bytes = 0; const own = Object.entries(g.attributes).filter(([, a]) => a.isInstancedBufferAttribute); if (own.some(([, a]) => a.meshPerAttribute !== 1 || a.count < n) || m.morphTexture) return null;
   const take = (a, i, j) => { const s = a.itemSize, R = new a.array.constructor((j - i) * s); for (let k = i; k < j; k++) for (let c = 0; c < s; c++) R[(k - i) * s + c] = a.array[order[k] * s + c]; bytes += R.byteLength; return new InstancedBufferAttribute(R, s, a.normalized); };
   for (const [a, b] of cuts) { const q = new BufferGeometry(); q.attributes = { ...g.attributes }; q.index = g.index; for (const [k, at] of own) q.attributes[k] = take(at, a, b); const t = new InstancedMesh(q, m.material, 0); t.instanceMatrix = take(m.instanceMatrix, a, b); t.count = b - a; if (m.instanceColor) t.instanceColor = take(m.instanceColor, a, b);
     const sph = new Sphere(); sph.makeEmpty(); for (let k = 0; k < b - a; k++) { S.copy(g.boundingSphere).applyMatrix4(M.fromArray(t.instanceMatrix.array, k * 16)); sph.isEmpty() ? sph.copy(S) : sph.union(S); } sph.radius += m.userData.sway || 0; t.boundingSphere = sph; put(t, g.boundingSphere); }
   return { m, G, g, n, ver: m.instanceMatrix.version, col: m.instanceColor, bytes };
 }
 
-// roots: the parts, as they hang in the scene. A generator: one shape a step
-export function* tiles(scene, roots) {
-  const list = [], all = new Group(), state = { list, on: true, bytes: 0 }, shown = []; all.name = 'tiles'; all.matrixAutoUpdate = all.matrixWorldAutoUpdate = false; all.userData.noCollide = true; const todo = [];
-  for (const r of roots) r?.traverse((m) => { if (m.isMesh && !/flame|fire|people|smoke/i.test(m.name)) todo.push(m); });
-  for (const m of todo) { const t = performance.now(), e = part(m); if (e) { e.G.visible = false; e.G.matrixAutoUpdate = e.G.matrixWorldAutoUpdate = false; all.add(e.G); list.push(e); state.bytes += e.bytes; } if (performance.now() - t > 1) yield; }
+// add(roots): the parts, as they are hung in or before; a generator, one shape a step
+export function tiles(scene) {
+  const list = [], all = new Group(), state = { list, on: true, bytes: 0 }, shown = []; all.name = 'tiles'; all.matrixAutoUpdate = all.matrixWorldAutoUpdate = false; all.userData.noCollide = true;
+  // a shape that is replaced (the stairs' reliefs, when their finer carving has come) takes its tiles with it: they stayed for good, never drawn, and the walk's check for walls read their numbers back from a buffer that was gone (27 Dec 2026)
+  const quit = (e) => { const out = () => { if (e.m.geometry === e.g) return; e.g.removeEventListener('dispose', gone); const i = list.indexOf(e); if (i < 0) return; list.splice(i, 1); all.remove(e.G); state.bytes -= e.bytes; for (const t of e.G.children) { t.geometry.dispose(); t.dispose?.(); } }, gone = () => queueMicrotask(out); /* let go of only to be sent again (lean-shapes.js): the tiles stay */ e.g.addEventListener('dispose', gone); };
+  state.add = function* (roots) { const todo = []; for (const r of roots) r?.traverse((m) => { if (m.isMesh && !/flame|fire|people|smoke/i.test(m.name)) todo.push(m); });
+    for (const m of todo) { const t = performance.now(), e = part(m); if (e) { e.G.visible = false; e.G.matrixAutoUpdate = e.G.matrixWorldAutoUpdate = false; all.add(e.G); list.push(e); state.bytes += e.bytes; quit(e); } if (performance.now() - t > 1) yield; } };
   scene.add(all); all.visible = false; const before = scene.onBeforeRender, after = scene.onAfterRender, top = (o) => { for (let p = o.parent; p; p = p.parent) if (!p.visible) return false; return true; };
   scene.onBeforeRender = function (renderer, sc, camera, rt) { before.call(this, renderer, sc, camera, rt); if (!state.on || rt || !camera.isPerspectiveCamera || renderer.shadowMap.needsUpdate || renderer.shadowMap.autoUpdate) return; all.visible = true;
     for (const e of list) { const m = e.m; if (!m.visible || m.geometry !== e.g || (m.isInstancedMesh && (m.count !== e.n || m.instanceMatrix.version !== e.ver || m.instanceColor !== e.col)) || !top(m)) continue; m.visible = false; e.G.visible = true; for (const t of e.G.children) t.material = m.material; shown.push(e); } };

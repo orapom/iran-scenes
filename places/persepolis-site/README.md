@@ -123,14 +123,17 @@ A walk or a fast flight used to stop for up to a second wherever something was s
 
 ### On a phone
 Same picture, less to carry (26 Dec 2026; numbers in NOTES.md, "Weight on a phone"). `phone` is `isPhone()` of `src/fit.js`; `sheet-size.js` holds the switch for this scene.
-- **First what the opening view sees** (`slices.js`, `FIRST`; upright phones): eight parts, then the picture; all others are made while it is shown, a slice a picture (`rest()`, `work()` in `persepolis-site.js`), hung in hidden and shown once their shaders are there. While the visitor moves, a piece is
-  followed by twice its own time of rest. The plaza and the stair can be walked at once; a jump on the map waits for the rest. `?early=0` builds all at once, `?early=1` does so with reduced motion too (the comparing tool needs it). A new part the opening view sees must go into `FIRST`.
+- **First what the opening view sees** (`slices.js`, `FIRST`; upright phones): eight parts, then the picture; all others are made while it is shown (`rest()`, `work()` in `persepolis-site.js`). `?early=0` builds all at once, `?early=1` does so with reduced motion too (the comparing tool needs it). A new part the opening
+  view sees must go into `FIRST`.
+- **In units, the nearest first** (`units.js`): what the others are cut and laid to (floors, land, terrace, mountain: `BASE`), then one palace or quarter after the other, each finished by itself: made, cut, kept lean, parted into tiles, hung in hidden and shown once its shaders are there. A jump on the map waits only for
+  what stands within 45 m of the place it goes to (for another floor: the units it is read from, `LEVEL`); while somebody waits nothing else is begun, and nothing at all while they land. A new part belongs to the unit its id begins with; what others are laid to goes into `BASE`. A floor of its own (tombs, chambers, drains...) counts only once all it is read from stands (`relay()`).
+- **Beside the page** (`lean-away.js`): leaning, tiles and bounding balls are worked out in a worker; without one, on the page as before. `swift.js` does three.js's own sums over a shape about five times quicker, to the last bit the same (every device).
 - **Pauses in the long builders:** a builder written `whole(function* ...)` runs through for whoever calls it and pauses for `partPieces()`, if its id is in `LONG`.
 - **Relief sheets** (`sheet-size.js`): whole on the card only while one stands so near that a point of the picture is no larger than one of the sheet; else only the smaller levels the card reads anyway. Shaders that ask for a level by number go through `sheetLod()`.
 - **Sun pictures** (`sun-picture.js`): depth only on every device; on phones 16 bits, the three places nearest the visitor whole, the others half as wide.
 - **Shapes** (`lean-shapes.js`, every device): a corner that repeats is kept once, bit for bit; normals in 16 bits on phones.
 - **Out of view is not drawn** (`tiles.js`, phones; `?tiles=0`): whole-site shapes (plain, pines, hedges, footings) in tiles on the same numbers.
-- **Change of state** opens the page anew on a phone. On the plaza the early build is enough; from anywhere else everything is built before the page shows (`come-back.js` notes where the visitor stood).
+- **Change of state** opens the page anew on a phone; the visitor's place is waited for as after a jump, in longer pieces (150 ms) while the loading page covers all, and the rest is made once one stands there.
 - **A guard** in `persepolis-site.js` (`scene.onBeforeRender`) turns the depth test on before every drawing, because the speed test in `src/fit` leaves it off; it can go once that is mended there.
 - **What stands still is left alone** (`calm.js`, every device): places kept, groups out of view passed over whole; the texts' signs are no solids, so a text that arrives no longer has the walk's ground read again.
 

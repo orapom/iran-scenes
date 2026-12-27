@@ -175,7 +175,7 @@ export const reliefAtlas = whole(function* (era = 'today') {
     ctx.putImageData(img, 0, 0);
   }
   yield;
-  { ctx.filter = 'blur(0.8px)'; ctx.drawImage(ctx.canvas, 0, 0); ctx.filter = 'none'; }   // only the anti-aliasing: the cut stays one texel wide
+  { ctx.filter = 'blur(0.8px)'; ctx.drawImage(ctx.canvas, 0, 0); ctx.filter = 'none'; yield; }   // only the anti-aliasing: the cut stays one texel wide
   ctx.fillStyle = g(0.4);
   for (let k = 0; k < 6; k++) { ctx.fillRect(0, (k + 0.965) * P, W, 0.035 * P); ctx.fillRect(0, k * P, W, 0.015 * P); }
   // the rosette band's raised edges, the frames of the middle panel and of the one over it
@@ -277,7 +277,7 @@ export const reliefAtlas = whole(function* (era = 'today') {
     yield;
     yield* upload();
   }
-  for (const _ of finish(null)) ;   // eslint-disable-line no-unused-vars
+  yield* finish(null);
   const tapA = (arr, u, v) => {   // bilinear, u wraps across the atlas
     const x = ((u * PPM) % W + W) % W, y = Math.min(Hh - 1.001, Math.max(0, v * PPM));
     const xi = Math.floor(x), yi = Math.floor(y), fx = x - xi, fy = y - yi, x1 = (xi + 1) % W;

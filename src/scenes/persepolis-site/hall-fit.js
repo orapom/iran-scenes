@@ -41,13 +41,14 @@ export class Fit {
     for (const k of [-1, 1]) { const [i, j] = at(k * (W / 2 - 0.02), -0.2 - D * 0.24); this.hang(0, D * 0.5, top - 0.1, i, h, j, a + Math.PI / 2, { full: 1.9, tie: 0.45, side: 1 }); }
     { const [i, j] = at(0, -0.2 + D / 2); this.hang(1, W, 0.42, i, h + top - 0.45, j, a, { full: 1.05 }); } for (const k of [-1, 1]) P(FURNITURE.censer().scale(1.25, 1.25, 1.25), k * 0.75, d / 2 + 0.7, 0); return this;
   }
-  build(name, { far = 90, at = [0, 0] } = {}) {
+  build(...a) { const it = this.steps(...a); for (;;) { const r = it.next(); if (r.done) return r.value; } }
+  *steps(name, { far = 90, at = [0, 0] } = {}) {   // (with pauses between its materials)
     const g = new Group(), lod = new LOD(), c = [at[0], this.y, at[1]], T = (geo, m, n) => { const o = new Mesh(geo, this.lit(m)); o.name = `${name}-${n}`; o.userData.noCollide = true; o.castShadow = false; o.receiveShadow = true; o.position.set(-c[0], -c[1], -c[2]); this.hook?.(o); g.add(o); return o; };
-    const L = this.loose.map((q) => (q.index ? q.toNonIndexed() : q)); for (const q of L) if (q.attributes.uv) q.deleteAttribute('uv');
-    if (L.length) { const m = taPlain(0xffffff, 0.68); m.vertexColors = true; T(mergeGeometries(L), m, 'furniture'); }
-    this.cloths.forEach((q, i) => { if (!q.length) return; const m = taPlain(0xffffff, 0.97); m.map = clothMap(i); m.side = 2; T(mergeGeometries(q), m, 'cloth-' + i); });
-    this.rugs.forEach((q, i) => { if (!q.length) return; const m = taPlain(0xffffff, 0.97); m.map = carpetMap(3 + i, i ? '#26405a' : '#7c2a20'); m.polygonOffset = true; m.polygonOffsetFactor = m.polygonOffsetUnits = -2; T(mergeGeometries(q), m, 'carpets-' + i); });
-    for (const [k, b] of Object.entries(this.bands)) if (b.size) { const m = taPlain(0xffffff, 0.95); m.map = bandMap(k); m.polygonOffset = true; m.polygonOffsetFactor = -1; m.polygonOffsetUnits = -1; T(b.build(), m, 'band-' + k); }
+    const L = this.loose.map((q) => (q.index ? q.toNonIndexed() : q)); for (const q of L) if (q.attributes.uv) q.deleteAttribute('uv'); yield;
+    if (L.length) { const m = taPlain(0xffffff, 0.68); m.vertexColors = true; T(mergeGeometries(L), m, 'furniture'); yield; }
+    for (const [i, q] of this.cloths.entries()) { if (!q.length) continue; const m = taPlain(0xffffff, 0.97); m.map = clothMap(i); m.side = 2; T(mergeGeometries(q), m, 'cloth-' + i); yield; }
+    for (const [i, q] of this.rugs.entries()) { if (!q.length) continue; const m = taPlain(0xffffff, 0.97); m.map = carpetMap(3 + i, i ? '#26405a' : '#7c2a20'); m.polygonOffset = true; m.polygonOffsetFactor = m.polygonOffsetUnits = -2; T(mergeGeometries(q), m, 'carpets-' + i); yield; }
+    for (const [k, b] of Object.entries(this.bands)) if (b.size) { const m = taPlain(0xffffff, 0.95); m.map = bandMap(k); m.polygonOffset = true; m.polygonOffsetFactor = -1; m.polygonOffsetUnits = -1; T(b.build(), m, 'band-' + k); yield; }
     if (this.dim.length) { const o = new Mesh(mergeGeometries(this.dim), DIM ??= new MeshBasicMaterial({ color: 0xffffff, vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })); o.name = name + '-dimness'; o.userData.noCollide = true; o.position.set(-c[0], -c[1], -c[2]); o.renderOrder = 1; g.add(o); }
     lod.name = name; lod.position.set(...c); lod.addLevel(g, 0); lod.addLevel(new Group(), far); const out = new Group(); out.add(lod);
     if (this.solid.length) { const o = new Mesh(mergeGeometries(this.solid), new MeshBasicMaterial({ visible: false })); o.name = name + '-solid'; out.add(o); } return out;

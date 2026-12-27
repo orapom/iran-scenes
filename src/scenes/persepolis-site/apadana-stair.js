@@ -149,6 +149,7 @@ export const apadanaStair = whole(function* apadanaStair(side, era = 'today') {
   // the long landing (inner band) and the central projection, in slabs (stone 'top')
   gl.quad([XI0, yt, -AL], [XI0, yt, AL], [XI1, yt, AL], [XI1, yt, -AL]);
   gl.quad([XI1, yt, -AP], [XI1, yt, AP], [XO1, yt, AP], [XO1, yt, -AP]);
+  yield;
   local.add(shadowy(new Mesh(gs.build(), mStep)), shadowy(new Mesh(gl.build(), mTop)), shadowy(new Mesh(gw.build(), mWall)));
 
   // ------------------------------------------------------------------ the parapets: masonry bodies (faces, tops, ends)
@@ -234,13 +235,15 @@ export const apadanaStair = whole(function* apadanaStair(side, era = 'today') {
   yield;
   for (const s of [1, -1]) {
     const rows = deleg(s) ? ['delegC', 'delegB', 'delegA'] : ['dign', 'dign', 'royal'];
+    yield;
     for (let k = 0; k < 3; k++) {
-      const yb = y0 + 0.05 + k * (RH + BH);
+      yield; const yb = y0 + 0.05 + k * (RH + BH);
       panel(XP1, 1, s, HC, AT, () => yb, () => yb + RH, REG[rows[k]], { uOff: deleg(s) || rows[k] === 'royal' ? ATLAS_MX - 0.06 - WL : r() * 16 });
       panel(XP1, 1, s, HC, AT, () => yb + RH, () => yb + RH + BH, REG.rosette, { scale: 0.25 / BH, flip: false });
     }
     // near the end of each wing the field of a text (apadana-texts.js), as high as the three rows, a band of rosettes up its two sides
     panel(XP1, 1, s, AT, AL, () => y0 + 0.05, () => y0 + 0.05 + 3 * (RH + BH), REG.plain, { scale: 0.28, step: 0.4 });
+    yield;
     { const t = apadanaText(side, s, C, { X: XP1 + 0.006, a: AT, b: AL, y0: y0 + 0.05, h: 3 * (RH + BH) }); if (t) local.add(t); }
     // the corners under the flights (cm-02, lv-general-default): the lion on the bull filling the high end, trees shrinking with the slope to
     // the low tip, the band of rosettes along the slope over them, and over that, on the parapet, a row of broader trees
@@ -251,11 +254,15 @@ export const apadanaStair = whole(function* apadanaStair(side, era = 'today') {
       panel(X, 1, s, a0, a1, top, (a) => top(a) + BD, REG.rosette, { scale: 0.25 / BD, flip: false, step: 0.06 });
       panel(X, 1, s, a0, a1, (a) => top(a) + BD, (a) => line(a) + PH, REG.parapet, { scale: 0.7 / (PH - BD + 0.03), step: 0.06 });
     };
+    yield;
     corner(XP1, lineI, AL, HF);
+    yield;
     corner(XF, lineO, 3.15, HC);
     panel(XF, 1, s, AP, 3.15, lineO, (a) => lineO(a) + PH, REG.parapet, { scale: 0.8, step: 0.06 });
     // the parapets' inner faces over the flights and the landing: guards climbing
+    yield;
     panel(XI1, -1, s, AP, HF, (a) => (a < AL ? yt : lineI(a)), (a) => (a < AL ? yt : lineI(a)) + PH, REG.guards, { uOff: r() * 16, step: 0.07 });
+    yield;
     panel(XO1, -1, s, 0.002, HC, lineO, (a) => lineO(a) + PH, REG.guards, { uOff: r() * 16, step: 0.07 });
     panel(XP1, 1, s, AP, HC, () => yt, () => yt + PH, REG.guards, { uOff: r() * 16, step: 0.07 });
   }
@@ -263,15 +270,15 @@ export const apadanaStair = whole(function* apadanaStair(side, era = 'today') {
   {
     const N = [1, 0, 0], Tv = [0, 0, -1], len = 6.3;
     const spec = { O: [XF + 0.004, 0, len / 2], T: Tv, N, len, bottom: () => y0 + 0.08, top: () => y0 + 2.08, reg: REG.centre, uOff: 0.85, scale: 1, flip: false, worn, crown: (a) => crownAt(XF, Math.abs(len / 2 - a)) };
-    near.panel({ ...spec, step: 0.04, blur: 0.012 }); far.panel({ ...spec, step: 0 });
+    yield; near.panel({ ...spec, step: 0.04, blur: 0.012 }); yield; far.panel({ ...spec, step: 0 });
     specs.push({ X: XF, nx: 1, zl: len / 2, dir: -1, spec, step: 0.04 });
     // over it, up to the merlons: the winged ring between two sphinxes and palms (lv-central_frieze01)
     const l2 = 2 * AP, s2 = { ...spec, O: [XF + 0.004, 0, AP], len: l2, bottom: () => yt + PH - 1.3 * l2 / 4 - 0.05, top: () => yt + PH - 0.05, reg: REG.over, uOff: 0, scale: 4 / l2, crown: () => yt + PH };
-    near.panel({ ...s2, step: 0.04, blur: 0.012 }); far.panel({ ...s2, step: 0 }); specs.push({ X: XF, nx: 1, zl: AP, dir: -1, spec: s2, step: 0.04 });
+    yield; near.panel({ ...s2, step: 0.04, blur: 0.012 }); yield; far.panel({ ...s2, step: 0 }); specs.push({ X: XF, nx: 1, zl: AP, dir: -1, spec: s2, step: 0.04 });
   }
   yield;
   const lod = new LOD(); lod.name = `apadana-${side}-reliefs`;
-  const mn = new Mesh(near.build(), mRelief), mf = new Mesh(far.build(), mRelief);
+  const nearG = near.build(); yield; const mn = new Mesh(nearG, mRelief), mf = new Mesh(far.build(), mRelief); yield;
   mn.receiveShadow = mf.receiveShadow = true; mn.name = `apadana-${side}-reliefs-mid`;
   lod.addLevel(mn, 0); lod.addLevel(mf, 70);
   // the LOD's distance is taken from its position: put it at the stair's middle (the meshes keep their own frame)

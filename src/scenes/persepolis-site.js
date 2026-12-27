@@ -13,8 +13,9 @@
 // ?fly=1 gives a free camera (walk at eye height, fly, orbit): see persepolis-site/fly.js.
 // The parts are listed in persepolis-site/parts.js and built from there; ?part=gate shows one alone in an orbit
 // viewer, ?parts=1 lists them all (src/parts.js, and "Parts" in src/scenes/README.md).
+import './persepolis-site/swift.js';
 import { LAMPS } from './persepolis-site/lamps-shared.js';
-import { forget } from './persepolis-site/casters.js';
+import { forget, stood } from './persepolis-site/casters.js';
 import { viewer } from './persepolis-site/apadana-sculpt.js';
 import { orderNear } from './persepolis-site/atlas-near.js';
 import { repaint } from './persepolis-site/relief-paint.js';
@@ -37,9 +38,11 @@ import { fitLand } from './persepolis-site/tomb-land.js';
 import { NORTH, WEST } from './persepolis-site/edge-light.js';
 import { farLevels } from './persepolis-site/far.js';
 import { sheetTick, phone } from './persepolis-site/sheet-size.js';
-import { cameFromAfar, noteWhere, onPlaza } from './persepolis-site/come-back.js';
+import { onPlaza } from './persepolis-site/come-back.js';
 import { leanShapes, holdShapes } from './persepolis-site/lean-shapes.js';
-import { partPieces, FIRST, hangIn, now as making } from './persepolis-site/slices.js';
+import { partPieces, FIRST, now as making } from './persepolis-site/slices.js';
+import { unitsOf, hanger, NEAR } from './persepolis-site/units.js';
+import { leanAway } from './persepolis-site/lean-away.js';
 import { calm, noSigns } from './persepolis-site/calm.js';
 import { tiles } from './persepolis-site/tiles.js';
 import { seatRocks } from './persepolis-site/rock-seat.js';
@@ -89,9 +92,11 @@ function* build(ctx) {   // (pauses between its parts, so that the other era can
   if (!VIEW && viewer.cam) orderNear(era, viewer.cam.position);   // the other state is being made: the reliefs one stands before first of all
   const want = VIEW ? sel.want : PARTS.map((p) => p.meta.id);
   // on an upright phone, opened at the set view: first what that view sees, the rest once it is shown (rest(), below; slices.js, FIRST)
-  const early = phone && !VIEW && !viewer.cam && (!ctx.STILL || q.get('early') === '1') && q.get('early') !== '0' && innerWidth < 0.8 * innerHeight && !cameFromAfar(era);
+  const early = phone && !VIEW && !viewer.cam && (!ctx.STILL || q.get('early') === '1') && q.get('early') !== '0' && innerWidth < 0.8 * innerHeight;   // (who changes the state on a phone opens the page anew, and waits, as after a jump, only for what stands round them)
   const B = yield* partPieces(PARTS, env, want.filter((id) => id !== 'lamps' && (!early || FIRST[era].includes(id))));
   Object.assign(times, B.times); yield;
+  // the way down into the drains and the open channel by the gate, cut into the part that lies over them
+  const drained = (k, o) => { if (!o) return; if (k.startsWith('garrison') || k === 'hundred-ground' || k === 'front') pierce([o], [HOLE], -3.5, 0.5); if (['gate', 'front', 'court-things', 'apadana-platform', 'hundred-road'].includes(k)) pierce([o], channelQuads(), -0.9, 0.12); };
   // the parts cut and laid to one another; the same steps in the same order whether they come before the first picture or after it
   function* fit() {
     if (B.out.front && B.out['hundred-ground']) levelTerrace(B.out.front);   // the terrace's rough top sinks under the hall's floor
@@ -100,11 +105,10 @@ function* build(ctx) {   // (pauses between its parts, so that the other era can
     yield; if (B.out['treasury-ground']) yield* sinkTreasury.steps(B.out.front, [B.out['hundred-ground'], B.out['tripylon-ground'], B.out['hadish-south']], env.era === 'complete');   // and in the whole south-east, where the Treasury and the harem lie 3 m lower
     if (B.out.front && B.out['treasury-ground']) B.out.front.add(founderStone(env.era === 'complete'));   // in the southern wall, once its top lies where it belongs
     yield; if (B.out['tomb-land']) yield* fitLand.steps(B.out.ground, B.out.front, env.era === 'complete');   // the mountain's foot at the tombs has its own finer land: the site's goes under it
-    yield; if (era === 'complete') T('rock-seat', () => seatRocks(B.out['tomb-rocks'] || B.out['mount-rocks'], [B.out['tomb-land'], B.out.ground, B.out['fort-east-ground']], [B.out['mount-wall'], B.out['fort-north'], B.out['fort-east']]));   // no stone in the air or in a wall
+    yield; if (era === 'complete') yield* seatRocks.steps(B.out['tomb-rocks'] || B.out['mount-rocks'], [B.out['tomb-land'], B.out.ground, B.out['fort-east-ground']], [B.out['mount-wall'], B.out['fort-north'], B.out['fort-east']]);   // no stone in the air or in a wall
     // the holes the drains need in the floors above them: the way down, the open channel by the gate, today's pit at their mouth
     yield; if (B.out['court-drain']) { const a = performance.now();
-      for (const o of [...Object.keys(B.out).filter((k) => k.startsWith('garrison')).map((k) => B.out[k]), B.out['hundred-ground'], B.out.front]) { pierce([o], [HOLE], -3.5, 0.5); yield; }
-      for (const o of [B.out.gate, B.out.front, B.out['court-things'], B.out['apadana-platform'], B.out['hundred-road']]) { pierce([o], channelQuads(), -0.9, 0.12); yield; }
+      for (const k of [...Object.keys(B.out).filter((k) => k.startsWith('garrison')), 'hundred-ground', 'front', 'gate', 'court-things', 'apadana-platform', 'hundred-road']) { drained(k, B.out[k]); yield; }
       if (era !== 'complete') { const G = [B.out.ground, B.out['tomb-land'], B.out['south-today'], B.out['treasury-ground']]; B.out['court-drain-mouth'].userData.seat(heightOf(G, [218, 252, 358, 418], -13, 2)); for (const o of G) { yield; pierce([o], PIT.quads, -13, 2); } } times['drain-holes'] = Math.round(performance.now() - a); }
     yield; if (B.out['south-court']) for (const o of [B.out.ground, B.out['tomb-land']]) { pierce([o], courtQuads(), -14, -10); yield; }   // the sunk court of the southern plain
   }
@@ -117,22 +121,35 @@ function* build(ctx) {   // (pauses between its parts, so that the other era can
   for (const id of ['ground', 'front', 'stair', 'trees', 'furniture', 'town', 'gate', 'people', 'asbuilt-people', ...PARTS.map((p) => p.meta.id).filter((k) => k.startsWith('apadana') || k.startsWith('tachara') || k.startsWith('hundred') || k.startsWith('hadish') || k.startsWith('tripylon') || k.startsWith('treasury') || k.startsWith('tomb') || k.startsWith('garrison') || k.startsWith('fort-') || k.startsWith('court-') || /^(south-|west-|mount-)/.test(k))]) if (P[id]) scene.add(P[id]);
   const crowd = P.people?.userData; let court = P['asbuilt-people']?.userData;
   let far = null, still = null, loose = null, cutUp = null;
-  const shade = () => { WEST.also(P['apadana-columns']); WEST.also(P.gate); NORTH.also(P['hundred-road']); };   // they shade the footings and the courts' things beside them
-  function* lean() { const a = performance.now(), L = yield* leanShapes(Object.values(P)); times.lean = Math.round(performance.now() - a); times.leanMB = Math.round((L.before - L.after) / 1048576); }   // a corner that repeats is kept once (lean-shapes.js)
+  const shade = (Q) => { WEST.also(Q['apadana-columns']); WEST.also(Q.gate); NORTH.also(Q['hundred-road']); };   // they shade the footings and the courts' things beside them
+  function* lean(roots = Object.values(P)) { const a = performance.now(), L = yield* leanShapes(roots); times.lean = (times.lean || 0) + Math.round(performance.now() - a); times.leanMB = (times.leanMB || 0) + Math.round((L.before - L.after) / 1048576); }   // a corner that repeats is kept once (lean-shapes.js)
   function* settle() {
     yield; far = farLevels(scene, Object.values(P), [toSite(...CAM.pos), toSite(...PHONE.pos)]);   // lighter meshes for what stands far off (far.js)
     yield; still = calm(scene, Object.values(P).filter((o) => o?.parent === scene));   // what stands still is not gone over again for every picture (calm.js)
-    if (phone && q.get('tiles') !== '0') { const a = performance.now(); cutUp = yield* tiles(scene, Object.values(P).filter((o) => o?.parent === scene)); times.tiles = Math.round(performance.now() - a); }   // of a big shape only what is in view is drawn (tiles.js)
+    if (phone && q.get('tiles') !== '0') { const a = performance.now(); cutUp = tiles(scene); yield* cutUp.add(Object.values(P).filter((o) => o?.parent === scene)); times.tiles = Math.round(performance.now() - a); }   // of a big shape only what is in view is drawn (tiles.js)
     yield; T('walls-inside', () => fillWalls(Object.values(P)));   // nobody stands inside a wall (walk-mass.js)
     yield; loose = era === 'today' ? looseGround(Object.values(P)) : null; if (loose) scene.add(loose);   // stones and tufts round the visitor's feet
   }
-  if (!early) { shade(); yield* lean(); yield* settle(); }
-  // what the opening view does not see: made while it is shown, a slice a picture (work(), below)
+  if (!early) { shade(P); yield* lean(); yield* settle(); }
+  // what the opening view does not see: made while it is shown, a slice a picture (work(), below), unit by unit, the nearest first (units.js)
+  const U = early ? unitsOf(PARTS, want.filter((id) => id !== 'lamps' && !(id in P))) : null, hung = early ? hanger(scene) : null, aim = new Vector3(), waits = [], away = []; let taken = null, taking = null, based = false;
   function* rest() {
-    const mark = (k) => { making.at = 'after ' + k; times['at-' + k] = Math.round(performance.now() - t0); }; holdShapes(Object.values(P)); mark('rest');
-    const C = yield* partPieces(PARTS, env, want.filter((id) => id !== 'lamps' && !(id in P))); mark('made'); Object.assign(times, C.times);
-    const all = { ...P, ...C.out }, late = PARTS.map((p) => p.meta.id).filter((id) => id in C.out); for (const k in P) delete P[k]; for (const p of PARTS) if (p.meta.id in all) P[p.meta.id] = all[p.meta.id];   // (in the registry's order, as when all are made at once)
-    yield* fit(); mark('fitted'); yield* lean(); holdShapes(Object.values(P), false); mark('lean'); yield* hangIn(scene, late.map((id) => P[id])); shade(); mark('hung'); yield* settle(); court = P['asbuilt-people']?.userData;
+    const mark = (k) => { times['at-' + k] = Math.round(performance.now() - t0); }, first = Object.values(P), live = []; holdShapes(first); stood.making = true; mark('rest');
+    far = farLevels(scene, live, [toSite(...CAM.pos), toSite(...PHONE.pos)]); still = calm(scene, []); if (q.get('tiles') !== '0') cutUp = tiles(scene);
+    // a lot that is made: its shapes are made lean beside the page while the next is begun, then it is parted into tiles and hung in
+    const send = (name, roots, then) => { const L = leanAway(roots); away.push({ L, name, roots, then }); };
+    taken = function* () { for (const e of [...away]) { if (!e.L.done) continue; away.splice(away.indexOf(e), 1); const at0 = making.at; making.at = 'finishing ' + e.name; if (cutUp) { const a = performance.now(); yield* cutUp.add(e.roots); times.tiles = (times.tiles || 0) + Math.round(performance.now() - a); } fillWalls(e.roots); yield* e.then(); mark('made-' + e.name); making.at = at0; } };
+    const shown = (Q) => { Object.assign(P, Q); live.push(...Object.values(Q)); still.add(Object.values(Q)); shade(Q); stood.n++; renderer.shadowMap.needsUpdate = true; if (Q['asbuilt-people']) { court = P['asbuilt-people'].userData; if (hue) court.applyColors?.(hue[0], hue[1]); } };
+    const C = yield* partPieces(PARTS, env, U.base); mark('made'); Object.assign(times, C.times); Object.assign(P, C.out); making.at = 'fit'; yield* fit(); mark('fitted');
+    for (const o of Object.values(C.out)) ctx.warm?.(o);
+    send('base', [...first, ...Object.values(C.out)], function* () { holdShapes(first, false); shown({ ...P }); hung.hang(Object.values(C.out), () => { stood.n++; renderer.shadowMap.needsUpdate = true; based = true; arrive(); mark('base'); }); });
+    for (let u; ;) { u = U.next(aim, waits); if (!u || (waits.length && !waits.some((w) => w.need.includes(u)))) { if (!u && !away.length && !taking) break; yield 'picture'; continue; }   // (while somebody waits nothing else is begun)
+      const id = u.ids[u.next], D = yield* partPieces(PARTS, env, [id]); Object.assign(times, D.times); (u.out ||= {})[id] = D.out[id]; drained(id, D.out[id]); ctx.warm?.(D.out[id], waits.length > 0); u.next++; yield; if (u.next < u.ids.length) continue;
+      const Q = u.out, L = Object.values(Q); u.out = null; send(u.id, L, function* () { if (era === 'complete') for (const k in Q) { inWall(k, Q[k]); yield; } hung.hang(L, () => { shown(Q); u.done = true; arrive(u); mark('unit-' + u.id); }, waits.some((w) => w.need.includes(u))); });
+    }
+    while (hung.busy) yield 'picture'; mark('hung');
+    const all = { ...P }; for (const k in P) delete P[k]; for (const p of PARTS) if (p.meta.id in all) P[p.meta.id] = all[p.meta.id];   // (in the registry's order, as when all are made at once)
+    loose = era === 'today' ? looseGround(Object.values(P)) : null; if (loose) scene.add(loose); stood.making = false;
   }
 
   // ------------------------------------------------------------------ light: the real sun (or moon) of the hour, with shadows over the front (sunlight.js)
@@ -185,7 +202,7 @@ function* build(ctx) {   // (pauses between its parts, so that the other era can
     if (crowd) { const nb = n > 0.5; crowd.day.visible = !nb; crowd.night.visible = nb; }
   };
 
-  yield; const warmTick = warmAll(scene, ctx.warm, renderer, era, toSite(...CAM.pos));   // shaders and big pictures ahead of need, a little a frame (ahead.js)
+  yield; const warmTick = warmAll(scene, ctx.warm, renderer, era, toSite(...CAM.pos), ctx.opened);   // shaders and big pictures ahead of need, a little a frame (ahead.js)
   // ------------------------------------------------------------------ the part viewer
   if (VIEW) {
     const metas = sel.main.map((id) => PARTS.find((p) => p.meta.id === id).meta);
@@ -213,17 +230,25 @@ function* build(ctx) {   // (pauses between its parts, so that the other era can
   const fly = FLY ? flyControl(renderer.domElement, [land, front, stair], { pos: cpos, look: clook }) : null;
   const skyDome = scene.children.find((o) => o.isMesh && o.renderOrder === -10);
 
-  // the rest of the place, a slice a picture: long ones while the set view stands still, short ones while somebody walks, the longest while somebody waits for it (a jump on the map)
+  // the rest of the place, a slice a picture: long ones while the set view stands still, short ones while somebody walks, longer while somebody waits for it (a jump on the map), the longest under the loading page (a change of state)
   // (src/fit's speed test of the card leaves the depth test off without three.js knowing: everything, the walking grids too, was drawn unsorted, and the visitor sank 4 m; 26 Dec 2026)
   if (phone && !VIEW) { const was = scene.onBeforeRender, gl = renderer.getContext(); scene.onBeforeRender = function (...a) { gl.enable(gl.DEPTH_TEST); was.apply(this, a); }; }
-  const unnote = phone ? noteWhere(era, () => viewer.cam) : null;
-  let job = early ? rest() : null, rush = false, drawn = 0, whole = null, stepping = -1e9, moved = -1e9, restTo = 0; const seat = { x: 0, y: 0, z: 0, a: 0, b: 0 }; const all = job && ctx.later(new Promise((r) => { whole = r; }), 'persepolis-site');
+  let job = early ? rest() : null, drawn = 0, whole = null, stepping = -1e9, moved = -1e9, restTo = 0, landing = null; const seat = { x: 0, y: 0, z: 0, a: 0, b: 0 }; const all = job && ctx.later(new Promise((r) => { whole = r; }), 'persepolis-site');
+  // the walk's floors as far as they are made: laid anew when a unit near the visitor, or one somebody waits for, has come; else when all is there (each time the grid round the visitor is read again)
+  const relay = (now) => { Object.assign(walk, floors(now)); const L = levelsOf(P); shells.forEach((l, i) => { const { ready, ...src } = L[i], sign = [...src.ground, 0, ...src.solids()].map((o) => o?.id ?? 0).join(); Object.assign(l, src); l.whole = !job || U.stands(l.id); if (l.sign !== sign) { l.sign = sign; l.stale?.(); } }); walk.stale?.(); };   // (a floor counts once what is listed here is all of it: one read when its tombs were not listed yet kept the bare slope, 20 m too high, 26 Dec 2026)
+  function arrive(u) {
+    const near = viewer.cam?.userData.visitor && (!u || U.away(u, viewer.cam.position.x, viewer.cam.position.z) < NEAR); let come = near; const go = waits.filter((w) => based && w.need.every((n) => n.done)); if (go.length) come = true; if (come && based) relay(true);
+    for (const w of go) { waits.splice(waits.indexOf(w), 1); landing = { at: w.at, t: performance.now() }; w.ok(); }
+  }
   function work(cam) {
-    if (cam.userData.visitor) stepping = -1e9; if (++drawn < 8 || (!rush && performance.now() - stepping < 15000)) return;
+    if (cam.userData.visitor) stepping = -1e9; const rush = waits.length > 0; if (++drawn < 8 || (!rush && performance.now() - stepping < 15000)) return;
+    // what somebody waited for stands: until they stand there (the floors are read, the shaders made ready) nothing else is begun
+    if (landing && !rush) { hung.tick(true); const e = cam.matrixWorld.elements, t = performance.now(); if (t - landing.t > 15000 || (cam.userData.visitor && Math.hypot(e[12] - landing.at[0], e[14] - landing.at[2]) < 6)) landing = null; else return; }
     // while the visitor moves, a piece is followed by twice its own time of rest, so that the walk goes on; as soon as they stand still or wait, the work goes on without rest
     const t = performance.now(), e = cam.matrixWorld.elements, go = Math.abs(e[12] - seat.x) + Math.abs(e[13] - seat.y) + Math.abs(e[14] - seat.z) + 3 * (Math.abs(e[8] - seat.a) + Math.abs(e[10] - seat.b)) > 0.004; Object.assign(seat, { x: e[12], y: e[13], z: e[14], a: e[8], b: e[10] }); if (go) moved = t;
-    const walks = !rush && cam.userData.visitor && t - moved < 400; if (walks && t < restTo) return; const ms = rush ? 90 : walks ? 8 : cam.userData.visitor ? 20 : 36; let r, a = t; do { r = job.next(); const b = performance.now(); if (DEBUG && b - a > 60) (times.slow ||= []).push([Math.round(a - t0), Math.round(b - a), making.at]); a = b; } while (!r.done && r.value !== 'picture' && a - t < ms); if (walks) restTo = a + Math.min(1500, 2 * (a - t));
-    if (!r.done) return; job = null; renderer.shadowMap.needsUpdate = true; if (hue) applyColors(...hue); Object.assign(walk, floors()); shells.forEach((l, i) => { const { ready, ...now } = levelsOf(P)[i]; Object.assign(l, now); }); walk.stale?.(); times.all = Math.round(performance.now() - t0); whole();
+    if (rush) aim.set(...waits.at(-1).at); else aim.set(e[12], e[13], e[14]); hung.tick(rush);
+    const walks = !rush && cam.userData.visitor && t - moved < 400; if (walks && t < restTo) return; const ms = rush ? (document.getElementById('ld') ? 150 : 45) : walks ? 8 : 14; let r, a = t; for (const e of away) e.L.step(rush); do { if (!taking && away.some((e) => e.L.done)) taking = taken(); if (taking) { r = { done: false }; if (taking.next().done) taking = null; } else r = job.next(); const b = performance.now(); if (DEBUG && b - a > 40) (times.slow ||= []).push([Math.round(a - t0), Math.round(b - a), making.at]); a = b; } while (!r.done && r.value !== 'picture' && a - t < ms); if (walks) restTo = a + Math.min(1500, 2 * (a - t));
+    if (!r.done) return; job = null; renderer.shadowMap.needsUpdate = true; if (hue) applyColors(...hue); relay(false); times.all = Math.round(performance.now() - t0); whole();
   }
   const vm = new Vector3(), sheets = sheetTick(renderer, scene);   // on phones: the relief sheets as large as they are seen (sheet-size.js)
   function update(t, dt, cam) {
@@ -248,9 +273,12 @@ function* build(ctx) {   // (pauses between its parts, so that the other era can
   const walk = {};
   // what one walks on at the tombs, and what stops one: from the parts' own lists
   const TB = (k, P) => ['N', 'S'].flatMap((id) => { const c = P['tomb-crypt']?.userData.of?.[id]?.userData, f = P['tomb-court']?.userData.of?.[id]?.userData; return k === 'floor' ? [...(f?.floor || []), ...(id === 'N' ? P['tomb-platform']?.userData.floor || [] : [])] : k === 'crypt' ? [c?.floor, c?.sill] : k === 'cryptWall' ? [c?.solid] : []; }).filter(Boolean);
-  const floors = () => ({
+  const cuts = {}, inWall = (k, o) => { if (o && /^(gate|apadana-hall|tachara-hall|hundred-hall|hundred-road|hundred-gate|hadish-hall|hadish-g|hadish-h|hadish-d|tripylon-hall)$/.test(k)) { const g = cuts[k] ??= sliceWalls(o); g?.updateWorldMatrix(true, true); return g; } return null; };
+  // now: as it stands at this moment (what comes later is told by relay()); else read again each time it is asked for
+  const floors = (now = false) => { const F = floorList(), given = now ? F.solids() : null; return { ground: F.ground, solids: () => noSigns(given || F.solids()) }; };
+  const floorList = () => ({
       ground: [land, front, stair, P['apadana-platform'], P['apadana-tower-stair'], P['tachara-ground'], P['tachara-platform'], P['tachara-stair'], P['hundred-ground'], P['hundred-road']?.getObjectByName('hundred-road-surface'), ...['hadish-ground', 'hadish-platform', 'hadish-stair', 'hadish-eaststair', 'hadish-south', 'hadish-g', 'hadish-h', 'hadish-d', 'tripylon-ground', 'tripylon-platform', 'tripylon-stair', 'tripylon-south'].map((k) => P[k]), ...['treasury-streets', 'treasury-rooms', 'treasury-rooms-green', 'treasury-red-floor', 'treasury-courts-white', 'treasury-holding-wall', 'treasury-bank', 'treasury-street-rooms-floor-mud', 'treasury-street-rooms-floor-white', 'treasury-corner-slope'].map((k) => scene.getObjectByName(k)), P['treasury-museum']?.userData.floor, ...['garrison-floors', 'apadana-stores-floors', 'south-threshold', 'north-fort-floors', 'north-fort-stair', 'east-fort-floor', 'east-fort-top'].map((k) => scene.getObjectByName(k)), P['tomb-platform']?.userData.way, ...['court-show-stand-walk', 'court-road-walk-deck', 'court-road-walk-branch', 'court-drain-steps', 'court-drain-steps-low', 'court-drain-over'].map((k) => scene.getObjectByName(k)), scene.getObjectByName('treasury-ramp'), ...['apadana-east-stair-local', 'apadana-north-stair-local'].map((k) => scene.getObjectByName(k))].filter(Boolean),
-      solids: () => noSigns([...(era === 'complete' ? (P.inWalls ??= ['gate', 'apadana-hall', 'tachara-hall', 'hundred-hall', 'hundred-road', 'hundred-gate', 'hadish-hall', 'hadish-g', 'hadish-h', 'hadish-d', 'tripylon-hall'].map((k) => sliceWalls(P[k])).filter(Boolean)).map((g) => (g.updateWorldMatrix(true, true), g)) : []), P['apadana-inside'], P['hundred-inside'], P['tachara-inside'], P['hadish-inside'], P['tripylon-inside'], P['treasury-stores'], P['south-today'], P['west-today'], P['west-tent-city'], P['south-houses-foot'], scene.getObjectByName('gate'), scene.getObjectByName('furniture'), pines, scene.getObjectByName('apadana-columns'), scene.getObjectByName('apadana-ground'), scene.getObjectByName('apadana-shelter'), P['tachara-frames'], P['tachara-hall'], P['hundred-walls'], P['hundred-frames'], P['hundred-columns']?.userData.solid, P['hundred-bulls'], P['hundred-hall'], P['hundred-road'], P['hundred-gate'], P['hadish-frames'], P['hadish-columns'], P['hadish-hall'], P['hadish-g'], P['hadish-h'], P['hadish-d'], P['tripylon-frames'], P['tripylon-columns'], P['tripylon-hall'], P['tripylon-shelter'], P['treasury-walls'], P['treasury-columns'], P['treasury-relief'], P['treasury-frames'], P['treasury-museum'], P['treasury-hall'], P['treasury-inside'], P['treasury-ground'], ...PARTS.map((p) => p.meta.id).filter((k) => /^(garrison|fort-|court-|apadana-stores)/.test(k) && k !== 'court-drain').map((k) => P[k]), scene.getObjectByName('court-drain-rail')].filter(Boolean)),
+      solids: () => [...(era === 'complete' ? ['gate', 'apadana-hall', 'tachara-hall', 'hundred-hall', 'hundred-road', 'hundred-gate', 'hadish-hall', 'hadish-g', 'hadish-h', 'hadish-d', 'tripylon-hall'].map((k) => inWall(k, P[k])) : []), P['apadana-inside'], P['hundred-inside'], P['tachara-inside'], P['hadish-inside'], P['tripylon-inside'], P['treasury-stores'], P['south-today'], P['west-today'], P['west-tent-city'], P['south-houses-foot'], scene.getObjectByName('gate'), scene.getObjectByName('furniture'), pines, scene.getObjectByName('apadana-columns'), scene.getObjectByName('apadana-ground'), scene.getObjectByName('apadana-shelter'), P['tachara-frames'], P['tachara-hall'], P['hundred-walls'], P['hundred-frames'], P['hundred-columns']?.userData.solid, P['hundred-bulls'], P['hundred-hall'], P['hundred-road'], P['hundred-gate'], P['hadish-frames'], P['hadish-columns'], P['hadish-hall'], P['hadish-g'], P['hadish-h'], P['hadish-d'], P['tripylon-frames'], P['tripylon-columns'], P['tripylon-hall'], P['tripylon-shelter'], P['treasury-walls'], P['treasury-columns'], P['treasury-relief'], P['treasury-frames'], P['treasury-museum'], P['treasury-hall'], P['treasury-inside'], P['treasury-ground'], ...PARTS.map((p) => p.meta.id).filter((k) => /^(garrison|fort-|court-|apadana-stores)/.test(k) && k !== 'court-drain').map((k) => P[k]), scene.getObjectByName('court-drain-rail')].filter(Boolean),
   });
   // the tombs on the mountain are a floor of their own (the slope behind the terrace, reached by the street south of the Hall of a Hundred Columns), their chambers another, the plain from
   // the terrace's south-western corner to the unfinished tomb a third
@@ -267,11 +295,11 @@ function* build(ctx) {   // (pauses between its parts, so that the other era can
         { id: 'south', cell: 0.2, bounds: [[-18, 330], [28, 344], [32, 353], [77, 356], [77, 364], [138, 364], [140, 353], [262, 348], [300, 420], [336, 500], [312, 524], [180, 512], [20, 470], [-16, 420]].map(([tx, tz]) => { const p = toSite(tx, 0, tz); return [p.x, p.z]; }), ground: [land, P['tomb-land'].userData.ground, scene.getObjectByName('treasury-streets'), scene.getObjectByName('south-threshold')].filter(Boolean), solids: () => [P['south-today']].filter(Boolean) },
         { id: 'quarry', cell: 0.15, bounds: [[-60, 314], [-20, 314], [-16, 420], [60, 500], [165, 575], [165, 690], [150, 740], [150, 905], [10, 905], [-36, 760], [-97, 712], [-110, 480], [-110, 415], [-62, 415]].map(([tx, tz]) => { const p = toSite(tx, 0, tz); return [p.x, p.z]; }), ground: [land, P['tomb-land'].userData.ground, ...['south-court-floor', 'south-court-stone', 'south-court-edge', 'south-levels-walk', ...(era === 'complete' ? ['south-plinth-stores', 'south-porch-stores', 'south-floor-stores'] : [])].map((k) => scene.getObjectByName(k)).filter(Boolean), ...(P['tomb-quarry']?.userData.floor || [])], solids: () => [P['tomb-quarry'], scene.getObjectByName('south-court-solid'), ...['pavilion', 'stores', 'house', 'hall', 'B', 'D', 'F', 'G', 'J'].map((k) => P['south-houses-' + k]), P['south-levels']].filter(Boolean) },
       ] : []);
-  const none = new Proxy({}, { get: () => ({ userData: {} }) }), shells = early ? levelsOf(none).map((l) => ({ ...l, ground: [], solids: () => [], ready: () => !job })) : levelsOf(P);   // (floors that come later)
+  const none = new Proxy({}, { get: () => ({ userData: {} }) }), shells = early ? levelsOf(none).map((l) => { const s = { ...l, ground: [], solids: () => [], whole: false, ready: () => s.whole }; return s; }) : levelsOf(P);   // (floors that come later)
   const ms = Math.round(performance.now() - t0);
   if (DEBUG) { window.__pss = { times, ms, scene, stair, front, land, renderer, parts: P, get far() { return far; }, get still() { return still; }, get tiles() { return cutUp; }, get all() { return !job; } }; console.log('persepolis-site build', ms, 'ms', times); }
   return {
-    gone: () => { unnote?.(); job = null; far?.gone(); forget(scene); },   // (casters.js)
+    gone: () => { job = null; stood.making = false; far?.gone(); forget(scene); },   // (casters.js)
     camera: { pos: cpos, look: clook, fov: +(q.get('fov') || CAM.fov) },
     sky: { heading, exact: 'sun' },   // the set view looks north-east with the afternoon sun behind the right shoulder (the walls are lit from there): the drawn sun is not turned round into the picture
     flock: { yMin: 25, yMax: 60, zMin: -260, zMax: -80 },
@@ -284,7 +312,7 @@ function* build(ctx) {   // (pauses between its parts, so that the other era can
       turn: TURN, eye: 1.6, step: 0.5, head: 2.0,
       ...(early ? { ground: [land, front, stair], solids: () => [P.gate, P.furniture, pines, P['fort-stair']].filter(Boolean) } : floors()),
       // (a place that is still being made is waited for; the plaza and the stair are there from the start, and while somebody waits to step onto them nothing else is made)
-      arriving: (at) => { if (!job) return null; if (onPlaza(...at)) { stepping = performance.now(); return null; } rush = true; return all; }, arriveMax: 120,
+      arriving: (at, level) => { if (!job) return null; if (onPlaza(...at)) { stepping = performance.now(); return null; } const need = U.need(at, level); if (based && !need.length) { relay(true); return null; } return new Promise((ok) => { waits.push({ at, need, ok }); }); }, arriveMax: 120,
       levels: shells,
       posts: MASTS.map(([x, z]) => { const p = toSite(x, 0, z); return [p.x, p.z, 0.25]; }),
       fly: { maxY: ST.yPlain + 135, up: 18 },

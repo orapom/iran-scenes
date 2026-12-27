@@ -2,6 +2,7 @@
 // ridge; outer walls of 2.5 to 3 m, 7 to 8 m in all; outside pilasters and recesses by turns "like teeth", 2.3 m wide, 2.3 m apart, standing out 0.6 to 1 m; slits in the recesses;
 // between pilasters seats of masonry; towers about 13.5 m broad every 28 m, on the outer side, with two or three long rooms side by side; barrel vaults of mud brick under flat roofs; the outside plastered WHITE with ornament in OCHRE RED "to be seen from afar",
 // the rooms inside green. Ours (A): every height, the merlons, WHICH ornament the red was (here a band under the merlons: no page tells), everything outside the dug 86 m. Line: mountain-wall.js. One stretch, where the dig was, is hollow and can be walked.
+import { whole } from './slices.js';
 import { Mesh, MeshBasicMaterial } from 'three';
 import { terraceGroup } from './frame.js';
 import { SB } from './tachara-geo.js';
@@ -16,7 +17,7 @@ import { FILL, OCHRE, Slots, WALL, slotLook } from './pier-slot.js';
 
 export const FORT = { cor: 1.1, inn: 3.7, out: 3.9, bay: 4.6, pil: 2.3, deep: 0.8, tower: 13.5, pitch: 28, reach: 6.1, wall: 6.2, over: 2.6, dug: 11 };   // d > 0: toward the terrace; over: a tower's height over the wall's; dug: the ridge's stretch with its inside
 const HOLE = { w: 0.16, h: 1.35, head: 0, tip: 0, deep: 0.6, foot: 0.2 }, NICHE = { w: 0.11, h: 1.05, head: 0.21, tip: 0.25, deep: 0.3, foot: 0.08 }, hash = (n) => { const s = Math.sin(n * 91.7) * 9631.7; return s - Math.floor(s); };
-export function mountainFort() {
+export const mountainFort = whole(function* mountainFort() {
   const site = terraceGroup('mount-wall'), w = new SB(), red = new SB(), earth = new SB(), inside = new SB(), floor = new SB(), solid = new SB(), slits = new Slots(), niches = new Slots(), F = FORT, id = (s, y, d) => [s, y, d], G = (x, z) => landY(x, z, true);
   // a parapet along u from 0 to L, its foot on the line ya..yb: P(u, y, t), t inward from the face: a breast wall that hides the walk, stepped merlons on it, the red band under it
   const crown = (P, L, ya, yb) => { const Y = (u) => ya + (yb - ya) * u / L, B = 0.7, th = 0.5, k = Math.max(1, Math.round(L / 1.15)), q = L / k; w.at(P);
@@ -27,7 +28,7 @@ export function mountainFort() {
   const knot = RIDGE.map(([x, z]) => { let h = -99; for (let i = -1; i < 9; i++) h = Math.max(h, i < 0 ? G(x, z) : G(x + 3.5 * Math.cos(i * 0.785), z + 3.5 * Math.sin(i * 0.785))); return h + F.wall; });
   // half of each bend, signed, as a tangent: the two walls' lines at the depth d meet d times that far from the bend
   const bend = RIDGE.map((p, i) => { const a = RIDGE[i - 1], b = RIDGE[i + 1]; if (!a || !b) return 0; const u = [p[0] - a[0], p[1] - a[1]], v = [b[0] - p[0], b[1] - p[1]]; return Math.tan(Math.atan2(v[1] * u[0] - v[0] * u[1], u[0] * v[0] + u[1] * v[1]) / 2); });
-  for (let k = 1; k < RIDGE.length; k++) {
+  for (let k = 1; k < RIDGE.length; k++) { yield;
     const [x0, z0] = RIDGE[k - 1], [x1, z1] = RIDGE[k], L = Math.hypot(x1 - x0, z1 - z0), cx = (x1 - x0) / L, cz = (z1 - z0) / L, M = (s, y, d) => [x0 + cx * s - cz * d, y, z0 + cz * s + cx * d], at = (s, d) => { const p = M(s, 0, d); return G(p[0], p[2]); }, dug = k === F.dug, fy0 = at(0, 0), fy1 = at(L, 0), FY = (s) => fy0 + (fy1 - fy0) * s / L + 0.9;
     const span = (a, b, d0, d1) => { let lo = 1e9, hi = -1e9; const n = Math.ceil((b - a) / 1.2), m = Math.ceil((d1 - d0) / 1.5); for (let i = 0; i <= n; i++) for (let j = 0; j <= m; j++) { const y = at(a + (b - a) * i / n, d0 + (d1 - d0) * j / m); lo = Math.min(lo, y); hi = Math.max(hi, y); } return [lo, hi]; };
     // the walls' top along the stretch: over the highest ground across it, smoothed, one line from bend to bend
@@ -55,11 +56,14 @@ export function mountainFort() {
       w.at(M); if (dug) { const R = ROOMS(a), up = FY(c) + 3.7; w.mass(a, b, foot, y, F.cor, F.inn); w.mass(a, b, up, y, -D, F.cor); for (const [p, q, d0, d1] of R.walls) w.mass(p, q, foot, up, d0, d1); } else w.mass(a, b, foot, y, -D, F.inn); w.at(id); });
     if (dug) hollow({ M, L, FY, T: cuts[0], inside, floor, solid, niches });
   }
+  yield;
   const white = () => EAST.ground('plaster', { foot: -90, top: 190, coat: 'white' }), green = () => EAST.ground('plaster', { foot: -90, top: 190 }), off = { casts: false, noCollide: true };
+  yield;
   put(site, EAST, w, white(), 'mount-wall-whole'); put(site, EAST, slits, slotLook(white()), 'mount-wall-slits', off); put(site, EAST, red, EAST.ground('plaster', { foot: -90, top: 190, color: 0xb8765c }), 'mount-wall-red', off); put(site, EAST, earth, EAST.ground('plaster', { foot: -90, top: 190, color: 0xd2bd9c }), 'mount-wall-roofs', off);
+  yield;
   put(site, EAST, inside, green(), 'mount-fort-inside', off); put(site, EAST, niches, slotLook(green()), 'mount-fort-niches', off); put(site, EAST, floor, EAST.ground('plaster', { foot: -90, top: 190, color: 0xb9a98d }), 'mount-fort-floor', { casts: false });
   const m = new Mesh(solid.build(), new MeshBasicMaterial({ side: 2 })); m.name = 'mount-fort-solid'; m.layers.disableAll(); site.add(m); site.userData.tris = w.tris + red.tris + slits.tris; return site;
-}
+});
 // the dug tower's rooms: two long ones side by side, a passage from the corridor into the first, a door from it into the second (after rooms 7 and 8 of the plan)
 export const ROOMS = (a) => { const o = -FORT.out, b = a + FORT.tower, r0 = a + 2.4, r1 = b - 2.4; return { r0, r1, r7: [r0, r1, o - 2.3, o - 0.6], r8: [r0, r1, o - 5.0, o - 3.3], way: [r1 - 1.3, r1 - 0.2, o - 0.6, -FORT.cor], door: [r0 + 0.5, r0 + 1.5, o - 3.3, o - 2.3],
   walls: [[a, r1 - 1.3, o - 0.6, -FORT.cor], [r1 - 0.2, b, o - 0.6, -FORT.cor], [a, r0, o - FORT.reach, o - 0.6], [r1, b, o - FORT.reach, o - 0.6], [r0, r1, o - FORT.reach, o - 5.0], [r0, r0 + 0.5, o - 3.3, o - 2.3], [r0 + 1.5, r1, o - 3.3, o - 2.3]], over: [[r1 - 1.3, r1 - 0.2, o - 0.6, -FORT.cor], [r0 + 0.5, r0 + 1.5, o - 3.3, o - 2.3]] }; };

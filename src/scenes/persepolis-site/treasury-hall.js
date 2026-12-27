@@ -33,15 +33,22 @@ export const treasuryHall = whole(function* treasuryHall(era = 'today') {
       cuts.push({ r: T(r), y0: Y(0.5), y1: Y(0.5 + ARROW.h) }); const q = T(r), u = r[1] - r[0] < 0.3, m = u ? (q[0] + q[1]) / 2 : (q[2] + q[3]) / 2, far = u ? r[2] > L / 2 : r[0] > W / 2, f = u ? T_AT[1] + (far ? L : 0) : T_AT[0] + (far ? W : 0), s = far ? -1 : 1; slots.cut(u ? (a, y, d) => [m + a, y, f + s * d] : (a, y, d) => [f + s * d, y, m + a], Y(0.5), { shape: ARROW, wall }); }   // the slot like an arrow, let into a box cut out for it
     // openings under the halls' eaves, over the low roofs
     HALLS.forEach(([a, b, c, d]) => { for (let x = a + 4.2; x < b - 2; x += 5.53) for (const z of [[c - 0.1, c + 1.95], [d - 2.0, d + 0.1]]) cuts.push({ r: T([x - 0.5, x + 0.5, ...z]), y0: Y(8.2), y1: Y(9.1) }); for (let z = c + 4.2; z < d - 2; z += 5.53) for (const x of [[a - 0.1, a + 2.0], [b - 1.75, b + 0.1]]) cuts.push({ r: T([...x, z - 0.5, z + 0.5]), y0: Y(8.2), y1: Y(9.1) }); });
+    yield;
     shell(wall, cells(adds, cuts, { tol: 0.03 }), { skipUnder: Y(-0.5) });
+    yield;
     // ceilings: beams on the columns' brackets, joists, planks, earth
     const colsIn = (r) => { const s = new Set(); for (const c of Object.values(T_COLS).flat()) if (has(T(r), c[0], c[1])) s.add(+c[1].toFixed(2)); return [...s]; };
+    yield;
     for (const r of [...T_ROOMS, ...PORCH]) { const hall = hallOf(...mid(r)) && r[1] - r[0] > 12, big = (r[1] - r[0]) > 12 && hall, b = colsIn(r), top = hallOf(...mid(r)) ? HT.hall : HT.low, y = b.length ? (big ? HT.beam : HT.beamLow) + 0.42 : top - 1.15;
       lid(wood, roof, T(r), Y(y), Y(top + 0.03), { over: 0.02, p: 0.62, ...(b.length ? { ax: 'u', beams: b } : {}) }); }
+    yield;
     // the porticoes' eaves toward the courts
     for (const [x0, x1, z0, z1] of [[52.0, 64.87, 51.95, 52.25], [52.0, 64.87, 67.35, 67.65], [51.85, 52.15, 53.1, 66.53], [64.72, 65.02, 53.1, 66.53], [57.25, 57.55, 98.01, 111.34]]) { const q = T([x0, x1, z0, z1]); wood.box(q[0], q[1], Y(6.35), Y(6.8), q[2], q[3], { id: 0.3 }); roof.box(q[0] - 0.06, q[1] + 0.06, Y(6.8), Y(HT.low + 0.12), q[2] - 0.06, q[3] + 0.06, {}); }
+    yield;
     // parapets
+    yield;
     const M = (x0, z0, x1, z1, h, n) => merlons(wall, x0 + T_AT[0], z0 + T_AT[1], x1 + T_AT[0], z1 + T_AT[1], Y(h), n, { p: 1.1, h: 0.85, cope: 0.2, th: 0.5 }), ring = ([a, b, c, d], h) => { M(a, c, b, c, h, [0, 1]); M(a, d, b, d, h, [0, -1]); M(a, c, a, d, h, [1, 0]); M(b, c, b, d, h, [-1, 0]); }; ring(T_OUT, HT.wall); for (const h of HALLS) ring(h, HT.hall);
+    yield;
     // the ramp: 1.60 m up over 7.25 m, two wide steps, on to a landing; back over the passage in steps to the roof. The stair by the northern door, its foot walled up already in antiquity
     const B = (x0, x1, y1, z0, z1, y0 = -0.4) => { const q = T([x0, x1, z0, z1]); steps.box(q[0], q[1], Y(y0), Y(y1), q[2], q[3], { skip: '-y' }); }, ramp = (x0, x1, h0, h1, z0, z1) => { const q = T([x0, x1, z0, z1]); steps.q([q[0], Y(h0), q[2]], [q[1], Y(h1), q[2]], [q[1], Y(h1), q[3]], [q[0], Y(h0), q[3]], [0, 1, 0], 0.5, 0); for (const z of [q[2], q[3]]) steps.q([q[0], Y(-0.4), z], [q[1], Y(-0.4), z], [q[1], Y(h1), z], [q[0], Y(h0), z], [0, 0, z === q[2] ? -1 : 1], 0.5, 0); };
     B(57.6, 57.95, 0.32, 77.04, 78.25); ramp(57.95, 65.2, 0.32, 1.92, 77.04, 78.25); B(65.2, 66.4, 2.08, 77.04, 78.25); ramp(66.4, 73.5, 2.24, 3.85, 77.04, 78.25); B(73.5, 74.83, 3.85, 75.0, 78.25, 3.5); for (let i = 0; i < 26; i++) B(73.5 - (i + 1) * 0.55, 73.5 - i * 0.55, 3.85 + (i + 1) * 0.152, 75.0, 76.15, 3.5 + i * 0.152);
@@ -53,12 +60,16 @@ export const treasuryHall = whole(function* treasuryHall(era = 'today') {
     const cuts = [{ r: gone, y0: yW - 1, y1: 99 }, ...rooms.map((r) => ({ r, y0: base(r) - 0.02, y1: open6(r) || stairs(r) ? 99 : topOf(r) })), ...H_COURTS.map((r) => ({ r, y0: yT, y1: 99 })), { r: HAREM_DOOR, y0: yT - 0.02, y1: yT + 2.1 }, ...H_DOORS.map((r) => ({ r, y0: base(r) - 0.02, y1: base(r) + (base(r) === yW && r[0] > 124 ? HM.door + 0.7 : HM.door) })), ...NICHES.filter(({ r }) => !(r[0] > MUSEUM[0] && r[2] > MUSEUM[2])).flatMap((n) => nicheCuts(n, (n.r[2] > cz ? yW : yT) + 1.0)),
       // openings high in the columned rooms' side walls, over the lower roofs beside them (A: as the restorers gave the main hall)
       ...rooms.filter((r) => big(r) && isApart(r)).flatMap(([a, b, c, d]) => [0.27, 0.73].flatMap((k) => [[a - 0.85, a + 0.1], [b - 0.1, b + 0.85]].map((x) => ({ r: [...x, c + (d - c) * k - 0.6, c + (d - c) * k + 0.6], y0: yW + 5.5, y1: yW + 6.05 }))))];
+    yield;
     shell(wall, cells(adds, cuts, { tol: 0.05 }), { skipUnder: yW - 0.5 });
+    yield;
     for (const r of rooms) { if (open6(r) || stairs(r)) continue; const b = big(r) ? [...new Set(H_COLS.west.filter(([x, z]) => has(r, x, z)).map((c) => +c[1].toFixed(2)))] : null, top = topOf(r); lid(wood, roof, r, b ? yW + HM.wBeam + 0.4 : r[0] === 161.96 || r[0] === 143.7 ? yT + HM.porch + 0.32 : top - 0.75, top + 0.03, { over: 0.02, p: 0.62, ...(b ? { ax: 'u', beams: b } : {}) }); }
+    yield;
     const M = (x0, z0, x1, z1, y, n) => merlons(wall, x0, z0, x1, z1, y, n, { p: 0.95, h: 0.7, cope: 0.15 }); M(171.1, 199.4, 171.1, 247, Y(HM.low), [-1, 0]); M(24.9, 299.5, 24.9, 332.45, W, [1, 0]); M(24.9, 332.45, 76, 332.45, W, [0, -1]); M(76, 332.45, 76, 346.3, W, [1, 0]); M(76, 346.3, 139.9, 346.3, W, [0, -1]); M(139.9, 332.45, 139.9, 346.3, W, [-1, 0]); M(139.24, 232.75, 143.7, 232.75, Y(HM.low), [0, -1]); M(159.6, 232.75, 164.09, 232.75, Y(HM.low), [0, -1]);
     wood.box(143.6, 159.7, Y(HM.porch), Y(HM.porch + 0.34), 232.0, 232.4, { id: 0.3 }); roof.box(143.5, 159.8, Y(HM.porch + 0.34), Y(HM.low + 0.15), 231.9, 232.85, {}); }
   yield;
   const P = (b, m, n, free) => { const o = new Mesh(b.build(), m); o.name = n; casts(o); hook(o); if (free) o.userData.noCollide = true; g.add(o); return o; };
+  yield;
   P(wall, plasterWhole(), 'treasury-walls-whole'); { const o = new Mesh(slots.build(), slotLook(plasterWhole())); o.name = 'treasury-slots'; o.userData.noCollide = true; hook(o); g.add(o); } P(wood, ground('beam', { color: 0xd8cfc6 }), 'treasury-ceilings', true); P(roof, ground('plaster', { foot: -50, top: 90, color: ROOF }), 'treasury-roofs', true); P(steps, ground('plaster', { foot: -50, top: 90, color: 0xc8c6b0 }), 'treasury-ramp', true); rosettes(g);
   site.userData.tris = wall.tris + wood.tris + roof.tris; return site;
 });

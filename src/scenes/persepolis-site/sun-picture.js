@@ -5,7 +5,7 @@
 // keeps its last picture, half a degree old.
 import { Scene, BufferGeometry, Mesh, InstancedMesh, MeshBasicMaterial, OrthographicCamera, WebGLRenderTarget, DepthTexture, DataTexture, UnsignedIntType, UnsignedShortType, NearestFilter, DoubleSide, Vector3, Vector4, Matrix4, Color } from 'three';
 import { lampU } from './stone.js';
-import { castersOf, addCaster, onForget } from './casters.js';
+import { castersOf, addCaster, onForget, stood } from './casters.js';
 import { fieldUniforms, lightField } from './light-field.js';
 import { phone } from './sheet-size.js';
 
@@ -38,7 +38,7 @@ export function sunPicture({ u, size, half, far, centre, field = null }) {
     now3.setFromMatrixPosition(key.matrixWorld).sub(P.setFromMatrixPosition(key.target.matrixWorld)).normalize(); LF.tick(scene, twins.length + more9.size, () => [...twins, ...castersOf(more9, scene).map((m) => [m])].map(([m]) => { m.updateWorldMatrix(true, false); const M = m.isInstancedMesh ? new Float32Array(m.count * 16) : new Float32Array(m.matrixWorld.elements); if (m.isInstancedMesh) { const a = new Matrix4(); for (let i = 0; i < m.count; i++) { m.getMatrixAt(i, a); a.premultiply(m.matrixWorld).toArray(M, i * 16); } } const g = m.userData.full || m.geometry; return [{ position: g.attributes.position, index: g.index?.array ?? null }, M]; }), now3, key.intensity * lum(key.color) / Math.max(0.05, hemi.intensity * lum(hemi.color))); };
   const casters = new Set(), more9 = new Set(), dir = new Vector3(), last = new Vector3();
   const my = { part: 2, d: 0, live: () => !!RT && !!seen, away: (c) => P.copy(centre()).distanceTo(c.position) - half }; if (phone) PICS.push(my); let prior = null;
-  let RT = null, cam = null, count = -1, key = null, seen = null, dirty = false, sc = null, twins = [], part = null;
+  let mark = 0, RT = null, cam = null, count = -1, key = null, seen = null, dirty = false, sc = null, twins = [], part = null;
   onForget((scene) => { if (seen === scene) { seen = key = sc = null; twins = []; part = null; count = -1; } });
   const gather = (scene) => {
     sc = new Scene(); sc.matrixWorldAutoUpdate = false; MAT ??= new MeshBasicMaterial({ side: DoubleSide });
@@ -50,6 +50,7 @@ export function sunPicture({ u, size, half, far, centre, field = null }) {
     const fresh = seen !== scene;
     if (fresh) { seen = scene; key = null; scene.traverse((o) => { if (o.isDirectionalLight && o.castShadow && !key) key = o; }); }
     if (!key) return;
+    if (mark !== stood.n) { mark = stood.n; if (!fresh && castersOf(casters, scene).length !== twins.length) dirty = true; }   // (some of this place's things were hung in since)
     dir.setFromMatrixPosition(key.matrixWorld).sub(P.setFromMatrixPosition(key.target.matrixWorld)).normalize();
     const again = phone && RT && RT.width !== size / my.part, more = fresh || dirty || again || count !== casters.size; if (!more && dir.dot(last) > 0.99998) return;
     if (!fresh && u.taOn.value) { if (!free && performance.now() - when < 200) return; free = false; }

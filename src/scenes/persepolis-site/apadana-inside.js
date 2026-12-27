@@ -28,12 +28,12 @@ export const apadanaInside = whole(function* apadanaInside(era = 'today') {
   yield;
   fit.wallCloths(R, C, { y0: 1.0, h: 6.2, max: 4.2, min: 2.4, skip: 1 });
   yield;
-  fit.band('frame', R, 0.42, 0.34, OPEN, half, span); fit.band('lotus', R, 13.0, 0.95); fit.band('frame', R, up - 0.95, 0.8);
+  fit.band('frame', R, 0.42, 0.34, OPEN, half, span); yield; fit.band('lotus', R, 13.0, 0.95); yield; fit.band('frame', R, up - 0.95, 0.8);
   const by = floorY(0) - 0.1 + UNIT_Y('hall') + SADDLE - y; for (const u of LINES) fit.beam([u, -H], [u, H], by, 0.45, up - by);
   // the porticoes: benches of mud brick along the walls are the platform's; hangings beside the doorways
   for (const [x, z, a] of [[-13.9, -APA.outer - 0.03, Math.PI], [-3.4, -APA.outer - 0.03, Math.PI], [3.4, -APA.outer - 0.03, Math.PI], [13.9, -APA.outer - 0.03, Math.PI], [APA.outer + 0.03, -5.5, Math.PI / 2], [APA.outer + 0.03, 5.5, Math.PI / 2], [-APA.outer - 0.03, -5.5, -Math.PI / 2], [-APA.outer - 0.03, 5.5, -Math.PI / 2]]) fit.hang(1 + (Math.abs(Math.round(x + z)) % 2), 2.5, 5.6, x, 1.1, z, a);
   yield;
-  const g = fit.build('apadana-inside', { far: 95 }); g.position.set(APA.cx, 0, APA.cz); site.add(g); return site;
+  const g = yield* fit.steps('apadana-inside', { far: 95 }); g.position.set(APA.cx, 0, APA.cz); site.add(g); return site;
 });
 export const meta = {
   id: 'persepolis-site/apadana-inside', name: { fa: 'درون آپادانا (کامل)', en: 'Inside the Apadana as built' }, kind: 'building-part', place: 'persepolis-site', made: 'code',
