@@ -4,6 +4,7 @@
 import { Group } from 'three';
 import { CLOCK, HALL } from './plan.js';
 import { BASE, NORTH_HALL } from './rooms-plan.js';
+import { COURT, WIN } from './tower-base.js';
 import { SOUTH } from './inner-plan.js';
 import { SCREEN } from './clock-tower.js';
 import { shared } from './context.js';
@@ -48,12 +49,12 @@ function northHall(ctx, I) {
 function towerIn(ctx, I) {
   const { M } = shared(ctx);
   const Q = BASE, C = CLOCK, b = [Q.x0, Q.x1, 0.03, Q.top, Q.z0, Q.z1], cx = (C.x0 + C.x1) / 2, cz = (C.z0 + C.z1) / 2, h = (C.x1 - C.x0) / 2 - 0.55, top = 17.4;
-  const R = roomLight(ctx, { box: [Q.x0, Q.x1, 0, top, Q.z0, Q.z1], amb: 0.3, win: [[Q.door, 1.4, Q.z0, 1.0], [-22.2, 2.8, Q.z1, 0.9], [cx, 7.5, cz, 0.5], [cx, 10.5, cz, 0.5], [cx, 13.5, cz, 0.5], [cx, 16.3, cz, 0.5]], lamp: [[-23, 4.7, 28.3, 0.9], [cx, 9, cz, 0.35]] });
+  const R = roomLight(ctx, { box: [Q.x0, Q.x1, 0, top, Q.z0, Q.z1], amb: 0.3, win: [[Q.door, 1.4, Q.z0, 1.0], [-22.86, 3, Q.z1, 0.9], [-27.2, 3.2, Q.z0, 0.6], [cx, 7.5, cz, 0.5], [cx, 10.5, cz, 0.5], [cx, 13.5, cz, 0.5], [cx, 16.3, cz, 0.5]], lamp: [[-23, 4.7, 29.6, 0.9], [cx, 9, cz, 0.35]] });
   const m = R.mat(sheet('plaster'), { per: [2, 2] }), fl = R.mat(sheet('slabs'), { per: [1.6, 1.6], col: '#d9d2c4' }), B = new Bag('tower-in'), F = new Bag('tower-floor');
-  const n = [{ x: Q.door - Q.x0, w: 1.1, y0: 0.03, spring: 2.1, apex: 2.5 }], s = [{ x: Q.x1 + 22.2, w: 1.15, y0: 2.1, spring: 2.95, apex: 3.6 }]; shell(B, F, m, fl, b, { n, s, top: false }); panes(B, I, m, s, 0.2, (g) => g.rotateY(Math.PI).translate(Q.x1, 0, Q.z1)); B.add(m, reveal(arch(n[0]), 0, -0.4, false).translate(Q.x0, 0, Q.z0));
+  const n = [{ x: Q.door - Q.x0, w: 1.1, y0: 0.03, spring: 2.45, apex: 2.5 }, ...COURT.windows.map(([x, w, a, e]) => ({ x: x - Q.x0, w, y0: a, spring: e - 0.1, apex: e }))], s = [{ ...WIN, x: Q.x1 - WIN.x }]; shell(B, F, m, fl, b, { n, s, top: false }); panes(B, I, m, s, 0.2, (g) => g.rotateY(Math.PI).translate(Q.x1, 0, Q.z1)); panes(B, I, m, n.slice(1), 0.2, (g) => g.translate(Q.x0, 0, Q.z0)); B.add(m, reveal(arch(n[0]), 0, -0.4, false).translate(Q.x0, 0, Q.z0));
   for (const [x0, x1, z0, z1] of [[Q.x0, cx - h, Q.z0, Q.z1], [cx + h, Q.x1, Q.z0, Q.z1], [cx - h, cx + h, Q.z0, cz - h], [cx - h, cx + h, cz + h, Q.z1]]) if (x1 > x0 && z1 > z0) B.add(m, box(x0, x1, Q.top, Q.top + 0.05, z0, z1));   // the ceiling, open under the shaft
   // the shaft: smooth walls, the light of its paired arches coming through the pierced screens
-  for (let k = 0; k < 4; k++) { const W = [], side = k % 2; for (let i = 0; i < 4; i++) { const y = 5.75 + i * 2.85; for (const q of [-1, 1]) W.push({ x: h + q * (side ? 0.5 : 0.7), w: side ? 0.58 : 0.86, y0: y + 0.12, spring: y + 1.3, apex: y + 1.92 }); }
+  for (let k = 0; k < 4; k++) { const W = [], side = k % 2; for (let i = 0; i < 4; i++) { const y = 5.39 + i * 3.0; for (const q of [-1, 1]) W.push({ x: h + q * (side ? 0.5 : 0.7), w: side ? 0.58 : 0.9, y0: y + 0.12, spring: y + 1.3, apex: y + 1.92 }); }
     const set = (g) => g.translate(-h, 0, -h).rotateY(k * Math.PI / 2).translate(cx, 0, cz); B.add(m, set(face([[0, Q.top], [2 * h, Q.top], [2 * h, top], [0, top]], W.map((o) => arch(o))))); panes(B, I, m, W, 0.03, set, true); for (const o of W) B.add(M.pierced, set(face(arch(o, 12), [], { u0: o.x, su: SCREEN[0], sv: SCREEN[1] }).translate(0, 0, -0.015))); } B.add(m, box(cx - h, cx + h, top, top + 0.05, cz - h, cz + h));
   towerWorks(B, R); return group('tower-in', B, F, [b[0], b[1], b[2], top, b[4], b[5]]);
 }

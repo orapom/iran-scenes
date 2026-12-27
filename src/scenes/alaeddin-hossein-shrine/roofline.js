@@ -16,10 +16,11 @@ export const meta = {
 };
 export function build(ctx) {
   const { M, phone } = shared(ctx), G = new Group(), B = new Bag('roof-things'), z = 11.4; G.name = 'roofline';
-  const w = 14.6, h = w * GREET.h / GREET.w, yl = 13.58, letters = new Mesh(new PlaneGeometry(w, h).translate(0, yl, z), M.neon); letters.name = 'greeting'; G.add(letters); const halo = new Mesh(new PlaneGeometry(w, h).translate(0, yl, z + 0.06), M.halo); halo.name = 'greeting-glow'; halo.userData.noCollide = true; const tip = new Sprite(M.tipGlow); tip.position.set(0.2, 33.85, 0.1); tip.scale.setScalar(2.2); tip.userData.noCollide = true; G.add(halo, tip);
-  for (const y of [13.1, 13.6, 14.1]) B.add(M.iron, box(-w / 2, w / 2, y - 0.02, y + 0.02, z - 0.06, z - 0.02)); for (let i = 0; i <= 6; i++) { const x = -w / 2 + i * w / 6; B.add(M.iron, box(x - 0.025, x + 0.025, ROOF, 14.12, z - 0.07, z - 0.02)); B.add(M.iron, new CylinderGeometry(0.02, 0.02, 2.0, 5).rotateX(-0.5).translate(x, ROOF + 0.85, z - 0.55)); }
+  const w = 15.1, h = w * GREET.h / GREET.w, yl = 13.98, letters = new Mesh(new PlaneGeometry(w, h).translate(0, yl, z), M.neon); letters.name = 'greeting'; G.add(letters); const halo = new Mesh(new PlaneGeometry(w, h).translate(0, yl, z + 0.06), M.halo); halo.name = 'greeting-glow'; halo.userData.noCollide = true; const tip = new Sprite(M.tipGlow); tip.position.set(0.2, 33.85, 0.1); tip.scale.setScalar(2.2); tip.userData.noCollide = true; G.add(halo, tip);
+  // thin pale posts in pairs and one thin rail behind the letters (c2015-minaret, bl07, c2017-1)
+  B.add(M.steel, box(-w / 2, w / 2, yl - 0.32, yl - 0.295, z - 0.05, z - 0.025)); for (const x of [-7.2, -6.9, -3.6, -0.1, 3.8, 5.0, 7.0, 7.3]) { B.add(M.steel, box(x - 0.02, x + 0.02, 11.5, yl + 0.1, z - 0.06, z - 0.02)); if (Math.abs(x) > 3) B.add(M.steel, new CylinderGeometry(0.016, 0.016, 2.2, 5).rotateX(-0.5).translate(x, 12.95, z - 0.58)); }
   // floodlights on the eave and by the minarets
-  for (const x of [-9.8, -8.3, 8.4, 9.6, -12.4, 12.4]) { B.add(M.dark, box(x - 0.24, x + 0.24, 12.75, 13.1, 11.7, 11.95)); B.add(M.dark, box(x - 0.03, x + 0.03, ROOF, 12.8, 11.75, 11.82)); }
+  for (const x of [-9.0, -8.35, 8.5, 9.1]) { B.add(M.dark, box(x - 0.2, x + 0.2, 11.98, 12.26, 11.7, 11.92)); B.add(M.dark, box(x - 0.03, x + 0.03, 11.6, 12.0, 11.75, 11.82)); }
   for (const [x0, x1, z0, z1, h] of [[-9.5, -7.4, -4, -1.5, 1.2], [8, 10.4, -5.5, -3.2, 1.3], [-12.5, -11.3, 2, 6, 0.6]]) B.add(M.concrete, box(x0, x1, ROOF, ROOF + h, z0, z1));
   G.add(B.group());
   // the strings: hanging lines with a lamp every 45 cm
@@ -29,7 +30,7 @@ export function build(ctx) {
   for (const [y, z1, sag] of [[22.9, -0.8, 3.5], [22.7, -0.5, 4.5], [22.5, -0.3, 5.1]]) string([-(Q.x - 1.4), y, Q.z + z1], [Q.x - 1.4, y, Q.z + z1], sag);
   // and over the court, from the front's eave to poles along the fence (mh-01, mh-05, mh-16, bl09; by night bl02, nd15): their number by
   // mh-05, their south ends D. Small bulbs close together: on bl08 the strings run from the eave across the written band and down over the court
-  const nDome = P.length, N = phone ? 8 : 12; for (let i = 0; i < N; i++) { const f = (i + 0.5) / N * 2 - 1; string([f * 12.8, 12.05, 13.15], [f < 0 ? f * 13.6 - 1.5 : f * 8.6 + 0.6, 4.9, 33.4], 1.15 + 0.35 * Math.sin(i * 2.3), phone ? 0.7 : 0.45); }
+  const nDome = P.length, N = phone ? 8 : 12; for (let i = 0; i < N; i++) { const f = (i + 0.5) / N * 2 - 1; string([f * 12.8, 11.62, 13.2], [f < 0 ? f * 13.6 - 1.5 : f * 8.6 + 0.6, 4.9, 33.4], 1.15 + 0.35 * Math.sin(i * 2.3), phone ? 0.7 : 0.45); }
   for (const x of [-15, -4.1, 8.7]) B2.add(M.iron, new CylinderGeometry(0.035, 0.045, 4.95, 8).translate(x, 2.47, 33.45)); L.push(-15, 4.9, 33.4, -4.1, 4.88, 33.4, -4.1, 4.88, 33.4, 8.7, 4.9, 33.4); G.add(B2.group());
   const lg = new BufferGeometry(); lg.setAttribute('position', new Float32BufferAttribute(L, 3)); const wire = new LineSegments(lg, new LineBasicMaterial({ color: '#4c4c4a', transparent: true, opacity: 0.6 })); wire.userData.noCollide = true; G.add(wire);
   const im = new InstancedMesh(new SphereGeometry(0.045, 8, 6).scale(1, 1.3, 1), M.bulb, nDome), o = new Object3D(); P.slice(0, nDome).forEach((p, i) => { o.position.set(p[0], p[1] - 0.085, p[2]); o.updateMatrix(); im.setMatrixAt(i, o.matrix); }); im.userData.noCollide = true; G.add(im);

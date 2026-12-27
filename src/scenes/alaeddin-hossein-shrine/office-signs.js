@@ -15,7 +15,7 @@ export const meta = {
 const W = 1.4, H = 0.6667, Z = CLOCK.base.z0 - 0.03;
 // id, x and y of the plate's middle, z of its back, the golden line: id, breadth, its middle in shares of the plate from the left and from above
 const SIGNS = [
-  ['office-khoddam', -23.3, 3.09, Z, 'office-astan', 0.966, 0.49, 0.82],
+  ['office-khoddam', -21.85, 4.5, Z, 'office-astan', 0.966, 0.49, 0.82],
   ['office-people', -17.75, 2.62, 33.86, 'office-ravabet', 1.13, 0.5, 0.86],
   ['office-gifts', -12.6, 2.62, 33.86, 'office-astan', 0.966, 0.49, 0.81],
 ];

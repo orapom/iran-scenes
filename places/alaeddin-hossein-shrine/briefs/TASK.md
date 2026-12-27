@@ -7,6 +7,11 @@ PLAN.md, PARTS.md, CHANGELOG.md, briefs/PROGRESS.md here and the review named in
 Patterns: src/scenes/imam-ali-shrine* (a whole shrine from src/lib/shrine, with its site map), nasir-al-mulk*
 (a Shiraz building), persepolis-site (parts registry).
 
+## FROM PASS 29: ONE ORDERED PLAN (27 Dec 2026)
+The owner has chosen this scene to be built until it is really finished. Work through `briefs/2026-12-27-plan-from-pass-29.md` from the top; it goes before the order of work in the sections below, which stay valid as rules and as sources of detail.
+First read the owner's phone figures it names (item 25), then finish item 0. FIRST STEP of the next section is live (b60af0b4, a23b4a5d): only what the phone figures still show is left of it.
+Publish each part as soon as it is proved, tick it in the plan with date and hash. A pass is a few items, not the whole list.
+
 ## PASS 28: THE FIRST STEP, before any new part (25 Dec 2026, 22:45; the owner's own phone)
 Measured by the owner after passes 26 and 27 and the shared light version (whole file: ~/p/iran-scenes-work/phone-light/owner-phone-8-shrine-light.txt):
 | | before | now |

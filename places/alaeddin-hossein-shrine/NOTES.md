@@ -13,7 +13,7 @@ Grades: A published, B from a map or satellite picture, C solved from photos, D 
 ## Front
 | # | Fact | Value | Grade | Source |
 |---|---|---|---|---|
-| 5 | Height to the eave | 11.95 m | C | court2007, bl07, c2017-1 |
+| 5 | Height to the eave | front: foot 11.4, edge 11.7 m (until pass 29: 11.95, see P29-8) | C | court2007, bl07, c2017-1 |
 | 6 | Great iwan | 4.7 m wide, tip at 9.85 m | C | c2017-1 |
 | 7 | Side bays | 2 each side, 2.64 m wide, two storeys | C | c2017-1 |
 | 8 | Upper floor sill, rail | 6.2 m, 7.07 m | C | c2017-1 |
@@ -873,3 +873,28 @@ yard-trees 2233, seminary 1915, south-hall 1719, city 1408, traffic 1329, pier-h
 **Now:** the court with its walls (built for the opening view anyway), shops, car-parks, streets, city, and what is seen first from the spot (yard-trees, arcade, traffic, rooms, east-court); the floor of a patch near by.
 Which part makes which ground true, and what is looked at first from there, stands in `ZONES` of `arrive.js`: a new late part needs a row there. `?debug=1&hold=tomb,gate` keeps parts away for good, to check that
 their ground stays shut.
+
+## The clock tower's base
+Measured on 27 December 2026 from two photos solved together (bl07 from the south, mh-01 from the north-east; 14 and 13 points, mostly within 1 to 3 of their pixels, 5 cm on the tower) and read off os0124, which stands square before the court side.
+| # | What | Value | Grade | Source |
+|---|---|---|---|---|
+| P29-1 | Shaft | 4.34 m broad (x -29.24 to -24.90), ledge at 20.0 m, roof's edge about 22.75; before: 4.85 m broad, 0.7 m farther west. The published 4.85 m square (row 23) fits the ledge, not the walls | B | bl07, mh-01, os0124 (58.5 px a metre) |
+| P29-2 | Storeys | sills at 5.51, 8.51, 11.51, 14.51 m: 3.0 m apart (before 2.85); pairs 1.4 m apart south, 1.48 on the other sides; dial's middle 18.8 m | B | the same |
+| P29-3 | Base | x -29.24 to -20.35, as deep as the shaft (4.35 m, before 7.6), 5.3 to 5.45 m high; dentils 0.47 m high, 0.44 to 0.47 apart, their top 0.5 m under the sills of the first storey | B | bl07, mh-01, os0124, c2017-3 |
+| P29-4 | Court side | from the east: door 1.1 m under the servants' office's plate, a grille of white square tube 1.14 m (fret of uprights, rails and slants, louvres over it), downpipe at x -24.1, two windows of the same grille under the shaft's pairs, an ochre panel 1.09 m between the dentils | B, sills behind the crowd D | os0129, os0124, mh-01 |
+| P29-5 | South side | black ashlar to 2.42 m under a pale coping, one pointed window 0.9 m broad at x -22.86, 2.62 to 3.68 m, white bars | B | bl07, c2017-3 |
+| P29-6 | The lettered board on the base | changes with the season (bl07, c2017-3, mh-01, nd22, os0124 show five) and is gone on os1986 (Jan 2026) and 5558-1 (Dec 2026): not built, the scene shows today | B | the pictures named |
+| P29-7 | Brick building beside the tower | bare brick to 6.1 m under concrete blocks, two orange iron double doors 2.1 m broad 3 and 6.9 m west of the shaft, a round vent between them, stone foot; to the court plain brick with a lean-to | B south side, C court side, D west side and roof | nd20 (50 px a metre), c2017-3, os0124, mh-01 |
+
+### Roof's edge, red writing and foot of the dome (pass 29)
+bl07 (camera from the clock tower, 13 marks) and court2007 (camera free) solved together, `.work/p29/roof.py`: 17 heights shared, the minarets' finials and 28.1 m between them as scale. The first solution stands 1.1 % too large
+at the finials (29.25 against 28.97 m), so all heights are brought to that scale. The solution's own error 0.02 to 0.06 m a height; marks missed by 1 to 5 pixels of the photo, the dome's tip in court2007 by 13 sideways (the dome may stand 0.3 m off the minarets' middle; not used).
+
+| # | Fact | Value (bl07 / court2007 apart where read apart) | Grade | Source |
+|---|---|---|---|---|
+| P29-8 | Front's eave | foot at the wall 11.39, outer edge 11.70 m; before 11.95 and 12.1. Written band 10.30 to 11.22, close under it. Upper arches' tips 9.87: as built | C | bl07, court2007 |
+| P29-9 | Foot of the bulb | where bulb and ledge meet 18.27 / 18.54, ledge's top in front 18.29 / 18.45, brick teeth's foot 17.44 / 17.53 (sides 17.58 / 17.63): 0.35 m lower than built. Tip 31.09, widest line 21.6 / 21.9: as built. So the bulb is 3 % taller than it was: it did look squat | C | the same |
+| P29-10 | Eight-sided base | top 15.20 m (before 15.5); of its walls 3.5 m show over the eave | C | the same |
+| P29-11 | Red writing | 15.1 m long (before 14.6), its middle about 14.0 m (before 13.6); on thin pale posts in pairs, no frame round it | C | bl07, c2015-minaret, c2017-1 |
+| P29-12 | Lamps on the eave | two pairs, at x -9.0, -8.35, 8.5, 9.1, low on the tin; in 2007 others on posts | C | bl07 |
+

@@ -1,6 +1,7 @@
 // The site map of the shrine of Sayyid Ala al-Din Husayn (src/lib/sitemap/README.md), north up, in the scene's metres;
 // set on the earth by the shrine's outline in OpenStreetMap (NOTES.md "Site map"). Rooms of which only the envelope is known say so
 // in their names («تنها پوسته» / "envelope only"); what is not built is on the map with `built: false`. Update the flags every pass, in the same commit.
+import { ANNEX } from './west-annex.js';
 import { COOLERS, SIZE } from './water-coolers.js';
 import { ALLEY, NAVE, PIERS, ROOMS, SOUTH, TOMB, ZARIH } from './inner-plan.js';
 import { ROWS } from './shops-plan.js';
@@ -57,7 +58,8 @@ export const sitemap = {
     a('mosque-in', 'درون مسجد', 'The mosque, inside', 'hall', 'g', true, box(MASJED.x0, MASJED.x1, MASJED.z0, MASJED.z1), { part: P + 'rooms', nolabel: true, goto: go(12.6, 29, E, 0.12) }),
     a('clock', 'برج ساعت', 'The clock tower', 'tower', 'g', true, box(CLOCK.x0, CLOCK.x1, CLOCK.z0, CLOCK.z1), { h: 22.5, part: P + 'buildings', goto: go(-15, 45, 0.85, 0.3) }),
     a('clock-base', 'بنای پای برج', "The tower's base", 'building', 'g', true, box(b.x0, b.x1, b.z0, b.z1), { h: 5.4, nolabel: true, part: P + 'buildings', goto: go(-15, 45, 0.85, 0.1) }),
-    a('tower-in', 'درون برج ساعت (حدسی، بی‌عکس)', 'Inside the clock tower (assumed, no picture)', 'room', 'g', true, box(BASE.x0, BASE.x1, BASE.z0, BASE.z1), { part: P + 'rooms', nolabel: true, goto: go(-24.4, 27.2, 1.35, 0.25) }),
+    a('west-annex', 'ساختمان آجری کنار برج (نما)', 'Brick building beside the tower (outside)', 'building', 'g', true, box(ANNEX.x0, ANNEX.x1, ANNEX.z0, ANNEX.z1), { h: ANNEX.h, nolabel: true, part: P + 'west-annex', goto: go(-32, 46, 0.25, 0.1) }),
+    a('tower-in', 'درون برج ساعت (حدسی، بی‌عکس)', 'Inside the clock tower (assumed, no picture)', 'room', 'g', true, box(BASE.x0, BASE.x1, BASE.z0, BASE.z1), { part: P + 'rooms', nolabel: true, goto: go(-21.9, 29.9, 1.35, 0.1) }),
     ...COOLERS.map(([x, z], i) => a('cooler-' + i, 'آبسردکن', 'Water cooler', 'area', 'g', true, box(x - SIZE / 2, x + SIZE / 2, z - SIZE / 2, z + SIZE / 2), { part: P + 'east-court', nolabel: true, goto: go(x - 3.6, z, -W, 0.05) })),
     a('seminary', 'مدرسهٔ محمودیه', 'The Mahmudiyya seminary', 'building', 'g', true, box(WEST.x0, WEST.x1, WEST.z0, WEST.z1), { h: 5.6, part: P + 'seminary', label: [-48, 17], goto: go(-28, 14, 1.35, 0.08) }),
     a('seminary-lantern', 'کلاه‌فرنگی بام مدرسه', "The lantern on the seminary's roof", 'building', 'r', true, box(-41.6, -37.2, 8.4, 12.8), { h: 9.2, part: P + 'seminary-lantern', goto: go(-20, 18, 1.35, 0.16) }),

@@ -7,6 +7,7 @@ import { Bag, arch, box, face, reveal } from './kit.js';
 import { edge, hline } from './facade.js';
 import { mosque } from './mosque.js';
 import { clockTower } from './clock-tower.js';
+import { westAnnex } from './west-annex.js';
 
 export const meta = {
   id: 'alaeddin-hossein-shrine/buildings', name: { fa: 'مسجد، برج ساعت و ساختمان شرقی', en: 'The mosque, the clock tower and the east building' },
@@ -24,7 +25,7 @@ export function bays(M, W, h, n, o) {
   hline(S, M, 0, W, h - 0.5, h - 0.38, 0.08); S.add(M.plinth, box(0, W, 0, o.dado ?? 0.9, 0, 0.06)); return S;
 }
 export function build(ctx) {
-  const { M } = shared(ctx), B = new Bag('buildings'), F = new Bag('mosque-steps'); mosque(B, M, F); clockTower(B, M);
+  const { M } = shared(ctx), B = new Bag('buildings'), F = new Bag('mosque-steps'); mosque(B, M, F); clockTower(B, M); westAnnex(B, M);
   { const Q = EAST, W = Q.x1 - Q.x0, D = Q.z1 - Q.z0, k = { w: 1.2, y0: 1.2, spring: 2.2, apex: 2.7, tile: M.render, fill: M.glass }; for (const [w, ry, x, z, n] of [[W, 0, Q.x0, Q.z1, 5], [W, Math.PI, Q.x1, Q.z0, 5], [D, Math.PI / 2, Q.x1, Q.z1, 4], [D, -Math.PI / 2, Q.x0, Q.z0, 4]]) place(B, bays(M, w, Q.h, n, k), ry, x, z); B.add(M.roof, box(Q.x0, Q.x1, Q.h - 0.1, Q.h, Q.z0, Q.z1)); }
   const G = new Group(); G.name = 'buildings'; const st = F.group(); G.add(B.group(), st); G.userData.floors = [st]; return G;
 }

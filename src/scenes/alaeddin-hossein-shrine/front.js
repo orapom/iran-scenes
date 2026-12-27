@@ -45,7 +45,7 @@ function half(M) {   // the right half, face at z = 0
   for (const [a, b] of [[I.hw - 0.015, F.bays[0] - 1.305], [F.bays[0] + 1.305, F.bays[1] - 1.305], [F.bays[1] + 1.305, 13.4]]) { const e = Math.min(b, PORTICO.x1); B.add(M.pStone, box(a, e, 0, t, -T - 0.05, -T + 0.01)); top(M.pStone, -e, -a, T, T + 0.05, away); B.add(M.plinth, box(a, b, 0, t, -T, 0.09)); for (const [k, g] of dadoTop(a, b, t, 0, 0.09)) B.add(k === 'stone' ? M.plinth : M.mold, g); }
   // raised brick lines: beside every strip, over and under the panels
   for (const x of [2.5, 3.34, 6.15, 7.28, 10.1, 11.04, 12.22]) line(B, M, x, x + 0.1, t, 10.12);
-  hline(B, M, 0, 13.1, 10.08, 10.22, 0.09); hline(B, M, 0, 13.1, 11.2, 11.36, 0.09);
+  hline(B, M, 0, 13.1, 10.14, 10.28, 0.09); hline(B, M, 0, 13.1, 11.25, 11.34, 0.09);
   for (const o of ups) { const a = o.x - 1.36, b = o.x + 1.36; hline(B, M, a, b, 6.06, 6.18, 0.1); hline(B, M, a, b, 5.34, 5.44, 0.07); B.add(M.plinth, box(a, b, 6.14, 6.2, -T, 0.1)); }
   hline(B, M, 11.14, 12.22, 9.0, 9.08); hline(B, M, 11.14, 12.22, 6.06, 6.18); hline(B, M, 11.14, 12.22, 5.36, 5.46); hline(B, M, 11.14, 12.22, 4.16, 4.26);
   // a thin white tie rod across every pier strip at the storeys' line (dh-front-low, c2017-1)
@@ -118,7 +118,8 @@ export function build(ctx) {
   const [y0, y1] = F.band, bm = F.bandMid, panel = (a, b, row, z = F.z + 0.03) => { const [u0, u1, v0, v1] = BANDS[row], su = (b - a) / (u1 - u0), sv = (y1 - y0) / (v1 - v0); B.add(M.band, face([[a, y0], [b, y0], [b, y1], [a, y1]], [], { u0: a - u0 * su, su, v0: y0 - v0 * sv, sv }).translate(0, 0, z)); };
   panel(-bm, bm, 'nur'); panel(-12.85, -bm - 0.2, 'fil'); panel(bm + 0.2, 12.85, 'fajr');
   for (const [x, w] of [[-bm - 0.2, 0.2 + NUR_IN], [bm - NUR_IN, 0.2 + NUR_IN], [-13.0, 0.2], [12.85, 0.2]]) B.add(M.mold, box(x, x + w, y0 - 0.04, y1 + 0.04, F.z, F.z + 0.09));
-  { const E = new Bag(); eave(E, M, -13.4, 13.4, 11.9, 0.85); for (const [m, L] of E.m) for (const g of L) B.add(m, g.translate(0, 0, F.z)); }
+  { const E = new Bag(); eave(E, M, -13.4, 13.4, F.top, 0.95, 1.6, 0.46); E.add(M.soffit, box(-13.4, 13.4, 11.33, F.top + 0.08, 0, 0.1));   // the eave's height: bl07 and court2007 solved together (NOTES.md P29-8); it runs back up to the roof
+    for (const [m, L] of E.m) for (const g of L) B.add(m, g.translate(0, 0, F.z)); }
   medallions(B, M.names, F.z + 0.012); pierSigns(B, M, F.z + 0.012);
   // the iwan: vault, hood, back wall with the pierced window, doorway
   const D = F.z - I.back, niche = nicheGeometry({ w: I.hw * 2, spring: I.spring, apex: I.apex, y0: I.spring - 0.3, d: D - 0.9, n: 14 }); B.add(M.pCrown, niche.translate(0, 0.3, F.z - 0.9));
@@ -146,7 +147,7 @@ export function build(ctx) {
   // lines of small lamps along the arches and the pilasters, lit by night (bl15)
   const led = (pts, z) => { for (let i = 0; i < pts.length - 1; i++) { const [a, b] = pts[i], [c, d] = pts[i + 1], l = Math.hypot(c - a, d - b); if (l < 0.01) continue; const nx = -(d - b) / l * 0.018, ny = (c - a) / l * 0.018; B.add(M.led, quads([[[a - nx, b - ny, z], [c - nx, d - ny, z], [c + nx, d + ny, z], [a + nx, b + ny, z], [0, 0, 1], [[0, 0], [0, 1], [1, 1], [1, 0]]]])); } };
   for (const x of [0, ...F.bays, ...F.bays.map((v) => -v)]) { const o = x ? { x, w: F.bw + 0.2 } : { x, w: I.hw * 2 + 0.2 }; if (x) { led(arch({ ...o, ...F.up, apex: F.up.apex + 0.1 }), F.z + 0.08); led(arch({ ...o, ...F.low, y0: 1.7, apex: F.low.apex + 0.1 }), F.z + 0.08); } else led(arch({ ...o, y0: 1.7, spring: I.spring, apex: I.apex + 0.1 }), F.z + 0.08); }
-  led([[-13.0, 1.7], [-13.0, 11.6], [13.0, 11.6], [13.0, 1.7]], F.z + 0.1);
+  led([[-13.0, 1.7], [-13.0, 11.27], [13.0, 11.27], [13.0, 1.7]], F.z + 0.1);
   // the floor of the porch and the iwan
   const floor = new Bag('front-floor'); floor.add(M.pFloor, box(-PORTICO.x1, PORTICO.x1, -0.06, PORTICO.y + 0.003, PORTICO.z0 - 0.4, F.z + 0.015)); floor.add(M.pFloor, box(-I.hw, I.hw, -0.06, PORTICO.y, I.back - 0.1, PORTICO.z0));
   const fl = floor.group(false); G.add(B.group((m) => ![M.led, M.globe, M.strands, M.band, M.names, M.brass].includes(m)), fl); G.userData.floors = [fl]; void U;
