@@ -387,12 +387,20 @@ function* mountSteps(host, sceneDef, opts = {}) {
     if (dead || asleep || document.hidden) { last = 0; return; }
     if (held) { raf = requestAnimationFrame(loop); return; }   // the first picture is being made ready: nothing else is worked on, no update() either (what a scene makes for later hangs on it)
     if (pace && last && now - last < pace) { raf = requestAnimationFrame(loop); return; }   // slowed (setPace): something covers the scene
+    if (bad && gaveUp && now - last < 500) { raf = requestAnimationFrame(loop); return; }   // nothing but throws: tried again now and then
     if (place.resting?.() && last) { raf = requestAnimationFrame(loop); return; }   // a picture left out (src/explore-near.js, readBack)
     const dt = last ? Math.min(0.1, (now - last) / 1000) : 1 / 60; last = now;
     acc += dt; t += dt;
-    while (acc >= 1 / 60) { stepFlock(1 / 60); acc -= 1 / 60; }
-    render(t, dt);
+    try { while (acc >= 1 / 60) { stepFlock(1 / 60); acc -= 1 / 60; } render(t, dt); bad = 0; } catch (e) { threw(e); }
     if (!STILL) raf = requestAnimationFrame(loop);
+  }
+  // A throw costs its one picture, not the scene (until 27 Dec 2026 the next one was then never asked for). Said once in the console, with its stack; a page under
+  // test (?debug=1, ?numbers=1) has it as an error of the page at once, any other when nothing but throws came for 3 s: then the loading page says that it failed, as before
+  let bad = 0, gaveUp = false; const said = new Set(), test = typeof location !== 'undefined' && /[?&](debug|numbers)=1/.test(location.search);
+  function threw(e) {
+    const n = performance.now(), k = String(e?.message || e), fresh = !said.has(k); bad ||= n; acc = 0; if (fresh && said.size < 50) said.add(k);
+    const long = !gaveUp && n - bad > 3000; if (long) gaveUp = true; if (long || fresh && test) globalThis.reportError?.(e); else if (fresh) console.error('a picture failed:', e);
+    try { renderer.setRenderTarget(null); } catch { /* the next picture says so itself */ }
   }
   function kick() {
     if (dead || asleep || !ready) return;
