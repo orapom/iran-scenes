@@ -1,5 +1,6 @@
 // Per-scene presets: what people wear (the mix of outfits), what they do (the mix of poses) and the colours, as
 // photos of such places show them. Colours are sRGB hex. A scene may pass its own palette or override any part.
+import { farsColors, farsPalette } from './fars.js';
 const SKIN = ['#f1d2bb', '#ecc9ae', '#e6bf9f', '#e0b595', '#dbae8d', '#d6a786', '#cc9a78', '#c08b69', '#a9765a'];
 const HAIR = ['#15110e', '#1c1511', '#241a13', '#2e2118', '#3a2a1e', '#4a3627', '#5c4532'];
 const GREY = ['#6f6a66', '#8d8882', '#a9a49d', '#c4c0ba', '#dcd9d3'];
@@ -151,3 +152,7 @@ PALETTES.haramHalls = {
   poses: { walk: 0.6, stand: 0.15, prayStand: 0.08, sitCross: 0.09, ruku: 0.04, sujud: 0.04 },
   colors: { ...PALETTES.haram.colors, ihramCovered: PALETTES.haram.colors.ihram },
 };
+
+// a bazaar town of Fars about 1919 to 1927 (fars.js); today's older tribespeople take their colours from any palette by `farsColors`
+PALETTES.fars1927 = { ...farsPalette(common), colors: { ...PALETTES.village.colors, ...farsColors } };
+Object.assign(PALETTES.city.colors, { qashqaiElder: farsColors.qashqaiElder, qashqaiWoman: farsColors.qashqaiWoman });

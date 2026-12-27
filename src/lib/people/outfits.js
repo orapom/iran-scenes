@@ -1,6 +1,8 @@
 // Outfits: which bodies wear them and which garments they are made of. Colour slots: TOP (shirt, manteau, chador,
 // robe, ihram), BOTTOM (trousers), ACC (jacket, coat, headscarf, cloak), ACC2 (cap; the motif of a patterned chador), SHOE.
+import { FARS_OUTFITS } from './fars.js';
 export const OUTFITS = {
+  ...FARS_OUTFITS,   // Fars about 1927, and its tribespeople today
   chador: { bodies: { woman: 0.78, oldwoman: 0.22 }, parts: ['chador'], hold: true },                 // black, held under the chin
   chadorWhite: { bodies: { woman: 0.65, oldwoman: 0.35 }, parts: ['chadorPattern'] },                  // light prayer chador with a small print
   manteau: { bodies: { woman: 1 }, parts: ['manteau', 'trousers', 'scarf'] },
@@ -52,4 +54,4 @@ export const OUTFITS = {
   girlScarf: { bodies: { girl: 1 }, parts: ['manteauShort', 'trousers', 'scarf'] },
   girlChador: { bodies: { girl: 1 }, parts: ['chadorPattern'] },
 };
-export const CHILD_OUTFITS = new Set(['boy', 'boyLong', 'girl', 'girlScarf', 'girlChador', 'kiltBoy', 'gownGirl', 'sasBoy', 'sasGirl']);
+export const CHILD_OUTFITS = new Set(['boy', 'boyLong', 'girl', 'girlScarf', 'girlChador', 'kiltBoy', 'gownGirl', 'sasBoy', 'sasGirl', 'farsBoy', 'farsGirl']);

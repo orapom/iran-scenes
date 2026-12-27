@@ -10,6 +10,7 @@ import { hand, phone, shoe, sandal } from './extremities.js';
 import { foot as unshod, FEET } from './feet.js';
 import { buildHead, ear, faceOf, neckOut, skinAt } from './head.js';
 import { woolHat, kolah, bushyHair, veil, streamers } from './headgear.js';
+import { feltHat, ruband } from './fars.js';
 import { robeFolds, wideSleeves, flutedHat, twistedBand, feltCap, squareBeard, lance, staff, quiver, bowCase, shield } from './achaemenid.js';
 import { shoulderNet, shoulderZone, sink } from './shoulder.js';
 import { trunkField, scarf, chador as chadorCloth, lap, wrapLap, collar, cloak, tent, FRONT } from './cloth.js';
@@ -60,7 +61,7 @@ function dotFigure(spec, b, of) {
   else R.push(ring(hip.c, 0.17, 0.12, 0.13));
   R.push({ ...ring(sh.c, sw, 0.12, 0.12), t: up(sh.q), v: Z.clone().applyQuaternion(sh.q) }, { ...ring(sk.neckTop, ch ? 0.1 : 0.06, ch ? 0.1 : 0.06, ch ? 0.12 : 0.07), t: up(sk.qN) });
   loft(g, R, 6, { slot: main, sw: (i, q) => (low ? ZERO : cs(q)), closeStart: true });
-  const cover = ch ? main : P.has('scarf') || P.has('hood') || P.has('kolah') || P.has('pointedCap') || P.has('fluted') || P.has('feltCap') || P.has('veil') ? SLOT.ACC : P.has('woolHat') || P.has('cap') || P.has('turban') ? SLOT.ACC2 : SLOT.HAIR, H = b.head, q = sk.qH, at = (y) => V(0, y, 0).applyQuaternion(q).add(sk.head), e = ch ? 0.02 : 0.006;
+  const cover = ch ? main : P.has('scarf') || P.has('hood') || P.has('kolah') || P.has('pointedCap') || P.has('fluted') || P.has('feltCap') || P.has('roundHat') || P.has('tallHat') || P.has('earHat') || P.has('veil') ? SLOT.ACC : P.has('woolHat') || P.has('cap') || P.has('turban') ? SLOT.ACC2 : SLOT.HAIR, H = b.head, q = sk.qH, at = (y) => V(0, y, 0).applyQuaternion(q).add(sk.head), e = ch ? 0.02 : 0.006;
   loft(g, [[-0.95, 0.5], [-0.1, 1], [0.5, 0.95], [0.97, 0.4]].map(([y, w]) => ({ c: at(y * H.hh), t: up(q), v: Z.clone().applyQuaternion(q), r: ell(H.hw * w + e, H.hd * w * 0.95, H.hd * w + e) })), 6, { slot: (i) => (i.k >= 2 || Math.cos(i.th) < 0.3 ? cover : SLOT.SKIN), closeEnd: true });
   for (const s of [1, -1]) {
     if (!ch) { const sl = P.has('tshirt') || P.has('rida') ? SLOT.SKIN : main, A = [[sk.sh[s], 0.055, SW.ARM], [sk.elbow[s], 0.045, SW.ARM], [sk.wrist[s], 0.036, SW.FORE], [sk.wrist[s].clone().addScaledVector(sk.hand[s].dir, 0.14), 0.02, SW.FORE]]; loft(g, A.map(([c, r], i) => ({ c, t: (A[i + 1] || A[i])[0].clone().sub((A[i + 1] ? A[i] : A[i - 1])[0]).normalize(), v: Z, r: () => r })), 3, { slot: (i) => (i.k > 2 ? SLOT.SKIN : i.k > 1 ? sl : main), sw: (i) => (sk.hand[s].still ? ZERO : [s, A[Math.min(3, Math.max(0, i.k))][2], shY, elbY]) }); }
@@ -140,7 +141,7 @@ function figure(spec) {
   Object.assign(F, { k, headSw, clothSw: null });
   const toWorld = (p) => p.clone().applyQuaternion(sk.qH).add(sk.head);
   {
-    const sex = b.sex, S = faceOf(sex, b.age, va), style = hairT ? { t: ['kolah', 'pointedCap', 'feltCap', 'fluted'].some((x) => parts.has(x)) ? 0.002 : girlHair ? 0.011 : Q.ear ? 0.0105 : 0.009, long: girlHair, locks: Q.fingers, fine: Q.close } : null;
+    const sex = b.sex, S = faceOf(sex, b.age, va), style = hairT ? { t: ['kolah', 'pointedCap', 'feltCap', 'fluted', 'roundHat', 'tallHat', 'earHat'].some((x) => parts.has(x)) ? 0.002 : girlHair ? 0.011 : Q.ear ? 0.0105 : 0.009, long: girlHair, locks: Q.fingers, fine: Q.close } : null;
     const [lat, lon] = Q.head || [Q.headLat, Q.headLon];
     if (!(chador && sk.floor && Q.lean)) buildHead(g, { k, S, hair: style, lat, lon, put: toWorld, sw: headSw() });
     if (Q.ear && !wraps) for (const s of [1, -1]) ear(g, { s, k, S, put: toWorld, sw: headSw(), fine: Q.close ? 2 : 1 });
@@ -323,7 +324,7 @@ function figure(spec) {
     if (sk.seated && sk.P.low !== false) { g.mark('skirt'); wrapLap(F, { slot: SLOT.TOP, hemSlot: SLOT.ACC, ease: parts.has('shorts') ? 0.03 : 0.012, legRings, torRings, sec: garmentSec }); }
     else skirt({ slot: SLOT.TOP, to: 0.56, ease: 0.02, legEase: 0.035, loose: 0.5, hem: 0.06 });
   }
-  g.mark('sash'); if (parts.has('sash')) LF(g, torRings(0.07, 0.21, 3, (t) => garmentSec(t, () => 0.03)), Q.torN, { slot: SLOT.ACC2, closeStart: true, closeEnd: true });
+  g.mark('sash'); if (parts.has('sash')) LF(g, torRings(0.07, 0.21, 3, (t) => garmentSec(t, () => (parts.has('tunic') ? 0.05 + 0.007 * Math.sin(t * 97) : 0.03))), Q.torN, { slot: SLOT.ACC2, closeStart: true, closeEnd: true });
   g.mark('headgear'); if (parts.has('fillet')) {   // a band round the hair
     const { hw, hh, hd } = b.head; LF(g, [0.042, 0.05, 0.062, 0.07].map((y, i) => ({ c: V(0, y * k, -0.006), t: Y, v: Z, r: (th) => ell(hw + 0.017, hd + 0.01, hd + 0.02)(th) * Math.sqrt(1 - (y * k / (hh * 1.2)) ** 2) * (i % 3 ? 1.02 : 0.97) })), Q.fingers ? 28 : Q.ear ? 16 : 8, { slot: SLOT.ACC2, sw: headSw(), deform: (P) => toWorld(P.applyAxisAngle(X, -0.12)) });
   }
@@ -379,7 +380,7 @@ function figure(spec) {
   // about 270 AD (headgear.js, README): a tunic to the knee over loose trousers gathered at the ankle, a belt with ribbons; a woman's long tunic
   if (parts.has('tunic')) {
     shirtLike({ t0: hemT, ease: 0.02, slot: SLOT.TOP, sleeves: 'long', sleeveEase: 0.012, collarH: 0.008, fold: 1.4, front: FRONT.TUNIC, belt: 0.115 });
-    skirt({ slot: SLOT.TOP, to: 0.56, ease: 0.026, legEase: 0.055, loose: 0.75 });
+    skirt({ slot: SLOT.TOP, to: of.hem || 0.56, ease: 0.026, legEase: 0.055, loose: 0.75 });
   }
   if (parts.has('longTunic')) {
     shirtLike({ t0: hemT, ease: 0.02, slot: SLOT.TOP, sleeves: 'long', sleeveEase: 0.014, collarH: 0.006, fold: 1.5, front: FRONT.TUNIC, belt: 0.36 });
@@ -399,6 +400,7 @@ function figure(spec) {
   if (parts.has('fluted')) flutedHat(F);
   if (parts.has('twist')) twistedBand(F);
   if (parts.has('feltCap')) feltCap(F);
+  if (parts.has('roundHat')) { bushyHair(F, { len: 0.035, vol: 0.017, cap: true }); feltHat(F, { h: 0.1, flare: 0.03, soft: 0.22 }); } if (parts.has('tallHat')) feltHat(F, { h: 0.145, flare: 0.07, soft: 0.22 }); if (parts.has('earHat')) feltHat(F, { h: 0.125, flare: -0.04, soft: 0.8, ears: true, slot: SLOT.ACC2 });
   if (parts.has('squareBeard')) squareBeard(F);
   g.mark('gear'); if (parts.has('lance') && sk.P.shaft) lance(F, sk.P.shaft);   // (only a pose that has a hand for them)
   if (parts.has('staff') && sk.P.shaft) staff(F, sk.P.shaft);
@@ -439,6 +441,7 @@ function figure(spec) {
     g.mark('trousers'); if (!Q.tiny) for (const s of [1, -1]) LF(g, legRings(s, () => 0.02, b.thigh * 1.25, 99), Q.limbN, { slot: SLOT.BOTTOM, sw: legSw(s) });   // the trousers in the gap over the shoes
     g.mark('cloak'); chadorCloth(F, { grip: held ? sk.hand[held] : null, slot: parts.has('chadorPattern') ? SLOT.PATTERN : SLOT.TOP, pts, drape: drapeK, hold: held ? sk.wrist[held].clone().addScaledVector(sk.hand[held].dir, b.hand.len * 0.5) : null, bot: sk.pose === 'sitLedge' ? lowest + 0.1 : sk.seated ? 0.012 : 0.07 });
   }
+  if (parts.has('ruband') && upright) { g.mark('headgear'); ruband(F); }
   if (chador && !upright) g.mark('cloak'), tent(F, { slot: parts.has('chadorPattern') ? SLOT.PATTERN : SLOT.TOP, pts: bodyPts({ ease: 0.012, legEase: 0.02, hands: sk.pose !== 'sujud' }), bot: sk.seated ? 0.012 : 0.2 });   // bowing or prostrate
   if (sk.P.work) {   // hands at work: the arm goes along, less and less toward the shoulder
     const W = sk.P.work, L = b.upper + b.fore, ON = { hand: 0.13, sleeve: 0.12, wing: 0.4, skin: 0.062 }, p = V(), q = V();
