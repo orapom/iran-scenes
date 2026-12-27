@@ -232,6 +232,7 @@ The photo `hamzeh-1` (1950s), measured against standing people of about 1.7 m (3
 ## Hamzeh lane
 Photos named by their pages: `irib-2017-07b` (timber ceiling), `irib-2022` (gable), `chtn-2022-12` (paving). Measures from standing people, +/- 15 to 20 %.
 - Order of the roofs, likely: vault, then a flat ceiling of close-set peeled poles with matting above (2017), then a gable on light trusses and short posts, then daylight.
+- CORRECTED by the film of 22 Jul 2017 (`irib-1728482-t5` and the search report): flat pole ceiling and gable are two layers of one roof in the repaired part (poles, matting, boards, timber trusses on top); the vaulted stretch begins straight after the timber part. By a heritage officer (about 2011) what stands is early Qajar, so the vaults stood in 1927.
 - Lane 4 to 4.5 m broad; timber ceiling 5.7 m high with a row of oblong openings high in the wall; eaves of the gable 5.2 m, gable part about 20 m long; vault about 4.7 m; shop opening 2.1 m, platform before it 0.4 m.
 - One side is a long blank plastered wall, the other has shutters and dark old timber doors. New paving of cream-grey sawn stone in courses across the lane, one plain strip about 0.25 m wide along it.
 - Trades: druggists (attars) for about a century, dolcheh (water-skin) makers, coppersmiths; also called the stone-cutters' bazaar. The maleki makers' own bazaar was Bazar-e Abafath, with shops in Bazar-e Now; the sole makers sat in the Gonbad quarter. A maleki maker is in the guild list of the Shah Hamzeh market (about 1952): so druggists prevail here and maleki makers are among them.
@@ -265,7 +266,12 @@ Thirteen real shops, none of 1880 to 1960, one in Kazerun; sizes +/- 20 %. Used:
 - Dehaqan (`dehaqan15b-01` to `-07`): deep square niches in mud plaster in two tiers -> the back walls of the 1920s shops (`goods/maleki.js`); and the right sharp-toed shoe.
 - Old measure: shoemakers' stalls in Tehran, 1910, 3 to 4.6 m square, floor about 0.9 m above the ground. The fittings of 1927 in Kazerun are INFERRED.
 
+## Searched without result, 28 Dec 2026
+Inside of the old shrine; the zarih and inside of today's tomb; a plaque with the name Hamzeh in the prayer hall; a plan of the hall; pictures of the pulling-down. Where was searched: `searches/`.
+
 ## Maleki makers
+**The real shop, 2009** (`maleki-2009-*`, looked at): narrow and high, rough white plaster gone grey; at the back a pale wooden case of 2 rows by 3 boxes stuffed with pairs, soles and toes outward; thick plank shelves on blue-green brackets; small paper tags hanging from the edges; 3 to 4 pairs of black scissors on nails; coils of white cord; brown soles stacked on the bench; a low plank bench in front with white shoes, a long wooden stick (last wedge) out of each heel. The shoe: white, ribbed, low, blunt round toe, red-brown leather sole with a stitch line set in from the edge. Which bazaar: Bazar-e Now, very likely (the page does not say).
+
 *Maleki* is Kazerun's own word for the giveh (A: university page). A maleki maker is in the guild list of the Shah Hamzeh market, about 1952 (A).
 - **Upper (rovar):** knitted by women at home, never in the shop, of cotton thread of 3 to 7 strands; mostly white, some black; a pair takes about two days; the finest have small holes in patterns. Worn by men.
 - **Sole (shiveh), by the sole maker:** strips of strong linen or rags, 2 cm wide, soaked in tragacanth, laid on a wooden block, both ends folded to the middle, about 12 cm long at the middle of the sole, beaten flat with a *moshteh*; about 12 at a time pierced through the middle and 1.7 cm from both edges with an awl; threaded on a hide thong with strips of limed cow hide; two thongs through the edge holes, pulled with pliers, sewn to the heel and toe leather; trimmed with a sharp knife.

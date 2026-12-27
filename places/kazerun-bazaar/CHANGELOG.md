@@ -2,6 +2,12 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-28: films, archived news and the prayer hall, two more searches
+- **Changed:** nothing in the scene yet.
+- **Sources:** 8 new rows (seven photos of a maleki maker in his shop in Kazerun, 2009; one film frame of the lane, 2017), looked at; 2 reports with 24 addresses, their other pictures seen by the search workers only.
+- **Reviewed by:** nobody (lists only).
+- **Left:** to build from it: the shops after the shop of 2009, the lane's two-layer roof; the read bands of hall and tomb are to be checked before they are drawn.
+
 ## 2026-12-28: sources of the sixteen searches
 - **Changed:** nothing in the scene; the search reports are now in `searches/`, linked from SOURCES.md. The entry of the forty-seventh pass said the finds were in NOTES.md: that was true only for the used ones.
 - **Sources:** 537 addresses in 16 reports, seen by the search workers, not all looked at a second time.
