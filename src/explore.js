@@ -54,7 +54,7 @@ export function withExplore(def, hook) {
     // the engine has just put the camera at the set view: while exploring, the scene's update() gets it where the visitor
     // is (level of detail, near(), shadows that follow); whatever the scene then does to it does not move the visitor
     // (`cam.userData.visitor`: true then, so that a scene leaves its framing for tall screens to the set view)
-    r.update = (t, dt, cam) => { cam.userData.visitor = ctl.updateFrom === 'visitor' && ctl.state === 'on'; if (ctl.updateFrom === 'visitor') ctl.put(cam); if (up) up(t, dt, cam); ctl.update(t, dt, cam); };
+    r.update = (t, dt, cam) => { ctl.afterPicture(); cam.userData.visitor = ctl.updateFrom === 'visitor' && ctl.state === 'on'; if (ctl.updateFrom === 'visitor') ctl.put(cam); if (up) up(t, dt, cam); ctl.update(t, dt, cam); };
     r.exploring = () => (ctl.state !== 'on' ? 0 : ctl.moved ? 2 : 1);   // the sky (src/lib/sky.js): on foot the sun and the moon at their true places; 2: at once
     r.resting = () => resting(ctx.renderer);   // (the engine leaves this picture out: the card is to come to the end of its work, explore-near.js)
     hook.ctl = ctl;
@@ -107,8 +107,15 @@ export function explorer(ctx, cfg) {
   const first = () => (isReady(LV[0]) ? LV[0] : LV.find((l) => l.id === cfg.startLevel && isReady(l)) || LV.find(isReady) || LV[0]);
   const MANY = LV.length > 1;
   let G = null, cur = LV[0];
-  const groundOf = (L) => (typeof L.ground === 'function' ? L.ground() : L.ground || []).filter(Boolean);
-  const solidList = (L = cur) => (typeof L.solids === 'function' ? L.solids() : L.solids || []).filter(Boolean);
+  // A scene asked for its floors and solids may show all it has, to hide it again in its next update(). Asked within update() that came to be drawn once: a shrine of nine courts and
+  // sixteen halls was drawn whole behind its walls every 2 s, and all its sheets sent to the card (27 Dec 2026). With
+  // `showsAll: true` what was shown before the asking is put back for that picture, and after it things are as the asking left them. Only for scenes that hide again in update(): one that does it as the picture is drawn, or keeps lists of what it hid (Alaeddin), does well by itself.
+  let shown = null, turned = null, within = false;
+  const ask = (f) => { if (cfg.showsAll && within && !shown) { shown = []; scene.traverse((o) => shown.push(o, o.visible)); } return f(); };
+  function forPicture() { if (!shown) return; const T = []; for (let i = 0; i < shown.length; i += 2) { const o = shown[i], v = o.visible; if (v !== shown[i + 1]) { T.push(o, v); o.visible = !v; } } shown = null; if (T.length) turned = T; }
+  function afterPicture() { if (!turned) return; for (let i = 0; i < turned.length; i += 2) turned[i].visible = turned[i + 1]; turned = null; }
+  const groundOf = (L) => (typeof L.ground === 'function' ? ask(() => L.ground()) : L.ground || []).filter(Boolean);
+  const solidList = (L = cur) => (typeof L.solids === 'function' ? ask(() => L.solids()) : L.solids || []).filter(Boolean);
   const signature = (L = cur) => { let n = 0; for (const o of solidList(L)) o.traverse((m) => { if (m.isMesh && m.geometry?.attributes.position) n += m.geometry.attributes.position.count * (m.count || 1) + 1; }); return n; };
 
   // A grid is made in bits, so that it can be made ahead while the view goes on (ahead() and start() below): `job` says when
@@ -532,6 +539,7 @@ export function explorer(ctx, cfg) {
   };
 
   const api = {
+    afterPicture,
     get active() { return state !== 'off'; }, get fly() { return fly; }, get state() { return starting ? 'starting' : state; }, get camera() { return camera; }, get level() { return cur.id; },
     levels: LV, get waiting() { return wait.on || !!wish; },   // the floors, the first one first: levels.find((l) => l.id === 'roof').stale(); waiting: on the way to a place not there yet
     onchange: null, moved: false,   // moved: taken over from another view (stay), nothing eases in
@@ -844,7 +852,7 @@ export function explorer(ctx, cfg) {
     due = LV.find((q) => q.near && isReady(q)); if (due) return 1; due = LV.find((q) => q.G?.patch && isReady(q) && (q.G.now !== q.ver || !covers(q, pos.x, pos.z, EDGE)) && (q === cur || near(q, pos.x, pos.z, pos.y - 4, pos.y + 1))); if (due) return 1;
     if (!cur.G?.patch || (patchT += dt) < 2) return 0; patchT = 0; due = cur; return signature() !== cur.G.sig || (!fly && shownLater(cur)) ? 2 : 0;
   }
-  function update(t, dt, cam) { moving = state === 'on'; try { step(t, dt, cam); } finally { moving = false; } }
+  function update(t, dt, cam) { moving = state === 'on'; within = true; try { step(t, dt, cam); } finally { moving = within = false; forPicture(); } }
   function step(t, dt, cam) {
     if (state === 'off') { ahead(dt); return; }
     put(cam);   // the scene's update() may have moved it

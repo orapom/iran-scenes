@@ -156,7 +156,7 @@ Written by `node tools/phone-weight.mjs --from runs.json --table docs/PERFORMANC
 | damavand | 2026-12-26 | 13 of 17 | longest step of the build 1233 ms; longest stop after the first picture 800 ms; triangles while walking 1094k; reading from the card 0.7 s |
 | sabalan | 2026-12-26 | 13 of 17 | shaders before it 63; longest step of the build 2954 ms; longest stop after the first picture 986 ms; triangles while walking 1683k |
 | arg-karim-khan | 2026-12-27 | 15 of 17 | first picture 15.2 s; longest step of the build 2687 ms |
-| imam-reza-shrine | 2026-12-26 | 13 of 17 | shaders before it 73; longest step of the build 1073 ms; shaders in all 142; textures 760 MB |
+| imam-reza-shrine | 2026-12-27 | 12 of 17 | shaders before it 73; longest step of the build 1072 ms; shaders in all 142; textures 746 MB; reading from the card 0.6 s |
 | masjid-al-haram | 2026-12-27 | 12 of 17 | shaders before it 68; longest stop after the first picture 1272 ms; own work while walking 10.7 ms; triangles while walking 1184k; shaders in all 177 |
 | nasir-al-mulk | 2026-12-26 | 11 of 17 | first picture 21.7 s; shaders before it 68; longest step of the build 3670 ms; longest stop after the first picture 1233 ms; textures 394 MB; reading from the card 1.3 s |
 | alaeddin-hossein-shrine | 2026-12-27 | 6 of 17 | first picture 19.1 s; shaders before it 81; longest step of the build 1117 ms; longest stop after the first picture 817 ms; walking 28 pictures a second; after a jump 32 pictures a second; own work while walking 8.8 ms; shaders in all 200; textures 489 MB; the page's own memory 813 MB; reading from the card 0.8 s |

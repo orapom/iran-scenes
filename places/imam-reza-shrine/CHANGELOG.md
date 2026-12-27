@@ -4,6 +4,12 @@ One entry per round of work, newest first. Add the entry in the same commit as t
 Times are from the build logs in `briefs/`; which pass went into which commit is inferred from the commit times and
 the files each commit adds. The scene had no uncommitted changes when this folder was made.
 
+## 2026-12-27: the far courts are no longer drawn behind the walls
+- **Changed:** when explore mode asked for the floors (on entering, and every 2 s after) every court and hall was shown and drawn for one picture, though walls hide them. Now they are shown for the asking alone (`showsAll: true` in `explore`, `src/explore.js`).
+- **Measured** (phone emulated): after the first step into the Enghelab court 286 MB of sheets on the card instead of 509; 747 MB (counted before they are made small) are no longer sent there.
+- **Checked:** Razavi, Goharshad and the tomb chamber, day and night on the phone, Razavi on the computer too, live against new: the same but for people and birds. Nothing new was built, so no review.
+- **Left:** a jump to a far court flies over the others and still brings all their sheets (most at once 746 MB, limit 256). Letting them go again was not done: from the air, and in a jump, all courts are in the picture within a second, and nothing proves that they would be back in time.
+
 ## 2026-12-26: same shaders asked for once
 Five shaders of the gold and the fronts had the text of another and only a name of their own: one key for one text now, 77 to 72 at the opening on a phone view. Every surface's shader text is the same as before; pictures equal within the noise. No look was changed, no review needed.
 

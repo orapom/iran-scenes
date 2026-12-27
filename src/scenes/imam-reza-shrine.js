@@ -112,7 +112,8 @@ function* build(ctx) {
     },
     explore: {
       cell: matchMedia('(pointer: coarse)').matches ? 0.4 : 0.25, bounds: BOUNDS,
-      // the grid reads only what is shown: show every court and hall while it does (update() hides them again next frame)
+      // the grid reads only what is shown: show every court and hall while it does (update() hides them again next frame; showsAll: not drawn so in between)
+      showsAll: true,
       ground: () => showAll() && [base, P.floor, ...courts.map((o) => o.userData.ground), ...halls.map((o) => o.userData.ground), P.fabric.userData.ground],
       solids: () => showAll() && [P.arcades, P.portal, P.iwan, P.saqqakhaneh, P.zarih, ...courts.flatMap((o) => o.userData.solids), ...halls.flatMap((o) => o.userData.solids), ...P.fabric.userData.solids].filter(Boolean),
       posts: [...courts.flatMap((o) => o.userData.posts), ...halls.flatMap((o) => o.userData.posts || []), ...P.fabric.userData.posts],
