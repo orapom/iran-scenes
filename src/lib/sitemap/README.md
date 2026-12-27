@@ -140,6 +140,7 @@ switch to their floor when clicked.
 
 ## Changes
 
+- 27 Dec 2026: opening the map no longer stops a phone: its 13 shaders are made without holding the page (1.6 to 1.9 s in one stop before, 0.35 to 0.65 now, emulated), and the map shows itself when it is whole, a few seconds after the tap at the latest.
 - 23 Dec 2026: a third state, `built: 'shell'` (outside or floor only): half-toned in 3D, on relief and in the flat plan, with its own words
   («فقط پوسته ساخته شده · shell only») and its own line in the key, which shows only on maps that use it. `true` and `false` work as before.
 - 23 Dec 2026: on the full 3D map a name counts as its area: pointing at it lights the area, a click or tap on it goes there, dragging from it moves the map.

@@ -2,6 +2,12 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-27: on phones, what is far off in fewer triangles
+- **Changed** (shared code only, `src/lib/far.js`): things set up many times are drawn by distance in lighter shapes whose loss is about one point of the screen; computers as before. `?far=0` turns it off, to compare.
+- **Measured** (phone emulated), triangles: 1.5 to 0.7 million at the opening, 0.9 to 0.5 while walking, 1.15 to 0.4 from above. The first picture comes as soon as before.
+- **Checked:** two independent judges, blind, the order swapped: opening, going in, 40 m and 300 m up, day and night: the same in all eight pairs, both times.
+- **Left:** the figures on a real phone.
+
 ## 2026-12-26: what stands outside the picture is not drawn
 The houses of the town, the rubble of the dig and the stones of the hall stand in cells. On a phone view (412 x 915), triangles at the most while walking: 2.4 to 0.92 million. The picture is the same (old build against new, phone by day and computer by night, opening and five spots each: only birds differ). Shared: `src/lib/cells.js`. No look was changed, no review needed.
 

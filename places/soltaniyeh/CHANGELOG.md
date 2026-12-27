@@ -2,6 +2,12 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-27: on phones, what is far off in fewer triangles
+- **Changed** (shared code only, `src/lib/far.js`): things set up many times are drawn by distance in lighter shapes whose loss is about one point of the screen; computers as before. `?far=0` turns it off, to compare.
+- **Measured** (phone emulated), triangles: 1.3 to 0.8 million at the opening, 2.0 to 1.8 where one goes in, 0.9 to 0.45 from 40 m up. The first picture comes as soon as before.
+- **Checked:** two independent judges, blind, the order swapped: opening, going in, 40 m and 300 m up, day and night: the same in all eight pairs, both times.
+- **Left:** the figures on a real phone.
+
 ## 2026-12-27: the first picture sooner on a phone, the picture the same
 - **Changed** (shared code, `src/who-is-seen.js`; no file of the scene): the shaders of things hidden behind others altogether come after the first picture. First picture 8.6 to 6.4 s (phone emulated, two runs each by turns), 48 to 31 shaders. Also in the complete state.
 - **Checked:** the first pictures old against new, day and night: the same but for what moves. Nothing new was built, so no review.

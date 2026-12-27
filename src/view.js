@@ -7,6 +7,11 @@ export { forPlace } from './lib/sky.js';   // a real sky for show(el, id, { sky:
 import { mount, mountSoon, webglOK } from './engine.js';
 import { withExplore } from './explore.js';
 import { early, ready } from './cooked.js';
+import { isPhone } from './fit.js';
+
+// scenes whose far things are drawn in fewer triangles on phones (src/lib/far.js): true: two blind judges saw no loss in it, 27 Dec 2026; else only with ?far=1
+const FAR = { damavand: true, sabalan: true, masuleh: true, 'apadana-of-susa': true, soltaniyeh: true };
+const lighter = async (id, def, opts) => { const q = new URLSearchParams(location.search).get('far'); return id in FAR && q !== '0' && (q === '1' || FAR[id]) && isPhone(opts) ? (await import('./lib/far.js')).withFar(def) : def; };
 
 // One line per built scene. Each loads only when asked for, so pages stay small.
 export const LOADERS = {
@@ -66,7 +71,7 @@ export async function show(el, id, opts) {
   const make = (def) => (opts?.soon ? mountSoon(el, def, { ...opts, asleep: true }, opts.soon.off) : mount(el, def, opts));
   if (opts?.fixed) return make(mod.default);
   // explore mode (src/explore.js): `view.explore` is its controller for a scene that opts in, else null; { fixed: true } leaves it out
-  const hook = {}, v = await make(withExplore(mod.default, hook)); if (!v) return null;
+  const hook = {}, v = await make(withExplore(await lighter(id, mod.default, opts), hook)); if (!v) return null;
   v.explore = hook.ctl || null; cooked?.(v);
   if (v.explore) { const d = v.destroy; v.explore.zoomReset = () => v.setZoom(1); v.explore.frame = () => v.frame(); v.explore.tick = (p) => v.tick(p); v.destroy = () => { v.explore.dispose(); d(); }; }
   return v;

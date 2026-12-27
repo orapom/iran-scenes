@@ -1,14 +1,15 @@
 // The 3D map's few materials: a soft matte one (walls darken toward their foot, flat ground takes a baked contact
 // shade, water has a sheen, the part under the pointer lifts and warms), a hatched ghost for what is not built yet, the
 // land with its contour lines, the edges.
-import { MeshLambertMaterial, LineBasicMaterial, LineDashedMaterial, ShaderMaterial, DoubleSide, Vector4, Vector2, Color } from 'three';
+import { MeshLambertMaterial, LineBasicMaterial, LineDashedMaterial, ShaderMaterial, DoubleSide, Vector4, Vector2, Color, CustomBlending, SrcAlphaFactor, OneMinusSrcAlphaFactor, OneFactor } from 'three';
 
 // uniforms every material of one map shares
 export const uniforms = () => ({ uHot: { value: -9 }, uLift: { value: 0 }, uHotK: { value: 0 }, uHotC: { value: new Color('#ffd9a0') }, uAO: { value: null }, uAOBox: { value: new Vector4(0, 0, 1, 1) }, uAOk: { value: 1 }, uSheen: { value: new Color('#ffffff') } });
 const LIFT = `if (abs(aPart - uHot) < 0.5) { transformed.y += uLift; vHot = uHotK; } else vHot = 0.0;`;
 
 export function matte(U, o = {}) {
-  const m = new MeshLambertMaterial({ vertexColors: true, side: DoubleSide, shadowSide: DoubleSide, ...o });
+  // blended the plain way, but said as a blending of its own: three.js makes one shader for a solid and another for a see-through material of plain blending, and the map's turn from one to the other
+  const m = new MeshLambertMaterial({ vertexColors: true, side: DoubleSide, shadowSide: DoubleSide, blending: CustomBlending, blendSrc: SrcAlphaFactor, blendDst: OneMinusSrcAlphaFactor, blendSrcAlpha: OneFactor, blendDstAlpha: OneMinusSrcAlphaFactor, ...o });
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, U);
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float aPart, aH; uniform float uHot, uLift, uHotK; varying float vHot, vH; varying vec3 vW;')

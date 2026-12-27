@@ -7,13 +7,19 @@ import { WebGLRenderer, Scene, PerspectiveCamera, HemisphereLight, DirectionalLi
 import { buildModel } from './model.js';
 import { inPoly } from './region.js';
 import { LOOK, tint } from './colours.js';
+import { shaderWait } from '../../shader-wait.js';
+import { holdBack, isPhone } from '../../fit.js';
 
 const D = Math.PI / 180, FOV = 30, clamp = (v, a, b) => Math.min(b, Math.max(a, v)), smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 export function view3d(M, host, { theme = 'day', still = false, onHover, onPick, onFrame } = {}) {
-  const renderer = new WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'low-power', stencil: false });   // throws when no context is to be had: the panel then draws the flat map
+  // on a phone nothing is drawn with a shader that is not made yet: it is left out until it is, instead of holding the page (13 shaders of the map held it 1.6 s at once, 27 Dec 2026); the map shows itself when it is whole
+  const canvas = document.createElement('canvas'), phone = isPhone(); if (phone) shaderWait(canvas);
+  const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'low-power', stencil: false });   // throws when no context is to be had: the panel then draws the flat map
   const cv = renderer.domElement; cv.className = 'sm-3d'; cv.setAttribute('aria-hidden', 'true'); host.prepend(cv);
+  renderer.debug.checkShaderErrors = false;   // (asking for errors waits for the shader)
   renderer.outputColorSpace = SRGBColorSpace; renderer.setClearColor(0, 0); renderer.shadowMap.enabled = true; renderer.shadowMap.type = PCFShadowMap; renderer.shadowMap.autoUpdate = false;
   const scene = new Scene(), camera = new PerspectiveCamera(FOV, 1, 1, 4000), model = buildModel(M); scene.add(model.group);
+  const hold = phone ? holdBack(renderer, scene) : null; if (hold) { hold.on = true; if (renderer.getContext().getExtension('KHR_parallel_shader_compile')) { host.style.opacity = 0; renderer.getContext().__waits?.hurry(true, 'map'); } }
   const hemi = new HemisphereLight(), sun = new DirectionalLight(); scene.add(hemi, sun, sun.target);
   const R = Math.hypot(...model.half), top = Math.max(20, model.tall);
   sun.position.set(-0.55, 1.05, -0.5).normalize().multiplyScalar(R + top); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.normalBias = 0.15 + R * 0.0022; sun.shadow.bias = -0.0006; sun.shadow.radius = 5; sun.shadow.intensity = 0.42;
@@ -112,6 +118,11 @@ export function view3d(M, host, { theme = 'day', still = false, onHover, onPick,
   // ---------------------------------------------------------------- drawing
   function setTheme(t) { theme = t; const L = LOOK[t]; model.paint(t); hemi.color.set(L.skyC); hemi.groundColor.set(L.ground); hemi.intensity = L.sky; sun.color.set(L.sunC); sun.intensity = L.sun; if (model.plate) { model.plate.material.color.copy(tint(t, 'plate')); model.plate.material.opacity = L.plate; model.plate.material.userData.gridC.value.set(t === 'night' ? '#8aa2c8' : '#8d8268'); } for (const l of S3) if (l.none) l.none.m.material.uniforms.uC.value.copy(tint(t, 'none')); plumb.material.color.copy(tint(t, 'line')); model.U.uHotC.value.set(t === 'night' ? '#f2c46b' : '#ffcf8f'); model.U.uSheen.value.set(t === 'night' ? '#a9d4f0' : '#ffffff'); model.U.uAOk.value = t === 'night' ? 0.8 : 1; dirty = true; }
   function resize() { const w = host.clientWidth, h = host.clientHeight; if (!w || !h) return; if (w !== W || h !== H) { W = w; H = h; renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); renderer.setSize(W, H, false); home(); dirty = true; } }
+  const began = performance.now();
+  function draw() {
+    if (!hold) { renderer.render(scene, camera); return; }
+    hold.now = 0; renderer.render(scene, camera); const lacks = hold.now + (hold.shade?.() ? 1 : 0); if (lacks) dirty = true; if (host.style.opacity === '0' && (!lacks || performance.now() - began > 4000)) { host.style.opacity = ''; renderer.getContext().__waits?.hurry(false, 'map'); }
+  }
   // one step: → true when it drew. `dt` seconds since the last call
   function frame(dt, force) {
     if (lost) return false;
@@ -119,7 +130,7 @@ export function view3d(M, host, { theme = 'day', still = false, onHover, onPick,
     if (settle(dt)) dirty = true;
     if (!dirty && !force) return false; dirty = !!ease;
     const hs = clamp(cam.span / 60, 0.6, 12); for (const l of S3) if (l.none) l.none.m.material.uniforms.uStep.value = hs * 0.9;
-    place(); api.before?.(); renderer.render(scene, camera); onFrame?.(api); return true;
+    place(); api.before?.(); draw(); onFrame?.(api); return true;
   }
   const ctxLost = (e) => { e.preventDefault(); lost = true; api.onlost?.(); }; cv.addEventListener('webglcontextlost', ctxLost);
   const api = {
@@ -127,7 +138,7 @@ export function view3d(M, host, { theme = 'day', still = false, onHover, onPick,
     get size() { return [W, H]; }, get theme() { return theme; }, get floor() { return floor; }, get apart() { return apart; }, get moving() { return !!ease; }, get dirty() { return dirty; }, touch() { dirty = true; },
     setFloor(i) { floor = i; dirty = true; }, explode(b) { wantApart = b ? 1 : 0; dirty = true; }, setInside(en, f, small) { mini = !!small; inside = en; autoFloor = f; dirty = true; },
     liftOf: (f) => apart * gap * f,
-    dispose() { cv.removeEventListener('webglcontextlost', ctxLost); model.dispose(); plumb.geometry.dispose(); plumb.material.dispose(); sun.shadow.map?.dispose(); renderer.dispose(); renderer.forceContextLoss(); cv.remove(); },
+    dispose() { host.style.opacity = ''; cv.removeEventListener('webglcontextlost', ctxLost); model.dispose(); plumb.geometry.dispose(); plumb.material.dispose(); sun.shadow.map?.dispose(); renderer.dispose(); renderer.forceContextLoss(); cv.remove(); },
   };
   resize(); home(); setTheme(theme); return api;
 }
