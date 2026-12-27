@@ -176,6 +176,14 @@ and left. Old buildings, courts, lanes and walls are seldom square, parallel, st
   yourselves: new evidence, another method, or later; no fixed number of rounds (owner, 25 Dec 2026; docs/METHODS.md; ask the orchestrator for a shared one).
 - Persistence never means tricking a site that refuses programs, going round a login or a denied permission, or inventing what was not found.
 
+### Sources are kept up by themselves, and honestly (owner, 28 Dec 2026, binding on every session)
+The owner: "make sure sources are always automatically and honestly updated without me asking".
+- Every find goes into SOURCES.md (pictures, pages, data) or LIBRARY.md (books, papers) the moment it is used or saved: address, author, what it really shows, day found. After every search the lists are published, also when the picture did not change.
+- Every CHANGELOG entry that changes the scene has a line `- **Sources:** ...` that says what is true: "12 new rows: ...", or "none new; searched <where>, found nothing", or "none new, not searched (speed only)".
+- Honest means: a row says what you saw in the opened picture, not what its title promises; what is inferred is called inferred; an address nobody can name is "unknown: <how it came here>"; a picture not opened is not called seen; what contradicts the scene is written down too.
+- Every scene looks for new sources by itself in each building pass, for the parts it is about to build and its weakest ones; where it searched and found nothing goes into NOTES.md with the date.
+- `tools/check-sources.mjs <id>` checks this; `publish-part.sh` refuses a publish whose new addresses, rows or changelog line are missing. It cannot see whether a row is true: that is yours.
+
 ### Never lose an important source (owner, 23 Dec 2026, binding on every session)
 "make sure we dont loose imporant sources like official data and official websites of scenes anymore. if some source, specially important source is not accessible, you should retry and if not successful, tell me to do it."
 - Every scene first looks for the place's official sources and names them in SOURCES.md under "Official sources": its own website, its keeper (heritage base, endowment, museum, city), the national register file, UNESCO file,

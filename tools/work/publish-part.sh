@@ -54,6 +54,8 @@ node tools/check-texts.mjs $([[ $id == - ]] || echo $id) > $T.texts 2>&1; c=$?; 
 if [[ -z $FORCE ]] && { (( c > 1 )) || grep -qE "^(SIGNS|WORDS|WRONG VERSE|cannot read)" $T.texts; }; then echo "TEXTS: not right, or not checked (code $c), nothing published"; exit 1; fi
 rm -rf dist-x node_modules; [[ -f tools/library-index.mjs ]] && node tools/library-index.mjs > /dev/null; git add -A src places; [[ -f docs/LIBRARY.md ]] && git add docs/LIBRARY.md; for f in "$@"; do git add -A -- "$f" 2>/dev/null; done; git diff --cached --quiet && { echo "nothing new to publish"; exit 0; }
 git -c user.name="$(git -C $R config user.name)" -c user.email="$(git -C $R config user.email)" commit -q -m "$msg"
+# sources: every address used is in the lists, new rows are whole, the changelog says what was searched and found (owner, 28 Dec 2026); FORCE=1 insists
+if [[ $id != - && -f tools/check-sources.mjs ]]; then node tools/check-sources.mjs $id --refs $S --gate; c=$?; [[ -z $FORCE && $c == 1 ]] && { echo "SOURCES: not written down whole, nothing published (tools/check-sources.mjs says what to add)"; exit 1; }; fi
 [[ $id != - && -f tools/check-phone.mjs ]] && node tools/check-phone.mjs $id   # its weight on a phone when last measured: a warning only
 [[ -n $DRY ]] && { echo "DRY: would publish"; git show --stat --format=%s HEAD | tail -12; exit 0; }
 for n in 1 2 3 4 5; do git push -q origin HEAD:main 2>/dev/null && { echo "PUBLISHED $(git log --oneline -1 | cut -c1-70)"; exit 0; }; git fetch -q origin; git rebase -q origin/main || { git rebase --abort; echo "REBASE CONFLICT, not published"; exit 1; }; sleep 3; done
