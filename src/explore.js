@@ -376,7 +376,7 @@ export function explorer(ctx, cfg) {
   const frame = () => new Promise((r) => requestAnimationFrame((n) => { if (seen && n > seen) bit = Math.min(80, Math.max(10, (n - seen - bit) * 1.5)); seen = n; r(); }));
   // the grids of the floors round at() and the shaders, a few ms a frame; false when `off()` says to give up
   // (`arriving`: a place still being fetched is waited for, as long as `arriveMax` says; asleep, the scene's update() is run for the place meanwhile)
-  async function prepare(at, off, level) {
+  async function prepare(at, off, level, plain) {   // (plain: before the first picture, which asks for its own shaders all together)
     ctx.hurry?.(); const spot = at(), ask = asked(cfg, [spot.x, spot.y, spot.z], typeof level === 'function' ? level() : level);
     if (ask) { const s = watch(ask.ready), t = performance.now(); while (!s.done && performance.now() - t < MOST * 1000) { await frame(); if (off()) return false; api.tick?.(at()); } }
     const t0 = performance.now(), L = first(); seen = 0; bit = 10;
@@ -385,7 +385,7 @@ export function explorer(ctx, cfg) {
     for (const l of LV) if (isReady(l) && old(l) && near(l, at().x, at().z, -Infinity, at().y + 1)) while (!round(l, at().x, at().z, bit)) { await frame(); if (off()) return false; }
     globalThis.__took?.('way in: floors', performance.now() - t0);
     // (one shader after another on a card that cannot say when one is ready: what is still missing is left out for a moment there, fit.js holdBack, and comes by itself)
-    if (ctx.warm) { let ok = false; const w = ctx.warm(scene, true); w.then(() => { ok = true; }); try { while (!ok && performance.now() - t0 < (ctx.renderer.getContext().__waits ? 2000 : 6000)) { await frame(); if (off()) return false; } } finally { w.drop?.(); } }
+    if (ctx.warm && !plain) { let ok = false; const w = ctx.warm(scene, true); w.then(() => { ok = true; }); try { while (!ok && performance.now() - t0 < (ctx.renderer.getContext().__waits ? 2000 : 6000)) { await frame(); if (off()) return false; } } finally { w.drop?.(); } }
     return !off();
   }
   function start() {

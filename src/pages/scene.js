@@ -110,7 +110,8 @@ const live = new Set();
 let view = null, seq = 0, mapOf = null, xpButtons = null, kept = null, keptT = 0;
 async function mountEra(e) {
   const v = await show(stage, id, { theme, era: e, sky: ownSky ? null : clock, debug, free: true, soon: { off: () => false, slice: 40 } });   // (in slices, so that the loading bar goes on) ?sky=0: the old two-look sky (to compare)
-  if (v) { v.sleep(false); live.add(v); shown(v); if (back?.at && v.explore) await returnTo(v, back.at); if (v.fit) v.canvas.addEventListener('webglcontextlost', (x) => { x.preventDefault(); if (live.has(v)) lost(); }); }
+  // (asleep until the visitor's place is ready: awake, the engine drew its first picture meanwhile, before its shaders were asked for together, and the page stood still for them one by one: 7 to 9 s on a real phone at each change of state, 27 Dec 2026)
+  if (v) { live.add(v); if (back?.at && v.explore) { if (OLD) v.sleep(false); await returnTo(v, back.at); } v.sleep(false); shown(v); if (v.fit) v.canvas.addEventListener('webglcontextlost', (x) => { x.preventDefault(); if (live.has(v)) lost(); }); }
   return v;
 }
 function shown(v) { view = v; if (debug) { window.__view = v; if (v.explore) window.__explore = v.explore; } }
@@ -131,10 +132,11 @@ function reopen() {
 }
 const back = (() => { try { const b = JSON.parse(sessionStorage.getItem(PLACE)); sessionStorage.removeItem(PLACE); return b?.id === id && Date.now() - b.t < 120000 ? b : null; } catch { return null; } })();
 // the visitor's place is made ready under the loading bar (its floors, its shaders), so that the page opens there and never at the set view first
+const OLD = q.get('back') === '0';   // (to compare)
 async function returnTo(v, a) {
   const [x, y, z] = a.p, p = { x, y, z }, at = { ...a, p }, t = performance.now();
   // (a large place on a slow phone takes more than a minute: until 26 Dec 2026 one gave up after 40 s, showed the set view and flew there later, "moved 445 m")
-  try { const ok = await v.explore.prepare(() => p, () => performance.now() - t > 150000, () => a.level); if (v.explore.stay(at, true) || ok) back.at = null; } catch (e) { console.warn('explore:', e); }   // (else it flies there, below)
+  try { const ok = await v.explore.prepare(() => p, () => performance.now() - t > 150000, () => a.level, !OLD); if (v.explore.stay(at, true) || ok) back.at = null; } catch (e) { console.warn('explore:', e); }   // (else it flies there, below)
 }
 function lost() {
   if (numbers) return; const go = () => { if (!document.hidden) { document.removeEventListener('visibilitychange', go); if (!back || performance.now() > 60000) reopen(); } };   // (not again and again)
