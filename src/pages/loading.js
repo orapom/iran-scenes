@@ -1,7 +1,6 @@
-// The loading overlay's later stages (its first, the download, runs inline in site/scene.html as window.__ld):
-// building the scene (its modules starting, then mount), then the first frames (shaders compiled on the first render)
-// until the canvas shows. Each stage's real time is kept per place in localStorage, so the next visit weighs the stages
-// as they really take; the bar never goes back and reaches 100% only when the scene is drawn. Then it fades in ~300 ms.
+// The loading page's later stages (its first, the download, and all that is drawn: site/loading-bar.js, inline in the page as window.__ld):
+// building the scene (its modules starting, then mount), its shaders, then the first picture, until the canvas shows. What is done of each is said by those who
+// do it (`__ld.step()` in the engine and beside.js, `__ld.work()` in first-shaders.js); the bar shows the share of the time and is full only when the scene is drawn. Then it fades in ~300 ms.
 import { firstView } from '../lib/ready.js';
 const L = window.__ld;
 const now = () => performance.now();
@@ -10,30 +9,46 @@ const frame = () => new Promise((r) => requestAnimationFrame(() => r()));
 // Call around the first show(): `await loading.track(() => show(...))`.
 export async function track(fn) {
   if (!L || L.stage === 'done') return fn();
-  const tb = L.tDl ?? now(); L.told = true;   // (site/scene.html: this script says itself when the scene is there)
-  await frame();   // let the stage line paint before a build blocks the page
+  const tb = L.tDl ?? now(); L.told = true;   // (site/loading-bar.js: this script says itself when the scene is there)
+  L.step(); await frame();   // let the stage line paint before a build blocks the page
   let v;
   try { v = await fn(); } catch (e) { fail(e); throw e; }
-  const e = L.est;
-  e.build = L.got.build = now() - tb;
+  L.got.build = now() - tb;
   if (!v) { finish(false); return v; }   // no WebGL: the page says so itself
   const tf = now();
   // The engine's first frame compiles every shader, which can block the page for seconds. Hold that frame back once
-  // (its draw becomes a no-op) so the stage line and the bar's transition are painted first; then let it draw. A still
-  // (reduced-motion) view drew its frame already, inside mount. The new transition starts inside a frame, after the
-  // build: started straight after it, it would start from the bar's stale place before the build and jump back.
+  // (its draw becomes a no-op) so the stage line and the bar's plan are painted first; then let it draw. A still
+  // (reduced-motion) view drew its frame already, inside mount.
   const hold = !matchMedia('(prefers-reduced-motion: reduce)').matches && v.renderer, r = v.renderer, draw = r?.render;
   if (hold) r.render = (...a) => { if (r.getRenderTarget()) draw.apply(r, a); };   // (pictures drawn into a texture meanwhile go on: they would stay empty)
+  L.setStage('first'); L.work(2, 0.001);
   await frame();
-  L.setStage('first');
-  L.to((e.dl + e.build + 0.9 * e.first) / (e.dl + e.build + e.first), e.first);
   if (hold) { await frame(); await v.firstReady?.(); r.render = draw; }   // (one round of update() first: it says what is shown)
+  L.work(3, 0.7);
   // the engine draws in the next animation frame (its callback is asked for before ours); one more and it is on screen
-  await frame(); await frame();
+  await frame(); L.work(3, 0.8); await frame(); L.work(3, 0.9);
   await firstView();   // writing that stands in the opening view (src/lib/ready.js), a few seconds at most
-  e.first = L.got.first = now() - tf;
+  if (BEHIND && !L.again) await more(v);
+  L.got.first = now() - tf;
   finish(true);
   return v;
+}
+
+// ?behind=1 (a trial, 27 Dec 2026): what the first minute will need and what stopped the walk until now is made while the bar still stands before the scene: the walking floor
+// (floor), the shaders of all that is there but not seen, the places near by and those of the first jumps (shades), and parts, sheets and letters still on their way (parts), `MOST` ms in all.
+// ?behind=floor,shades,parts: only those named; &most=20: so many seconds
+const Q = new URLSearchParams(location.search), BEHIND = Q.get('behind') && Q.get('behind') !== '0' ? (Q.get('behind') === '1' ? ['floor', 'parts', 'shades'] : Q.get('behind').split(',')) : null, MOST = 1000 * (Q.get('most') || 15);
+async function more(v) {
+  const t0 = now(), late = () => now() - t0 > MOST, did = L.behind = {}, until = async (p, on = () => 0) => { let done = false; Promise.resolve(p).then(() => { done = true; }, () => { done = true; }); while (!done && !late()) { on(); await frame(); } return done; };
+  for (const [i, k] of BEHIND.entries()) {
+    const t = now(), at = (x) => L.work(3, 0.9 + 0.09 * (i + Math.min(1, x)) / BEHIND.length); at(0);
+    try {
+      if (k === 'floor' && v.explore) did[k] = await v.explore.prepare(() => v.explore.camera.position, late);
+      else if (k === 'parts' && v.pending) { const n = Math.max(1, v.pending().length); did[k] = await until(v.ready, () => at(1 - v.pending().length / n)); }
+      else if (k === 'shades' && v.warm) { const w = v.warm.ahead(v.scene, true), n = Math.max(1, v.warm.info()?.left || 1); did[k] = await until(w, () => at(1 - (v.warm.info()?.left || 0) / n)); w.drop?.(); }
+    } catch (e) { console.warn('behind the bar:', k, e); }
+    did[`${k} ms`] = Math.round(now() - t);
+  }
 }
 
 export function fail(err) { L?.fail(err); }
@@ -41,24 +56,12 @@ export function fail(err) { L?.fail(err); }
 let finished = false;
 function finish(record) {
   if (finished) return; finished = true;   // a second call (two paths reach the end) would touch the removed overlay
-  L.setStage('done'); L.to(1, 160);
+  L.end(record);
   const el = document.getElementById('ld');
-  if (record && !document.hidden && !L.again) save();   // (coming back to one's place takes longer than an opening: not the time to expect)
   // a moment for the bar to fill, then fade
   if (el) setTimeout(() => { el.classList.add('out'); setTimeout(() => el.remove(), 340); }, 170);
   if (new URLSearchParams(location.search).get('debug') === '1') {
-    window.__loadTimes = { dl: Math.round(L.est.dl), build: Math.round(L.est.build), first: Math.round(L.est.first), bytes: L.bytes };
+    window.__loadTimes = { dl: Math.round(L.got.dl), build: Math.round(L.got.build), first: Math.round(L.got.first), bytes: L.bytes };
     console.info('loading', window.__loadTimes);
   }
-}
-
-// the times seen, smoothed with earlier visits; `_avg` stands in for a place not visited yet
-function save() {
-  try {
-    const H = L.H, o = H[L.id] || {}, m = (a, b) => Math.round(a ? 0.3 * a + 0.7 * b : b);
-    H[L.id] = { dl: m(o.dl, L.est.dl), build: m(o.build, L.est.build), first: m(o.first, L.est.first), bytes: L.bytes || o.bytes || 0 };
-    const all = Object.keys(H).filter((k) => k[0] !== '_').map((k) => H[k]);
-    H._avg = { build: Math.round(all.reduce((s, x) => s + x.build, 0) / all.length), first: Math.round(all.reduce((s, x) => s + x.first, 0) / all.length) };
-    localStorage.setItem(L.K, JSON.stringify(H));
-  } catch {}
 }

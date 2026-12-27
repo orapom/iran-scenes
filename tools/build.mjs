@@ -7,7 +7,7 @@
 // The part viewer (parts/index.html) is built every time: its index lists every module under src/scenes/ and src/lib/
 // that exports `meta` and `build` (one thing per file; see src/lib/README.md), read from the source without running it.
 import { build } from 'esbuild';
-import { execFileSync } from 'node:child_process';
+import { execFileSync } from 'node:child_process'; import { gzipSync } from 'node:zlib';
 import { mkdirSync, rmSync, readFileSync, writeFileSync, copyFileSync, cpSync, existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { PLACES, where, countryOf } from '../src/places.js';
@@ -71,14 +71,19 @@ mkdirSync(`${D}/parts`, { recursive: true }); writeFileSync(`${D}/parts/index.ht
 mkdirSync(`${D}/treasury`, { recursive: true }); writeFileSync(`${D}/treasury/index.html`, treasuryPage(page('site/treasury.html'), halls)); writeFileSync(`${D}/treasury/pictures.html`, '<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><title>Pictures</title><script type="module" src="../assets/treasury-pictures.js"></script>');
 if (existsSync('site/treasury')) cpSync('site/treasury', `${D}/treasury`, { recursive: true, filter: (f) => !f.endsWith('.json') });
 mkdirSync(`${D}/phone`, { recursive: true }); writeFileSync(`${D}/phone/index.html`, page('site/phone.html'));   // what a real phone makes of a scene (src/numbers.js)
-const tpl = page('site/scene.html'), aboutTpl = readFileSync('site/about.html', 'utf8');
+// the loading page: its script inline (site/loading-bar.js), and how long this scene's opening took where it was measured (site/load-times.json, written by tools/load-times.mjs; a scene without a row has the middle of all)
+// (and the scripts it fetches first, as they are in this very build: b bytes, z packed)
+const O = out.metafile.outputs, sizes = new Map(), sizeOf = (f) => { if (!sizes.has(f)) { const x = readFileSync(f); sizes.set(f, [x.length, gzipSync(x, { level: 6 }).length]); } return sizes.get(f); };
+const scripts = (id) => { const all = new Set(), go = (f) => { if (!f || all.has(f)) return; all.add(f); for (const i of O[f].imports) if (i.kind === 'import-statement' && O[i.path]) go(i.path); }; go(`${D}/assets/scene.js`); go(Object.keys(O).find((f) => O[f].entryPoint === `src/scenes/${id}.js`)); let b = 0, z = 0; for (const f of all) { const [x, y] = sizeOf(f); b += x; z += y; } return { b, z }; };
+const rowOf = (id) => { const r = times[id] || times._; if (!r) return null; const { raw, real, f, ...phone } = r.phone || {}; return { ...scripts(id), phone: r.phone ? phone : null, desk: r.desk || null }; };
+const times = JSON.parse(readFileSync('site/load-times.json', 'utf8')), tpl = page('site/scene.html').replace('<script src="loading-bar.js"></script>', () => `<script>\n${readFileSync('site/loading-bar.js', 'utf8')}</script>`), aboutTpl = readFileSync('site/about.html', 'utf8');
 for (const p of built) {
   mkdirSync(`${D}/${p.id}`, { recursive: true });
   // {{where.en}}: city and province (or country, or sea); {{loc.en}}: the same, ending in the country
   const v = { ...p, where: { fa: where(p, 'fa', { county: false }), en: where(p, 'en', { county: false }) } };
   v.loc = { en: v.where.en + (countryOf(p) === 'IR' && p.province ? ', Iran' : '') };
   const esc = (x) => String(x ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-  writeFileSync(`${D}/${p.id}/index.html`, tpl.replace(/\{\{(\w+)(?:\.(\w+))?\}\}/g, (_, a, b) => esc(b ? v[a]?.[b] : v[a])));
+  writeFileSync(`${D}/${p.id}/index.html`, tpl.replace('{{load}}', () => JSON.stringify(rowOf(p.id))).replace(/\{\{(\w+)(?:\.(\w+))?\}\}/g, (_, a, b) => esc(b ? v[a]?.[b] : v[a])));
   // the account behind the scene's link: what it is, its states, all sources
   mkdirSync(`${D}/${p.id}/about`, { recursive: true }); writeFileSync(`${D}/${p.id}/about/index.html`, await aboutPage(aboutTpl, p));
 }

@@ -41,7 +41,7 @@ export function beside(ctx, load, run) {
       args = [].concat(args); if (!on || off) { const r = run(...args); done?.(r); return Promise.resolve(r); }
       const p = (async () => {
         const w = await ways; let r = null; if (w && !off) r = await new Promise((f) => { queue.push({ hand: w[1].url, url: w[0].url, args, done: f }); give(); });
-        r ??= run(...args); took(() => done?.(r)); return r;
+        r ??= run(...args); took(() => done?.(r)); globalThis.__ld?.step?.(); return r;
       })();
       open.add(p); p.then(() => open.delete(p), () => open.delete(p)); return p;
     },

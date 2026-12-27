@@ -65,7 +65,7 @@ export async function run(getView, map, { clock = null, panel: mapPanel = () => 
   if (pair?.done) return; view = getView(); const first = performance.now() - skew; say();
   if (r.phase === 'state' && !r.full) { await arrived({ r, M, getView, mem }); return end(place); }
   if (r.full && r.reopened?.length && r.phase !== 'state') Object.assign(r.reopened.at(-1), { first: Math.round(first), at: r.line?.length });
-  if (r.first == null) { r.first = first; const g = window.__ld?.got; if (g) r.stages = { build: Math.max(0, g.build - skew), first: g.first }; r.early = M.N.linked; r.split = split(M, first, skew, calls); }   // (skew: the speed test runs in the build's time)
+  if (r.first == null) { r.first = first; const g = window.__ld?.got; if (g) r.stages = { build: Math.max(0, g.build - skew), first: g.first }; r.early = M.N.linked; r.split = split(M, first, skew, calls); const B = window.__ld; if (B?.report && B.t1) r.bar = { shown: B.report(500), row: B.row, behind: B.behind }; }   // (skew: the speed test runs in the build's time)
   if (!view) { r.error = 'no WebGL'; r.done = true; write(id, r); window.__numbers = r; return; }
   if (pair) { r.first = first; const p = await pairRun({ p: pair.p, r, M, W, getView, map, tick }); pair = { p, done: true }; clearInterval(timer); window.__numbers = p; return end2(p.place, place); }
   M.clock(view.renderer);

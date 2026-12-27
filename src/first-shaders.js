@@ -93,20 +93,22 @@ export function firstShaders({ renderer, scene, mirrors, hold = null }) {
   async function go(camera) {
     const gl = renderer.getContext(); if (done || asked || !gl.getExtension('KHR_parallel_shader_compile')) return;
     let t = performance.now(); const rest = async () => { if (performance.now() - t > 12) { await later(); t = performance.now(); } return done || gl.isContextLost(); };
+    const bar = (stage, x) => globalThis.__ld?.work?.(stage, x);   // (the loading bar: how much of it is done)
     const count = () => { let n = 0; scene.traverseVisible((o) => { if (o.material) n++; }); return n; }; let had = -1;
-    if (hold && Q !== '0') { const t0 = performance.now(); hidden = await who(camera, rest); globalThis.__took?.('who is seen', performance.now() - t0); if (hidden) hold.on = 'first'; if (done || gl.isContextLost()) return; }
+    if (hold && Q !== '0') { const t0 = performance.now(); hidden = await who(camera, rest); globalThis.__took?.('who is seen', performance.now() - t0); bar(2, 0.1); if (hidden) hold.on = 'first'; if (done || gl.isContextLost()) return; }
     for (let round = 0, t1 = 0; round < 3 && (!round || t1 > 400); round++) {   // (parts that came during a long wait are asked for as well)
      const now = count(); if (now === had) break; had = now;   // (asking alone is a second or two on a phone)
      const t0 = performance.now(); try { ask(camera); } catch (e) { console.warn('first shaders:', e); return; } asked = true; await later(); t = performance.now();
-     for (let left = renderer.info.programs.filter((p) => !p.__asked); left.length;) {
+     if (!round) bar(2, 0.2); let left = renderer.info.programs.filter((p) => !p.__asked); const all = left.length; if (!round) globalThis.__ld?.shaders?.(all);
+     while (left.length) {
       const wait = []; for (const p of left) { if (!p.program) continue; if (!p.isReady()) { wait.push(p); continue; } p.getUniforms(); p.getAttributes(); p.__asked = true; if (await rest()) return; }
-      left = wait; if (left.length) { await frame(); t = performance.now(); if (done || gl.isContextLost()) return; }
+      left = wait; if (!round) bar(2, 0.2 + 0.79 * (1 - left.length / all)); if (left.length) { await frame(); t = performance.now(); if (done || gl.isContextLost()) return; }
      }
      t1 = performance.now() - t0;
     }
     const pics = new Set(), take = (v) => { if (v?.isTexture && !v.isRenderTargetTexture && !v.isVideoTexture && v.version > 0 && v.image) pics.add(v); };
     for (const { material: m } of shown) { Object.values(m).forEach(take); for (const u of Object.values(renderer.properties.get(m).uniforms || {})) take(u?.value); }
-    for (const v of pics) { try { renderer.initTexture(v); } catch { /* it is handed over when it is drawn, as ever */ } if (await rest()) return; }
+    let n = 0; bar(3, 0.001); for (const v of pics) { bar(3, 0.4 * n++ / pics.size); try { renderer.initTexture(v); } catch { /* it is handed over when it is drawn, as ever */ } if (await rest()) return; }
     await shapes(camera, rest);
   }
   // three.js hands a shape over when it is first drawn: large ones are shown to it here one by one, with a material that is not visible: it sends the numbers and draws nothing, so no shader is asked for
@@ -115,7 +117,7 @@ export function firstShaders({ renderer, scene, mirrors, hold = null }) {
     scene.traverseVisible((o) => { const g = o.geometry; if (!o.isMesh || !g || known.has(g) || o.isSkinnedMesh || Object.hasOwn(o, 'onBeforeRender') || o.onBeforeRender !== Object.getPrototypeOf(Scene.prototype).onBeforeRender) return; known.add(g);
       let n = 0; for (const a of Object.values(g.attributes)) n += (a.isInterleavedBufferAttribute ? a.data.array : a.array)?.byteLength || 0; if (n > 1e6) big.push(o); });
     if (!big.length) return; const one = new Scene(), none = new MeshBasicMaterial({ visible: false }), into = new WebGLRenderTarget(1, 1); one.matrixWorldAutoUpdate = false;
-    for (const o of big) {
+    let n = 0; for (const o of big) { globalThis.__ld?.work?.(3, 0.4 + 0.3 * n++ / big.length);
       const alone = Object.create(o, { children: { value: [] }, frustumCulled: { value: false }, material: { value: none } }); one.children = [alone];
       const was = renderer.getRenderTarget(), sm = renderer.shadowMap.enabled; renderer.shadowMap.enabled = false; renderer.setRenderTarget(into);
       try { draw.call(renderer, one, camera); } catch (e) { console.warn('first shapes:', e); break; } finally { renderer.setRenderTarget(was); renderer.shadowMap.enabled = sm; }

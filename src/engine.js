@@ -50,7 +50,8 @@ const turn = () => new Promise((f) => { const c = new MessageChannel(); c.port1.
 export async function mountSoon(host, sceneDef, opts, off = () => false) {   // off(): true when it is not wanted any more (then null)
   const it = mountSteps(host, sceneDef, opts);
   for (;;) {
-    const t = performance.now(); let r; do { const t1 = performance.now(); r = it.next(); globalThis.__took?.('scene build', performance.now() - t1); } while (!r.done && !r.value?.then && performance.now() - t < (opts.soon?.slice || 8));
+    const t = performance.now(); let r, n = 0; do { const t1 = performance.now(); r = it.next(); const ms = performance.now() - t1; globalThis.__took?.('scene build', ms); if (ms > 0.5) n++; } while (!r.done && !r.value?.then && performance.now() - t < (opts.soon?.slice || 8));
+    globalThis.__ld?.step?.(n);   // (the loading bar counts them; not the empty ones: Bishapur asks 740,000 times or twice as often whether its workers are done)
     if (r.done) return r.value; if (typeof r.value?.then === 'function') { await r.value; if (off()) { it.return(); return null; } continue; }   // (it waits for work beside the page: beside.js)
     await (opts.soon?.slice ? turn() : new Promise((f) => requestAnimationFrame(f))); if (off()) { it.return(); return null; }
   }
