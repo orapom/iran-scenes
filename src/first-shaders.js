@@ -9,17 +9,20 @@
 //   - later shaders (what is hidden or behind the camera) are src/warm.js's work; it finds these made.
 //   - ahead(camera), for a page with a loading bar (src/pages/loading.js): the same asked for before the first drawing, and then waited for without
 //     stopping the page: shaders until the driver has them (4 to 10 s in one piece on a first visit), then large pictures and shapes handed over a
-//     few at a time. The first drawing finds all of it there.
+//     few at a time. The first drawing finds all of it there. On a phone what is hidden behind other things altogether is not asked for (who-is-seen.js): it is left out
+//     of the first pictures (fit.js, holdBack), where nobody could have seen it, and has its shader a moment later.
 // `warm: false` in what build() returns turns both off.
 import { Frustum, Matrix4, Scene, MeshBasicMaterial, MeshDepthMaterial, WebGLRenderTarget, FrontSide, BackSide, DoubleSide, PCFShadowMap, PCFSoftShadowMap, VSMShadowMap } from 'three';
 import { kind } from './warm.js';
+import { hiddenThings } from './who-is-seen.js';
 
 const OTHER = { [FrontSide]: BackSide, [BackSide]: FrontSide, [DoubleSide]: DoubleSide };   // the side drawn into a shadow map
+const Q = typeof location === 'undefined' ? null : new URLSearchParams(location.search).get('seen');   // ?seen=0: every shader before the first picture, to compare
 const list = (l) => ({ traverse: (f) => l.forEach(f), traverseVisible() {} });
 const as = (o, m) => Object.create(o, { material: { value: m } });   // the same object with this one material
 
-export function firstShaders({ renderer, scene, mirrors }) {
-  const draw = renderer.render, extra = []; let depth = 0, done = false, asked = false, shown = [];
+export function firstShaders({ renderer, scene, mirrors, hold = null }) {
+  const draw = renderer.render, extra = []; let depth = 0, done = false, asked = false, shown = [], hidden = null;
   function first(s, camera) {   // stands in for renderer.render until the scene has been drawn on the screen once
     if (done) return draw.call(renderer, s, camera);
     if (!asked && !depth && s === scene && !scene.overrideMaterial) try { ask(camera); } catch (e) { console.warn('first shaders:', e); }
@@ -29,11 +32,29 @@ export function firstShaders({ renderer, scene, mirrors }) {
   renderer.render = first;
 
   function ask(camera) { const t = performance.now(); try { asking(camera); } finally { globalThis.__took?.('first shaders asked for', performance.now() - t); } }
-  function asking(camera) {
+  // what three.js is about to draw, thing by thing (r: a mirror shows it)
+  const settled = (camera, look) => {   // what the scene leaves out or puts in for the very eye that looks: three.js tells it before and after each drawing, and so must we (Bishapur's far shapes stand there only in between)
+    try { scene.onBeforeRender(renderer, scene, camera, null); } catch { /* it needs a real drawing: then nobody is left out */ }
+    try { look(); } finally { try { scene.onAfterRender(renderer, scene, camera, null); } catch { /* as above */ } }
+  };
+  function pictured(camera, f) {
     scene.updateMatrixWorld(); if (!camera.parent) camera.updateMatrixWorld();
     const seen = new Frustum().setFromProjectionMatrix(new Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse), camera.coordinateSystem, camera.reversedDepth);
+    settled(camera, () => (function look(o) {
+      if (!o.visible) return; if (o.isLOD && o.autoUpdate) o.update(camera);
+      if (o.material && (o.isMesh || o.isLine || o.isPoints || o.isSprite) && o.layers.test(camera.layers) && (!o.frustumCulled || (o.isSprite ? seen.intersectsSprite(o) : seen.intersectsObject(o)))) for (const m of [].concat(o.material)) if (m && m.visible) f(o, m);
+      for (const c of o.children) look(c);
+    })(scene));
+  }
+  async function who(camera, rest) {
+    const things = []; let mirror = false; pictured(camera, (o, m) => things.push({ o, m, k: kind(o) })); mirror = things.some(({ o }) => o.isReflector); if (mirror) return null;   // (a mirror may show what is hidden from here)
+    try { return await hiddenThings({ renderer, camera, draw, things, wait: async (long) => { if (long) await frame(); return rest(); } }); } catch (e) { console.warn('who is seen:', e); return null; }
+  }
+  function asking(camera) {
+    scene.updateMatrixWorld(); if (!camera.parent) camera.updateMatrixWorld(); 
+    const seen = new Frustum().setFromProjectionMatrix(new Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse), camera.coordinateSystem, camera.reversedDepth);
     const all = [], back = [], known = new Map(), was = renderer.getRenderTarget(); let mirror = false;
-    (function look(o, r) {   // what three.js is about to draw, each material once for each way it is drawn (r: a mirror shows it)
+    const walk = () => (function look(o, r) {   // what three.js is about to draw, each material once for each way it is drawn (r: a mirror shows it)
       if (!o.visible) return;
       if (o.isLOD && o.autoUpdate) o.update(camera);
       if (o.isReflector) { if (!mirrors?.mark(o)) mirror = true; r = false; } else if (o.userData.noReflect) r = false;
@@ -41,10 +62,10 @@ export function firstShaders({ renderer, scene, mirrors }) {
         && (!o.frustumCulled || (o.isSprite ? seen.intersectsSprite(o) : seen.intersectsObject(o)))) for (const m of [].concat(o.material)) {
         if (!m || !m.visible) continue;
         let k = known.get(m); if (!k) known.set(m, k = new Set());
-        const n = kind(o); if (k.has(n)) continue; k.add(n); const one = as(o, m); all.push(one); if (r) back.push(one);
+        const n = kind(o); if (k.has(n)) continue; k.add(n); if (hidden?.(m, n)) continue; const one = as(o, m); all.push(one); if (r) back.push(one);
       }
       for (const c of o.children) look(c, r);
-    })(scene, true);
+    })(scene, true); if (hidden) settled(camera, walk); else walk();
     const sm = renderer.shadowMap; if (sm.type === PCFSoftShadowMap) sm.type = PCFShadowMap;   // three.js does so itself on drawing: another type, another shader
     const cast = sm.enabled && (sm.autoUpdate || sm.needsUpdate) && sm.type !== VSMShadowMap ? shadows(camera) : [];
     const into = cast.length || (mirror && !was) ? new WebGLRenderTarget(1, 1) : null;
@@ -90,6 +111,7 @@ export function firstShaders({ renderer, scene, mirrors }) {
     const gl = renderer.getContext(); if (done || asked || !gl.getExtension('KHR_parallel_shader_compile')) return;
     let t = performance.now(); const rest = async () => { if (performance.now() - t > 12) { await later(); t = performance.now(); } return done || gl.isContextLost(); };
     const count = () => { let n = 0; scene.traverseVisible((o) => { if (o.material) n++; }); return n; }; let had = -1;
+    if (hold && Q !== '0') { const t0 = performance.now(); hidden = await who(camera, rest); globalThis.__took?.('who is seen', performance.now() - t0); if (hidden) hold.on = 'first'; if (done || gl.isContextLost()) return; }
     for (let round = 0, t1 = 0; round < 3 && (!round || t1 > 400); round++) {   // (parts that came during a long wait are asked for as well)
      const now = count(); if (now === had) break; had = now;   // (asking alone is a second or two on a phone)
      const t0 = performance.now(); try { ask(camera); } catch (e) { console.warn('first shaders:', e); return; } asked = true; await later(); t = performance.now();

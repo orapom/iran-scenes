@@ -28,7 +28,7 @@ export function holdBack(renderer) {
   gl.getProgramParameter = function (p, k) { if (may && k === gl.ACTIVE_UNIFORMS && !ask.call(gl, p, par.COMPLETION_STATUS_KHR)) { gl.__waits?.want(p); throw wait; } return ask.call(gl, p, k); };
   renderer.renderBufferDirect = function (camera, scene, geometry, material, object, group) {
     if (!me.on || renderer.getRenderTarget() !== null) return draw.call(this, camera, scene, geometry, material, object, group);
-    if (me.pics && me.pics.spent() > SHARE && unsent(material)) { me.held++; me.now++; return; }
+    if (me.on !== 'first' && me.pics && me.pics.spent() > SHARE && unsent(material)) { me.held++; me.now++; return; }
     may = true;
     try { draw.call(this, camera, scene, geometry, material, object, group); } catch (e) { if (e !== wait) throw e; me.held++; me.now++; renderer.setRenderTarget(null); } finally { may = false; }   // (setRenderTarget makes three.js forget the material it was about to use)
   };

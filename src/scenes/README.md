@@ -112,6 +112,8 @@ opening (`src/warm.js`). A scene need do nothing, but it can help or spoil it:
   mirror's too, so the graphics driver makes them side by side (`src/first-shaders.js`); a scene need do nothing and should not
   do it itself. `node tools/check-first-draw.mjs <ids> <base url> [<another build's url>]` prints how long the first drawing
   takes, the shaders missed, and how many pixels differ between two builds.
+- On a phone what is hidden behind other things altogether is not asked for before the first picture (27 Dec 2026, `src/who-is-seen.js`; `?seen=0` to compare); a scene need do nothing. Its materials' `onBeforeCompile` may be called once more, with
+  texts of its own: it should only write into what it is given.
 - **Mirrors** (`Reflector`: water, polished floors) use the screen's own shaders since 26 Dec 2026 (`src/mirror-programs.js`), by itself, the picture the same to the bit;
   `node tools/check-mirrors.mjs <base url> <ids>` counts what is still made twice (run it when three.js is raised).
 - `warm: false` in what `build` returns turns both off; `object.userData.noWarm = true` leaves out an object and all in it.

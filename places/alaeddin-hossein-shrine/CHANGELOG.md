@@ -2,6 +2,11 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-27: the first picture sooner on a phone, the picture the same
+- **Changed** (shared code, `src/who-is-seen.js`; no file of the scene): the shaders of things hidden behind others altogether come after the first picture. First picture 15.9 to 12.8 s (phone emulated, two runs each by turns), 104 to 96 shaders.
+- **Checked:** the first pictures old against new, day and night: the same but for what moves. Nothing new was built, so no review.
+- **Left:** see docs/PERFORMANCE.md, the table.
+
 ## 2026-12-26: ready-made sheets for phones, on trial behind `?cook=1` (shared work, `src/cooked/README.md`)
 - **Nothing changes without `?cook=1`.** With it, on a phone that reads ASTC, 257 drawn sheets come ready made: small levels first (0.6 MB), larger ones by their size on the screen, at most 64 MB; near a wall the scene's own drawing takes over.
 - **Pictures:** 13 pairs, day and night, at 0.5, 3 and 15 m, three blind judges: never worse than today's phone picture, better in five pairs. Desktop: the same as before within the scene's own noise.

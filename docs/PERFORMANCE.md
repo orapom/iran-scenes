@@ -111,7 +111,7 @@ On the computer: about 6 ms a frame at 2560 x 1600 on an M3 Pro. No scene held a
 - Sending a scene ready-made as large files: 43 s against 9 s to the first picture on a slow line. Small levels first is being tried.
 
 ## E. All scenes: kept and missing
-An emulated phone (each shader 75 ms of the card, the processor slowed twice), **one run each on a computer that others used too**: a first picture can be off by half, memory and counts hardly. (The Arg gave 23.7 s here and 16.5 to 19.1 s in turn with its version before, which gave 17.2 to 22.8.) "Of" counts only what the run could measure.
+An emulated phone (each shader 75 ms of the card, the processor slowed twice), **one run each on a computer that others used too**: a first picture can be off by half, memory and counts hardly. (The Arg gave 23.7 s here and 16.5 to 19.1 s in turn with its version before, which gave 17.2 to 22.8.) "Of" counts only what the run could measure. Rows of 27 December count as "shaders before it" what the card was really given; earlier ones also what only stood in the queue.
 Written by `node tools/phone-weight.mjs --from runs.json --table docs/PERFORMANCE.md` (or `--table` with a run of `all`).
 <!-- table: tools/phone-weight.mjs --table -->
 | Scene | Measured | Kept | Missing |
@@ -126,7 +126,7 @@ Written by `node tools/phone-weight.mjs --from runs.json --table docs/PERFORMANC
 | si-o-se-pol | 2026-12-26 | 16 of 17 | longest step of the build 843 ms |
 | dowlatabad-garden | 2026-12-26 | 16 of 17 | longest stop after the first picture 1350 ms |
 | lut-kaluts | 2026-12-26 | 16 of 17 | longest step of the build 1144 ms |
-| soltaniyeh | 2026-12-26 | 16 of 17 | longest step of the build 564 ms |
+| soltaniyeh | 2026-12-27 | 17 of 17 | nothing |
 | naqsh-e-rostam | 2026-12-26 | 17 of 18 | longest step of the build 717 ms |
 | narges-plain | 2026-12-26 | 10 of 11 | longest step of the build 754 ms |
 | dasht-e-barm | 2026-12-26 | 10 of 11 | longest step of the build 1574 ms |
@@ -149,15 +149,15 @@ Written by `node tools/phone-weight.mjs --from runs.json --table docs/PERFORMANC
 | persepolis-site | 2026-12-26 | 15 of 18 | longest stop after the first picture 1433 ms; after a jump 24 pictures a second; the page's own memory 2134 MB |
 | takht-e-soleyman | 2026-12-26 | 14 of 17 | longest step of the build 1697 ms; longest stop after the first picture 752 ms; triangles while walking 922k |
 | shapur-cave | 2026-12-26 | 15 of 18 | longest stop after the first picture 900 ms; after a jump 14 pictures a second; triangles while walking 1207k |
-| imam-ali-shrine | 2026-12-26 | 14 of 17 | shaders before it 77; longest step of the build 1317 ms; shaders in all 138 |
+| imam-ali-shrine | 2026-12-27 | 12 of 17 | first picture 18.7 s; shaders before it 69; longest step of the build 1563 ms; longest stop after the first picture 767 ms; shaders in all 138 |
 | shazdeh-garden | 2026-12-26 | 14 of 17 | longest step of the build 1899 ms; longest stop after the first picture 867 ms; triangles while walking 1210k |
 | kazerun-bazaar | 2026-12-26 | 14 of 18 | shaders before it 62; longest step of the build 510 ms; own work while walking 13.4 ms; shapes 248 MB |
-| bayn-al-haramayn | 2026-12-26 | 13 of 17 | first picture 15.6 s; shaders before it 78; shaders in all 169; textures 293 MB |
+| bayn-al-haramayn | 2026-12-27 | 13 of 17 | shaders before it 61; longest step of the build 664 ms; shaders in all 170; textures 285 MB |
 | damavand | 2026-12-26 | 13 of 17 | longest step of the build 1233 ms; longest stop after the first picture 800 ms; triangles while walking 1094k; reading from the card 0.7 s |
 | sabalan | 2026-12-26 | 13 of 17 | shaders before it 63; longest step of the build 2954 ms; longest stop after the first picture 986 ms; triangles while walking 1683k |
-| arg-karim-khan | 2026-12-26 | 13 of 17 | first picture 24.6 s; shaders before it 67; longest step of the build 3583 ms; textures 261 MB |
+| arg-karim-khan | 2026-12-27 | 15 of 17 | first picture 15.2 s; longest step of the build 2687 ms |
 | imam-reza-shrine | 2026-12-26 | 13 of 17 | shaders before it 73; longest step of the build 1073 ms; shaders in all 142; textures 760 MB |
-| masjid-al-haram | 2026-12-26 | 13 of 17 | shaders before it 82; longest stop after the first picture 871 ms; triangles while walking 974k; shaders in all 177 |
+| masjid-al-haram | 2026-12-27 | 12 of 17 | shaders before it 68; longest stop after the first picture 1272 ms; own work while walking 10.7 ms; triangles while walking 1184k; shaders in all 177 |
 | nasir-al-mulk | 2026-12-26 | 11 of 17 | first picture 21.7 s; shaders before it 68; longest step of the build 3670 ms; longest stop after the first picture 1233 ms; textures 394 MB; reading from the card 1.3 s |
-| alaeddin-hossein-shrine | 2026-12-26 | 6 of 17 | first picture 16.7 s; shaders before it 95; longest step of the build 1047 ms; longest stop after the first picture 885 ms; walking 26 pictures a second; after a jump 18 pictures a second; own work while walking 11.8 ms; shaders in all 239; textures 468 MB; the page's own memory 747 MB; reading from the card 0.7 s |
+| alaeddin-hossein-shrine | 2026-12-27 | 6 of 17 | first picture 19.1 s; shaders before it 81; longest step of the build 1117 ms; longest stop after the first picture 817 ms; walking 28 pictures a second; after a jump 32 pictures a second; own work while walking 8.8 ms; shaders in all 200; textures 489 MB; the page's own memory 813 MB; reading from the card 0.8 s |
 <!-- end of table -->

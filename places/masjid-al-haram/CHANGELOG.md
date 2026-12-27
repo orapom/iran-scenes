@@ -2,6 +2,11 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-27: the first picture sooner on a phone, the picture the same
+- **Changed** (shared code, `src/who-is-seen.js`; no file of the scene): the shaders of things hidden behind others altogether come after the first picture. First picture 12.9 to 10.6 s (phone emulated, two runs each by turns), 89 to 79 shaders.
+- **Checked:** the first pictures old against new, day and night: the same but for what moves. Nothing new was built, so no review.
+- **Left:** the number of shaders in all.
+
 ## 2026-12-26: same shaders asked for once
 Twelve shaders had the text of another and only a name of their own (the gates' stones, the arcades', the marbles): one key for one text now, 92 to 80 at the opening on a phone view, first picture 25.9, 13.7 and 11.9 s before, 13.5, 11.6 and 11.6 s now (emulated, in turn, on a busy computer: a gain of 0.3 to 2 s, no more can be said). Every surface's shader text is the same as before (all 493 compared); in the pictures only people walk elsewhere. No look was changed, no review needed.
 

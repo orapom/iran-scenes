@@ -2,6 +2,11 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-27: the first picture sooner on a phone, the picture the same
+- **Changed** (shared code, `src/who-is-seen.js`; no file of the scene): the shaders of things hidden behind others altogether come after the first picture. First picture 8.6 to 6.4 s (phone emulated, two runs each by turns), 48 to 31 shaders. Also in the complete state.
+- **Checked:** the first pictures old against new, day and night: the same but for what moves. Nothing new was built, so no review.
+- **Left:** nothing new.
+
 ## 2026-12-26: what stands outside the picture is not drawn
 The standing grass, the trees, the land and the citadel wall stand in cells. On a phone view (412 x 915), triangles at the most while walking: 1.6 to under 0.9 million. The picture is the same (old build against new, phone by day and computer by night, opening and five spots each: only birds differ). Shared: `src/lib/cells.js`. No look was changed, no review needed.
 

@@ -2,6 +2,11 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-27: the first picture sooner on a phone, the picture the same
+- **Changed** (shared code, `src/who-is-seen.js`; no file of the scene): the shaders of things hidden behind others altogether come after the first picture. First picture about 1 s sooner (phone emulated, by turns, three rounds under two conditions: 13.9 to 12.8 s and 11.9 to 11.3 s), 81 to 75 shaders.
+- **Checked:** the first pictures old against new, day and night: the same but for what moves. Nothing new was built, so no review.
+- **Left:** the number of shaders in all.
+
 ## 2026-12-26: one shader for the arcades' lamps
 The four lamp-lit surfaces of the arcades differed only in numbers written into the shader; they are uniforms now: 79 to 76 shaders at the opening, the same arithmetic. By night the East court differs as much between two runs of one build. Not merged: the four mirror works (numbers in a dear shader make every picture dearer, see Persepolis). No look was changed, no review needed.
 

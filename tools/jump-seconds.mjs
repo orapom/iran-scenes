@@ -11,7 +11,7 @@ for (let r = 0; r < rounds; r++) for (const base of r % 2 ? [...B].reverse() : B
   const b = await chromium.launch(FLAGS); try {
     const p = await b.newPage(desk ? { viewport: { width: 1280, height: 800 }, deviceScaleFactor: 2 } : PHONE); p.on('pageerror', (e) => console.log('ERROR', String(e).slice(0, 200))); if (!desk) await noAsking(p); await slowLinks(p, n);
     if (!desk) await (await p.context().newCDPSession(p)).send('Emulation.setCPUThrottlingRate', { rate: 2 });
-    await p.goto(`${base}/${id}/?debug=1&date=2026-12-22&time=${night ? '22:00' : '12:00'}${era && `&era=${era}`}`); await p.waitForFunction(() => window.__view?.explore && window.__sitemap && !document.getElementById('ld'), null, { timeout: 240000 });
+    await p.goto(`${base}/${id}/?debug=1&shaders=0&date=2026-12-22&time=${night ? '22:00' : '12:00'}${era && `&era=${era}`}`); await p.waitForFunction(() => window.__view?.explore && window.__sitemap && !document.getElementById('ld'), null, { timeout: 240000 });
     await p.evaluate(() => __view.explore.start()); await p.waitForTimeout(5000);
     const go = await p.evaluate((only) => { const M = __sitemap.data || __sitemap.M, L = M.areas.filter((a) => a.built && a.go?.pos && !a.go.fly); return (only ? only.map((q) => L.find((a) => a.id === q)) : [L[L.length - 1], L[L.length >> 1], L[Math.floor(L.length / 4)]]).filter(Boolean).map((a) => ({ id: a.id, ...a.go })); }, only);
     for (const a of go) {

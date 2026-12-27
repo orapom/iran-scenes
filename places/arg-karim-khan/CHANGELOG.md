@@ -1,5 +1,10 @@
 # Arg-e Karim Khan: changelog
 
+## 2026-12-27: the first picture sooner on a phone, the picture the same
+- **Changed** (shared code, `src/who-is-seen.js`; no file of the scene): the shaders of things hidden behind others altogether come after the first picture. First picture 15.0 to 12.9 s (phone emulated, two runs each by turns), 66 to 45 shaders.
+- **Checked:** the first pictures old against new, day and night: the same but for what moves. Nothing new was built, so no review.
+- **Left:** textures 261 MB (limit 256); the longest step of the build.
+
 ## 2026-12-26: sheets of numbers in half or a quarter of the memory
 - **Changed:** glow, roughness and relief stood in pictures of four channels of which one or two are read; now only those are kept (`RedFormat`, `RGFormat`). Textures on the emulated phone 221 to 175 MB, at most 302 to 261.
 - **Checked:** the same views of both versions point by point, phone by day and desktop by night, six each: equal but for birds. Nothing new was built, so no review.

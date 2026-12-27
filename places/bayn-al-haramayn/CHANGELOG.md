@@ -2,6 +2,11 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-27: the first picture sooner on a phone, the picture the same
+- **Changed** (shared code, `src/who-is-seen.js`; no file of the scene): the shaders of things hidden behind others altogether come after the first picture. First picture 10.1 to 7.8 s (phone emulated, two runs each by turns), 82 to 68 shaders.
+- **Checked:** the first pictures old against new, day and night: the same but for what moves. Nothing new was built, so no review.
+- **Left:** textures and the number of shaders in all.
+
 ## 2026-12-26: no standstill while it opens, the picture the same
 - **Changed:** the build goes in steps, with stops between its parts and inside the heavy ones (it was one piece), so the page stays alive meanwhile; nothing is built differently.
 - **Measured** (phone emulated, processor slowed four times, one run each): longest stop 2.9 to 0.30 s.

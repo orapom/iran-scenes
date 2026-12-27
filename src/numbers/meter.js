@@ -53,7 +53,8 @@ export function meter() {
   wrap('renderbufferStorage', (gl, [, f, w, h]) => put(of(gl).r, 'all', w * h * (BYTES[f] || 4), 'rb'));
   wrap('renderbufferStorageMultisample', (gl, [, n, f, w, h]) => put(of(gl).r, 'all', w * h * (BYTES[f] || 4) * Math.max(1, n), 'rb'));
   wrap('deleteTexture', (gl, [o]) => drop(o)); wrap('deleteBuffer', (gl, [o]) => drop(o)); wrap('deleteRenderbuffer', (gl, [o]) => drop(o));
-  wrap('createProgram', () => { N.prog++; N.progMade++; }); wrap('deleteProgram', (gl, [o]) => { if (o) N.prog--; });
+  wrap('createProgram', () => { N.prog++; N.progMade++; }); wrap('deleteProgram', (gl, [o]) => { if (o) N.prog--; if (o && linked.delete(o)) N.linked--; });
+  const linked = new Set(); N.linked = 0; wrap('linkProgram', (gl, [o]) => { if (o && !linked.has(o)) { linked.add(o); N.linked++; } });   // those the card has really been given: the others only stand in the queue (shader-wait.js)
   const drawn = (mode, n, k) => { N.draws++; if (!(n * k < 1e9)) return; if (mode === 4) N.tris += n / 3 * k; else if (mode > 4) N.tris += (n - 2) * k; };
   wrap('drawElements', (gl, [m, n]) => drawn(m, n, 1)); wrap('drawArrays', (gl, [m, , n]) => drawn(m, n, 1));
   wrap('drawElementsInstanced', (gl, [m, n, , , k]) => drawn(m, n, k)); wrap('drawArraysInstanced', (gl, [m, , n, k]) => drawn(m, n, k));

@@ -411,7 +411,7 @@ function* mountSteps(host, sceneDef, opts = {}) {
   renderer.compile({ traverse() {}, traverseVisible() {} }, camera, scene);
   if (place.warm !== false && opts.warm !== false) {
     warm = warmUp({ renderer, scene, camera, mirrors, prepare: (o) => ext?.prepare?.(o), may: () => opened() });   // shaders of what is not drawn yet, ahead of need (warm.js)
-    first = firstShaders({ renderer, scene, mirrors });   // those of the first picture, all together (first-shaders.js)
+    first = firstShaders({ renderer, scene, mirrors, hold: fit?.hold });   // those of the first picture, all together (first-shaders.js)
   }
   ready = true; setTimeout(paintAhead, 700);
   resize();
