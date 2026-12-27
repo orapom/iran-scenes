@@ -48,7 +48,7 @@ function* idle(renderer, f, now = () => false, soon = () => false) {
   try {
     while (!end) {
       if (!gl.fenceSync || now()) { while (!f(Infinity)); break; }
-      if (soon()) { if ((!mine || gl.getSyncParameter(mine, gl.SYNC_STATUS) === gl.SIGNALED) && (calm() || performance.now() - t0 > 3000)) { run(12); if (end) break; } yield null; continue; }
+      if (soon()) { if ((!mine || gl.getSyncParameter(mine, gl.SYNC_STATUS) === gl.SIGNALED) && (calm() || performance.now() - t0 > 10000)) { run(12); if (end) break; } yield null; continue; }
       if (dry > 2) calm(); drop(); frame++; clearTimeout(timer); timer = setTimeout(look, 0, frame);
       yield null;
       if (!end && ++dry > 12) { if (dry > 40) { if (calm() || dry > 400) run(8); } else if (dry % 14 === 13) { n = 0; rest(true); } }

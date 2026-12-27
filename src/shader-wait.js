@@ -30,7 +30,9 @@ function stand(gl) {
   }
   const passed = (p) => { const f = making.get(p); if (!f) return true; if (!gl.isContextLost() && gl.getSyncParameter(f, gl.SYNC_STATUS) !== gl.SIGNALED) return false; gl.deleteSync(f); making.delete(p); if (!making.size) { over = performance.now(); took = over - began; } if (!all && !gl.isContextLost()) known(p); return true; };
   const wanted = new Set(), rest = () => performance.now() < over + (walks && !asked && !wanted.size ? WALK : Math.min(250, took));   // is the card still to have its time for the pictures?
-  const holds = () => performance.now() < Math.min(hold, over + 250);   // whoever reads has the card for a quarter of a second after each shader, then the next one is begun: asked again and again (the floors), the shaders came a third slower
+  let last = -1e9, gap = 0;   // when somebody last asked for calm, and how long that took to come round
+  const pause = () => Math.min(1500, Math.max(250, gap * 1.5));   // (one who comes round once in 300-600 ms, at 2-4 pictures a second, missed a quarter of a second each time, gave up after 3 s and read in the middle of a shader: 4 s in one stop, a real phone, 27 Dec 2026)
+  const holds = () => performance.now() < Math.min(hold, over + pause());   // whoever reads has the card for a quarter of a second after each shader, then the next one is begun: asked again and again (the floors), the shaders came a third slower
   const known = (p) => { own.getProgramParameter.call(gl, p, gl.ACTIVE_UNIFORMS); };
   // the next ones are begun as those before are done, whether somebody asks or not
   function on() { timer = 0; for (const p of [...making.keys()]) passed(p); if (gl.isContextLost()) { queue.clear(); texts.clear(); bin.clear(); return; } for (const p of [...wanted].filter((q) => queue.has(q)).concat([...queue])) { if (!queue.has(p)) continue; if (!all && (making.size || holds() || !hurry && rest())) break; link(p); } if (queue.size) timer = setTimeout(on, 4); }
@@ -56,7 +58,7 @@ function stand(gl) {
     want(p) { if (queue.has(p)) wanted.add(p); },   // something in the picture is left out until it has this one: before all others (fit.js, holdBack)
     // somebody wants to read from the card, which waits for all that is being linked: true once nothing is; no new one is begun for the next `ms` (longer while the answer is no:
     // where a picture takes more than 60 ms the next was begun before the asker came round again, and it never grew calm)
-    calm(ms = 60) { for (const p of [...making.keys()]) passed(p); const c = !making.size && !batch.size; hold = performance.now() + (c ? ms : Math.max(ms, 400)); return c; },
+    calm(ms = 60) { for (const p of [...making.keys()]) passed(p); const c = !making.size && !batch.size, t = performance.now(), d = t - last; last = t; gap = d < 2000 ? Math.max(d, gap * 0.7) : 0; hold = t + (c ? ms : Math.max(ms, 400, gap * 1.5)); return c; },
     all(b) { all = b; if (b) for (const p of [...queue]) link(p); },
   };
 }

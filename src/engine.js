@@ -353,6 +353,10 @@ function* mountSteps(host, sceneDef, opts = {}) {
 
   const look = new Vector3(); let part = 1;   // the part of the canvas drawn into (fit/size.js): the rest hangs out of the host's top and right
   function showPart(s) { part = s; const w = s === 1 ? '100%' : `${100 / s}%`; host.style.overflow = 'hidden'; Object.assign(cv.style, s === 1 ? { inset: '0', width: w, height: w } : { inset: 'auto auto 0 0', width: w, height: w, maxWidth: 'none' }); sky.setPixelRatio(renderer.getPixelRatio() * s); }
+  // in the air on a phone the shadow map is drawn anew at most once in SHADE ms: scenes let it follow the look, and from high up each turn of the head asked for it again and again, with the whole
+  // place in it (Alaeddin: 7 of the 8 million triangles of such a picture, 17-35 pictures a second on a real phone, 27 Dec 2026). Till then the one that is there stays, in its own place. ?shade=0: as before
+  const SHADE = typeof location !== 'undefined' && new URLSearchParams(location.search).get('shade') === '0' ? 0 : 800; let shadeAt = -1e9;
+  function shadeLater() { const m = renderer.shadowMap, n = performance.now(); if (!m.enabled || m.autoUpdate || !m.needsUpdate) return false; if (SHADE && place.aloft?.() && n - shadeAt < SHADE) { m.needsUpdate = false; return true; } shadeAt = n; return false; }
   function render(t, dt) {
     const t1 = performance.now(); own.claim();
     applyColors(dt);
@@ -369,7 +373,7 @@ function* mountSteps(host, sceneDef, opts = {}) {
     renderer.setViewport(0, 0, W * part, H * part); renderer.clear();
     easeZoom(dt); const zoomed = zm.z > 1.0005;
     if (zoomed) camera.setViewOffset(W, H, zm.x, zm.y, W / zm.z, H / zm.z);
-    renderer.render(scene, camera);
+    const later = fit && shadeLater(); renderer.render(scene, camera); if (later) renderer.shadowMap.needsUpdate = true;
     if (zoomed) camera.clearViewOffset();
     if (tell && opened()) { setTimeout(tell, 250); tell = null; }
     if (fit) { const t4 = performance.now(); if (opened(700)) fit.frame(); globalThis.__took?.('fit', performance.now() - t4); fit.size.done(performance.now() - t1); }
