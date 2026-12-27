@@ -1,9 +1,10 @@
 // Which things of the opening picture are hidden behind others altogether? Their shaders need not stand in the way of it (src/first-shaders.js): on a phone
 // each one holds the card some 75 ms, and 11 to 32 of the 60 to 90 asked for before the first picture belonged to things nobody saw (seven scenes, 27 Dec 2026).
-//   const hidden = await hiddenThings({ renderer, camera, draw, things, wait });  hidden(material, kind): true when nothing drawn so is seen; null: nobody can tell
+//   const hidden = await whoIsHidden({ renderer, scene, camera, draw, wait });  hidden(material, kind): true when nothing drawn so is seen; null: nobody can tell
 // The scene is drawn once, depth alone, with one plain shader (a second one for sets of many): only what surely covers what is behind it. Then each surface is drawn against
 // that depth, a little nearer, and the card is asked whether a single point of it passed. What cannot be judged (sprites, what moves its points in its shader, a scene's own shaders) counts as seen. A mistake costs little: such a thing comes a moment after the picture (fit.js, holdBack).
-import { Scene, MeshBasicMaterial, WebGLRenderTarget, BackSide, Material, Object3D, ShaderLib, UniformsUtils } from 'three';
+import { Frustum, Matrix4, Scene, MeshBasicMaterial, WebGLRenderTarget, BackSide, Material, Object3D, ShaderLib, UniformsUtils } from 'three';
+import { kind } from './warm.js';
 
 const WORTH = 24;   // asking takes 0.3 to 0.5 s of a phone's time with its two shaders; about one in three is hidden: under so many it gives nothing
 const PLAIN = ['isMeshStandardMaterial', 'isMeshLambertMaterial', 'isMeshPhongMaterial', 'isMeshBasicMaterial', 'isMeshToonMaterial'];
@@ -22,7 +23,7 @@ function textOf(m, renderer) {
 const plain = (m) => PLAIN.some((k) => m[k]) && !m.displacementMap && m.depthTest;
 const covers = (m) => plain(m) && !m.transparent && !m.alphaTest && !m.alphaMap && !m.alphaHash && !m.alphaToCoverage && m.depthWrite && m.colorWrite && m.side !== BackSide && !m.wireframe && !m.clippingPlanes?.length;
 
-export async function hiddenThings({ renderer, camera, draw, things, wait }) {   // things: [{ o, m, k }] of the picture, every object; wait(): lets the page breathe, true: give up
+async function hiddenThings({ renderer, camera, draw, things, wait }) {   // things: [{ o, m, k }] of the picture, every object; wait(): lets the page breathe, true: give up
   const gl = renderer.getContext(), size = { x: gl.drawingBufferWidth, y: gl.drawingBufferHeight }, none = new MeshBasicMaterial({ visible: false }), solid = new MeshBasicMaterial({ fog: false, toneMapped: false, colorWrite: false }), ask = solid.clone();
   ask.depthWrite = false; ask.polygonOffset = true; ask.polygonOffsetFactor = -1; ask.polygonOffsetUnits = -8;
   const into = new WebGLRenderTarget(size.x, size.y), one = new Scene(), Q = [], enable = gl.enable; one.matrixWorldAutoUpdate = false; let given = false;
@@ -50,4 +51,24 @@ export async function hiddenThings({ renderer, camera, draw, things, wait }) {  
     const out = new Map(); for (const [m, k, q] of Q) { while (!gl.getQueryParameter(q, gl.QUERY_RESULT_AVAILABLE)) if (await wait(true)) return null; if (!gl.getQueryParameter(q, gl.QUERY_RESULT)) { if (!out.has(m)) out.set(m, new Set()); out.get(m).add(k); } }
     return (m, k) => !!out.get(m)?.has(k);
   } finally { if (gl.enable !== enable) { gl.enable = enable; renderer.resetState(); } for (const [, , q] of Q) gl.deleteQuery(q); for (const x of [none, solid, ask]) x.dispose(); into.dispose(); }
+}
+
+// what three.js is about to draw, thing by thing (r: a mirror shows it)
+export const settled = (renderer, scene, camera, look) => {   // what the scene leaves out or puts in for the very eye that looks: three.js tells it before and after each drawing, and so must we (Bishapur's far shapes stand there only in between)
+  try { scene.onBeforeRender(renderer, scene, camera, null); } catch { /* it needs a real drawing: then nobody is left out */ }
+  try { look(); } finally { try { scene.onAfterRender(renderer, scene, camera, null); } catch { /* as above */ } }
+};
+function pictured(renderer, scene, camera, f) {
+  scene.updateMatrixWorld(); if (!camera.parent) camera.updateMatrixWorld();
+  const seen = new Frustum().setFromProjectionMatrix(new Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse), camera.coordinateSystem, camera.reversedDepth);
+  settled(renderer, scene, camera, () => (function look(o) {
+    if (!o.visible) return; if (o.isLOD && o.autoUpdate) o.update(camera);
+    if (o.material && (o.isMesh || o.isLine || o.isPoints || o.isSprite) && o.layers.test(camera.layers) && (!o.frustumCulled || (o.isSprite ? seen.intersectsSprite(o) : seen.intersectsObject(o)))) for (const m of [].concat(o.material)) if (m && m.visible) f(o, m);
+    for (const c of o.children) look(c);
+  })(scene));
+}
+// the whole question, for what is in the picture now (also when rain is coming: lib/weather/ahead.js). draw: the renderer's own render()
+export async function whoIsHidden({ renderer, scene, camera, draw = renderer.render, wait }) {
+  const things = []; pictured(renderer, scene, camera, (o, m) => things.push({ o, m, k: kind(o) })); if (things.some(({ o }) => o.isReflector)) return null;   // (a mirror may show what is hidden from here)
+  try { return await hiddenThings({ renderer, camera, draw, things, wait }); } catch (e) { console.warn('who is seen:', e); return null; }
 }

@@ -150,3 +150,12 @@ weather comes in. Meanwhile the clock says `get().waiting` (event `weather-wait`
 - A scene's `onBeforeCompile` may run once more than before, for the stand-in; it is handed the uniforms in use, so references kept
   to `shader.uniforms` stay right. Do not count its calls, and keep `customProgramCacheKey` the same as long as the code is.
 - Check: `node tools/check-weather-stop.mjs <base url> <ids> [--walk] [--mobile] [--time 22:00] [--era complete]`.
+
+## Lighter on phones, and light again after the rain (27 Dec 2026)
+
+On a real phone rain ran at 8 to 18 pictures a second and was not there after 20 s (63 to 81 new shaders), and the opening view fell from 28-37 to 13 for the rest of the visit. Three causes, mended:
+- Fair again before the rain had come: its remaining shaders (some 60) were made all the same. Now the making pauses (`tick`), and goes on when the weather turns again.
+- Once changed, every surface kept the weather's shader, half as dear again for the card, in dry air too. Three seconds after it is dry each gets its own back (`wear()` in surfaces.js), and the weather's when it turns: three.js keeps both, nothing is compiled.
+  A page opened in a weather keeps the weather's shaders (their own were never made).
+- On a phone only what is in the picture, and not hidden behind other things (`src/who-is-seen.js`), waits for its shaders; the rest follows one at a time while it rains, what one turns to first (`near()`, `look()` in ahead.js).
+Emulated phone, old to new: rain there after over 60 s to 23 s (Imam Ali), over 35 to 31 (Bayn al-Haramayn), 30 to 21 (Kazerun); after it no shader is made any more. Computers: the first and third as before, the second as on phones. Not yet measured on a real phone.

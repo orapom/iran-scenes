@@ -410,7 +410,29 @@ export function makeSurfaces(shelterU) {
     to.onBeforeCompile = function (sh, r) { const u = live?.(); if (u) sh.uniforms = u; prev.call(this, sh, r); spec.edit(sh); };
     to.customProgramCacheKey = () => key + spec.tag;
   }
-  function patch(m, spec) { put(m, m, spec); m.needsUpdate = true; count++; }
+  // The changed shader costs the card nearly as much on a dry day as in the rain (on a phone the opening view fell from 28 to 13 pictures a second for the rest of
+  // the visit, 27 Dec 2026): so once it is fair again each material gets its own shader back (wear(false)), and the weather's when it turns again. three.js keeps
+  // both, nothing is compiled; a material whose own was never made (the page opened in the rain) stays as it is.
+  const worn = [];   // [material (weakly), { on, tag }]
+  let next = 0, last = true;
+  function patch(m, spec) {
+    const s = { on: true, tag: spec.tag }, prev = m.onBeforeCompile, key = m.customProgramCacheKey();
+    m.onBeforeCompile = function (sh, r) { prev.call(this, sh, r); if (s.on) spec.edit(sh); };
+    m.customProgramCacheKey = () => (s.on ? key + spec.tag : key);
+    m.needsUpdate = true; count++; worn.push([new WeakRef(m), s]);
+  }
+  // on: the weather's shaders, or the materials' own; `n` of them now, true when all are so. props: three.js' record of a material (renderer.properties.get)
+  function wear(on, n, props) {
+    if (on !== last) { last = on; next = 0; }
+    for (; next < worn.length && n > 0; next++) {
+      const [w, s] = worn[next], m = w.deref(); if (!m) { worn.splice(next--, 1); continue; } if (s.on === on) continue;
+      const P = props(m), K = [...(P.programs?.keys() || [])].map(String);
+      if (!on && !K.every((k) => !k.endsWith(s.tag) || K.includes(k.slice(0, -s.tag.length)))) continue;
+      if (on && P.uniforms) Object.assign(P.uniforms, U);   // (one of its own shaders may have been made meanwhile, with uniforms of its own)
+      s.on = on; m.needsUpdate = true; n--;
+    }
+    return next >= worn.length;
+  }
   // people, animals, birds and fish never turn white: by the shared libraries' group names, or `userData.noSnow = true`
   const ALIVE = /people|person|visitor|pilgrim|crowd|worshipp|bird|pigeon|flock|fish|sheep|goat|horse|camel|cattle|\bcows?\b|\bdogs?\b/i;
   function walk(o, skip, noOwn, found, shown = true) {   // shown: nothing over it is hidden
@@ -427,7 +449,7 @@ export function makeSurfaces(shelterU) {
   return {
     U,
     get count() { return count; },
-    put, patch,
+    put, patch, wear,
     // the materials under `root` that the weather is to change and has not: [{ m, spec, on: objects, one for each way it is drawn }]
     // noOwn: leave the scene's own water shaders alone (a view from under the water)
     find(root, noOwn) { const found = new Map(); walk(root, false, noOwn, found); return [...found.values()].filter((j) => j.spec); },

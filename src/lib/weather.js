@@ -100,6 +100,7 @@ export function makeWeather(P, clock, region) {
   const hints = Object.assign({ wetFloor: 1 }, hintsOf(clock.place), P.place.weather);
   const cur = Object.assign({}, ZERO), tgt = Object.assign({}, ZERO);
   let started = false, live = false, ownSky = 0, reach = hints.subject ?? MathUtils.clamp(P.camBase.distanceTo(P.lookBase), 40, 1500), reached = hints.subject != null, parts = null, first = true, key = '';
+  let dry = 0; const props = (m) => renderer.properties.get(m);
   const wind = new Vector3(), windTo = new Vector3(), tmpC = new Color(), mistC = new Color(), fogC = new Color();
   const phone = Math.min(innerWidth, innerHeight) < 600 || matchMedia?.('(pointer: coarse)').matches;
   // the veil and the lightning are cheap and made at once; the rest when the weather first turns
@@ -128,7 +129,8 @@ export function makeWeather(P, clock, region) {
     make(false); yield; const { sh, surf, pr, ahead } = parts;
     pr.build(); yield;
     ahead.add(surf.find(scene, hints.waterline != null)); for (const o of [veil, seal, bolt.mesh, ...Object.values(pr.sys).map((s) => s.m)]) ahead.own(o); ahead.all(sh.mat); yield;
-    while (!ahead.step(8)) yield;
+    const asks = ahead.look(); while (asks()) yield;
+    while (!ahead.step(8) && !ahead.near()) yield;   // (on a phone what is in view is enough: the rest follows while it rains)
     for (let i = 0; i < 4; i++) { sh.update(scene, centre(), true); yield; }   // (the map the rain and the snow go by)
   }
   function make(rain = true) {
@@ -138,7 +140,7 @@ export function makeWeather(P, clock, region) {
     const sh = makeShelter(renderer, { span: 420 }); if (hints.waterline != null) sh.U.uHMapFloor.value = hints.waterline;
     const surf = makeSurfaces(sh.U);
     const pr = makePrecip(scene, sh.U, { phone, later: !rain });
-    parts = { sh, surf, pr, ahead: makeAhead({ renderer, scene, camera, surf }) };
+    parts = { sh, surf, pr, ahead: makeAhead({ renderer, scene, camera, surf, phone }) };
   }
   function start() {   // at once: when the scene opens in a weather
     if (started) return; started = true; coming = null; held = null;
@@ -186,9 +188,10 @@ export function makeWeather(P, clock, region) {
     tick(dt) {
       let w = resolveWeather(clock.place, clock._st.date, clock._st.weather, region);
       if (!started && !first && !P.STILL) {
+        // (fair again before it came: nothing more is made. Till 27 Dec 2026 the rest was, 60 shaders on a phone, and the opening view stood at 13 pictures a second for it)
         const turns = !isClear(hints.noSnow ? { ...w.levels, snowCover: 0 } : w.levels);
         if (turns) coming ||= getReady(); if (!turns) held = null; else held ||= plainState(before);
-        if (coming && coming.next().done) { coming = null; started = true; held = null; }
+        if (coming && turns && coming.next().done) { coming = null; started = true; held = null; }
         if (held) w = resolveWeather(clock.place, clock._st.date, held, region);
       }
       if (!held) before = plainState(clock._st.weather);
@@ -196,7 +199,9 @@ export function makeWeather(P, clock, region) {
       api._lid = w.sky && ['overcast', 'nimbostratus', 'nimbostratus-dark', 'storm', 'snow-sky', 'fog', 'dust-storm'].includes(w.sky) ? 1 : 0;
       Object.assign(tgt, w.levels);
       if (hints.noSnow) tgt.snowCover = 0;
-      const k = first || P.STILL ? 1 : 1 - Math.exp(-dt * 1.2);
+      // dry for some seconds: the materials get their own, lighter shaders back; the next weather waits the moment until they have its shaders again (surfaces.js)
+      let k = first || P.STILL ? 1 : 1 - Math.exp(-dt * 1.2);
+      if (started && !P.STILL) { const wet = !isClear(tgt) || live; dry = wet ? 0 : dry + dt; if (!wet) { if (dry > 3) parts.surf.wear(false, 2, props); } else if (!parts.surf.wear(true, 12, props)) k = 0; }
       for (const n of LEVELS) { cur[n] += (tgt[n] - cur[n]) * k; if (Math.abs(cur[n] - tgt[n]) < 1e-3) cur[n] = tgt[n]; }
       cur.windDir = tgt.windDir; first = false;
       live = !isClear(cur) || flash > 0;
@@ -257,8 +262,8 @@ export function makeWeather(P, clock, region) {
         bolt.mesh.scale.set(Hh, Hh, 1); bolt.mesh.lookAt(cam.position.x, bolt.mesh.position.y, cam.position.z); bolt.mat.opacity = Math.min(1, flash * 1.5); }
       if (!started) return;
       const { sh, surf, pr, ahead } = parts;
-      if (ahead.left) ahead.step(4);
       if (!live) { pr.hide(); const U = surf.U; U.uWx.value.set(0, 0, 0, 0); U.uWxWind.value.w = 0; U.uWx2.value.x = 0; return; }
+      if (ahead.left) ahead.step(4);
       // materials a scene adds later get the weather too; the shelter map follows the camera (explore mode)
       let force = false;
       if ((api._scanT = (api._scanT || 0) - dt) <= 0) {
@@ -295,7 +300,7 @@ export function makeWeather(P, clock, region) {
     },
     // before the shaders of `o` are made ahead of need (src/warm.js): a part that comes while the weather is on, or a whole
     // view made while another one is shown, gets its weather first
-    prepare(o) { if (P.STILL) return; if (o !== scene) { if (started) parts.surf.scan(o, hints.waterline != null); } else if (first && !isClear(resolveWeather(clock.place, clock._st.date, clock._st.weather, region).levels)) { start(); parts.ahead.all(parts.sh.mat, true); } },
+    prepare(o) { if (P.STILL) return; if (o !== scene) { if (started && dry <= 3) parts.surf.scan(o, hints.waterline != null); } else if (first && !isClear(resolveWeather(clock.place, clock._st.date, clock._st.weather, region).levels)) { start(); parts.ahead.all(parts.sh.mat, true); } },
     dispose() {
       tell(false); coming = null;
       scene.remove(veil); veil.geometry.dispose(); veil.material.dispose(); scene.remove(bolt.mesh); scene.remove(seal); seal.geometry.dispose(); seal.material.dispose();
