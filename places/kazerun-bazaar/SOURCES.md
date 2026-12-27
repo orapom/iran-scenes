@@ -66,6 +66,29 @@ image URL column. Elevation data, plans and published reconstructions are listed
 Watch out: `ava-5`, `koj-5` and `negah-3` are one photo that three sites file under Kazerun; its brick domes belong to another
 town's bazaar. Nothing here is modelled from it.
 
+## Searches
+
+Every address the searches found, also those not used yet, with what each really shows and what was searched without result. Used pictures have a row of their own in the table at the top.
+
+### 28 Dec 2026, sixteen searches
+
+- the quarter round the shrine: [searches/2026-12-28-around.md](searches/2026-12-28-around.md), 9 addresses
+- plan and names of the bazaar: [searches/2026-12-28-bazaar-plan.md](searches/2026-12-28-bazaar-plan.md), 11 addresses
+- how a giveh is made, tools: [searches/2026-12-28-giveh-craft.md](searches/2026-12-28-giveh-craft.md), 17 addresses
+- real giveh shops and workshops, all Iran: [searches/2026-12-28-giveh-shops.md](searches/2026-12-28-giveh-shops.md), 262 addresses
+- the Shah Hamzeh lane: [searches/2026-12-28-lane-photos.md](searches/2026-12-28-lane-photos.md), 27 addresses
+- maleki makers of Kazerun: [searches/2026-12-28-maleki-kazerun.md](searches/2026-12-28-maleki-kazerun.md), 10 addresses
+- sister shrines and buildings: [searches/2026-12-28-parallels.md](searches/2026-12-28-parallels.md), 12 addresses
+- dress of townspeople about 1927: [searches/2026-12-28-people-1927-town.md](searches/2026-12-28-people-1927-town.md), 20 addresses
+- dress of nomads and villagers: [searches/2026-12-28-people-nomads.md](searches/2026-12-28-people-nomads.md), 24 addresses
+- people in the bazaar today: [searches/2026-12-28-people-today.md](searches/2026-12-28-people-today.md), 33 addresses
+- trades and porters at work: [searches/2026-12-28-people-trades.md](searches/2026-12-28-people-trades.md), 21 addresses
+- the prayer hall and the tomb in it: [searches/2026-12-28-prayer-hall.md](searches/2026-12-28-prayer-hall.md), 54 addresses
+- the shrine in books: [searches/2026-12-28-shrine-books.md](searches/2026-12-28-shrine-books.md), 9 addresses
+- what became of the shrine: [searches/2026-12-28-shrine-fate.md](searches/2026-12-28-shrine-fate.md), 4 addresses
+- old photographs of the shrine: [searches/2026-12-28-shrine-old-photos.md](searches/2026-12-28-shrine-old-photos.md), 17 addresses
+- travellers and old prints: [searches/2026-12-28-travellers.md](searches/2026-12-28-travellers.md), 23 addresses
+
 ## Official sources
 The place's own website, its keeper (heritage base, endowment, museum, city), register and UNESCO files, survey and excavation reports. Closed ones are tried again every pass and listed in `docs/CLOSED-SOURCES.md`.
 From the audit of 23 to 24 Dec 2026: "opened" means that the address answered, not that its content was read; "gone through" is judged from this scene's own files.

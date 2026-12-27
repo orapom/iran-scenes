@@ -2,6 +2,12 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-28: sources of the sixteen searches
+- **Changed:** nothing in the scene; the search reports are now in `searches/`, linked from SOURCES.md. The entry of the forty-seventh pass said the finds were in NOTES.md: that was true only for the used ones.
+- **Sources:** 537 addresses in 16 reports, seen by the search workers, not all looked at a second time.
+- **Reviewed by:** nobody (lists only).
+- **Left:** twenty more searches, at least one for each part of the scene.
+
 ## 2026-12-28: forty-seventh pass, Shah Hamzeh and its bazaar
 - **New (1920s):** the old shrine of Shah Hamzeh after the photo of the 1950s: arched white front, egg-shaped dome with its rows of holes, two minarets with wooden lanterns, a court with gravestones, and an inferred inside (passage, room under the dome, the grave under its cloth).
 - **New (today):** the Friday prayer hall in its place, with the tiled tomb inside it, after news photos.
