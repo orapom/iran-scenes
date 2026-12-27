@@ -250,3 +250,11 @@ A phone's processor is about four to six times slower than the desk's and its pa
 ### A page that opens again where the visitor stood (28 Dec 2026)
 On phones a change of state opens the page anew. The new view stayed awake while the visitor's floors were being made, so the engine drew its first picture before its shaders had been asked for together, and waited for them one by one.
 It now sleeps until the place is ready (`mountEra()` in `src/pages/scene.js`). Emulated phone, slowed 3 times: Bishapur 23.0 to 16.5 s (longest stop 4.2 to 0.9 s), Persepolis 11.5 to 5.8 (6.1 to 0.4), Baqi 6.5 to 5.2 (1.5 to 0.75), Shapur's cave 7.3 to 6.3; same place, same picture. `?back=0`: the old way, to compare.
+<<<<<<< HEAD
+
+### Figures made beside the page (28 Dec 2026)
+The stops of 200 to 540 ms marked "scene update" in the courts of Imam Ali's and Imam Reza's shrines on a real phone were near figures made in the middle of a picture. A worker makes them now (`src/lib/people/shapes.js`).
+Emulated phone, slowed 4 times, ten jumps from group to group in Imam Ali's shrine: stops over 150 ms 30-35 to 0-1; the longest 354-505 to 118-206 ms. The billows of clouds are made in small steps after the opening (`puffStep()`).
+A test for the same elsewhere: `__took` with "scene update" over 60 ms while jumping about; what shows up there and is only arithmetic belongs to `beside()`.
+=======
+>>>>>>> origin/main

@@ -13,12 +13,14 @@ import { bodies, localToUtc, utcToLocal, utcOffset, planets, daysJ2000, phaseNam
 import { airColors, newAir, skyMaterial, nightOf, moonlight } from './sky/atmosphere.js';
 import { makeStars } from './sky/stars.js';
 import { makeClouds, SHAPE } from './sky/clouds.js';
+import { puffStep } from './sky/puffs.js';
 import { weatherFor, mulberry, PRESETS, WEATHERS, presetOf, MODES } from './sky/presets.js';
 import { makeGrade } from './sky/grade.js';
 import { roomField } from './sky/rooms.js';
 import { HEADINGS } from './sky/headings.js';
 import { darknessOf, nightSky, DARKNESS, BORTLE } from './sky/darkness.js';
 import { makeWeather, resolveWeather } from './weather.js';
+let rounds = 0;
 
 export { bodies, localToUtc, utcToLocal, utcOffset, phaseName, sunDay, PRESETS, WEATHERS, presetOf, nightOf, MODES, darknessOf, DARKNESS, BORTLE };
 const RAD = Math.PI / 180;
@@ -377,6 +379,7 @@ function makeDriver(clock, st, P) {
       U.keep.value = keep ? 1 : 0; if (keep) U.keepGlow.value.set(1, 0.945, 0.84).lerp(tmpC.copy(col.moon), air.night);
     },
     update(t, dt, cam) {
+      if (rounds < 180) rounds++; else puffStep();   // (the billows of clouds, some seconds after the opening, before a change of weather or hour needs them)
       settle(dt);
       skyT += dt * (1 + (st.playing ? st.speed * 60 / 400 : 0));   // clouds drift faster while the time runs
       if ((scanT -= dt) <= 0) { scanT = 2; scan(scene); }        // materials a scene adds later get the grade too

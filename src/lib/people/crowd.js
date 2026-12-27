@@ -5,7 +5,7 @@ import {
   Group, InstancedMesh, InstancedBufferAttribute, BatchedMesh, DataTexture, RGBAFormat, FloatType, Matrix4, Quaternion, Vector2, Vector3, Euler, PlaneGeometry, MeshBasicMaterial, CanvasTexture,
 } from 'three';
 import { rng } from '../../tex.js';
-import { personGeometry } from './figure.js';
+import { geometryFor, shapeReady, shapes as CACHE } from './shapes.js';
 import { strideAmp, strideRate } from './gait.js';
 import { OUTFITS, CHILD_OUTFITS } from './outfits.js';
 import { PALETTES, FALLBACK } from './palettes.js';
@@ -20,14 +20,7 @@ import { split } from './sides.js';
 import { drapable, drapedAs, drapedAt, drapedMaterial, news, own as ownCopy } from './draped/index.js';
 import { armsOf, packStance, stanceOf, stands, strolls } from './stance.js';
 
-const CACHE = new Map();
-export function geometryFor(body, outfit, pose, lod, variant = 0, feet = '') {   // feet: '' (shoes), 'socks' or 'bare'
-  const key = `${body}|${outfit}|${pose}|${lod}|${variant}${feet && `|${feet}`}`;
-  let g = CACHE.get(key);
-  if (!g) { g = personGeometry({ body, outfit, pose, lod, seed: variant + 1, ...(feet && { feet }) }); CACHE.set(key, g); }
-  return g;
-}
-
+export { geometryFor };
 const size = new Vector2();
 const pickW = (r, w) => { const e = Object.entries(w).filter(([, v]) => v > 0); let t = e.reduce((s, [, v]) => s + v, 0) * r(); for (const [k, v] of e) if ((t -= v) <= 0) return k; return e[e.length - 1][0]; };
 const pickA = (r, a) => a[Math.floor(r() * a.length) % a.length];
@@ -302,9 +295,11 @@ export function* peopleSteps(opts = {}) {
   const camPos = new Vector3(); let haveCam = false, lastCam = new Vector3(1e9, 0, 0), lodClock = 0;
   if (o.camera) { camPos.copy(o.camera.isVector3 ? o.camera : o.camera.position); haveCam = true; }
   // the few nearest are drawn in full; such a figure takes some 30 ms to make, so one new one at a time
-  const ready = (r) => !!r.as || CACHE.has(`${r.body}|${r.outfit}|${r.shown || r.pose}|close|${r.variant}${r.feet && `|${r.feet}`}`); let waiting = false;
+  // (on phones a worker makes them: `made` is false until one has come, and the figure stays as it is so long)
+  const made1 = (r, lod) => !!r.as || CACHE.has(`${r.body}|${r.outfit}|${r.shown || r.pose}|${lod}|${r.variant}${r.feet && `|${r.feet}`}`), there = (r, lod) => !!r.as || shapeReady(r.body, r.outfit, r.shown || r.pose, lod, r.variant, r.feet || '');
+  let waiting = false;
   function assignLod(first) {
-    const close = []; waiting = false;
+    const close = [], coming = [], wait = !first && !document.getElementById('ld'); waiting = false;   // (behind the loading bar they are made at once, so that the opening view has them)
     for (const r of recs) {
       let lod = lodFixed;
       if (!lod) {
@@ -313,13 +308,15 @@ export function* peopleSteps(opts = {}) {
           const d = Math.hypot(r.x - camPos.x, r.y + 1 - camPos.y, r.z - camPos.z), h = fine(r.lod) ? 1 : -1, h2 = r.lod === 'tiny' ? -1 : 1, h3 = r.lod === 'dot' || r.lod === 'none' ? -1 : 1;
           lod = d < lodNear + h ? 'near' : d < lodFar + h2 * 2 ? 'far' : d < lodDot + h3 * 2 ? 'tiny' : d < lodMax + h3 ? 'dot' : 'none';
           if (r.as && d < lodNear + 12) drapedAt(r.as, d < lodClose + 3 ? 'close' : 'near');   // on its way before it is needed
+          if (wait) { if (d < lodNear + 4 && !there(r, 'near') && lod === 'near' && !fine(r.lod)) lod = d < lodFar ? 'far' : r.lod; if (d < lodClose + 3) coming.push([d, r]); }
           if (d < lodClose + (r.lod === 'close' ? 0.5 : 0)) close.push([d, r]);
         }
       }
       r.want = lod;
     }
+    coming.sort((a, b) => a[0] - b[0]); for (const [, r] of coming.slice(0, closeMax + 1)) there(r, 'close');
     close.sort((a, b) => a[0] - b[0]); let made = first ? -1 : 0;
-    for (const [, r] of close.slice(0, closeMax)) { if (!ready(r)) { if (made > 0) { waiting = true; if (r.lod === 'close') r.want = 'close'; continue; } made++; } r.want = 'close'; }
+    for (const [, r] of close.slice(0, closeMax)) { if (wait && !there(r, 'close')) continue; if (!made1(r, 'close')) { if (made > 0) { waiting = true; if (r.lod === 'close') r.want = 'close'; continue; } made++; } r.want = 'close'; }
     for (const r of recs) if (r.want !== 'close') setLod(r, r.want);   // first those who leave, to make room
     for (const r of recs) if (r.want === 'close') setLod(r, 'close');
     lastCam.copy(camPos); heard = news.count; if (laid) layTablets();
