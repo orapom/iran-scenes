@@ -10,6 +10,7 @@
 import { show, PLACES, byId, LOADERS, erasOf } from '../view.js';
 import { early } from '../cooked.js';
 import { where } from '../places.js';
+import { isPhone } from '../fit.js';
 import { initialTheme, applyTheme, SUN, MOON } from './theme.js';
 import { mapOf as mapFrom } from './from.js';
 import { ageTagged, reconstructionText } from './age.js';
@@ -24,6 +25,7 @@ const q = new URLSearchParams(location.search);
 const embed = q.get('embed') === '1', debug = q.get('debug') === '1';
 const numbers = q.get('numbers') === '1' ? await import('../numbers.js') : null; await numbers?.before(id);   // ?numbers=1: a measured run on this device (/phone/)
 let theme = initialTheme(); applyTheme(theme);
+if (isPhone() && q.get('glass') !== '1') document.documentElement.classList.add('noblur');   // (site/style.css; ?glass=1: with the blur, to compare)
 const stage = document.getElementById('stage');
 // the map one came from (./from.js): "Map" leads back to it, previous and next go round the places on it
 const from = mapFrom(p), built = PLACES.filter((x) => x.built && LOADERS[x.id] && (from === 'dev' || x.home));

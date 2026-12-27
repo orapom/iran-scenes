@@ -52,6 +52,7 @@ A place may grow with every pass; **the time to its first picture must not.** Th
 - [ ] Far levels for everything heavy, leaving out only what is under ONE pixel. No more triangles than points in the picture (about 1.1 million on a phone). **[phone]** (Bishapur's opening 3.8 to 1.8 million, walking 17.5 to 23 pictures a second)
 - [ ] What cannot be seen from a room or court is not drawn. **[measured]** (1,008,000 to 572,000 triangles)
 - [ ] What never moves is told so (`calm.js` in Persepolis, `idle.js` in the shrine). **[measured]**
+- [ ] **Nothing is blurred over the picture on phones** (`backdrop-filter`): the card blurs what lies behind each pane anew in every picture. Done for all pages (`.noblur` in `site/style.css`); a new pane needs only a ground solid enough to read on. **[phone]** (Bishapur's gate 30.5 to 41.8 pictures a second; Kazerun 4 % more)
 
 ### Floors and numbers
 - [ ] Walking floors come in **squares round the visitor**, made by a worker, not read back from the graphics card. **[phone]** (reads 10.2 to 0.5 s, jumps 11 to 26 pictures a second)
