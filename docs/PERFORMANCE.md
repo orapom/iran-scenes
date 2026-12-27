@@ -74,6 +74,8 @@ A place may grow with every pass; **the time to its first picture must not.** Th
 - **Short** (`?numbers=1`) and **full** (`&full=1`): opening split into fetching, script, shaders, sending, waiting; up to ten places that differ, each a jump timed from the tap, standing, turning, walking, looking up; flying, day and night, weather, map, the opening again (slower than at first: heat or memory), a place seen before, the other state. A page that dies goes on at the same step.
 - **Two ways in turn** (`&pair=cook`, `&pair=pace`): a trial of each, then A B B A, each run with shaders the phone has not kept. Called better only where the difference is larger than that between equal runs. A new comparison is one entry in `src/numbers/judge.js` (`WAYS`): the address that turns the other way on, and the figures that decide.
 - **By cable**: `node tools/phone-run.mjs <id> --kind full` opens one tab of our site in the phone's Chrome, waits and writes the figures to `.work/phone-runs/`; it never sees other tabs. `--local <port>` measures a build that is not published.
+- **From high above** (owner, 27 Dec 2026: roaming over the whole place from very high, zooming in and out, must be smooth too): part of the full run, alone with `&full=1&high=1` (`--kind high` on a real phone): up to 40, 150, 400 and 1000 m or the
+  scene's ceiling, standing, a full circle, down to the ground at once and up again, the wheel. Goal on a phone: **30 pictures a second or more, no stop over 0.5 s, under 900 thousand triangles**, and nothing one sees from there missing or worse.
 - On an emulated phone: `node tools/phone-weight.mjs <url> <id> --query full=1` (or `--query "pair=pace&start=1"`).
 
 ### Limits

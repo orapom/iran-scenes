@@ -1,6 +1,6 @@
 // ?numbers=1 on a scene's page: the page measures itself on the device it runs on, by itself. Three kinds of run, all begun from /phone/:
 //   ?numbers=1               short, about two minutes: the opening view, going in, walking and turning, two jumps on the map, the other state
-//   ?numbers=1&full=1        full: a tour over up to ten places of the site map and all else one can do (numbers/full.js)
+//   ?numbers=1&full=1        full: a tour over up to ten places of the site map and all else one can do (numbers/full.js); &high=1: only the opening and the view from high above (numbers/high.js)
 //   ?numbers=1&pair=cook     two ways compared, the page opened anew by itself between the runs (numbers/pair.js); pair=pace the other
 // The numbers stay in this browser until the visitor copies them. Written down as the run goes, so that one the browser cut off (out of memory) can be read afterwards,
 // and a full one goes on where it stopped. &auto=1: a tool drives, nothing is asked; window.__measuring says how it stands, window.__numbers is there at the end.

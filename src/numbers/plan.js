@@ -31,7 +31,7 @@ export async function weigher(scene) {
 }
 
 // seconds each part takes (a jump: as those before it did); said beforehand and counted down
-export const TAKES = { opening: 22, in: 8, place: 32, fly: 18, night: 20, weather: 24, map: 14, again: 16, back: 16, state: 35 };
-export const stepsOf = (places, has) => ['opening', 'in', ...places.map((_, i) => `place ${i}`), 'fly', has.clock && 'night', has.clock && 'weather', has.map && 'map', 'again', 'back', has.eras && 'state'].filter(Boolean);
+export const TAKES = { opening: 22, in: 8, place: 32, fly: 18, high: 62, night: 20, weather: 24, map: 14, again: 16, back: 16, state: 35 };
+export const stepsOf = (places, has, only) => (only ? ['opening', 'in', only] : ['opening', 'in', ...places.map((_, i) => `place ${i}`), 'fly', 'high', has.clock && 'night', has.clock && 'weather', has.map && 'map', 'again', 'back', has.eras && 'state']).filter(Boolean);
 export const lasts = (steps, slower = 1) => steps.reduce((s, k) => s + TAKES[k.split(' ')[0]] * slower, 0);
 export const MINUTES = Math.round(lasts(stepsOf(Array(10).fill(0), { clock: 1, map: 1, eras: 1 })) / 60);   // the longest there is, for /phone/

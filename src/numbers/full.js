@@ -5,7 +5,8 @@ import { frame, jump, now, turn, wait } from './moves.js';
 import { lasts, pick, stepsOf, TAKES, weigher } from './plan.js';
 import { fa } from './panel.js';
 import { arrived, change, other } from './state.js';
-const NAME = { opening: 'نمای آغاز', in: 'رفتن به درون', fly: 'پرواز', night: 'روز و شب', weather: 'هوا', map: 'نقشه', again: 'نمای آغاز، بار دوم', back: 'برگشتن به جایی که دیده شد', state: 'تغییر حالت' };
+import { high } from './high.js';
+const NAME = { opening: 'نمای آغاز', in: 'رفتن به درون', fly: 'پرواز', high: 'از بالای بلند', night: 'روز و شب', weather: 'هوا', map: 'نقشه', again: 'نمای آغاز، بار دوم', back: 'برگشتن به جایی که دیده شد', state: 'تغییر حالت' };
 const TAU = Math.PI * 2, cut = (b) => b && { s: +b.s.toFixed(1), fps: +b.fps.toFixed(1), p95: Math.round(b.p95), worst: Math.round(b.worst), js: +b.js.toFixed(1), gpu: b.gpu == null ? null : +b.gpu.toFixed(1), draws: Math.round(b.draws), tris: Math.round(b.tris) };
 
 export async function full({ r, M, W, getView, map, clock, panel, tick, save, mem }) {
@@ -14,8 +15,8 @@ export async function full({ r, M, W, getView, map, clock, panel, tick, save, me
   const line = () => { const to = Math.floor(now() / 1000), S = M.seconds(sec); for (let k = 0; k < to - sec; k++) r.line.push(S[k] || 0); sec = to; };   // pictures in each second, over all the pages the run has had
   const during = async (name, f) => { const a = now(); await f(); const b = cut(M.between(a, now())); if (name) r.phases[name] = b; return b; };
   // the places: chosen as soon as the map is there, the fullest once one is in (its things have been drawn then)
-  const plan = (weight) => { const p = has.map ? pick(sitemap, view.era, eye, weight) : { places: [], of: 0, left: 0 }; r.places = p.places; r.of = p.of; r.left = p.left; r.steps = x ? stepsOf(r.places, has) : ['opening', has.clock && 'night', has.clock && 'weather', 'again'].filter(Boolean); };
-  if (!r.steps) { r.line = []; r.marks = []; r.deaths = {}; plan(); r.told = Math.round(lasts(r.steps)); }
+  const plan = (weight) => { const p = has.map ? pick(sitemap, view.era, eye, weight) : { places: [], of: 0, left: 0 }; r.places = p.places; r.of = p.of; r.left = p.left; r.steps = x ? stepsOf(r.places, has, r.only) : ['opening', has.clock && 'night', has.clock && 'weather', 'again'].filter(Boolean); };
+  if (!r.steps) { if (new URLSearchParams(location.search).get('high') === '1') r.only = 'high'; r.line = []; r.marks = []; r.deaths = {}; plan(); r.told = Math.round(lasts(r.steps)); }
   let spent = 0, meant = 0; const left = (k) => { const slow = meant > 40 ? Math.min(2.5, Math.max(0.7, spent / meant)) : 1; return lasts(r.steps.slice(r.at), slow) - (k || 0); };
   const n = () => `${fa(r.at + 1)} از ${fa(r.steps.length)}`; let begun = 0; const say = (t) => tick.say(`${n()} · ${t}`, Math.max(5, left((now() - begun) / 1000)));
 
@@ -39,6 +40,10 @@ export async function full({ r, M, W, getView, map, clock, panel, tick, save, me
     async fly() {
       const at = x.info().pos, to = [...r.places].filter((p) => p.reached).sort((a, b) => Math.hypot(b.go.pos[0] - at[0], b.go.pos[2] - at[2]) - Math.hypot(a.go.pos[0] - at[0], a.go.pos[2] - at[2]))[0]?.go.pos || [0, 0, 0];
       say('پرواز بر فراز همه…'); r.flown = 0; await during('fly', async () => { x.setFly(true); await wait(2500); x.look(Math.atan2(at[0] - to[0], at[2] - to[2]), -0.3); r.flown = Math.round(await turn(x, 12, 0.06, true, { fast: true, up: -0.3 })); }); x.setFly(false); await wait(2500);
+    },
+    async high() {
+      const stat = (a, b) => ({ most: Math.max(0, ...M.frames.filter((q) => q[0] >= a && q[0] < b).map((q) => q[4])) });   // (triangles of the heaviest single picture)
+      await during('high', async () => { r.high = await high({ x, view, places: r.places, say, during, stat }); });
     },
     async night() {
       const dark = clock.get().sunAlt < -4, made = M.N.progMade; say(dark ? 'شب به روز…' : 'روز به شب…'); await during('night', async () => { clock.jump(dark ? 'day' : 'night'); await wait(9000); });

@@ -1,5 +1,5 @@
 // Starts a measuring run (src/numbers.js) on a phone that hangs on the cable, waits, and writes what it found to a file.
-//   node tools/phone-run.mjs <scene id> [--kind short|full|cook|pace] [--base https://...] [--out file.json] [--serial <adb serial, when more than one hangs there>] [--local <port>: the phone reads the build served on this computer] [--minutes 30] [--query night=1]
+//   node tools/phone-run.mjs <scene id> [--kind short|full|high|cook|pace] [--base https://...] [--out file.json] [--serial <adb serial, when more than one hangs there>] [--local <port>: the phone reads the build served on this computer] [--minutes 30] [--query night=1]
 //   node tools/phone-run.mjs <scene id> --port 9333        a Chrome on this computer with a remote port and a profile of its own, to test this tool
 // On the phone, once, by hand: USB debugging allowed, Chrome in front, the screen unlocked. Nothing is installed, no setting changed.
 // It touches ONE tab, which it opens itself: /json/new (on Android Target.createTarget) gives its id, and only that id is ever used. It never asks for the list of tabs, so it cannot see the others; it looks at
@@ -7,12 +7,12 @@
 import { execFileSync } from 'node:child_process'; import { existsSync, mkdirSync, writeFileSync } from 'node:fs'; import { dirname } from 'node:path';
 import { textOf } from '../src/numbers/text.js'; import { pairText } from '../src/numbers/pair.js'; import { deviceText } from '../src/numbers/store.js';
 const A = process.argv.slice(2), val = (k, d) => (A.includes(k) ? A.splice(A.indexOf(k), 2)[1] : d), local = val('--local'), kind = val('--kind', 'short'), base = (local ? `http://localhost:${local}` : val('--base', 'https://orapom.github.io/iran-scenes')).replace(/\/$/, ''), more = val('--query', ''), minutes = +val('--minutes', kind === 'short' ? 10 : 30), desk = val('--port'), asked = val('--serial'), out = val('--out'), [id] = A;
-const KIND = { short: '', full: '&full=1', cook: '&pair=cook&start=1', pace: '&pair=pace&start=1' }, end = (say, code = 1) => { console.error(say); process.exitCode = code; throw new Error('end'); };
+const KIND = { short: '', full: '&full=1', high: '&full=1&high=1', cook: '&pair=cook&start=1', pace: '&pair=pace&start=1' }, end = (say, code = 1) => { console.error(say); process.exitCode = code; throw new Error('end'); };
 const ADB = existsSync('/opt/homebrew/bin/adb') ? '/opt/homebrew/bin/adb' : 'adb', sleep = (ms) => new Promise((r) => setTimeout(r, ms)); let undo = [], serial = null, tab = null, http = null, ws = null;
 const adb = (...a) => execFileSync(ADB, [...(serial ? ['-s', serial] : []), ...a], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
 
 async function main() {
-  if (!/^[a-z0-9-]+$/.test(id || '') || !(kind in KIND)) end('node tools/phone-run.mjs <scene id> [--kind short|full|cook|pace] (the head of this file says more)', 2);
+  if (!/^[a-z0-9-]+$/.test(id || '') || !(kind in KIND)) end('node tools/phone-run.mjs <scene id> [--kind short|full|high|cook|pace] (the head of this file says more)', 2);
   if (!/^(https:\/\/orapom\.github\.io\/iran-scenes|http:\/\/localhost:\d+)$/.test(base)) end('Only our own site is opened: the published one, or a build served on this computer.', 2);
   let port = desk; if (!port) {
     const L = adb('devices').split('\n').slice(1).map((l) => l.split('\t')).filter((l) => l[1]), ready = L.filter((l) => l[1] === 'device');
@@ -37,7 +37,7 @@ async function main() {
     const say = `${s.phase || ''}${s.of ? ` (${s.at + 1} of ${s.of})` : ''}${s.hidden ? ', HIDDEN: unlock the phone and bring the tab to the front' : ''}`; if (say !== had && !s.done) { had = say; console.log(`${Math.round((Date.now() - t0) / 1000)} s ${say}`); }
     if (!s.done) continue;
     const res = await look('window.__numbers'), d = await look('window.__device || null'), file = out || `.work/phone-runs/${id}-${kind}-${new Date().toISOString().slice(0, 16).replace(/:/g, '')}.json`;
-    mkdirSync(dirname(file), { recursive: true }); const text = `${d ? `${deviceText(d)}\n` : ''}${res.what ? pairText(res) : textOf(`${id}${kind === 'full' ? ', full' : ''}`, res)}`; writeFileSync(file, JSON.stringify({ id, kind, crashes: died, device: d, result: res, text }, null, 1)); console.log(`${text}\n\nwritten: ${file}`); return;
+    mkdirSync(dirname(file), { recursive: true }); const text = `${d ? `${deviceText(d)}\n` : ''}${res.what ? pairText(res) : textOf(`${id}${kind === 'full' ? ', full' : kind === 'high' ? ', high' : ''}`, res)}`; writeFileSync(file, JSON.stringify({ id, kind, crashes: died, device: d, result: res, text }, null, 1)); console.log(`${text}\n\nwritten: ${file}`); return;
   }
   end(`No end within ${minutes} minutes; the run stays in the phone's browser and goes on when /phone/ is opened there.`);
 }
