@@ -9,8 +9,8 @@ import { withExplore } from './explore.js';
 import { early, ready } from './cooked.js';
 import { isPhone } from './fit.js';
 
-// scenes whose far things are drawn in fewer triangles on phones (src/lib/far.js): true: two blind judges saw no loss in it, 27 Dec 2026; else only with ?far=1
-const FAR = { damavand: true, sabalan: true, masuleh: true, 'apadana-of-susa': true, soltaniyeh: true };
+// scenes whose far things are drawn in fewer triangles on phones (src/lib/far.js): true: two blind judges saw no loss in it, 27 Dec 2026; else only with ?far=1 (Masuleh: its trees stand in cells already, gathered anew they were 1.8 million triangles while one turns, not 0.8)
+const FAR = { damavand: true, sabalan: true, masuleh: false, 'apadana-of-susa': true, soltaniyeh: true };
 const lighter = async (id, def, opts) => { const q = new URLSearchParams(location.search).get('far'); return id in FAR && q !== '0' && (q === '1' || FAR[id]) && isPhone(opts) ? (await import('./lib/far.js')).withFar(def) : def; };
 
 // One line per built scene. Each loads only when asked for, so pages stay small.

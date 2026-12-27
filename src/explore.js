@@ -564,7 +564,7 @@ export function explorer(ctx, cfg) {
         if (Number.isNaN(h) || !free(pos.x, pos.z, h) || walled(pos.x, pos.z) || (pocket(pos.x, pos.z, h, shut) && under(h))) {   // (not into a hollow rock)
           const p = nearestFree(pos.x, pos.z, shut) || nearestFree(pos.x, pos.z); if (p) { pos.x = p[0]; pos.z = p[1]; }
         }
-        floor = floorAt(pos.x, pos.z); landing = true; lift = 0;
+        floor = floorAt(pos.x, pos.z); landing = true; lift = 0; hover();
       }
       changed();
     },
@@ -601,6 +601,8 @@ export function explorer(ctx, cfg) {
     },
     dispose,
   };
+  // no floor there (yet): one stays at the height one has, and the floor is waited for (awaited()); as no number it made the eye's own height none, for good, and the picture stayed empty (Bishapur, a real phone, 27 Dec 2026)
+  const hover = () => { if (!fly && !Number.isFinite(floor)) { floor = pos.y - EYE; noFloor = performance.now(); landing = false; } };
   const changed = () => { pad.classList.toggle('xp-fly', fly); if (api.onchange) api.onchange(api); };
 
   function enter(soft, quiet, at = camera.position) {   // (soft: from start(), parts that came meanwhile are read in bits; quiet: no hint, the visitor was exploring already)
@@ -708,7 +710,7 @@ export function explorer(ctx, cfg) {
     const e = g.t < 0.5 ? 4 * g.t ** 3 : 1 - (-2 * g.t + 2) ** 3 / 2;
     pos.lerpVectors(g.p0, g.p1, e); pos.y += Math.sin(Math.PI * e) * g.arc;
     yaw = tYaw = g.y0 + (g.y1 - g.y0) * e; pitch = tPitch = g.q0 + (g.q1 - g.q0) * e;
-    if (g.t >= 1) { glide = null; fly = g.fly; floor = fly ? floor : floorAt(pos.x, pos.z); landing = false; changed(); }
+    if (g.t >= 1) { glide = null; fly = g.fly; floor = fly ? floor : floorAt(pos.x, pos.z); landing = false; hover(); changed(); }
     fovNow += (targetFov() - fovNow) * (1 - Math.exp(-dt * 3));
     pose(cam, pos, q.setFromEuler(eul.set(pitch, yaw, 0, 'YXZ')), fovNow, Math.max(0, pos.y - floor));
   }
