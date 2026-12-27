@@ -25,6 +25,7 @@ import { warmUp } from './warm.js';
 import { mirrorPrograms } from './mirror-programs.js';
 import { firstShaders } from './first-shaders.js';
 import { fitFor } from './fit.js';
+import { standStill } from './still.js';
 import { later, pending, ready as allReady } from './lib/ready.js';
 import { shaderWait } from './shader-wait.js';
 
@@ -425,13 +426,14 @@ function* mountSteps(host, sceneDef, opts = {}) {
     warm = warmUp({ renderer, scene, camera, mirrors, prepare: (o) => ext?.prepare?.(o), may: () => opened() });   // shaders of what is not drawn yet, ahead of need (warm.js)
     first = firstShaders({ renderer, scene, mirrors, hold: fit?.hold });   // those of the first picture, all together (first-shaders.js)
   }
+  const still = fit && standStill(scene, renderer);   // (still.js)
   ready = true; setTimeout(paintAhead, 700);
   resize();
   if (!asleep) requestAnimationFrame(() => { cv.style.opacity = '1'; });
   kick();
 
   const api = {
-    canvas: cv, renderer, scene, sky, fit, keeps: !!sceneDef.shared, eras, era, warm, clock: ext?.clock || null, skyState: ext?.state || null,
+    canvas: cv, renderer, scene, sky, fit, still, keeps: !!sceneDef.shared, eras, era, warm, clock: ext?.clock || null, skyState: ext?.state || null,
     pending, get ready() { return allReady(); },   // parts still on their way, by name; a promise kept when there are none (lib/ready.js)
     setTheme: (th) => setTheme(th, false),
     firstReady: async () => { if (dead || !first) return; held = true; try { await first.ahead(camera); } finally { held = false; } },   // what the first picture needs, made ready without stopping the page (first-shaders.js)
