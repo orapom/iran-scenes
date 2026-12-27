@@ -121,7 +121,7 @@ export function* matsBySteps(ctx) {
   if (ctx.era === 'complete') {   // the 1920s: wood gone grey in the sun, not oiled orange; walls that change from house to house: fresh lime, stained plaster, mud and straw
     M.wood.userData.dull = 0.62; M.wood.color.setRGB(1.75, 1.66, 1.5); M.old = std(T.old, {}, false, 0.58, '0.85', 'wall20');
   }
-  DRAWN.set(M, T); M.sill = M.stone; M.lawn = M.grass; M.walk = M.paver; M.eye = new MeshBasicMaterial({ color: '#e9f0f2', side: DoubleSide });   // sill: stone that is walked on; eye: the glass in a dome
+  DRAWN.set(M, T); M.sill = M.stone; M.clay = M.earth; M.lawn = M.grass; M.walk = M.paver; M.eye = new MeshBasicMaterial({ color: '#e9f0f2', side: DoubleSide });   // sill: stone that is walked on; clay: an earth roof, which is not; eye: the glass in a dome
   for (const k of ['webWhite', 'webOld']) M[k].userData = { hole: true, depth };
   for (const k of ['glass', 'glow', 'tube', 'terrazzo', 'petal', 'scallop', 'octa', 'pave', 'ogee', 'paver', 'earth', 'asphalt', 'grass', 'shade', 'slab', 'wet', 'spill', 'beam', 'steam']) M[k].userData.noShadow = true;
   const env = envOf(ctx.renderer); if (env) { M.metal.envMap = envOf(ctx.renderer, true); M.metal.metalness = 0.95; M.metal.roughness = 0.27; M.glass.envMap = env; M.wet.envMap = env; M.body.envMap = env; M.body.envMapIntensity = 0.5; for (const k of ['terrazzo', 'petal', 'paver']) { M[k].envMap = env; M[k].envMapIntensity = 0.35; } }

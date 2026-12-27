@@ -8,6 +8,7 @@ import { LANES, front, fronts, DEPTH, bays } from './layout.js';
 import { WALL } from './shed.js';
 import { cooler } from './cooler.js';
 import { wear } from './wear.js';
+import { stoneFloor } from './hamzeh/lane.js';
 import { STYLE, dim } from './vault.js';
 import { rng } from '../../tex.js';
 
@@ -24,7 +25,7 @@ export const isOpen = (f) => f.depth > 0 && ((f.seed * 7919) % 100) / 100 < (f.l
 // sizes of one front by the roof over its lane
 export function dims(roof) {
   if (roof === 'vault') return { H: 3.95, top: 2.6, sill: 0.22, out: 0.3, pw: 0.24, wall: 'white' };
-  if (roof === 'vaultOld') return { H: 3.75, top: 2.2, sill: 0.16, out: 0.28, pw: 0.27, wall: 'old' };
+  if (roof === 'vaultOld' || roof === 'vaultHz') return { H: 3.75, top: 2.2, sill: 0.16, out: 0.28, pw: 0.27, wall: 'old' };
   if (roof === 'square') return { H: 4.9, top: 2.75, sill: 0.14, out: 0.12, pw: 0.34, wall: 'old' };
   if (roof === 'mats') return { H: WALL.mats, top: 2.35, sill: 0.34, out: 0.35, pw: 0.24, wall: 'old' };
   return { H: WALL[roof], top: 2.7, sill: 0.14, out: 0.16, pw: 0.16, wall: 'limed' };
@@ -85,8 +86,9 @@ export function shop(B, f, roof, { old = false, sky = 0.5, C } = {}) {
 }
 
 // the floor of a lane, its tiles laid along it, a drain cover here and there
-const FLOOR = { vault: 'terrazzo', vaultOld: 'octa', shed: 'paver', boards: 'petal', flat: 'terrazzo' };
+const FLOOR = { vault: 'terrazzo', vaultOld: 'octa', shed: 'paver', boards: 'petal', poles: 'walk', flat: 'terrazzo' };
 export function laneFloor(B, lane, roof, old, light) {
+  if (!old && (lane.id === 'hamzeh-2' || lane.id === 'hamzeh-3')) return stoneFloor(B, lane, light);
   const q = lane.path, L = q.len, hw = lane.w / 2 + 0.05, n = Math.ceil(L / 1.5), k = B.of(old ? 'earth' : lane.id === 'main-2' ? 'ogee' : lane.id === 'main-1' || lane.id === 'south' ? 'petal' : FLOOR[roof]);
   for (let i = 0; i < n; i++) { const a = i * L / n, b = (i + 1) * L / n, A = q.at(a, -hw), C = q.at(a, hw), D = q.at(b, hw), E = q.at(b, -hw), la = light(a), lb = light(b); k.quad([A[0], 0, A[1]], [C[0], 0, C[1]], [D[0], 0, D[1]], [E[0], 0, E[1]], { uv: [[0, a], [hw * 2, a], [hw * 2, b], [0, b]], sky: [la, la, lb, lb], lamp: 0.55, col: !old && roof === 'vault' && lane.id !== 'main-2' ? [1.32, 1.24, 1.06] : [1, 1, 1] }); }
   if (!old) for (let s = 4; s < L - 1; s += 9) { const c = q.at(s, 0.1), d = q.dir(s); B.of('paint').box(c[0], 0.001, c[1], 0.62, 0.008, 0.62, { yaw: Math.atan2(d[0], d[1]), col: [0.12, 0.13, 0.13], sky: light(s), lamp: 0.4 }); if (roof === 'vault' || roof === 'vaultOld') { const w = 0.84 + (s % 7) * 0.05; B.of('paint').box(c[0] + 0.04, -0.004, c[1], w, 0.007, w + 0.16, { yaw: Math.atan2(d[0], d[1]) + 0.05 * Math.sin(s * 3), col: [0.4, 0.38, 0.33], sky: light(s), lamp: 0.4 }); } }
@@ -100,7 +102,7 @@ export function joints(B, roofOf, old) {
     for (const k of [0, 1]) { const p = A[k], q = C[k]; if (Math.hypot(p[0] - q[0], p[1] - q[1]) < 0.05) continue; const W = B.of('old'); W.quad([p[0], 0, p[1]], [q[0], 0, q[1]], [q[0], H, q[1]], [p[0], H, p[1]], o); W.quad([q[0], 0, q[1]], [p[0], 0, p[1]], [p[0], H, p[1]], [q[0], H, q[1]], o); }
   }
 }
-export const laneLight = (roof, len) => (STYLE[roof] ? (s) => dim(STYLE[roof], s, len) : roof === 'mats' ? () => 0.55 : roof === 'boards' ? () => 0.46 : roof === 'flat' ? () => 0.42 : (s) => 0.36 + 0.46 * Math.exp(-Math.min(s, len - s) / 3))   // dim, so that the lit shops glare as in ava-1
+export const laneLight = (roof, len) => (STYLE[roof] ? (s) => dim(STYLE[roof], s, len) : roof === 'mats' ? () => 0.55 : roof === 'boards' ? () => 0.46 : roof === 'poles' ? () => 0.62 : roof === 'flat' ? () => 0.42 : (s) => 0.36 + 0.46 * Math.exp(-Math.min(s, len - s) / 3))   // dim, so that the lit shops glare as in ava-1
 ;
 
 export function build(ctx) {

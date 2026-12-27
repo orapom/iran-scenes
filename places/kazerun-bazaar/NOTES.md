@@ -25,7 +25,7 @@ Points are [east, north] in metres from the origin; the same numbers are in `src
 | Alley north of the square to the open ground (`alley-north`, `alley-north-2`) | (54, 18), (57, 40), (58.5, 55), (62, 78), (76, 94), (88, 118), (93, 142), (76, 170), (75, 180), (106, 206): an S-bend, first built straight, mended in the eighteenth pass | B |
 | Eastern roofed lane | (115, −66) to (158, −30) | B. **That this is the Shah Hamzeh lane, and where the dyers' square lies, is D** |
 | Abu Ishaq street cut the bazaar in two; before it the bazaar ran unbroken | date not found | local news 2016; travel site |
-| Hazrati street and the rebuilt shrine took the start of the Shah Hamzeh lane | date not found | local news 2016 |
+| Hazrati street and the rebuilt shrine took the start of the Shah Hamzeh lane | the shrine 1360 (1981/82), the street: date not found | local news 2016 |
 
 ## Vaulted lanes
 | Fact | Value | Source |
@@ -196,11 +196,90 @@ The shrine of Yahya, known as Abolfath (Abafath), and its yard.
 
 ## What the place has and the scene has not (checked 2026-12-23)
 Satellite image and OpenStreetMap laid under the site map; coordinates east, north in metres. Zeytoun, the rest of Berlian and the free-standing block were added in the twenty-fifth pass (above).
-- The Shah Hamzeh shrine, the inside of the Haj Taj mosque and of the Mir Abdollah shrine.
+- The Shah Hamzeh shrine (place and old form known since 2026-12-28, see below), the inside of the Haj Taj mosque and of the Mir Abdollah shrine.
 - Own earlier versions: no published file is gone, and no map area was lost in the three older versions compared.
 
-## Shrines not built
-- Shah Hamzeh: said to be in the bazaar; an 1850s traveller saw domes like pineapples in stucco. The image shows no dome at the inferred place.
+## Shah Hamzeh shrine (sources searched 2026-12-28)
+A = said by a source, B = measured on the satellite image or a photo, D = inferred.
+
+| Fact | Value | Source |
+|---|---|---|
+| Place | on Hazrati street, at today's Friday prayer hall: (153, −191) in OSM; the hall's great roof reaches from about (120, −180) to (200, −190) and from (166, −147) to (150, −220) | A: heritage channel (photo's caption); essay on the gravestones, independently ("opposite the shrine, the present prayer ground"); B |
+| Where on that plot the old building stood | not known | - |
+| End of the old building | pulled down in 1360 (1981/82), the prayer hall built in its place | A: caption only, one source. The local news of 2016 says "rebuilt" |
+| The tomb today | kept: a tiled octagonal house with a small dome inside the prayer hall, see "Prayer hall" | B: photos of 2024 |
+| Who lies there | the people: Hamza son of the Imam Musa; the caption: Abu Bakr Muhammad son of Abu'l-Qasim Abd al-Karim | A, they disagree |
+| Legend | found under a mound in the time of Hulagu; a great dome, two minarets, porches, broad iwans, a well, benches | A: legend |
+| 1850 | the chief of two or three tombs "with domes like large stucco pineapples" | A: Binning |
+| Shaykh Abu Ishaq's tomb | (329, −235), south-east of the plot, over the street | A |
+
+The photo `hamzeh-1` (1950s), measured against standing people of about 1.7 m (32 px a metre on the roof): every figure is +/- 15 %.
+| Part | Value |
+|---|---|
+| Dome | whitewashed, egg-shaped with a pointed top, widest a little above its foot: about 5 m across, 5 to 5.5 m high; rows of small square holes; bent metal finial with several balls |
+| Drum | about 2 m, shallow tall pointed niches side by side |
+| Plinth | broad low step, about 1.2 m, on which people stand |
+| Minarets | two, on the front edge, round, tapering slightly, about 1.8 m across and 4 m above the roof, a flared lip, then an open wooden lantern of posts and rail about 1.5 m, under a low cone with a finial |
+| Front | about 24 m visible, white plaster, a cornice of small teeth; from the left: a low arch, a deep pointed arch with a grille above, the pointed door bay (two notices, fan light over a dark door), a blind arch with a grille window and five plaques below, a pair of round arches on a stout pier |
+| Roof and round about | earth roofs, walls of rubble with stones set on end, date palms close behind, low houses, the cliff of the mountain |
+| Which way it looks | not known. The mountain line was compared with the elevation data: no direction fits clearly (D) |
+
+## Shah Hamzeh bazaar
+- It begins at the shrine (the sources say on its south side) and ends in the dyers' square; old vaults with wide light holes called *khorak* (A: tourism page, Wikipedia). Register no. 15537, 1385 (2006). Hazrati street and the work on the shrine took its first shops (A).
+- With the shrine at the prayer hall, the straight open alley Hazrati 15, (209, −194) to (114, −68), is its likely course from the shrine; it ends where the eastern roofed lane and the lane to the coppersmiths' square meet, so the dyers' square is looked for there (D). "South side" does not fit this alley: open question.
+- 2017: metal gable roof over part, part open to the sky, plaster broken to the rubble (`hamzeh-2`). 2022: paving, brick dados, whitewashed piers.
+
+## Hamzeh lane
+Photos named by their pages: `irib-2017-07b` (timber ceiling), `irib-2022` (gable), `chtn-2022-12` (paving). Measures from standing people, +/- 15 to 20 %.
+- Order of the roofs, likely: vault, then a flat ceiling of close-set peeled poles with matting above (2017), then a gable on light trusses and short posts, then daylight.
+- Lane 4 to 4.5 m broad; timber ceiling 5.7 m high with a row of oblong openings high in the wall; eaves of the gable 5.2 m, gable part about 20 m long; vault about 4.7 m; shop opening 2.1 m, platform before it 0.4 m.
+- One side is a long blank plastered wall, the other has shutters and dark old timber doors. New paving of cream-grey sawn stone in courses across the lane, one plain strip about 0.25 m wide along it.
+- Trades: druggists (attars) for about a century, dolcheh (water-skin) makers, coppersmiths; also called the stone-cutters' bazaar. The maleki makers' own bazaar was Bazar-e Abafath, with shops in Bazar-e Now; the sole makers sat in the Gonbad quarter. A maleki maker is in the guild list of the Shah Hamzeh market (about 1952): so druggists prevail here and maleki makers are among them.
+- 1927: that the parts roofed today were vaulted then is INFERRED (vault stumps on the wall in `irib-2022`).
+
+## Shah Hamzeh court
+From Kazeruniyeh vol. 3, the essay on the gravestone in Namvareh-ye Afshar and the encyclopaedia of Shiism, as found by the search of 2026-12-28; memories and descriptions, no plan.
+- The sanctuary with five rivaqs on the "north" of a wide court, the entrance corridor and shops on the "south", doors opposite each other. Court paved with gravestones standing 2 to 3 cm proud. Platforms: east 1 m high, south-east 0.5 m, one south-west. A second small court with well-house, palms and bitter oranges north of the east platform; a plank door in the north-west corner to the west lane.
+- Entrance: benches 40 cm high, one-piece threshold, two chains. White front with three pointed niches. No tiles are mentioned. The zarih stood over vaults; gravestone 185 x 54 x 40 cm with mihrab shapes and knotted borders.
+- Buried: by the stone the preacher Abu'l-Qasim Abd al-Karim b. Muhammad, d. 598 AH, son of the man the caption names. The stone's text is not drawn.
+- The drum's niches: about 18.7 degrees each on `hamzeh-1`, so 20 round (19 to 21); a book says a sixteen-sided neck. The photo is followed; open question.
+- INFERRED: which way the front looks (south-west taken; 220 to 240 degrees fits the photo best), the court's size, the minarets in 1927 (an earlier view does not show them clearly).
+
+## Prayer hall
+Photos of 2024 (`tomb-2024-DSC_9317-2`, `_9388-2`) and of the hall, 2016 to 2025; measures from people, +/- 25 %.
+- Great flat metal roof over the plot, street front with two pale piers and a deep porch; inside a tiled qibla wall with a mihrab and pulpit, clad columns, a women's gallery behind an arcade.
+- The tomb: octagonal tiled house, walls about 5 m, a small bulbous tiled dome about 4 m across, about 9.5 m to a gold finial of several balls; a silver and gold zarih seen through its door.
+- Two bands are partly read on photos (dome: Quran 41:30; pulpit: 33:56). They are not drawn yet: scroll ornament stands in their place.
+
+## Giveh craft of Kazerun
+Mazlumzadeh, "Giveh making in Kazerun", 1383 (2004), https://ensani.ir/fa/article/download/264594.
+- Spinners and knitters are women, at home. Sole makers have large vaulted workshops of their own: men in a row on cushions, each behind a sunken oak or konar trunk, a clay brazier. Maleki makers sit in bazaar shops, the master at the mouth on a four-legged stool, a low tool table and a squared stone before him.
+- Tools: moshteh 17 cm, 700 g; knife (shefreh) 30 x 3 cm; awl 25 cm; needles 25 to 40 cm; pulling stick 15 x 1.5 cm. Finished pairs are tied upper to upper. Soles of rag strips painted with indigo, hide at toe and heel.
+- The town's maleki has a knitted edge band and leather only at the heel, sewn in coloured geometric figures; leather-edged ones were for villagers and nomads. A museum pair: 31 x 11 x 9.5 cm.
+
+## Giveh shops
+Thirteen real shops, none of 1880 to 1960, one in Kazerun; sizes +/- 20 %. Used:
+- Kazerun, the last maker (`kazerounpazhouhi-241-1`): cream plaster, plank shelves on green brackets with paper tags, sockets and cables, dark cupboards, cooler, rug-covered bench -> `goods/maleki-now.js` 0.
+- Shiraz by the Vakil bazaar (`vakil-01`, `shiraz18-02, -04`): opening 2.5 to 2.8 m, sackcloth bales 0.6 m high as a stall, steel racks, ladder, fan, painted chest -> 1.
+- Malayer 2017 (`malayer17-01`): opening 1.3 to 1.5 m, 4 to 5 rows of pairs over all walls, plank table outside, the maker on a chair -> 2 (the scene's opening is wider).
+- Dehaqan (`dehaqan15b-01` to `-07`): deep square niches in mud plaster in two tiers -> the back walls of the 1920s shops (`goods/maleki.js`); and the right sharp-toed shoe.
+- Old measure: shoemakers' stalls in Tehran, 1910, 3 to 4.6 m square, floor about 0.9 m above the ground. The fittings of 1927 in Kazerun are INFERRED.
+
+## Maleki makers
+*Maleki* is Kazerun's own word for the giveh (A: university page). A maleki maker is in the guild list of the Shah Hamzeh market, about 1952 (A).
+- **Upper (rovar):** knitted by women at home, never in the shop, of cotton thread of 3 to 7 strands; mostly white, some black; a pair takes about two days; the finest have small holes in patterns. Worn by men.
+- **Sole (shiveh), by the sole maker:** strips of strong linen or rags, 2 cm wide, soaked in tragacanth, laid on a wooden block, both ends folded to the middle, about 12 cm long at the middle of the sole, beaten flat with a *moshteh*; about 12 at a time pierced through the middle and 1.7 cm from both edges with an awl; threaded on a hide thong with strips of limed cow hide; two thongs through the edge holes, pulled with pliers, sewn to the heel and toe leather; trimmed with a sharp knife.
+- **Sewing, by the giveh maker:** a strong welt round the sole, stitch on hole, a board under the sole keeps it straight; a wooden last on it, the upper drawn over and sewn to the welt; the welt's end turned over the toe as a stone guard and joined above the heel. Narrow or broad toes; good ones lined, leather in the heel.
+- Later: soles of old car tyres (not in 1927).
+- The sole's recipe above is the general one; for Kazerun the study of its giveh makers (Mazlumzadeh, 1383) counts more: see "Giveh craft of Kazerun".
+- Tools to draw: wooden block, moshteh, knife (*shafreh*), awls, pliers, thongs, tub of tragacanth, lasts, heaps of rag strips, hanging uppers and pairs. No photo of a workshop in Kazerun was found: its room and bench are D.
+
+**A real shop to build from (`maleki-1` to `-10`, a giveh maker of the Vakil bazaar, Shiraz, 2014; B for that shop, D for Kazerun):**
+- Room: narrow, dirty cream plaster rubbed off low down, terrazzo floor; iron angle shelves up to the ceiling on the back and side walls, each shelf a loose heap of dark and white shoes lying on their sides, clear plastic bags, cartons; a wooden ladder leaning, turquoise plastic bowl, broom, framed picture, a blue tin trunk.
+- The maker sits low on a stool in the mouth of the shop in daylight, the room behind nearly black, a blue cloth over his knees; round his feet leather scraps, thread, blue plastic sheet, a green basin of tools, open cartons.
+- The maleki: long narrow white knitted upper, red leather welt with a pale running stitch, high red leather heel piece running up in a point, small split red guard turned over the toe; wooden last in pieces inside while it is made.
+- Front: bales of goods in printed sackcloth as a stall (**corrected 2026-12-28**: not plastered blocks; seen from the front in `vakil-01` and `shiraz18-04`), a few pairs laid out on them, customers trying one on standing.
+- The 1920s shop takes the shoe, the tools and the posture, not the iron shelves, plastic, cartons or terrazzo.
 
 ## The front on Shohada Square and the monument
 - Front (`negah-2`, `com-shohada-square-of-kazerun-1, -2`): cream render, a peaked blue moulding over each shop with rust-red cloth hung out from it, blue glass strip,
@@ -233,3 +312,19 @@ which is taken for the wooded one: mast bearing about 96 degrees from the camera
 (46 m) is an estimate. `com-view-of-kazerun-19`: a long ridge with a band of pale cliffs over scree, blue-grey in haze; in the scene its shape is the elevation data, the gullies and beds are drawn.
 Main gate in 2023 (`com-shohada-square-of-kazerun-1`): one sweeping concave curve to the arch's point, a picture board before the upper steel frame, a long orange shelter in front (about 12 m,
 scaled on the arch), a grey one to its right. That the shelter's back wall is open in the middle is INFERRED; cars hide it in the photo.
+
+## The Shah Hamzeh quarter, more from the search of 2026-12-28
+A = said by a source, B = seen on a photo, D = inferred.
+- A: Johnson (1818, p. 48) saw "a very old building of a circular form"; his drawing of 1817 has a pointed dome on a round drum and no minarets. Binning (1850): "stucco pineapples", perhaps the stepped type of the coast; the smooth egg of the 1950s may be a later rebuilding (open).
+- B: nearest sisters of the dome: Fazl ibn Musa in Jahrom (rings of small holes), Balyan (plain egg), Shaykh Abu Ishaq opposite (photo of 1965/66: white egg with rows of holes, rubble walls and low houses round it).
+- B: the dome in `hamzeh-1`: six staggered rings of about 10 holes with stubs in the upper three; 18 to 20 lobed niches; a flat-sided plinth about 5.3 m wide with four small vents.
+- A (kazeroonnema, 2008, shopkeepers' memories): the Shah Hamzeh bazaar starts at the south side of the shrine and runs west to the dyers' square; part has old vaults with wide light holes ("khurak"). Trades before 1979: most of the town's leather-bucket makers and stone-carvers, many maleki makers, grocers, druggists, solderers, a mill beside the shrine. Vesal's maleki shop had the last old wooden door.
+- A: shop doors of five planks of 50 x 200 cm. The coppersmiths' square about 500 m2, long side east-west, with trees. Hazrati Street is later than 1961.
+- A: bazaar repaired by January 2013: stone paving, strengthened piers, white plaster.
+
+## People of Kazerun
+- 1910s to 1927, B: low, round, flat-topped felt caps 9 to 11 cm high, half black and half pale, hair in tufts over the ears; wrapped robes to the ankle or mid-calf, soft sashes 15 to 25 cm; white cotton shoes. A (Loti, 1900): women in black veils with green or yellow trousers, small boys in long robes and tall black caps. A (Norden, early 1927): housewives in veils at the butchers', a dervish writing charms in the square.
+- B (Bushehr, February 1925): soldiers in pale round caps without a peak, open dark cloaks, barefoot porters.
+- D: shares in the crowd and all colours. The Pahlavi hat came in August 1927: none here.
+- Today, B: about half to three quarters of the women in the bazaar in black chadors; men over 35 in tucked shirts and pleated trousers, young men in T-shirts. No tribal felt hats and no maleki on passers-by.
+- Craftsmen, A/B: about 1927 the maleki master sat beside the shop door on a wooden stool with a cushion, a low table before him, helpers facing him; sole makers in a row on floor cushions behind sunk blocks. The last working maker in Kazerun's bazaar died in April 2024: the shops of today only sell. Porters: bent 45 degrees with the load on the back (Shiraz, 1925) or on the head (Bushehr, 1925).

@@ -10,6 +10,7 @@ import { mouth } from './square.js';
 import { stalls, pavement, mouths } from './bazaar-front.js';
 import { streetPosts } from './square-street.js';
 import { marketStalls } from './market.js';
+import { hzWorld, HZ } from './hamzeh/shrine.js';
 import { Group } from 'three';
 import { Bufs } from './geo.js';
 import { mats } from './mats.js';
@@ -30,6 +31,7 @@ function stools(ctx, seats) {
   if (seats.length) B.meshes(mats(ctx), g); g.traverse((m) => { m.userData.noCollide = true; }); return g;
 }
 // the thin plastic bags of a day's shopping, in the right hand of some who stand (negah-2)
+const F0 = 0.16;
 const BAG = [[0.02, 0.02, 0.022], [0.02, 0.02, 0.022], [0.55, 0.56, 0.55], [0.12, 0.3, 0.42], [0.5, 0.12, 0.14]];
 function bags(ctx, people) {
   const B = new Bufs(), k = B.of('cloth'), g = new Group(); let i = 0;
@@ -46,6 +48,12 @@ export function* folk(ctx, shops, old, camera) {
   }
   for (const s of shops) {   // the shopkeeper; now and then someone looking at the goods
     const f = s.f, P = (a, b) => [f.x + f.R[0] * a - f.out[0] * b, f.z + f.R[1] * a - f.out[1] * b], k = r();
+    if (old && s.D > 3 && ['shoes', 'clothes', 'maleki'].includes(s.trade || f.trade)) {   // the maleki maker on his stool at the mouth of the shop, turned to his low table (goods/maleki.js)
+      const v = f.seed % 6, e = v % 2 ? 1 : -1, p = P(0.74 * e * Math.min(1.15, s.w / 2.5), 0.72 * s.D / 4.4); still.push({ x: p[0], y: 0.5, z: p[1], rot: s.yaw - e * 0.62, pose: 'sitLedge', outfit: 'robe', ...(v % 3 ? {} : { body: 'oldman' }) }); continue;
+    }
+    if (!old && s.D > 3 && f.trade === 'maleki') {   // the sellers of today (the last maker in the bazaar died in April 2024): on the bench, behind the bales, on a chair before the shop (goods/maleki-now.js)
+      const v = f.seed % 3, K = Math.min(1.15, s.w / 2.5), E = s.D / 4.4, [a, b, y, t] = [[0.78, 1.0, F0 + 0.4, -1.1], [0.72, 0.85, F0 + 0.36, -0.7], [0.5, -0.2, 0.46, -0.25]][v], p = P(a * K, b * E); still.push({ x: p[0], y, z: p[1], rot: s.yaw + t, pose: 'sitLedge', outfit: 'shirt', body: 'oldman' }); if (v === 2) seats.push([p[0], 0, p[1], s.yaw + t]); continue;
+    }
     if (k < 0.8 && s.D > 3) { const p = P((r() - 0.5) * 0.5, !old && f.lane === 'square' ? 0.12 : old && (s.trade || f.trade) === 'cloth' ? 0.75 : 1.75 + r() * 0.7); const sit = r() < 0.48; if (sit && !old) seats.push([p[0], s.sill, p[1], s.yaw]); still.push({ x: p[0], y: s.sill + (sit && !old ? 0.46 : 0), z: p[1], rot: s.yaw + (r() - 0.5) * (sit ? 0.5 : 1), pose: sit ? (old ? 'sitCross' : 'sitLedge') : r() < 0.15 && !old ? 'phone' : r() < 0.3 ? 'armsFolded' : 'stand', outfit: old ? (r() < 0.65 ? 'robe' : 'coat') : r() < 0.55 ? 'shirt' : 'tshirt' }); }
     if (r() < 0.22) { const p = P((r() - 0.5) * 0.7, -1.25); if (s.f.lane !== 'square') still.push({ x: p[0], y: 0, z: p[1], rot: s.yaw + Math.PI + (r() - 0.5) * 0.6, pose: 'stand', outfit: pickMix(r, mix) }); }
   }
@@ -74,9 +82,14 @@ export function* folk(ctx, shops, old, camera) {
     if (r() < 0.55) add((r() - 0.5) * 1.6, -1.25, (r() - 0.5) * 0.6, r() < 0.7 ? 'shirt' : 'tshirt'); for (let i = 0, n = Math.floor(r() * 2.4); i < n; i++) add(-0.9 + i * 0.95 + r() * 0.3, 1.5 + r() * 0.3, Math.PI + (r() - 0.5) * 0.7, r() < 0.6 ? 'chador' : pickMix(r, mix));
   }
   if (!old) { still.push(...berlianFolk()); for (const q of berlianWays()) for (let i = 0; i < 5; i++) { const s = 1.5 + i * (q.len - 3) / 5 + r(), dir = i % 2 ? 1 : -1, t = dir * 0.45, p = q.at(s, t), d = q.dir(s); walk.push({ x: p[0], y: 0.02, z: p[1], rot: Math.atan2(d[0] * dir, d[1] * dir), pose: 'walk', outfit: pickMix(r, mix) }); W.push({ q, t, dir }); } }   // in the halls of Berlian
+  if (old) for (const [u, v, t, pose, outfit] of [[0.6, -1.9, 3.1, 'worship', 'robe'], [-0.5, -5.2, 1.57, 'sitCross', 'farsTurban'], [2.9, -7.0, -0.6, 'stand', 'chador'], [2.2, -1.5, 3.3, 'stand', 'chador'], [-2, 6.5, 0.4, 'talk', 'robe'], [-2.5, 7.3, 2.6, 'talk', 'robe'], [6, 9, -1.2, 'walk', 'chador'], [9.2, 5, 2.4, 'sitCross', 'farsPeasant'], [-7.5, 11, 0.8, 'stand', 'farsTribeswoman'], [-6.8, 11.2, -0.6, 'stand', 'farsGirl']]) { const p = hzWorld(u, v); still.push({ x: p[0], y: 0.02, z: p[1], rot: HZ.yaw + t, pose, outfit, ...(v < -1 ? { indoors: 0.3 } : {}) }); }
   if (old) still.push(...bathers(), ...travellers(), ...clerks());
   if (!old) still.forEach((p, i) => { if (p.pose === 'stand' && !p.body && p.outfit !== 'chador' && p.outfit !== 'boy' && i % 5 < 2) p.pose = 'holdBag'; });
-  const o = { palette: old ? 'village' : 'city', camera, still: ctx.STILL, groups: {}, variants: 2, keepClear: camera ? { x: camera.x, z: camera.z, r: 1.6 } : undefined, lod: { near: 5, far: 17 } };
+  if (old) {   // the dress of Kazerun about 1919 to 1927 (lib/people/fars.js): felt caps, robes and sashes, the odd khan, soldier, tribeswoman; no two alike
+    const M1 = { farsMan: 0.56, farsTownsman: 0.12, farsTurban: 0.07, farsWorker: 0.1, farsPeasant: 0.05, farsDriver: 0.04, farsSoldier: 0.02, farsKhan: 0.01, coat: 0.03 }, M2 = { farsWorker: 0.5, farsMan: 0.4, farsTownsman: 0.1 }, F1 = { chador: 0.45, farsRuband: 0.25, farsVillageWoman: 0.15, farsTribeswoman: 0.15 };
+    for (const L of [walk, still]) L.forEach((p) => { if (p.body === 'oldman' && p.pose === 'sitLedge') delete p.body; p.outfit = p.outfit === 'chador' ? pickMix(r, F1) : p.outfit === 'robe' || p.outfit === 'coat' ? pickMix(r, L === walk ? M1 : p.pose === 'sitLedge' ? M2 : M1) : p.outfit; if (r() < 0.07 && L === walk) p.outfit = r() < 0.8 ? 'farsBoy' : 'farsGirl'; });
+  } else still.forEach((p, i) => { if (p.outfit === 'chador' && i % 37 === 5) p.outfit = 'qashqaiWoman'; });
+  const o = { palette: old ? 'fars1927' : 'city', camera, still: ctx.STILL, groups: {}, variants: 2, keepClear: camera ? { x: camera.x, z: camera.z, r: 1.6 } : undefined, lod: { near: 5, far: 17 } };
   let tick = 0;
   const A = yield* peopleSteps({ ...o, points: walk, seed: 5 }); yield; const B = yield* peopleSteps({ ...o, points: still, seed: 6, move: false }); yield;
   return {

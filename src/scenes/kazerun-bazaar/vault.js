@@ -14,6 +14,8 @@ export const meta = {
 
 export const STYLE = {
   vault: { round: 0.07, spring: 2.85, rise: 1.65, pier: 0.58, out: 0.28, drop: 0.21, dark: 1, wall: 'white', web: 'webWhite', col: [1.22, 1.23, 1.23], lit: 0.8, k: 0.33 },
+  // the old Shah Hamzeh lane: the same bare vault, but its wide light holes stood one in every bay (the sources praise them)
+  vaultHz: { round: 0.03, spring: 2.15, rise: 2.35, pier: 0.54, out: 0.32, drop: 0.32, dark: 0.92, wall: 'old', web: 'webOld', col: [1.05, 1.03, 0.99], lit: 0.78, k: 0.4 },
   vaultOld: { round: 0.03, spring: 2.05, rise: 2.25, pier: 0.54, out: 0.32, drop: 0.32, dark: 0.66, wall: 'old', web: 'webOld', col: [1, 0.99, 0.97], lit: 0.36, deep: true },
 };
 // the pointed section, x -1..1 -> 0..1

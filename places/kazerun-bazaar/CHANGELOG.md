@@ -2,6 +2,16 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-28: forty-seventh pass, Shah Hamzeh and its bazaar
+- **New (1920s):** the old shrine of Shah Hamzeh after the photo of the 1950s: arched white front, egg-shaped dome with its rows of holes, two minarets with wooden lanterns, a court with gravestones, and an inferred inside (passage, room under the dome, the grave under its cloth).
+- **New (today):** the Friday prayer hall in its place, with the tiled tomb inside it, after news photos.
+- **New (both):** the Shah Hamzeh lane on its own line south-west of the shrine: vaults with light falling through the holes, a ceiling of poles, a gable, a long blank wall, stone paving; maleki workshops of the 1920s and three different maleki shops of today, after photos of real ones.
+- **People:** the 1920s crowd wears the dress of Kazerun as its photographs show it (`src/lib/people/fars.js`, shared).
+- **Corrected:** the north-eastern lane is no longer called Shah Hamzeh; its name is unknown.
+- **Sources:** sixteen searches; what was found is in NOTES.md, closed ones in docs/CLOSED-SOURCES.md.
+- **Reviewed by:** an independent Opus 5.6 (`reviews/2026-12-28-opus.md`), scores taken before the mends below. Mended after it, not scored again: today's tomb (dome turned after the photos' outline, large scrolls, white window frames with coloured fan lights), the tiles over the arches of the women's part, paler brick and columns, the orange tint of the pole ceiling, the corners of the shrine room.
+- **Left:** the shrine's inside is inferred (no photo found), a thin light line stays in one of its corners; the inside of today's tomb; the hall has no people, light patches or curtains; maleki shops are too tidy (heaps, scraps, darker backs, a shoe in the maker's hands); caps, hair and face veils of the 1927 people close up; old arches and rubble in today's lane; the hall's roof and the 1927 town from above; the lettering bands of hall and tomb stay plain scrolls until read.
+
 ## 2026-12-26: opens in half the time on a phone, the picture the same
 - **Changed:** the 31 drawn sheets of the walls and floors are made by workers beside the page (`sheets.js`, `src/beside.js`); the outline of the north street, the mall and the market and its box, which was made anew for every point asked about (2 s of the build), is made once (`ring` in `layout.js`); streets, goods and people are made in steps.
 - **Measured** (emulated phone, processor slowed four times): first picture 18.3-19.8 to 8.1-10.7 s, longest stop 1.2-1.4 to 0.35-0.46 s, none over half a second. The second visit is not faster than the first: 8 to 16 of the 31 sheets come from the device, the rest is quicker drawn than read.

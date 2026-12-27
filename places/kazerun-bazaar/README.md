@@ -99,9 +99,11 @@ the trusses, street lamps outside; oil-lamp light in the 1920s. No night photo o
 
 ## Known gaps
 - Level streets (the real town falls about 2 % to the south-west). No measured plan was found.
-- The main lane between (2, 6) and (5, -22), the felt makers' lane, the dyers' square, the Shah Hamzeh lane and the vaulted crossing on it: places inferred.
+- The main lane between (2, 6) and (5, -22), the felt makers' lane, the dyers' square and the vaulted crossing on the north-eastern lane: places inferred.
 - Of the shop fronts, 376 of 657 can be entered today and 357 of 587 in the 1920s; the others are shuttered or their goods leave no way in.
-- Not built yet: the Shah Hamzeh shrine (greyed on the map): no photo or description was found, and its place is unproven.
+- The old Shah Hamzeh shrine (1920s): front, dome and minarets after one photo of the 1950s; where on its plot it stood, which way it looked, its court and its whole inside are inferred. That the two minarets stood in 1927 is not proved (a drawing of 1817 shows none).
+- The prayer hall of today: the inside after news photos, the street front and the outer walls partly inferred. The tomb's own inside (the grave behind its door) is not built: no photo.
+- The Shah Hamzeh lane: its line is read off the satellite image and three photos; what each shop sells is inferred from lists of trades. The dyers' square may lie further south-west than here (a local series of 2008 has the Shah Hamzeh bazaar end in it).
 - The Abolfath (Abafath) shrine: place, outline, yard and the raised cupola from the satellite image; its fronts, heights and whole inside are inferred, no photo was found.
 - The seminary: no photo of its walls was found, so arcades, windows and heights are inferred. The hall under its dome is built inside, by inference; the students' rooms are not.
 - The garden of Shohada Square: outline, walks and plots from the satellite image; benches, trees, shelters, poles and bus are placed after the photos, not surveyed; the trees' species is not known.

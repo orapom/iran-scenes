@@ -245,3 +245,13 @@ time,commit,pass,when,part,era,realism,accuracy,built_pct,reviewer,method,tool,m
 2026-12-23T12:45,5fe1f6b,41,after,caravanserai,complete,5,4.5,70,claude-opus-5-6,none,code,0,embossed stone texture and bare court
 2026-12-23T12:45,5fe1f6b,41,after,mosque,complete,4.5,3.5,60,claude-opus-5-6,none,code,0,blank untextured hall with stretched stains
 2026-12-23T12:45,5fe1f6b,41,after,telegraph,complete,5,4,65,claude-opus-5-6,none,code,0,bare rooms with too few instruments
+2026-12-28T01:25,85a70c7e,47,review,hamzeh-shrine,complete,6,6,80,claude-opus-5-6,none,code,0,"dome outline too even, drum niches nearly flat"
+2026-12-28T01:25,85a70c7e,47,review,hamzeh-court,complete,5.5,5,75,claude-opus-5-6,none,code,0,clean slabs in rows on bare sand; plan inferred
+2026-12-28T01:25,85a70c7e,47,review,hamzeh-inside,complete,4.5,4,55,claude-opus-5-6,none,code,0,bare walls and a slit of light; all inferred
+2026-12-28T01:25,85a70c7e,47,review,hamzeh-lane,today,5.5,6,75,claude-opus-5-6,none,code,0,pole ceiling reads as orange boards; blank signs
+2026-12-28T01:25,85a70c7e,47,review,hamzeh-lane,complete,6,5,70,claude-opus-5-6,none,code,0,one repeated vault bay; form inferred
+2026-12-28T01:25,85a70c7e,47,review,maleki-shops,today,5,5.5,70,claude-opus-5-6,none,code,0,"tidy and evenly lit; no heaps, no work in hand"
+2026-12-28T01:25,85a70c7e,47,review,maleki-shops,complete,5.5,5.5,70,claude-opus-5-6,none,code,0,"master idle, floor nearly bare"
+2026-12-28T01:25,85a70c7e,47,review,prayer-hall,today,4.5,5,60,claude-opus-5-6,none,code,0,arcade without its tilework; empty hall
+2026-12-28T01:25,85a70c7e,47,review,hamzeh-tomb,today,4.5,5,65,claude-opus-5-6,none,code,0,dome shape and pattern wrong; black openings
+2026-12-28T01:25,85a70c7e,47,review,people-1927,complete,4.5,5,60,claude-opus-5-6,none,code,0,"drum-like caps, flat hair, board-like veils"

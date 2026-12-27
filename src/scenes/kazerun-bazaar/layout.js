@@ -38,6 +38,11 @@ export const LANES = [
   { id: 'east-1', pts: [en(E, 9), [82, -70], XR.into], w: XR.w1, roof: 'vaultOld', trades: ['spices', 'pots', 'cloth'] },
   { id: 'east-2', pts: [[114.5, -65.5], [136, -48]], w: 4, roof: 'boards', trades: ['cloth', 'clothes', 'shoes'] },
   { id: 'east-3', pts: [[136, -48], [158, -30]], w: 3.9, roof: 'vault', trades: ['clothes', 'shoes', 'cloth'] },
+  // the Shah Hamzeh lane, from the square's south-east side to Hazrati Street (NOTES.md#hamzeh-lane): its line is read off the roofs of the satellite
+  // image, the order of its roofs (vault, timber ceiling, gable, open) off four press photos of 2017-2022; the joint with the square is INFERRED
+  { id: 'hamzeh-1', pts: [en(-6, 9), [68, -92], [76, -116], [88, -139]], w: 4.2, roof: 'vault', oldRoof: 'vaultHz', trades: ['spices', 'maleki', 'spices', 'pots', 'grocer', 'maleki'] },
+  { id: 'hamzeh-2', pts: [[88, -139], [101, -157], [112, -170]], w: 4.4, roof: 'poles', oldRoof: 'vaultHz', trades: ['spices', 'maleki', 'cloth', 'maleki', 'spices'] },
+  { id: 'hamzeh-3', pts: [[112, -170], [122, -182], [126, -188]], w: 4.4, roof: 'shed', trades: ['maleki', 'spices', 'maleki'] },
   // three roofed passages between the western and the main lane, read off the image (two long pale gables and one across); their ends are inferred to about 8 m
   { id: 'brothers-1', tan: true, pts: [[-60.1, -7.8], [-53, -1], [-34, 16], [-25.3, 24.4]], w: 4.4, roof: 'shed', trades: ['clothes', 'shoes', 'cloth'], now: true },
   { id: 'brothers-2', tan: true, pts: [[-46.3, -21], [-42, -17], [-16, 6], [-8.2, 13]], w: 3.8, roof: 'shed', trades: ['cloth', 'gold', 'clothes'], now: true },
@@ -56,10 +61,13 @@ export const MALLS = [
   { id: 'berlian-north', h: 6, pts: [[0.2, 141.8], [8, 152.4], [31.5, 170.5], [55, 141], [36, 118], [28, 111], [22.2, 119]] },
   { id: 'block-west', h: 5, pts: [[-83, 32], [-72, 43], [-50, 23], [-62, 13]] },
 ].map((m) => ({ ...m, poly: P(m.pts) }));
+export const roofFor = (l, old) => (!old ? l.roof : l.oldRoof || (l.roof.startsWith('vault') ? 'vaultOld' : 'mats'));
 const NOW = LANES.filter((l) => l.now);   // roofed in our own time
 // before Abu Ishaq Street was cut the bazaar ran on without a break (local news 2016): the stretch now under the street
 const LINK = { id: 'now-link', pts: P([[128, 265.5], [143, 284.5]]), w: 5, roof: 'shed', trades: ['cloth', 'grocer', 'shoes'], old: true };
-export function setEra(old) { const i = LANES.indexOf(LINK); if (old && i < 0) LANES.push(LINK); if (!old && i >= 0) LANES.splice(i, 1); for (const l of NOW) { const k = LANES.indexOf(l); if (old && k >= 0) LANES.splice(k, 1); if (!old && k < 0) LANES.push(l); } for (const a of [BPASS, CORNER]) { const k = ALLEYS.indexOf(a); if (old && k >= 0) ALLEYS.splice(k, 1); if (!old && k < 0) ALLEYS.push(a); } const j = ALLEYS.indexOf(MIR); if (old && j >= 0) ALLEYS.splice(j, 1); if (!old && j < 0) ALLEYS.push(MIR); }
+// 1920s only: from the lane across the open ground to the front of the old shrine (INFERRED)
+const COURT = { id: 'alley-hamzeh-front', pts: P([[131, -196], [148.2, -188.1]]), w: 6 };
+export function setEra(old) { const c = ALLEYS.indexOf(COURT); if (old && c < 0) ALLEYS.push(COURT); if (!old && c >= 0) ALLEYS.splice(c, 1); const i = LANES.indexOf(LINK); if (old && i < 0) LANES.push(LINK); if (!old && i >= 0) LANES.splice(i, 1); for (const l of NOW) { const k = LANES.indexOf(l); if (old && k >= 0) LANES.splice(k, 1); if (!old && k < 0) LANES.push(l); } for (const a of [BPASS, CORNER]) { const k = ALLEYS.indexOf(a); if (old && k >= 0) ALLEYS.splice(k, 1); if (!old && k < 0) ALLEYS.push(a); } const j = ALLEYS.indexOf(MIR); if (old && j >= 0) ALLEYS.splice(j, 1); if (!old && j < 0) ALLEYS.push(MIR); }
 
 // unroofed lanes between the houses
 export const ALLEYS = [
@@ -68,6 +76,7 @@ export const ALLEYS = [
   { id: 'alley-abafath', pts: [en(-14, 3), [31, -84], [-1, -115]], w: 6 },
   { id: 'alley-south', pts: [[14, -77], [25, -90]], w: 3.4 },
   { id: 'alley-abafath-north', pts: [[68, -2], [66, 12], [60, 17]], w: 4.4 },
+  { id: 'alley-hamzeh', pts: [[126, -188], [137, -205], [155, -232]], w: 4.4 },
   { id: 'alley-east', pts: [[158, -30], [168, -18]], w: 4 },
   { id: 'alley-dyers', pts: [[112, -76], [140, -103], [207, -186]], w: 5 },
   { id: 'alley-seminary', pts: [[182, 320], [187.4, 315.5], [218.7, 282.4], [258.4, 320]], w: 7 },
@@ -150,7 +159,7 @@ export function path(pts) {
   return { len, at, dir, project, corners: L.slice(1, -1) };
 }
 const BPASS = ALLEYS.find((a) => a.id === 'alley-berlian'), CORNER = ALLEYS.find((a) => a.id === 'alley-corner'), MIR = ALLEYS.find((a) => a.id === 'alley-mir-abdollah');   // only today: it leaves a street of today
-for (const l of [...LANES, LINK, ...ALLEYS, ...STREETS]) l.path = path(l.pts);
+for (const l of [...LANES, LINK, COURT, ...ALLEYS, ...STREETS]) l.path = path(l.pts);
 
 // is a spot free of every way and square? `pad`: metres kept clear round them; `skip`: a lane that does not count
 export function free(x, z, pad, old, skip) {
@@ -215,7 +224,7 @@ export function squareFronts() {
     for (const g of [...gaps, [L, L]]) { if (g[0] - s > 0.4) { const n = Math.max(1, Math.round((g[0] - s) / 3.1)), p = (g[0] - s) / n; for (let i = 0; i < n; i++) R.push(front(at(s + i * p), at(s + (i + 1) * p), { lane: 'square', side: 1, i, depth: p > 1.9 ? 3.2 : 0, trade: 'pots', seed: Math.round((Math.abs(s - 14 - M - MR) < 0.01 ? 14 + M + 2.8 : s) * 31 + i * 57 + a[0] * 7) })); } s = g[1]; }
   };
   side(sq(-14, -9), sq(14, -9), [[14 + M - 2.8, 14 + M + MR], [14 + 10.5 - 2.6, 14 + 10.5 + 2.6]], 28);   // north-west: two vaulted mouths
-  side(sq(14, 9), sq(-14, 9), [[14 - E - 2.6, 14 - E + 2.6]], 28);                                           // south-east: the old vaulted lane
+  side(sq(14, 9), sq(-14, 9), [[14 - E - 2.6, 14 - E + 2.6], [17.4, 22.6]], 28);                             // south-east: the old vaulted lane, the Shah Hamzeh lane
   side(sq(14, -9), sq(14, 9), [[2.4, 7.6]], 18);                                                              // north-east: to the shrine and the mosque
   side(sq(-14, 9), sq(-14, -9), [[2.6, 18]], 18);                                                             // south-west: to Abafath street; the small mosque
   // right of the north-west mouth the wall comes forward to meet one (koj-3, ava-6); the angle is read off the photos

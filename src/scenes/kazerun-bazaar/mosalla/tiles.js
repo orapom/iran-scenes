@@ -1,0 +1,47 @@
+// The painted sheets of the Friday prayer hall, in metres: a bay of the qibla wall, a pointed panel, a face of the tomb, its dome.
+// The real bands carry lettering that has not been read whole yet: here they are plain scrolls (NOTES.md#prayer-hall).
+import { CanvasTexture, MeshStandardMaterial, DoubleSide, SRGBColorSpace } from 'three';
+import { tilePainter } from '../../../lib/shrine/tiles.js';
+import { arab, band, spandrels, brickEdge, shamsa } from '../../../lib/shrine/ornament.js';
+import { archPts } from '../../../lib/shrine/arch.js';
+import { patch } from '../mats.js';
+import { envOf } from '../env.js';
+export const meta = { id: 'kazerun-bazaar/mosalla-tiles', name: { fa: 'کاشی‌های مصلا و بقعهٔ درون آن', en: 'Tiles of the prayer hall and the tomb in it' }, kind: 'material', place: 'kazerun-bazaar', made: 'code', sources: ['places/kazerun-bazaar/NOTES.md#prayer-hall'] };
+export const BAY = { w: 6, h: 7.6 }, PANEL = { w: 2.4, h: 3.2 }, FACE = { w: 2.75, h: 3.45 };
+const CREAM = ['#d9c793', '#8a7446'], TURQ = '#2b9aa0', NAVY = '#1b2a78', PALE = '#8fc0c4', scroll = { ground: NAVY, line: '#f1ecdc', line2: '#5f86d8', cols: ['#f4efe0', '#e3bd55', '#4fb3c4'], rep: 0.5 };
+const belt = (P, r) => band(P, r, { ground: NAVY, guard: 0.05, gcol: '#e3bd55', gdot: NAVY, line2: '#3450b8', cols: ['#f4efe0', '#3450b8', '#e3bd55'], rep: 0.5, weight: 1.5 });
+const area = (P, pts, col) => { const X = pts.map((p) => p[0]), Y = pts.map((p) => p[1]); P.fill(P.rect(Math.min(...X), Math.min(...Y), Math.max(...X), Math.max(...Y)), col, pts); };
+const pane = (P, x, hw, y0, sp, ap, glass) => {   // an arched window: pale frame, fanlight of coloured panes
+  area(P, archPts(x - hw, x + hw, y0, sp, ap, 14), '#dfe3dc'); P.fill(P.rect(x - hw + 0.07, y0 + 0.07, x - 0.04, sp - 0.05), glass); P.fill(P.rect(x + 0.04, y0 + 0.07, x + hw - 0.07, sp - 0.05), glass);
+  const n = 5; for (let i = 0; i < n; i++) { const a = Math.PI * (i + 0.08) / n, b = Math.PI * (i + 0.92) / n, r = hw - 0.09, c = (t, q) => [x + Math.cos(t) * q, sp + 0.03 + Math.sin(t) * q * (ap - sp) / hw]; area(P, [c(a, 0.1), c(a, r), c((a + b) / 2, r), c(b, r), c(b, 0.1)], i % 2 ? '#d9a93a' : '#3f8a4c'); }
+};
+const paint = {
+  bay() { const { w, h } = BAY, P = tilePainter({ W: 1344, H: 1696, w, h, seed: 11 }), R = P.rect, c = w / 2; P.fill(R(0, 0, w, h), CREAM[0]);
+    arab(P, R(0.2, 0.9, w - 0.2, 3.3), { ground: TURQ, line: '#24368f', line2: '#d8c36a', cols: ['#24368f', '#f1ecdc'], rep: 0.5 }); belt(P, R(0.2, 3.4, w - 0.2, 3.95));
+    arab(P, R(0.2, 4.05, w - 0.2, h - 0.75), { ground: PALE, line: '#2b4a9a', line2: '#d8c36a', cols: ['#24368f', '#f1ecdc'], rep: 0.55 }); belt(P, R(0.2, h - 0.65, w - 0.2, h - 0.1));
+    P.fill(R(0, 0, w, 0.9), '#b9ab93'); for (const x of [1.55, w - 1.55]) { pane(P, x, 0.95, 0.95, 2.2, 3.1, '#a9c2b8'); brickEdge(P, archPts(x - 1.04, x + 1.04, 0.95, 2.2, 3.22, 14), 0.1, CREAM); }
+    pane(P, c, 1.35, 4.15, 5.55, 6.75, '#b9d0c6'); brickEdge(P, archPts(c - 1.46, c + 1.46, 4.1, 5.55, 6.88, 14), 0.12, CREAM);
+    for (const x of [0.85, w - 0.85]) { area(P, archPts(x - 0.55, x + 0.55, 4.25, 5.6, 6.5, 12), NAVY); arab(P, R(x - 0.42, 4.35, x + 0.42, 5.6), { ...scroll, rep: 0.35 }); brickEdge(P, archPts(x - 0.6, x + 0.6, 4.2, 5.6, 6.58, 12), 0.07, CREAM); }
+    for (const x of [0.1, w - 0.1]) brickEdge(P, [[x, 0.9], [x, h]], 0.18, CREAM); for (const y of [3.35, 4, h - 0.7, h - 0.05]) brickEdge(P, [[0, y], [w, y]], 0.09, CREAM); return P; },
+  panel() { const { w, h } = PANEL, P = tilePainter({ W: 640, H: 848, w, h, seed: 12 }), c = w / 2, A = archPts(0.16, w - 0.16, 0.12, 1.75, h - 0.18, 16); P.fill(P.rect(0, 0, w, h), CREAM[0]);
+    area(P, A, '#2f55ad'); arab(P, P.rect(0.5, 0.25, w - 0.5, 1.9), { ground: '#2f55ad', line: '#cfe0ea', line2: '#e3bd55', cols: ['#f1ecdc', '#7fb7d6'], rep: 0.55 }); shamsa(P, c, 2.2, 0.42, 0.36, { ground: NAVY, line: '#cfe0ea', edge: '#e3bd55', cols: ['#f1ecdc', TURQ], rep: 0.2 }); P.outline(A, '#f1ecdc', 0.035); brickEdge(P, archPts(0.08, w - 0.08, 0.05, 1.75, h - 0.08, 16), 0.1, CREAM); return P; },
+  face() { const { w, h } = FACE, P = tilePainter({ W: 896, H: 1120, w, h, seed: 13 }), R = P.rect; P.fill(R(0, 0, w, h), '#cdb692');
+    for (let y = 0; y < h; y += 0.075) { P.fill(R(0, y, w, y + 0.012), '#8f7a5a'); }   // long thin bricks
+    const a = 0.26, b = w - 0.26; arab(P, R(a, 0.3, b, 2.72), { ground: '#5fb0b2', line: '#1d5f86', line2: '#d8c36a', cols: ['#24368f', '#f1ecdc', '#e3bd55'], rep: 0.36 }); belt(P, R(a, 2.8, b, 3.2));
+    for (const x of [w / 2, a + 0.2, b - 0.2]) shamsa(P, x, 2.42, 0.13, 0.13, { ground: '#e3bd55', line: '#8a5a1e', edge: '#f1ecdc', cols: ['#8a5a1e'], rep: 0.12 });
+    for (const x of [w / 2 - 0.56, w / 2 + 0.56]) { pane(P, x, 0.43, 0.06, 1.55, 2, '#6d6a5c'); brickEdge(P, archPts(x - 0.49, x + 0.49, 0.03, 1.55, 2.09, 14), 0.1, ['#c9a878', '#6d5638']); }
+    for (const e of [[[a, 0.3], [a, 3.22]], [[b, 0.3], [b, 3.22]], [[a, 3.23], [b, 3.23]], [[a, 2.76], [b, 2.76]]]) brickEdge(P, e, 0.05, ['#f1ecdc', NAVY]); return P; },
+  brick() { const w = 2, h = 2, P = tilePainter({ W: 768, H: 768, w, h, seed: 15 }), T = ['#d3bf9a', '#ccb68f', '#dac7a5', '#c4ad86', '#d6c19d']; P.fill(P.rect(0, 0, w, h), '#b5a383');   // buff bricks, 20 x 5.5 cm faces in running bond
+    for (let j = 0; j < 32; j++) for (let i = -1; i < 10; i++) { const x = i * 0.2 + (j % 2) * 0.1, y = j * 0.0625, a = Math.max(0, x + 0.004), b = Math.min(w, x + 0.196); if (b > a) P.fill(P.rect(a, y + 0.004, b, y + 0.057), T[(((i + 10) % 10) * 7 + j * 3 + (j % 5)) % 5]); } return P; },
+  dome() { const w = 4, h = 4, P = tilePainter({ W: 1024, H: 1024, w, h, seed: 14 }); P.fill(P.rect(0, 0, w, h), TURQ); arab(P, P.rect(0, 0.55, w, h), { ground: '#8fbdb8', line: '#2b4a9a', line2: '#d9b85a', cols: ['#f1ecdc', '#2b9aa0', '#24368f', '#e3bd55'], rep: 1.35, weight: 1.6 }); belt(P, P.rect(0, 0.02, w, 0.52)); return P; },
+};
+const blankOf = (col) => { const c = document.createElement('canvas'); c.width = c.height = 4; const x = c.getContext('2d'); x.fillStyle = col; x.fillRect(0, 0, 4, 4); const t = new CanvasTexture(c); t.colorSpace = SRGBColorSpace; return t; };
+export function mosallaMats(M, renderer) {   // returns: paint one sheet more, how many are left
+  const env = renderer ? envOf(renderer) : null, todo = [];
+  for (const [k, col] of [['bay', '#8fae9f'], ['panel', '#5a78b4'], ['face', '#7da39a'], ['dome', '#4f9fa4'], ['brick', '#c9aa70']]) {
+    const m = (M[`mz-${k}`] = patch(new MeshStandardMaterial({ map: blankOf(col), vertexColors: true, roughness: k === 'brick' ? 0.9 : 0.4, side: k === 'dome' ? DoubleSide : 0 }))); if (env && k !== 'brick') { m.envMap = env; m.envMapIntensity = 0.22; }
+    todo.push(() => { m.map = paint[k]().texture(k === 'dome' || k === 'brick'); if (k === 'brick') m.map.repeat.set(0.5, 0.5); m.needsUpdate = true; });
+  }
+  return () => { const f = todo.shift(); if (f) f(); return todo.length; };
+}
+export function build() { return new MeshStandardMaterial({ map: paint.face().texture(), roughness: 0.4 }); }
