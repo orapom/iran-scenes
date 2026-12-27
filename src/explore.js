@@ -300,7 +300,13 @@ export function explorer(ctx, cfg) {
     // does the ball round it (in the world of m) reach into the patch?
     const reaches = (o, m) => { if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere(); ball.copy(o.geometry.boundingSphere).applyMatrix4(m); const { center: c, radius: r } = ball; if (!(r >= 0)) return true; const a = c.x * C - c.z * S - gx0, b = c.x * S + c.z * C - gz0; return a > -r && a < nx * cell + r && b > -r && b < nz * cell + r; };
     let tris = 0;
+    // on a phone the corners of a shape may be on the card alone (fit/arrays.js): asked for ahead, some shapes together, and fetched without a stop
+    const away = (o) => o.geometry.attributes.position.__away, here = (o) => !P0 || o.isInstancedMesh || reaches(o, o.matrixWorld); let turn = -1;
     for (const o of all) {
+      turn++; if (!job.rush && away(o) && here(o)) {
+        for (let q = turn, n = 0; q < all.length && n < 32; q++) if (away(all[q]) && here(all[q])) { away(all[q])(); n++; }
+        const t = performance.now(); while (!job.rush && away(o) && !away(o)() && performance.now() - t < 3000) { rest(); yield; on(); }
+      }
       const pos = o.geometry.attributes.position, idx = o.geometry.index, nv = pos.count; if (P0 && late(job)) { rest(); yield; on(); } if (P0 && !o.isInstancedMesh && !reaches(o, o.matrixWorld)) continue;
       const inst = o.isInstancedMesh ? o.count : 1;
       for (let k = 0; k < inst; k++) {

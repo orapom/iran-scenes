@@ -109,9 +109,10 @@ export function pictures(renderer, { free = true } = {}) {
     G.call('activeTexture', gl.TEXTURE0); G.call('bindTexture', T2D, twin); settle(R); const old = R.real || R.o; R.real = twin; G.call('deleteTexture', old);
     let b = 0; for (let l = 0; l < R.n; l++) b += Math.ceil(Math.max(1, R.w >> l) / 4) * Math.ceil(Math.max(1, R.h >> l) / 4) * 16; R.small = b; stat.small++; stat.now += b; stat.was += was;
   }
-  let pace = 0; const SHARE = 6;   // ms of the card's time in one picture; pace: points in that time, tried out on this very card once
+  let pace = 0, tried = 0; const SHARE = 6;   // ms of the card's time in one picture; pace: points in that time, tried out on this very card once,
+     // when no shader is being made (12.6 s in one stop on a real phone, 27 Dec 2026: the answer waits for all of them)
   function step(points = 0) {
-    if (dead || !all.size && !job && !asks.length || !E.ready()) return false; let did = false; if (!pace) { did = true; pace = Math.max(65536, Math.min(1.5e6, E.speed() * SHARE)); stat.pace = Math.round(pace); }
+    if (dead || !all.size && !job && !asks.length || !E.ready()) return false; let did = false; if (!pace) { if (gl.__waits && !gl.__waits.calm() && (tried ||= performance.now()) + 20000 > performance.now()) return false; did = true; pace = Math.max(65536, Math.min(1.5e6, E.speed() * SHARE)); stat.pace = Math.round(pace); }
     const now = performance.now(); let left = points || pace;   // (did: the state of the card is put right below)
     for (let i = 0; i < asks.length; i++) { const j = asks[i]; if (spoilt(j)) { asks.splice(i--, 1); did = true; continue; } const db = j.ask(); if (db === null) break; asks.splice(i--, 1); take(j, db, now); did = true; }
     while (left > 0 && asks.length < 8) {

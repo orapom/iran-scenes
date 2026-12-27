@@ -33,7 +33,8 @@ export function numbers(renderer, scene) {
     if (i >= list.length) { if (now < next) return; next = now + 3000; list = []; i = 0; const had = new Set(); scene.traverse((o) => { for (const m of [].concat(o.material || [])) if (!had.has(m)) { had.add(m); list.push(m); } }); return; }
     for (let n = 0; n < 40 && i < list.length; n++) {
       const m = list[i]; list[i++] = null; const u = P.get(m).uniforms, all = Object.values(m); if (u) for (const k in u) all.push(u[k]?.value);
-      for (const t of all) if (t?.isDataTexture && fits(t)) { const s = seen.get(t); if (!s || s.v !== t.version) seen.set(t, { v: t.version, at: now }); else if (now - s.at > REST) { seen.set(t, { v: t.version, at: Infinity }); free(t); return; } }
+      for (const t of all) if (t?.isDataTexture && fits(t)) { const s = seen.get(t); if (!s || s.v !== t.version) seen.set(t, { v: t.version, at: now }); else if (now - s.at > REST) { if (!(gl.__waits?.calm() ?? true)) { i--; list[i] = m; return; }   // (its trial reads from the card: not while a shader is being made)
+        seen.set(t, { v: t.version, at: Infinity }); free(t); return; } }
     }
   }
   return { step, stat, dispose() { dead = true; } };

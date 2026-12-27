@@ -41,7 +41,7 @@ function* idle(renderer, f, now = () => false, soon = () => false) {
   const run = (ms) => { dry = 0; end = !!f(ms); };
   function look(k) {   // after a picture: is everything asked for done, before the next one begins?
     timer = 0; if (end || k !== frame) return;
-    if (!sync) { sync = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); gl.flush(); } else if (gl.clientWaitSync(sync, 0, 0) !== gl.TIMEOUT_EXPIRED) { drop(); run(4); if (++n > 1 || end) rest(false); if (end) return; }
+    if (!sync) { sync = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); gl.flush(); } else if (gl.clientWaitSync(sync, 0, 0) !== gl.TIMEOUT_EXPIRED && calm()) { drop(); run(4); if (++n > 1 || end) rest(false); if (end) return; }
     timer = setTimeout(look, 1, k);
   }
   let mine = gl.fenceSync?.(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); gl.flush();
@@ -51,7 +51,7 @@ function* idle(renderer, f, now = () => false, soon = () => false) {
       if (soon()) { if ((!mine || gl.getSyncParameter(mine, gl.SYNC_STATUS) === gl.SIGNALED) && (calm() || performance.now() - t0 > 3000)) { run(12); if (end) break; } yield null; continue; }
       if (dry > 2) calm(); drop(); frame++; clearTimeout(timer); timer = setTimeout(look, 0, frame);
       yield null;
-      if (!end && ++dry > 12) { if (dry > 40) run(8); else if (dry % 14 === 13) { n = 0; rest(true); } }
+      if (!end && ++dry > 12) { if (dry > 40) { if (calm() || dry > 400) run(8); } else if (dry % 14 === 13) { n = 0; rest(true); } }
     }
   } finally { end = true; rest(false); clearTimeout(timer); drop(); if (mine) gl.deleteSync(mine); mine = null; }
 }

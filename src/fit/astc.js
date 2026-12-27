@@ -115,7 +115,7 @@ export function encoder(gl, G) {
   };
   const par = gl.getExtension('KHR_parallel_shader_compile'); let pack = null, target = null, fbo = null, pbo = null, vao = null, good;
   function ready() {   // its shader is made beside the page; false until then, null when this card cannot
-    const P = program('enc', FRAG()); if (good !== undefined) return good; if (par && !gl.getProgramParameter(P.p, par.COMPLETION_STATUS_KHR)) return false;
+    const P = program('enc', FRAG()); if (good !== undefined) return good; if (par && [P, program('apart', APART), program('back', BACK)].some((q) => !gl.getProgramParameter(q.p, par.COMPLETION_STATUS_KHR))) return false;
     if (!P.ok()) { console.warn('astc:', gl.getProgramInfoLog(P.p)); return good = null; } return good = true;
   }
   const quiet = () => { for (const c of [gl.BLEND, gl.CULL_FACE, gl.DEPTH_TEST, gl.SCISSOR_TEST, gl.STENCIL_TEST, gl.POLYGON_OFFSET_FILL, gl.SAMPLE_ALPHA_TO_COVERAGE, gl.RASTERIZER_DISCARD]) gl.disable(c); gl.colorMask(true, true, true, true); };

@@ -19,19 +19,31 @@ export function isPhone(opts = {}) {
 }
 
 // A shader that is not ready stops the whole page when something is drawn with it. Here the thing itself waits a few pictures instead (only in
-// the picture on the screen: shadows, mirrors and baked pictures are made whole). Off until the opening view has been shown whole.
+// the picture on the screen, and in shadow maps: a new thing throws its shadow as soon as the shader for it is there, `lack` has those waited for; seven in one picture
+// were 1.1 s, 27 Dec 2026; mirrors and baked pictures are made whole). Off until the opening view has been shown whole.
 const SHARE = 14;   // ms of handing pictures over in one frame; what needs more waits for the next
 class Unready extends Error {}
-export function holdBack(renderer) {
+export function holdBack(renderer, scene = null) {
   const gl = renderer.getContext(), par = gl.getExtension('KHR_parallel_shader_compile'), draw = renderer.renderBufferDirect, ask = gl.getProgramParameter; if (!par) return { on: false, held: 0 };
-  const wait = new Unready('not ready'), me = { on: false, held: 0, now: 0, last: 0 }; let may = false;
-  gl.getProgramParameter = function (p, k) { if (may && k === gl.ACTIVE_UNIFORMS && !ask.call(gl, p, par.COMPLETION_STATUS_KHR)) { gl.__waits?.want(p); throw wait; } return ask.call(gl, p, k); };
+  const wait = new Unready('not ready'), me = { on: false, held: 0, now: 0, last: 0, lack: new Set(), shade }; let may = false, dark = false;
+  gl.getProgramParameter = function (p, k) { if (may && k === gl.ACTIVE_UNIFORMS && !ask.call(gl, p, par.COMPLETION_STATUS_KHR)) { gl.__waits?.want(p); if (dark) me.lack.add(p); throw wait; } return ask.call(gl, p, k); };
   renderer.renderBufferDirect = function (camera, scene, geometry, material, object, group) {
-    if (!me.on || renderer.getRenderTarget() !== null) return draw.call(this, camera, scene, geometry, material, object, group);
+    const into = renderer.getRenderTarget(); if (me.on === true && into && shadowOf(into)) {
+      may = dark = true; try { draw.call(this, camera, scene, geometry, material, object, group); } catch (e) { if (e !== wait) throw e; me.held++; renderer.setRenderTarget(into); } finally { may = dark = false; } return;
+    }
+    if (!me.on || into !== null) return draw.call(this, camera, scene, geometry, material, object, group);
     if (me.on !== 'first' && me.pics && me.pics.spent() > SHARE && unsent(material)) { me.held++; me.now++; return; }
     may = true;
     try { draw.call(this, camera, scene, geometry, material, object, group); } catch (e) { if (e !== wait) throw e; me.held++; me.now++; renderer.setRenderTarget(null); } finally { may = false; }   // (setRenderTarget makes three.js forget the material it was about to use)
   };
+  // a light's own shadow map (of a sun or a spot: one picture)?
+  function shadowOf(t) { return !!scene && !t.isWebGLCubeRenderTarget && !!t.depthTexture && t.depthTexture.name.endsWith('.shadowMap'); }
+  // after each picture: are shadows still missing? Drawn once more when the shaders for all of them are there
+  function shade() {
+    if (!me.lack.size) return false; for (const p of me.lack) if (!gl.isContextLost() && ask.call(gl, p, par.COMPLETION_STATUS_KHR) === false) return true;   // (null: thrown away meanwhile)
+   
+    me.lack.clear(); scene.traverse((o) => { if (o.isLight && o.shadow?.map) o.shadow.needsUpdate = true; }); renderer.shadowMap.needsUpdate = true; return true;
+  }
   // pictures of this material that the card has not got yet
   function unsent(m) {
     const p = renderer.properties, not = (t) => t?.isTexture && t.version > 0 && !t.isRenderTargetTexture && p.get(t).__version !== t.version;
@@ -59,6 +71,6 @@ export function depthOnly(renderer, scene = null) {
 
 export function fitFor(renderer, scene, opts = {}) {
   const phone = isPhone(opts); depthOnly(renderer, phone ? scene : null); if (!phone) return null;
-  const pics = pictures(renderer, { free: !!opts.free }), hold = holdBack(renderer), nums = opts.free ? arrays(renderer, scene) : null, data = opts.free ? numbers(renderer, scene) : null; let n = 0; hold.pics = pics;
-  return { pics, hold, nums, data, size: sizes(), frame() { if (++n === 4) hold.on = true; hold.last = hold.now; hold.now = 0; pics?.fresh(); pics?.step(); pics?.tidy(); nums?.step(); data?.step(); }, dispose() { pics?.dispose(); nums?.dispose(); data?.dispose(); } };
+  const pics = pictures(renderer, { free: !!opts.free }), hold = holdBack(renderer, scene), nums = opts.free ? arrays(renderer, scene) : null, data = opts.free ? numbers(renderer, scene) : null; let n = 0; hold.pics = pics;
+  return { pics, hold, nums, data, size: sizes(), frame() { if (++n === 4) hold.on = true; hold.last = hold.now + (hold.shade?.() ? 1 : 0); hold.now = 0; pics?.fresh(); pics?.step(); pics?.tidy(); nums?.step(); data?.step(); }, dispose() { pics?.dispose(); nums?.dispose(); data?.dispose(); } };
 }

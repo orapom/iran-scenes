@@ -5,7 +5,9 @@
 import { StaticDrawUsage } from 'three';
 const LEAST = 32768, BIG = 262144, REST = 15000, LONG = 60000, PLACES = 25000;   // bytes: any shape's numbers, and positions, which the walk reads by the hundred; ms after they were sent
 // (each reading waits for the card and for every shader it is linking, a tenth of a second and more on a Mali phone: what has been read back twice stays, and where
-// a scene reads back again and again, everything is kept longer. At first it was 2.5 s: many parts sort or join their shapes some seconds after they are first shown)
+// a scene reads back again and again, everything is kept longer. Who can wait asks first, `attribute.__away?.()`, a picture at a time until it is true or gone: a copy is made on
+// the card and fetched when it is there and no shader is being made; explore.js does for the floors: 10.8 s in one stop on a real phone, 27 Dec 2026.)
+// ( At first it was 2.5 s: many parts sort or join their shapes some seconds after they are first shown)
 
 export function arrays(renderer, scene) {
   const gl = renderer.getContext(), was = gl.bufferData, sent = new WeakMap(), stat = { freed: 0, back: 0 }; let bound = null, dead = false, waits = 0;
@@ -18,9 +20,20 @@ export function arrays(renderer, scene) {
     const A = at.array, s = sent.get(A); if (!s?.b || s.n !== A.byteLength || A.byteLength !== A.buffer.byteLength) return; const { version } = at, Kind = A.constructor, n = A.length;
     stat.freed += s.n;
     const own = (v) => { Object.defineProperty(at, 'array', { value: v, writable: true, configurable: true, enumerable: true }); stat.freed -= s.n; };
-    Object.defineProperty(at, 'array', { configurable: true, enumerable: true, set: own, get() {
+    let copy = null, fence = null; const drop = () => { delete at.__away; if (fence) gl.deleteSync(fence); if (copy) gl.deleteBuffer(copy); copy = fence = null; };
+    const take = (v) => { own(v); sent.set(v, { ...s, at: performance.now() }); at.__back = (at.__back || 0) + 1; stat.back++; };
+    at.__away = () => {   // true: the numbers are here
+      if (dead || at.version !== version || gl.isContextLost()) return true; const g = (k) => gl.getParameter(k), old = g(gl.COPY_READ_BUFFER_BINDING);
+      if (!copy) {
+        const w = g(gl.COPY_WRITE_BUFFER_BINDING); copy = gl.createBuffer(); bind.call(gl, gl.COPY_READ_BUFFER, s.b); bind.call(gl, gl.COPY_WRITE_BUFFER, copy); was.call(gl, gl.COPY_WRITE_BUFFER, s.n, gl.STREAM_READ);
+        gl.copyBufferSubData(gl.COPY_READ_BUFFER, gl.COPY_WRITE_BUFFER, 0, 0, s.n); bind.call(gl, gl.COPY_READ_BUFFER, old); bind.call(gl, gl.COPY_WRITE_BUFFER, w); fence = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); gl.flush(); return false;
+      }
+      if (fence && gl.getSyncParameter(fence, gl.SYNC_STATUS) !== gl.SIGNALED || !(gl.__waits?.calm() ?? true)) return false;
+      const v = new Kind(n); bind.call(gl, gl.COPY_READ_BUFFER, copy); gl.getBufferSubData(gl.COPY_READ_BUFFER, 0, v); bind.call(gl, gl.COPY_READ_BUFFER, old); drop(); take(v); return true;
+    };
+    Object.defineProperty(at, 'array', { configurable: true, enumerable: true, set(v) { drop(); own(v); }, get() {
       const v = new Kind(n), t0 = performance.now(); if (!dead && at.version === version) { const g = (k) => gl.getParameter(k), old = g(gl.COPY_READ_BUFFER_BINDING); bind.call(gl, gl.COPY_READ_BUFFER, s.b); gl.getBufferSubData(gl.COPY_READ_BUFFER, 0, v); bind.call(gl, gl.COPY_READ_BUFFER, old); }
-      if (performance.now() - t0 > 20) waits++; own(v); sent.set(v, { ...s, at: performance.now() }); at.__back = (at.__back || 0) + 1; stat.back++; return v;
+      if (performance.now() - t0 > 20) waits++; drop(); take(v); return v;
     } });
   }
   const plain = (at) => at && at.isBufferAttribute && !at.isInstancedBufferAttribute && at.usage === StaticDrawUsage && !at.updateRanges?.length && (at.__back || 0) < 2;
