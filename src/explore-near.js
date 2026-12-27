@@ -34,7 +34,7 @@ export const heightOf = (px, s, y0, y1) => y0 + ((px[s] * 65536 + px[s + 1] * 25
 const REST = new WeakMap(); export const resting = (renderer) => { const until = REST.get(renderer); if (!until) return false; if (performance.now() < until) return true; REST.delete(renderer); return false; };
 // `soon()`: somebody stands waiting for it: then it is asked as soon as what this very job asked of the card is done, a picture or two later (a card that is
 // never quiet cost 13 to 40 pictures each time, twice a floor: most of a minute before the first step on a phone, 25 Dec 2026).
-function* idle(renderer, f, now = () => false, soon = () => false) {
+export function* idle(renderer, f, now = () => false, soon = () => false) {
   const gl = renderer.getContext(); let frame = 0, dry = 0, sync = null, timer = 0, end = false, n = 0;
   const drop = () => { if (sync) gl.deleteSync(sync); sync = null; }, rest = (on) => { if (on) REST.set(renderer, performance.now() + 150); else REST.delete(renderer); };
   const calm = () => gl.__waits?.calm() ?? true, t0 = performance.now();   // (no shader is being linked: shader-wait.js; a reading would wait for it)

@@ -6,6 +6,7 @@
 //   - a canvas somebody asks for again (its context, its use as a picture) is drawn back from the card first, at the size it had;
 //   - a texture that is written anew gets a plain one first; nothing in a scene has to know.
 import { encoder } from './astc.js';
+import { idle } from '../explore-near.js';
 
 const T2D = 0x0DE1, KINDS = { 0x8058: false, 0x8C43: true, 0x8229: false, 0x822B: false };   // RGBA8, SRGB8_ALPHA8; R8, RG8: sheets of numbers whose scene says it reads no more than that (a canvas given back has only those channels)
 const LEAST = 65537, CALM = 1200, REST = 4000, TIMES = 4;     // points; ms unchanged before it is made small, and before its canvas is emptied; changes after which it is left alone
@@ -99,7 +100,7 @@ export function pictures(renderer, { free = true } = {}) {
   { const was = globalThis.createImageBitmap; globalThis.createImageBitmap = function (s, ...a) { if (s?.__fit) fill(s); return was.call(this, s, ...a); }; off.push(() => { globalThis.createImageBitmap = was; }); }
 
   // ---- a little each frame, between two pictures
-  let job = null; const asks = [];   // the one being made; twins made and being compared
+  let job = null, reading = null, got = null; const MANY = 8, asks = [];   // the one being made; twins made and being compared
   const next = (now) => { for (const q of all) { if (now - q.at < CALM * (q.changes > 1 ? 2 : 1)) continue; all.delete(q); if (q.half && q.changes > 1) continue; return q; } return null; };
   const spoilt = (j) => (j.R.gone || j.R.at !== j.at || j.R.target) && (j.it.return(), j.twin && G.call('deleteTexture', j.twin), true);
   const settled = (R, now) => { if (free && R.src && !R.keep) wait.push([R, now]); R.src2 = R.src; R.src = null; };   // its canvas can go soon
@@ -112,19 +113,22 @@ export function pictures(renderer, { free = true } = {}) {
   let pace = 0, tried = 0; const SHARE = 6;   // ms of the card's time in one picture; pace: points in that time, tried out on this very card once,
      // when no shader is being made (12.6 s in one stop on a real phone, 27 Dec 2026: the answer waits for all of them)
   function step(points = 0) {
-    if (dead || !all.size && !job && !asks.length || !E.ready()) return false; let did = false; if (!pace) { if (gl.__waits && !gl.__waits.calm() && (tried ||= performance.now()) + 20000 > performance.now()) return false; did = true; pace = Math.max(65536, Math.min(1.5e6, E.speed() * SHARE)); stat.pace = Math.round(pace); }
+    if (dead || !all.size && !job && !asks.length && !reading && !got || !E.ready()) return false; let did = false; if (!pace) { if (gl.__waits && !gl.__waits.calm() && (tried ||= performance.now()) + 20000 > performance.now()) return false; did = true; pace = Math.max(65536, Math.min(1.5e6, E.speed() * SHARE)); stat.pace = Math.round(pace); }
     const now = performance.now(); let left = points || pace;   // (did: the state of the card is put right below)
-    for (let i = 0; i < asks.length; i++) { const j = asks[i]; if (spoilt(j)) { asks.splice(i--, 1); did = true; continue; } const db = j.ask(); if (db === null) break; asks.splice(i--, 1); take(j, db, now); did = true; }
-    while (left > 0 && asks.length < 8) {
+    // the answers are read some together, in a moment when the card has nothing else to do: one by one, each behind a picture just handed over, they were 9.7 s of a visit in 100 to 250 ms stops, most of them in its first minute (Imam Reza, a real phone, 27 Dec 2026)
+    if (!reading && asks.length && (asks.length === MANY || now - asks[0].asked > 1500) && asks.every((j) => j.ask.there())) reading = idle(renderer, () => { got = asks.splice(0).map((j) => [j, j.ask()]); return true; });
+    if (reading && reading.next().done) reading = null;
+    if (got) { const L = got; got = null; for (const [j, db] of L) if (!spoilt(j)) take(j, db, now); did = true; }
+    while (left > 0 && asks.length < MANY && !reading) {
       if (!job) { const R = next(now); if (!R) break; if (!R.srgb) { settled(R, now); continue; } job = { R, at: R.at, it: E.encode(R.real || R.o, R.w, R.h, R.n, R.srgb, () => pace) }; }
       if (spoilt(job)) { job = null; did = true; continue; }
       const s = job.it.next(); did = true; if (!s.done) { left -= Math.max(s.value, 20000); continue; }
-      const { R } = job; job.twin = s.value; job.ask = E.apart(R.real || R.o, s.value, R.w, R.h, R.n, R.srgb); asks.push(job); job = null;
+      const { R } = job; job.twin = s.value; job.ask = E.apart(R.real || R.o, s.value, R.w, R.h, R.n, R.srgb); job.asked = now; asks.push(job); job = null;
     }
     if (did) { bound.length = 0; renderer.resetState(); }
     return did;
   }
   const wait = [];
   function tidy() { const now = performance.now(); for (let n = 0; wait.length && now - wait[0][1] > REST && n < 4; n++) { const [R] = wait.shift(), c = R.src2; R.src2 = null; if (R.gone || R.keep || !c) continue; empty(c, R); } }
-  return { step, tidy, spent: () => spent, fresh() { spent = 0; }, stat, E, G, all, fill, dispose() { dead = true; for (const f of off) f(); } };
+  return { step, tidy, spent: () => spent, fresh() { spent = 0; }, stat, E, G, all, fill, dispose() { dead = true; reading?.return(); for (const f of off) f(); } };
 }
