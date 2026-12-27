@@ -9,7 +9,8 @@ const LIFT = `if (abs(aPart - uHot) < 0.5) { transformed.y += uLift; vHot = uHot
 
 export function matte(U, o = {}) {
   // blended the plain way, but said as a blending of its own: three.js makes one shader for a solid and another for a see-through material of plain blending, and the map's turn from one to the other
-  const m = new MeshLambertMaterial({ vertexColors: true, side: DoubleSide, shadowSide: DoubleSide, blending: CustomBlending, blendSrc: SrcAlphaFactor, blendDst: OneMinusSrcAlphaFactor, blendSrcAlpha: OneFactor, blendDstAlpha: OneMinusSrcAlphaFactor, ...o });
+  // (forceSinglePass: a see-through thing with two sides is else drawn twice, the far side first, with two more shaders that are looked up anew in every picture)
+  const m = new MeshLambertMaterial({ vertexColors: true, side: DoubleSide, shadowSide: DoubleSide, forceSinglePass: true, blending: CustomBlending, blendSrc: SrcAlphaFactor, blendDst: OneMinusSrcAlphaFactor, blendSrcAlpha: OneFactor, blendDstAlpha: OneMinusSrcAlphaFactor, ...o });
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, U);
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float aPart, aH; uniform float uHot, uLift, uHotK; varying float vHot, vH; varying vec3 vW;')

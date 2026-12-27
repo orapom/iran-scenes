@@ -65,7 +65,12 @@ export function meter() {
   try { new PerformanceObserver((l) => { for (const e of l.getEntries()) long.push({ t: e.startTime, ms: e.duration }); }).observe({ type: 'longtask', buffered: true }); } catch { /* no such thing here */ }
   raf.call(globalThis, function tick(t) {
     raf.call(globalThis, tick);
-    if (now && !document.hidden) frames.push([now.t, t - now.t, now.js, N.draws - now.draws, N.tris - now.tris]);
+    if (now && !document.hidden) {
+      // only a DRAWN picture counts: a turn of the clock in which nothing was drawn (one left out on purpose, src/engine.js) goes to the one that still stands on the screen. Till 28 Dec 2026 each counted as a picture of its own, and a trial that left some out looked
+      // 69 % faster than it was. Nothing for a second: no picture is due (a place asleep, a loading page), then they stand for themselves
+      const last = frames[frames.length - 1], d = t - now.t, n = N.draws - now.draws;
+      if (!n && last && last[3] > 0 && last[5] < 1000 && Math.abs(last[0] + last[1] - now.t) < 2) { last[1] += d; last[2] += now.js; last[5] += d; } else frames.push([now.t, d, now.js, n, N.tris - now.tris, 0]);
+    }
     now = document.hidden ? null : { t, js: 0, draws: N.draws, tris: N.tris };
     const h = performance.memory?.usedJSHeapSize || 0; N.heap = h; if (h > N.heapMax) N.heapMax = h; if (N.tex > N.texMax) N.texMax = N.tex; if (N.buf > N.bufMax) N.bufMax = N.buf;
   });

@@ -240,7 +240,7 @@ export function makeWeather(P, clock, region) {
         for (const o of api._lights) {
           let s = lightStash.get(o); if (!s || Math.abs(o.intensity - s.set) > 1e-6) { s = { base: o.intensity }; lightStash.set(o, s); }
           s.set = o.intensity = s.base * (1 - 0.88 * over) + (o === P.lights.key || o === P.lights.back ? flash * 2.5 : 0); }
-        P.lights.hemi.intensity *= 1 + 0.25 * over + flash * 2;
+        P.lights.hemi.intensity *= 1 + 0.25 * over + flash * 2; if (flash) P.lights.hemi.intensity += flash * 0.6 * (!P.lights.key.visible + !P.lights.back.visible);   // (lamps taken out of the shaders, dark-lamps.js: their share of the lightning, a quarter of 2.5 as an even light)
       }
       // the veil: how much of the far land and the sky the air hides
       const vk = MathUtils.clamp(l.fog * 1.5 + l.dust * 0.85 + l.rain * 0.6 + l.storm * 0.3 + l.snow * (1.25 - 0.25 * l.wind) + l.mist * 0.2 + l.hail * 0.25, 0, 1);

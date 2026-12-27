@@ -27,6 +27,7 @@ import { firstShaders } from './first-shaders.js';
 import { fitFor } from './fit.js';
 import { standStill } from './still.js';
 import { noEmpty } from './empty.js';
+import { darkLamps } from './dark-lamps.js';
 import { later, pending, ready as allReady } from './lib/ready.js';
 import { shaderWait } from './shader-wait.js';
 
@@ -126,6 +127,7 @@ function* mountSteps(host, sceneDef, opts = {}) {
   const hemi = new HemisphereLight(0xffffff, 0x888888, 1.6); scene.add(hemi);
   const back = new DirectionalLight(0xfff1dc, 1.4); back.position.set(-20, 30, -80); scene.add(back);
   const key = new DirectionalLight(0xffffff, 1.0); key.position.set(30, 40, 40); scene.add(key);
+  darkLamps(sceneDef.id, { back, key });
 
   setTheme(opts.theme || 'day', true);
 

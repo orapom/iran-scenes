@@ -119,7 +119,9 @@ export function view3d(M, host, { theme = 'day', still = false, onHover, onPick,
   function setTheme(t) { theme = t; const L = LOOK[t]; model.paint(t); hemi.color.set(L.skyC); hemi.groundColor.set(L.ground); hemi.intensity = L.sky; sun.color.set(L.sunC); sun.intensity = L.sun; if (model.plate) { model.plate.material.color.copy(tint(t, 'plate')); model.plate.material.opacity = L.plate; model.plate.material.userData.gridC.value.set(t === 'night' ? '#8aa2c8' : '#8d8268'); } for (const l of S3) if (l.none) l.none.m.material.uniforms.uC.value.copy(tint(t, 'none')); plumb.material.color.copy(tint(t, 'line')); model.U.uHotC.value.set(t === 'night' ? '#f2c46b' : '#ffcf8f'); model.U.uSheen.value.set(t === 'night' ? '#a9d4f0' : '#ffffff'); model.U.uAOk.value = t === 'night' ? 0.8 : 1; dirty = true; }
   function resize() { const w = host.clientWidth, h = host.clientHeight; if (!w || !h) return; if (w !== W || h !== H) { W = w; H = h; renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); renderer.setSize(W, H, false); home(); dirty = true; } }
   const began = performance.now();
+  let counted = false;   // three.js draws the shadows before it counts the lights: without this the shadows' shaders are made twice (src/engine.js)
   function draw() {
+    if (!counted) { counted = true; renderer.compile({ traverse() {}, traverseVisible() {} }, camera, scene); }
     if (!hold) { renderer.render(scene, camera); return; }
     hold.now = 0; renderer.render(scene, camera); const lacks = hold.now + (hold.shade?.() ? 1 : 0); if (lacks) dirty = true; if (host.style.opacity === '0' && (!lacks || performance.now() - began > 4000)) { host.style.opacity = ''; renderer.getContext().__waits?.hurry(false, 'map'); }
   }

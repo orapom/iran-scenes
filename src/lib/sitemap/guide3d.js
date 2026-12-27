@@ -6,7 +6,7 @@ import { finely } from './route.js';
 const tri = (p, i) => { const g = new BufferGeometry(); g.setAttribute('position', new Float32BufferAttribute(p, 3)); if (i) g.setIndex(i); return g; };
 export function guide(v) {
   const g = new Group(), { model } = v; g.renderOrder = 50; v.scene.add(g);
-  const flat = (geo, color, opacity = 1, order = 50, depth = false) => { const m = new Mesh(geo, new MeshBasicMaterial({ color, transparent: true, opacity, depthTest: depth, depthWrite: false, side: DoubleSide })); m.renderOrder = order; g.add(m); return m; };
+  const flat = (geo, color, opacity = 1, order = 50, depth = false) => { const m = new Mesh(geo, new MeshBasicMaterial({ color, transparent: true, opacity, depthTest: depth, depthWrite: false, side: DoubleSide, forceSinglePass: true })); m.renderOrder = order; g.add(m); return m; };
   // the arrow: a dark disc with a light rim and a light head, lying flat
   const lean = new Group(), you = new Group(); lean.renderOrder = you.renderOrder = 50; g.add(lean); lean.add(you); const put = (m) => { you.add(m); return m; };
   const rim = put(flat(new CircleGeometry(1.12, 40).rotateX(-Math.PI / 2), '#ffffff', 1, 60)), disc = put(flat(new CircleGeometry(0.98, 40).rotateX(-Math.PI / 2), '#20262e', 1, 61)), head = put(flat(tri([0, 0, -0.68, 0.5, 0, 0.5, 0, 0, 0.24, -0.5, 0, 0.5], [0, 2, 1, 0, 3, 2]), '#ffffff', 1, 62));
