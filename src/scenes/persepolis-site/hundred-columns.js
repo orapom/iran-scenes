@@ -10,23 +10,29 @@ import { COL, columnGeo } from './hundred-column.js';
 import { SB, rnd } from './tachara-geo.js';
 import { HALL } from './hundred-stone.js';
 import { sculpt } from './gate-sculpt.js';
+import { laid, underRoof } from './roofs.js';
 import { bullUnit, UNIT_BOUNDS } from './apadana-capital.js';
 import { manBullUnit, MAN_BOUNDS } from './manbull-capital.js';
 
 // instanced levels: kinds [{ geos: [near, mid, far], dist: [d0, d1], places: [[u, y, v, turn, scale]] }]
 class Levels {
-  constructor(root) { this.root = root; this.kinds = []; this.cam = new Vector3(); this.last = new Vector3(1e9, 0, 0); this.dirty = true; this.o = new Object3D();
+  constructor(root) { this.root = root; this.kinds = []; this.cam = new Vector3(); this.last = new Vector3(1e9, 0, 0); this.dirty = true; this.o = new Object3D(); this.eye = new Vector3(1e9, 0, 0); this.roof = null;
     const t = this.tick = new Mesh(new BufferGeometry().setAttribute('position', new Float32BufferAttribute(new Array(9).fill(0), 3)), new MeshBasicMaterial({ colorWrite: false, depthWrite: false })); t.frustumCulled = false; t.userData.noCollide = true; t.name = 'hundred-lod';
-    t.onBeforeRender = (r, s, c) => { if (c.isOrthographicCamera) return; this.cam.setFromMatrixPosition(c.matrixWorld); root.worldToLocal(this.cam); if (!this.dirty && this.cam.distanceToSquared(this.last) < 1) return; this.last.copy(this.cam); this.dirty = false; for (const k of this.kinds) this.assign(k); }; root.add(t); }
+    t.onBeforeRender = (r, s, c) => { if (c.isOrthographicCamera) return; this.eye.setFromMatrixPosition(c.matrixWorld); this.cam.copy(this.eye); root.worldToLocal(this.cam); if (!this.dirty && this.cam.distanceToSquared(this.last) < 1) return; this.last.copy(this.cam); this.dirty = false; for (const k of this.kinds) this.assign(k); }; root.add(t); }
   add(geos, mat, places, dist, name) { const k = { places, dist, mesh: [] }; geos.forEach((g, i) => g && this.set(k, i, g, mat, name)); this.kinds.push(k); this.assign(k); return k; }
   set(k, i, g, mat, name) { const m = new InstancedMesh(g, mat, k.places.length); m.instanceMatrix.setUsage(DynamicDrawUsage); m.frustumCulled = false; m.count = 0; m.userData.noCollide = true; m.name = `${name}-${i}`; k.mesh[i] = m; this.root.add(m); this.dirty = true; }
-  assign(k) { const n = [0, 0, 0], o = this.o; for (const q of k.places) { const [u, y, v, a, s = 1] = q, d = Math.hypot(u - this.cam.x, y + 3 - this.cam.y, v - this.cam.z); let l = d < k.dist[0] ? 0 : d < k.dist[1] ? 1 : 2; while (l < 2 && !k.mesh[l]) l++; const m = k.mesh[l]; if (!m) continue; if (q.m) { m.setMatrixAt(n[l]++, q.m); continue; } o.position.set(u, y, v); o.rotation.set(0, a, 0); o.scale.setScalar(s); o.updateMatrix(); m.setMatrixAt(n[l]++, o.matrix); } k.mesh.forEach((m, i) => { if (m) { m.count = n[i]; m.instanceMatrix.needsUpdate = true; } }); }
+  // (roof: the hall as built, whose columns are not seen from over it: roofs.js; where nothing has changed its level the matrices are not sent again)
+  assign(k) { const n = [0, 0, 0], open = [0, 0, 0], o = this.o, lev = [], hid = k.places.map((q) => !!this.roof && underRoof(this.roof, this.cam, q[0], q[2], q[1]));
+    k.places.forEach((q, i) => { const d = Math.hypot(q[0] - this.cam.x, q[1] + 3 - this.cam.y, q[2] - this.cam.z); let l = d < k.dist[0] ? 0 : d < k.dist[1] ? 1 : 2; while (l < 2 && !k.mesh[l]) l++; lev[i] = l; });
+    const sign = lev.join('') + hid.map(Number).join('') + k.mesh.map((m) => (m ? m.id : 0)).join(); if (sign === k.sign) { k.mesh.forEach((m) => m?.userData.eye?.copy(this.eye)); return; } k.sign = sign;
+    for (const h of [false, true]) k.places.forEach((q, i) => { if (hid[i] !== h) return; const l = lev[i], m = k.mesh[l], [u, y, v, a, s = 1] = q; if (!m) return; if (q.m) m.setMatrixAt(n[l]++, q.m); else { o.position.set(u, y, v); o.rotation.set(0, a, 0); o.scale.setScalar(s); o.updateMatrix(); m.setMatrixAt(n[l]++, o.matrix); } if (!h) open[l]++; });
+    k.mesh.forEach((m, i) => { if (!m) return; if (this.roof) laid(m, n[i], open[i], this.eye); else m.count = n[i]; m.instanceMatrix.needsUpdate = true; }); }
 }
 const LOW = new Set(['9,0', '8,0', '9,1', '5,1', '9,2', '4,2', '8,3', '4,3', '2,3', '1,3', '0,3', '9,4', '8,4', '7,4', '6,4', '3,4', '1,4', '9,5', '5,5', '2,5', '2,7', '9,8', '6,8', '5,8', '0,8', '6,9']);   // "column,row" lost to their beds in the 1930s plan
 // as built: the capitals' leaves and scrolls and the beasts painted (column-paint.js)
 const painted = (m, unit = 0.9, tag = 'hh') => columnPaint(m, { cx: HC.cx, cz: HC.cz, y: yF, centre: `if (q.y > -37.0) { ${gridAt(G, 0.5, G, 0.5)} } else { ${gridAt(G, 0.5, G, 0)} cc.y = q.y < ${(-HC.nw - 1.5 * G).toFixed(3)} ? ${(-HC.nw - 2 * G).toFixed(3)} : ${(-HC.nw - G).toFixed(3)}; }`, bands: capitalBands({ ...COL, unit }), tag });
 export function hundredColumns(era = 'today') {
-  const C = era === 'complete', { site, g } = hallGroup('hundred-columns'), L = new Levels(g), mat = C ? painted(HALL.stone({ fresh: C, coat: true, seed: 4.1 })) : HALL.stone({ fresh: C, seed: 4.1, tint: [1.02, 0.99, 0.945] }), ghost = new SB(), solid = [];
+  const C = era === 'complete', { site, g } = hallGroup('hundred-columns'), L = new Levels(g), mat = C ? painted(HALL.stone({ fresh: C, coat: true, seed: 4.1 })) : HALL.stone({ fresh: C, seed: 4.1, tint: [1.02, 0.99, 0.945] }), ghost = new SB(), solid = []; if (C) L.roof = { ix: HC.h, iz: HC.h, top: yF + 12.75, roof: yF + HC.roof };
   const shade = (u, v, r, h) => { for (const [a, b] of [[r, r * 0.7], [r * 0.7, r]]) ghost.box(u - a * 0.92, u + a * 0.92, yF, yF + h - 0.14, v - b * 0.92, v + b * 0.92, { skip: '-y' }); };
   if (C) {
     const P = COLS.map(([u, v]) => [u, yF - 0.02, v, 0]); L.add(['near', 'mid', 'far'].map((l) => columnGeo(l, { whole: true })), mat, P, [11, 42], 'hundred-col');

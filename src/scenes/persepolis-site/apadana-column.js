@@ -20,7 +20,8 @@ import { brokenStone } from './broken-stone.js';
 import { apaMaterial } from './apadana-stone.js';
 import { BLUE, RED, capitalBands, columnPaint } from './column-paint.js';
 import { sculpt } from './gate-sculpt.js';
-import { bullUnit, griffinUnit, UNIT_BOUNDS } from './apadana-capital.js';
+import { laid, underRoof } from './roofs.js';
+import { bullUnit, griffinUnit, SADDLE, UNIT_BOUNDS } from './apadana-capital.js';
 import { whole } from './slices.js';
 
 // ------------------------------------------------------------------ geometry
@@ -367,23 +368,26 @@ function completeColumns() {
   }
   // the level of each column, once a frame from the camera's place (cheap: 72 distances)
   const cam = new Vector3(), last = new Vector3(1e9, 0, 0);
-  let dirty = true;
+  let dirty = true; const world = new Vector3(1e9, 0, 0);
+  // the hall's own columns, seen from over the roof (roofs.js)
+  const hides = (g, c, yOff) => g.kind === 'hall' && underRoof({ cx: APA.cx, cz: APA.cz, ix: APA.half, iz: APA.half, top: 2.6 + 10.6, roof: ROOF }, cam, c.tx, c.tz, c.y + yOff), ROOF = floorY(2.5 * APA.step) + UNIT_Y('hall') + SADDLE + 2.5;
   const assign = (g, yOff = 0) => {
     const n = g.meshes.map(() => 0);
-    for (const c of g.list) {
+    const hid = g.list.map((c) => hides(g, c, yOff)), order = [...g.list.filter((c, i) => !hid[i]), ...g.list.filter((c, i) => hid[i])], shown = hid.filter((h) => !h).length, open = n.slice();
+    for (const [i, c] of order.entries()) {
       const d = Math.hypot(c.tx - cam.x, c.y + (yOff ? yOff + 1 : 9) - cam.y, c.tz - cam.z);
       let k = 0; while (k < g.dist.length - 1 && d > g.dist[k]) k++;
       while (k < g.meshes.length - 1 && !g.meshes[k]) k++;
       const im = g.meshes[k]; if (!im) continue;
-      o.position.set(c.tx, c.y + yOff, c.tz); o.rotation.set(0, c.rot, 0); o.updateMatrix(); im.setMatrixAt(n[k]++, o.matrix);
+      o.position.set(c.tx, c.y + yOff, c.tz); o.rotation.set(0, c.rot, 0); o.updateMatrix(); im.setMatrixAt(n[k]++, o.matrix); if (i < shown) open[k]++;
     }
-    g.meshes.forEach((im, k) => { if (im) { im.count = n[k]; im.instanceMatrix.needsUpdate = true; } });
+    g.meshes.forEach((im, k) => { if (im) { laid(im, n[k], open[k], world); im.instanceMatrix.needsUpdate = true; } });
   };
   const tick = new Mesh(new BufferGeometry().setAttribute('position', new Float32BufferAttribute([0, 0, 0, 0, 0, 0, 0, 0, 0], 3)), new MeshBasicMaterial({ visible: true, colorWrite: false, depthWrite: false }));
   tick.frustumCulled = false; tick.name = 'apadana-columns-lod';
   tick.onBeforeRender = (renderer, scene, camera) => {
     site.updateWorldMatrix(true, false);
-    cam.setFromMatrixPosition(camera.matrixWorld); site.worldToLocal(cam);
+    world.setFromMatrixPosition(camera.matrixWorld); cam.copy(world); site.worldToLocal(cam);
     if (!dirty && cam.distanceToSquared(last) < 1) return;
     // the shadow map is drawn again only when a unit's geometry lands (every column casts in every level alike)
     if (dirty) renderer.shadowMap.needsUpdate = true;

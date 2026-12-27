@@ -77,6 +77,7 @@ export function looseGround(roots) {
     if (!looked) { looked = true; for (const o0 of roots) o0?.traverse((o) => { if (!o.isMesh || o.isInstancedMesh || !o.geometry?.attributes.position) return; const k = ZONES.findIndex(([t]) => (typeof t === 'function' ? t(o) : t.test(o.name))); if (k >= 0) found.push({ o, k }); }); for (const f of found) near.push({ k: f.k, b: new Box3().setFromObject(f.o) }); return; }
     if (near.length && ++beat % 10 === 0) { const q = near.findIndex((n) => sets[n.k] || n.b.distanceToPoint(eye) < SOON); if (q >= 0) kit(near.splice(q, 1)[0].k); }   // (a ground's stones and grass, empty, when one is on the way there: their shaders are made before they are seen)
     if (found.length) { ready.push(sort(found.shift())); if (!found.length) cells.clear(); return; }
+    const up = cam.near > 2.2; if (up !== !group.visible) { group.visible = !up; last = null; } if (up) return;   // (more than about 75 m up, by the near plane the flight sets: a patch of straws under a pixel or two that went along with the visitor)
     if (last && last.distanceToSquared(eye) < 2.2 && lastN === 1) return; lastN = lay() ? 1 : 0; last = (last || new Vector3()).copy(eye); };
   group.userData = { tick, noCollide: true, zones: ready }; return group;
 }

@@ -27,9 +27,10 @@ export function calm(scene, roots) {
     if (!p.moves && p.due <= 0) { const was = p.o.children.length ? sum(p.o) : 0; p.o.updateMatrixWorld.call(p.o, (p.due = 1, true)); if (was && Math.abs(sum(p.o) - was) > 1e-6 * (1 + Math.abs(was))) { p.moves = true; p.tree = null; state.moving.push(p.o.name); } } };
   const sum = (o) => { let t = 0, k = 1; o.traverse((c) => { const e = c.matrixWorld.elements; k = (k * 1.37) % 7; t += k * (e[12] + e[13] * 1.7 + e[14] * 2.3 + e[0] + e[2] * 1.3 + e[5]); }); return t; };
   const before = scene.onBeforeRender, after = scene.onAfterRender;
-  scene.onBeforeRender = function (renderer, sc, camera, rt) { before.call(this, renderer, sc, camera, rt); if (!state.on) return; if (!rt) round(); if (rt || !camera.isPerspectiveCamera || renderer.shadowMap.needsUpdate || renderer.shadowMap.autoUpdate) return;
+  scene.onBeforeRender = function (renderer, sc, camera, rt) { before.call(this, renderer, sc, camera, rt); if (!state.on) return; if (!rt) round(); if (rt || !camera.isPerspectiveCamera || (renderer.shadowMap.needsUpdate && !sc.userData.split) || renderer.shadowMap.autoUpdate) return;
     sight.setFromProjectionMatrix(M.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)); until = performance.now() + 4; for (const p of parts) if (p.tree) pass(p.tree); state.hidden = hid.length; };
-  scene.onAfterRender = function (...a) { for (const o of hid) o.visible = true; hid.length = 0; after.apply(this, a); };
+  const back = () => { for (const o of hid) o.visible = true; hid.length = 0; }; (scene.userData.back ||= []).push(back);   // (also between the picture's list and the shadows: roofs.js)
+  scene.onAfterRender = function (...a) { back(); after.apply(this, a); };
   return state;
 }
 // the solids of the walk without the signs of the texts: they lie flat in walls that are there already, and come while one walks; each one that came had the whole walking ground read again (a minute of work on a phone)

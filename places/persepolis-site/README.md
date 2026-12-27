@@ -133,6 +133,8 @@ Same picture, less to carry (26 Dec 2026; numbers in NOTES.md, "Weight on a phon
 - **Sun pictures** (`sun-picture.js`): depth only on every device; on phones 16 bits, the three places nearest the visitor whole, the others half as wide.
 - **Shapes** (`lean-shapes.js`, every device): a corner that repeats is kept once, bit for bit; normals in 16 bits on phones.
 - **Out of view is not drawn** (`tiles.js`, phones; `?tiles=0`): whole-site shapes (plain, pines, hedges, footings) in tiles on the same numbers.
+- **From high above** (27 Dec 2026; numbers in NOTES.md, "From high above"; ceiling 300 m over the plain): columns and beasts under a closed roof are not drawn for an eye over it (`roofs.js`, every device; the rule is exact: they could be seen through a doorway only, and where the line of sight leaves the hall above the doors they are left out);
+  a frame that draws the shadows anew no longer draws the picture itself in full (`wholeForShadows()` there); on phones a lighter shape is taken once its cell is under one point of the page instead of half a point (`far.js`, by the near plane the flight sets, so never on foot), and light shapes nobody looks at are let go over 60 MB; more than 75 m up no loose stones are laid.
 - **Change of state** opens the page anew on a phone; the visitor's place is waited for as after a jump, in longer pieces (150 ms) while the loading page covers all, and the rest is made once one stands there.
 - **A guard** in `persepolis-site.js` (`scene.onBeforeRender`) turns the depth test on before every drawing, because the speed test in `src/fit` leaves it off; it can go once that is mended there.
 - **What stands still is left alone** (`calm.js`, every device): places kept, groups out of view passed over whole; the texts' signs are no solids, so a text that arrives no longer has the walk's ground read again.
@@ -181,6 +183,8 @@ From the build logs (`?debug=1`):
 - Per part, alone, 1280 × 800 at device pixel ratio 2: ground 7.4 ms, front 1.4, stair 1.0, trees 1.0, columns 0.9,
   gate 0.7, others ≤ 0.5 (20 Dec 2026).
 - First load (local): 2.1-2.2 s to the view; the relief meshes arrive ~4.5 s later from background workers.
+
+- From high above at phone size, processor at a quarter: 33 to 60 pictures a second at the 300 m ceiling, 0.83 to 1.0 million triangles (27 Dec 2026; table in NOTES.md, "From high above").
 
 ## History of the place
 Persepolis (Persian Takht-e Jamshid, "Throne of Jamshid", after the mythical king it was later credited to) was

@@ -2,8 +2,9 @@
 // a capital of drooping and rising leaves and scrolls under double man-bulls (the report's 1:50 drawing; the total height is not given there: 10 m to the beams is this model's choice).
 // The man-bulls: the 1953 report, p. 111 (the hall's four and the great porticoes' four "were alike"); the courtyard porches' small columns keep plain bulls, for no source names theirs. Today only the bases, broken, a capital's lump and a drum.
 import { capitalBands, columnPaint } from './column-paint.js';
-import { CylinderGeometry, InstancedMesh, Mesh, MeshBasicMaterial, Object3D, Float32BufferAttribute, LOD, Group } from 'three';
+import { CylinderGeometry, InstancedMesh, Mesh, MeshBasicMaterial, Object3D, Float32BufferAttribute, LOD, Group, Vector3 } from 'three';
 import { COLS, PORCH, TP, tripylonGroup, yF } from './tripylon-plan.js';
+import { underRoof } from './roofs.js';
 import { SB } from './tachara-geo.js';
 import { stone, casts, hook } from './tripylon-stone.js';
 import { COL as HCOL, columnGeo as hundredColumn } from './hundred-column.js';
@@ -35,15 +36,16 @@ export function tripylonColumns(era = 'today') {
       for (const [e, o] of [[0, -1], [1, 1]]) if (!up || e) b.grid((s, q) => { const a = s * Math.PI * 2, t = 0.004 + 0.996 * q; return [Math.cos(a) * (R0 - 0.01) * t, l * e + e * br(a) * t, Math.sin(a) * (R0 - 0.01) * t]; }, 32, 3, [0, o, 0], 0.6, 1.6); } b.at((x, y, z) => [x, y, z]);
     const m = new Mesh(b.build(), mat); casts(m); g.add(m); hook(list[0]); return site;
   }
-  const P = [...COLS.map(([u, v]) => [u, v, 1, 1]), ...PORCH.map(([u, v]) => [u, v, 0.6, 5.1 / TP.beam])];
+  const C4 = COLS.filter((c) => c[2] !== 'hall').concat(COLS.filter((c) => c[2] === 'hall')).map(([u, v]) => [u, v, 1, 1]), PO = PORCH.map(([u, v]) => [u, v, 0.6, 5.1 / TP.beam]), P = [...PO, ...C4];   // (the hall's own four last: from over the roof they are not drawn, roofs.js)
+  const eye = new Vector3(), H = { ix: 7.73, iz: 7.77, top: yF + 6.72, roof: yF + TP.roof }, roofed = (m, foot) => { const hall = C4.slice(-4); m.userData.roof = (e) => { eye.copy(e); g.worldToLocal(eye); return hall.every(([u, v]) => underRoof(H, eye, u, v, foot)) ? m.instanceMatrix.count - 4 : m.instanceMatrix.count; }; return m; };
   // the beams run east-west, so the beasts look north and south, the beam between their necks
   const put = (geo, dy, s, name, Q = P, mt = mat) => { const m = new InstancedMesh(geo, mt, Q.length); o.rotation.set(0, Math.PI / 2, 0); Q.forEach(([u, v, kx, ky], i) => { o.position.set(u, yF - 0.01 + dy * ky, v); o.scale.set(s * kx, s * ky, s * kx); o.updateMatrix(); m.setMatrixAt(i, o.matrix); }); m.name = name; m.computeBoundingSphere(); g.add(m); return m; };
   const lod = new LOD(), A = new Group(), M = new Group(), B = new Group(), near = put(columnGeo('near', { whole: true }), 0, 1, 'tripylon-shafts'), mid = put(columnGeo('mid', { whole: true }), 0, 1, 'tripylon-shafts-mid'), fa = put(columnGeo('far', { whole: true }), 0, 1, 'tripylon-shafts-far');
-  A.add(near); M.add(mid); B.add(fa); lod.addLevel(A, 0); lod.addLevel(M, 32); lod.addLevel(B, 85); for (const q of [near, mid, fa]) q.userData.noCollide = true; g.add(lod); for (const q of [near, mid, fa]) hook(q);
+  A.add(near); M.add(mid); B.add(fa); lod.addLevel(A, 0); lod.addLevel(M, 32); lod.addLevel(B, 85); for (const q of [near, mid, fa]) q.userData.noCollide = true; g.add(lod); for (const q of [near, mid, fa]) { hook(q); roofed(q, yF); }
   { const q = put(new CylinderGeometry(0.62, 0.75, 3, 16).translate(0, 1.5, 0), 0, 1, 'tripylon-columns-solid'); q.material = new MeshBasicMaterial({ visible: false }); }   // the walk's own copy, whatever level is drawn
   { const c = new SB(); for (const [u, v, kx, ky] of P) { const f = (COL.foot + PL) * ky; for (const [a, d] of [[0.48, 0.3], [0.3, 0.48]]) c.box(u - a * kx, u + a * kx, yF, yF + f, v - d * kx, v + d * kx, { skip: '-y' }); c.box(u - 0.34 * kx, u + 0.34 * kx, yF + f, yF + TP.beam * ky, v - 1.05 * kx, v + 1.05 * kx, {}); } const q = new Mesh(c.build(), mat); q.visible = false; q.userData.noCollide = true; casts(q); g.add(q); }   // unseen: for the sun shadow
-  const beasts = (prims, bounds, cell, name, Q, mt) => sculpt({ prims, cell, bounds, noise: 0 }).then((geo) => { const n = geo.attributes.position.count, s = new Float32Array(n * 2); for (let i = 0; i < n; i++) s[i * 2] = 0.4; geo.setAttribute('aS', new Float32BufferAttribute(s, 2)); const m = put(geo, COL.foot + PL, UNIT, name, Q, mt); m.userData.noCollide = true; });
-  site.userData.ready = Promise.all([beasts(manBullUnit(), MAN_BOUNDS, 0.04, 'tripylon-manbulls', P.slice(0, COLS.length), paint(0.33, 'tm')), beasts(bullUnit(), UNIT_BOUNDS, 0.07, 'tripylon-bulls', P.slice(COLS.length))]);
+  const beasts = (prims, bounds, cell, name, Q, mt) => sculpt({ prims, cell, bounds, noise: 0 }).then((geo) => { const n = geo.attributes.position.count, s = new Float32Array(n * 2); for (let i = 0; i < n; i++) s[i * 2] = 0.4; geo.setAttribute('aS', new Float32BufferAttribute(s, 2)); const m = put(geo, COL.foot + PL, UNIT, name, Q, mt); m.userData.noCollide = true; if (Q.length === C4.length) roofed(m, yF + COL.foot + PL); });
+  site.userData.ready = Promise.all([beasts(manBullUnit(), MAN_BOUNDS, 0.04, 'tripylon-manbulls', C4, paint(0.33, 'tm')), beasts(bullUnit(), UNIT_BOUNDS, 0.07, 'tripylon-bulls', PO)]);
   return site;
 }
 export const meta = {

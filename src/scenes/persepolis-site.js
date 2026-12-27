@@ -43,6 +43,7 @@ import { leanShapes, holdShapes } from './persepolis-site/lean-shapes.js';
 import { partPieces, FIRST, now as making } from './persepolis-site/slices.js';
 import { unitsOf, hanger, NEAR } from './persepolis-site/units.js';
 import { leanAway } from './persepolis-site/lean-away.js';
+import { wholeForShadows } from './persepolis-site/roofs.js';
 import { calm, noSigns } from './persepolis-site/calm.js';
 import { tiles } from './persepolis-site/tiles.js';
 import { seatRocks } from './persepolis-site/rock-seat.js';
@@ -153,7 +154,7 @@ function* build(ctx) {   // (pauses between its parts, so that the other era can
   }
 
   // ------------------------------------------------------------------ light: the real sun (or moon) of the hour, with shadows over the front (sunlight.js)
-  yield; const light = siteLight(ctx, toSite(28, -3, 48));   // (its shadows hold the plaza, the whole west front, the gate and the Apadana at every hour; the rest has its own: sun-picture.js)
+  yield; const light = siteLight(ctx, toSite(28, -3, 48));   if (!VIEW) wholeForShadows(scene, ctx.lights.key);   // (its shadows hold the plaza, the whole west front, the gate and the Apadana at every hour; the rest has its own: sun-picture.js)
 
   // ------------------------------------------------------------------ the floodlights at night (terrace frame)
   // as lv-night-10250 shows the front: floodlights in the ground close to the wall foot, wide beams thrown up the
@@ -315,7 +316,7 @@ function* build(ctx) {   // (pauses between its parts, so that the other era can
       arriving: (at, level) => { if (!job) return null; if (onPlaza(...at)) { stepping = performance.now(); return null; } const need = U.need(at, level); if (based && !need.length) { relay(true); return null; } return new Promise((ok) => { waits.push({ at, need, ok }); }); }, arriveMax: 120,
       levels: shells,
       posts: MASTS.map(([x, z]) => { const p = toSite(x, 0, z); return [p.x, p.z, 0.25]; }),
-      fly: { maxY: ST.yPlain + 135, up: 18 },
+      fly: { maxY: ST.yPlain + 300, up: 18 },
       debug: q.get('debug') === '1',
     }),
   };

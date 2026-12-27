@@ -55,9 +55,10 @@ export function tiles(scene) {
   state.add = function* (roots) { const todo = []; for (const r of roots) r?.traverse((m) => { if (m.isMesh && !/flame|fire|people|smoke/i.test(m.name)) todo.push(m); });
     for (const m of todo) { const t = performance.now(), e = part(m); if (e) { e.G.visible = false; e.G.matrixAutoUpdate = e.G.matrixWorldAutoUpdate = false; all.add(e.G); list.push(e); state.bytes += e.bytes; quit(e); } if (performance.now() - t > 1) yield; } };
   scene.add(all); all.visible = false; const before = scene.onBeforeRender, after = scene.onAfterRender, top = (o) => { for (let p = o.parent; p; p = p.parent) if (!p.visible) return false; return true; };
-  scene.onBeforeRender = function (renderer, sc, camera, rt) { before.call(this, renderer, sc, camera, rt); if (!state.on || rt || !camera.isPerspectiveCamera || renderer.shadowMap.needsUpdate || renderer.shadowMap.autoUpdate) return; all.visible = true;
+  scene.onBeforeRender = function (renderer, sc, camera, rt) { before.call(this, renderer, sc, camera, rt); if (!state.on || rt || !camera.isPerspectiveCamera || (renderer.shadowMap.needsUpdate && !sc.userData.split) || renderer.shadowMap.autoUpdate) return; all.visible = true;
     for (const e of list) { const m = e.m; if (!m.visible || m.geometry !== e.g || (m.isInstancedMesh && (m.count !== e.n || m.instanceMatrix.version !== e.ver || m.instanceColor !== e.col)) || !top(m)) continue; m.visible = false; e.G.visible = true; for (const t of e.G.children) t.material = m.material; shown.push(e); } };
-  scene.onAfterRender = function (...a) { for (const e of shown) { e.m.visible = true; e.G.visible = false; } shown.length = 0; all.visible = false; after.apply(this, a); };
+  const back = () => { for (const e of shown) { e.m.visible = true; e.G.visible = false; } shown.length = 0; all.visible = false; }; (scene.userData.back ||= []).push(back);   // (also between the picture's list and the shadows: roofs.js)
+  scene.onAfterRender = function (...a) { back(); after.apply(this, a); };
   return state;
 }
 export const meta = {

@@ -930,3 +930,23 @@ Like for like (whole place made, the same twelve jumps, live and new): today pic
 **A page that stood still for good** (found and mended 27 Dec 2026; round one had it too): the sheets of two reliefs came from the worker together; the second was known to the card already (sent blank), waited in the line of `feed()` (`ahead.js`), and `sheetTick()` (`sheet-size.js`) let its numbers go as those of a sheet far off; `pour()` then read a null, and one throw ends the picture loop. Now the line keeps the numbers it was given, and a sheet that stands in it is left alone.
 
 Still heavy: the page's own number arrays, 1.2 to 1.45 GB over 20 minutes of walking (up to 1.76 GB as built, still rising slowly). By holder, today, 1,047 MB: relief sheets' numbers about 220, a sheet's working arrays 109, light near by about 150, the walk's grids 135 (shared code), shapes 300. The first three were taken up afterwards; the sum was not measured again.
+
+## From high above
+Measured 27 Dec 2026 (phone size, processor at a quarter, whole place made, over the palaces, 22 Dec 12:00; the live build of that day and the new one).
+
+| Height over the plain | State | Pictures a second still / turning / moving: live | new | Triangles still: live | new |
+|---|---|---|---|---|---|
+| 40 m | today | 58 / 46 / 37 | 43 / 46 / 37 | 1.34 M | 1.38 M |
+| 40 m | as built | 32 / 27 / 29 | 35 / 24 / 29 | 2.52 M | 2.05 M |
+| 120 m | today | 46 / 49 / 43 | 42 / 45 / 50 | 1.24 M | 1.09 M |
+| 120 m | as built | 36 / 34 / 32 | 37 / 34 / 39 | 1.79 M | 1.03 M |
+| 300 m (the new ceiling) | today | - | 60 / 52 / 55 | - | 0.97 M |
+| 300 m | as built | - | 39 / 33 / 34 | - | 0.83 M |
+
+One run each on a computer shared with other work: the triangles are firm, the pictures a second good to about a quarter. Zooming in to the ground and out: 34 to 55 pictures a second, longest stop 0.1 s.
+
+- **Night (22:00) and after rain**, the new build: as built by night 25 pictures a second at 120 m and 39 at 300 m still, 25 and 36 turning, 36 and 46 moving, longest stop 0.35 s (0.93 s once on the way up). After rain, today, 120 m, live and new in turn: 28 and 21 still, 14 and 16 turning, 31 and 49 moving, longest stop 0.9 and 0.8 s.
+- **What the triangles were** (135 m, as built, 1.83 M): columns and beasts of the Hundred Columns 420,000 (nearly all under its closed roof) and of the Apadana 390,000 (half of them); the reliefs of the Tripylon's stair 182,000; its columns 84,000; land 75,000.
+- **Single pictures of 3 to 9 million triangles:** whenever the sun's shadows were drawn anew, the picture itself was drawn in full as well. Now only the shadows are; single pictures still reach 2 to 6 million (the site's shadow map and the palaces' sun pictures; not parted by cause).
+- **What holds the ceiling at 300 m** (it was 135): looked at from 120, 250, 400 and 700 m, straight down and to every side, both states. Higher up the drawn rock bands of Kuh-e Rahmat read as contour lines, and south of the fields the plain is one bare brown. The palaces, their roofs, the fields and the tombs' hill hold at 700 m too.
+- **Slits:** the land's 30 m grid and the 500 m grid beyond it did not meet along the 3 km square; the sky showed through in the mountain's back and at the plain's edge, at the old ceiling already. A curtain between the two edges shut them but stood on the skyline as a striped wall tens of metres high (the two edges differ that much in the mountain), so the first ring of the coarse grid is sewn to the fine one's corners instead, in strips of 30 m.

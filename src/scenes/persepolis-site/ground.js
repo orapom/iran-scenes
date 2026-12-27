@@ -400,12 +400,17 @@ export const ground = whole(function* ground(complete = false) {
   // the plain beyond, out to the ranges 15 km off: 500 m grid, round the 3 km square
   {
     const S = 500, E = 15000, E0 = 3000, g = new GB([['color', 3]]), t = new (near.position.constructor)();
-    const H = (x, z) => { toTerrace(x, 0, z, t); return landH(t.x, t.z) - 2; }, Cc = (x, z, h) => { toTerrace(x, 0, z, t); return landColor(t.x, t.z, h); };
+    const H = (x, z) => { toTerrace(x, 0, z, t); return landH(t.x, t.z) - 2; }, F = (x, z) => { toTerrace(x, 0, z, t); return landH(t.x, t.z, complete); }, Cc = (x, z, h) => { toTerrace(x, 0, z, t); return landColor(t.x, t.z, h); };
     for (let x = -E; x < E; x += S) for (let z = -E; z < E; z += S) {
       if (x >= -E0 && x + S <= E0 && z >= -E0 && z + S <= E0) continue;
-      const p = (xx, zz) => [xx, H(xx, zz), zz], c = (xx, zz) => ({ color: Cc(xx, zz, H(xx, zz)) });
+      if ((x >= -E0 && x + S <= E0) !== (z >= -E0 && z + S <= E0) && x + S >= -E0 && x <= E0 && z + S >= -E0 && z <= E0) continue;   // (the ring along the square's sides: sewn on, below)
+      const h = (xx, zz) => (Math.abs(xx) === E0 && Math.abs(zz) === E0 ? F(xx, zz) : H(xx, zz)), p = (xx, zz) => [xx, h(xx, zz), zz], c = (xx, zz) => ({ color: Cc(xx, zz, h(xx, zz)) });
       g.quad(p(x, z + S), p(x + S, z + S), p(x + S, z), p(x, z), null, c(x, z + S), c(x + S, z + S), c(x + S, z), c(x, z));
     }
+    // the first ring round the square, sewn to the 30 m grid's own edge in strips 30 m wide: with corners of their own (30 m and 500 m) the two grids left slits, and from high up the sky showed through them in the mountain's back and at the plain's edge (27 Dec 2026)
+    const D = 30, outer = (f, q) => { const a = Math.min(E0 - S, Math.floor(q / S) * S), k = (q - a) / S; return f(a) * (1 - k) + f(a + S) * k; };
+    for (const alongX of [false, true]) for (const e of [-E0, E0]) { yield; const o = e + Math.sign(e) * S, at = (q, w) => (alongX ? [q, w] : [w, q]), v = (q, w) => { const [x, z] = at(q, w), y = w === e ? F(x, z) : outer((a) => H(...at(a, w)), q); return [[x, y, z], { color: Cc(x, z, y) }]; };
+      for (let q = -E0; q < E0; q += D) { const lo = Math.min(e, o), hi = Math.max(e, o), [A, B, C, G] = alongX ? [v(q, hi), v(q + D, hi), v(q + D, lo), v(q, lo)] : [v(q + D, lo), v(q + D, hi), v(q, hi), v(q, lo)]; g.quad(A[0], B[0], C[0], G[0], null, A[1], B[1], C[1], G[1]); } }
     yield; const geo = g.build(); yield; smoothNormals(geo); yield;
     out.add(new Mesh(geo, soil));
   }
