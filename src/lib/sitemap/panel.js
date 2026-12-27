@@ -47,7 +47,7 @@ export function sitemapPanel(container, mapData, { getView = () => null, button 
       loading = Promise.all([import('./view3d.js'), import('./guide3d.js'), import('./labels.js'), import('./input.js')]).then(([a, b, c, d]) => {
         loading = null; if (my !== seq || state === 'closed' || drawing() !== '3d') return;
         const v = a.view3d(M, viewEl, { theme: theme(), still }); v.guide = b.guide(v); v.labels = c.labels(v, viewEl); v.onlost = () => { no3d = true; draw(); shape(); };
-        v.input = d.input(v, v.canvas, { full: () => state === 'full', onGrow: () => open('full'), onHover: hover, onPick: (i, x, y, why, how) => { if (i >= 0) pick(i, why, how, x, y); else unpick(); } });
+        v.input = d.input(v, v.canvas, { full: () => state === 'full', onGrow: () => open('full'), onHover: hover, onTouch: soon, onPick: (i, x, y, why, how) => { if (i >= 0) pick(i, why, how, x, y); else unpick(); } });
         deep = v; paintTheme(); if (goal?.way) v.guide.route(goal.way, goal.f); shape(true); wake();
       }).catch((e) => { loading = null; if (my !== seq) return; console.info('site map: flat map instead of 3D:', e.message || e); no3d = true; if (state !== 'closed') { draw(); shape(); } });
     }
@@ -87,18 +87,26 @@ export function sitemapPanel(container, mapData, { getView = () => null, button 
   const cardOf = (a) => { const K = KIND[a.kind] || KIND.area, f = M.floors.filter((q) => a.floors.includes(q.id)); return `<b lang="fa">${esc(a.name.fa)}</b><div class="sm-ce">${esc(a.name.en)}</div><small>${K[0]}${many && f.length < M.floors.length ? ` · ${esc(f.map((q) => q.name.fa).join('، '))}` : ''} · ${a.built === 'shell' ? T.shell : a.built ? T.built : `<span class="sm-no">${T.notBuilt}</span>`}</small><small class="sm-ce">${K[1]}${many && f.length < M.floors.length ? ` · ${esc(f.map((q) => q.name.en).join(', '))}` : ''} · ${a.built === 'shell' ? T.shellEn : a.built ? T.builtEn : `<span class="sm-no">${T.notBuiltEn}</span>`}</small><div class="sm-acts">${a.built ? `<button type="button" class="sm-b sm-go">${T.goBtn}<span class="sm-en">${T.goBtnEn}</span></button>` : ''}<button type="button" class="sm-b sm-set2">${ICON.goal}${T.setGoal}<span class="sm-en">${T.setGoalEn}</span></button></div>`; };
   function hover(i, x, y) {
     if (chosen >= 0) return; deep?.heat(i ?? -1); deep?.canvas.classList.toggle('sm-over', i >= 0); wake(); if (!(i >= 0) || x === undefined) { card.hidden = true; return; }
-    if (card.dataset.i !== String(i)) { card.innerHTML = cardOf(M.areas[i]); card.dataset.i = i; } card.classList.remove('sm-dock'); card.hidden = false; const w = card.offsetWidth, h = card.offsetHeight, W = el.clientWidth, H = el.clientHeight; card.style.transform = `translate(${Math.min(W - w - 8, x + 16 + w > W - 8 ? Math.max(8, x - w - 14) : x + 16)}px,${Math.min(H - h - 8, y + 16)}px)`;
+    if (card.dataset.i !== String(i)) { card.innerHTML = cardOf(M.areas[i]); card.dataset.i = i; clearTimeout(restT); restT = setTimeout(() => { if (!card.hidden && card.dataset.i === String(i)) soon(i); }, 350); } card.classList.remove('sm-dock'); card.hidden = false; const w = card.offsetWidth, h = card.offsetHeight, W = el.clientWidth, H = el.clientHeight; card.style.transform = `translate(${Math.min(W - w - 8, x + 16 + w > W - 8 ? Math.max(8, x - w - 14) : x + 16)}px,${Math.min(H - h - 8, y + 16)}px)`;
   }
-  function choose(i) { chosen = i; deep?.heat(i); flat?.light(i, true); card.innerHTML = cardOf(M.areas[i]); card.dataset.i = i; card.classList.add('sm-dock'); card.hidden = false; el.classList.add('sm-picked'); const g = card.querySelector('.sm-go'); if (g) g.onclick = () => go(i); card.querySelector('.sm-set2').onclick = () => { unpick(); setGoal(i); }; wake(); }
+  function choose(i) { chosen = i; soon(i); deep?.heat(i); flat?.light(i, true); card.innerHTML = cardOf(M.areas[i]); card.dataset.i = i; card.classList.add('sm-dock'); card.hidden = false; el.classList.add('sm-picked'); const g = card.querySelector('.sm-go'); if (g) g.onclick = () => go(i); card.querySelector('.sm-set2').onclick = () => { unpick(); setGoal(i); }; wake(); }
+  // a finger lies on a place, a card is open, a mouse rests on it: explore mode begins what is needed there (explore.js, expect)
+  let restT = 0; function soon(i) { const a = M.areas[i], x = getView()?.explore; if (a?.built && a.go && !a.go.fly && x?.active) x.expect?.(a.go.pos, a.go.level ?? (M.floors.some((q) => q.id === a.floors[0]) ? a.floors[0] : undefined)); }
   function unpick() { if (chosen >= 0) flat?.light(chosen, false); chosen = -1; card.hidden = true; el.classList.remove('sm-picked'); card.dataset.i = ''; deep?.heat(-1); wake(); }
   function pick(i, why, how) {
     const a = M.areas[i]; if (why === 'goal') { unpick(); setGoal(i); return; }
     if (how !== 'mouse' && how !== 'key' && chosen !== i) { unpick(); choose(i); return; } go(i);   // a finger first sees what it is
   }
+  // the full map has just been opened: the place gone to most often from here on this device, else the nearest one that is not where one stands, is begun when a second has passed
+  const WENT = `sm-went:${typeof location === 'undefined' ? '' : location.pathname}`; let guessT = 0; const went = () => { try { return JSON.parse(keep(WENT)) || {}; } catch { return {}; } };
+  function guess() {
+    if (state !== 'full' || chosen >= 0 || !me?.active) return; const w = went(); let best = -1, b = Infinity;
+    M.areas.forEach((a, i) => { if (!a.built || !a.go || a.go.fly || a.go.guess) return; const [E, N] = M.toEN(a.go.pos[0], a.go.pos[2]), d = Math.hypot(E - me.E, N - me.N), v = d < 12 ? Infinity : d - 1e5 * (w[a.id] || 0); if (v < b) { b = v; best = i; } }); if (best >= 0) soon(best);
+  }
   function go(i) {
     const a = M.areas[i]; if (!a.built) { say(`<b lang="fa">${esc(a.name.fa)}</b>: ${T.notBuilt}<span class="sm-en">${esc(a.name.en)}: ${T.notBuiltEn}</span>`); return; }
     const x = getView()?.explore; if (!x) { say(`${T.noExplore}<span class="sm-en">${T.noExploreEn}</span>`); return; }
-    const g = a.go; unpick(); x.hold = false; const jump = () => x.goto(g.pos, g.yaw ?? 0, g.pitch ?? 0, { fly: g.fly, level: g.level ?? (x.level !== undefined && M.floors.some((q) => q.id === a.floors[0]) ? a.floors[0] : undefined) });
+    const g = a.go, w = went(); w[a.id] = (w[a.id] || 0) + 1; keep(WENT, JSON.stringify(w)); unpick(); x.hold = false; const jump = () => x.goto(g.pos, g.yaw ?? 0, g.pitch ?? 0, { fly: g.fly, level: g.level ?? (x.level !== undefined && M.floors.some((q) => q.id === a.floors[0]) ? a.floors[0] : undefined) });
     if (x.state === 'on' || !x.start) jump(); else x.start().then((ok) => { if (ok) jump(); });   // (from the set view: once the walk is ready)
     if (goal?.i === i) setGoal(-1); if (state === 'full') open('mini'); say(`${T.go} <b lang="fa">${esc(a.name.fa)}</b><span class="sm-en">${esc(a.name.en)}</span>`);
   }
@@ -173,12 +181,12 @@ export function sitemapPanel(container, mapData, { getView = () => null, button 
     v?.setPace?.(s === 'full' ? 140 : 0); if (v?.explore) v.explore.hold = s === 'full';   // the scene behind the full map runs slowly, and its keys wait
     me = seen() || me; draw();
     if (s === 'full' && from !== 'full') { const inn = me?.active && M.areas.some((a) => a.built && ['room', 'hall', 'iwan', 'stair'].includes(a.kind) && a.floors.includes(me.floor.id) && within(a.P, me.E, me.N)); setFloor(drawing() === '2d' ? me?.floor || M.floors[0] : inn || (me?.active && M.floors.indexOf(me.floor) > 0) ? me.floor : null); } else if (s === 'mini') setFloor(flat ? me?.floor || M.floors[0] : null);
-    modePaint(); shape(from === 'closed'); fillList();
+    modePaint(); shape(from === 'closed'); fillList(); clearTimeout(guessT); if (s === 'full') guessT = setTimeout(guess, 1000);
     if (r0 && s === 'full' && !still && el.animate) { const r = el.getBoundingClientRect(); el.animate([{ clipPath: `inset(${r0.top - r.top}px ${r.right - r0.right}px ${r.bottom - r0.bottom}px ${Math.max(0, r0.left - r.left)}px round 20px)` }, { clipPath: 'inset(0 round 20px)' }], { duration: 460, easing: 'cubic-bezier(.2,.7,.2,1)' }); }
     wake();
   }
   function close() {
-    const v = getView(); v?.setPace?.(0); if (v?.explore) v.explore.hold = false; state = 'closed'; el.hidden = true; document.body.classList.remove('sm-open'); btn.setAttribute('aria-expanded', 'false'); btn.classList.remove('sm-on'); unpick(); clearTimeout(tipT); drop3d(); flat?.destroy(); flat = null; if (raf) cancelAnimationFrame(raf); raf = 0; if (goal) wake();
+    const v = getView(); v?.setPace?.(0); if (v?.explore) v.explore.hold = false; state = 'closed'; el.hidden = true; document.body.classList.remove('sm-open'); btn.setAttribute('aria-expanded', 'false'); btn.classList.remove('sm-on'); unpick(); clearTimeout(tipT); clearTimeout(restT); clearTimeout(guessT); drop3d(); flat?.destroy(); flat = null; if (raf) cancelAnimationFrame(raf); raf = 0; if (goal) wake();
   }
   function modePaint() { const d2 = drawing() === '2d'; modeBtn.innerHTML = d2 ? `${ICON.deep}<span class="sm-en">3D</span>` : `${ICON.flat}<span class="sm-en">2D</span>`; modeBtn.title = modeBtn.ariaLabel = d2 ? T.deep : T.flat; modeBtn.hidden = no3d; el.classList.toggle('sm-2d', d2); $('.sm-dial').hidden = d2; hnBtn.hidden = d2; const w = floorsEl.lastElementChild; if (w && many) w.hidden = d2; miniLine(); }
   function setMode(m) { mode = m; keep('sm-mode', m); unpick(); draw(); if (m === '2d' && !floor) setFloor(auto || M.floors[0]); else if (m === '3d' && state === 'full') setFloor(null); modePaint(); fillList(); shape(true); last.x = NaN; wake(); }

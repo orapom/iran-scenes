@@ -25,24 +25,24 @@ function stand(gl) {
   const texts = new Set(), parts = new WeakMap(), bin = new Set();   // shaders whose text the card has not got yet; those of each program; those to be deleted once it has
   const compile = (h) => { if (texts.delete(h)) own.compileShader.call(gl, h); if (bin.delete(h)) own.deleteShader.call(gl, h); };
   function link(p) {
-    queue.delete(p); wanted.delete(p); for (const h of parts.get(p) || []) compile(h); own.linkProgram.call(gl, p); if (all) { batch.add(p); return; }
+    queue.delete(p); wanted.delete(p); first.delete(p); for (const h of parts.get(p) || []) compile(h); own.linkProgram.call(gl, p); if (all) { batch.add(p); return; }
     const f = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); gl.flush(); if (f) { if (!making.size) began = performance.now(); making.set(p, f); }
   }
   const passed = (p) => { const f = making.get(p); if (!f) return true; if (!gl.isContextLost() && gl.getSyncParameter(f, gl.SYNC_STATUS) !== gl.SIGNALED) return false; gl.deleteSync(f); making.delete(p); if (!making.size) { over = performance.now(); took = over - began; } if (!all && !gl.isContextLost()) known(p); return true; };
-  const wanted = new Set(), rest = () => performance.now() < over + (walks && !asked && !wanted.size ? WALK : Math.min(250, took));   // is the card still to have its time for the pictures?
+  const wanted = new Set(), first = new Set(), rest = () => performance.now() < over + (walks && !asked && !wanted.size && !first.size ? WALK : Math.min(250, took));   // is the card still to have its time for the pictures?
   let last = -1e9, gap = 0;   // when somebody last asked for calm, and how long that took to come round
   const pause = () => Math.min(1500, Math.max(250, gap * 1.5));   // (one who comes round once in 300-600 ms, at 2-4 pictures a second, missed a quarter of a second each time, gave up after 3 s and read in the middle of a shader: 4 s in one stop, a real phone, 27 Dec 2026)
   const holds = () => performance.now() < Math.min(hold, over + pause());   // whoever reads has the card for a quarter of a second after each shader, then the next one is begun: asked again and again (the floors), the shaders came a third slower
   const known = (p) => { own.getProgramParameter.call(gl, p, gl.ACTIVE_UNIFORMS); };
   // the next ones are begun as those before are done, whether somebody asks or not
-  function on() { timer = 0; for (const p of [...making.keys()]) passed(p); if (gl.isContextLost()) { queue.clear(); texts.clear(); bin.clear(); return; } for (const p of [...wanted].filter((q) => queue.has(q)).concat([...queue])) { if (!queue.has(p)) continue; if (!all && (making.size || holds() || !hurry && rest())) break; link(p); } if (queue.size) timer = setTimeout(on, 4); }
+  function on() { timer = 0; for (const p of [...making.keys()]) passed(p); if (gl.isContextLost()) { queue.clear(); texts.clear(); bin.clear(); return; } for (const p of [...first, ...wanted].filter((q) => queue.has(q)).concat([...queue])) { if (!queue.has(p)) continue; if (!all && (making.size || holds() || !hurry && rest())) break; link(p); } if (queue.size) timer = setTimeout(on, 4); }
   function together() {
     if (!batch.size) return true; if (!end) { end = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); gl.flush(); if (end) return false; }
     if (end && !gl.isContextLost() && gl.getSyncParameter(end, gl.SYNC_STATUS) !== gl.SIGNALED) return false; if (end) gl.deleteSync(end); end = null; batch.clear(); return true;
   }
   const ready = (p) => (batch.has(p) ? together() : !queue.has(p) && passed(p));
   gl.linkProgram = (p) => { if (making.has(p)) { gl.deleteSync(making.get(p)); making.delete(p); } queue.add(p); if (all) { if (end) { gl.deleteSync(end); end = null; } link(p); } else if (!making.size && !holds() && (hurry || !rest())) link(p); else timer ||= setTimeout(on, 4); };
-  gl.deleteProgram = (p) => { queue.delete(p); wanted.delete(p); batch.delete(p); if (making.has(p)) { gl.deleteSync(making.get(p)); making.delete(p); } own.deleteProgram.call(gl, p); for (const h of parts.get(p) || []) if (bin.delete(h)) { texts.delete(h); own.deleteShader.call(gl, h); } parts.delete(p); };
+  gl.deleteProgram = (p) => { queue.delete(p); wanted.delete(p); first.delete(p); batch.delete(p); if (making.has(p)) { gl.deleteSync(making.get(p)); making.delete(p); } own.deleteProgram.call(gl, p); for (const h of parts.get(p) || []) if (bin.delete(h)) { texts.delete(h); own.deleteShader.call(gl, h); } parts.delete(p); };
   for (const k of NEEDS) if (own[k] && k !== 'getProgramParameter') gl[k] = function (p, ...a) { if (queue.size && queue.has(p)) link(p); return own[k].call(gl, p, ...a); };
   { const was = gl.attachShader, off = gl.detachShader; gl.attachShader = (p, h) => { was.call(gl, p, h); if (!parts.has(p)) parts.set(p, new Set()); parts.get(p).add(h); }; gl.detachShader = (p, h) => { compile(h); off.call(gl, p, h); parts.get(p)?.delete(h); }; }
   gl.compileShader = (h) => { if (!h) return own.compileShader.call(gl, h); texts.add(h); };
@@ -55,7 +55,7 @@ function stand(gl) {
     hurry(b, who = 'warm') { if (b) hasty.add(who); else hasty.delete(who); hurry = hasty.size; },   // somebody waits for shaders: no pause between two of them. Otherwise the card gets as long for the pictures as the last shader took (no picture comes while one is linked)
     // each picture: does the visitor move (then what nobody waits for is made one in WALK ms, the rest as soon as they stand), and is a part waiting to be shown (warm.js)?
     walk(b) { walks = b && PACE; }, ask(b) { asked = b; },
-    want(p) { if (queue.has(p)) wanted.add(p); },   // something in the picture is left out until it has this one: before all others (fit.js, holdBack)
+    want(p, front) { if (queue.has(p)) (front ? first : wanted).add(p); },   // (front: of the place one is on the way to, engine.js, peek: before those too) something in the picture is left out until it has this one: before all others (fit.js, holdBack)
     // somebody wants to read from the card, which waits for all that is being linked: true once nothing is; no new one is begun for the next `ms` (longer while the answer is no:
     // where a picture takes more than 60 ms the next was begun before the asker came round again, and it never grew calm)
     calm(ms = 60) { for (const p of [...making.keys()]) passed(p); const c = !making.size && !batch.size, t = performance.now(), d = t - last; last = t; gap = d < 2000 ? Math.max(d, gap * 0.7) : 0; hold = t + (c ? ms : Math.max(ms, 400, gap * 1.5)); return c; },

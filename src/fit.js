@@ -25,8 +25,8 @@ const SHARE = 14;   // ms of handing pictures over in one frame; what needs more
 class Unready extends Error {}
 export function holdBack(renderer, scene = null) {
   const gl = renderer.getContext(), par = gl.getExtension('KHR_parallel_shader_compile'), draw = renderer.renderBufferDirect, ask = gl.getProgramParameter; if (!par) return { on: false, held: 0 };
-  const wait = new Unready('not ready'), me = { on: false, held: 0, now: 0, last: 0, lack: new Set(), shade }; let may = false, dark = false;
-  gl.getProgramParameter = function (p, k) { if (may && k === gl.ACTIVE_UNIFORMS && !ask.call(gl, p, par.COMPLETION_STATUS_KHR)) { gl.__waits?.want(p); if (dark) me.lack.add(p); throw wait; } return ask.call(gl, p, k); };
+  const wait = new Unready('not ready'), me = { on: false, held: 0, now: 0, last: 0, first: false, lack: new Set(), shade }; let may = false, dark = false;
+  gl.getProgramParameter = function (p, k) { if (may && k === gl.ACTIVE_UNIFORMS && !ask.call(gl, p, par.COMPLETION_STATUS_KHR)) { gl.__waits?.want(p, me.first); if (dark) me.lack.add(p); throw wait; } return ask.call(gl, p, k); };
   renderer.renderBufferDirect = function (camera, scene, geometry, material, object, group) {
     const into = renderer.getRenderTarget(); if (me.on === true && into && shadowOf(into)) {
       may = dark = true; try { draw.call(this, camera, scene, geometry, material, object, group); } catch (e) { if (e !== wait) throw e; me.held++; renderer.setRenderTarget(into); } finally { may = dark = false; } return;

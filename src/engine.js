@@ -144,7 +144,7 @@ function* mountSteps(host, sceneDef, opts = {}) {
   let warm = null;   // ctx.warm(object): a promise, kept once a part made later has its shaders (show it then, and nothing stops)
   const own = sharedState(sceneDef.shared); own.claim();   // (shared-state.js)
   let place, made = false;
-  try { place = sceneDef.build({ soon: !!opts.soon, later, opened, shown, hurry, claim: () => own.claim(), unseen: () => (fit?.hold.on ? fit.hold.last + (warm?.needed() || 0) : null), press: () => warm?.press(), warm: (o, soon) => (warm ? warm.ahead(o, soon) : Promise.resolve()), scene, camera, col, rng, noise2, fbm, STILL, renderer, era, lights: { hemi, back, key } });
+  try { place = sceneDef.build({ soon: !!opts.soon, later, opened, shown, hurry, claim: () => own.claim(), unseen: () => (fit?.hold.on ? fit.hold.last + (warm?.needed() || 0) : null), press: () => warm?.press(), peek: (glance) => peek(glance), warm: (o, soon) => (warm ? warm.ahead(o, soon) : Promise.resolve()), scene, camera, col, rng, noise2, fbm, STILL, renderer, era, lights: { hemi, back, key } });
     if (typeof place?.next === 'function') { const it = place; for (;;) { own.claim(); const r = it.next(); if (r.done) { place = r.value; break; } yield r.value; } } made = true;
   } finally { if (!made) { own.release(); renderer.dispose(); renderer.forceContextLoss(); cv.remove(); } }
   skyDist.value = sceneSkyRadius(scene) * 0.98;   // a scene's own depth-writing sky sphere: the bodies just in front of it
@@ -382,6 +382,14 @@ function* mountSteps(host, sceneDef, opts = {}) {
     if (zoomed) camera.clearViewOffset();
     if (tell && opened()) { setTimeout(tell, 250); tell = null; }
     if (fit) { const t4 = performance.now(); if (opened(700)) fit.frame(); globalThis.__took?.('fit', performance.now() - t4); fit.size.done(performance.now() - t1); }
+  }
+
+  // The scene from where the camera stands now, small and drawn over at once by the picture itself: what it still lacks (a shader, a picture on the card) is asked for and counted; null where nothing is
+  // ever left out (a computer). Explore mode looks so at the place one is on the way to (explore.js). Shadow maps are left as they are.
+  // glance: hardly anything is drawn, only for what a scene notes of the eye as a picture is drawn (onBeforeRender)
+  function peek(glance) {
+    const h = fit?.hold; if (h?.on !== true) return null; const P = camera.projectionMatrix, w = P.elements[0], v = P.elements[5], was = h.now, m = renderer.shadowMap, need = m.needsUpdate, auto = m.autoUpdate; h.now = 0; m.needsUpdate = m.autoUpdate = false; if (glance) { P.elements[0] = P.elements[5] = 1e5; } else h.first = true;
+    try { renderer.setViewport(0, 0, W * part / 4, H * part / 4); renderer.render(scene, camera); return h.now + (warm?.needed() || 0); } finally { h.now = was; h.first = false; P.elements[0] = w; P.elements[5] = v; m.autoUpdate = auto; m.needsUpdate = m.needsUpdate || need; }
   }
 
   function painted(i) { if (!arts[i][1].ready) return; arts[i][2].needsUpdate = true; arts.splice(i, 1); }   // (a mirror may have drawn it empty)

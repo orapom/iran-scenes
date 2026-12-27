@@ -145,6 +145,7 @@ switch to their floor when clicked.
   («فقط پوسته ساخته شده · shell only») and its own line in the key, which shows only on maps that use it. `true` and `false` work as before.
 - 23 Dec 2026: on the full 3D map a name counts as its area: pointing at it lights the area, a click or tap on it goes there, dragging from it moves the map.
 
+- 28 Dec 2026: a place likely to be chosen is asked for early (`explore.expect(pos, level)`): as a finger touches it, as its card opens, as the mouse rests on it, and, a second after the full map opens, the one chosen most often or else the nearest.
 - 23 Dec 2026: floors pulled apart are framed where they are, also high up on a mountain; long floor names are cut short.
 - 23 Dec 2026: a map per era (`sitemap: (era) => ...`) and `era` on areas, paths and labels.
 - 22 Dec 2026: the 3D map: a schematic model instead of the flat drawing (which stays as the 2D view and the fallback),

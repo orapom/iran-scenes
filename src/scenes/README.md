@@ -185,16 +185,18 @@ return { camera, flock, update, applyColors,
   grid are read again in slices; the old ones serve until then; a visitor whom the new ground closes in is set beside it. Neighbouring
   floors must overlap by a body's width (0.8 m), as a stair does. Only a change of ground or bounds needs it: new solids are found by
   themselves. Make these objects anew in every `build` (two eras can be alive at once).
-- **A jump to a place still being fetched** (23 Dec 2026, `src/explore-wait.js`): give `explore` a hook `arriving: (pos, level) => promise` (pos
-  `[x, y or null, z]`, level a floor's id or null) or `{ ready: promise, fa, en }` with words of your own; return nothing for a place that is there. It is
-  asked by `goto()` (so by the site map's click), by stepping in (`start()`, `?explore=1`) and by a change of era. A jump then waits: after a
-  quarter of a second the picture is veiled behind a line that says so; when the promise is kept, the floor `ready` and its grid and the shaders are made,
-  one is there. Esc, the button or another jump give it up; after `arriveMax` seconds (20) one goes there with what there is.
-  Since 27 Dec 2026: if the FLOOR is still missing then, the wish is kept: the veil goes, a small sign says that the place is on its way, and one goes there as soon as there is a floor (at most 3 minutes; the visitor's own
-  step, Esc, the sign or another jump end it); and on a phone the veil stays until the picture there is whole (10 s at most), parts waiting hidden for `ctx.warm(part, true)` too, instead of 4 s for every shader of the scene. A promise that fails (or
-  gives `false`) leaves one where one was and says so. Stepping in and a change of era go on showing the old picture meanwhile; the
-  new era's `update()` is then called with the camera at the visitor's place, so what you build as one comes near gets built. Fetch in the hook itself
-  or in `update()`. `view.explore.waiting` is true during a jump's wait. Check for both: `node tools/check-explore-late.mjs`.
+- **A jump to a place still being fetched** (new on 27 Dec 2026; owner: nobody is to stand idle before a loading screen): give `explore` a hook `arriving: (pos, level, ahead) => promise` (pos
+  `[x, y or null, z]`, level a floor's id or null) or `{ ready: promise, fa, en }` with words of your own; return nothing for a place that is there. It is asked by `goto()` (so by the site map's
+  click), by coming down from flight, by stepping in (`start()`, `?explore=1`) and by a change of era. **Nothing ever covers the picture while one explores, and no input is refused.** The jump
+  begins at once (`src/explore-way.js`): one lifts off, flies there over what stands between, hovers some 20 m before and above the place looking at it, and comes down by oneself when the promise is
+  kept, the floor `ready`, its grid made and, on a phone, the picture *there* lacks no shader any more (`ctx.peek`: your `update()` is called now and then with the camera where one will stand, dt 0, and
+  drawn small under the real picture; so what you build as one comes near is begun early). Through a roof it is a dip to dark of half a second. Looking round works all the way; steering takes over at once
+  (more than 70 m from the place it ends the trip); Esc, the walk button, another jump or a tap on the sign end it. After a second a small sign stands at the lower edge, no more.
+  After `arriveMax` seconds (20) one goes down with what there is; if the FLOOR is missing one goes on hovering until it comes (3 minutes at most). A promise that fails (or gives `false`) is said on the
+  sign and one stays in the air, free. `ahead` is true when somebody only looks at the place on the map (a finger on it, its card open, the map just opened): begin it, but in short slices.
+  **People now see your scene while it builds**: slices of 100 ms are pictures 10 a second; 20 to 30 ms are better. Fetch in the hook itself or in `update()`. `view.explore.waiting` is true
+  until one stands there. A scene that waits for a part of its own shows the same sign instead of a veil: `import { sign } from '../explore-wait.js'` (`const S = sign(host); S.show([fa, en]); S.hide()`).
+  Checks: `node tools/check-explore-late.mjs`, `node tools/check-jump-flow.mjs <id> <base url>`.
 - **The camera in `update(t, dt, camera)`** (22 Dec 2026): while exploring it stands where the visitor is (as last drawn)
   and looks where they look, so level of detail, `near()`, shadows that follow and the like just work; before, it was
   always at the set view. In the set view and on the flight back to it, it is the set view's camera, as ever. A phone's

@@ -29,14 +29,16 @@
 // blocked(x, z, h) }`, true to the metre anywhere inside the bounds, no grid made; further `levels` may still have grids.
 // A world too large to be there all at once: a floor may arrive late (`ready: false` on it, until it is there) or change (`stale()`: its
 // ground, solids, box and grid are read again, in slices, the old ones serving meanwhile), and `arriving(pos, level)` may give a
-// promise for a place one jumps to that is still being fetched: explore-wait.js.
+// promise for a place one jumps to that is still being fetched: one is on the way there at once, hovers before it and comes down when it is ready (explore-way.js,
+// explore-wait.js). While somebody explores nothing ever covers the picture and no input is refused (owner, 27 Dec 2026).
 // A move is allowed when the ground under the body's ring rises or falls by less than `step` and nothing blocks it;
 // otherwise it slides along the wall. No head bob; gentle damping on walking and looking. Flying goes through everything (owner,
 // 23 Dec 2026): walls, roofs and hills; only the ends of the world hold it: a little beyond the bounds, `fly.maxY`, the lowest ground.
 import { Vector3, Quaternion, Euler, Matrix4, MathUtils, OrthographicCamera, WebGLRenderTarget, NearestFilter, Color, Box3, Raycaster, Sphere } from 'three';
 import { solidsOnGrid, levelOf } from './explore-solids.js';
 import { inMass } from './explore-mass.js';
-import { asked, watch, waiter } from './explore-wait.js';
+import { asked, watch, sign, dip, COMING, FAILED } from './explore-wait.js';
+import { hover as hoverAt, onward, roofOver, toward } from './explore-way.js';
 import { skyline, nearAt, shadersOf, heights, heightOf, readBack, resting } from './explore-near.js';
 
 // view.js: wrap a scene so that its build() result, if it has `explore`, gets a controller (hook.ctl)
@@ -54,7 +56,15 @@ export function withExplore(def, hook) {
     // the engine has just put the camera at the set view: while exploring, the scene's update() gets it where the visitor
     // is (level of detail, near(), shadows that follow); whatever the scene then does to it does not move the visitor
     // (`cam.userData.visitor`: true then, so that a scene leaves its framing for tall screens to the set view)
-    r.update = (t, dt, cam) => { ctl.afterPicture(); cam.userData.visitor = ctl.updateFrom === 'visitor' && ctl.state === 'on'; if (ctl.updateFrom === 'visitor') ctl.put(cam); if (up) up(t, dt, cam); ctl.update(t, dt, cam); };
+    r.update = (t, dt, cam) => { ctl.afterPicture(); if (ctl.toPeek && ctx.peek) peek(t, cam); cam.userData.visitor = ctl.updateFrom === 'visitor' && ctl.state === 'on'; if (ctl.updateFrom === 'visitor') ctl.put(cam); if (up) up(t, dt, cam); ctl.update(t, dt, cam); };
+    // the place one is on the way to, looked at from where one will stand there, before the picture of where one is: its shaders and pictures are asked for, and what still
+    // lacks one is counted (engine.js, ctx.peek); one comes down when nothing does
+    const eye = new Vector3(), turn = new Quaternion(); function peek(t, cam) {
+      const { pos, yaw, pitch, fov } = ctl.toPeek, f = cam.fov, v = cam.userData.visitor, t0 = performance.now(); eye.copy(cam.position); turn.copy(cam.quaternion); let n = null;
+      try { cam.position.copy(pos); cam.quaternion.setFromEuler(new Euler(pitch, yaw, 0, 'YXZ')); cam.fov = fov; cam.updateProjectionMatrix(); cam.updateMatrixWorld(); cam.userData.visitor = true;
+        const own = () => { if (up && ctl.updateFrom === 'visitor') up(t, 0, cam); }; own(); ctx.peek(true); own(); n = ctx.peek(); }   // (twice: some scenes note the eye as a picture is drawn, and go by it in the next update())
+      finally { cam.position.copy(eye); cam.quaternion.copy(turn); cam.fov = f; cam.updateProjectionMatrix(); cam.updateMatrixWorld(); cam.userData.visitor = v; ctl.put(cam); ctx.peek(true); ctl.peeked(n, performance.now() - t0); }
+    }
     r.exploring = () => (ctl.state !== 'on' ? 0 : ctl.moved ? 2 : 1);   // the sky (src/lib/sky.js): on foot the sun and the moon at their true places; 2: at once
     r.aloft = () => ctl.state === 'on' && ctl.fly;   // (the engine draws the shadow map less often then)
     r.resting = () => resting(ctx.renderer);   // (the engine leaves this picture out: the card is to come to the end of its work, explore-near.js)
@@ -162,7 +172,7 @@ export function explorer(ctx, cfg) {
   function drawn(G) { if (!G.raised) return G.H; const h = G.H.slice(), { at, was } = G.raised; for (let i = 0; i < at.length; i++) h[at[i]] = was[i]; return h; }
   function drawnAt(G, q) { if (!G.raised) return G.H[q]; const { at, was } = G.raised; let a = 0, b = at.length; while (a < b) { const m = (a + b) >> 1; if (at[m] < q) a = m + 1; else b = m; } return at[a] === q ? was[a] : G.H[q]; }
 
-  const soon = () => !!starting || (state === 'on' && !!wait.on);   // somebody stands waiting: before the first step, or on the way to a place not there yet
+  const soon = () => !!starting || (state === 'on' && !!trip);   // somebody stands waiting: before the first step, or on the way to a place not there yet
   function* gridSteps(L, job) {
     const t0 = performance.now(), ver = L.ver;
     if (L.terrain) { L.box = null; L.G = { ver, terrain: L.terrain, B: L.bounds, nx: 0, nz: 0, cell: 0, ms: 0, tris: 0, sig: signature(L), checked: t0 }; return; }
@@ -378,7 +388,7 @@ export function explorer(ctx, cfg) {
   // (`arriving`: a place still being fetched is waited for, as long as `arriveMax` says; asleep, the scene's update() is run for the place meanwhile)
   async function prepare(at, off, level, plain) {   // (plain: before the first picture, which asks for its own shaders all together)
     ctx.hurry?.(); const spot = at(), ask = asked(cfg, [spot.x, spot.y, spot.z], typeof level === 'function' ? level() : level);
-    if (ask) { const s = watch(ask.ready), t = performance.now(); while (!s.done && performance.now() - t < MOST * 1000) { await frame(); if (off()) return false; api.tick?.(at()); } }
+    if (ask) { const s = watch(ask.ready), t = performance.now(); while (!s.done && performance.now() - t < MOST) { await frame(); if (off()) return false; api.tick?.(at()); } }
     const t0 = performance.now(), L = first(); seen = 0; bit = 10;
     if (large(L) || !L.G || L.job || old(L) || signature(L) !== L.G.sig) while (!round(L, at().x, at().z, bit)) { await frame(); if (off()) return false; }
     for (let l; (l = unmade(at().x, at().z, at().y + 1, () => true));) while (!round(l, at().x, at().z, bit)) { await frame(); if (off()) return false; }
@@ -548,27 +558,17 @@ export function explorer(ctx, cfg) {
   const api = {
     afterPicture,
     get active() { return state !== 'off'; }, get fly() { return fly; }, get state() { return starting ? 'starting' : state; }, get camera() { return camera; }, get level() { return cur.id; },
-    levels: LV, get waiting() { return wait.on || !!wish; },   // the floors, the first one first: levels.find((l) => l.id === 'roof').stale(); waiting: on the way to a place not there yet
+    levels: LV, get waiting() { return !!trip; },   // the floors, the first one first: levels.find((l) => l.id === 'roof').stale(); waiting: on the way to a place not there yet
     onchange: null, moved: false,   // moved: taken over from another view (stay), nothing eases in
     enter, exit, start, prepare, quit, toggle() { if (starting) stopStart(); else if (state === 'on') exit(); else start(); },
     setFly(b) {
-      if (state !== 'on' || fly === !!b) return; unwish();
-      const need = () => (MANY || large(LV[0])) && unmade(pos.x, pos.z, pos.y + 0.2, () => true);
-      if (!b && !wait.on && need()) {   // landing on a floor without its grid: it is made in slices first, while one hovers
-        wait.hold(null, function* (over) { for (let l; !over() && (l = need());) while (!round(l, pos.x, pos.z, 10)) yield; }, () => { requestAnimationFrame(() => api.setFly(false)); return true; }); return;
-      }
-      fly = !!b;
-      noEdge(); if (fly) { seeAround(); lift = Math.max(0, Math.min(FLY_MAX - pos.y, floor + FLY_UP - pos.y)); }
-      else {
-        if (MANY) use(levelBelow(pos.x, pos.z, pos.y - 0.8));
-        const h = hAt(pos.x, pos.z), shut = new Set();
-        if (Number.isNaN(h) || !free(pos.x, pos.z, h) || walled(pos.x, pos.z) || (pocket(pos.x, pos.z, h, shut) && under(h))) {   // (not into a hollow rock)
-          const p = nearestFree(pos.x, pos.z, shut) || nearestFree(pos.x, pos.z); if (p) { pos.x = p[0]; pos.z = p[1]; }
-        }
-        floor = floorAt(pos.x, pos.z); landing = true; lift = 0; hover();
-      }
-      changed();
+      if (state !== 'on') return; if (glide && b) { glide = null; endTrip(); fly = true; seeAround(); changed(); return; }   // (stop here, in the air)
+      if (trip?.land) { if (b) endTrip(); return; } const way = !!trip; if (fly === !!b && !way) return; endTrip();
+      if (!b) { if (toLand()) return; land(); return; }
+      if (fly) return; fly = true; noEdge(); seeAround(); lift = Math.max(0, Math.min(FLY_MAX - pos.y, floor + FLY_UP - pos.y)); changed();
     },
+    expect,
+    toPeek: null, peeked(n, ms) { api.toPeek = null; if (trip) { trip.lacks = n; trip.looks = (trip.looks || 0) + 1; trip.lookAt = performance.now() + Math.max(250, ms * 5); } },
     // for scripts and tests: where the eye is, and a direct look
     info: () => ({ state, fly, level: cur.id, pos: pos.toArray().map((x) => +x.toFixed(2)), floor: +floor.toFixed(2), yaw: +yaw.toFixed(3), pitch: +pitch.toFixed(3), grid: G && { nx: G.nx, nz: G.nz, cell: G.cell, ms: G.ms, tris: G.tris }, near: +camera.near.toFixed(3) }),
     around: () => line,   // what the near plane in the air goes by (explore-near.js)
@@ -634,56 +634,116 @@ export function explorer(ctx, cfg) {
   // a jump (the site map's click): fly in an arc to (x, z), turning to (y, p); y high above the ground there: fly mode
   // (on the floor `level` when given, else the one nearest below p's height; with no height, the first floor)
   function goto(p, y = yaw, pt = 0, o = {}) {
-    claim(); unwish(); noFloor = 0;
+    claim(); const v0 = trip && fly ? vel.clone() : null; endTrip(); noFloor = 0; hope = null;
     if (typeof o === 'string') o = { level: o }; o = o || {};
     if (state !== 'on') enter();
-    if (state !== 'on' || !G) return false;
+    if (state !== 'on' || !G) return false; if (v0) o = { ...o, v0 };
+    if (o.fly && p[1] != null && first().G) { const was = moving; moving = true; try { if (jump(p, y, pt, o)) return true; } finally { moving = was; } }   // (into the air: no floor is needed)
     const L = LV.find((l) => l.id === o.level), ask = asked(cfg, [p[0], p[1] ?? null, p[2]], o.level);
-    const go = (cut) => state === 'on' && jump(p, y, pt, { ...o, cut }), need = () => (L && isReady(L) ? lacks(L, p[0], p[2]) && L : MANY && p[1] != null ? unmade(p[0], p[2], p[1] + 1, () => true) : large(first()) && lacks(first(), p[0], p[2]) && first());
-    const longer = (waits) => ({ waits, unseen: ctx.unseen, press: ctx.press, haste: (b) => ctx.renderer.getContext().__waits?.hurry(b, 'jump'), wish: () => (waits() || mayCome(p[0], p[2])) && wished(p, need, waits, go) });
-    if (!ask && !(L && isReady(L) && !there(L))) {
-      wait.stop();
-      if (!need()) { if (jump(p, y, pt, o)) return true; if (!longer(need).wish()) { wait.failed(); return false; } return true; }
-      keys.clear(); vel.set(0, 0, 0); push = 0; lift = 0;   // a floor's grid is missing: made in slices, a moment later one is on the way
-      wait.hold(null, function* (over) { for (let l; !over() && (l = need());) while (!round(l, p[0], p[2], 10)) yield; }, go, longer(need));
-      return true;
-    }
-    // still being fetched or built: the picture is veiled until it is there (explore-wait.js)
-    keys.clear(); vel.set(0, 0, 0); push = 0; lift = 0;
-    wait.hold(ask, function* (over) {
-      while (L && !isReady(L) && !over()) yield;
-      if (L && isReady(L)) while ((lacks(L, p[0], p[2]) || old(L)) && !round(L, p[0], p[2], 10)) yield;
-      for (let l; !over() && (l = unmade(p[0], p[2], p[1] ?? Infinity, () => true));) while (!round(l, p[0], p[2], 10)) yield;
-      if (ctx.warm && !over() && ctx.unseen?.() == null) { let ok = false; const t0 = performance.now(), w = ctx.warm(scene, true); w.then(() => { ok = true; }); try { while (!ok && performance.now() - t0 < 4000) yield; } finally { w.drop?.(); } }   // (nobody waits any longer: what is left is made at leisure, not in a hurry for half a minute after. On a phone the shaders of the picture THERE are waited for instead, once one is there: explore-wait.js)
-    }, go, longer(() => (L && !isReady(L)) || need()));
-    return true;
+    const need = () => (L && isReady(L) ? lacks(L, p[0], p[2]) && L : MANY && p[1] != null ? unmade(p[0], p[2], p[1] + 1, () => true) : large(first()) && lacks(first(), p[0], p[2]) && first());
+    if (!ask && !(L && isReady(L) && !there(L)) && !need()) { if (jump(p, y, pt, o)) return true; if (!mayCome(p[0], p[2])) { pill.say(FAILED); return false; } }
+    // still being fetched or built, or its floor's grid is missing: on the way at once (explore-way.js), and down when it is there
+    keys.clear(); push = 0; lift = 0; glide = null; const T = trip = { p, y, pt, o, L, ask, need, t0: performance.now(), from: pos.clone(), flew: fly, at: null, it: null, looks: 0, lacks: null, lookAt: 0, input: 0 };
+    T.it = arrive(T); T.fast = MathUtils.clamp(Math.hypot(p[0] - pos.x, p[2] - pos.z) / 3, 10, 70);
+    if (!v0) vel.set(0, 0, 0); if (!ctx.STILL) { noEdge(); landing = false; fly = true; seeAround(); }
+    if (!ctx.STILL && !T.flew && overAt?.top > pos.y && overAt.p.distanceTo(pos) < 3) { T.held = true; dip(host, () => { T.held = false; if (trip === T && !T.landing) { pos.y = Math.min(FLY_MAX - 2, overAt.top + 3); vel.set(0, 3, 0); } }); }   // out of a room: a short dip to dark, not up through its ceiling
+    changed(); return true;
   }
-  // A place whose floor has not come within the wait stays wished for: the veil goes, a small sign says that it is coming, and as soon as there is a floor
-  // one is on the way there. The visitor's own step, another jump, the sign's button, Esc or flying ends it; so do WISH seconds.
-  const WISH = 180000;
-  let wish = null;
-  const unwish = () => { if (!wish) return false; wish = null; wait.sign(null); if (state === 'on' && !fly && !Number.isFinite(hAt(pos.x, pos.z))) noFloor = performance.now(); return true; };
-  function wished(p, need, waits, go) { wish = { p, need, waits, go, t: performance.now(), tried: performance.now() }; wait.sign(unwish); return true; }
+  // The trip there, or down to the floor under one (`land`): a bit of the work each picture, until it is done, fails, is given up (the sign, Esc, another jump, flying elsewhere) or WISH is over
+  const WISH = 180000, pill = sign(host), MOST = (cfg.arriveMax ?? 20) * 1000;
+  let trip = null, hope = null, took = 0;   // took: seconds the last picture took
+  function endTrip(why) {
+    const T = trip; if (!T) return false; trip = null; haste(false); api.toPeek = null; pill.hide(); quit1({ it: T.it }); if (why === 'failed') pill.say(FAILED);
+    if (why && !T.land && !T.flew && fly && !glide && pos.distanceTo(T.from) < 4) land(); else if (why && state === 'on' && !fly && !Number.isFinite(hAt(pos.x, pos.z))) noFloor = performance.now();
+    if (why) changed(); return true;
+  }
+  const giveUp = () => endTrip('given up');
   // is there still something to come at (x, z)? A floor that is a function of its own (`terrain`) may have an answer later; a grid that is there has none.
   const mayCome = (x, z) => LV.some((l) => (isReady(l) ? !!l.terrain : true) && inside(l.bounds, x, z));
-  function seek() {   // true when it has used this picture's share of work
-    const w = wish, now = performance.now(); if (now - w.t > WISH) { unwish(); wait.failed(); return false; }
-    if (w.waits()) { const l = w.need(); if (!l) return false; if (!round(l, w.p[0], w.p[2], 8)) return true; if (w.waits()) return true; w.tried = 0; }
-    if (now - w.tried < 500) return false; w.tried = now;
-    if (w.go()) { wish = null; wait.sign(null); } else if (!mayCome(w.p[0], w.p[2])) { unwish(); wait.failed(); } return true;
+  // (yields true when it has used this picture's share of work; ends with false when it came to nothing)
+  function* arrive(T) {
+    const { p: [x, yy, z], L, ask, need } = T, over = () => performance.now() - T.t0 > MOST;
+    if (ask) { const s = watch(ask.ready); while (!s.done && !over()) yield false; if (s.done && !s.ok) return false; }   // (time up: one goes there with what there is)
+    const mark = (k) => { if (cfg.debug) T.said = `${T.said || ''} ${k} ${((performance.now() - T.t0) / 1000).toFixed(1)}`; }; mark('fetched'); const since = versions();
+    while (L && !isReady(L) && !over()) yield false;
+    for (;;) {
+      if (L && isReady(L)) while ((lacks(L, x, z) || old(L)) && !round(L, x, z, share())) yield true;
+      for (let l; (l = ask ? unmade(x, z, yy ?? Infinity, () => true) : need());) { while (!round(l, x, z, share())) yield true; yield true; } mark('grid');
+      yield* anew(since, () => x, () => z, yy ?? Infinity);
+      if (!(L && !isReady(L)) && !need()) {   // there is a floor: a place to stand on it, and what one will see there
+        mark('floor'); const q = T.at = where(T.p, T.o); if (q) { if (!q.fly) { yield* whole(T, q); q.top = yield* roofOver(scene, q.to.x, q.to.y, q.to.z, share); } mark(`whole (${T.looks} looks, ${T.lacks} lacking)`); if (cfg.debug) console.log('explore: trip:', T.said); while (performance.now() - T.input < 800) yield false; if (down(T)) return true; }
+        if (!mayCome(x, z)) return false;
+      }
+      for (const t = performance.now(); performance.now() - t < 500;) yield false;
+    }
   }
-  function jump(p, y, pt, o) {
-    let [x, yy, z] = p; const c0 = cur;
-    if (MANY) use(LV.find((l) => l.id === o.level && isReady(l)) || (yy == null ? first() : levelBelow(x, z, yy)));
-    let h = hAt(x, z);
-    const wantFly = o.fly ?? (yy != null && Number.isFinite(h) && yy - h > EYE + 2.5);
-    if (!wantFly && (!Number.isFinite(h) || !free(x, z, h) || walled(x, z))) { const f = nearestFree(x, z); if (!f) { cur = c0; G = c0.G; return false; } [x, z] = f; h = hAt(x, z); }
-    if (!Number.isFinite(h)) h = yy ?? pos.y - EYE;   // (a floor may answer nothing at all: the place must not become no number for good)
-    const to = new Vector3(x, wantFly ? Math.min(FLY_MAX, yy) : h + EYE, z);
+  const haste = (b) => ctx.renderer.getContext().__waits?.hurry(b, 'jump');   // (shaders without a pause between two: only while one hovers and the picture below is all that is missing)
+  function* whole(T, q) {   // nothing half there at eye level: down only when the picture there lacks nothing any more (10 s at most)
+    const t0 = performance.now(), past = (ms) => performance.now() - t0 > ms; haste(true);
+    if (ctx.peek && ctx.unseen?.() != null) for (const had = T.looks; !past(10000);) {
+      if (T.looks !== had && !T.lacks) break;
+      if (!api.toPeek && performance.now() > T.lookAt) api.toPeek = { pos: q.to, yaw: T.y, pitch: MathUtils.clamp(T.pt, -1.35, 1.35), fov: targetFov() }; yield false;
+    } else if (ctx.warm) { let ok = false; const w = ctx.warm(scene, true); w.then(() => { ok = true; }); try { while (!ok && !past(4000)) yield false; } finally { w.drop?.(); } }
+  }
+  function down(T) {
+    haste(false); const { p, y, pt, o, at } = T, roof = at.top > at.to.y; T.landing = true; pill.hide();
+    if (!roof || ctx.STILL) { if (!jump(p, y, pt, { ...o, at, v0: vel.clone(), from: 'air' })) { T.landing = false; return false; } return true; }
+    // through a roof: a short dip to dark, not a flight through beams and vaults
+    dip(host, async () => { if (trip !== T || state !== 'on') return; if (!jump(p, y, pt, { ...o, at, cut: true })) { endTrip('failed'); return; } for (let i = 0; i < 4; i++) await frame(); }).catch((e) => console.warn('explore:', e)); return true;
+  }
+  // floors that are there, but of what stood there before (a part has come since, or a patch is left from an earlier visit): read anew first, or one would stand on the old ones
+  // floors that are there, but of what stood there before `since` (their versions then: a part has come, or a patch is left from an earlier visit): read anew first, or one would stand on the old ones
+  const versions = () => new Map(LV.map((l) => [l, l.ver])), share = () => MathUtils.clamp(took * 400, 8, 32);   // ms of a picture's time for the floor one waits for: more where the pictures are slow anyway
+  function* anew(since, x, z, y) { for (const l of LV) while (isReady(l) && l.G && !l.G.terrain && (l.G.now ?? l.G.ver) < since.get(l) && near(l, x(), z(), -Infinity, y + 1)) { round(l, x(), z(), share()); yield true; } }
+  function* landing1(T) {
+    const { ask, need } = T; if (ask) { const s = watch(ask.ready); while (!s.done && performance.now() - T.t0 < MOST) yield false; if (s.done && !s.ok) return false; } const since = versions();
+    for (let l; (l = need());) { while (!round(l, pos.x, pos.z, 8)) yield true; yield true; }
+    yield* anew(since, () => pos.x, () => pos.z, pos.y); trip = null; pill.hide(); land(); return true;
+  }
+  // down from flight: true when the floor under one is still to come; one goes on flying until it is there
+  function toLand() {
+    const need = () => (MANY || large(LV[0])) && unmade(pos.x, pos.z, pos.y + 0.2, () => true); let L = first(), h = NaN; const was = moving, c = cur; moving = true;
+    try { if (MANY) L = levelBelow(pos.x, pos.z, pos.y - 0.8); if (L.G) h = on(L, () => hAt(pos.x, pos.z)); } finally { moving = was; cur = c; G = c.G; }
+    const ask = asked(cfg, [pos.x, Number.isFinite(h) ? h + EYE : null, pos.z], L.id); if (!ask && !need()) return false;
+    trip = { land: true, ask, need, t0: performance.now(), input: 0 }; trip.it = landing1(trip); return true;
+  }
+  function land() {
+    fly = false; noEdge(); if (MANY) use(levelBelow(pos.x, pos.z, pos.y - 0.8));
+    const h = hAt(pos.x, pos.z), shut = new Set();
+    if (Number.isNaN(h) || !free(pos.x, pos.z, h) || walled(pos.x, pos.z) || (pocket(pos.x, pos.z, h, shut) && under(h))) {   // (not into a hollow rock)
+      const p = nearestFree(pos.x, pos.z, shut) || nearestFree(pos.x, pos.z); if (p) { pos.x = p[0]; pos.z = p[1]; }
+    }
+    const f = floorAt(pos.x, pos.z); if (Number.isFinite(f)) floor = f; else noFloor = performance.now(); landing = true; lift = 0; changed();
+  }
+  function travel() {   // the trip's share of this picture; true when it was used up
+    const T = trip, now = performance.now(); if (T.landing) return false; if (now - T.t0 > WISH) { endTrip('failed'); return false; }
+    ctx.press?.(); let r; try { r = T.it.next(); } catch (e) { console.warn('explore:', e); endTrip('failed'); return false; }
+    if (r.done) { if (!r.value) endTrip('failed'); return true; } if (now - T.t0 > 1200 && trip === T) pill.show([T.ask?.fa || COMING[0], T.ask?.en || COMING[1]], giveUp); return r.value;
+  }
+  // Somebody looks at this place on the map and may go there: what it needs is begun now (the scene's `arriving`, told that it is only ahead of need; its floor, when it is another one than underfoot)
+  let over = null, overAt = null;   // is there a roof over the visitor now (roofOver), asked when a jump is near
+  function expect(p, level) {
+    if (trip || !p) return; if (state === 'on' && !fly && !over && !(overAt && overAt.p.distanceTo(pos) < 3)) over = { p: pos.clone(), it: roofOver(scene, pos.x, pos.y, pos.z, () => 5) }; if (hope && hope.level === level && Math.hypot(hope.p[0] - p[0], hope.p[2] - p[2]) < 1) return; hope = { p, level, t: performance.now() };
+    claim(); try { asked(cfg, [p[0], p[1] ?? null, p[2]], level, true)?.ready.catch(() => {}); } catch (e) { console.warn('explore:', e); }
+  }
+  function overhead() { const r = over.it.next(); if (r.done) { overAt = { p: over.p, top: r.value }; over = null; } }
+  function hoped() { const { p, level, t } = hope; if (performance.now() - t > 30000) { hope = null; return null; } const l = LV.find((q) => q.id === level); return l && l !== cur && isReady(l) && lacks(l, p[0], p[2]) ? l : null; }
+  // where a jump ends: { to: the eye, L: its floor, fly }; null when there is nowhere to stand
+  function where(p, o) {
+    let [x, yy, z] = p; const c0 = cur; try {
+      if (MANY) use(LV.find((l) => l.id === o.level && isReady(l)) || (yy == null ? first() : levelBelow(x, z, yy)));
+      let h = hAt(x, z);
+      const wantFly = o.fly ?? (yy != null && Number.isFinite(h) && yy - h > EYE + 2.5);
+      if (!wantFly && (!Number.isFinite(h) || !free(x, z, h) || walled(x, z))) { const f = nearestFree(x, z); if (!f) return null; [x, z] = f; h = hAt(x, z); }
+      if (!Number.isFinite(h)) h = yy ?? pos.y - EYE;   // (a floor may answer nothing at all: the place must not become no number for good)
+      return { to: new Vector3(x, wantFly ? Math.min(FLY_MAX, yy) : h + EYE, z), L: cur, fly: wantFly };
+    } finally { cur = c0; G = c0.G; }
+  }
+  function jump(p, y, pt, o) {   // (o.at: where() has been asked; o.v0: how one is moving now; o.from 'air': down from hovering before the place)
+    const at = o.at || where(p, o); if (!at) return false; if (MANY) use(at.L); const { to, fly: wantFly } = at, d = pos.distanceTo(to), air = o.from === 'air';
     let dy = (y - yaw) % TAU; if (dy > Math.PI) dy -= TAU; if (dy < -Math.PI) dy += TAU;
-    const d = pos.distanceTo(to);
-    glide = { t: 0, p0: pos.clone(), p1: to, y0: yaw, y1: yaw + dy, q0: pitch, q1: MathUtils.clamp(pt, -1.35, 1.35), fly: wantFly,
-      dur: ctx.STILL || o.cut ? 0.01 : 0.9 + Math.min(1.6, d / 90), arc: ctx.STILL || o.cut ? 0 : Math.min(30, d * 0.25) };
+    const arc = Math.min(30, d * 0.25); glide = { t: 0, p0: pos.clone(), p1: to, y0: yaw, y1: yaw + dy, q0: pitch, q1: MathUtils.clamp(pt, -1.35, 1.35), fly: wantFly, v0: o.v0 || null, swoop: air ? 1.7 : 0, oy: 0, op: 0,
+      dur: ctx.STILL || o.cut ? 0.01 : air ? 0.8 + Math.min(1.4, d / 60) : 0.9 + Math.min(1.6, d / 90), arc: ctx.STILL || o.cut ? 0 : air ? Math.max(0, arc - Math.max(0, pos.y - to.y)) : arc };
     if (wantFly) seeAround();
     keys.clear(); vel.set(0, 0, 0); push = 0; lift = 0;
     return true;
@@ -709,23 +769,22 @@ export function explorer(ctx, cfg) {
   function glideStep(dt, cam) {
     const g = glide; g.t = Math.min(1, g.t + dt / g.dur);
     const e = g.t < 0.5 ? 4 * g.t ** 3 : 1 - (-2 * g.t + 2) ** 3 / 2;
-    pos.lerpVectors(g.p0, g.p1, e); pos.y += Math.sin(Math.PI * e) * g.arc;
-    yaw = tYaw = g.y0 + (g.y1 - g.y0) * e; pitch = tPitch = g.q0 + (g.q1 - g.q0) * e;
-    if (g.t >= 1) { glide = null; fly = g.fly; floor = fly ? floor : floorAt(pos.x, pos.z); landing = false; hover(); changed(); }
+    pos.lerpVectors(g.p0, g.p1, e); if (g.swoop) { const h = 1 - (1 - e) ** g.swoop; pos.x = MathUtils.lerp(g.p0.x, g.p1.x, h); pos.z = MathUtils.lerp(g.p0.z, g.p1.z, h); pos.y = MathUtils.lerp(g.p0.y, g.p1.y, e ** g.swoop); }   // (over the place first, then down)
+    pos.y += Math.sin(Math.PI * e) * g.arc; if (g.v0) pos.addScaledVector(g.v0, g.dur * g.t * (1 - g.t) ** 2);   // (on from how one was moving)
+    yaw = tYaw = g.y0 + (g.y1 - g.y0) * e + g.oy; pitch = tPitch = MathUtils.clamp(g.q0 + (g.q1 - g.q0) * e + g.op, -1.35, 1.35);   // (oy, op: the visitor's own looking round meanwhile)
+    if (g.t >= 1) { glide = null; if (trip) { if (cfg.debug) console.log('explore: trip: there', ((performance.now() - trip.t0) / 1000).toFixed(1)); trip = null; pill.hide(); } fly = g.fly; floor = fly ? floor : floorAt(pos.x, pos.z); landing = false; hover(); changed(); }
     fovNow += (targetFov() - fovNow) * (1 - Math.exp(-dt * 3));
     pose(cam, pos, q.setFromEuler(eul.set(pitch, yaw, 0, 'YXZ')), fovNow, Math.max(0, pos.y - floor));
   }
   function exit() {
     if (state !== 'on') return;
-    glide = null; noEdge(); wait.stop(); unwish();
+    glide = null; noEdge(); endTrip();
     state = 'leaving'; keys.clear(); stick.on = false; looks.clear(); pinch = null;
     pad.hidden = true; hint.classList.remove('xp-show');
     removeEventListener('keydown', onKey, true); removeEventListener('keyup', onKey, true); removeEventListener('blur', onBlur);
     leave = { t: 0, p: pos.clone(), q: new Quaternion().setFromEuler(eul.set(pitch, yaw, 0, 'YXZ')), fov: fovNow, d: 0 };
     changed();
   }
-
-  const MOST = cfg.arriveMax ?? 20, wait = waiter(host, frame, MOST);   // seconds
 
   // ------------------------------------------------------------------ input: an overlay over the canvas
   addStyle();
@@ -775,6 +834,7 @@ export function explorer(ctx, cfg) {
       const [p, r] = [...looks.values()], d = Math.hypot(p[0] - r[0], p[1] - r[1]);
       push += (d - pinch) * 0.025; pinch = d; return;
     }
+    if (glide) { glide.oy += (x - px) * sens(); glide.op += (y - py) * sens(); return; } if (trip) trip.looked = true;
     tYaw += (x - px) * sens(); tPitch = MathUtils.clamp(tPitch + (y - py) * sens(), -1.35, 1.35);
   });
   const up = (e) => {
@@ -797,14 +857,13 @@ export function explorer(ctx, cfg) {
     e.preventDefault();
     if (e.type === 'keyup') { keys.delete(e.code); return; }
     if (!e.repeat) {
-      if (e.code === 'Escape') { if (!wait.stop() && !unwish()) exit(); return; }
-      if (wait.on) return;
+      if (e.code === 'Escape') { if (!giveUp()) exit(); return; }
       if (e.code === 'KeyC' && !fly && below) { goDown(); return; }
       if (e.code === 'KeyF') { api.setFly(!fly); return; }
       if (e.key === '+' || e.key === '=' || e.code === 'NumpadAdd') push += 2;
       if (e.key === '-' || e.code === 'NumpadSubtract') push -= 2;
     }
-    if (!wait.on) keys.add(e.code); hideHintSoon();
+    keys.add(e.code); hideHintSoon();
   }
   const onBlur = () => keys.clear();
 
@@ -856,25 +915,28 @@ export function explorer(ctx, cfg) {
     cam.position.copy(pos); cam.quaternion.setFromEuler(eul.set(pitch, yaw, 0, 'YXZ')); cam.updateMatrixWorld();
   }
   // while floors are there in patches only: the one whose patch is to be made anew now (its edge is near, or things came or are shown now that stand in the way)
-  let patchT = 0, due = null;
+  let patchT = 0, due = null; const LEAD = () => (fly ? 22 : 9);   // metres ahead of one it lies: in the air one is there sooner
   function patchDue(dt) {
     due = LV.find((q) => q.near && isReady(q)); if (due) return 1; due = LV.find((q) => q.G?.patch && isReady(q) && (q.G.now !== q.ver || !covers(q, pos.x, pos.z, EDGE)) && (q === cur || near(q, pos.x, pos.z, pos.y - 4, pos.y + 1))); if (due) return 1;
     if (!cur.G?.patch || (patchT += dt) < 2) return 0; patchT = 0; due = cur; return signature() !== cur.G.sig || (!fly && shownLater(cur)) ? 2 : 0;
   }
   function update(t, dt, cam) { moving = state === 'on'; within = true; try { step(t, dt, cam); } finally { moving = within = false; forPicture(); } }
   function step(t, dt, cam) {
-    if (state === 'off') { ahead(dt); return; }
+    took = dt; if (state === 'off') { ahead(dt); return; }
     put(cam);   // the scene's update() may have moved it
     if (cam.fov !== setFov) baseFov = cam.fov;   // the engine or the scene set its own (a resize, a phone)
     if (state === 'leaving') return flyBack(dt, cam);
-    enterT += dt; if (making) lookOn();
+    enterT += dt; if (making && !(trip && !trip.at && !trip.land)) lookOn();   // (the floor one is on the way to goes before the look from above: both read from the card)
     if (glide) return glideStep(dt, cam);
-    for (const l of LV) isReady(l); if (remade && !wait.on) { settle(); if (glide) return glideStep(dt, cam); }
-    if (noFloor && !wait.on && !wish) awaited();
+    for (const l of LV) isReady(l); if (remade && !trip) { settle(); if (glide) return glideStep(dt, cam); }
+    if (noFloor && !trip) awaited();
     if (wanted && (wanted.G || !isReady(wanted))) wanted = null;
-    const next = wait.on ? 0 : patchDue(dt), busy = wanted || LV.find((l) => l.job) || LV.find(old); checkT += dt; soonT += dt;
-    if (wish && !wait.on && seek()) { /* the floor one waits for goes first */ }
-    else if (next) round(due, pos.x + MathUtils.clamp(vel.x * 1.5, -9, 9), pos.z + MathUtils.clamp(vel.z * 1.5, -9, 9), 8, 3, next);
+    const used = !!trip && travel(); if (glide) return glideStep(dt, cam);
+    const next = trip ? 0 : patchDue(dt), busy = wanted || LV.find((l) => l.job) || LV.find(old), ahead1 = hope && !trip && hoped(); checkT += dt; soonT += dt;
+    if (used) { /* the floor one is on the way to goes first */ }
+    else if (next) round(due, pos.x + MathUtils.clamp(vel.x * 1.5, -LEAD(), LEAD()), pos.z + MathUtils.clamp(vel.z * 1.5, -LEAD(), LEAD()), 8, 3, next);
+    else if (over) overhead();
+    else if (ahead1) round(ahead1, hope.p[0], hope.p[2], 4);
     else if (busy && busy === wanted && large(busy)) { if (round(busy, pos.x, pos.z, 8) && fly) seeAround(); }
     else if (busy) { if (work(busy, busy === wanted ? 8 : 4) && fly) seeAround(); }   // parts that came or changed are read a bit each frame
     else if (checkT > 2) { checkT = 0; if (signature() !== G.sig) work(cur, 4); else if (!fly && shownLater(cur)) readLater(cur); }
@@ -887,16 +949,23 @@ export function explorer(ctx, cfg) {
     if (keys.has('KeyW') || keys.has('ArrowUp')) f += 1; if (keys.has('KeyS') || keys.has('ArrowDown')) f -= 1;
     if (keys.has('KeyD') || keys.has('ArrowRight')) s += 1; if (keys.has('KeyA') || keys.has('ArrowLeft')) s -= 1;
     if (keys.has('KeyE') || keys.has('Space') || keys.has('PageUp')) u += 1; if (keys.has('KeyQ') || keys.has('KeyC') || keys.has('PageDown')) u -= 1;
-    if (wait.on) { f = s = u = push = 0; }
-    else if (stick.on) { const m = Math.hypot(stick.dx, stick.dy), g = m < 0.12 ? 0 : (m - 0.12) / 0.88 / m; f -= stick.dy * g; s += stick.dx * g; }
-    if (wish && (f || s || u || push)) unwish();   // (the visitor goes their own way)
+    if (stick.on) { const m = Math.hypot(stick.dx, stick.dy), g = m < 0.12 ? 0 : (m - 0.12) / 0.88 / m; f -= stick.dy * g; s += stick.dx * g; }
+    let led = false; if (trip && !trip.landing) {   // on the way: the visitor's own move takes over at once; far from the place it ends the trip, near it one flies about and still comes down when it is ready
+      if (f || s || u || Math.abs(push) > 0.05) { trip.input = performance.now(); if (!trip.land) { trip.mine = true; if (Math.hypot(pos.x - trip.p[0], pos.z - trip.p[2]) > 70) giveUp(); } }
+      led = !!trip && !trip.land && !trip.mine && fly;
+    }
     const l = Math.hypot(f, s); if (l > 1) { f /= l; s /= l; }
     const speed = (fly ? cfg.fly?.speed ?? 11 : 2.1) * (run ? 2.6 : stick.on && Math.hypot(stick.dx, stick.dy) > 0.97 ? 1.7 : 1);
     fwd.set(-Math.sin(yaw), 0, -Math.cos(yaw)); side.set(-fwd.z, 0, fwd.x);
     if (fly) { const cp = Math.cos(pitch); mv.set(fwd.x * cp * f, Math.sin(pitch) * f + u, fwd.z * cp * f).addScaledVector(side, s); }
     else mv.copy(fwd).multiplyScalar(f).addScaledVector(side, s);
     mv.multiplyScalar(speed);
-    vel.lerp(mv, 1 - Math.exp(-dt * (mv.lengthSq() ? 7 : 9)));
+    if (led) {
+      const T = trip, gx = T.at ? T.at.to.x : T.p[0], gz = T.at ? T.at.to.z : T.p[2], gy = T.at ? T.at.to.y - EYE : T.p[1] != null ? T.p[1] - EYE : T.from.y - (T.flew ? 0 : EYE);
+      onward(pos, hoverAt(gx, gz, gy, T.y, line, AIR(), FLY_MAX), line, T.fast, FLY_MAX, mv); if (!T.looked) { const a = toward(pos, gx, gy + 1, gz, yaw, pitch, T.y, dt); yaw = tYaw = yaw + a.yaw; pitch = tPitch = pitch + a.pitch; }
+      if (T.held) mv.set(0, 1.5, 0);   // (still under the ceiling)
+    } else if (trip?.landing) mv.set(0, 0, 0);
+    vel.lerp(mv, 1 - Math.exp(-dt * (led ? 2.6 : mv.lengthSq() ? 7 : 9)));
     // the wheel, + / - and the pinch: a push forward or back, used up smoothly
     const pk = 1 - Math.exp(-dt * 6), pd = push * pk; push -= pd;
     const pdir = fly ? new Vector3(0, 0, -1).applyQuaternion(cam.quaternion) : fwd;
@@ -952,7 +1021,7 @@ export function explorer(ctx, cfg) {
     stopStart(); if (state === 'off') return; exit(); state = 'off'; leave = null; setFov = -1; pad.hidden = true;
     camera.fov = baseFov; lens(camera, 0); camera.updateProjectionMatrix();
   }
-  function dispose() { wait.gone(); stopStart(); exit(); state = 'off'; pad.remove(); removeEventListener('keydown', onKey, true); removeEventListener('keyup', onKey, true); removeEventListener('resize', onResize); }
+  function dispose() { endTrip(); pill.hide(); stopStart(); exit(); state = 'off'; pad.remove(); removeEventListener('keydown', onKey, true); removeEventListener('keyup', onKey, true); removeEventListener('resize', onResize); }
 
   const onResize = () => { if (state === 'on' && !stick.on) restStick(); };
   addEventListener('resize', onResize);
@@ -981,12 +1050,7 @@ function addStyle() {
 .xp-hint.xp-show{opacity:1;transition:opacity .35s ease}
 .xp-edge{position:absolute;left:50%;bottom:92px;transform:translateX(-50%);border:0;cursor:pointer;padding:8px 18px;border-radius:999px;background:rgba(12,16,22,.6);color:#f3f1ea;
   font:500 14px/1.5 Vazirmatn,Vazir,Tahoma,"Geeza Pro",system-ui,sans-serif;text-align:center;white-space:nowrap;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
-.xp-veil{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:#0d0f12;color:#ece6d8;opacity:0;transition:opacity .45s ease;
-  font:500 18px/1.6 Vazirmatn,Vazir,Tahoma,"Geeza Pro",system-ui,sans-serif;text-align:center;padding:0 16px}
-.xp-veil>small{opacity:.75;font-size:14px}.xp-veil button{margin-top:14px;padding:8px 20px;border:1px solid rgba(236,230,216,.35);border-radius:999px;background:none;color:inherit;font:inherit;font-size:14px;cursor:pointer}
-.xp-veil button small{opacity:.75;font-size:12px}
 .xp-edge small{display:block;font-size:11px;opacity:.8}.xp-edge[hidden]{display:none}
-.xp-soon{z-index:2;white-space:normal;width:max-content;max-width:min(88vw,440px)}
 @media (max-width:600px){.xp-edge{bottom:150px}}
 @media (max-width:600px){.xp-hint{font-size:13px;padding:10px 14px;bottom:96px}}
 @media (prefers-reduced-motion:reduce){.xp-hint,.xp-stick i{transition:none}}`;

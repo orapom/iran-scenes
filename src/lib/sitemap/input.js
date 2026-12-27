@@ -1,7 +1,7 @@
 // The full 3D map by mouse and touch: drag moves the ground under the pointer, right-drag (or Shift, or two fingers)
 // turns and tilts, the wheel or a pinch comes nearer; a click or tap picks, a long press or the other button sets a goal.
-export function input(v, el, { full, onPick, onHover, onGrow }) {
-  const ptr = new Map(), off = []; let began = false, moved = 0, mode = '', grab = null, two = null, hold = 0, held = false, hoverAt = 0;
+export function input(v, el, { full, onPick, onHover, onGrow, onTouch = () => {} }) {
+  const ptr = new Map(), off = []; let began = false, moved = 0, mode = '', grab = null, two = null, hold = 0, touch = 0, held = false, hoverAt = 0;
   const on = (t, f, o) => { el.addEventListener(t, f, o); off.push(() => el.removeEventListener(t, f, o)); }, rel = (e) => { const b = el.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; };
   const lim = (p) => ({ x: Math.min(v.model.half[0], Math.max(-v.model.half[0], p.x)), z: Math.min(v.model.half[1], Math.max(-v.model.half[1], p.z)) });
   const cur = () => ({ x: v.cam.x, y: v.cam.y, z: v.cam.z, span: v.cam.span, az: v.cam.az, tilt: v.cam.tilt });
@@ -11,7 +11,7 @@ export function input(v, el, { full, onPick, onHover, onGrow }) {
   };
   on('pointerdown', (e) => {
     began = full(); if (!began) return; const p = rel(e); ptr.set(e.pointerId, p); try { el.setPointerCapture(e.pointerId); } catch {} held = false; clearTimeout(hold);
-    if (ptr.size === 1) { moved = 0; mode = e.button === 2 || e.shiftKey || e.button === 1 ? 'turn' : 'move'; v.pose(cur()); grab = v.onPlane(...p); if (e.button === 0) hold = setTimeout(() => { if (moved < 7 && ptr.size === 1) { held = true; onPick(under(...p), ...p, 'goal', e.pointerType); } }, 520); }
+    if (ptr.size === 1) { moved = 0; mode = e.button === 2 || e.shiftKey || e.button === 1 ? 'turn' : 'move'; v.pose(cur()); grab = v.onPlane(...p); if (e.button === 0) { clearTimeout(touch); touch = setTimeout(() => { if (moved < 7 && ptr.size === 1) onTouch(under(...p)); }, 90); hold = setTimeout(() => { if (moved < 7 && ptr.size === 1) { held = true; onPick(under(...p), ...p, 'goal', e.pointerType); } }, 520); } }
     else if (ptr.size === 2) { const [a, b] = [...ptr.values()]; two = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), a: Math.atan2(b[1] - a[1], b[0] - a[0]), y: (a[1] + b[1]) / 2 }; moved = 99; }
     onHover(-1);
   });
@@ -31,5 +31,5 @@ export function input(v, el, { full, onPick, onHover, onGrow }) {
   on('click', () => { if (!full() && !began) onGrow(); });   // (a click that began on the full map has already picked)
   on('contextmenu', (e) => e.preventDefault());
   on('wheel', (e) => { if (!full()) return; e.preventDefault(); const d = Math.max(-120, Math.min(120, e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY)); zoom(Math.exp(-d * (e.ctrlKey ? 0.012 : 0.0032)), ...rel(e)); }, { passive: false });
-  return { zoom: (k) => zoom(k, v.size[0] / 2, v.size[1] / 2), move(dx, dy) { const a = v.want.az * Math.PI / 180, s = v.want.span; v.pose({ ...lim({ x: v.want.x + (dx * Math.cos(a) - dy * Math.sin(a)) * s, z: v.want.z + (dx * Math.sin(a) + dy * Math.cos(a)) * s }) }, 0.25); }, turn: (a, t = 0) => v.pose({ az: v.want.az + a, tilt: Math.min(78, Math.max(0, v.want.tilt + t)) }, 0.3), destroy() { clearTimeout(hold); for (const f of off) f(); } };
+  return { zoom: (k) => zoom(k, v.size[0] / 2, v.size[1] / 2), move(dx, dy) { const a = v.want.az * Math.PI / 180, s = v.want.span; v.pose({ ...lim({ x: v.want.x + (dx * Math.cos(a) - dy * Math.sin(a)) * s, z: v.want.z + (dx * Math.sin(a) + dy * Math.cos(a)) * s }) }, 0.25); }, turn: (a, t = 0) => v.pose({ az: v.want.az + a, tilt: Math.min(78, Math.max(0, v.want.tilt + t)) }, 0.3), destroy() { clearTimeout(hold); clearTimeout(touch); for (const f of off) f(); } };
 }
