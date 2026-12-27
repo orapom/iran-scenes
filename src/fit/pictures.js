@@ -69,7 +69,7 @@ export function pictures(renderer, { free = true } = {}) {
   }
 
   // ---- the canvases
-  const gone = new FinalizationRegistry((R) => { R.held = null; if (R.gone && R.real && !dead) { G.call('deleteTexture', R.real); R.real = null; } });
+  const gone = new FinalizationRegistry((R) => { R.held = null; if (R.gone && !dead) { G.call('deleteTexture', R.real || R.o); R.real = null; } });
   const users = new WeakMap(); let busy = false;   // canvas -> its 2D context, noted when it is emptied
   function empty(c, R) {
     const w = c.width, h = c.height; if (c.__fit || w !== R.w || h !== R.h) return; const x = c.getContext('2d'); if (!x) return;

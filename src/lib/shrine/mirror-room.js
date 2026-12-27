@@ -40,17 +40,21 @@ export function chamber({ box, people = PEOPLE, bays = [['mirror', 'gold', 'door
   return G;
 }
 export function mirrorRoom(ctx, o = {}) {
-  const box = o.box ?? CHAMBER.box, lamps = (o.lamps ?? CHAMBER.lamps).slice(0, MAX_LAMPS), size = o.size ?? 512, scene = o.scene ?? new Scene(), G = o.scene ? null : chamber({ ...o, box }), hide = [], [a, b] = box, at = new Vector3(...(o.at ?? [(a[0] + b[0]) / 2, a[1] + (b[1] - a[1]) * 0.36, a[2] + (b[2] - a[2]) * 0.35]));
+  const box = o.box ?? CHAMBER.box, lamps = (o.lamps ?? CHAMBER.lamps).slice(0, MAX_LAMPS), size = o.size ?? 512, scene = o.scene ?? new Scene(), hide = [], [a, b] = box, at = new Vector3(...(o.at ?? [(a[0] + b[0]) / 2, a[1] + (b[1] - a[1]) * 0.36, a[2] + (b[2] - a[2]) * 0.35]));
   const rt = new WebGLCubeRenderTarget(size, { type: UnsignedByteType, colorSpace: SRGBColorSpace, generateMipmaps: true, minFilter: LinearMipmapLinearFilter, magFilter: LinearFilter }), cam = new CubeCamera(0.05, 60, rt), dim = new Mesh(new BoxGeometry(0.2, 0.2, 0.2), new MeshBasicMaterial({ color: 0, transparent: true, opacity: 1 - HALF, side: BackSide, depthTest: false })); dim.renderOrder = 1e6;
   cam.position.copy(at); dim.position.copy(at); let last = -1;
   const U = { rmCube: { value: rt.texture }, rmAt: { value: at }, rmMin: { value: new Vector3(...a) }, rmMax: { value: new Vector3(...b) }, rmLamp: { value: Array.from({ length: MAX_LAMPS }, (_, i) => new Vector4(...(lamps[i]?.at ?? [0, -99, 0]), lamps[i]?.r ?? 0.001)) }, rmCol: { value: Array.from({ length: MAX_LAMPS }, (_, i) => new Vector3(...(lamps[i]?.col ?? [0, 0, 0]))) }, rmGain: { value: 1 / HALF }, rmSelf: { value: new Vector4(...(o.self === false ? [0, 0, 0, 0] : o.self ?? [0.045, 0.045, 0.052]), o.self === false ? 0 : 1) } };
   // the page's renderer does not clear for others (autoClear is off): a second picture would be hidden behind the depth of the first one
-  let real = false, busy = false;
-  const take = () => { if (busy) return; const R = ctx.renderer, tm = R.toneMapping, ac = R.autoClear; busy = true; if (G) scene.add(G); scene.add(dim); for (const m of hide) m.visible = false; R.toneMapping = 0; R.autoClear = true;
-    try { cam.update(R, scene); } finally { R.autoClear = ac; R.toneMapping = tm; for (const m of hide) m.visible = true; scene.remove(dim); busy = false; } };
+  let real = false, busy = false, late = 0;
+  // the drawn room is large (six painted sheets, some 60 MB on the card with their mipmaps) and wanted for the few pictures alone: let go once it has been taken for good, painted again, the same to the point, should anybody ask later (three.js's list of the last picture still knows the meshes: hence `image = null`, or the canvases stay)
+  let G = o.scene ? null : chamber({ ...o, box }); const drawnRoom = !!G;
+  const free = () => { if (!G) return; G.traverse((m) => { m.geometry?.dispose(); if (m.material) { const t = m.material.map; if (t) { t.dispose(); t.image = null; } m.material.dispose(); } }); G = null; };
+  const take = () => { if (busy) return; if (drawnRoom) { G ??= chamber({ ...o, box }); clearTimeout(late); if (real) late = setTimeout(free, 20000); } const R = ctx.renderer, tm = R.toneMapping, ac = R.autoClear; busy = true; if (G) scene.add(G); scene.add(dim); for (const m of hide) m.visible = false; R.toneMapping = 0; R.autoClear = true;
+    try { cam.update(R, scene); } finally { R.autoClear = ac; R.toneMapping = tm; for (const m of hide) m.visible = true; scene.remove(dim); if (G) scene.remove(G); busy = false; } };
   // called by a wall as it is really drawn for the first time: the drawn room once more, whatever state the renderer was in while the scene was being built
-  const seen = () => { if (real || busy) return; real = true; if (G) take(); };
-  return { U, box, lamps, hide, take, seen, target: rt, setNight(n) { U.rmGain.value = (1 - (o.scene ? 0 : 0.36 * n)) / HALF; if (last < 0) { last = n; if (G) take(); } } };
+  const seen = () => { if (real || busy) return; real = true; if (drawnRoom) take(); };
+  // (a caller's own take(), from update(), is one for good as well: the build is over)
+  return { U, box, lamps, hide, take() { if (drawnRoom) real = true; take(); }, seen, target: rt, setNight(n) { U.rmGain.value = (1 - (o.scene ? 0 : 0.36 * n)) / HALF; if (last < 0) { last = n; if (drawnRoom) take(); } } };
 }
 // GLSL: rmRoom(point, direction, blur), the light that comes from there; needs rmHead before it and LAMPS, how many there are
 export const rmHead = `uniform samplerCube rmCube; uniform vec3 rmAt, rmMin, rmMax; uniform vec4 rmLamp[${MAX_LAMPS}]; uniform vec3 rmCol[${MAX_LAMPS}]; uniform float rmGain; uniform vec4 rmSelf;

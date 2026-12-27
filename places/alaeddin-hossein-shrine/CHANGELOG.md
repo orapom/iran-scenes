@@ -2,6 +2,12 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-27: 60 MB less on the card, the picture the same
+- **Changed** (shared code only): the room drawn for the glass of the mirror panels (six painted sheets) is let go 20 s after its pictures have been taken (`src/lib/shrine/mirror-room.js`); and sheets that were let go while their canvas had been emptied are now really deleted (`src/fit/pictures.js`).
+- **Measured** (phone emulated, a tour of ten places): 398 to 338 MB of sheets at its end. Most at once hardly changes (412-490 MB, limit 256).
+- **Checked:** the south arm, where the panel hangs, and the tomb, day and night on the phone, live against new: the same. Nothing new was built, so no review.
+- **Left:** 5 of 17 points kept in this run (6 before; the pace after a jump and reading from the card swing from run to run). What only the scene's own files can mend is with its session.
+
 ## 2026-12-27: the first picture sooner on a phone, the picture the same
 - **Changed** (shared code, `src/who-is-seen.js`; no file of the scene): the shaders of things hidden behind others altogether come after the first picture. First picture 15.9 to 12.8 s (phone emulated, two runs each by turns), 104 to 96 shaders.
 - **Checked:** the first pictures old against new, day and night: the same but for what moves. Nothing new was built, so no review.
