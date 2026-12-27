@@ -40,13 +40,13 @@ function shoot(M, P, k) {
     if (j) for (let i = 0; i < 3; i++) { const e = b + (j - 1) * 4 + i; M.i.push(e, e + 4, e + 5, e, e + 5, e + 1); }
   }
 }
-function tree(seed, lying, { up = 1.3, n: many = 5, l: len = 1.35 } = {}) {
+function tree(seed, lying, { up = 1.3, n: many = 5, l: len = 1.35, w: thick = 0.026 } = {}) {
   const r = rng(seed), twigs = [], V = (k) => new Vector3((r() - 0.5) * k, (r() - 0.5) * k, (r() - 0.5) * k);
   const grow = (p, d, l, w, n, from = -1) => {
     const P = line(r, p, d, l, w, PIECES[n], { sink: SINK[n], bend: n === 4 ? 0.85 : n < 2 ? 1.6 : 1.12 }); const me = twigs.push({ n, pts: P, from }) - 1; if (!n) return;
     const m = NEXT[n] + (r() < 0.4 ? 1 : 0); for (let i = 0; i < m; i++) { const k = Math.min(P.length - 1, 1 + Math.floor((0.12 + 0.88 * (i + r()) / m) * (P.length - 1))), t = P[k], e = P[k - 1], u = new Vector3(t[0] - e[0], t[1] - e[1], t[2] - e[2]).normalize(), o = V(2).cross(u).normalize(); u.multiplyScalar(0.62).addScaledVector(o, 0.62 + 0.3 * r()).add(new Vector3(0, 0.26, 0)).normalize(); grow(new Vector3(t[0], t[1], t[2]), u, l * (n === 1 ? 0.62 + 0.4 * r() : 0.48 + 0.3 * r()), t[3] * (n > 2 ? 0.58 : 0.52), n - 1, me); }
   };
-  for (let k = 0; k < many; k++) { const a = k * 6.5 / many + r(), low = k < lying; grow(new Vector3(Math.cos(a) * 0.12, -0.1, Math.sin(a) * 0.12), new Vector3(Math.cos(a), low ? 0.42 : up, Math.sin(a)).normalize(), (len + r() * 0.7) * (low ? 1.05 : 0.82 + 0.4 * r()), low ? 0.036 : 0.026, 4); }
+  for (let k = 0; k < many; k++) { const a = k * 6.5 / many + r(), low = k < lying; grow(new Vector3(Math.cos(a) * 0.12, -0.1, Math.sin(a) * 0.12), new Vector3(Math.cos(a), low ? 0.42 : up, Math.sin(a)).normalize(), (len + r() * 0.7) * (low ? 1.05 : 0.82 + 0.4 * r()), low ? 0.036 : thick, 4); }
   // near: every twig in its bends; from 7 m on the finest are fewer, straighter and a little thicker, so that the haze stays as dense and does not glitter
   const TWIG = [0.27, 0.235, 0.185], THIN = [[0.0014, 0.002, 0.003], [0.0040, 0.0043, 0.0042], [0.0088, 0.0088, 0.0086], [0.0150, 0.0145, 0.0125]], KEEP = [[0.75, 0.85], [0.3, 0.8], [0.31, 0.28], [0.19, 0.27]], COL = ['#dcd8d1', '#d6d1c9', '#cbc5bb', '#c6c0b6', '#c9c4bb'], COL3 = COL.map((c) => rgb(c));
   const level = (L) => { const q = rng(seed + 1), W = new Mould(), C = new Crown('diamond'); const kept = new Uint8Array(twigs.length).fill(1); for (const [i, { n, pts, from }] of twigs.entries()) { if (n < 2 && (!kept[from] || q() > KEEP[L][n])) { kept[i] = 0; continue; } const skip = L === 0 ? 1 : n > 2 ? L : L === 1 ? (n > 1 ? 1 : 2) : n > 1 ? 2 : n && L === 2 ? 3 : 9, P = pts.filter((_, i) => i % skip === 0 || i === pts.length - 1).map(([x, y, z, w]) => [x, y, z, Math.max(THIN[L][Math.min(2, n)], w)]); if (n < Math.min(3, L + 1)) strip(C, P, TWIG.map((v) => v * (0.8 + 0.4 * q())), q); else if (n < 3) shoot(W, P, COL3[n]); else W.tube(P, [7, 5, 4, 3][L], COL[n]); if (n === 1 && L < 3 && q() < 0.05) { const e = pts[pts.length - 1]; for (let i = 0; i < 2; i++) C.leaf(new Vector3(e[0], e[1], e[2]), V(1), new Vector3(0, 1, 0.2), 0.05 * (1 + L), 0.018 * (1 + L), [0.27, 0.2, 0.08], 0.4); } } return { leaf: C.geometry(), wood: W.geometry() }; };
@@ -55,6 +55,8 @@ function tree(seed, lying, { up = 1.3, n: many = 5, l: len = 1.35 } = {}) {
   const lods = [{ leaf, wood }, level(1), level(2), level(3)];
   return { lods, full: true, r: 2.4, y: 1.6, foot: 0.3 };
 }
-export const kinds = () => { const a = tree(1001, 1), b = tree(1019, 2); return [a, b, a, tree(1049, 0, { up: 2.9, n: 7, l: 1.5 }), tree(1061, 3, { up: 0.8, n: 6, l: 0.95 })]; };   // the third form is the first again, turned and sized otherwise
+// the last form is the old shrub close to the photographer: few limbs, as thick as an arm, that rise aslant, fork and arch over
+export const OLD_FORM = 5;
+export const kinds = () => { const a = tree(1001, 1), b = tree(1019, 2); return [a, b, a, tree(1049, 0, { up: 2.9, n: 7, l: 1.5 }), tree(1061, 3, { up: 0.8, n: 6, l: 0.95 }), tree(1213, 0, { up: 1.0, n: 4, l: 2.0, w: 0.045 })]; };   // the third form is the first again, turned and sized otherwise
 export const looks = { leaf: { gloss: 0, through: 0, under: 0, near: 0.6 }, bark: 'eucalyptus', dry: [1.17, 1.0, 0.79], sway: 0.12, flutter: 0.01, dist: [5.5, 11, 24], above: 0.3 };
 export function build(ctx) { const K = kinds(); for (const k of K) k.lods[0].wood.userData.make?.(); return treePart(shared(ctx), { kinds: K, looks }); }

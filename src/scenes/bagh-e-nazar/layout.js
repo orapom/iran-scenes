@@ -108,6 +108,9 @@ export const indoors = (x, z) => { const s = ENTRANCE.x - x, d = z - ENTRANCE.z;
 export const byEntrance = (x, z, m = 0) => x > ENTRANCE.x - 17.8 - m && x < ENTRANCE.x + 11.9 + m && z < ENTRANCE.z + ENTRANCE.d + m + (Math.abs(x - ENTRANCE.x) < 7 && m ? 4 : 0);
 // where the print of the mansion was taken from: the ridge and the front's width give about 49 m (NOTES.md)
 export const PRINT = [6, 90.5];
+// its lens stood 2.4 m over the ground before the house: hooves (39 m), a palm's foot (34 m) and the wall's foot (49 m) all lie that far under the print's
+// horizon, and the skyline of the elevation data confirms the horizon to 0.1 degrees (NOTES.md). On what the photographer stood is not known.
+export const PRINT_EYE = LAWN + 2.4;
 export const CAM = { x: 0, y: 1.55, z: -18.5 };
 
 export function distToLine(x, z, line) {

@@ -384,3 +384,17 @@ time,commit,pass,when,part,era,realism,accuracy,built_pct,reviewer,method,tool,m
 2026-12-23T20:51,pass 16,16,after,whole-1891,complete,6,6.5,80,claude-opus-5-6,rebuild,code,,ridge too low; hedge-like thicket; bare palm trunks from the roof
 2026-12-23T20:51,pass 16,16,after,whole-today,today,6,6.5,85,claude-opus-5-6,rebuild,code,,leaves plastic and bed plants one flat green
 2026-12-23T20:51,pass 16,16,after,whole,today,6,6.5,80,claude-opus-5-6,rebuild,code,16,ridge and thicket of the 1891 view
+2026-12-28T02:25,d6ab3736,17,before,mansion-front,complete,6,7,90,claude-opus-5-6,,code,,windows are plank shutters where the print shows finely textured pale screens
+2026-12-28T02:25,d6ab3736,17,before,animals,complete,5,5.5,80,claude-opus-5-6,,code,,right animal holds its head high and the packs are smooth capsules
+2026-12-28T02:25,d6ab3736,17,before,thicket,complete,5,5,70,claude-opus-5-6,,code,,at print height by day and night the leaf curtain hides the house
+2026-12-28T02:25,d6ab3736,17,before,mansion-sides-back,complete,5.5,5.5,75,claude-opus-5-6,,code,,angular wire-like twigs hang across the view and the plaster is too clean; back not shown
+2026-12-28T02:25,d6ab3736,17,before,inside,complete,5.5,5,70,claude-opus-5-6,,code,,ribs broken by pale vertical streaks and steps at the springing
+2026-12-28T02:25,d6ab3736,17,before,roof,complete,6,5.5,75,claude-opus-5-6,,code,,palm fronds are sparse with separate bead-like leaflets
+2026-12-28T02:25,d6ab3736,17,before,whole-1891,complete,5.5,5.5,78,claude-opus-5-6,,code,,the print's own view is closed by leaves by day and by night
+2026-12-28T02:25,pass 17,17,after,mansion-front,complete,6,7,90,claude-opus-5-6,rebuild,code,,windows are plank shutters where the print shows finely textured pale screens
+2026-12-28T02:25,pass 17,17,after,animals,complete,5.5,6.5,85,claude-opus-5-6,rebuild,code,,coats are flat near-black and the cloth load is a stiff ribbed shell
+2026-12-28T02:25,pass 17,17,after,thicket,complete,5.5,6,80,claude-opus-5-6,rebuild,code,,at print height by day a comb of hanging shoots still hides the house
+2026-12-28T02:25,pass 17,17,after,mansion-sides-back,complete,6,5.5,75,claude-opus-5-6,rebuild,code,,ruler-straight line between mud and white plaster on the wing; back not shown
+2026-12-28T02:25,pass 17,17,after,inside,complete,6,5.5,70,claude-opus-5-6,rebuild,code,,soot is an even cloud pattern without the cracks and worn rib edges of the related hall
+2026-12-28T02:25,pass 17,17,after,roof,complete,6,5.5,75,claude-opus-5-6,rebuild,code,,palm fronds are sparse with separate bead-like leaflets
+2026-12-28T02:25,pass 17,17,after,whole-1891,complete,5.5,6,80,claude-opus-5-6,rebuild,code,,the print's own view is closed by leaves by day though open at night

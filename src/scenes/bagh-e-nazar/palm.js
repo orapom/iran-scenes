@@ -26,7 +26,7 @@ function tree(seed, h, old = false) {
   const r = rng(seed), bow = [(r() - 0.5) * 0.9, (r() - 0.5) * 0.9], at = (t) => [bow[0] * t * t, h * t, bow[1] * t * t], N = 58, fr = Array.from({ length: N }, (_, i) => ({ a: i * 2.39996, e: 1.35 - 2.1 * Math.pow(i / N, 1.15) + (r() - 0.5) * 0.2, l: 3.3 + r() * 0.8, dead: i > N - 7 }));
   const lods = [[46, 12], [22, 8], [9, 5], [4, 4]].map(([leaves, sides], L) => {
     const C = new Crown('blade'), W = new Mould(), q = rng(seed + 1), P = [], R = (t) => 0.225 - 0.045 * t;
-    if (L < 2) trunk(W, at, h, R, L ? 13 : 27, L ? 2 : 4, seed); else { for (let j = 0; j <= 6; j++) { const t = j / 6, [x, y, z] = at(t); P.push([x, y - (j ? 0 : 0.2), z, R(t) * 1.12]); } W.tube(P, sides, '#ffffff'); }
+    if (L < 2) trunk(W, at, h, R, L ? 13 : 27, L ? 2 : 4, seed); else { for (let j = 0; j <= 6; j++) { const t = j / 6, [x, y, z] = at(t); P.push([x, y - (j ? 0 : 0.2), z, R(t) * 1.12]); } const u0 = W.u.length; W.tube(P, sides, '#ffffff'); if (old) for (let i = u0; i < W.u.length; i += 2) W.u[i] += 100; }   // + 100: its scars are drawn (forest.js, SCARS)
     const top = new Vector3(...at(1)), p = new Vector3(), d = new Vector3(), s = new Vector3(), up = new Vector3(), last = new Vector3();
     if (L < 2) W.lathe(top.x, top.z, [[0.2, -0.5], [0.34, -0.1], [0.28, 0.35], [0.05, 0.7]], '#a8845a', 9, { y: top.y });
     for (const f of fr) {

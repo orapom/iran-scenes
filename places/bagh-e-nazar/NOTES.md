@@ -181,6 +181,17 @@ gives less (0.0149): it sags. Built turned by 0.14 rad. Metres from the door's m
 | Low wing | beyond x 2828, top at 3.9 m | a narrow door, a slit over it, three small windows, whiter below 2.1 m | C |
 A ninth window, once drawn by symmetry, is dropped: between the eighth and the corner there is no room for it. Inside: no source; what is built there follows a related house (below).
 
+### The ridge behind the house, and how high the camera stood (28 Dec 2026)
+The real skyline is known: `dem.js` holds the elevation data (SRTM, 240 m grid). From the print's spot (x 6, z 90.5) it was worked out for every degree and compared with fourteen points of the ridge read off kitlv-81838 (lens 2720 px of 1920, horizon at
+y 1164 of the print at that size):
+- **Direction:** best with the picture's middle 2.5 to 3.5 degrees left of the garden's axis: mean error 0.17 degrees as it stands, 0.11 to 0.13 if the picture may lean. The scene's camera looks 4.1 degrees left. The two agree within the error (B).
+- **Height:** the peak right of the middle is 8.0 degrees up in the print, 8.1 in the data. So the ridge in the scene is right and was **not** changed.
+- **Why it did not clear the eave:** the eye. In the print the hooves (39 m), the foot of a palm (34 m) and the foot of the wall (49 m) all lie 2.4 m under the horizon; the ridge confirms that horizon to about 0.1 degrees, that is 0.1 m at the house (B). From
+  1.5 m over the ground, a walker's eye, the eave (8.3 m with its mud edge) stands 7.9 degrees up and just hides the peak; from 2.4 m it stands 7.0 (6.8 in the print), and the peak clears it.
+- The print itself: peak 63 px over the eave, house 326 px high (1920 px wide): nearly a fifth, not a tenth, of the house's height.
+- On what the photographer stood is not known: a wall, a bank, a mount, or ground that lies higher there; the print shows no ground nearer than about 23 m. The scene keeps its ground; the site map's point "where the print was probably taken from" now puts the eye
+  at 2.4 m (`PRINT_EYE`). Somebody walking there on foot sees the peak hidden, as it would be.
+
 ## The mansion's place (23 Dec 2026)
 Source: an aerial photograph of 1335 SH (1956), an 800 px copy, with today's satellite picture (SOURCES.md). Both were laid over each other by eight points (street corners, the garden's corners, the pool, the avenue); the fit
 leaves 4 to 14 m at each. Seen in it: a pale building across the south-west end of the main avenue, front at u about -142, from v -9 to 16, at least 8 m deep (B-).
@@ -247,7 +258,12 @@ Three, at rest, seen from the side, hooves at y 2664: about 39 m from the camera
 right, 1.3 m high at the back, a heap of pale blankets and darker skins, a dark cloth hanging at the haunch, head lowered to touch noses with the third. **Right** (2139..2328): to the left, head low, two bulging striped bags on each side. On the ground
 between them a dark chest with a pale clasp, things on its lid, and a pale sack behind the left one's hind legs. Mules or ponies: cannot be told. Colours: D.
 
-Since round 15 the animals are the shared library's mules (`src/lib/animals`): one bay under a saddle, one nearly black under bales, one dark brown between sacks. They stand where the print has them and look the same ways, but **the library's animals hold their heads up**, while the print's middle and right ones lower theirs towards each other; the striped bags and the dark cloth at the haunch are not there either. Open.
+Measured again on 28 Dec 2026 (3840 px, 139 px a metre at the animals): the middle one's trunk is centred at px 1971, 0.4 m right of the door's axis; the left one's rump ends at 1845, 0.3 m short of the middle one's; the right one's legs
+stand 20 px higher in the picture than the middle one's, so it stands farther back (up to 3 m if the ground is level; built 0.8 m, D). The middle one's neck is level, its head hangs from it with a pale muzzle, just before the neck of the right one, whose own
+head goes down into the weeds. The chest stands behind the middle one's forefeet, about 0.5 m wide.
+
+They are the shared library's mules (`src/lib/animals`), all three dark: the left one under a saddle, looking away; the middle one under the library's heap of blankets with the dark cloth at its haunch, neck level; the right one head low, under two striped
+bags. The hues, the stripes' colours and the exact distances between them stay a guess (D). The left one's pale cloth is the library's saddle blanket, less pale than in the print.
 
 ## Before and behind the mansion, round 15
 - **Track (C, kitlv-81838 at 1280 px):** a pale trodden strip that comes up from the lower middle of the picture and winds a little to the door; its edges are lost in low leafy weeds. Built 0.9 to 1.3 m wide between ragged edges; weeds in runs over about a third of the edge; a worn place 11 by 6 m where the animals stand. The width is read by eye against the door (0.95 m).
@@ -517,3 +533,22 @@ From a low eye (about 0.55 m, by the bench of 0.45 m): a grey pole of about 3.7 
 
 ## The avenue of 1891, close to (23 Dec 2026; C, kitlv-81839)
 Cobbles worn flat, of uneven outline, 8 to 20 cm, about half of each sunk in pale earth, whole patches covered; the edge runs out into the earth. The furrow is 5 to 9 cm deep between crumbled banks (its depth D). A pale curved piece of a great jar lies some 12 m before the photographer, 5 m to the left. The photographer stood just before the crossing; a second piece near the scene's own viewpoint is added after it (D). The pomegranates of kitlv-81838 are grey and finely branched and reach the sills of the upper windows: at 25 to 40 m that is 3.5 to 4.3 m.
+
+## Search of 28 Dec 2026: claims, grades, sources
+Addresses in SOURCES.md, "Search of 28 Dec 2026". Grade: documented / measured by us / inferred / guess. "Seen" = the session opened it; "searcher" = only the searcher read it: open it before citing.
+| Claim | Grade | Source and page | Against it |
+|---|---|---|---|
+| The avenue print (KITLV 81839) shows this garden, 1891 | documented (seen; small copy) | A. P. H. Hotz's album, NYU Akkasah AD.MC.061, image dfn2zdxc: garden's name by hand under the same picture | the library's own title says "vineyard" |
+| Hotz took the prints of 1891, John Thomson developed them in London | documented for 81839 and 81840; inferred for the mansion's print 81838 (searcher) | NYU finding aid of the album; Leiden, HOTZ-ALBUM 1/65 | Commons names "Thomson, J."; a local poster Sevruguin and "Thomson John" |
+| KITLV 81840 (buffaloes before a tall plastered wall, an upper window of small panes, a low door and pointed niches in rubble masonry) shows a wall of this garden, perhaps the road side of the entrance house | inferred, weak (picture seen; place by its number next to 81838 and 81839 and by likeness) | Commons, KITLV 81840 | nothing on the picture names the building; not built from it yet |
+| 1808: a square garden, one straight walk of cypress and orange, a kiosk in the middle of the walk, a room over one of the gateways | documented for the "Governor's garden", very likely this one (searcher) | Brydges, An Account of the Transactions (1834), p. 79, Sheridan's journal | the garden is not named; the size is his guess |
+| 1811: a high blank wall, about eight cypresses behind it | inferred (searcher) | Ouseley, Travels, vol. 1, plate XVI; text pp. 271-272 | the plate does not name the block |
+| April 1932: Tagore slept a night here in a small carpeted room whose door opened on the trees | documented (searcher, own translation) | Tagore, In Persia, end of ch. 3 and start of ch. 4; Visva-Bharati News 1/1 (1932), pp. 3-4 | which house is not said |
+| 1917 is the year of the book that prints the later photo, not of the photo | documented (searcher) | the later print, supplied by B. W. Stainton: SOURCES.md | REPORT and older notes said "photo of 1917" |
+| The mansion's place was bare by 2011 | documented (seen) | Esri Wayback, picture of about Aug 2011 | local accounts of its end disagree: about 1335, the 1340s, about 1360 SH |
+| Today's north-west path runs on to about u -131; a second cross path at about u -70 | measured by eye, +-3 m (seen) | Esri Wayback, pictures of 2011 and June 2016 | ours stops at -53 and lacks the second: known error, not built yet |
+| The ridge's top stands 8.2 degrees up at bearing 228, 7.7 km off | measured (searcher) | Copernicus DEM 30 m, tile N29 E051 | SRTM gives 8.1: agrees |
+| The eye of the 1891 print was 2.4 m above the ground | measured by us (round 17) | KITLV 81838: hooves, a palm's foot and the wall's foot under the horizon | on what the photographer stood is not known |
+| Related houses in Bushehr: long rooms 8.2 x 3.6 and 8.5 x 4.4 m lie along the front, storeys 4.2-4.3 m | measured from a plan scaled by the plot area (searcher) | Buildings 2018, Tabib and Nozari houses | another town; our upper great room runs in depth: a guess to test |
+
+**Sought in vain, 28 Dec 2026** (Persian and Western web, archives, journals, map collections): a picture, plan or description of the old mansion's rooms, sides or back; the cistern and its poem slab; an old town map; an endowment deed; a sharper copy of the later photo; an old aerial picture of the garden; the library building and tree counts of today. So the old mansion's inside, sides and back stay **guesses**.
