@@ -1,7 +1,7 @@
 // Which of two ways is better, from runs in turn (A B B A) on the same device: how far apart the two means are, against how far apart equal runs are. Two runs each tell a
 // clear difference from chance, not a small one; so what is within the spread is called no difference. Works without a browser (tools/test-numbers.mjs).
 export const WAYS = {
-  cook: { fa: 'نقش‌های آماده', en: 'ready-made sheets', a: ['نقش‌ها همان‌جا کشیده می‌شوند', 'plain, as now'], b: ['نقش‌های آماده', 'ready-made sheets'], query: 'cook=1', by: ['first', 'walk', 'tex'] },
+  cook: { fa: 'نقش‌های آماده', en: 'ready-made sheets', a: ['نقش‌ها همان‌جا کشیده می‌شوند', 'drawn on the phone'], b: ['نقش‌های آماده', 'ready-made sheets'], query: 'cook=1', plain: 'cook=0', by: ['first', 'walk', 'tex'] },
   pace: { fa: 'آهنگ ساختن شیدرها هنگام راه رفتن', en: 'the pace of shaders while walking', a: ['آرام: هنگام راه رفتن یکی در هر ۱٫۲ ثانیه', 'on: one in 1.2 s, as now'], b: ['بی‌درنگ: پشت سر هم', 'off: one after another'], query: 'pace=0', by: ['walk', 'jump', 'after'] },
 };
 export const FIGURES = {   // [fa, en, unit, more is better?, the least that matters]

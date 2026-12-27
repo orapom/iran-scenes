@@ -11,11 +11,11 @@ export const inflate = async (b) => new Uint8Array(await new Response(new Blob([
 export const bytes = (w, h) => Math.ceil(w / 4) * Math.ceil(h / 4) * 16;
 export const at = (n, l) => Math.max(1, n >> l);
 
-export async function open(id) {
+export async function open(id, want = null) {   // want: the large file's name as it was checked; another one there: not to be used
   const dir = site(`cooked/${id}/`);
   const r = await fetch(`${dir}low.bin`); if (!r.ok) throw new Error(`${id}: no pack (${r.status})`);
   const b = await inflate(await r.arrayBuffer());
-  const n = new DataView(b.buffer).getUint32(0, true), table = JSON.parse(new TextDecoder().decode(b.subarray(4, 4 + n))), data = b.subarray(4 + n);
+  const n = new DataView(b.buffer).getUint32(0, true), table = JSON.parse(new TextDecoder().decode(b.subarray(4, 4 + n))), data = b.subarray(4 + n); if (want && table.rest !== want) throw new Error(`${id}: another cooking than the one checked`);
   const made = new Map(), recs = [], stat = { sheets: 0, drawn: 0 };
 
   // the levels of texture e from level l down, as three.js wants them (big: the ones over `base`, largest first, else the pack's own)

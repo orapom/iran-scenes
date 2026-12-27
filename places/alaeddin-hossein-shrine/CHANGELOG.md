@@ -2,6 +2,12 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-27: the drawn sheets come ready made on phones, the picture the same
+- **Changed** (shared code only: `src/cooked/`, `tools/cook/`): phones that read ASTC get the painted sheets (tiles, carpets, inscriptions) ready made instead of drawing them, for everybody and not only with `?cook=1`: 0.6 MB before the first picture, the larger levels as they are seen. `?cook=0` draws, as do desktops, phones told to save data and any phone when a file does not come.
+- **Safe:** each build compares a mark of the drawing code with the one the sheets were checked against; if it differs phones draw for themselves until `node tools/cook.mjs alaeddin-hossein-shrine <dist> --check` has drawn all once and found them the same.
+- **Checked:** phone, live (drawn) against ready made, 9 views by day and 9 by night: the same but for the clouds and the noise of compression. Nothing new was built, so no review.
+- **Left:** the figures on a real phone.
+
 ## 2026-12-27: 60 MB less on the card, the picture the same
 - **Changed** (shared code only): the room drawn for the glass of the mirror panels (six painted sheets) is let go 20 s after its pictures have been taken (`src/lib/shrine/mirror-room.js`); and sheets that were let go while their canvas had been emptied are now really deleted (`src/fit/pictures.js`).
 - **Measured** (phone emulated, a tour of ten places): 398 to 338 MB of sheets at its end. Most at once hardly changes (412-490 MB, limit 256).

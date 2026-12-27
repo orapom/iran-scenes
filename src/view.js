@@ -61,7 +61,7 @@ export const LOADERS = {
 export async function show(el, id, opts) {
   if (!LOADERS[id]) throw new Error(`no scene "${id}"`);
   if (!webglOK()) return null;
-  early(id, opts); const mod = await LOADERS[id](), cooked = await ready(id, opts);   // (cooked sheets: only with ?cook=1 on a phone)
+  early(id, opts); const mod = await LOADERS[id](), cooked = await ready(id, opts);   // (cooked sheets, on phones)
   // `soon`: made in slices, asleep, while another view goes on (null when soon.off() says it is not wanted any more)
   const make = (def) => (opts?.soon ? mountSoon(el, def, { ...opts, asleep: true }, opts.soon.off) : mount(el, def, opts));
   if (opts?.fixed) return make(mod.default);

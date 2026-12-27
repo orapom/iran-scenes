@@ -152,6 +152,7 @@ weather comes in. Meanwhile the clock says `get().waiting` (event `weather-wait`
 - Check: `node tools/check-weather-stop.mjs <base url> <ids> [--walk] [--mobile] [--time 22:00] [--era complete]`.
 
 ## Lighter on phones, and light again after the rain (27 Dec 2026)
+- The heights of the scene for the map of what stops rain: shapes whose box is known are taken as known, those lying between the heights found so far are not measured (6-8 s of stop at the first rain after a long walk, slowed computer).
 
 On a real phone rain ran at 8 to 18 pictures a second and was not there after 20 s (63 to 81 new shaders), and the opening view fell from 28-37 to 13 for the rest of the visit. Three causes, mended:
 - Fair again before the rain had come: its remaining shaders (some 60) were made all the same. Now the making pauses (`tick`), and goes on when the weather turns again.

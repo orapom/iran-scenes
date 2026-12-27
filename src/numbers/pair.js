@@ -16,7 +16,7 @@ export function salted(n) {
   const P = globalThis.WebGL2RenderingContext?.prototype, was = P?.shaderSource; if (!was) return; const name = `pc_fragColor_${n.replace(/\W/g, '')}`;
   P.shaderSource = function (s, t) { return was.call(this, s, t.replace(/\bpc_fragColor\b/g, name)); };
 }
-const urlOf = (p) => { const [v] = ORDER[p.at]; return `?numbers=1&pair=${p.what}&${NOON}&salt=${p.when.toString(36)}${p.at}x${p.deaths?.[p.at] || 0}${v === 'b' ? `&${WAYS[p.what].query}` : ''}${p.auto ? '&auto=1' : ''}`; };
+const urlOf = (p) => { const [v] = ORDER[p.at]; return `?numbers=1&pair=${p.what}&${NOON}&salt=${p.when.toString(36)}${p.at}x${p.deaths?.[p.at] || 0}${v === 'b' ? `&${WAYS[p.what].query}` : WAYS[p.what].plain ? `&${WAYS[p.what].plain}` : ''}${p.auto ? '&auto=1' : ''}`; };
 const go = (p) => { location.replace(urlOf(p)); return new Promise(() => {}); };   // (replace: the page left is not kept in memory for the way back)
 
 // before the scene is made: where are we? Gives the pair when this page is to run, 'done' when all is told already; else the page goes elsewhere

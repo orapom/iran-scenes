@@ -6,7 +6,7 @@
 //
 //   const sh = makeShelter(renderer); sh.update(scene, camera, force) → true when re-rendered
 //   sh.U: { uHMap, uHMapBox (x0, z0, size, one cell), uHMapY (lo, hi) } for shaders; GLSL in HMAP_GLSL
-import { Vector3, WebGLRenderTarget, OrthographicCamera, ShaderMaterial, Vector4, Vector2, Box3, NearestFilter, LinearFilter, Color, DoubleSide } from 'three';
+import { Vector3, WebGLRenderTarget, OrthographicCamera, ShaderMaterial, Vector4, Vector2, Box3, Sphere, NearestFilter, LinearFilter, Color, DoubleSide } from 'three';
 
 export const HMAP_GLSL = `
   uniform sampler2D uHMap; uniform vec4 uHMapBox; uniform vec2 uHMapY; uniform float uHMapFloor;
@@ -46,7 +46,7 @@ export function makeShelter(renderer, { size = 512, span = 420 } = {}) {
   const cam = new OrthographicCamera(-1, 1, 1, -1, 0.1, 10);
   const mat = heightMat();
   const U = { uHMap: { value: rt.texture }, uHMapBox: { value: new Vector4(0, 0, 1, 0) }, uHMapY: { value: new Vector2(0, 1) }, uHMapFloor: { value: -1e5 } };   // uHMapFloor: a waterline nothing falls below
-  const box = new Box3(), at = new Vector2(1e9, 1e9), clearC = new Color(0, 0, 0);
+  const box = new Box3(), ball = new Sphere(), at = new Vector2(1e9, 1e9), clearC = new Color(0, 0, 0);
   let bounds = null, done = false, warm = 0;
   // what does not stop rain: the sky, the air, glows, sprites, lines and points, see-through sheets with no cut-out
   const skip = (o) => {
@@ -59,7 +59,16 @@ export function makeShelter(renderer, { size = 512, span = 420 } = {}) {
   function render(scene, center) {
     scene.updateMatrixWorld();
     if (!bounds) {
-      box.makeEmpty(); scene.traverse((o) => { if (o.isMesh && !skip(o)) { o.geometry.computeBoundingBox?.(); if (o.geometry.boundingBox) { const b = o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld); if (isFinite(b.min.y) && b.max.y - b.min.y < 5000) box.union(b); } } });
+      // only the heights count. A shape known already is taken as known, and one whose known ball lies between the heights found so far cannot change them: measuring every
+      // shape of a scene anew held the page 6-8 s at the first rain after a long walk (arrays let go are read back from the card for it)
+      box.makeEmpty(); const rest = [];
+      const take = (g, o) => { const b = g.boundingBox.clone().applyMatrix4(o.matrixWorld); if (isFinite(b.min.y) && b.max.y - b.min.y < 5000) box.union(b); };
+      scene.traverse((o) => { if (!o.isMesh || skip(o)) return; const g = o.geometry; if (g.boundingBox) take(g, o); else rest.push(o); });
+      const radius = (o) => o.geometry.boundingSphere?.radius || 0; rest.sort((a, b) => radius(b) - radius(a));   // the largest first: they set the heights, the many small ones are then inside
+      for (const o of rest) {
+        const g = o.geometry; if (!g.boundingBox) { if (g.boundingSphere) { ball.copy(g.boundingSphere).applyMatrix4(o.matrixWorld); if (ball.center.y - ball.radius >= box.min.y && ball.center.y + ball.radius <= box.max.y) continue; } g.computeBoundingBox?.(); }
+        if (g.boundingBox) take(g, o);
+      }
       bounds = { lo: Math.max(-2000, box.min.y - 1), hi: Math.min(4000, box.max.y + 2) };
     }
     const half = span / 2;

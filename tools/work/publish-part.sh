@@ -47,6 +47,8 @@ if f"'{i}': () => import" not in v and f"{i}: () => import" not in v:
 PY
 ln -s $R/node_modules $T/node_modules; cd $T
 OUT=dist-x node tools/build.mjs > $T.log 2>&1 || { grep -B2 -A6 -i "error" $T.log | head -20; echo "BUILD FAILED, nothing published"; exit 1; }
+# drawing code of a scene with ready-made sheets changed? Drawn once here (2 min): the same to the point, noted; else phones draw for themselves until it is cooked again (src/cooked/README.md)
+if [[ -z $DRY ]] && grep -q "^cooked:" $T.log; then git fetch -q origin cooked; sed -n "s/^cooked: \([a-z0-9-]*\)'s .*/\1/p" $T.log | while read c; do node tools/cook.mjs $c dist-x --check < /dev/null 2>&1 | tail -6; done; fi
 # sacred texts: a wrong word, sign or verse stops the publishing, and so does a check that could not run (FORCE=1 insists); doubts about single strokes of a drawing are only shown
 node tools/check-texts.mjs $([[ $id == - ]] || echo $id) > $T.texts 2>&1; c=$?; grep -E "^(SIGNS|WORDS|WRONG VERSE|cannot read|DRAWING|no Quran)" $T.texts | head -8
 if [[ -z $FORCE ]] && { (( c > 1 )) || grep -qE "^(SIGNS|WORDS|WRONG VERSE|cannot read)" $T.texts; }; then echo "TEXTS: not right, or not checked (code $c), nothing published"; exit 1; fi
