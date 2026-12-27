@@ -61,7 +61,8 @@ import { fasciaSheet } from './canopy.js';
 import { carvedSheet } from './gate.js';
 import { settsSheet } from './setts-sheet.js';
 import { plasticSheet } from './canopy-curtains.js';
-import { courtPaving } from './court-ground.js';
+import { courtPaving, squareStone } from './court-ground.js';
+import { stripSheet } from './square-paving.js';
 import { rng } from '../../tex.js';
 import { dots } from './gallery-tiles.js';
 import { rubbleSheet } from './rubble-sheet.js';
@@ -145,7 +146,7 @@ export function shared(ctx) {
   stone('basalt', { size: 512, panel: 2, slab: [0.4, 0.2], strip: 0.012, base: [0.2, 0.21, 0.22], dark: [0.1, 0.1, 0.1], seed: 64 }, 0.05); lazy('rubble', () => { const m = new MeshStandardMaterial({ map: rubbleSheet(phone ? 256 : 512), roughness: 0.9 }); m.map.repeat.set(1 / 2.4, 1 / 2.4); return aged(lit(m, 0.05), 0.8); });
   // the paving: travertine slabs, honey and pink, polished by feet (bl05, bl07, nd22); the outer square's are bigger
   lazy('paving', () => courtPaving(ctx, S));
-  stone('strip', { size: 256, panel: 4, slab: [1.33, 0.8], strip: 0.01, base: [0.93, 0.89, 0.81], dark: [0.84, 0.79, 0.71], seed: 63 }, 0); M.strip.color.setScalar(1.12); pools(M.strip, S);
+  lazy('strip', () => { const m = new MeshStandardMaterial({ map: stripSheet(phone ? 0.5 : 1), roughness: 0.85, envMapIntensity: 0.5 }); m.map.anisotropy = 8; m.color.setRGB(1.34, 1.29, 1.31); return pools(lit(m, 0), S); }); lazy('paving2', () => squareStone(ctx, S, Math.PI / 2)); lazy('pavingD', () => squareStone(ctx, S, Math.PI / 4));
   // every plain colour of a part is drawn in one go (Bag.group): colour, roughness and metal are read from the points
   const plainAll = (name, side) => lazy(name, () => { const m = new MeshStandardMaterial({ vertexColors: true, side }); m.onBeforeCompile = (sh) => { sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 aRM; varying vec2 vRM; varying vec3 vPw, vPn;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvRM = aRM; vPw = (modelMatrix * vec4(position, 1.0)).xyz; vPn = mat3(modelMatrix) * normal;'); sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec2 vRM; varying vec3 vPw, vPn; ${NOISE}`).replace('#include <color_fragment>', `#include <color_fragment>
     if (vRM.x > 0.84) { /* what is matt has lain in dust, rain and sun: broad stains, finer mottling, on level ground also dark patches where water stood; on walls runs from top to bottom */ float px = length(fwidth(vPw)), up = smoothstep(0.7, 0.95, abs(vPn.y)); vec2 p = mix(abs(vPn.x) > 0.6 ? vPw.zy : vPw.xy, vPw.xz, up); float a = hn(p * 0.23 + 4.0) * 0.5 + hn(p * 0.71) * 0.5, n1 = 1.0 - smoothstep(0.1, 0.5, px), n2 = 1.0 - smoothstep(0.012, 0.06, px); float w = 0.8 + 0.4 * a; w *= mix(1.0, 0.86 + 0.28 * hn(p * 3.7), n1); w *= mix(1.0, 0.88 + 0.24 * hh(floor(p * 40.0)), n2 * 0.7); w *= 1.0 - up * 0.26 * smoothstep(0.6, 0.72, hn(p * 0.37 + 11.0)); w *= 1.0 - (1.0 - up) * 0.14 * hn(vec2(p.x * 3.1, p.y * 0.25)); diffuseColor.rgb *= w; }`).replace('#include <roughnessmap_fragment>', 'float roughnessFactor = vRM.x;').replace('#include <metalnessmap_fragment>', 'float metalnessFactor = vRM.y;'); }; m.customProgramCacheKey = () => 'alaeddin-plain'; return m; }); plainAll('plainAll', 0); plainAll('plainAll2', DoubleSide);

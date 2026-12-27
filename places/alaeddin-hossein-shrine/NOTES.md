@@ -898,3 +898,12 @@ at the finials (29.25 against 28.97 m), so all heights are brought to that scale
 | P29-11 | Red writing | 15.1 m long (before 14.6), its middle about 14.0 m (before 13.6); on thin pale posts in pairs, no frame round it | C | bl07, c2015-minaret, c2017-1 |
 | P29-12 | Lamps on the eave | two pairs, at x -9.0, -8.35, 8.5, 9.1, low on the tin; in 2007 others on posts | C | bl07 |
 
+### The square's paving (pass 29)
+The ground of nd22 (dry, dull) and bl07 (wet) laid flat through their solved cameras.
+
+| # | Fact | Value | Grade | Source |
+|---|---|---|---|---|
+| P29-13 | Laying | panels of 5.1 m between bands of paler slabs 0.34 m broad, one panel's side on the shrine's axis (x 0, z 63.5); in each a diamond that touches the middles of the sides, banded too | B where seen (between the tubs, before the canopy), C for the rest of the square | nd22, bl07 |
+| P29-14 | Slabs | courses 0.4 to 0.5 m, toward the shrine in the corners and aslant in the diamonds; joints open and dark | B | the same |
+| P29-15 | Colour | buff, grey and rust side by side: red to green 1.09, blue to green 0.93, in sun and dull light | C | nd22, bl08 |
+
