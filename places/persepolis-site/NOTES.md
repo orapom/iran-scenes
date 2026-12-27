@@ -230,6 +230,8 @@ Short names (DPa, XPa ...) are those of the editions. OP Old Persian, El Elamite
 | As built | whole; those four signs as E1 reads them |
 | Ours | the depth of the cuts (about 3 mm), how the crust sits, whether the signs were once painted (left as bare stone) |
 
+Added on 28 Dec 2026: this copy has 35 lines and measures 182 x 83.5 cm; it writes the sign DH2 where the three other copies have DH1 (Henríquez Alzola 2022). The copy with a guard on its right (Livius photo, Palace of Artaxerxes, our Palace H): two stones one above the other, ruled lines, foot of the lower stone blank. **To cut it: change that one sign and read the line breaks off the photo.**
+
 ### The other Old Persian texts
 All read by the same tool (`cuneiform/tools/README.md`): the signs in the order of E1, the places and wedges from the picture; `check.py` finds all 13 texts (5 999 signs) equal to E1, but for the one sign of A3Pa named above.
 "Lost" are signs whose wedges find nothing in the picture; they are not cut today and are cut as built. The threshold is ours, so single signs may stand on the wrong side of it.
@@ -418,6 +420,12 @@ How the complete state is coloured, furnished and peopled, claim by claim (23 De
 | Glazed brick friezes on the Apadana, found along its eastern front and at both eastern towers: white-petalled rosettes with a yellow heart, rings of yellow, green and turquoise, rows of small triangles, yellow and green bands, plants with palmettes; writing on the south-eastern tower | T for the motifs; their order not proved (the excavators' panel was laid together at will) | report pp. 77-79; newsletter 7, pp. 22 f.; ISAC P 58470; thesis pp. 125-127 | redrawn after them on 24 Dec 2026 (before: after Susa); the plants and the writing left out. Two real panels hang on the museum's outer wall today (`museum-panels.js`; place and size ours) |
 | Treasury: outer walls greyish-green too, niches stepped four times, slots, about 11 m high; the open floor of court 17 coarse white, its porticoes red | T (height O) | 1939 report, pp. 17-20 | was so already (niches three-stepped) |
 
+Added on 28 Dec 2026:
+- **Glazed bricks measured** (Samanian 2021, p. 146, table 5): light green 10GY 4/10, dark green 10GY 1/2, "henna yellow" printed as 5Y 8/14 while swatch and piece are orange: take the orange. Two greens, not one turquoise. M.
+- **Tripylon:** when dug its reliefs were "purple red and turquoise blue, with application of metal, possibly gold"; **a doorway of the Hundred Columns**, painted by him in 1923 before it was destroyed: turquoise, light scarlet, yellow with orange or gold, "on a deep black background" (Herzfeld 1941, p. 255). T, eye witness. **It speaks against a blue ground in that hall's doors.**
+- **Glazed bricks with zigzags, rosettes and squares** lay all over the ground behind the Tripylon too (Herzfeld 1929, p. 26), not only by the Apadana. M for the finds, their wall unknown.
+- **Paper squeezes** (Shekofteh 2025): hematite and cinnabar on a stone axe; lazurite and magnetite from a jamb of the Tachara. T; how much of a jamb was painted is not told.
+
 ### Doors, cloth, furniture, vessels
 | Claim | Grade | Source | Here |
 |---|---|---|---|
@@ -433,6 +441,12 @@ How the complete state is coloured, furnished and peopled, claim by claim (23 De
 | Where a throne stood | unknown | - | toward the wall across from the main doors (A) |
 | Two censers before the king, towel, flask, pail in servants' hands | T (carved) | report pp. 133, 226 | censers, stands, jars |
 | Stone vessels chiefly in halls 38 and 41, green stone mortars, plates and pestles, 656 clay tablets massed in the middle of room 33, weights, stored furniture | T | report pp. 174, 182 and the finds' pages | `treasury-stores.js`; shelves and chests A; the tablets carry no signs |
+
+Added on 28 Dec 2026:
+- **Iron:** Treasury tablets of Xerxes' time pay "makers of iron doors" at Parsa, 239 of them on the columned hall, once 501 woodworkers (Cameron 1948, table pp. 14 f., nos. 18, 23, 74); others are "woodworkers, making reliefs". M for the words. **Our leaves with bronze alone are not enough: add iron parts**; which parts, no source says. Carved wood in the palaces is attested, its place not.
+- **The Gate's leaves** were wood "about thirty feet high and once covered with bronze", with a small fire-altar at the room's north side between black benches (Herzfeld 1941, p. 225). T.
+- **Throne of the Hundred Columns:** "actually stood between those doors" of the back wall (Herzfeld 1941, p. 262): his reasoning from the door reliefs, no trace on the floor. He holds the hall "completely dark" and skylights improbable, and its roof earth 3 to 6 feet thick (ours follows 0.6-0.7 m). O, both stay choices.
+- **Metal railing:** he saw "traces d'une balustrade en métal" closing the top landing of the Great Stairway, and names a metal parapet of the Hadish's southern balcony (Herzfeld 1929, pp. 21, 27). T. **Check what ours has at both places.**
 
 ### People
 | Claim | Grade | Source | Here |
@@ -525,7 +539,7 @@ Columns: **Then** = built by, page. **Later** = changed or reused. **T / C** = s
 | Unfinished Gate | `unfinished-gate`; `hundred-gate` | never finished, pp. 43, 130; Livius: begun by Artaxerxes III | - | yes / unfinished | - |
 | Garrison's row, Hall of Thirty-two Columns, rooms east of the gate | `garrison` `garrison-*` `hall-32` `hall-32-portico`; `garrison-*` | no king in the report; Livius: the hall Artaxerxes III | dug after 1939, p. 5 n. 27; footings restored | yes / yes | their finds not read |
 | Guards' houses by the Treasury | `garrison-house` `east-street`; `fort-east-ground` `fort-east-house-inside` | first ones with the wall, Darius I; the house we follow lies over them, later but Achaemenid, pp. 207-210 | footings restored | yes / yes | - |
-| Eastern fortification | `east-fort` `east-tower-*` `east-moat`; `fort-east` | Darius I, pp. 40, 206-211 | one tower dug, six are mounds; western faces set up again | yes / yes | moat not built (p. 211); the gate toward the tombs is ours (A) |
+| Eastern fortification | `east-fort` `east-tower-*` `east-moat`; `fort-east` | Darius I, pp. 40, 206-211 | one tower dug, six are mounds; western faces set up again | yes / yes | moat not built (p. 211; only 6.5-9 m wide and 1.6 m deep, see "In the real place"); the gate toward the tombs is ours (A) |
 | Stone wall at the mountain's foot | `east-stone-wall`; `fort-east` | - | modern facing | yes / no | modern |
 | Northern fortification | `north-fort` `north-bastion` `north-fort-rooms`; `fort-north` | Darius I; tablets of 509-494 BC stored there later, pp. 40-42 | one bastion dug | yes / yes | - |
 | Wall over the mountain, the slope | `mountain-wall` `mountain`; `mount-wall` `tomb-land` `tomb-rocks` `ground` | part of the defences, p. 62; date as the terrace's, not proved | mounds | yes / yes | - |
@@ -580,13 +594,23 @@ Rewritten on 24 Dec 2026 after the surveys and trenches of 2003-2014 (SOURCES.md
 | Houses | mud brick, loose groups with open ground between, from about 500 m; workshops 1 to 1.5 km off | M: places from the map in ARTA 2018, p. 3 (+-25 m) | each house, all heights, the kilns' shape (the one kiln dug is later: 150 BC to AD 150) |
 | Great building in the north-west | about 80 x 120 m, 450 m north of the terrace; court 34 x 25 m with porticoes 5 m wide; a second room 18 x 28 m | M by magnetism; Achaemenid O | walls, height; its place +-25 m |
 | Canals and hollow south of the terrace | three or more canals, one 40 m, one 50 to 60 m from the drains' mouth; signs of a place that held water | M canals (dig of 2012); pool O (newsletter 13 p. 6) | their course beyond the dig, the hollow's outline |
-| Trees (`garden-trees.js`) | orchards are named by the tablets of the district (not read by us) | - | **all kinds and places a guess**: fruit trees, bare because the scene opens in January, low evergreens, cypresses (conifers are carved on the Apadana's stairs) |
+| Trees (`garden-trees.js`) | orchards "apparently all in the direct vicinity of Persepolis" in two tablets; PFa 33 counts, summed by us: pomegranate (*karukur*) 3,449, apple 1,298, pear 901, fig(?) 130, olive 129, mulberry 98, quince 96, two unknown kinds 65 (28 Dec 2026) | M for the list (its translators mark the words with "?"), O that it holds for these plots | **CONTRADICTED as "all kinds a guess": to change to more than half pomegranate shrubs, then apple and pear, few of the rest**; places stay a guess. Now: fruit trees, bare because the scene opens in January, low evergreens, cypresses (conifers are carved on the Apadana's stairs) |
 | Soil in the south-east | today's yard there is modern fill; the drains' mouth lies 7 m under it | M (outlet 2006) | the ground as built lies lower west of tx 214; east of that still as today: open |
 
 Not built: (the stepped stone wall about 100 m west of the terrace is built since 24 Dec 2026, "More from the library") the footings 62 m before the stair (seen, but no plan open to us: docs/CLOSED-SOURCES.md); streets (none is known).
 Beyond the gardens small fields and dry grass as before (a guess, A).
 
 **The sun of the opening view**: the picture looks to bearing 52 degrees; the scene's own light stands at bearing 220, 32 degrees up, that is about 14:30 on a winter's day, behind the viewer's right shoulder. This light was right for the walls; what was wrong was the drawn sun: the shared sky turns a sun behind the viewer round into the picture. The scene now asks for its true place (`exact: 'sun'`). The light keeps its one direction at every hour (all palaces' shadow pictures hang on it): open.
+
+Added on 28 Dec 2026:
+- **The ditches were drains** for shallow ground water in slow soil (Gondet, Isimu): wet bottoms, not dry trenches. T.
+- **A canal along the mountain's foot** came from Istakhr, mostly cut in rock, falling 2 per thousand; its last known piece lies at 1,619.5 m, about 1 km north of the terrace (Gondet 2011, part 294992). M to there; its end is unknown. Not built.
+- **Northern valley:** quarries in several places and a small red mound about 5 m high, on which the first excavator saw columns and glazed brick (Gondet 2011, part 294876). A stone-cutters' valley rather than gardens. His red key of 1936 marks a "brick kiln" near there. Not built.
+- **Between the terrace's southern foot and the southern quarter** about 6 ha without any building found; a basin there is a guess of several authors (part 294873). Leave it open.
+- **Bearings:** the southern quarter's buildings lie 25 degrees west of north, 5 degrees off the net of plots (part 294917): a check for ours.
+- **West of the terrace** the ground radar gave only single spots without a plan (part 294885): no proof for or against our gardens.
+- **Western and southern edge of the terrace:** a rampart on the west only from the north to the Apadana, then perhaps a parapet; on the south a modest wall without towers (part 294863, after Tilia 1969 and Mousavi 1992). **A heavy towered wall there would be wrong.**
+- **Plane trees and cypresses** were planted in Fars in Achaemenid times (pollen of Lake Maharlou, 2020): cypress rows supported; plane trees are missing with us.
 
 ## The fortification round the Great Stairway
 As built only, `stair-fort.js` (part `fort-stair`), 23 Dec 2026. "Report": the 1953 excavation report. T attested or drawn there, A ours. It is the least documented of the fortifications: nothing of it was found.
@@ -628,10 +652,10 @@ Counted on 23 Dec 2026 on the satellite picture (zoom 18 and 20), OpenStreetMap 
 
 Where | What | Why, source
 ---|---|---
-Terrace, east | the moat behind the fortification with its retaining wall; towers 1, 2 and 7; the rock scarp in the north-east (8 m high on the report's contours) | they would cut the published slope of the tombs; the report, figs 21, 82
+Terrace, east | the moat behind the fortification with its retaining wall; towers 1, 2 and 7; the rock scarp in the north-east (8 m high on the report's contours) | they would cut the published slope of the tombs; the report, figs 21, 82. **For the moat this reason falls** (28 Dec 2026): 6.5 to 9 m wide, 1.6 m deep, at the foot of the rampart by the garrison, against storm water (Gondet 2011, part 294865, after the 1953 report): to build as a shallow ditch
 Under the terrace | the drains but for one stretch of ninety metres (24 Dec 2026: about thirty openings, the open channel by the gate, the mouth are there) | the survey's plan is in `drain-plan.js` only as far as it is built
 Southern plain | two or three more buildings further west (OpenStreetMap's outlines, marks in the grass) | no walls to trace
-Mountain | how the wall came back down in the south | past the satellite picture's edge
+Mountain | how the wall came back down in the south: at the crest's southern end it turns sharply down for a short stretch and the drawing stops (excavator's key to the air picture of 1936, seen 28 Dec 2026); in 1929 the first excavator wrote that it came down to the terrace's south-eastern corner | build the turn; the rest down to the corner is O
 West | the car park's far side, the ticket gates, the old heli pad, the club tent's frame (its floor is there), the sports and store buildings beyond the woods | not looked at closely
 Small things | benches and boards one by one, the audio posts | photographs
 
@@ -690,6 +714,12 @@ Read on 24 Dec 2026: the base's own survey (Univ. of Tehran journal 25/3, 2020, 
 | Mouth (`drain-mouth.js`) | under the last stone of the southern wall, a grating of three upright slits of 17 cm, 0.80 m wide, 0.70 m high; 7 m under today's yard | M: 2006 p. 70 | - |
 | Pit there today | stepped, mud-plastered, fence of tubes, manhole | M: satellite, the base's photograph | depths (3 and 7 m). **We had taken its rim for "old stone walls of the yard"** |
 | South-eastern corner as built | the terrace's wall juts out there in two steps, 32 m beyond the Treasury's line | M: 1953 plan, fig. 21 | its height that of the southern fortification; that mud brick stood on it all over |
+
+Read on 28 Dec 2026 (rows in SOURCES.md, "From the source hunt"):
+- **Mouth, outside** (Asadi 2019, pp. 149-172): the channel goes on south cut in the living rock for about 9 m, 5 m deep at the mouth and about 2 m at its end; then a stone channel 60 to 75 cm wide that bends west 23 m from the mouth; 35 to 40 m out two more, east to west, 45 and 50 cm wide. The digger thinks of a pond west of them (p. 157): his conclusion, not a find. M for the measures. Not built.
+- **The Treasury's drain** (same): slits 40 cm high and 15 cm wide; ash and charcoal up to 70 cm thick before its outlet. Not built.
+- **Today** (same): the diggers' spoil south of the terrace is 150 x 100 m and over 5 m high.
+- **The drain by the Unfinished Gate** (digger's words, 2017; a picture of 2020): about 6 m high, cut whole in the rock, rough and irregular, no blocks. Our 1.75 to 2.10 m with laid blocks holds for the garrison's stretch only: **do not carry it on to the gate's drain.**
 
 ## The court on the southern plain
 Read on 24 Dec 2026: the 1953 report p. 55 with figs 14 (plan 1:400, levels) and 15 (elevations 1:100), surveyed by Bergner in 1934 for Herzfeld; the 1957 report pp. 69 f., pls 36 and 37. The plan was laid on this model by building C's columns; the satellite shows the court's southern wall, all four stairs and the eastern edge, which decide where the two differ (by up to 2 m: the plan's own bar makes everything 4 % smaller).
@@ -751,6 +781,15 @@ The base's own round pictures of the museum (`tour-ground/Persepolis-Museum-*`, 
 
 Known, not built: the lion capital from the court south of the Tripylon (ISAC P 29534: photographed in a studio; where it is today is not said, whose column it was neither); the covered trench behind the Tripylon's northern stair; the scaffold over one of its doorways and the temporary stair at the Apadana's north (whether they stand today is not known); the new stone in course 5 of the Hundred Columns' north-western doorway; the unfinished capital on the southern slope (place not told); the paved ways beside the avenue; the single stone steps to the southern tomb; roof-water pipes; the bluish-grey plaster of part of the eastern garrison; the lamps for the evening show, Thursdays only.
 
+Added on 28 Dec 2026:
+- **Guest house:** one storey, long, a rounded porch higher than the wings, square piers, wooden doors, long pool with a jet, two fan palms, warm lamps (picture at dusk). M. Greyed on our map until now.
+- **Pine wood:** tall bare trunks, crowns only high up, see-through; grey box rooms stood in it in October 2024. M.
+- **The paved way** to the terrace is being laid anew since 16 August 2026, about 6,000 m2: ours is the old paving. Look again after March 2027.
+- **Gravel by the plaza:** a picture called 1975 shows only the avenue and a small square before the Great Stairway, no wide gravel field: it is later. O, the date is the page's.
+- **Garrison rooms in the 1960s:** rough high walls, in several rooms close rows of short thick piers (narrow bays or benches for stores, ours); we draw empty rooms.
+
+**Searched on 28 Dec 2026 without result** (Persian and English web, university and journal sites, archive.org; by the searchers' lists): the northern tomb's inside and any newer measured section; heights and tops of the mountain towers; reports on the Hall of 32 Columns, the garrison, Palaces D, G and H; towers 1, 2, 7; the drain seasons of 2017 and 2020; the fortification round the Great Stairway; laboratory colour of an outer palace wall; the Tripylon's floor; the place of any curtain, carpet or lamp.
+
 ## From the library
 Read 24 Dec 2026 in the books of LIBRARY.md. **M** measured, dug or seen by the author; **T** told or drawn, not measured; **P** a parallel; **O** an author's opinion; **A** ours. Sami = *Gozareshha* 4 (1960); Tajvidi = 1976; page numbers are the printed ones.
 
@@ -775,6 +814,8 @@ Read 24 Dec 2026 in the books of LIBRARY.md. **M** measured, dug or seen by the 
 | Stair, southern tomb | the floor lies 4 m over the buildings below, no way up either | M: Sami p. 219 | the same |
 | Whose tomb | north Artaxerxes III, south Artaxerxes II (survey of 1970; Nagel 2023 with a "?") | O | |
 | | north Artaxerxes II, south Artaxerxes III | O: Sami pp. 217-220 | both stand on the map; nothing proves either |
+
+Added on 28 Dec 2026, southern tomb inside (picture of 2024; fig. 50 of 1929, taken 1923-28): recesses under low barrel vaults that run into the walls without a cornice, cream to ochre stone, vault black with damp and flaking; lids long and rounded on top; before the clearing some lay pushed aside over open troughs. M.
 
 ### White, grey or green
 The pages were read again on 24 Dec 2026 before anything was changed. "Report" = the 1953 report (OIP 68); "2017" = *From Palace to Town*, vol. 1.
@@ -841,6 +882,11 @@ Tajvidi 1976, pp. 188-213; measures off his plan fig. 136 are ours (10 %, scale 
 | Vaults | barrel vaults of mud brick, flattened arches over doors, one pointed arch between rooms 7 and 8 | M: pp. 200-204, figs 158-164 | round barrels; the pointed arch and the stepped vault not built |
 | Height | the eastern walls higher than the western; nothing else told | M; - | about 6.2 m over the highest ground across the wall, towers 2.6 m more; the tops run with the slope; a breast wall under the merlons |
 
+Added on 28 Dec 2026:
+- **Length:** about 1.8 km of wall round 18 ha (Gondet 2011, part 294864); ours is about 1,040 m, the southern arm is missing. The excavator's key to the air picture of 1936 draws towers all along the crest, evenly spaced, and ends just after the turn at the southern end.
+- **Height, open:** the first excavator (1941, p. 225 f.) wrote that the walls on the north side and over the mountain "still stand forty-five feet high" (about 14 m) and had casemates and loopholes. We draw about 6.2 m. One man's round figure, foot not told: **weigh it before the next change, do not copy it.**
+- **On the slope inside:** many small drains cut in the rock to shield the tombs and lead rain to the cistern (Gondet, same part, after Kleiss 1992). M that they exist, course only sketched. Not built.
+
 ### The southern quarter
 Tajvidi 1976, plan fig. 22 (p. 64), walls fig. 25 (p. 68). The printed plan was laid over the satellite by the four buildings standing on both (A, C, E, H): they fit within 1 to 2 m, its southern half moved 5 m north. H fits room for room.
 
@@ -864,6 +910,8 @@ Tajvidi 1976, plan fig. 22 (p. 64), walls fig. 25 (p. 68). The printed plan was 
 | Track | about 5 m wide, pale, straight along the terrace's own axis from the road southward, between B and G in the west and A in the east | M: the same picture; satellite, 1 m | its points read off the satellite and moved 3 m south as the houses are |
 | Grove, store yard, single trees | a row of dark evergreens at z 505 to 540, a concrete yard with a white-roofed shed and stacks of white panels | M: satellite | heights, kinds (pine), the shed's walls |
 | Porticoes of building A as built | the floors lay above the ground outside | follows from the levels (pp. 72-82) | the low steps down |
+
+Added on 28 Dec 2026 (pictures of 2024 and undated): walls are low, smooth buff plaster with a thin projecting course and a rounded pebbly top, plans clear to read, not melted ridges; a row of stepped merlons stands on a long plastered bench; thorn and grass between. M.
 
 ### More from the library
 | Thing | Fact | Grade, from | Ours |

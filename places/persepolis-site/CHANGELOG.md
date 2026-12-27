@@ -5,6 +5,11 @@ One entry per round of work, newest first. Add the entry in the same commit as t
 Commits are on `origin/main`; brief and log files are in `briefs/`, reviews in `reviews/`. Times are local, from the
 build logs.
 
+## 2026-12-28: new sources from the hunt (lists only, the picture is unchanged)
+- **What:** finds of the first four searchers, opened again and checked before they were written down; the last two wait. NOTES.md marks what the builders must change: kinds of fruit trees, the shallow moat, the mountain wall's southern turn, iron on the doors, two greens of the glazed bricks, the drain by the Unfinished Gate, the southern quarter's walls.
+- **Sources:** 26 new rows: papers, a thesis, three old books, news and pictures, each with what was seen in it.
+- **Review:** none, no scene code touched. **Left:** the finds not checked yet, two searchers' files, the searchers of the single parts.
+
 ## 2026-12-28: smooth from high above, and a higher ceiling (300 m)
 - **Why:** from high above the whole site is in view at once, and the flight ended 135 m over the plain.
 - **What changed:** columns and beasts under a closed roof are not drawn for an eye over it (`roofs.js`, new); a picture that draws the sun's shadows anew no longer draws itself in full as well (`wholeForShadows()`); on phones lighter shapes are taken a little sooner in flight (`far.js`), light shapes nobody looks at are let go over 60 MB, thorns have a third level from 210 m; no loose stones are laid from about 75 m up, and the palaces' sun pictures are not shared out anew while passing high over them, only once the eye has stood still for 0.6 s. On foot none of this applies but the first two.
