@@ -2,6 +2,15 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-29 01:14: pass 29, lists of hidden things made again; the setts in the square looked into and left
+- **Why:** the finial and the picture wall, new tonight, stood in none of the lists that say what no eye in a room can see, so they were drawn from every room. The About writer had also pointed to setts in the square where we have slabs.
+- **Changed:** `unseen.js` alone, made in two rounds for 1597 meshes. Nothing in the look.
+- **Tried and dropped:** laying the setts now. The camera of the picture of March 2025 was solved (it stands at x 8.6, z 71) and puts them in a lane beside a fenced lawn; the satellite picture has a raised bed on the same spot. The two show different years or one lies wrong, and one picture does not say how far the setts reach (NOTES P29-43, P29-44).
+- **Sources:** none new; os1355 (dh-tower-day) and the zoom 20 satellite picture were listed before.
+- **Checked:** 10 random eyes in every room and court, with and without the lists: 17 pixels at worst. No new pictures by day, night or phone, since nothing visible changed.
+- **Reviewed by:** none
+- **Left:** the square's south-east (setts, lawn with its white fence, pines) needs a second dated picture before it is rebuilt.
+
 ## 2026-12-29 00:44: pass 29, the tall picture wall beside the clock tower; the tomb's arms measured again and left
 - **Why:** the finished search on the clock tower (28 Dec 2026) found a thing nearly 9 m tall that stands in the opening view beside the tower on every dated picture from March 2017 to January 2026 and was in none of our lists. The About writer's list also called the tomb's arms half a metre too narrow (4.0 against 4.5 m): a difference of that size has to be mended or disproved.
 - **Changed:**
