@@ -2,6 +2,13 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-28: the About page, second step: the tomb chamber and the zarih
+- **Changed** (text only, nothing in the scene): two new parts, the tomb chamber with its four arms and the two spaces beside the zarih, and the zarih itself: what stands, built from what, sizes with how sure they are, colours, every text and which stretches are ours, what is inferred, guessed and missing. Their sentences left the old lists of known, assumed and missing.
+- **Said openly:** the arms are 4.0 m wide in the scene and 4.5 m on the all-round picture; the dome's mirror work and the floor north of the zarih are simpler than the real ones; the inside of the zarih is not built; its gold is too yellow and clean.
+- **Checked:** the citations of both parts by machine (no fault in them) and both parts read on the page in both languages; the pictures cited were opened again. No second reader yet.
+- **Sources:** none new, not searched; some fifteen of the listed pictures were looked at again. The words of the gift on the zarih's door, with the year 1362, are now in the text.
+- **Left:** iwan and porch, halls, mosque, seminary, court, long walls, museum and library, streets, and the citations of the three lists.
+
 ## 2026-12-28: the About page as an exact text, first step: history, method, dome, minarets, clock tower, the square's paving
 - **Changed** (text only, nothing in the scene): what the place is and its history, how it was measured, the state shown, four parts and seven disputes between sources now carry a citation and a mark (documented, measured by us, inferred, guess) at each claim, with one numbered list of references below. The lists of what is known, assumed and missing are still the old ones and wait for theirs (`cited: false`).
 - **Checked:** a reader who did not write it followed 75 of 99 claims; its 23 findings were worked in, and each was then followed to its source once more by a second writer. On that way three more faults were mended: the clock tower is faced with stone slabs, not render (a near photo of February 2026 shows the joints); the city's guide places the band of sura 76 inside round the drum, but says nothing of its lying below the mirror work; the film about the dome does not speak of its metal frame.
