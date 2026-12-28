@@ -26,6 +26,13 @@ Most useful first. Save into the Downloads folder, or a folder in it with the sc
 | 15 | persepolis-site | https://www.instagram.com/persepolis.whs/ | only if logged in anyway: pictures of the last year of the Great Stairway, the Tripylon, the northern stair of the Apadana, by night | screenshots | 24 Dec 2026, 03:27: sent to a login |
 | 16 | persepolis-site | https://www.britishmuseum.org/collection/search?keyword=persepolis ; https://collections.louvre.fr ; https://irannationalmuseum.ir | low: pieces of reliefs with find-spots | lists as PDF | 24 Dec 00:10 and 03:25: 403, check; Louvre 24 Dec 00:11 and 03:25: 429, "I am not a robot"; 24 Dec 00:14 and 03:25: 403, check |
 | 17 | saffron-fields | https://doaj.org/article/f78d838f27154615a8130f67a3401ef7 | low: planting distances | the page or its PDF | 23 Dec 2026: 403; 24 Dec 14:00: 403, check |
+| 18 | bishapur | First and second interim reports of the Italian-Iranian survey, Newsletter di Archeologia CISA 4 (2013), pp. 1-45, and 5 (2014), pp. 123-196; CISA 7 (2016), pp. 35-88: https://www.academia.edu/20158710/ ; https://unora.unior.it/retrieve/dfd1bedc-f884-d55a-e053-3705fe0af723/Genito_Maresca_Cocca%202014%20-%20CISA%20NL5_123-196.pdf | survey of the whole town with some 5000 points, height model, towers; open in a browser (free there) and save | `.pdf` | 28 Dec 2026: login; 403 |
+| 19 | bishapur | Herzfeld's negatives of the gorge, 1924 (FSA A.6 04.GN), and of the ruins: https://sova.si.edu/record/fsa.a2004.05 | sharp plates of the reliefs 50 years before the channel went; open in a browser | pictures `.jpg` | 28 Dec 2026: 403 |
+| 20 | bishapur | G. Maresca 2019 on Sasanian bridges and water works: https://unora.unior.it/handle/11574/190440 | newest study of such bridges; open in a browser | `.pdf` | 28 Dec 2026: 403 |
+| 21 | bishapur | Texier's plates of Shapur: https://archives.saltresearch.org/handle/123456789/103247 | gorge and reliefs about 1840; open in a browser | pictures `.jpg` | 28 Dec 2026: 403 |
+| 22 | bishapur | "Sasanian Bas-reliefs at Tang-e Chogan under Invasion of Lichens and Fungi": https://journals.ub.uni-heidelberg.de/index.php/heritage/article/download/20032/13825 | colours and growth on all six reliefs; open in a browser | `.pdf` | 28 Dec 2026: check for robots |
+| 23 | shapur-cave | Garosi's film "The Colossal Statue of Shapur I", 10:49: https://www.youtube.com/watch?v=yRmaMkExl9E | drawings and plans of statue and cave; stop at the drawings, save them | pictures `.jpg` | 28 Dec 2026: "sign in" |
+| 24 | shapur-cave | Photos of the raising, Roger-Viollet, Feb 1958: https://www.gettyimages.com/photos/shapur-cave | the statue's back, the floor of that day; open in a browser | pictures `.jpg` | 28 Dec 2026: closed to programs |
 
 ## Opens now: for the scene's session
 | Scene | Source | Why it matters | Tries (date: answer) | Needs |
@@ -40,12 +47,13 @@ Most useful first. Save into the Downloads folder, or a folder in it with the sc
 ## Try again
 | Scene | Source | Why it matters | Tries (date: answer) | Needs |
 |---|---|---|---|---|
-| bishapur | Corpus of Sasanian state inscriptions, 1978: https://sites.dlib.nyu.edu/viewer/books/brill_awdl000005/1 , pp. 378-383, 507 | checks our letters on the column | 23 and 24 Dec 2026: 503, "down for maintenance"; 24 Dec 14:00: 503 again | try again |
 | hormuz-island | https://hormozgan.mcth.ir | the heritage office | 23, 24 Dec 2026: no answer | try again |
 | shazdeh-garden | http://kerman.mcth.ir/ | the heritage office | 23, 24 Dec 2026: time out | try again |
 | nasir-al-mulk | https://ganjnameh.sbu.ac.ir | measured drawings of historic buildings, if the mosque is among them | 23, 24 Dec 2026: time out; 24 Dec 14:00: no answer | try again, then a library |
 | persepolis-site | https://www.achemenet.com ; https://iranshahrpedia.ir | paper series on the town; Persian encyclopaedia | first: 24 Dec 00:13, 03:26: connection broken off; second: 23 Dec 23:35, 24 Dec 03:26: certificate run out | try again, low (the papers of the first were read elsewhere) |
 | soltaniyeh | http://soltaniyeh.mcth.ir/ | the heritage base's own site | 23, 24 Dec 2026: time out | read it in the web archive (2,426 addresses) |
+| bishapur | Sarfaraz, Honar va Mardom 155, 1354 | clearing of the reliefs, the dead man of relief V | 28 Dec 2026: only quoted | try again |
+| bishapur | Shahmohammadpour, on the niches, Asar 38-39, 2005 | the hall's and wing's niches | 28 Dec 2026: only cited | try again |
 
 ## A library, a purchase or a request
 | Scene | Source | Why it matters | Tries (date: answer) | Needs |
@@ -53,6 +61,11 @@ Most useful first. Save into the Downloads folder, or a folder in it with the sc
 | bishapur | "The ancient town of Bishapur" (Persian), Tehran 1393 | the second dig, with photos of the works of 1975 | 23, 24 Dec 2026: only quoted, sold as a book | owner |
 | persepolis-site | Sami, *Gozareshha-ye bastanshenasi* II-IV (1330-1338) and *Persepolis* (1334) | the digs of 1939-1959: garrison row, Hall of Thirty-two Columns, rooms by the Unfinished Gate, buildings E and F, painted plaster | 23 Dec 23:39, 24 Dec 00:06: no open copy found; copies at archive.org are for lending with a login, not opened; 24 Dec: vol. 4 found by the owner (LIBRARY.md); vols. 2, 3 and *Persepolis* still wanted | **owner**: the pages on the garrison row, the Hall of 32 Columns and the southern buildings, with plans (vols. 2 and 3) |
 | persepolis-site | https://persepolis.ir/magazines, no. 21 (winter 1400) and the special issue of summer 1396 | the only two issues without a file on the base's site | 23 Dec, 23:36: page opens, no file linked | **owner**: ask the base (address on its contact page) |
+| bishapur | M. Vandaei, "Shahan bar Sang", 2020: https://www.sedayemiras.ir/شاهان-بر-سنگ/ | own measures of all reliefs; his article gave relief IV's true height | 28 Dec 2026: paid | owner: buy, if wanted |
+| bishapur | Sarfaraz, article on the court's mosaic iwan, 1974 (cited by Hoffmann) | only report on the iwan with corridors | 28 Dec 2026: only cited | library |
+| bishapur | L. Bier on palace B's reliefs, Res Orientalis XVIII, 2009, pp. 11-40 | 25 carved blocks of Valerian's palace | 28 Dec 2026: printed book, no open copy; review read | library |
+| bishapur | B. Overlaet, Arabian Archaeology and Epigraphy 20, 2009, pp. 218-221: https://onlinelibrary.wiley.com/doi/10.1111/j.1600-0471.2009.00313.x | who stands on relief IV | 28 Dec 2026: abstract only | owner or library |
+| shapur-cave | Sheet of the survey of 2020 (IRIB Fars, 20 Aug 2020), by the surveyors Bostandoust and Aghaei | the best plan and section; on the film its small print cannot be read | 28 Dec 2026: the surveyor's site is empty, not published | owner: ask the surveyors or the heritage base |
 
 ## Do not ask again soon
 The owner tried on 24 Dec 2026 and could not get these now; maybe later. Sessions go on trying by themselves.
