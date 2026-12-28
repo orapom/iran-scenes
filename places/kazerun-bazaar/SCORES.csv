@@ -264,3 +264,8 @@ time,commit,pass,when,part,era,realism,accuracy,built_pct,reviewer,method,tool,m
 2026-12-28T06:20,9c7cfec,49,after,hamzeh-court,complete,5,4,55,claude-opus-5-6,none,code,0,"سنگ قبرها تخته‌های تمیز در ردیف‌های منظم‌اند و پشت بنا کوه، نخلستان و شهر دیده نمی‌شود"
 2026-12-28T06:20,9c7cfec,49,after,hamzeh-inside,complete,3.5,4,45,claude-opus-5-6,none,code,0,"صفحه‌ای سفید و تخت روی صورت و تن زن چادری افتاده و اتاق تقریباً خالی است"
 2026-12-28T06:20,9c7cfec,49,after,people-1927,complete,5,5.5,60,claude-opus-5-6,none,code,0,"قباها یکدست، بی‌چین و بی‌یقه‌اند و بیشتر سرمه‌ای؛ تنوع پارچه، شال پهن و سبیل مردان عکس را ندارند"
+2026-12-28T06:15,26f72b6,51,after,maleki-shops,today,5,6.5,70,claude-opus-5-6,none,code,0,"نور تخت و بی‌سایه، و سطح‌های نو و تمیز؛ مغازهٔ واقعی تاریک، شلوغ و کهنه است"
+2026-12-28T06:15,26f72b6,51,after,prayer-hall,today,4.5,5.5,55,claude-opus-5-6,none,code,0,"پشت طاق‌ها دیوار چوبی تخت است، نه رواق عمیق ستون‌دار؛ سقف هم خاکستری و مرده است"
+2026-12-28T06:15,26f72b6,51,after,hamzeh-tomb,today,5,6,65,claude-opus-5-6,none,code,0,"پنجره‌ها صفحهٔ تخت با شبکهٔ طلایی‌اند؛ در عکس شیشه‌دارند و ضریح از پشتشان پیداست"
+2026-12-28T06:15,26f72b6,51,after,hamzeh-shrine,complete,6,7.5,75,claude-opus-5-6,none,code,0,"دهانه‌های نما کم‌عمق و روشن‌اند و شهر پشت بنا جعبه‌های بی‌در و پنجره است"
+2026-12-28T06:15,26f72b6,51,after,hamzeh-court,complete,5,5,55,claude-opus-5-6,none,code,0,"سنگ قبرها تخته‌های نو و تقریباً هم‌شکل‌اند که روی خاک صاف چیده شده‌اند؛ چیدمان صحن با عکس موجود تأییدشدنی نیست"

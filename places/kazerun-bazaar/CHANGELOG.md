@@ -2,6 +2,14 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-28: fifty-second pass, the gallery behind the arches and the tomb after the photos of 2024
+- **Prayer hall (today):** behind the pointed arches now a deep gallery: two rows of square brown brick pillars on pale stone feet, a wall of broad brown and buff stripes, a low warm ceiling with light panels, instead of one flat wooden sheet; the hall's ceiling of small pressed panels with black louvres.
+- **Tomb (today):** the dome drawn again (fuller, a soft point, a blue band at its foot), windows with an obscured upper pane and the zarih seen low behind clear glass, buff and grey-green bricks at the corners.
+- **Old shrine (1920s):** the two arches on the right open into a dark, deep room as in the photo.
+- **Sources:** none new, not searched; built from `tomb-2024-DSC_9317-2`, `tomb-2024-DSC_9388-2` and `hamzeh-1`. How many pillars stand in the gallery and how far apart is ours: the photos show at least two rows.
+- **Reviewed by:** an independent Opus 5.6 before these mends (`reviews/2026-12-28-opus-pass-51.md`, 5 rows in SCORES.csv).
+- **Left:** the ogee of the middle arch and the stair with its gilded rail, tall tile panels and filled roundels of the qibla wall, lamp glow and pools of light at night, contact shadows in the maker's shop, doors and windows on the houses near the old shrine; the inscriptions.
+
 ## 2026-12-28: fifty-first pass, the maker's shop, the prayer hall and the old court nearer to their photos
 - **Maleki shop of 2009 (today):** the maker's long cream cloth from the waist to the floor, a grey shirt, the lidded red tub, two cartons, two tubs, bags on nails, a yellow telephone, a bottle, small red boxes, loose wires (prints and names left out).
 - **Prayer hall (today):** beige and grey-green carpets with borders and medallions in place of the plain prayer rows (the exact pattern is ours), wood-look columns with white strips and a dark foot, a ceiling of small panels that brightens towards the high windows; the tomb's corners of mixed grey-green, rust and buff bricks and a pierced turquoise parapet hardly wider than the wall.

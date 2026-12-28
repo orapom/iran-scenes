@@ -17,8 +17,9 @@ export function tomb(B, cx, cz) {
     for (let j = 0; j < 26; j++) for (let l = 0; l < 3; l++) { const u = -s + (j + 0.5 + (l % 2) * 0.5 - 0.25) * FACE.w / 26, y = h + 0.15 + l * 0.095, d = 0.115 + (y - h - 0.08) / 0.34 * 0.06, e = 0.034; p.quad(P(u - e, y, d), P(u, y - e, d - 0.006), P(u + e, y, d), P(u, y + e, d + 0.006), { ...L, col: [0.02, 0.13, 0.14] }); }   // its star-shaped holes
     const k = (a + 0.1) / a; w.quad(P(-s * k, h + 0.5, 0.1), P(s * k, h + 0.5, 0.1), [cx, h + 0.56, cz], [cx, h + 0.56, cz], { ...L, col: [0.5, 0.4, 0.33] });
   }
-  const prof = [[1.5, 0], [1.5, 0.12], [1.5, 0.5], [1.62, 0.72], [1.72, 1.05], [1.74, 1.4], [1.66, 1.8], [1.46, 2.2], [1.12, 2.55], [0.68, 2.8], [0.28, 2.95], [0.05, 3.04]], y0 = h + 0.5, D = B.of('mz-dome'), m = prof.length - 1;
-  D.sheet(48, m, (u, v) => { const [r, y] = prof[Math.round(v * m)], t = -u * Math.PI * 2; return { p: [cx + Math.cos(t) * r, y0 + y, cz + Math.sin(t) * r], uv: [u * 3, y / 4], ...L }; });
-  B.of('metal').lathe(cx, y0 + 3.02, cz, [[0.05, 0], [0.16, 0.12], [0.05, 0.26], [0.13, 0.38], [0.04, 0.5], [0.09, 0.6], [0.03, 0.7], [0.004, 1.0]], 12, { col: [0.75, 0.52, 0.14], ...L });
+  const prof = [[1.64, 0], [1.64, 0.42], [1.74, 0.5], [1.84, 0.82], [1.88, 1.15], [1.85, 1.5], [1.74, 1.86], [1.53, 2.2], [1.23, 2.5], [0.88, 2.75], [0.52, 2.95], [0.22, 3.1], [0.05, 3.2]], y0 = h + 0.46, D = B.of('mz-dome'), m = prof.length - 1;   // full below, drawn in to a soft point (DSC_9317-2)
+  p.lathe(cx, y0, cz, [[1.66, 0], [1.67, 0.05], [1.655, 0.055], [1.655, 0.37], [1.67, 0.375], [1.68, 0.43], [1.64, 0.46]], 40, { col: [0.035, 0.07, 0.36], ...L }); for (const y of [0.03, 0.4]) p.lathe(cx, y0 + y - 0.025, cz, [[1.67, 0], [1.688, 0.012], [1.688, 0.038], [1.67, 0.05]], 40, { col: [0.62, 0.64, 0.58], ...L });   // the blue band: its verse is read, not yet drawn
+  D.sheet(48, m, (u, v) => { const [r, y] = prof[Math.round(v * m)], t = -u * Math.PI * 2; return { p: [cx + Math.cos(t) * r, y0 + y, cz + Math.sin(t) * r], uv: [u * 4, y / 3.2], ...L }; });
+  B.of('metal').lathe(cx, y0 + 3.17, cz, [[0.05, 0], [0.16, 0.12], [0.05, 0.26], [0.13, 0.38], [0.04, 0.5], [0.09, 0.6], [0.03, 0.7], [0.004, 1.0]], 12, { col: [0.75, 0.52, 0.14], ...L });
 }
 export function build(ctx) { const B = new Bufs(), M = mats(ctx), g = new Group(); const more = mosallaMats(M, ctx.renderer); while (more()); M['mq-glaze'] ??= M.paint; tomb(B, 0, 0); return B.meshes(M, g); }

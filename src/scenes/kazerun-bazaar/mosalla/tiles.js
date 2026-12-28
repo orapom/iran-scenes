@@ -11,10 +11,14 @@ export const BAY = { w: 6, h: 7.6 }, PANEL = { w: 2.4, h: 3.2 }, FACE = { w: 2.7
 const CREAM = ['#d9c793', '#8a7446'], TURQ = '#2b9aa0', NAVY = '#1b2a78', PALE = '#8fc0c4', scroll = { ground: NAVY, line: '#f1ecdc', line2: '#5f86d8', cols: ['#f4efe0', '#e3bd55', '#4fb3c4'], rep: 0.5 };
 const belt = (P, r) => band(P, r, { ground: NAVY, guard: 0.05, gcol: '#e3bd55', gdot: NAVY, line2: '#3450b8', cols: ['#f4efe0', '#3450b8', '#e3bd55'], rep: 0.5, weight: 1.5 });
 const area = (P, pts, col) => { const X = pts.map((p) => p[0]), Y = pts.map((p) => p[1]); P.fill(P.rect(Math.min(...X), Math.min(...Y), Math.max(...X), Math.max(...Y)), col, pts); };
-const LIT = '#d8cfae';
+const LIT = '#d8cfae', GLAZED = new Set(['bay', 'panel', 'face', 'dome']);
 const pane = (P, x, hw, y0, sp, ap, glass) => {   // an arched window: pale frame, fanlight of coloured panes
   area(P, archPts(x - hw, x + hw, y0, sp, ap, 14), '#dfe3dc'); P.fill(P.rect(x - hw + 0.07, y0 + 0.07, x - 0.04, sp - 0.05), glass); P.fill(P.rect(x + 0.04, y0 + 0.07, x + hw - 0.07, sp - 0.05), glass);
-  if (glass === LIT) { const y0q = y0 + 0.07, y1q = sp - 0.05; for (const [u0, u1] of [[x - hw + 0.07, x - 0.04], [x + 0.04, x + hw - 0.07]]) { P.fill(P.rect(u0, y0q + 0.25, u1, y1q - 0.12), '#c9a24a'); for (let i = 0; i < 6; i++) for (let j = 0; j < 14; j++) { const cw = (u1 - u0) / 6, ch = (y1q - y0q - 0.37) / 14; P.fill(P.rect(u0 + i * cw + 0.008, y0q + 0.25 + j * ch + 0.008, u0 + (i + 1) * cw - 0.008, y0q + 0.25 + (j + 1) * ch - 0.008), (i + j) % 2 ? '#3f4a35' : '#5a5a3e'); } P.fill(P.rect(u0, y1q - 0.12, u1, y1q), '#e8d9a8'); } }   // the zarih seen through the glass, lit (photos of 2024)
+  if (glass === LIT) {   // pale metal frame, a beige obscured pane with cut corners above, clear glass below: the zarih behind it, silver-pink lattice under a gold band, lit (photos of 2024)
+    const a = x - hw + 0.05, b = x + hw - 0.05, y1 = sp - 0.06, m = y1 - 0.42, zt = m - 0.12; P.fill(P.rect(a, y0 + 0.05, b, y1), '#d6d8d2'); P.fill(P.rect(a + 0.05, y0 + 0.1, b - 0.05, m - 0.05), '#4c3a2e');
+    area(P, [[a + 0.12, m], [b - 0.12, m], [b - 0.04, m + 0.08], [b - 0.04, y1 - 0.12], [b - 0.12, y1 - 0.04], [a + 0.12, y1 - 0.04], [a + 0.04, y1 - 0.12], [a + 0.04, m + 0.08]], '#9c8e79');
+    P.fill(P.rect(a + 0.05, zt - 0.09, b - 0.05, zt), '#d9ad4e'); P.fill(P.rect(a + 0.05, y0 + 0.1, b - 0.05, zt - 0.1), '#b08a7c'); const n = 11, H = zt - 0.1 - y0 - 0.1, k = Math.round(H / 0.065); for (let i = 0; i < n; i++) for (let j = 0; j < k; j++) { const w = (b - a - 0.1) / n, h = H / k; P.fill(P.rect(a + 0.05 + (i + 0.24) * w, y0 + 0.1 + (j + 0.24) * h, a + 0.05 + (i + 0.76) * w, y0 + 0.1 + (j + 0.76) * h), (i + j) % 2 ? '#54302a' : '#63392f'); }
+    P.fill(P.rect(x - 0.022, y0 + 0.05, x + 0.022, m), '#d6d8d2'); }
   const n = 5; for (let i = 0; i < n; i++) { const a = Math.PI * (i + 0.08) / n, b = Math.PI * (i + 0.92) / n, r = hw - 0.09, c = (t, q) => [x + Math.cos(t) * q, sp + 0.03 + Math.sin(t) * q * (ap - sp) / hw]; area(P, [c(a, 0.1), c(a, r), c((a + b) / 2, r), c(b, r), c(b, 0.1)], i % 2 ? '#d9a93a' : '#3f8a4c'); }
 };
 const paint = {
@@ -28,12 +32,17 @@ const paint = {
   panel() { const { w, h } = PANEL, P = tilePainter({ W: 640, H: 848, w, h, seed: 12 }), c = w / 2, A = archPts(0.16, w - 0.16, 0.12, 1.75, h - 0.18, 16); P.fill(P.rect(0, 0, w, h), CREAM[0]);
     area(P, A, '#2f55ad'); arab(P, P.rect(0.5, 0.25, w - 0.5, 1.9), { ground: '#2f55ad', line: '#cfe0ea', line2: '#e3bd55', cols: ['#f1ecdc', '#7fb7d6'], rep: 0.55 }); shamsa(P, c, 2.2, 0.42, 0.36, { ground: NAVY, line: '#cfe0ea', edge: '#e3bd55', cols: ['#f1ecdc', TURQ], rep: 0.2 }); P.outline(A, '#f1ecdc', 0.035); brickEdge(P, archPts(0.08, w - 0.08, 0.05, 1.75, h - 0.08, 16), 0.1, CREAM); return P; },
   face() { const { w, h } = FACE, P = tilePainter({ W: 896, H: 1120, w, h, seed: 13 }), R = P.rect; P.fill(R(0, 0, w, h), '#cdb692');
-    { const C = ['#a89a80', '#8f9488', '#9c6f52', '#b9ab8d', '#7f8a80', '#a5805f', '#c2b08c', '#8a7762'], k = (i, j) => { const q = Math.sin(i * 12.9 + j * 78.2) * 43758.5; return q - Math.floor(q); }; P.fill(R(0, 0, w, h), '#6f6350');   // long thin stone-faced bricks, grey-green, rust and buff mixed (photos of 2024)
+    { const C = ['#a89a80', '#979a8a', '#a1846a', '#b9ab8d', '#8b9286', '#ab9372', '#c2b08c', '#9a8b74'], k = (i, j) => { const q = Math.sin(i * 12.9 + j * 78.2) * 43758.5; return q - Math.floor(q); }; P.fill(R(0, 0, w, h), '#6f6350');   // long thin stone-faced bricks, grey-green, rust and buff mixed (photos of 2024)
       for (let j = 0; j * 0.062 < h; j++) for (let i = -1; i < 14; i++) { const x = i * 0.215 + (j % 2) * 0.107; P.fill(R(Math.max(0, x + 0.004), j * 0.062 + 0.005, Math.min(w, x + 0.211), j * 0.062 + 0.058), C[Math.floor(k(i, j) * 8)]); } }
     const a = 0.26, b = w - 0.26; arab(P, R(a, 0.3, b, 2.72), { ground: '#5fb0b2', line: '#1d5f86', line2: '#d8c36a', cols: ['#24368f', '#f1ecdc', '#e3bd55'], rep: 0.36 }); belt(P, R(a, 2.8, b, 3.2));
     for (const x of [w / 2, a + 0.2, b - 0.2]) shamsa(P, x, 2.42, 0.13, 0.13, { ground: '#e3bd55', line: '#8a5a1e', edge: '#f1ecdc', cols: ['#8a5a1e'], rep: 0.12 });
     for (const x of [w / 2 - 0.56, w / 2 + 0.56]) { pane(P, x, 0.43, 0.06, 1.55, 2, LIT); brickEdge(P, archPts(x - 0.49, x + 0.49, 0.03, 1.55, 2.09, 14), 0.1, ['#c9a878', '#6d5638']); }
     for (const e of [[[a, 0.3], [a, 3.22]], [[b, 0.3], [b, 3.22]], [[a, 3.23], [b, 3.23]], [[a, 2.76], [b, 2.76]]]) brickEdge(P, e, 0.05, ['#f1ecdc', NAVY]); return P; },
+  ceil() { const w = 2.4, h = 2.4, P = tilePainter({ W: 512, H: 512, w, h, seed: 5 }), R = P.rect; P.fill(R(0, 0, w, h), '#b9ab97');   // pressed square panels, each with a fine raised net
+    for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { const x = i * 0.6, y = j * 0.6; P.fill(R(x + 0.01, y + 0.01, x + 0.59, y + 0.59), ['#e2d8c6', '#ddd2bf', '#e6dccb'][(i * 2 + j) % 3]); for (let a = 0; a < 5; a++) for (let b = 0; b < 5; b++) P.fill(R(x + 0.045 + a * 0.108, y + 0.045 + b * 0.108, x + 0.045 + a * 0.108 + 0.08, y + 0.045 + b * 0.108 + 0.08), '#d6cab6'); } return P; },
+  stripe() { const w = 2.4, h = 3, P = tilePainter({ W: 512, H: 640, w, h, seed: 6 }), R = P.rect; P.fill(R(0, 0, w, h), '#6e3b24'); for (const [a, b, c] of [[0, 0.42, '#7a4227'], [0.42, 0.72, '#b08a62'], [0.72, 1.3, '#703a22'], [1.3, 1.48, '#a47c55'], [1.48, 1.95, '#7a4227'], [1.95, 2.25, '#b08a62']]) P.fill(R(a, 0, b, h), c);   // broad upright stripes, brown and buff
+    for (let y = 0; y < h; y += 0.066) P.fill(R(0, y, w, y + 0.008), 'rgba(40,20,10,.35)'); return P; },
+  brown() { const w = 1.6, h = 1.6, P = tilePainter({ W: 512, H: 512, w, h, seed: 7 }), T = ['#80492f', '#75422c', '#885338', '#6b3b27']; P.fill(P.rect(0, 0, w, h), '#4e2a1a'); for (let j = 0; j < 24; j++) for (let i = -1; i < 8; i++) { const x = i * 0.2 + (j % 2) * 0.1; P.fill(P.rect(Math.max(0, x + 0.004), j / 15 + 0.004, Math.min(w, x + 0.196), j / 15 + 0.062), T[(i * 3 + j * 5 + 40) % 4]); } return P; },
   carpet() { const w = 2, h = 3, P = tilePainter({ W: 768, H: 1152, w, h, seed: 21 }), R = P.rect; P.fill(R(0, 0, w, h), '#a89f86');   // machine-made carpet: beige ground, grey-green borders, scrolls and a medallion (photo of 2022; the exact pattern is ours)
     P.fill(R(0, 0, w, h), '#7f8470'); arab(P, R(0.04, 0.04, w - 0.04, h - 0.04), { ground: '#8a8c77', line: '#c9c0a4', line2: '#6d705d', cols: ['#d3cab0', '#a48468'], rep: 0.3 }); P.fill(R(0.27, 0.27, w - 0.27, h - 0.27), '#d0c7ad'); arab(P, R(0.3, 0.3, w - 0.3, h - 0.3), { ground: '#b5ab8f', line: '#8a866c', line2: '#d6cdb4', cols: ['#ddd5bf', '#97795f', '#7d8570'], rep: 0.42 });
     shamsa(P, w / 2, h / 2, 0.62, 0.5, { ground: '#8b8e78', line: '#d3cab0', edge: '#6a6c59', cols: ['#d8cfb7', '#a07f62'], rep: 0.24 }); return P; },
@@ -44,9 +53,9 @@ const paint = {
 const blankOf = (col) => { const c = document.createElement('canvas'); c.width = c.height = 4; const x = c.getContext('2d'); x.fillStyle = col; x.fillRect(0, 0, 4, 4); const t = new CanvasTexture(c); t.colorSpace = SRGBColorSpace; return t; };
 export function mosallaMats(M, renderer) {   // returns: paint one sheet more, how many are left
   const env = renderer ? envOf(renderer) : null, todo = [];
-  for (const [k, col] of [['bay', '#8fae9f'], ['panel', '#5a78b4'], ['face', '#7da39a'], ['dome', '#4f9fa4'], ['brick', '#c9aa70'], ['carpet', '#aaa28a']]) {
-    const m = (M[`mz-${k}`] = patch(new MeshStandardMaterial({ map: blankOf(col), vertexColors: true, roughness: k === 'brick' || k === 'carpet' ? 0.9 : 0.4, side: k === 'dome' ? DoubleSide : 0 }))); if (env && k !== 'brick' && k !== 'carpet') { m.envMap = env; m.envMapIntensity = 0.22; }
-    todo.push(() => { m.map = paint[k]().texture(k === 'dome' || k === 'brick' || k === 'carpet'); if (k === 'brick') m.map.repeat.set(0.5, 0.5); m.needsUpdate = true; });
+  for (const [k, col] of [['bay', '#8fae9f'], ['panel', '#5a78b4'], ['face', '#7da39a'], ['dome', '#4f9fa4'], ['brick', '#c9aa70'], ['carpet', '#aaa28a'], ['ceil', '#d9cebb'], ['stripe', '#80502f'], ['brown', '#82462a']]) {
+    const m = (M[`mz-${k}`] = patch(new MeshStandardMaterial({ map: blankOf(col), vertexColors: true, roughness: !GLAZED.has(k) ? 0.9 : 0.4, side: k === 'dome' ? DoubleSide : 0 }))); if (env && GLAZED.has(k)) { m.envMap = env; m.envMapIntensity = 0.22; }
+    todo.push(() => { m.map = paint[k]().texture(k === 'dome' || !GLAZED.has(k)); if (k === 'brick') m.map.repeat.set(0.5, 0.5); m.needsUpdate = true; });
   }
   return () => { const f = todo.shift(); if (f) f(); return todo.length; };
 }

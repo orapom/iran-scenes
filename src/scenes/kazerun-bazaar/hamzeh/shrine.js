@@ -37,7 +37,7 @@ export function shrine(B) {
     { x: 0, w: 2.85, foot: 0, spring: 2.1, rise: 1.55, depth: 0.42, shade: 0.88, inner: [{ x: 0, w: 1.02, foot: 0, spring: 2.06, rise: 0.5, kind: 'round', depth: 0.5, back: null, shade: 0.6, leaf: door }] },
     { x: 4.12, w: 2.75, foot: 0.35, spring: 2.05, rise: 1.5, depth: 0.16, shade: 0.92, inner: [{ x: 4.12, w: 0.8, foot: 2.36, spring: 3.14, kind: 'flat', depth: 0.3, ...void_, grille: true }] },
     { x: 9.3, w: 3.95, foot: 0, spring: 2.6, rise: 0.95, depth: 0.12, shade: 0.94, inner: [
-      { x: 8.2, w: 1.72, foot: 0, spring: 1.75, rise: 0.82, kind: 'round', depth: 3.2, shade: 0.4, inner: [] }, { x: 10.4, w: 1.72, foot: 0, spring: 1.75, rise: 0.82, kind: 'round', depth: 3.2, shade: 0.4, inner: [] },
+      { x: 8.2, w: 1.72, foot: 0, spring: 1.75, rise: 0.82, kind: 'round', depth: 3.2, shade: 0.13, lamp: 0.02, inner: [] }, { x: 10.4, w: 1.72, foot: 0, spring: 1.75, rise: 0.82, kind: 'round', depth: 3.2, shade: 0.13, lamp: 0.02, inner: [] },
       { x: 9.25, w: 0.5, foot: 2.72, spring: 3.08, kind: 'flat', depth: 0.3, ...void_ }] },
   ] });
   // five plaques under the grille window (their words cannot be read: plain), two notices by the door
