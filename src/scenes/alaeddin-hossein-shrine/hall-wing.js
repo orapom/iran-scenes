@@ -1,7 +1,7 @@
 // The halls' short south faces beside the shrine, after c2017-4 at 8320 px (east; the west one, dh-west-day, is its mirror image): a narrow and a wide bay between pilasters of herringbone brick with chains of glazed
 // lozenges, at the outer corner two tall blind niches of raised brickwork. In each storey: a panel of scrolls with two blue medallions, a panel with a lettered violet field, windows with round heads in deep double
 // rims, small fields of star brick between them; in the wide bay a belt of raised star brick stands between the storeys instead of the medallions.
-// Anew in pass 19 after os2282, which shows the west one. The words of the violet fields are not drawn yet: the fields stay plain.
+// Anew in pass 19 after os2282, which shows the west one. The west one's outer bay bears its words since pass 29 (sura 114 above, 109 below); the other violet fields are not read yet and stay plain.
 import { chainSheet } from './wing-chains.js';
 import { BAND, bandWest, belt, dots, fanDark, lettered, medals } from './wing-sheets.js';
 import { rng } from '../../tex.js';
@@ -12,7 +12,11 @@ import { canvas, tex } from './sheets.js';
 import { bricks, sheet } from './long-wall-sheets.js';
 import { WING } from './sheet-brick.js';
 import { inscription } from '../../lib/script/inscription.js';
+import { Group, Mesh, MeshStandardMaterial, ShapeGeometry } from 'three';
+import { shaped, shapeOf } from './shaped.js';
 import FAR from './letters/jumua9.far.js';
+import NAS from './letters/south-114.far.js';
+import KAFIRUN from './letters/south-109.far.js';
 
 export const meta = {
   id: 'alaeddin-hossein-shrine/hall-wing', name: { fa: 'نمای جنوبی شبستان‌ها کنار حرم', en: "The halls' south faces beside the shrine" },
@@ -61,5 +65,19 @@ export function wingFace(B, M, west = false) {   // west: its mirror image, with
 }
 // the words of the west band, drawn stroke by stroke after os2282 and os2095 laid over each other (letters/jumua.draw): 62:9 from «إذا نودي», 62:10, 62:11 and the closing formula, from the field's outer tip inward to the corner (letters/jumua9.draw).
 // k: how the wing is stretched to the wall's breadth; the mesh stands in the wall's frame, x from the inner corner outward to the left
-export function westWords(ctx, k) { const w = 10.669, m = inscription(ctx, { from: () => import('./letters/jumua9.js'), far: FAR, id: 'jumua9', look: 'tile', ink: '#f0eee8', signs: '#c9c6dc', ground: '#2b2670', edge: ['#1c1850', 0.0015], width: w, height: 0.66, frame: [], near: 50, calm: 0.12, rough: 0.32, env: 0.4, lit: { from: 'below', color: '#dbe5ff', strength: 0.8, out: 1.6, off: 1.4 } }); m.position.set(-(WING.W - 0.03 - BAND.tip * (WING.W - 0.06) / BAND.w) * k + w / 2, 11.32, 0.012); return m; }
+export function westWords(ctx, k) { const w = 10.669, m = inscription(ctx, { from: () => import('./letters/jumua9.js'), far: FAR, id: 'jumua9', look: 'tile', ink: '#f0eee8', signs: '#c9c6dc', ground: '#12229a', edge: ['#17183e', 0.0015], width: w, height: 0.66, frame: [], near: 50, calm: 0.12, rough: 0.32, env: 0.4, lit: { from: 'below', color: '#dbe5ff', strength: 0.8, out: 1.6, off: 1.4 } }); m.position.set(-(WING.W - 0.03 - BAND.tip * (WING.W - 0.06) / BAND.w) * k + w / 2, 11.32, 0.012); return m; }
+// the two lettered panels of the west wing's outer bay, 114 over 109, each with its own lobed rim (thousandths of the height, from the left tip) and a line of gold round it, after 52451501054, os2282, os0133 and os0127;
+// the field is 0.625 of the panel's breadth on both day photos
+const PANELS = [
+  { id: 'south-114', y: 9.24, far: NAS, from: () => import('./letters/south-114.js'), rim: '320,0 204,110 180,156 112,220 96,266 98,344 28,506 30,540 56,608 102,688 104,770 116,810 292,1000 3688,1000 3900,770 3910,740 3912,644 3982,496 3970,422 3896,298 3898,214 3886,180 3716,0' },
+  { id: 'south-109', y: 4.88, far: KAFIRUN, from: () => import('./letters/south-109.js'), rim: '252,0 248,44 100,216 94,326 32,452 24,516 66,616 100,664 112,776 324,1000 3704,1000 3882,798 3892,678 3934,612 3966,524 3954,446 3884,328 3878,226 3772,114 3716,0' }];
+export function westPanels(ctx, k) {
+  const G = new Group(), H = 0.578, W = 2.312 * k, GOLD = new MeshStandardMaterial({ color: '#c08a3a', roughness: 0.4 }); G.name = 'wing-panels';
+  for (const p of PANELS) {
+    const L = p.rim.split(' ').map((q) => { const [x, y] = q.split(',').map(Number); return [(x / 4000 - 0.5) * W, (0.5 - y / 1000) * H]; }), r = new Mesh(new ShapeGeometry(shapeOf(L.map(([x, y]) => [x + Math.sign(x) * 0.012, y + Math.sign(y) * 0.012]))), GOLD);
+    const m = inscription(ctx, { from: p.from, far: p.far, id: p.id, look: 'tile', ink: '#f0eee8', ground: '#12229a', edge: ['#17183e', 0.0015], width: W, height: H, frame: [], near: 50, calm: 0.12, rough: 0.32, env: 0.4, lit: { from: 'below', color: '#dbe5ff', strength: 0.5, out: 1.6, off: 4 } });
+    shaped(m, L, W, H); r.position.z = -0.003; const T = new Group(); T.add(r, m); T.position.set(-6.05 * k, p.y, 0.02); G.add(T);
+  }
+  return G;
+}
 export function build(ctx) { const B = new Bag('hall-wing'); wingFace(B, shared(ctx).M); return B.group(); }

@@ -2,6 +2,18 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-29 01:40: pass 29, the west wing's two broad panels bear their words: suras 114 and 109
+- **Why:** both fields over the windows of the west wing's broad bay stood bare although a visitor beside the shrine sees them from 10 m (plan item 16, inventory row 70). The drawings of pass 25 had been kept out because letters and dots were missing in them; since then a near day photo of September 2022 was found (52451501054).
+- **Changed:**
+  - Two fields of 2.31 x 0.58 m with the basmala and sura 114 above and sura 109 below, each in its own lobed outline with a gold line, in `hall-wing.js` and hung by `hall.js`; before: a bare violet field 2.14 m broad.
+  - Letters drawn anew (`letters/south-109`, `south-114`: .draw, .js, .far.js, mends): 103 and 109 closed outlines. They replace the two drawings of pass 25.
+  - The wing's lettered fields and the ground of its band go from violet (#2b2670) to the cobalt navy of the side face they run into (#12229a), which is their colour on the photo of 2022; the bare fields of the narrow bay and of the east wing too.
+- **Tried and dropped:** mending the strokes of pass 25 by hand (their crowded parts had been guessed wrongly in places); tracing the plain mean of the photos (strokes ran together). Taking back each photo's blur before adding them up parted them.
+- **Sources:** none new; the photo 52451501054 got a row under its own name, so that the About text can cite it (its address was listed before). It and the other three used (os2282, os0133, os0127) were listed before. A larger copy of 52451501054 was looked for on its page: none is offered.
+- **Checked:** words by machine against the Quran's text (`check-texts.mjs`: no wrong verse); views of the wing by day and night, near, and at phone size, no console errors. Not measured apart: frame time (two flat fields and two gold rims more).
+- **Reviewed by:** three readers one after another. The first, who was not told the text and saw no photo, named both suras but passed neither: only few words were certain to them in the crowded storeys. The next two compared the drawing with the photos stroke by stroke: no word missing in either sura, «faithful after these mends» for both; their mends were made (cut uprights, clotted ains, a false dot in «دين», the crossing arms of «لا»). The mended drawing itself was looked at by the builder alone.
+- **Left:** single letters in the crowded middle of sura 114 that no photo parts surely; the narrow bay's panels (112 read in part, 113 only by order); the east wing's panels; the ready-made sheets for phones have to be cooked again.
+
 ## 2026-12-29 01:14: pass 29, lists of hidden things made again; the setts in the square looked into and left
 - **Why:** the finial and the picture wall, new tonight, stood in none of the lists that say what no eye in a room can see, so they were drawn from every room. The About writer had also pointed to setts in the square where we have slabs.
 - **Changed:** `unseen.js` alone, made in two rounds for 1597 meshes. Nothing in the look.

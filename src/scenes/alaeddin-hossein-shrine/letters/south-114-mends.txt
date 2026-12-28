@@ -1,0 +1,32 @@
+# mends after looking (units: thousandths of the field's height, x from its left tip)
+gap 1098,934 1128,998 36
+gap 1432,926 1432,998 36
+gap 2905,940 2905,998 36
+gap 922,934 942,998 36
+gap 1003,940 1018,975 24
+eye 2466,768 11
+eye 2380,802 9
+eye 966,814 10
+eye 738,772 10
+eye 1770,790 10
+eye 1440,808 9
+eye 2922,842 11
+eye 3656,616 9
+eye 3630,850 9
+eye 3142,606 9
+eye 364,492 9
+eye 828,362 10
+eye 712,48 11
+ink 3480,224 3462,270 3457,320 18
+ink 3512,372 3560,366 3598,344 20
+# teeth of the basmala's sin: bumps on the photo, their form is the script's
+ink 3714,800 3714,764 15
+ink 3744,798 3744,762 15
+ink 3774,796 3774,760 15
+drop 3181,980
+drop 3401,980
+# --- redrawn on the finished outlines
+# cut x0,y0 x1,y1: this box is emptied; line x,y ... breadth: a stroke laid down by hand; dot x,y; after the photo of 2022
+cut 2291,300 2329,344
+dot 2310,322
+line 2186,328 2195,360 2216,390 2250,404 18
