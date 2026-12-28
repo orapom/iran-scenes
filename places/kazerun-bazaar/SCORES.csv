@@ -255,3 +255,12 @@ time,commit,pass,when,part,era,realism,accuracy,built_pct,reviewer,method,tool,m
 2026-12-28T01:25,85a70c7e,47,review,prayer-hall,today,4.5,5,60,claude-opus-5-6,none,code,0,arcade without its tilework; empty hall
 2026-12-28T01:25,85a70c7e,47,review,hamzeh-tomb,today,4.5,5,65,claude-opus-5-6,none,code,0,dome shape and pattern wrong; black openings
 2026-12-28T01:25,85a70c7e,47,review,people-1927,complete,4.5,5,60,claude-opus-5-6,none,code,0,"drum-like caps, flat hair, board-like veils"
+2026-12-28T06:20,9c7cfec,49,after,maleki-shops,today,4.5,5,60,claude-opus-5-6,none,code,0,"قاب T28 فقط دیواری لکه‌دار است و مغازه‌ای در آن دیده نمی‌شود؛ T0 چیدمان عکس‌ها را دارد ولی خالی، تمیز و بی‌سایه است"
+2026-12-28T06:20,9c7cfec,49,after,maleki-shops,complete,5,5,70,claude-opus-5-6,none,code,0,"گیوه‌ها نسخه‌های یکسان با لبهٔ آبی پررنگ‌اند و شنل مرد در S2 مثل نواری کش‌آمده داخل کاسه رفته است"
+2026-12-28T06:20,9c7cfec,49,after,hamzeh-lane,today,5,6,70,claude-opus-5-6,none,code,0,"سقف تیرچوبی و پنجره‌های بالا درست‌اند، ولی تابلوها بی‌نوشته‌اند، تیرها یکنواخت‌اند و سیم و خرده‌ریز مغازه‌ها کم است"
+2026-12-28T06:20,9c7cfec,49,after,prayer-hall,today,4.5,5.5,65,claude-opus-5-6,none,code,0,"نور تخت است، فرش طرح محرابی ساده دارد نه گل‌دار، و ستون‌ها صورتی سنگی‌اند نه قهوه‌ای چوب‌نما"
+2026-12-28T06:20,9c7cfec,49,after,hamzeh-tomb,today,5,5.5,65,claude-opus-5-6,none,code,0,"کتیبه‌ها به نقش تکراری تبدیل شده‌اند و پشت شیشه‌ها تیره و خالی است؛ ضریح دیده نمی‌شود"
+2026-12-28T06:20,9c7cfec,49,after,hamzeh-shrine,complete,6,7.5,80,claude-opus-5-6,none,code,0,"گنبد تخم‌مرغی و سرگرد است، در حالی که در عکس شانهٔ پهن‌تر و نوک مخروطی تیز دارد"
+2026-12-28T06:20,9c7cfec,49,after,hamzeh-court,complete,5,4,55,claude-opus-5-6,none,code,0,"سنگ قبرها تخته‌های تمیز در ردیف‌های منظم‌اند و پشت بنا کوه، نخلستان و شهر دیده نمی‌شود"
+2026-12-28T06:20,9c7cfec,49,after,hamzeh-inside,complete,3.5,4,45,claude-opus-5-6,none,code,0,"صفحه‌ای سفید و تخت روی صورت و تن زن چادری افتاده و اتاق تقریباً خالی است"
+2026-12-28T06:20,9c7cfec,49,after,people-1927,complete,5,5.5,60,claude-opus-5-6,none,code,0,"قباها یکدست، بی‌چین و بی‌یقه‌اند و بیشتر سرمه‌ای؛ تنوع پارچه، شال پهن و سبیل مردان عکس را ندارند"

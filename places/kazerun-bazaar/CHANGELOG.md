@@ -2,6 +2,12 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-28: fiftieth pass, tomb and columns of the prayer hall
+- **Changed (today):** the zarih shows lit behind the tomb's glass (painted; its real form was not found on any photo, so its lattice is ours), a shallower eave, brown columns as on the photos of 2018 to 2024.
+- **Sources:** none new, not searched; after `tomb-2024-*` and the photo of 2022 in `searches/2026-12-28-prayer-hall-2.md`.
+- **Reviewed by:** an independent Opus 5.6 before these mends (`reviews/2026-12-28-opus-pass-49.md`, 9 rows in SCORES.csv).
+- **Left, from that review:** the inscriptions of tomb and hall, flat light and bare ceiling of the hall, clutter and an apron in the 2009 shop, fuller shoulder of the old dome, hills and palms behind the court, crooked gravestones, more kinds of dress.
+
 ## 2026-12-28: forty-ninth pass, people and vaults about 1927
 - **Changed (1920s):** the white face veil falls in folds round the body and is off-white, the round felt cap is lower and fits the head (shared `fars.js`); each bay of the old vaults has its own age of whitewash and soot (ours, not from a photo).
 - **Sources:** none new, not searched; after `naser-divan-fighters` and the plates named in NOTES.md.

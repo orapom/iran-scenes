@@ -8,7 +8,7 @@ import { carpets, fan } from '../prayer-kit.js';
 import { under } from '../soft.js';
 import { curve } from '../vault.js';
 export const meta = { id: 'kazerun-bazaar/mosalla-hall', name: { fa: 'تالار مصلای جمعه', en: 'Hall of the Friday prayer hall' }, kind: 'building-part', place: 'kazerun-bazaar', made: 'code', size: { w: 52, d: 48, h: 9 }, sources: ['places/kazerun-bazaar/NOTES.md#prayer-hall'], budget: { tris: 60000 } };
-const L = { sky: 0.3, lamp: 1 }, STONE = [0.66, 0.58, 0.46], CLAD = [0.6, 0.45, 0.36], JOINT = [0.72, 0.66, 0.58], BUFF = [1, 0.98, 0.95], WHITE = [0.86, 0.86, 0.83];
+const L = { sky: 0.3, lamp: 1 }, STONE = [0.66, 0.58, 0.46], CLAD = [0.46, 0.27, 0.16], JOINT = [0.72, 0.66, 0.58], BUFF = [1, 0.98, 0.95], WHITE = [0.86, 0.86, 0.83];
 export const X0 = MZ.x0 + 0.5, X1 = MZ.x1 - 0.5, zIn = (x) => zStreet(x) - MZ.porch - 0.4, zN = (x) => zNorth(x) + 0.5;
 export const COLS = [-17, -8, 1, 10].map((x) => [x, 1.2]);
 export function hall(B) {

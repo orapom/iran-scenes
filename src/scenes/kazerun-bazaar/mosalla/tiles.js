@@ -11,8 +11,10 @@ export const BAY = { w: 6, h: 7.6 }, PANEL = { w: 2.4, h: 3.2 }, FACE = { w: 2.7
 const CREAM = ['#d9c793', '#8a7446'], TURQ = '#2b9aa0', NAVY = '#1b2a78', PALE = '#8fc0c4', scroll = { ground: NAVY, line: '#f1ecdc', line2: '#5f86d8', cols: ['#f4efe0', '#e3bd55', '#4fb3c4'], rep: 0.5 };
 const belt = (P, r) => band(P, r, { ground: NAVY, guard: 0.05, gcol: '#e3bd55', gdot: NAVY, line2: '#3450b8', cols: ['#f4efe0', '#3450b8', '#e3bd55'], rep: 0.5, weight: 1.5 });
 const area = (P, pts, col) => { const X = pts.map((p) => p[0]), Y = pts.map((p) => p[1]); P.fill(P.rect(Math.min(...X), Math.min(...Y), Math.max(...X), Math.max(...Y)), col, pts); };
+const LIT = '#d8cfae';
 const pane = (P, x, hw, y0, sp, ap, glass) => {   // an arched window: pale frame, fanlight of coloured panes
   area(P, archPts(x - hw, x + hw, y0, sp, ap, 14), '#dfe3dc'); P.fill(P.rect(x - hw + 0.07, y0 + 0.07, x - 0.04, sp - 0.05), glass); P.fill(P.rect(x + 0.04, y0 + 0.07, x + hw - 0.07, sp - 0.05), glass);
+  if (glass === LIT) { const y0q = y0 + 0.07, y1q = sp - 0.05; for (const [u0, u1] of [[x - hw + 0.07, x - 0.04], [x + 0.04, x + hw - 0.07]]) { P.fill(P.rect(u0, y0q + 0.25, u1, y1q - 0.12), '#c9a24a'); for (let i = 0; i < 6; i++) for (let j = 0; j < 14; j++) { const cw = (u1 - u0) / 6, ch = (y1q - y0q - 0.37) / 14; P.fill(P.rect(u0 + i * cw + 0.008, y0q + 0.25 + j * ch + 0.008, u0 + (i + 1) * cw - 0.008, y0q + 0.25 + (j + 1) * ch - 0.008), (i + j) % 2 ? '#3f4a35' : '#5a5a3e'); } P.fill(P.rect(u0, y1q - 0.12, u1, y1q), '#e8d9a8'); } }   // the zarih seen through the glass, lit (photos of 2024)
   const n = 5; for (let i = 0; i < n; i++) { const a = Math.PI * (i + 0.08) / n, b = Math.PI * (i + 0.92) / n, r = hw - 0.09, c = (t, q) => [x + Math.cos(t) * q, sp + 0.03 + Math.sin(t) * q * (ap - sp) / hw]; area(P, [c(a, 0.1), c(a, r), c((a + b) / 2, r), c(b, r), c(b, 0.1)], i % 2 ? '#d9a93a' : '#3f8a4c'); }
 };
 const paint = {
@@ -29,7 +31,7 @@ const paint = {
     for (let y = 0; y < h; y += 0.075) { P.fill(R(0, y, w, y + 0.012), '#8f7a5a'); }   // long thin bricks
     const a = 0.26, b = w - 0.26; arab(P, R(a, 0.3, b, 2.72), { ground: '#5fb0b2', line: '#1d5f86', line2: '#d8c36a', cols: ['#24368f', '#f1ecdc', '#e3bd55'], rep: 0.36 }); belt(P, R(a, 2.8, b, 3.2));
     for (const x of [w / 2, a + 0.2, b - 0.2]) shamsa(P, x, 2.42, 0.13, 0.13, { ground: '#e3bd55', line: '#8a5a1e', edge: '#f1ecdc', cols: ['#8a5a1e'], rep: 0.12 });
-    for (const x of [w / 2 - 0.56, w / 2 + 0.56]) { pane(P, x, 0.43, 0.06, 1.55, 2, '#6d6a5c'); brickEdge(P, archPts(x - 0.49, x + 0.49, 0.03, 1.55, 2.09, 14), 0.1, ['#c9a878', '#6d5638']); }
+    for (const x of [w / 2 - 0.56, w / 2 + 0.56]) { pane(P, x, 0.43, 0.06, 1.55, 2, LIT); brickEdge(P, archPts(x - 0.49, x + 0.49, 0.03, 1.55, 2.09, 14), 0.1, ['#c9a878', '#6d5638']); }
     for (const e of [[[a, 0.3], [a, 3.22]], [[b, 0.3], [b, 3.22]], [[a, 3.23], [b, 3.23]], [[a, 2.76], [b, 2.76]]]) brickEdge(P, e, 0.05, ['#f1ecdc', NAVY]); return P; },
   brick() { const w = 2, h = 2, P = tilePainter({ W: 768, H: 768, w, h, seed: 15 }), T = ['#d3bf9a', '#ccb68f', '#dac7a5', '#c4ad86', '#d6c19d']; P.fill(P.rect(0, 0, w, h), '#b5a383');   // buff bricks, 20 x 5.5 cm faces in running bond
     for (let j = 0; j < 32; j++) for (let i = -1; i < 10; i++) { const x = i * 0.2 + (j % 2) * 0.1, y = j * 0.0625, a = Math.max(0, x + 0.004), b = Math.min(w, x + 0.196); if (b > a) P.fill(P.rect(a, y + 0.004, b, y + 0.057), T[(((i + 10) % 10) * 7 + j * 3 + (j % 5)) % 5]); } return P; },
