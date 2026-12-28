@@ -5,6 +5,14 @@ One entry per round of work, newest first. Add the entry in the same commit as t
 Commits are on `origin/main`; brief and log files are in `briefs/`, reviews in `reviews/`. Times are local, from the
 build logs.
 
+## 2026-12-29: new sources from the hunt, ninth join (lists only, the picture is unchanged)
+- **What:** the Great Stairway's front with the western wall and its parapets; the Gate of All Nations; the Apadana's hall and porticoes; the Apadana's two relief stairs. A table of claims for each, and a table of the 23 delegations.
+- **Why:** these four were the last parts without a searcher of their own; judges had named the wall "blotchy" and "too evenly coursed", the portico bases "bare of their carved leaves" and the reliefs "glazed toys", and the excavation report's text on them had been used only in part.
+- **Found wrong in ours:** merlons with a tall body, two to a block (one to a block, four nearly equal tiers with a niche); stone merlons west of the Apadana, where the parapet was of brick; the gate's outer niches, "altar" and tank; the south-eastern column's bulls today, turned by 90 degrees; stone frames on all six doorways of the Apadana's hall (only the northern two), its northern doors 4.6 m for 5.27 m and its southern 2.6 m for about 4.55 m; the hall's bases (steps too low, torus twice too thick); plain portico bases; "13 standing columns as in 1840" (14, one raised later); delegations 19 to 23 in the registers instead of on the parapet, most groups with too few people or the wrong hats; Medes among the guards of the inner parapets; one stone for both stairs.
+- **Found right:** doorway widths in the east and west; the order of the middle panel; single beams in the saddles; bulls facing east and west on the gate as built.
+- **Sources:** 26 new rows, 25 of them with new addresses, one for a new passage in a source already listed; each page or picture opened again (nine pictures and two papers in kept copies; two museum pieces read, their pictures not looked at); five closed doors added.
+- **Review:** none, no scene code touched. **Left:** the builders' list; the first excavator's negatives of the gate, not looked at because their server refuses automated clients; the About page, which was not touched and may still say some of this the old way. Every part on the hunt's list has now been joined.
+
 ## 2026-12-29: new sources from the hunt, eighth join (lists only, the picture is unchanged)
 - **What:** the Treasury; the courts, Army Road and the Unfinished Gate; the Hall of a Hundred Columns; the Tachara. A table of claims for each.
 - **Why:** these four were built from plans and plates, while the excavation report's own text on them had been read only in part; judges had named blank walls, black jambs like plastic, walls like smooth pillows and doorways of one beige.

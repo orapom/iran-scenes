@@ -53,9 +53,55 @@ and adds the facts logged in the build logs (`briefs/*progress*`). Grades: **A**
 | Layout along tx | outer face −7.60, lower flight −6.90…0.00, inner parapet 0.00…0.70, upper flight 0.70…7.60, niche back wall 7.60 | satellite (B) |
 | Outer parapet (lower flights) | 0.70 m thick, top 1.0 m over the nosings where whole; ≈ 0.3 m where the restored merlons sit (the steps show between them); unrestored 0.5-0.9 m | band widths (B); photo `cm-dblstair.jpg` (C) |
 | Inner parapet (upper flights) | 0.70 m thick, ≈ 0.9 m high where whole; mostly broken to 0.2-0.5 m | photos (C) |
-| Merlons | 0.82 wide × 1.05 high × 0.52 thick, square-shouldered (46 % upright body, then three steps) | photos (C) |
+| Merlons | 0.82 wide × 1.05 high × 0.52 thick, square-shouldered (46 % upright body, then three steps): **contradicted 29 Dec 2026**, four nearly equal tiers with a niche, probably 0.64 m high; see "The stairway's front ... read again" | photos (C) |
 | Pivot sockets | three pairs of round depressions on the top landing | the report (A) |
 | Today | timber covers over the treads, a timber deck on the bottom landing, steel posts with rope, a steel rail along the niche top | photos (C) |
+
+### The stairway's front, the western wall and its parapets, read again (29 Dec 2026)
+Read and seen on 29 Dec 2026, ninth join (Report = Schmidt, OIP 68, 1953; rows in SOURCES.md, "From the source hunt").
+- **West of the Apadana the parapet was of BRICK** (p. 81): "undoubtedly lined with a parapet built of bricks", for the pebbled strip that lies under stone parapets is missing there; no fortress wall there either. Its form is not known. **Ours, stone merlons on every built edge, is contradicted there.**
+- **Stone merlons on the stairway's flights AND landings, as built:** documented (p. 64), "at most points" by the pebbled strips alone; no size given. No six-step perron, no cornice (n. 12).
+- **A merlon's form** (photograph of 19 Apr 2010, five on the northern lower flight): four tiers of nearly EQUAL height, each set in on both sides; a narrow niche within a niche through the two lower ones; ONE merlon to a parapet block, whose top is rounded and which stands a step higher than its neighbour. `geo.js` `merlon` has a tall body (46 %) and three short steps, `stair.js` two to a block: **wrong**. The Apadana's stairs have the same kind, a rectangular recess on EITHER face (p. 82, fig. 40 E).
+- **Its height, 64 cm:** two Persian guide pages, no source named, so probably one root; middle. Ours 0.98 m (as built) and 1.05 m (today) are probably too big. Before building, count it against the steps (0.105 m) in a picture.
+- **All merlons that stand were set up after 1840:** Coste's measured elevation (pl. 68, drawn 1840-41) shows none, broken parapets, earth over the lowest steps. When and by whom: not found.
+- **The wall's stone:** near by (29 Apr 2016) blocks of very different size, small filler stones let into corners, stepped and leaning joints, hair-thin; beige-pink with grey blocks between; the brown-violet stains lie INSIDE single blocks. No course runs through on Coste's plate; by its scale the searcher took blocks 1 to 2.8 m high, 1 to 5 m long (an engraving: middle). Ours is too even.
+- **The niche's end wall:** grey-brown in shade with dark streaks, three tall courses under a thin one, the wall beside it apricot where the sun falls: not dark brown.
+- **Rough rock at the wall's foot** (Mousavi 2012, p. 13). He gives 18 m of height under the Apadana's western portico, the Report 14 to 15 m over the stair's foot (p. 62): the ground may lie lower there, or his figure is round. Open.
+- **Horned parapet** (Mousavi 2012, p. 23, after the restorers): its blocks were FOUND by Palace H and at the foot of the south-western corner, and set up again there. Picture of May 2002 from inside: great and small by turns, plain backs, a smooth low barrel between the horns, not flat steps; pale new-looking stone. Its date is open, so leaving it out as built is our choice, not a proof.
+- **Top landing:** three pairs of round sockets, "barriers of some sort" (p. 64); the first excavator (1929, p. 21) saw traces of a metal railing, the Report doubts it. Say that two diggers disagree.
+- **Today:** the timber treads were laid about three and a half years before Feb 2010; climbers clear plants from the high wall season by season (Dec 2021): small tufts, no bushes.
+- **Searched without result, 29 Dec 2026** (by the searcher): the fort's course and height beyond the 1953 estimate; date and measures of the horned parapet; who set up the merlons; year of the glass panes. Not searched: plaster or paint on the wall, drains' mouths in the west.
+
+#### Claims: the Great Stairway, the western wall, the parapets
+Table by a searcher, 29 Dec 2026; some rows were checked, picked by weight and not by lot, and held (63 and 48 steps, brick parapet, horned parapet, timber treads). "Read" and "seen" mean by the searcher; "ours" is this project; the running scene was not looked at, only its records and files.
+
+| claim | state | grade | source | what contradicts it | wrong or missing in ours |
+|---|---|---|---|---|---|
+| Two lower flights of 63 steps part, two upper flights of 48 meet | A, T | documented | Report p. 64 (read) | - | - |
+| The top landing lies 11.71 m over the bottom one | A, T | documented | Report pp. 62, 64 (read) | - | - |
+| Flights 6.90 m wide, treads about 38 cm, risers about 10 cm (ours 10.55, reckoned from the height) | A, T | documented; riser reckoned by us | Report p. 64 n. 13 (read) | - | - |
+| The stair stands in a niche 73.5 x 15.2 m | A, T | measured by us from photos (satellite) | NOTES.md, "Great Stairway" | - | - |
+| Built under Xerxes | A | inferred by comparison | Kleiss, in Mousavi 2012 p. 16 (read there; Kleiss not opened by us); clamps and dressing, guide page (read) | - | - |
+| Stepped stone merlons on flights and landings | A | documented | Report p. 64 (read): "traces of the originally crenelated parapets" | - | - |
+| Merlons 0.98 m high, 0.68 m wide, a tall body and three short steps | A | guess (sizes) | `stair.js`, `geo.js` | guide pages (read): 64 cm; picture of 2010 (seen): four nearly equal tiers, niche within a niche | WRONG in form, probably too big; niche missing |
+| Merlons stand again at the foot of the lower flights only | T | measured by us from photos | Commons, 19 Apr 2010 (seen): five on the northern flight | Coste pl. 68 (seen): none in 1840, so all set up later | ours up to eight, two to a block; seen: one to a block |
+| Doors or barriers on the top landing: three pairs of round sockets | A | sockets documented, use a guess | Report p. 64 (read) | Herzfeld 1929 p. 21 (read): traces of a metal railing | no railing in our code; say that two diggers disagree |
+| A mud-brick wall protected stairway and entrance | A | inferred: no trace | Report p. 64 (read) | a paper of the title "unfortified royal residence" (not opened by us) | - |
+| That wall about 10 m high | A | guess of the excavation's architect | Report p. 64 (read) | - | say "estimate" |
+| Its course, thickness, ends, merlons, loopholes, forecourt | A | guess | Report p. 64, figs 21, 26: "problematical" | - | say "guess" |
+| Western wall: straight main part about 375 m, whole side about 455 m | A, T | documented | Report p. 61 (read) | - | - |
+| Its top 14 to 15 m over the stair's foot by the Apadana, the Tachara and Palace H | A, T | documented | Report p. 62 (read) | Mousavi 2012 p. 13 (read): 18 m at the Apadana, from a lower ground or rounded | - |
+| Fitted without mortar, polygonal and stepped blocks, once held by iron clamps in lead | A, T | documented | Report pp. 61, 64 (read) | - | - |
+| Block sizes and courses: 0.6 to 1.6 m high, 1 to 4 m long | A, T | measured by us from photos | NOTES.md, "Terrace" | Coste pl. 68 (seen), by its scale: 1 to 2.8 m high, up to 5 m long, no course runs through | too even; judges say so too |
+| Rough bedrock shows at the wall's foot | T | documented | Mousavi 2012 p. 13 (read) | - | a judge missed it in ours (SCORES.csv, 23 Dec) |
+| Stone merlons crown every built edge of the terrace | A | guess | NOTES.md, "Complete state": spacing ours | Report p. 81 (read): west of the Apadana a parapet of BRICKS, no footing for stone | WRONG west of the Apadana |
+| No fortress wall west of the Apadana | A | documented by inference of the digger | Report pp. 62, 81 (read): two small buildings too close to the edge | - | - |
+| Parapet by the Tachara and Palace H | A | inferred; wall or parapet unknown | Report p. 62 (read): roughened strips, "at some time" | - | say that a wall is possible too |
+| Horned parapet in the south-west: great and small stones by turns, a pair of bull's horns on each | T | documented as found and set up again | Mousavi 2012 p. 23 (read), after Tilia 1969 (source named, not opened by us); Commons, 2002 (seen) | - | tops between the horns: a low barrel |
+| Its great stones 1.8 m high with horns | T | guess | `horned-parapet.js` | - | not measured |
+| It is not shown as built | A | our choice | its date and building not known to us | found at Palace H's edge, where the Report has parapet strips | say that it is open |
+| Wooden treads lie on the steps | T | documented | Mehr, 28 Feb 2010 (read): laid about 2006 | - | - |
+| Rust and dark runs down the wall | T | measured by us from photos | Commons, 29 Apr 2016 (seen near) | near by: short stains inside single blocks, not over the joints | judges: blotchy |
 
 ## Ground and setting
 
@@ -168,12 +214,55 @@ Table by a searcher, 29 Dec 2026; four rows drawn at random were checked and hel
 | Man-bull crown height | crown tops at 0.82 of the lintel's height in the model, 0.83 in photo `cm-gate-front.jpg` | build log 2026-12-21 (`briefs/2026-12-21-progress-complete.md`, complete west 2) |
 | Course joints in the jambs | 1.13, 2.25, 3.38, 4.48, 5.61 m above the plinth | photos (C) |
 | Columns | 16.66 m whole; ±4.3 m from the room centre (8.6 m apart); base plinth 1.9 m, bell 0.97 m high (1.88 → 1.58 m across), torus 1.42 m; shaft ~1.30 m with 48 flutes | the report (A) |
-| Columns today | SE re-erected whole (16.66 m, double bulls on top); NW to 15.6 m; SW to 14.86 m; NE a base only | the report (A); satellite shadows 175 / 164 / 155 px (B) |
+| Columns today | SE re-erected whole (16.66 m, double bulls on top); NW to 15.6 m; SW to 14.86 m; NE a base only. The SE one was put together by the restorers of 1964-71 (29 Dec 2026) | the report (A); satellite shadows 175 / 164 / 155 px (B) |
 | West jambs today | broken at ~9.5-11.7 m, passage halves higher than the outer halves | satellite, photos (B, C) |
 | East doorway today | the lintel stands, a cornice block on its north jamb, a fallen double-bull capital on its south end | several photos from east, south and at night (C), build log 2026-12-20 gate pass 4 |
 | Bench | 0.52 × 0.52 m along the inner walls | the report (A) |
 | Tank | ~6 × 5.6 m (satellite 5.8 × 5.4), rim 1.94 m, ~24 m E and 21 m S of the room centre | the report, satellite (A, B) |
 | Avenue east | low niched walls ~9.4 m apart | satellite (B) |
+
+### The gate, read again (29 Dec 2026)
+Read and seen on 29 Dec 2026, ninth join (Report = Schmidt, OIP 68, 1953; rows in SOURCES.md, "From the source hunt").
+- **Niches outside** (fig. 26, a restored plan at 1:600): large, with slanting sides, five on the closed north, two on either side of the southern doorway, one near each corner on east and west. Taken off it by the searcher: mouth about 3.1 m, pitch 6.4 m, depth 1.25 m. **Ours has 1.6 m bays, 0.45 m deep: wrong after that plan;** the plan itself is a restoration.
+- **The stepped stone in the middle of the north wall, "altar(?)"** (p. 68, fig. 28 D, E): off its scale 2.06 m wide with its slab, 0.76 m high, 0.73 m deep, a low step before it (0.74 x 0.42 m, 0.25 m high), about 0.65 m free on either side; the benches too have an overhanging slab. **Ours (1.30 m wide, 0.92 m high, no step) is wrong.**
+- **Doors** (p. 68): two leaves; at the southern doorway a ring of rounded petals round the socket; the others "presumably" alike. The report's architect thought that only the LOWER part of the 11.77 m doors opened. The southern one "may have been higher even" than the others: our 8.2 m goes against that and stays a guess.
+- **Tank** (p. 68, fig. 28 G): inside 1.20 m deep in the west; at the eastern end two narrow ramps rise to a small platform; moulded outer face; rim 1.94 m above the gate's floor, the ground at its approach higher than that floor. Ours: plain box, rim 1.35 m, no ramps.
+- **The third column today:** only two stood when the Report was written and in 1674 (p. 68). A paper of 2016 (Arts 5/1, 2) names the Italian mission, in Persepolis from 1964, as its restorers, hurried by the feast of 1971. It argues from de Bruijn's and later drawings that the double bulls looked EAST and WEST; the restorers followed Krefter, NORTH-SOUTH. Ours as built agrees with the paper. Ours today (`gate.js`, `rotation.y = 0.12`) stands as in the complete state, east-west: turn it by 90 degrees; look at one picture from the south first.
+- **Beams** (p. 68): the report's architect doubted Krefter's three beams on a short cross piece and pointed to the rock-cut wall in the harem's room 4.
+- **No glazed brick, plaster colour or pigment is named for this gate** in the Report's chapter: our glazed frieze and greenish plaster rest on likeness only.
+- **Not checked:** the first excavator's negatives of 1923-34 (curls, feathers, crown of the beasts). The searcher described them, but their server refuses automated clients, so we did not look; what the table says from "GN" numbers is the searcher's word alone. See docs/CLOSED-SOURCES.md.
+- **Searched without result, 29 Dec 2026** (by the searcher): glazed brick or colour at this gate; the room's light; the southern doorway's height; the two southern copies of XPa in a photograph.
+
+#### Claims: the Gate of All Nations
+Table by a searcher, 29 Dec 2026; some rows were checked, picked by weight and not by lot, and held (bench, third column, doors); **the rows that rest on GN numbers were not checked.** "Read" and "seen" mean by the searcher; "ours" is this project; the running scene was not looked at, only its records and files.
+
+| claim | state | grade | source | what contradicts it | wrong or missing in ours |
+|---|---|---|---|---|---|
+| Built, or at least finished, by Xerxes | A, T | documented | XPa, Report p. 65 with n. 5 (read) | - | - |
+| One square room of 24.75 m, four columns, three doorways | A, T | documented | Report pp. 65-68, fig. 26 (read, seen) | - | - |
+| Mud-brick walls 4.9 m thick | A | documented (stuff); measure from the plan | Report p. 65, fig. 26; NOTES | the plan scales to about 5.2 m at the piers (measured by us) | - |
+| Niches on the outside | A | documented that there were; size after the restored plan | Report p. 65, fig. 26 (seen) | - | WRONG after fig. 26: ours 1.6 m bays, 0.45 m deep; drawn about 3.1 m wide, 1.25 m deep, slanting sides, pitch 6.4 m |
+| West and east doorways 3.825 m wide, south 5.125 m | A, T | documented | Report p. 68 (read) | - | - |
+| 11.77 m from sill to lintel | A | documented (measured; cornice restored from a fragment) | Report p. 68, fig. 27 (text read) | - | - |
+| Southern doorway of stone, lintel at 8.2 m | A | stone: inferred by the report; height: guess | Report p. 68 (read) | the report thinks its door may have been HIGHER than the others | 8.2 m goes against that remark |
+| Two-leaved wooden doors on pivots | A | documented for the south; inferred for the others | Report p. 68, fig. 28 F (read, seen) | - | petal ring round the socket: check |
+| The whole height of the doors opens | A | guess | - | Report p. 68: perhaps only the lower part opened | say so |
+| Doors clad with bronze | A | inferred ("probably") | Report p. 68 (read); Herzfeld 1941 p. 225 (read) | - | - |
+| Bulls in the west, winged man-bulls in the east | A, T | documented | Report p. 65 (read); GN.1584, 2288, 2289 (seen) | - | - |
+| The beasts' bodies: curls, scales, feathers, veins | A | documented by picture, NOT CHECKED by us | GN.1584, 2288, 2289 (seen) | - | judges saw smooth bodies |
+| The faces of the man-bulls | A | inferred by comparison | broken in every picture seen (1918?, 1923-28) | - | "doll-like" (score of 25 Dec) |
+| Crown: feathers, rosettes, two pairs of horns | A, T | documented by picture, NOT CHECKED by us | GN.2288, 1584 (seen) | - | - |
+| Columns 16.66 m high | A | documented for 14.86 m, the rest assumed | Report p. 68 (read) | Coste: 16.58 m (same page) | - |
+| Double bulls face east and west, beams run north-south | A | inferred from travellers' drawings | Paper (read in parts) | Krefter and the restorers: north-south | - |
+| Three columns stand; the south-eastern put up again 1965-71 | T | documented | Paper (read) | Report: two (before that) | its beasts stand north-south today, ours east-west |
+| Stone bench, 0.52 m high and deep, along the walls | A, T | documented | Report p. 68, fig. 28 D-E (read, seen) | Herzfeld: "black marble" | edge slab missing |
+| Stepped stone in the middle of the north wall, perhaps an altar | A, T | the stone documented, its use a question | Report p. 68, fig. 28 D-E (read, seen) | - | WRONG shape: should be 2.06 x 0.73 m, 0.76 m high, low step before it |
+| Greenish-grey plaster | A | inferred by comparison | NOTES.md; the report's chapter on the gate names no colour | - | no find here |
+| Band of glazed rosettes under the parapet | A | guess | after Susa (NOTES.md) | no glazed brick is named from this gate | say it plainly, or take it off |
+| Roof at 17.8 m, parapet and merlons | A | guess on the columns' height | NOTES.md | - | - |
+| Braziers at night | A | guess | complete-gate.js | - | - |
+| Xerxes' text four times in three languages | A, T | documented | Report p. 65, pl. 14 (seen); GN.2293, 2294 (seen) | - | two southern copies rest on engravings of the 1840s |
+| Stone tank to the south-east, moulded outside | A, T | documented | Report p. 68, fig. 28 G (read, seen); GN.2299 (seen) | - | two ramps at its eastern end missing; rim 1.94 m above the gate's floor, ours 1.35 m |
 
 ## Apadana
 
@@ -193,7 +282,7 @@ Table by a searcher, 29 Dec 2026; four rows drawn at random were checked and hel
 | North portico column | bell base 1.49, shaft 9.665, then drooping 1.225, rising 1.505, volutes 3.12, bulls 2.10 m | the report (A) |
 | East / west portico columns | bell base 1.515 / 1.49, plain shaft 15.655 / 15.63 m, impost ≈ 2.1 m (horned lion-griffins east, double bulls west) | the report (A) |
 | Shafts | 48 flutes (one eastern column 52); foot ≈ 1.5-1.6 m across | the report (A, flutes); photos (C, diameter) |
-| Standing today | 13 columns (the same as in 1840; 20 in 1619) and a short shaft (≈ 4 m) | the report (A) |
+| Standing today | 14: the 13 of 1840 and of the 1930s (the short western shaft is one of them; 20 in 1619) and one raised later, by our reading E outer row 1 (corrected 29 Dec 2026, see "The hall and its porticoes, read again") | the report (A) |
 | Which stand | north portico outer col 3; hall H(1,1), H(3,2), H(4,4); west portico outer rows 1, 5, 6, inner row 3; east portico outer rows 1, 3, 4, inner rows 2, 3; short shaft at west inner row 6 | the report's footnotes (A), one satellite shadow each (B) |
 | Heights solved from photos | N:o:3 17.9, H:1:1 17.3, H:3:2 17.6, H:4:4 15.9, W:i:6 9.2 m | five photos from their solved standpoints (B/C), build log 2026-12-20 Apadana pass 2 |
 | Stairways | north and east, each four flights of 31 steps (rise 2.60 / 31 = 0.084 m) | the report (A) |
@@ -206,9 +295,62 @@ Table by a searcher, 29 Dec 2026; four rows drawn at random were checked and hel
 | Relief figures | 0.92 m tall in 1 m registers | photos (C) |
 | Relief depth | body ~2.0 cm proud on a 0.92 m figure (0.021 H): cut straight down half the depth, then rounded over 0.03 H (passes 3-4 had 8.5-12 cm, 4-5× too deep) | 3D scans, measured only (C), build log 2026-12-21 Apadana pass 5 |
 | Relief head | head = 0.157 H; eye 0.20 of the head's height long; beard 5 rows of curls; hair bunch 8 rows (7 courses at the nape in the head study); fluted hat 9 flutes | 3D scans and photos (C) |
-| Doorways | north portico to hall two; east and west one each, 5.25 / 5.37 m; south two | the report (A) |
+| Doorways | north portico to hall two, 5.27 m; east and west one each, 5.25 / 5.37 m; south two, 4.55 / 5.20 m; stone jambs only in the north | the report (A) |
 | East stair shelter | modern steel space frame ≈ 88 × 16.7 m, underside ≈ 6.6-7 m over the landing | satellite (B), photos (C) |
 | Today's surface | gravel; kerbed beds on the walls' lines; fallen drums, capital and impost pieces; boardwalks, rope rails, signs | photos (C) |
+
+### The hall and its porticoes, read again (29 Dec 2026)
+Read and seen on 29 Dec 2026, ninth join (Report = Schmidt, OIP 68, 1953; rows in SOURCES.md, "From the source hunt"), pp. 78-81.
+- **Doorways.** STONE jambs only at the two NORTHERN ones, without reliefs: 5.27 m clear, sill 5.75 m deep and wholly polished (p. 79, fig. 38 C; Coste's plan has jambs only there too). East 5.25 m between MUD-BRICK jambs, west 5.37 m by its sill, no sign of stone jambs; polished slabs only in the inner part of the sill, the rest floor plaster over rough stones. South, mud brick, no stone sill: about 4.55 m on the hall's side, 5.20 m behind, the leaves set back about 1.40 m. A lock stone with a slot in the middle of the eastern one; carved rings round the northern sockets.
+  **Wrong in ours:** `DOOR_SPEC` (`apadana-plan.js`) has 4.6 m in the north and 2.6 m in the south; `apadana-hall.js` gives all six stone jambs, lintel and sill, and three sides a stone cornice. Heights (10.6 and 6 m) are guesses: the Report gives none.
+- **Hall's bases** (fig. 39 A): steps 0.705 and 0.54 m high, 2.43 and 1.98 m wide, torus 0.31 m, together 1.555 m. `baseGeo` has 0.50, 0.46 and a torus of about 0.60 m, 2.46 and 2.12 m wide: **wrong**.
+- **Porticoes' bases are carved bells in two patterns** (figs 39 D, 50; Coste). East: long pointed leaves below, slim buds and fan palmettes above; foot 2.345 m wide, plinth 0.145, bell 1.06, torus 0.31 m. West and north: tall strips with raised rims, round ended, small points between them. Ours: plain tongues.
+- **Capitals:** hanging leaves ROUND ended with a double border (fig. 40 A). East: horned lions, forelegs stretched forward, no beak and no wing on Coste's plate; west: double bulls.
+- **Fourteen columns stand today, not thirteen.** The survey of the 1930s (fig. 29) has 13: hall 3, north 1, west 5 (with the short W:i:6), EAST FOUR (outer rows 3, 4, inner 2, 3), as Coste drew in 1840-41. Our `E:o:1` was then a base with drums beside it, so it was raised later; an encyclopaedia says a fallen column was raised in the 1970s as the fourteenth, without source or place. That it is this one: inferred by the searcher, plans checked by us. It should look mended.
+- **Each empty base has a known state:** fig. 29 draws every block, Coste's plan parts standing, base, foundation only. Ours is drawn by chance.
+- **Feet of standing columns:** cracked, patched with fitted blocks (fig. 50 C, D), some held by reinforced concrete by the 1930s (p. 80); emergency repair of bases again in Sept 2020.
+- **Floor** in hall and porticoes: mud plaster with a greenish-grey coat. **Bench** of sun-dried brick along the eastern portico's southern and western walls (p. 80, fig. 40 D), about 0.40 m high and 0.45 m deep.
+- **Roof water:** blocks of baked brick in bitumen fell into the eastern portico's south-western corner, so a drain ran down in the hall's eastern wall there (pp. 78, 80 f.). Missing in ours. Beams lay about 1 m below the columns' top, one level over hall and porticoes.
+- **Roof's thickness stays open:** a paper of 2025 (single main beams in the saddles, tied into the walls) holds 0.6 to 0.7 m of cover enough; ours has about 1.0 m of earth, 1.5 m in all; the first excavator 0.9 to 1.8 m. Its beams are ours.
+- **Windows:** five, six, six and five niches are only "justifiable"; possible clues, "no proof" (p. 78).
+- **Foundation deposits** (p. 79, figs 42, 43): stone boxes 45 x 45 x 15 cm under the north-eastern and south-eastern corners, each with a gold and a silver plaque 33 cm square; below them 4 gold and 2 silver coins, and 4 gold and 3 silver. A rough squared stone lay on the first, a small pale torus on the second. Coins: light Croeseids, Abdera, Aegina; three Cypriot (encyclopaedia). Not shown in ours.
+- **Searched without result, 29 Dec 2026** (by the searcher): which column was raised and how; doorways' heights; roof's parapet; pictures of the repair of 2020. Not searched: light, paint, today's floor from near.
+
+#### Claims: the Apadana's hall and porticoes
+Table by a searcher, 29 Dec 2026; some rows were checked, picked by weight and not by lot, and held (northern doorways, bases, gutters, deposits, fourteen columns). "Read" and "seen" mean by the searcher; "ours" is this project; the running scene was not looked at, only its records and files.
+
+| Claim | State | Grade | Source | Against it | Wrong or missing in ours |
+|---|---|---|---|---|---|
+| Darius I planned and began it, Xerxes finished it; about thirty years | A | documented (tablets; Xerxes' texts); the years inferred | Report p. 70 (read) | - | - |
+| Hall 60.50 m square, 36 columns in six rows | A | documented | Report p. 78 (read), fig. 29 (seen) | - | - |
+| Hall's walls of mud brick, 5.32 m thick, bricks 33 x 33 x 13 cm | A | documented at the south-eastern corner, taken as standard for the rest | Report p. 78 (read) | - | - |
+| 72 columns, axes 8.65 m apart, all about 19.1 to 19.3 m high | A | documented; the beasts' 2.10 m from one mended capital | Report p. 80, table (read) | - | - |
+| Hall's base: steps 70.5 and 54 cm high, 2.43 and 1.98 m wide, torus 31 cm | A, T | documented | Report fig. 39 A (seen) | - | WRONG: 50 and 46 cm, 2.46 and 2.12 m, torus about 60 cm (`apadana-column.js`, `baseGeo`) |
+| Portico bases are bells carved with leaves; the eastern ones with buds and palmettes, northern and western with rimmed strips | A, T | documented | Report p. 80, figs 39 D, 50 (seen); Coste, two plates (seen) | - | WRONG: plain tongues, 40 and 28 round, no buds, palmettes, rims |
+| Hall and northern portico: composite capitals with double bulls | A | documented | Report pp. 79 f. (read), fig. 40 A-B (seen) | - | hanging leaves have round ends (fig. 40 A), ours pointed |
+| Eastern portico: horned lions; western: double bulls | A | documented by fallen pieces | Report pp. 80 f. (read); Coste (seen) | - | NOTES.md's "low" can be raised; PLAN.md calls them griffins: no beak, no wings on Coste's |
+| Shafts with 48 flutes, one eastern with 52 | A, T | documented | Report p. 80 n. 60 (read); Coste gives 48 west, 52 east on his plates (seen) | - | - |
+| Two doorways north, one east, one west, two south | A | documented | Report p. 79 (read), fig. 29 (seen) | - | - |
+| Northern doorways 5.27 m clear, polished sill 5.75 m deep, stone jambs without reliefs | A | documented for one, the other taken as alike | Report p. 79 (read), fig. 38 C (seen); Coste's plan 5.20 m (seen) | - | WRONG: 4.6 m |
+| Eastern and western doorways 5.25 and 5.37 m, jambs of mud brick, stone only in the inner sill | A | documented in the east; in the west no sign of stone | Report p. 79 (read), fig. 38 A-B (seen) | - | WRONG: stone jambs, lintel, whole stone sill, stone cornice |
+| Southern doorways 4.55 m wide on the hall's side, 5.20 m behind, mud brick, no stone sill, leaves set back about 1.40 m | A | documented for the eastern one | Report p. 79 (read) | - | WRONG: 2.6 m, stone frames, leaves at the hall's face |
+| Doorways 10.6 m high, southern 6 m | A | guess | PLAN.md, "A, low" (read) | - | say so |
+| Every doorway had two leaves on pivots, a lock stone in the middle | A | documented (pivots north, east, south; one in the west; slot in the east) | Report p. 79 (read), fig. 38 (seen) | - | lock stone, carved socket rings missing |
+| Leaves sheeted with bronze bands and rosettes | A | inferred from bands and nails found in the hall and eastern portico | Report pp. 79, 81 (read) | Treasury tablets name iron doors (NOTES.md) | pattern ours |
+| Floor of mud plaster with a greenish-grey coat, hall and porticoes | A | documented in the south and east | Report pp. 72, 80 (read) | - | - |
+| Walls greenish grey | A | documented | Report pp. 72, 79 f. (read) | - | painted bands on them: guess |
+| Five windows north, six east, six west, five niches south | A | inferred by comparison; the digger calls it "justifiable" | Report p. 79 (read) | no find proves one | size and stone frames a guess |
+| Bench of sun-dried brick, about 40 cm high, 45 cm deep, along the eastern portico's walls | A | documented in its south; elsewhere inferred | Report p. 80 (read), fig. 40 D (seen) | - | not checked by the searcher in ours |
+| Flat roof, one level over hall and porticoes | A | inferred from equal columns | Report p. 80 (read) | - | - |
+| Cedar beams | A | inferred by comparison | Report p. 79 n. 53, "presumably" (read); cedar charcoal from the Throne Hall, p. 132 | - | - |
+| Single main beams in the saddles, let into the walls; roof 1.5 m thick over them | A | beams: a scholar's argument; thickness a guess | Motamedmanesh 2025, pp. 191-199 (read in part) | he argues 0.6-0.7 m of cover, Herzfeld 0.9-1.8 m (NOTES.md) | - |
+| Roof water ran in brick channels set in bitumen, through the walls | A | documented by fallen pieces; their course inferred | Report pp. 78, 80 f. (read), fig. 40 C (seen) | - | missing |
+| Tablets of gold and silver in stone boxes under two corners, with coins below | A | documented | Report pp. 70, 79, figs 42-43 (read, seen) | - | not shown |
+| It burnt | A | documented | Report pp. 78 f. (read) | - | - |
+| Seat of state, carpets, hangings, braziers in their places | A | guess | NOTES.md, "Paint, furniture and people" | burnt goods and cloth inferred, Report p. 79 (read) | say so |
+| Fourteen columns stand; thirteen in 1840 and in the 1930s; the fourteenth is the eastern portico's outer north one, raised in the 1970s | T | count of thirteen documented; the fourteenth inferred by us from two plans | Report p. 80, fig. 29 (read, seen); Coste's plan (seen); Wikipedia, Apadana (read) | NOTES.md says 13 "the same as in 1840" and a short shaft | the raised column not told as such; its look to check |
+| Feet of standing columns are patched with blocks and concrete | T | documented for the 1930s | Report p. 80, figs 49 E-G, 50 C-D (read, seen) | - | bases whole in ours: check |
+| State of each empty base | T | guess in ours (drawn by chance) | `apadana-column.js` (read) | fig. 29 and Coste's plan give each one (seen) | to follow the plan |
 
 ## Reliefs
 - **A guard** (`relief-dress.js`, `relief-people.js`): our own construction, no outline taken off an image. Sole to hat's top 0.92 m, eight heads of 0.115 m; landmarks in heads from the sole: knee 2.1, tunic's hem 2.45,
@@ -225,6 +367,80 @@ Table by a searcher, 29 Dec 2026; four rows drawn at random were checked and hel
 - **Colour** (cm-04, cm-03): figure and ground the same blue-grey to warm grey; rust and black in tongues from the wall's top edge, down to 0.15 to 1.6 m; here and there a face or a vessel polished brown-black (cm-03, cm-relief).
 - **Merlons:** four steps, in the lower two a narrow niche within a niche (lv-general-default). The northern stair's parapet runs flat, without merlons, in cm-08 and cm-12: so nearly all are left out there.
 - **Fallen blocks** (cm-09, cm-21): split along planes with sharp edges, grey weathered faces, brown and orange breaks, some with flutes.
+
+### The Apadana's stair reliefs, read again (29 Dec 2026)
+Read and seen on 29 Dec 2026, ninth join (Report = Schmidt, OIP 68, 1953; rows in SOURCES.md, "From the source hunt"), pp. 82-90. E = eastern stair, N = northern.
+- **Where the delegations stand** (fig. 33): 4 to 18 in the three registers of the wing (top 4, 7, 10, 13, 16; middle 5, 8, 11, 14, 17; bottom 6, 9, 12, 15, 18), 1 to 3 at the end, partly behind the outer flight, and **19 to 23 climb the stepped PARAPET over the inner flight**, each step a level of its own with a stepped rosette frame (pl. 46). **Ours has all 23 in the registers and trees on that parapet: wrong.** The row of trees belongs over the lion triangles of the MIDDLE front (p. 83).
+- **People, dress and gifts:** the table below; ours has one to four people each, no leader apart from the usher, one text for both stairs.
+- **The guards' wing** (pp. 83 f., pls 50-52): every register begins with "Susian" lancers in Persian gown and twisted FILLET: 43, 28 and 21. Above follow a Median usher with 4 grooms (whips, rugs; the last with the king's stool), a Median usher with 3 grooms and 3 riding horses, an usher in fillet with 2 chariots (12 spokes, axle pin a small figure; the first with lozenges and walking lions, the second with rosettes). In the two lower ones 32 nobles each, Persian and Mede by turns, a Persian first, many turning, holding hands. Under the slope trees falling in height, then palmette stalks. Ours: one row of 13 guards and about 23 nobles twice, a horse and chariot pattern repeated.
+- **Inner faces of the parapets:** PERSIAN guards only, in fluted crowns, one a step in a stepped frame; by the entrance with lance and shield (pls 26, 50). Ours alternates Persians and Medes.
+- **Middle front** (pl. 22): order as in ours; the right-hand four wear an ear-ring; rows of palmette stalks fill the ends beside ring and sphinxes, where ours has one palm each.
+- **Which state is "as built"?** The restorers traced the Treasury's two audience reliefs to the middle of these stairs (Achaemenica, second hand). The exchange fits the late state; the first showed the king. The scene must say which it shows.
+- **Colour:** black, brownish red, green, blue, white, yellow or golden traces were noted on E (ARTA 2005.002, after Tilia 1978); which on which figure is not told; whether the ground was painted "is unknown" (p. 82 n. 90). **Our blue ground is a guess.** Red ochre proved on N's charioteer slab in London lies on its trimmed right EDGE.
+- **The trees:** the Report says cypress; botanists (Plants 12, 2023, 3991) read pines, *Pinus brutia* var. *eldarica*, after earlier scholars. As carved: a broad leaf-shaped crown with overlapping scales on a short stem (pls 42, 50), not a capsule.
+- **Two stairs, two skins, today.** E, kept by fallen brick, once waxed: the tone changes SLAB BY SLAB (white, grey, violet-grey), breaks sit on the joints, rust from the top, ground pecked, figures smoother (pictures of 2009, 2016, 2018). N: clinging lichen, black, buff and grey over figures and ground, heads worn off in some groups and whole in others, no merlons (Livius; ARTA 2005). Lichen on the terrace was being cleaned in April 2024, a workshop at N was "soon" to come; whether it came: not found.
+- **Missing from N:** a chariot slab of the top register of its eastern wing, 88 x 56 cm in London and 37.7 x 38.1 cm in Japan, "probably" from the rearmost chariot, taken about July 1811. Ours still has it.
+- **Shelter:** metal, over E; an air channel was made BEHIND the stair (Tabnak). Year not found.
+- **Dated states of N:** 1930s (pl. 53: middle with guards and both lions standing, parapets broken off); July 1945 (whole front from the north, flat top).
+- **Searched without result, 29 Dec 2026** (by the searcher): colours of single figures; the shelter's year and maker; what was put back on N; pictures of 2025-26.
+
+#### The delegations, one by one
+After the Report, pp. 85-90; made by a searcher, read against the whole text by us on 29 Dec 2026. U usher (P Persian, M Median), L leader, unarmed unless said, a attendants; a bashlyk is a soft hood with flaps. "?" is the Report's.
+
+| No. | Schmidt's name | People | Dress | Gifts | N differs | Ours |
+|---|---|---|---|---|---|---|
+| 1 | Medes | U P, L, 8 a | L domed hat; a bashlyk with three knobs, belted coat, trousers | pitcher, 2 bowls, sword, 4 rings, overcoat, coat, trousers | 5 a, one leading a HORSE | 4 people |
+| 2 | Susians | U M, L, 5 a | Persian gown, fillet, laced boots | 2 bows, 2 daggers, lioness looking back, 2 cubs | same | 3 people, no daggers |
+| 3 | Armenians? | U P, L, 2 a | belted coat, bashlyk tied behind | stallion, vessel with two griffin handles | 4 a: overcoat, coat, trousers, 2 bowls, NO horse named | no leader |
+| 4 | Arians? | U P, L, 3 a | band wound round head and neck, trousers in boots | 2 bowls, two-humped camel, cat's skin | one a more | no skin |
+| 5 | Babylonians | U M, L, 5 a | long pointed cap hanging behind, short-sleeved gown, tasselled scarf | 4 bowls, netted cloth, humped bull | same | 2 people |
+| 6 | Syrians (others: Lydians) | U P, L, 5 a | wound conical hat, wavy gown, braid; last two bareheaded | 2 vases with winged bulls, 2 bowls, 2 griffin rings, chariot and 2 stallions | only L and 2 a with hats, plain cloth, deep bowls for vases | 2 people, 1 horse |
+| 7 | Arachosians? | U M, L, 3 a | belted coat, banded bashlyk, high boots | 2 bowls, two-humped camel, cat's skin | one a more | no skin |
+| 8 | Cilicians? | U P, L, 6 a | FILLET, long short-sleeved gown, sash | 4 bowls, 2 dressed skins, scarf, 2 rams | same | WRONG hat (tasselled cap) |
+| 9 | Cappadocians? | U M, L, 4 a | bashlyk, cape held by a fibula | stallion, overcoat, coat, trousers | same | 1 person |
+| 10 | Egyptians | U P, L, 5 a | long gown with ribbed hem, BAREFOOT; upper half lost | cloth, bull | same | 1 person |
+| 11 | Pointed-hat Scythians | U M, L, 5 a, ALL with swords | tall pointed hat with three ribs | stallion, 2 rings, overcoat, coat, trousers | hat's back flap flares | unarmed |
+| 12 | Ionians? | U P, L, 7 a | BAREHEADED, wavy gown, scarf | 2 cups, 4 bowls, 2 folded cloths, 4 layered cones | globes for cones, 4 cups, 2 bowls | WRONG: hoods; 4 people |
+| 13 | Parthians? | U M, L, 3 a | hair in a bag under a band, ear pendant, baggy trousers | 2 deep and 2 shallow bowls, camel | one a more, with cat's skin | 1 person |
+| 14 | Gandarians? | U P, L, 5 a | fillet, cape, short coat, BARE LEGS, sandals | humped bull, lance and round shield, 4 lances | same | WRONG: long gown |
+| 15 | Bactrians? | U M, L, 3 a | FILLET, ear pendant, belted coat, baggy trousers | 2 deep, 2 shallow bowls, camel | 4 a, 4 deep bowls | WRONG: hood and kandys |
+| 16 | Sagartians? | U P, L, 4 a | L domed hat; a bashlyk | overcoat, coat, trousers, stallion | 5 a | 1 person |
+| 17 | Sogdians? | U M, L, 4 a, armed | hat with ear flaps and rounded point, overcoat with slanting hem | sword, 2 rings, 2 battle-axes, stallion | 5 a, 4 axes, pointed hat | no axes, no sword |
+| 18 | Indians | U P, L, 4 a | L fillet, cape and long skirt; a fillet, bare above, short skirt, barefoot | yoke with 2 baskets of jars, donkey, 2 double axes | 5 a, 4 baskets | no axes |
+| 19 | Skudrians? | U M, L, 3 a | pointed hat with ear flaps, cape | 2 sets of 2 lances and shield, stallion | same | no leader |
+| 20 | Arabians? | U P, L, 2 a | bareheaded, wrapped scarf garment | tasselled cloth, dromedary | 3 a, 2 cloths | WRONG: fillet |
+| 21 | Drangianians? | U M, L, 3 a | FILLET, scarf over coat, trousers | lance and round shield, long-horned bull | probably 4 a, 3 lances | WRONG: bare head |
+| 22 | Libyans | U P, L, 2 a | bareheaded, cape with toothed edge | lance, twisted-horn antelope, chariot with 2 horses | chariot before antelope | a RAM, 1 horse |
+| 23 | Ethiopians | U M, L, 2 a | bareheaded, skirt, shoulder bands | lidded vessel, tusk, okapi-like beast | only the lower half left | no leader |
+
+#### Claims: the Apadana's two relief stairs
+Table by a searcher, 29 Dec 2026; some rows were checked, picked by weight and not by lot, and held (places on the parapet, guards 43/28/21, pines, pieces abroad). "Read" and "seen" mean by the searcher; "ours" is this project; the running scene was not looked at, only its records and files.
+
+| Claim | State | Grade | Source | Against it | Wrong or missing in ours |
+|---|---|---|---|---|---|
+| Two stairs, four flights of 31 steps each; fronts 81.705 m (E) and 81.67 m (N) in three nearly equal parts | A, T | documented | Report stairway table, p. 82 (lengths read; steps from NOTES.md) | - | tread 0.40 m, width 6.3 m: measured by us from photos |
+| Built under Xerxes; N perhaps a little older than E | A | documented by the text XPb; the order inferred | Report pp. 82 f. (read) | Root (through Achaemenica): planned late under Darius | - |
+| 23 delegations, each led by an usher, Persians and Medes by turns, parted by trees | A, T | documented | Report pp. 84-90 (read), pls 37, 41, 46, 47, 49 (seen) | - | - |
+| Delegations 19-23 stand on the parapet over the inner flight, the others in three registers | A, T | documented | Report fig. 33 (seen), p. 84 (read) | - | WRONG: all in the registers, trees on the parapet |
+| Number of people, their dress and gifts | A, T | documented | Report pp. 85-90 (read) | N and E differ in nos. 1, 3, 4, 6, 7, 12, 13, 15-18, 20 | WRONG: 1-4 people, no separate leader; hats or dress wrong in 8, 12, 14, 15, 20, 21; both stairs alike |
+| Names of the peoples | A | inferred by comparison with the tombs' labelled throne-bearers | Report p. 84 and notes (read) | 15 of 23 carry his "?"; no. 6 Syrians in the report, Lydians in ours; 8, 13, 15, 21 differ among scholars | say "probably" |
+| Guards' wing: 43, 28 and 21 guards in a twisted fillet | A, T | documented | Report p. 83 (read), pls 50-52 (seen) | - | WRONG: 13 a row, repeated |
+| Then grooms with whips and rugs, the king's stool, three riding horses, two chariots | A, T | documented | Report pp. 83 f. (read), pl. 52 (seen); chariot photograph 2016 (seen) | - | WRONG: horses and chariots in a repeating row |
+| 32 Persian and Median nobles by turns in each lower register, many turning to each other | A, T | documented | Report p. 84 (read), pls 51, 52 (seen) | - | WRONG number; a tree among them |
+| Inner faces of the parapets: Persian guards only, one a step | A, T | documented | Report p. 83 (read), pls 26, 50 (seen) | - | WRONG: Persians and Medes by turns on a slope |
+| Middle: eight guards facing a blank slab, over them a winged ring and two sphinxes | A (late), T | documented | Report p. 83 (read), pl. 22 (seen) | - | order right; rows of palmette stalks missing |
+| First the middle held the king's audience, moved to the Treasury in antiquity | A (first state) | inferred by the restorers, widely held | Livius (read); Achaemenica (read); Tilia 1972: source named, not opened by us; length 6.225 m, Report p. 162 (read) | why and when: open | not shown at the stairs; say which state is shown |
+| Lion and bull in every end triangle | A, T | documented | Report p. 83 (read), pls 22, 53 (seen in part) | meaning (new year, stars): one scholar's idea | form our own construction |
+| The festival is the new year | A | guess of the excavators ("presumably") | Report p. 82 (read) | - | say "perhaps" |
+| The trees are pines | A, T | inferred by botanists | Plants 12, 2023, 3991 (read) | Report p. 83: cypress | WRONG shape: capsules |
+| Text of Xerxes: Old Persian on both, Elamite and Babylonian on E only; both middle panels and N's eastern one blank | A, T | documented | Report p. 82 (read) | - | - |
+| The figures were painted in several colours | A | documented in general | Report p. 82 n. 90 (read); ARTA 2005, p. 2 (read), after Tilia 1978 (not opened by us) | which colour where: not told | colour of each figure: guess |
+| The ground between the figures was blue | A | guess | NOTES.md (analogy) | Report p. 82: unknown; letter of 1932: "perhaps on the polished, black ground" (NOTES.md) | say guess |
+| Ground left with fine tool marks, figures smoother | A, T | measured by us from photos | Commons, 29 April 2016 (seen); ARTA 2005, p. 3 (toothed chisel, read) | - | ground soft and cloudy |
+| E kept by the mud brick that fell on it, dug by the first excavator in 1932 | T | documented | Report p. 82 (read); ARTA 2005, p. 4 (year, read) | - | - |
+| N worn by weather and pilfering, dark with lichen, upper parapets lost | T | documented | Report p. 82 (read), pls 53-55 (seen); Livius (seen); Hamshahri, 21 April 2024 (read) | cleaned since? not known | same stone on both stairs |
+| Pieces of N's top register are in London and Japan | T | documented; exact place "probably" | ARTA 2005, p. 6 (read); Miho Museum (read) | - | the slab is still in ours |
+| A metal shelter over E | T | documented | Tabnak (read); size measured by us from the satellite picture | year not found | air channel behind the stair missing |
 
 ## Complete state (west front, stair, gate)
 
