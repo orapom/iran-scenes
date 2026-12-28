@@ -64,12 +64,91 @@ and adds the facts logged in the build logs (`briefs/*progress*`). Grades: **A**
 | Paved square in front of the stair | tx −46…−7.6, tz −38…33 | satellite, ±3 m (B) |
 | Paved entrance walk | tx −175…−46, tz −7…13 (20 m wide) | satellite (B) |
 | Gravel | forecourt tz −70…62; band along the front tx −140…−46, tz −220…260 | satellite (B) |
-| Paving units | rows 1.1 m deep, slabs 1.8-3.0 m in running bond, joints 1-2 cm | photos (C), build log 2026-12-20 pass 3 |
+| Paving units | rows 1.1 m deep, slabs 1.8-3.0 m in running bond, joints 1-2 cm | photos (C), build log 2026-12-20 pass 3. **Not so on the avenue** (29 Dec 2026): lanes, see "The avenue, the visitors' buildings and the lamps" |
 | Pines | start ~150 m out along the avenue; none on the gravel | satellite, photos (B, C) |
 | Kuh-e Rahmat along the stair's axis | rise starts ~400 m east of the top landing; +16 m at 400 m, +103 at 800, +132 at 1.2 km, +176 at 1.6 km, +357 at 2 km, ~+500 on the ridge 2.4-2.8 km out; highest in the grid ~+679 m | SRTM 1 arc-second, ±15 m (`dem.js`, 2255 points on a 100 × 125 m grid) |
 | Ridge from the default view | ~10-11° above the eye | derived from the elevation data |
 | Marvdasht | 9-13 km to the south-west | maps |
-| Night lighting today | warm sodium orange, an even wash with darker bands, no black gaps; lamps at the wall foot and on masts round the plaza | the one night photo `lv-night-10250.jpg` (C), build log 2026-12-20 pass 3-4 |
+| Night lighting today | warm sodium orange, an even wash with darker bands, no black gaps; lamps at the wall foot and on masts round the plaza | the one night photo `lv-night-10250.jpg` (C), build log 2026-12-20 pass 3-4. **Contradicted** by a picture of the whole front of 21 April 2015: few strong lamps, a dark northern wall (below) |
+
+### The avenue, the visitors' buildings and the lamps (29 Dec 2026)
+Read and seen on 29 Dec 2026, seventh join (rows in SOURCES.md, "From the source hunt"). All T; nothing of it stood as built. Heights are by eye against people or a door.
+- **Avenue's paving, to change:** in Nov 2009 grey washed concrete in long LANES running toward the terrace, open dark joints with earth and dry grass, only faint uneven lines across; no running bond. Lane width about 1.9 m by the searcher's reckoning from the joints' vanishing point (10 %, not reckoned again). The square before the stairs is still to be compared. The old paving is being renewed since Aug 2026.
+- **Along the avenue, 2009:** three kinds of lamp (short posts with one small head behind the kerb; one post with two arms; tall single-arm street lamps further west); bare flag poles in a group; low tube barrier; pale block seats along the kerb; green bins; brown two-legged signs. North side near the terrace: broad-leaved trees in yellow leaf, then one great round-clipped dark evergreen; south side rose beds and hardly a tree. **Not pines there.**
+- **Ticket office, WRONG in ours** (`west-today.js`: one house beside the road): in the satellite picture of March 2022 it is a GATE HOUSE ACROSS THE AVENUE, two flat white-roofed blocks with a pale greenish roof between them over the way (blocks about 20 x 20 and 20 x 33 m, searcher's measure, 2 m), a roundabout with a round bed west of it. OpenStreetMap names way 632117040 (621 m2 by our reckoning) as the place to buy tickets: the southern block.
+  From the air (students' project of 2024): one low storey, thin flat roof standing far over a dark front, a white tent and a blue-roofed stall beside it. In 2006 and 2009 signs sent people LEFT, to an office north of the avenue. A news page of March 2013 tells of an entrance building with ticket sale, show hall and lockers to be finished soon: that it is this one is inferred.
+- **Visitors' court:** long white roofs in stepped strips on two sides of an open court; no white four-peaked cloth to be seen in March 2022. Lawns, straight pink paths, small square kiosks. South of it a low brown house with a wide thin roof; by the car park the toilets, sunk so that hardly more than the roof with eight square lights shows (OpenStreetMap way 304030906).
+- **Guest house by day** (hotel's page, after the repair of 2016): one floor, 17 rooms, garden of 8,000 m2 by its text. Half-round front in fine grey-beige plaster with a plain rounded parapet, dark red-brown door between two tall small-paned windows, grey steps, lower wings, globe lamps, roses in grey stone boxes. **To change:** our wing of 7.2 m is too high; toward the terrace the garden has an open iron RAILING on a low plinth under tall bare pines, not a smooth wall of 2.1 m.
+- **Car park:** 41,621 m2 (OpenStreetMap way 27923085, reckoned by us), asphalt, fenced, free; beige, rows of short white ticks, long dark joints.
+- **Gravel** lay there by 25 March 2006. Toward the wall it ends in a soft line into short green grass with people sitting on it, then boulders and rock up to the wall: a frayed edge, green in spring.
+- **Night:** 21 April 2015, whole front from the north-west: one very strong lamp before the wall south of the stairs, a few small ones; light yellow, brightest on stairs and wall near it, the wall north of the stairs nearly dark; the slope behind the Gate lit by itself, amber. **Our 17 equal masts and even wash are a guess and contradicted.** 21 May 2020: the Gate in warm amber and pale yellow, cold blue-white points in the plain beyond. 28 July 2018: Gate in GREEN light: an occasion, not the common night. A news page of Dec 2018 calls the lighting about half a century old and worn out; whether renewed since: not found.
+- **Searched without result (29 Dec, by the searcher's list; web in Persian and English, Commons, booking pages, one visitor's album):** gate house and court from the ground; number and height of the lamps; year the gravel was laid; the paving of 2026; plan and architect of the guest house. Offices and works yard were not searched for.
+
+#### Claims: plaza, avenue, visitors' buildings, guest house, lamps
+Table by a searcher, 29 Dec 2026; four rows drawn at random were checked and held (garden wall against railing, gravel by 2006, the avenue's paving; the pines' distance stands in our own notes). "Read" and "seen" mean by the searcher; "by us" is this project.
+
+| Claim | State | Grade | Source | What contradicts it | Wrong or missing in ours |
+|---|---|---|---|---|---|
+| None of this part stood in Achaemenid times | A | inferred | woods from 1961 (NOTES.md), guest house of the 20th century, entrance complex of about 2013 (rows of 29 Dec in SOURCES.md) | what lay there then: "The plain as built" | - |
+| Paved square before the stairs 38 x 71 m | T | measured by us, satellite, +-3 m | NOTES.md "Ground and setting" | - | - |
+| Paved avenue 20 m wide on toward the terrace | T | measured by us, satellite | NOTES.md, the same | - | - |
+| Its paving: slabs 1.8-3.0 m in rows 1.1 m deep, running bond | T | measured by us from photos | NOTES.md, the same | avenue in 2009: washed concrete in lanes of about 1.9 m running to the terrace, no running bond (row of 29 Dec in SOURCES.md) | pattern wrong on the avenue; the square to be checked |
+| Paving is the old one, being laid anew since 16 Aug 2026 | T | documented | kojaro.com 310235 (SOURCES.md) | - | look again after March 2027 |
+| Gravel fields beside the plaza | T | documented by picture, traced by us | satellite of 18 March 2022 (SOURCES.md); Commons 24 Nov 2009 (SOURCES.md) | - | hard edge on the far side |
+| Gravel older than March 2006, not there in 1975 | T | documented by picture | album of 25 March 2006 (row of 29 Dec in SOURCES.md); picture called 1975 (SOURCES.md) | the date 1975 is the page's | - |
+| Between gravel and wall: rock and grass, green in March, edge wavering | T | documented by picture | the same album; satellite (SOURCES.md) | brown in June 2024 (SOURCES.md) | strip and season: to be compared |
+| 17 sodium lamps on masts round the plaza | T | guess (number, places) | README.md: "matched to the one real night photo" `lv-night-10250.jpg` | night of 21 April 2015: one very strong lamp and a small one light the stairs, northern wall nearly dark (row of 29 Dec in SOURCES.md) | number, evenness |
+| The light on the terrace's front is yellow-orange | T | documented by picture | the 2015 picture; NOTES.md | spots at the Gate pale yellow and amber (2020); green on 28 July 2018 | - |
+| Avenue lamps: short white posts, Y posts, tall single arms | T | documented by picture (2009), heights by us | row of 29 Dec in SOURCES.md | cold points of light among the trees in 2020 | to be compared |
+| Block seats, rose beds, green bins, signs along the avenue | T | documented by picture | Commons 2009 (row of 29 Dec in SOURCES.md), 2010 (SOURCES.md) | state after 2020 not seen | ours has steel benches with timber slats (`furniture.js`): for the avenue not borne out by 2009 |
+| Ticket office is one house beside the road, 3.6 m | T | guess | `west-today.js` ("after their like") | gate house across the avenue, two blocks and a green roof (satellite 2022); low, dark glass, wide flat roof (drone picture); name in OpenStreetMap | shape, extent, face wrong |
+| Visitors' court with low beige houses and a white four-peaked cloth | T | guess for faces; outline from OpenStreetMap | `west-today.js` | ribbed white roofs on two sides, no cloth seen in March 2022 (row of 29 Dec in SOURCES.md) | roofs; information house is brown brick; toilets by the car park are sunken |
+| Guest house of one storey with a half-round porch | T | documented by picture | safarmarket.com (SOURCES.md); iransafar.co (row of 29 Dec in SOURCES.md) | - | 7.2 m wing too high; plaster grey-beige, wood dark red-brown |
+| Guest house garden behind a smooth 2.1 m wall | T | guess | `west-today.js` | iron railing toward the terrace (row of 29 Dec in SOURCES.md) | railing missing |
+| Car park | T | measured (41,704 m2, reckoned by us) | OpenStreetMap way 27923085; news: about four hectares (SOURCES.md) | - | ticked rows, joints, coaches: to be compared |
+| Offices and yard south-east of the terrace | T | outline documented, rest guess | OpenStreetMap ways in SOURCES.md | - | heights, faces, use unknown |
+| Pines begin about 150 m out | T | measured by us | NOTES.md | history of the wood: nearest trees 110 m ("Today: the tent city and the woods") | give both |
+| Trees along the avenue are pines | T | inferred | NOTES.md | broad leaves and one great round-clipped evergreen on the north, lawn and roses south (2009, row of 29 Dec in SOURCES.md) | broad-leaved trees: to be compared |
+| Woods of about 60 hectares from 1961 | T | documented | history of the wood, by an earlier reading (NOTES.md) | news of 2025: 50 ha, many dried out (SOURCES.md) | dead trees |
+
+### The mountain's rock behind the terrace (29 Dec 2026)
+Read and seen on 29 Dec 2026, seventh join (Report = Schmidt, OIP 68, 1953). A and T unless said.
+- **Shape of the rock, WRONG in ours:** `ground.js` draws beds of about 17 m with dark cliff bands, dipping gently west, and `mountain-rocks.js` lets rows follow the slope's level lines. A sharp picture shows one pale buff-grey SKIN cut by thin dark cracks into long rounded cushions; long bed joints nearly level and slightly curved, short upright cracks between, dark small bushes IN the cracks, two or three grassy ribbons of soil along the beds. Report fig. 18 D: many thin beds with dark gaps under them right beside massive cushions.
+- **From above** (Report pl. 4, 2 April 1936, 7:32): close broken ribs that sweep in big bends, an arch and spoon shapes, across the slope and not along its level lines; bare ribbed rock in patches between smooth dark soil. By the searcher's measure (scale from the Hundred Columns, 10 %) ribs 4 to 8 m apart in plan, 10 to 40 m long. **This plate is the base to draw from.**
+- **Dip:** the Geological Survey's text (news page of 2013): on this flank it jumps from under 5 to over 45 degrees within a short way. The ridge's highest point is 2,556 m, in the south-east, the lowest point 1,591 m in the plain; the ridge rises to the south-east. Our "+679 m" is only the highest cell of our own piece. Many springs once, few now.
+- **Stone:** seven samples of the terrace's grey stone, one from the quarry east of it, are impure bituminous limestone with clay (OIP 70, p. 34 n. 3). Buff and orange are the weathered skin.
+- **Quarries beside the terrace, MISSING in ours:** (1) at a corner of the terrace wall a stepped face, smooth, leaning, split by slanting cracks, a slab standing free like a pillar, orange-stained stumps, a bank of bare earth in front; Report pl. 5 (19 May 1937) shows a rough knob of quarried rock just north of the NORTH-WESTERN corner, about 50 x 65 m by the searcher (15 %). That both are one place is inferred (pls 4, 5; Report p. 62: bedrock "once connected with a hillock ... which shows marks of quarrying").
+  (2) Off the NORTH-EASTERN corner a quarry of at least three benches with shallow Greek writing by workmen ("I am of Pytharchos", "Nikon wrote"), about 500 BC, perhaps up to a century later; hardly visible without slanting light.
+- **Lying on the slope** (Report pp. 55-57, fig. 18, 1930s): a roughed-out capital with two bulls in the dell north-east of the terrace; a coarse stone basin, tilted, above the terrace near the southern tomb. Missing in ours; whether they lie there today is not known. A channel cut in the rock along the mountain's foot: for water, or perhaps the rest of a road.
+- **Winter:** hardly any rain from spring to autumn, torrents December to March, snow for several days at times (Report, on the Treasury's climate); floods off the slope destroyed the Treasury's south-eastern corner: gullies should lead there.
+- **Paths and plants, T:** north of the northern tomb a trodden earth track without kerb below a flat shelf of grey chips (panorama of 2010). Two small pines on the slope above the Treasury (Oct 2010). April: globe thistle out of a rock joint, red and violet horned poppies on bare earth; November: straw-gold; March: brown-grey spiny cushions, a little green. Labels of 1842: wild almond on stony slopes, *Dionysia* cushions on north-facing rock walls; 1959: feather grass on the mountain above the terrace. Place plants by habitat, not evenly.
+- **Not ours:** the Middle Persian burial writing and square rock holes near Naqsh-e Rajab are Sasanian and in the next valley.
+- **Searched without result (29 Dec, by the searcher's list):** free heights finer than 30 m; a way to the crest; true bed thickness and dip above the terrace; a colour picture of capital or basin.
+
+#### Claims: Kuh-e Rahmat behind the terrace
+Table by a searcher, 29 Dec 2026; four rows drawn at random were checked and held (the low spur, winter floods, "looks alike" a guess, the shape of the rock). "Read" and "seen" mean by the searcher; "by us" is this project.
+
+| claim | state | grade | source | what contradicts it | wrong or missing in ours |
+|---|---|---|---|---|---|
+| The terrace stands on a low spur of Kuh-e Rahmat, partly cut from the living rock | A, T | documented | OIP 68 p. 61 (read) | - | - |
+| Large forms and heights of the mountain | A, T | documented (radar, 30 m cells) | SRTM, SOURCES.md row "SRTM 1 arc-second"; NOTES.md "Ground and setting" (read) | nothing; +-15 m | detail under 30 m is made by rule; that the mountain was the same in 330 BC is assumed |
+| Highest point about 680 m over the plain | A, T | documented for our grid only | `dem.js` (read) | the ridge's summit is 2,556 m, over 900 m above the plain, farther south-east (Geological Survey in Aftab News 2013, read) | say "in our piece" |
+| The beds dip gently west | A, T | contradicted | comment in `ground.js` only | Geological Survey (read): 40 to over 59 degrees, jumping from under 5 to over 45 within a short way; OIP 68 pl. 4 (seen): sweeping bends | WRONG as the one rule |
+| Rows of rock follow the slope's level lines | A, T | contradicted | rule in `mountain-rocks.js` | OIP 68 pl. 4 (seen, measured): ribs 4 to 8 m apart in plan, 10 to 40 m long, bending across the slope | WRONG: take the lines from the plate |
+| Thick beds of about 17 m with dark cliff bands and pale ledges | A, T | measured by us from older photographs, their basis not checked today | `ground.js`, pass 5 | Commons, "Kouh-e Rahmat ancient quarry" (seen): a pale skin cracked into cushions; OIP 68 fig. 18 D (seen): many thin beds with shadow gaps | to change to shape with thin dark cracks |
+| Bare rock and soil lie in patches, about half and half | A, T | measured by us from a photograph, by eye | OIP 68 pl. 4 (seen) | - | check ours against the plate |
+| The rock is grey limestone, skin buff to orange-brown | A, T | documented for the stone, from photographs for the skin | OIP 70 p. 34 n. 3 (read): impure bituminous limestone with clay; photographs in SOURCES.md (seen) | - | formation (Sarvak?) not proved here: do not name it |
+| Hardly any scree at the mountain's foot | T | documented | Geological Survey (read) | flat shelves of broken chips by the northern tomb (panorama 2010, seen) | `ground.js` draws scree fans at the foot; they should go, the chip shelves come |
+| Stone was quarried right beside the terrace | A | documented | OIP 68 pp. 57, 61 f. (read); OIP 70 p. 34 n. 3 (read); Greek graffiti catalogue (read) | - | MISSING: knob of about 50 x 65 m north of the north-western corner (OIP 68 pl. 5, seen), stepped quarry off the north-eastern corner |
+| Greek workmen wrote their names in the quarry about 500 BC | A | documented; the date is by letter forms | iranohellenica.eie.gr/node/2260 (read), after Rougemont 2012, nos 55-58 (not opened by us) | one scholar: perhaps as late as the end of the 5th century (told there) | missing; a small thing to walk to |
+| An unfinished double-bull capital and a coarse stone basin lie on the slope | A, T | documented for the 1930s; before 330 BC inferred for the capital (date of the basin not told) | OIP 68 pp. 52, 57, fig. 18 C-E (read, seen) | today's state not known | missing |
+| Dark cushion shrubs, wild almond, spurges, globe thistle, feather grass on the slope | T | documented | GBIF labels of 1842 and 1959 (read); iNaturalist 2014-2024 (seen) | - | place them in cracks and by habitat, not evenly |
+| Pistachio and almond stood there in Achaemenid times | A | guess | none for this slope; NOTES.md grades it "O" | what grew wild then "cannot be said" (Gondet 2011, by NOTES.md; not opened by us today) | say "guess" |
+| No forest on the slope | T | documented | all photographs in SOURCES.md (seen) | - | two small pines above the Treasury (2010) are ours to add, T only |
+| The mountain looks alike before the fire and today | A, T | guess | none | quarries at work, brick wall standing, fewer springs now (Geological Survey, read) | as built needs fresh quarry faces and springs' wet spots (place unknown) |
+| Winter floods came down on the terrace's eastern side | A, T | documented | OIP 68 pp. 158, 194 (read) | - | gullies should lead there |
+| A rock-cut channel ran along the mountain's foot | A | documented; use as water channel is an opinion | OIP 68 p. 56 and fig. 18 A (read, seen): or "the remnant of a road" | - | not built |
+| Trodden earth path along the slope north of the northern tomb | T | documented for 2010 | panorama, Commons (seen) | - | about two people wide, no kerb |
 
 ## Gate of All Nations
 
@@ -390,9 +469,9 @@ Short names (DPa, XPa ...) are those of the editions. OP Old Persian, El Elamite
 | DPh | gold and silver tablets under the Apadana's corners | OP 10, El 7, Bab 8 | cm corner | under the ground, not shown |
 | A2/3Pa | southern tomb, over each of the thirty bearers of the throne | 30 short labels in each language | Commons, tomb photographs | plain: a label is read on few of them |
 | Column bases, bricks, vessels, weights (XPg, XPi-q, DPi, WD ...) | loose or on tori | short | - | left out |
-| Two Middle Persian texts of the 4th century AD | Tachara, southern face of the eastern jamb of the same doorway (R p. 224 n.) | two blocks of lines | leaf 552 | today only; to do |
-| Two Kufic texts, AH 344 and AH 392 | the same jamb beside them, and the western jamb (R p. 224 n.) | 8 and more lines | leaf 553; cm adud | **AH 344 cut (the longer one; today only)**; AH 392 to do |
-| Persian and Arabic texts of the 15th century, thuluth | Tachara | 4 to 6 lines | cm ibr, saadi (rubbings) | today only; to do |
+| Two Middle Persian texts of the 4th century AD | Tachara, southern face of the eastern jamb of the same doorway (R p. 224 n.) | **12 and 11 lines** | leaf 552; squeeze M_133 | today only; to do, all sources at hand since 29 Dec 2026 (see "The later texts of the Tachara") |
+| Two of the FOUR Buyid texts, Kufic, AH 344 and AH 392 | the same jamb beside them, and the western jamb (R p. 224 n.) | 8 lines; 7 lines | leaf 553; cm adud | **AH 344 cut (the longer one; today only)**; AH 392 to do |
+| Persian and Arabic texts of the 14th to 19th centuries, about a dozen, mostly thuluth | Tachara | 3 to 11 lines | cm ibr, saadi (rubbings); squeezes A_24, A_25 | today only; to do (see "The later texts of the Tachara") |
 | Travellers' names | everywhere | - | - | left out on purpose: names of people |
 
 ### A3Pa, the western stairs of the Tachara
@@ -478,6 +557,45 @@ who built neither, seven pairs with the labels shuffled, three photographs besid
 | Letters | no dots on the stone, none here; 267 cuts drawn by hand over the plate, letter by letter (`cuneiform/tools/kufic-344.draw`); 18 x 34 cm (1:3) |
 | Checked | a reader who was not told the text read every word (and knew it for this text while reading) |
 | Ours | depth, the swelling of the cuts, some small letters simpler than on the stone (the closed heads of m, w, f) |
+
+### The later texts of the Tachara (29 Dec 2026)
+Read and seen on 29 Dec 2026, seventh join (rows in SOURCES.md, "From the source hunt"). All T only.
+- **Middle Persian, upper text:** TWELVE lines, year 2 of Shapur II, month Spandarmad: Shapur, king of the Sakas, on his way to Sistan, ate here, at "Sadstun" (hundred columns), and blessed the builder. **Lower text:** ELEVEN lines, month Tir of year 48, Hormizd's day: Seleucus and Kavar the judge had the older text read out. Both printed line by line in Pahlavi letters with gaps marked in Herzfeld, *Paikuli* I, 1924, pp. 121 f.; the first also at Sasanika in transliteration. Places of the letters: leaf 552 (1:3) and squeeze M_133. Herzfeld's translation is old and doubtful in parts.
+- **Buyid texts, four, not two:** AH 344 longer (8 lines, cut by us; the same eight lines in Herzfeld 1924, p. 125); AH 344 shorter, four lines, stone broken at its left edge: a scribe and a priest read the ruins' writing to the emir; **AH 392, SEVEN lines**, southern face of the western jamb, photograph and full tracing; AH 438 (24 Oct 1046), Abu Kalijar, in an early round hand, no picture found (another page gives its heading as 437 and counts six lines).
+- **AH 392, read by the searcher off the tracing and compared by us with it:** بسم الله نزل ملك الملوك شاهانشاه بها الدوله / و ضيا المله و غياث الامه ابو نصر بن عضد / الدوله و تاج المله حرس الله ايامه و [?] سلطانه / وهذا الموضع متصيدا مع عسكر عظيم / ومعه امير الامرا ابو منصور بن بها الدوله و ضيا / المله و غياث الامه اطال الله بقاهما في سنه / اثنين و تسعين و ثلثمايه. Not certain: the word [?] in line 3 and the first word of line 4; draw the tracing's shapes, do not guess. Later names lie across it, larger, paler and coarser.
+- **Timurid prince, Shawwal 826 (Sept 1423), thuluth** (paper of 2009 with words and pictures): (1) portico's western side under the cuneiform, SIX lines, 2.7 m over the floor, five couplets of Sa'di and the signature; (2) portico's second window: «الله الباقی» large, signature small below, the ground cut away round the letters so that they stand raised; (3) portico's fourth window: three lines, each in its own frame of about 5 x 20 cm. A memorial of his companion in five lines, same month, in the first niche. The paper has every word.
+- **Aq Qoyunlu prince, nine years old, 881:** squeeze A_24 (pillar inside the hall): heading in two rows and ten framed bands of thuluth; it begins «آنکه پاینده و باقی است خدا خواهد بود / صحبت دنیا که تمنا کند». Squeeze A_25 (a window): square heading «الله الباقی» in four fields, eight framed bands. Sizes by the sheets' rule, searcher's: about 21 x 43 and 18 x 46 cm. Both sheets are sharp enough to draw from.
+- **How many:** the web page after Sami lists about fifteen, also a Muzaffarid prince's of 773 and Qajar ones up to 1296. It has slips against the stone and numbers windows and niches otherwise than the paper: take words from sheet, tracing or paper, never from that page alone.
+- **Others:** a Hebrew text on a jamb (paint study of 2025, already listed); some 222 foreign travellers' names from the 17th century on (encyclopaedia; its own source is closed to us). Names stay out on purpose.
+- **Paint in the cut signs, A:** blue at Darius' tomb at Naqsh-e Rustam (seen on its Old Persian and Elamite text; Egyptian blue on the old squeezes) and in Xerxes' text at Ganjnameh (Nagel 2023, held, PDF pp. 150 f.). For the terrace's own texts none is documented: blue here is inferred by comparison.
+- **Searched without result (28-29 Dec, by the searcher's list):** sharp free photograph of XPe or DPc; thirty labels in Elamite and Babylonian as pictures; a picture of the text of AH 438.
+
+#### Claims: the inscriptions
+Table by a searcher, 29 Dec 2026; four rows drawn at random were checked and held (Persian verses, Darius' four texts, Xerxes' text on the Gate, the thirty labels; the last three against our own table above). "Read" and "seen" mean by the searcher; "by us" is this project. "Our records" are this file.
+
+| claim | state | grade | source | what contradicts it | wrong or missing in ours |
+|---|---|---|---|---|---|
+| Every royal text is cut after the stone's own lines and a sign-by-sign edition; nothing invented | A, T | documented (words), measured by us from photos (places) | ARIo edition, data CC0 (catalogue read); plates of the Report (NOTES) | some signs placed by hand or by the tool's guess (NOTES: XPc stairs below line 17, XPa) | say that single signs may stand wrong; only A3Pa was read back by somebody else |
+| Four texts of Darius on one stone of 7.20 x 2.05 m in the southern terrace wall | A, T | documented | Report pp. 62 f., pl. 7 (NOTES) | - | Babylonian DPg ruled only; place along the wall +-2 m |
+| Xerxes' text four times on the Gate, over the colossi, in three languages | A, T | documented | Report p. 65 (NOTES) | - | Babylonian ruled only; two of the four after engravings of the 1840s, not photographs |
+| XPb on the Apadana's stairs; the middle panels were left blank in antiquity | A, T | documented | Report p. 82 (NOTES) | - | Babylonian ruled only |
+| DPa over the king on both jambs of the Tachara's main doorway | A, T | documented | Report p. 223 (read in part) | - | Babylonian plain |
+| DPb and a text of Xerxes on the king's robe, now cut away | A, T | documented | Report pp. 223 f. (read): the stone was hurt mainly by a traveller's taking the text away | - | left out in both states; as built they should be there |
+| DPc round all eighteen windows and niches of the Tachara | A, T | documented | Report p. 223 (NOTES); ARIo Q007159 in three languages (catalogue read) | - | plain in ours |
+| XPc on antae and southern stairs of the Tachara | A, T | documented | Report p. 223 (NOTES); squeezes (SOURCES.md) | - | Babylonian and the eastern anta plain |
+| A3Pa on the Tachara's western stairs, 35 lines | A, T | documented | Report (NOTES); study of 2022 (SOURCES.md) | - | - |
+| A3Pa three times on Palace H, 26 lines | T | documented | Report p. 279 (NOTES) | - | plain in ours |
+| XPd and XPe on the Hadish | A, T | documented | Report pp. 238 f. (NOTES, "Claims: the Hadish"); ARIo Q007213 | - | plain in ours |
+| Thirty labels over the throne-bearers of the southern tomb | A, T | documented | ARIo Q007280, three languages (catalogue read); Livius A2Pa (NOTES.md, "Claims: southern tomb") | which king's tomb it is, is open | plain in ours |
+| "I built this tachara" on Xerxes' column rings | A | documented | Report p. 239 (NOTES.md, "The Hadish"); ARIo Q007218, Q007221 | which columns: open | left out |
+| The cut signs were painted blue | A | inferred by comparison: Darius' tomb at Naqsh-e Rustam (Egyptian blue, laboratory) and Ganjnameh | Nagel 2023, PDF pp. 150-153, 172 f. (read) | no trace documented in the terrace's own texts; "red (?)" told of the southern tomb, not verified | our records name no colour: to decide, and to be called inferred |
+| Two Middle Persian texts of Shapur II's time (years 2 and 48) on the Tachara's eastern jamb | T | documented | Herzfeld 1924, pp. 121 f. (seen, read); Sasanika (read); Report p. 224 n., pl. 157 (read, seen) | parts of the second are still read in different ways | MISSING in ours; all sources for them now at hand |
+| "In 311 a king of the Sakas ate here and called the place Hundred Columns" | T | documented; the year reckoned from "year 2" | the same | - | for the About page and the map's text |
+| Kufic text of AH 344 (955), eight lines | T | documented | Report pl. 158 A (NOTES); Herzfeld 1924, PDF p. 146 (read): the same eight lines | - | its height on the jamb is our guess |
+| A second text of AH 344, one of AH 392, one of AH 438 | T | documented | squarekufic.com after Blair 1992 (read; two photographs, two tracings seen); Report p. 224 n. for 392 (read) | - | MISSING; NOTES.md speaks of two Kufic texts, there are three, and a fourth Buyid text in round hand |
+| Persian verses and names of princes, 14th and 15th centuries, raised letters in framed, hollowed bands | T | documented | Soffeh 19/2, 1388 (read, seen); squeezes A_24, A_25 (seen, read); wording after Sami on a web page (read) | windows and niches are numbered in different ways by the two | MISSING; first six-line text stands 2.7 m over the floor under XPc |
+| Hebrew, Armenian and scratched texts and pictures | T | documented that they exist | paint study of 2025 (read in part); encyclopaedia page (read) | - | MISSING; place and look not known to us |
+| Some 222 foreign travellers' names, from the 17th century on | T | documented (number after an encyclopaedia, its source not opened by us) | en.wikipedia.org, page on the visitors' graffiti (read) | - | left out on purpose: names of people. Say so on the About page |
 
 ## Site map
 
@@ -1345,6 +1463,48 @@ Table by a searcher, 28 Dec 2026; three rows drawn at random were checked agains
 | One room had columns and a stone doorway; a square stone with a spout in it; two stone tubs before it | A, T | documented | Sami pp. 219, 256 f. (read) | ours: not in tomb-plan.js: missing |
 | The rooms housed keepers and priests | A | an opinion | Sami p. 218 (read) | no find proves it |
 | Bronze braziers on the floor and in the chamber | A | guess | none (tomb-fittings.js says so) | ours: could give way to the attested stones |
+
+### The unfinished tomb and its quarry (29 Dec 2026)
+Read and seen on 29 Dec 2026, seventh join (rows in SOURCES.md, "From the source hunt"; OIP 70 = Schmidt, *Persepolis* III, p. 107).
+- **Whose, both views must stand:** Darius III by Herzfeld and Schmidt; the World Heritage base says "attributed to". Kleiss and Calmeyer 1975 and Calmeyer 1990 put it earlier, before the two finished tombs (told by Gondet 2011, part 294874, notes 717-719; they were not opened). He thinks it MAY have been given up because the rock is "fragile and very fissured", as seen on the spot. So "unfinished because of 330 BC" is an opinion; if older, no workmen as built.
+- **Blocks, WRONG in ours:** every face carries close, parallel, slanting pick furrows, split by long natural cracks; standing slabs of bedrock with clefts between, warm grey to buff (picture of April 2007; OIP 70 pl. 78). No swirl, no rounded cubes.
+- **Slots, WRONG in ours (0.35-0.5 m, over the whole floor):** corridors 50 to 80 cm wide round a block, then wedges; "still to be seen below the unfinished tomb, 500 m south of the terrace" (paper of 2025, pp. 113, 127). On our satellite picture the slots stand in a band along the WESTERN half of the pit; the east is earth and grass; a dark cleft over 20 m long runs along the eastern side. Slot width there 0.6 to 0.75 m by the searcher.
+- **Joints:** Flandin and Coste pl. 167 (about 1840) and OIP 70 pl. 78 show which lines are fitted courses (upper part) and which are cracks: draw them, not chance ones. Flandin has a bank of rock slanting over the lower half.
+- **Size:** by the workman on pl. 78 the searcher finds the carved field about 9.7 m wide and the bench under it about 2.0 m above the rubble (0.5 m either way); ours 10.9 and 2.5 m, taken from the finished tombs: probably a little too big. Not measured again.
+- **Missing in ours, to check:** a rough boss at EACH end of the throne's top (heads of the monsters to be), remains of a mourner on the right frame. Direction by OIP 70 "approximately south-southeast".
+- **Tree:** a wild shrub or tree stood in the great rift at the top in 1906 and in the 1930s; none to be seen in April 2007.
+- **Today, scaffold open:** tube scaffold with plank floors over the whole front in April 2007 (Livius saw one on its visits of 2005 and 2010). Repairs of the 2000s are told by Gondet (part 294867); a restorer's undated word says the repair is in its last stages. Whether a scaffold stands now is neither proved nor disproved: do not draw one, do not say it is gone.
+- **Walls round the tomb,** perhaps of a second town wall: "quite vague", never studied (Gondet, part 294865).
+- **Searched without result (29 Dec, by the searcher's list):** picture of the whole front after 2007; report of the repair; workmen, tools, ramps or huts of 330 BC at this place.
+
+#### Claims: the unfinished tomb and its quarry
+Table by a searcher, 29 Dec 2026; four rows drawn at random were checked and held (blocks and slots, what was carved). "Read" and "seen" mean by the searcher; "by us" is this project. Two of the drawn rows, the king's height and the fall from the southern tomb, rest on a search engine's extract of a closed paper: they were left out.
+
+| claim | state | grade | source | what contradicts it | wrong or missing in ours |
+|---|---|---|---|---|---|
+| An unfinished royal tomb lies about 500 m south of the terrace on a low spur of the mountain | A, T | documented | OIP 70 p. 107 (read); the World Heritage base's page (read) | - | - |
+| It is the tomb of Darius III | A, T | an opinion | OIP 70 p. 107 (read); the base says "attributed to" (read) | Kleiss and Calmeyer 1975, Calmeyer 1990, told by Gondet 2011 n. 718 (Gondet read, they not opened): begun between Darius II and Artaxerxes II; Gondet: "without foundation" | our texts name Darius III alone: both views must stand |
+| The work stopped because the empire fell in 330 BC | A | an opinion | follows from the name (OIP 70) | Gondet 2011 at n. 719, with a stone specialist on the spot: "fragile and much fissured" rock (read); a restorer's page: "veins in the rock" (read) | tell both |
+| Tomb and quarry look alike before the fire and today | A, T | guess | none; only that it was never finished (OIP 70) | trees, open rifts, rubble and earth of 23 centuries; repairs of the 2000s (Gondet, read) | as built shows a weathered ruin: fresh stone, chips, blocks fast at the foot are missing |
+| It faces south-east | A, T | measured by us from satellite | sat-unf.png (seen); tomb-plan.js | OIP 70: "approximately south-southeast" (read) | small disagreement, to be told |
+| The front was meant to copy the two finished tombs | A | an opinion, well founded | OIP 70 p. 107 (read) | - | - |
+| Only part of the upper register was carved; palace front, chamber and throne-bearers were never begun | A, T | documented | OIP 70 p. 107, pls. 77, 78 (read, seen) | - | - |
+| The front is partly bedrock, partly blocks of many shapes fitted without mortar | A, T | documented | OIP 70 p. 107, pl. 78; Flandin pl. 167 (read, seen) | - | our joints are drawn by chance: the true ones are on pl. 167 and pl. 78 |
+| The carved field is 10.9 m wide and 8.5 m high | A, T | inferred by comparison | tomb-plan.js, from the finished tombs | our measure from pl. 78: about 9.7 m between the corners, carved part about 5.8 m high (+-0.5 m) | probably about 1 m too wide |
+| The king stands on three steps, almost finished, with earring and bracelet but without his crown; a stone was to be let in for it | A, T | documented | OIP 70 p. 107, pl. 78; Livius picture (read, seen) | - | the crownless king is there; earring and bracelet not checked |
+| The altar's fire is a plain cone without flames | A, T | documented | OIP 70 p. 107 (read) | - | code comment says so; not looked at in the scene |
+| The winged symbol: right wing in plain straight bands, large ring, left wing and tail destroyed | T | documented | OIP 70 p. 107; Flandin pl. 167 (read, seen) | - | left wing's state as built: guess |
+| The moon disc is finished, edges worn, perhaps a crescent | A, T | documented | OIP 70 p. 107; Flandin pl. 167 (read, seen) | - | - |
+| The throne's top is carved on the right half only, blank on the left, a rough boss at each end | A, T | documented | OIP 70 p. 107, pl. 78 (read, seen) | - | the two bosses are not named in our code: missing? |
+| Traces of the spear-bearer on the left frame and of a mourner on the right | T | documented | OIP 70 p. 107 (read) | - | ours: spear-bearer only; mourner missing |
+| Two guards with lances are blocked out on the left side wall | A, T | documented | OIP 70 p. 107 (read), pl. 79 (SOURCES.md, not opened today) | - | - |
+| Under the field stands a rough bench of rock 2.5 m high | A, T | measured by us from photos | tomb-quarry.js; pl. 78 (seen) | our new measure about 2.0 m over the rubble | - |
+| The place is mostly a quarry, with slots in the rock and masons' chips | A, T | documented | OIP 70 p. 107, pls. 77, 78 (read, seen) | - | chips thin in ours |
+| The slots are "two hands wide" (0.35-0.55 m) | A, T | guess | tomb-quarry.js | 0.50-0.80 m: Amanollahi and Alikahi 2025, pp. 125 f. (read); 0.6-0.75 m on the satellite (our measure) | WRONG: too narrow |
+| Blocks stand cut free on three sides over the whole floor | A, T | three sides: documented; whole floor: guess | the same paper (read); satellite (seen) | satellite: slots in the western half, earth and grass in the eastern | layout wrong; groove 15-20 cm at the foot and stone wedges missing as built |
+| The blocks' faces are tooled | A, T | documented by picture | Commons 2007, OIP 70 pl. 78 (seen): close slanting pick furrows, in fans | - | WRONG in ours after the judges: swirl, rounded cubes |
+| A rough wall of undressed blocks stands low at the left of the quarry's mouth | T | documented by picture | OIP 70 pl. 77 (seen) | Gondet 2011: walls near the tomb, perhaps a second town wall, "quite vague" (read) | its use is unknown |
+| The front stands free today, without scaffold | T | guess | none | scaffold in 2005 and 2010 (Livius, read), 2007 (Commons, seen); satellite 2023-2026 undecided | say that we leave it out |
 
 ### White, grey or green
 The pages were read again on 24 Dec 2026 before anything was changed. "Report" = the 1953 report (OIP 68); "2017" = *From Palace to Town*, vol. 1.

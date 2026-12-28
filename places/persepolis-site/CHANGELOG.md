@@ -5,6 +5,14 @@ One entry per round of work, newest first. Add the entry in the same commit as t
 Commits are on `origin/main`; brief and log files are in `briefs/`, reviews in `reviews/`. Times are local, from the
 build logs.
 
+## 2026-12-29: new sources from the hunt, seventh join (lists only, the picture is unchanged)
+- **What:** the unfinished tomb and its quarry; the avenue, the visitors' buildings, the guest house and the lamps; the mountain's rock behind the terrace; the later texts of the Tachara. A table of claims for each.
+- **Why:** these parts were drawn "after their like" or by rule: one ticket house beside the road, 17 equal lamps, rock bands of 17 m, chance joints and rounded cubes in the quarry, two Kufic texts of four.
+- **Found wrong in ours:** the ticket office is a gate house across the avenue; the avenue is paved in long lanes; a night picture of the whole front shows few strong lamps and a dark northern wall; the guest house's garden has a railing toward the terrace; the mountain is a cracked pale skin whose ribs bend across the slope; two quarries beside the terrace are missing; the quarry's slots are too narrow and lie in the western half only; Darius III is one of two views on the unfinished tomb.
+- **Found right:** the longer Kufic text of AH 344 has the eight lines we cut.
+- **Sources:** 38 new rows and one older row added to, each opened again (three pictures, the satellite picture and Herzfeld's pages in kept copies); closed doors tried again.
+- **Review:** none, no scene code touched. **Left:** the builders' list; the finds not checked; the About page, which was not touched and may still say some of this the old way.
+
 ## 2026-12-29: new sources from the hunt, sixth join (lists only, the picture is unchanged)
 - **What:** the Apadana's towers, stores and south; the eastern fortification; the tent city, its wood and the yard behind the museum; the great hall on the plain (building E). A table of claims for each, and a wrong depth put right.
 - **Why:** the fourth review scored these parts low ("huge bare southern wall", "modern-looking retaining wall left in", broad leaves on pines, bases and rubble missing), and much in them was a guess.
