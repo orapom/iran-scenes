@@ -15,8 +15,8 @@ export function feltHat(F, { h = 0.11, flare = 0, soft = 0.5, ears = false, slot
 }
 // a townswoman's white face veil: from the brow over the chador, straight down before the face to the knees, a drawn-thread lattice at the eyes
 export function ruband(F, slot = SLOT.ACC) {
-  const { g, sk, Q, k, headSw } = F; if (Q.tiny) return; const n = Q.fingers ? 16 : 6, J = Q.fingers ? 10 : 4, yB = sk.head.y - 0.78, on = (p) => p.multiplyScalar(k).applyQuaternion(sk.qH).add(sk.head);
-  sheet(g, n + 1, J, (i, j) => { const v = i / n, u = j / J - 0.5, a = Math.min(1, v / 0.22), p = on(V(u * 0.23, 0.07 - 0.175 * a, 0.112 - 0.05 * (2 * u) ** 2 + 0.046 * sm(0, 0.6, a))); if (v > 0.22) { const t = (v - 0.22) / 0.78; p.y = lerp(p.y, yB, t); p.x += u * 0.16 * t; p.z += 0.075 * sm(0, 0.35, t) + 0.008 * Math.sin(u * 22 + t * 3) * t; } return { p, uv: [u * 0.4, v * 0.8, 0.1], ao: v > 0.07 && v < 0.15 && Math.abs(u) < 0.36 ? 0.62 : 0.97 }; }, { slot, sw: () => headSw(), hem: 0.003, lean: !Q.ear });
+  const { g, sk, Q, k, headSw } = F; if (Q.tiny) return; const n = Q.fingers ? 16 : 6, J = Q.close ? 26 : Q.fingers ? 16 : 4, yB = sk.head.y - 0.78, on = (p) => p.multiplyScalar(k).applyQuaternion(sk.qH).add(sk.head);
+  sheet(g, n + 1, J, (i, j) => { const v = i / n, u = j / J - 0.5, a = Math.min(1, v / 0.22), p = on(V(u * 0.23, 0.07 - 0.175 * a, 0.112 - 0.05 * (2 * u) ** 2 + 0.046 * sm(0, 0.6, a))); if (v > 0.22) { const t = (v - 0.22) / 0.78; p.y = lerp(p.y, yB, t); const f = Math.sin(u * 25 + 0.8 * Math.sin(t * 3)) + 0.5 * Math.sin(u * 47 + 1.3); p.x += u * 0.2 * t + 0.006 * Math.cos(u * 25) * t; p.z += 0.07 * sm(0, 0.35, t) - 0.1 * (2 * u) ** 2 * sm(0, 0.5, t) + 0.013 * f * sm(0.02, 0.6, t); } return { p, uv: [u * 0.4, v * 0.8, 0.1], ao: v > 0.07 && v < 0.15 && Math.abs(u) < 0.36 ? 0.62 : 0.9 + 0.08 * Math.sin(u * 25 + 0.8 * Math.sin(v * 3)) * sm(0.2, 0.7, v) }; }, { slot, sw: () => headSw(), hem: 0.003, lean: !Q.ear });
 }
 const men = { man: 0.72, oldman: 0.28 };
 export const FARS_OUTFITS = {
@@ -41,7 +41,7 @@ export const farsColors = {
   farsMan: { top: ROBES, bottom: ['#1b1a1c', '#24211f', '#23283a'], acc: DARK, acc2: WHITEISH, shoe: CLOTH },
   farsTownsman: { top: ['#d9cfb8', '#b9ac92', '#6b6252', '#4a5266', '#7a6248'], bottom: ['#1b1a1c', '#d8d0bf'], acc: ['#17161a', '#3b2f24', '#54432f', '#2b2620'], acc2: WHITEISH, shoe: CLOTH },
   farsTurban: { top: ['#d9cfb8', '#a99b80', '#4b4a45', '#5a5f6a'], bottom: ['#d8d0bf', '#2a2826'], acc: ['#2b2620', '#4a3b2a', '#6a5538'], acc2: ['#e6e0d0', '#d8d0bb', '#3f5a48', '#22242a'], shoe: CLOTH },
-  farsRuband: { top: ['#17171a', '#1b1a1d', '#1d1f2a'], acc: ['#ece7da', '#e2dccd'], shoe: ['#6b5138', '#2a2420'] },
+  farsRuband: { top: ['#17171a', '#1b1a1d', '#1d1f2a'], acc: ['#cbc4b2', '#bfb7a5'], shoe: ['#6b5138', '#2a2420'] },
   farsSoldier: { top: ['#9c8b63', '#a3936c'], bottom: ['#8f7f5a', '#9c8b63'], acc: ['#b5a57f'], acc2: ['#5a4030'], shoe: ['#4a3626'] },
   farsWorker: { top: ['#4c5a6a', '#6a7683', '#cdbf9f', '#a8946f', '#d9d2c0'], bottom: ['#23283a', '#1f1d1c', '#3a4a66'], acc2: ['#5b4632', '#3a2f26', '#cfc2a4'], shoe: [...CLOTH, '#5a4636'] },
   farsKhan: { top: ['#d9cfb8', '#e4dccb'], bottom: ['#1b1a1c'], acc: ['#17161a', '#141313'], shoe: CLOTH },

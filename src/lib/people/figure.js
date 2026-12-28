@@ -400,7 +400,7 @@ function figure(spec) {
   if (parts.has('fluted')) flutedHat(F);
   if (parts.has('twist')) twistedBand(F);
   if (parts.has('feltCap')) feltCap(F);
-  if (parts.has('roundHat')) { bushyHair(F, { len: 0.035, vol: 0.017, cap: true }); feltHat(F, { h: 0.1, flare: 0.03, soft: 0.22 }); } if (parts.has('tallHat')) feltHat(F, { h: 0.145, flare: 0.07, soft: 0.22 }); if (parts.has('earHat')) feltHat(F, { h: 0.125, flare: -0.04, soft: 0.8, ears: true, slot: SLOT.ACC2 });
+  if (parts.has('roundHat')) { bushyHair(F, { len: 0.028, vol: 0.009, cap: true }); feltHat(F, { h: 0.088, flare: -0.05, soft: 0.5 }); } if (parts.has('tallHat')) feltHat(F, { h: 0.145, flare: 0.07, soft: 0.22 }); if (parts.has('earHat')) feltHat(F, { h: 0.125, flare: -0.04, soft: 0.8, ears: true, slot: SLOT.ACC2 });
   if (parts.has('squareBeard')) squareBeard(F);
   g.mark('gear'); if (parts.has('lance') && sk.P.shaft) lance(F, sk.P.shaft);   // (only a pose that has a hand for them)
   if (parts.has('staff') && sk.P.shaft) staff(F, sk.P.shaft);
