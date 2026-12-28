@@ -969,3 +969,13 @@ Two measurements, made apart: ours on hel-52451263096, its camera solved with th
 | P29-49 | How a 40-pixel panel became legible | each photo laid flat on the others (homography, then flow), its blur taken back (Richardson-Lucy, 12 to 16 rounds) before they are added up, not after: strokes of 25 thousandths part that ran together before | method | letters/south-ink.py, south-shapes.py |
 | P29-50 | Ours, not the photo's | the three teeth of the sin in both basmalas (the photos show bumps), eyes of small rings, straightened crossings (listed in the two mends files) | said | letters/south-109-mends.txt, south-114-mends.txt |
 | P29-51 | Narrow bay's two panels | 112 below (B), 113 above only by order (inferred): still bare | open | o1288887_36, hel2022 |
+
+### The west long wall's band between the joint and the middle entrance (pass 29)
+| No. | What | Measured or read | Sure | Source |
+|---|---|---|---|---|
+| P29-52 | Text | one closed piece: the basmala, sura 109, «صدق الله العلي العظيم»; begins at the southern joint, ends at the middle entrance | A | hel2022: 52451703025 and 52451525574 (beginning), 52451528619 and 52451256106 (end) |
+| P29-53 | Hand | white thuluth on two storeys, one white line through the middle from tip to tip; joints of the tiles 0.24 m apart, three rows high | A | the same, laid flat over each other (matches agree to 0.2 to 0.9 pixels) |
+| P29-54 | Size | the panel is 9.4 to 10.2 times as long as high (camera's lens not known: 1100 to 500 pixels tried), 10 taken; its top to the dado is 10.0 panel heights, so with our wall (11.80 to 1.60 m) 1.02 m high and 10.15 m long; field 7.92 x 0.647 m. Our panel was 11.7 x 0.88 m | B, C (metres) | the same; wall heights as built |
+| P29-55 | The joint is not half way | with 10.15 m the joint lies about 12.5 m from the middle entrance's axis, z about -34, where our bays meet at 14 m (z -32.5); the roof's sheets change at about -33 (NOTES H4) | B | as P29-54, satellite |
+| P29-56 | Order of the bays there | from the entrance: a bay with a pointed glazed door under star tile, a pilaster, a blind bay with a small pierced tile window, a pilaster, the joint. Ours still has a slim panel, a blind bay and windows in threes: wrong there, open | A | 52451525574, 52451528619 |
+| P29-57 | Colours | field dark navy, ends sky blue with yellow flowers and pink roses, line of gold, white border with wine rosettes and curled blue leaves by turns, about 0.25 m a pair | A | the same |

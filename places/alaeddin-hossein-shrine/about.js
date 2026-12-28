@@ -727,6 +727,10 @@ export const about = {
           en: '**The two panels over the broad windows, on the hall\'s south wall in the west:** above, the basmala and sura al-Nas (114); below, the basmala and sura al-Kafirun (109), both to the end of the sura [@hel-52451501054; @os2282; @n-wing, row P29-45 and P29-46] [=photo]. They are drawn after four photos laid over each other [@n-wing, row P29-49] [=photo]. Two independent readers who compared them with the photos found no word missing; in the crowded middle of sura 114 not every single letter is certain, and the teeth of the "bism" are ours [@n-wing, row P29-45 and P29-50] [=inferred].',
         },
         {
+          fa: '**دیوار دراز غربی، تکهٔ میان درز دیوار و درگاه میانی:** بسم‌الله، سورهٔ کافرون (۱۰۹) و «صدق الله العلي العظيم»، از روی چهار عکس نزدیک کشیده شده [@hel-52451703025; @hel-52451528619; @n-lwb, ردیف P29-52 و P29-53] [=photo]. درازا و بلندی آن، ۱۰٫۱۵ در ۱٫۰۲ متر، از نسبت‌های عکس و بلندی دیوار ما به دست آمده است [@n-lwb, ردیف P29-54] [=inferred].',
+          en: '**The west long wall, the piece between the joint in the wall and the middle entrance:** the basmala, sura al-Kafirun (109) and "God the High, the Great has spoken the truth", drawn after four near photos [@hel-52451703025; @hel-52451528619; @n-lwb, row P29-52 and P29-53] [=photo]. Its length and height, 10.15 by 1.02 m, come from the proportions on the photos and from the height of our wall [@n-lwb, row P29-54] [=inferred].',
+        },
+        {
           fa: '**سردر دیوار دراز** بسم‌الله و آیهٔ ۳۵ سورهٔ احزاب (۳۳) را دارد. دو سردر چنین هست و نمی‌دانیم عکس کدام را نشان می‌دهد؛ آن را در شرق گذاشته‌ایم و سردر غربی ساده مانده است [@n-24, ردیف P24-58] [=inferred].',
           en: '**The portal of the long wall** bears the basmala and verse 35 of sura al-Ahzab (33). There are two such portals, and we do not know which of them the photo shows; we put it on the east side and left the west portal plain [@n-24, row P24-58] [=inferred].',
         },
@@ -736,8 +740,8 @@ export const about = {
         en: 'The long west wall is taken to be like the east one, and the north face is kept plain; we have no photo of them.',
       },
       missing: {
-        fa: 'نوشتهٔ دو قاب دهانهٔ باریک دیوار غربی و قاب‌های دیوار شرقی هنوز با یقین خوانده نشده و در صحنه خالی است [@os2282; @c2017-4; @n-short] [=photo]. نوار دیوار دراز خوانا نبود و ساده مانده است [@irantarh-2; @n-27, ردیف P27-6] [=photo]. تابلوی پایین نمای شرقی شعری ده‌سطری دارد که تنها پاره‌هایی از آن خوانا بود [@bl18; @n-26, ردیف P26-12] [=photo]. رنگ‌های دیوار دراز در سنجش کنار عکس پریده دیده شد [@r-28] [=photo].',
-        en: 'The words of the two panels in the west wall\'s narrow bay and of the east wall\'s panels have not been read surely yet and are left out of the scene [@os2282; @c2017-4; @n-short] [=photo]. The band of the long wall was not legible and is left plain [@irantarh-2; @n-27, row P27-6] [=photo]. A board at the foot of the east face has a poem of ten lines, of which only pieces could be read [@bl18; @n-26, row P26-12] [=photo]. Compared with a photo, the colours of the long wall were found pale [@r-28] [=photo].',
+        fa: 'نوشتهٔ دو قاب دهانهٔ باریک دیوار غربی و قاب‌های دیوار شرقی هنوز با یقین خوانده نشده و در صحنه خالی است [@os2282; @c2017-4; @n-short] [=photo]. نوار دیوارهای دراز، جز یک تکه در غرب، در صحنه ساده مانده است؛ نوشته‌اش در عکس‌های ۱۴۰۱ خواناست، اما هنوز کشیده نشده [@hel-52451528619; @n-lwb, ردیف P29-52] [=photo]. تابلوی پایین نمای شرقی شعری ده‌سطری دارد که تنها پاره‌هایی از آن خوانا بود [@bl18; @n-26, ردیف P26-12] [=photo]. رنگ‌های دیوار دراز در سنجش کنار عکس پریده دیده شد [@r-28] [=photo].',
+        en: 'The words of the two panels in the west wall\'s narrow bay and of the east wall\'s panels have not been read surely yet and are left out of the scene [@os2282; @c2017-4; @n-short] [=photo]. The bands of the long walls are left plain but for one piece in the west; their words can be read on the photos of 2022 but are not drawn yet [@hel-52451528619; @n-lwb, row P29-52] [=photo]. A board at the foot of the east face has a poem of ten lines, of which only pieces could be read [@bl18; @n-26, row P26-12] [=photo]. Compared with a photo, the colours of the long wall were found pale [@r-28] [=photo].',
       },
     },
     {
@@ -874,6 +878,7 @@ export const about = {
     'n-tent': { kind: 'own', notes: 'NOTES.md#the-fatimiyya-tent', title: { fa: 'یادداشت‌ها: خیمهٔ فاطمیه', en: 'Notes: the Fatimiyya tent' } },
     'n-west': { kind: 'own', notes: 'NOTES.md#the-west-face-after-the-near-pictures-of-2022-pass-29', title: { fa: 'یادداشت‌های اندازه‌گیری: نمای غربی', en: 'Measuring notes: the west face' } },
     'n-wing': { kind: 'own', notes: 'NOTES.md#the-west-wings-panels-over-the-windows-pass-29', title: { fa: 'یادداشت‌های اندازه‌گیری: قاب‌های بالای پنجره‌ها در غرب', en: 'Measuring notes: the west wing\'s panels over the windows' } },
+    'n-lwb': { kind: 'own', notes: 'NOTES.md#the-west-long-walls-band-between-the-joint-and-the-middle-entrance-pass-29', title: { fa: 'یادداشت‌های اندازه‌گیری: نوار دیوار دراز غربی', en: 'Measuring notes: the band of the west long wall' } },
     'n-short': { kind: 'own', notes: 'NOTES.md#the-halls-short-south-faces', title: { fa: 'یادداشت‌های اندازه‌گیری: دیوارهای جنوبی کوتاه شبستان‌ها', en: 'Measuring notes: the halls\' short south faces' } },
     'n-long': { kind: 'own', notes: 'NOTES.md#the-halls-long-walls', title: { fa: 'یادداشت‌های اندازه‌گیری: دیوارهای بلند شبستان‌ها', en: 'Measuring notes: the halls\' long walls' } },
     'n-long22': { kind: 'own', notes: 'NOTES.md#long-walls-second-reading-pass-22', title: { fa: 'یادداشت‌های اندازه‌گیری: دیوارهای بلند، خوانش دوم', en: 'Measuring notes: long walls, second reading' } },

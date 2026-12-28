@@ -2,6 +2,17 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-29 02:06: pass 29, the west long wall gets its first piece of writing: the basmala and sura 109
+- **Why:** the bands of the halls' long walls carried no word at all (inventory row 78, README "Known gaps"), because only a photo of 720 pixels was known. Four near photos of September 2022 show one whole piece of the west wall, letters 35 to 70 pixels high.
+- **Changed:**
+  - New `long-west-band.js`: the panel between the joint and the middle entrance, with its text (`letters/long-west-kafirun`, 157 outlines), flowered ends, gold line and border after the photos. Before: a violet field with tendrils and no letters.
+  - `long-wall.js`: this panel is 10.15 m long and the one south of it 13.13 m (before 11.7 and 11.7), because the joint does not stand half way; all bands of both long walls are 1.02 m high (before 0.88), their ledge 0.12 m lower.
+- **Tried and dropped:** keeping our panel of 11.7 x 0.88 m: the letters would have been drawn out by a third.
+- **Sources:** none new; the four photos were listed on 28 Dec (series hel2022), two of them now have a row under their own name for the About text.
+- **Checked:** words by machine against the Quran's text (no wrong verse); by day from the lane, near at both ends, and by night from the lane. No console errors. Phone and frame time not looked at apart (one sheet and one band more).
+- **Reviewed by:** two readers. The first was not told the text and read it whole, sura and closing formula in the right order, but named torn and clotted letters; the second had the photo beside it: no word missing or added, «faithful after these mends». About forty mends followed, each looked at on the enlarged photo. The mended drawing was looked at by the builder alone.
+- **Left:** the order of the bays below the panel (NOTES P29-56); the other pieces of both walls (9:71 to 73, suras 91, 95 and 99, 24:35) and the panels over the entrances; the ready-made sheets for phones have to be cooked again.
+
 ## 2026-12-29 01:40: pass 29, the west wing's two broad panels bear their words: suras 114 and 109
 - **Why:** both fields over the windows of the west wing's broad bay stood bare although a visitor beside the shrine sees them from 10 m (plan item 16, inventory row 70). The drawings of pass 25 had been kept out because letters and dots were missing in them; since then a near day photo of September 2022 was found (52451501054).
 - **Changed:**

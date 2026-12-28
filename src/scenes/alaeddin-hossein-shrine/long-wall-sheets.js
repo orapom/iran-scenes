@@ -1,5 +1,6 @@
 // The tile and brick of the halls' long outer walls, every field after irantarh-2 (straight on; 35.5 pixels a metre, enlarged), sizes in metres. Glazed bricks 4.5 cm thick set on their points make the lines: rust,
 // turquoise and white on buff. The band under the eave carries white writing on violet that the photo's 720 pixels do not give: its field stays plain (NOTES.md, "The halls' long walls").
+import { PIECE, pieceSheet } from './long-west-band.js';
 import { rng } from '../../tex.js';
 import { rosette } from './porch-girih.js';
 import { canvas, tex } from './sheets.js';
@@ -55,7 +56,7 @@ export const panel = (w, h, x0, x1, px) => sheet(w, h, px, '#c9c4cf', (g) => {
     for (let i = 0; i < (x1 - x0) * 26; i++) { const x = x0 + R() * (x1 - x0), y = y0 + R() * H, a = R() * TAU, l = 0.03 + R() * 0.03; g.fillStyle = R() < 0.6 ? '#5a68a8' : '#5c93a3'; g.beginPath(); g.ellipse(x, y, l, l * 0.34, a, 0, TAU); g.fill(); } } g.restore();
 });
 const pin = (t) => { t.repeat.set(1 / PIN.w, 1 / PIN.h); return t; };
-export const BAND = { long: [11.7, 0.88], head: [4.24, 0.95] };
+export const BAND = { long: [11.7, 1.02], head: [4.24, 0.95] };
 const BLUE = ['#557a9c', '#b0573f', '#efe9da'], AQUA = ['#7fa6ae', '#2f4a78', '#d9b24e'], NIGHT = ['#274a63', '#c08a34', '#efe9da'], GREEN = ['#3c6a62', '#d0983a', '#5a2526'];
 // name: [sheet, metres a repeat]
 export const LONG_SHEETS = {
@@ -69,7 +70,7 @@ export const LONG_SHEETS = {
     for (const [x, y] of [[0, 0.3], [w, 0.3], [w / 2, 0.09], [w / 2, 0.51]]) { st(x, y, 0.108, 0.78, 8, '#ece6d2'); st(x, y, 0.094, 0.76, 8, '#4a93b8'); st(x, y, 0.05, 0.7, 8, '#ece6d2'); st(x, y, 0.036, 0.7, 8, '#2f5f94'); } for (const [x, y] of [[w / 2, 0.3], [0, 0.09], [w, 0.09], [0, 0.51], [w, 0.51]]) { st(x, y, 0.062, 0.6, 6, '#8a4a3a'); st(x, y, 0.044, 0.6, 6, '#d3b25c'); st(x, y, 0.018, 0.8, 6, '#3a75a4'); }
     for (const y of [0.012, 0.588]) for (let i = 0; i < 14; i++) sq(g, (i + 0.5) * w / 14, y, 0.013, i % 2 ? '#2f5f94' : '#ece6d2'); })],
   lwHood: [() => mosaic(0.19, '#37565a', NIGHT, GREEN, ['#b98a3a', '#efe9da', '#5a2526']), 0.38], lwSill: [() => mosaic(0.15, '#d8cfb6', ['#8a6b50', '#d8b45a', '#efe9da'], ['#5d7f8c', '#d8cfb6', '#5a2526'], ['#b9a67c', '#5a2526', '#5d7f8c']), 0.3],
-  lwHex: [hexes], lwNavy: [navy, 0.26], lwBand: [() => panel(...BAND.long, 1.25, 10.45, 175)], lwHead: [() => panel(...BAND.head, 1.1, 3.14, 240)],
+  lwHex: [hexes], lwNavy: [navy, 0.26], lwPiece: [() => sheet(PIECE.w, PIECE.h, 200, '#eceaf0', pieceSheet)], lwBand: [() => panel(...BAND.long, 1.25, 10.45, 175)], lwHead: [() => panel(...BAND.head, 1.1, 3.14, 240)],
 };
 LONG_SHEETS.lwHex[0] = () => { const t = hexes(); t.repeat.set(1 / 0.12, 1 / 0.2078); return t; };
 LONG_SHEETS.lwBelt = [((f) => () => { const t = f(); t.repeat.set(1 / 0.42, 1 / 0.6); return t; })(LONG_SHEETS.lwBelt[0])];
