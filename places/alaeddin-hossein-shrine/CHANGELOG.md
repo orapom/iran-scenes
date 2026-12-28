@@ -2,6 +2,17 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-29 02:48: pass 29, the west long wall beside the middle entrance: its real bays, and navy instead of brown in the brickwork
+- **Why:** laying the new band flat showed that the bays under it were wrong: ours had a narrow strip, a blind bay and windows in threes, the photos of September 2022 a glazed door, a blind bay with a small pierced window, and the wall's joint (NOTES P29-56). The brown lozenges in all long walls came from a photo too small to tell navy from brown.
+- **Changed:**
+  - New `long-west-bays.js`, 11.7 m of wall: door 3.2 x 4.85 m with its coloured head under a blind arch of star tile, pilasters 1.05 m broad, blind bay with the pierced window, strip of brick key, joint as a dark slot; before: the general bay of `long-wall.js`.
+  - `long-wall-sheets.js`: pilasters' chain drawn anew brick by brick (herringbone, square heads in steps, turquoise edges); lozenge fields of the blind bays navy and turquoise. Both long walls.
+- **Tried and dropped:** three steps before the door: our lane and the hall's floor lie level there.
+- **Sources:** none new; the photos were listed on 28 Dec (series hel2022).
+- **Checked:** by day and night from the lane, near, and at phone size; the wall stays shut and the lane walkable (squares of 0.25 m along 16 m); from inside, the great hall's doors and small window stand in the same bays. No console errors. Frame time not measured apart.
+- **Reviewed by:** one judge with the photos, not told which was new: realism 3 → 4, accuracy 2.5 → 6, the new one «clearly» nearer.
+- **Left:** the entrance's jambs, larger star tile of two kinds, upright lattice in the blind bays, the door's depth and steps (NOTES P29-63); the bays on the entrance's north side and the whole east wall, which most likely have the same order; the ready-made sheets for phones have to be cooked again.
+
 ## 2026-12-29 02:06: pass 29, the west long wall gets its first piece of writing: the basmala and sura 109
 - **Why:** the bands of the halls' long walls carried no word at all (inventory row 78, README "Known gaps"), because only a photo of 720 pixels was known. Four near photos of September 2022 show one whole piece of the west wall, letters 35 to 70 pixels high.
 - **Changed:**

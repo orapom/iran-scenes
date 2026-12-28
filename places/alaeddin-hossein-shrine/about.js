@@ -736,8 +736,8 @@ export const about = {
         },
       ],
       guess: {
-        fa: 'دیوار دراز غربی مانند دیوار شرقی گرفته شده و نمای شمالی ساده است؛ عکسی از آن‌ها نداریم.',
-        en: 'The long west wall is taken to be like the east one, and the north face is kept plain; we have no photo of them.',
+        fa: 'دیوار دراز غربی، جز دو دهانهٔ جنوب درگاه میانی، هنوز مانند دیوار شرقی گرفته شده است، هرچند عکس‌های ۱۴۰۱ نشان می‌دهند دهانه‌ها یکسان نیستند [@hel-52451528619; @n-lwbays, ردیف P29-58] [=guess]. نمای شمالی ساده است؛ عکسی از آن نداریم.',
+        en: 'The long west wall, but for the two bays south of its middle entrance, is still taken to be like the east one, although the photos of 2022 show that its bays are not all alike [@hel-52451528619; @n-lwbays, row P29-58] [=guess]. The north face is kept plain; we have no photo of it.',
       },
       missing: {
         fa: 'نوشتهٔ دو قاب دهانهٔ باریک دیوار غربی و قاب‌های دیوار شرقی هنوز با یقین خوانده نشده و در صحنه خالی است [@os2282; @c2017-4; @n-short] [=photo]. نوار دیوارهای دراز، جز یک تکه در غرب، در صحنه ساده مانده است؛ نوشته‌اش در عکس‌های ۱۴۰۱ خواناست، اما هنوز کشیده نشده [@hel-52451528619; @n-lwb, ردیف P29-52] [=photo]. تابلوی پایین نمای شرقی شعری ده‌سطری دارد که تنها پاره‌هایی از آن خوانا بود [@bl18; @n-26, ردیف P26-12] [=photo]. رنگ‌های دیوار دراز در سنجش کنار عکس پریده دیده شد [@r-28] [=photo].',
@@ -879,6 +879,7 @@ export const about = {
     'n-west': { kind: 'own', notes: 'NOTES.md#the-west-face-after-the-near-pictures-of-2022-pass-29', title: { fa: 'یادداشت‌های اندازه‌گیری: نمای غربی', en: 'Measuring notes: the west face' } },
     'n-wing': { kind: 'own', notes: 'NOTES.md#the-west-wings-panels-over-the-windows-pass-29', title: { fa: 'یادداشت‌های اندازه‌گیری: قاب‌های بالای پنجره‌ها در غرب', en: 'Measuring notes: the west wing\'s panels over the windows' } },
     'n-lwb': { kind: 'own', notes: 'NOTES.md#the-west-long-walls-band-between-the-joint-and-the-middle-entrance-pass-29', title: { fa: 'یادداشت‌های اندازه‌گیری: نوار دیوار دراز غربی', en: 'Measuring notes: the band of the west long wall' } },
+    'n-lwbays': { kind: 'own', notes: 'NOTES.md#the-west-long-walls-bays-beside-the-middle-entrance-pass-29', title: { fa: 'یادداشت‌های اندازه‌گیری: دهانه‌های دیوار دراز غربی', en: 'Measuring notes: the bays of the west long wall' } },
     'n-short': { kind: 'own', notes: 'NOTES.md#the-halls-short-south-faces', title: { fa: 'یادداشت‌های اندازه‌گیری: دیوارهای جنوبی کوتاه شبستان‌ها', en: 'Measuring notes: the halls\' short south faces' } },
     'n-long': { kind: 'own', notes: 'NOTES.md#the-halls-long-walls', title: { fa: 'یادداشت‌های اندازه‌گیری: دیوارهای بلند شبستان‌ها', en: 'Measuring notes: the halls\' long walls' } },
     'n-long22': { kind: 'own', notes: 'NOTES.md#long-walls-second-reading-pass-22', title: { fa: 'یادداشت‌های اندازه‌گیری: دیوارهای بلند، خوانش دوم', en: 'Measuring notes: long walls, second reading' } },

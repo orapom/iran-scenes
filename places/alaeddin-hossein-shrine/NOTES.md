@@ -979,3 +979,14 @@ Two measurements, made apart: ours on hel-52451263096, its camera solved with th
 | P29-55 | The joint is not half way | with 10.15 m the joint lies about 12.5 m from the middle entrance's axis, z about -34, where our bays meet at 14 m (z -32.5); the roof's sheets change at about -33 (NOTES H4) | B | as P29-54, satellite |
 | P29-56 | Order of the bays there | from the entrance: a bay with a pointed glazed door under star tile, a pilaster, a blind bay with a small pierced tile window, a pilaster, the joint. Ours still has a slim panel, a blind bay and windows in threes: wrong there, open | A | 52451525574, 52451528619 |
 | P29-57 | Colours | field dark navy, ends sky blue with yellow flowers and pink roses, line of gold, white border with wine rosettes and curled blue leaves by turns, about 0.25 m a pair | A | the same |
+
+### The west long wall's bays beside the middle entrance (pass 29)
+Two photos (52450736187, 52451525574) laid flat over the solved panel (P29-54), 90 points a metre; x in metres from the panel's edge at the entrance, y down from the panel's top.
+| No. | What | Measured or read | Sure | Source |
+|---|---|---|---|---|
+| P29-58 | Bays, from the entrance | door bay x 0 to 3.4; pilaster 3.55 to 4.6; blind bay 4.75 to 8.4; pilaster 8.6 to 9.65; strip of brick key 9.75 to 10.2; joint, a dark slot 10.2 to 10.35; then the southern part's own strips | A (order), B (figures, 0.1 m) | hel2022: 52450736187, 52451525574 |
+| P29-59 | Heights | upper arches spring at y 2.9, tips 1.8; belt of star tile 5.4 to 6.05; lower arches' tips 6.75 to 6.95, springing about 8.0; dado's top 10.2; so belt 0.27 m lower than in our other bays | B | the same |
+| P29-60 | Door | brown timber: pointed head of coloured lozenges (green, white, blue, green and white below), a beam, a narrow light at either side, wide opening; three stone steps and a ramp before it, which our level lane has not | A | 52450736187 |
+| P29-61 | Small window | about 1.35 x 1.35 m with its frame, pointed, a tile grille of cream scrolls out of a vase on dark blue; inside the great hall a small window stands in the same bay (built before from inside photos): both agree | A | 52451525574 |
+| P29-62 | Glazed heads in the brickwork | navy and turquoise, not rust or wine: read wrongly from irantarh-2, which is too small; bricks between them laid as herringbone, heads about 4.7 cm square standing level, step by step | A | 52451703025 |
+| P29-63 | Still different | the entrance's jambs (a broad panel of flowers with written medallions, ours a narrow strip of hexagons); two kinds of star tile, larger than ours; the blind bays' lattice stands upright, ours tilts | A, open | 52451528619, 52451703025 |

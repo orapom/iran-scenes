@@ -49,6 +49,7 @@ left. The eye is 3.2 m up so that the entrance cabins hide less of the lower arc
 | seminary's long front, lantern on its roof | `seminary-wall.js`, `seminary-front.js`, `seminary-lantern.js` | os2282 |
 | side faces' lower bays today | `bay-panels.js` | bl18, west-face-commons-2026 |
 | halls' short south faces | `hall-wing.js`, `wing-chains.js` (pilasters, square Kufic), `wing-sheets.js` | c2017-4 (east), os2282 and os2095 (west); the west one's broad bay with suras 114 and 109 (52451501054, os0133, os0127) |
+| west long wall beside the middle entrance | `long-west-bays.js` | hel2022: 52450736187, 52451525574 |
 | long walls' band | `long-west-band.js` (west, joint to the middle entrance: sura 109), `long-wall-sheets.js` (the others, plain) | hel2022, irantarh-2 |
 | side iwans' arch from below | `iwan-jamb.js` | film site-2025-10-20 |
 | gold doorway's enamel, framed sheets | `portal-sheets.js` | dh-gold-door, bl11 |
