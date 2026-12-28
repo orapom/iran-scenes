@@ -948,3 +948,12 @@ Two measurements, made apart: ours on hel-52451263096, its camera solved with th
 | P29-37 | Cornice's units | about 100 round (98 to 102; before 112, there inferred; replaces P29-19's number) | C | os2095, 29 units in a row; os1798 |
 | P29-38 | Hole at the foot of the flag's pole | broken tiles and a dark hole in January 2025; not built | A | os1801 |
 
+### Beside the clock tower, and in the tomb (pass 29)
+
+| # | Fact | Value | Grade | Source |
+|---|---|---|---|---|
+| P29-39 | Tomb chamber, breadth of the arms | stays 4.0 m. The all-round picture gave 4.5 (C, about 5 %), but on int2015-1 the free corners of the ledge before the zarih's arm stand 1.20 times as far apart as the zarih is long, and in the scene from the same camera (place and tilt from the picture's vanishing point, zarih and ledge fall on the photo's) 1.25 times: so 3.85 to 4.2 m. The two sources disagree; the nearer, straight one is followed | C | int2015-1, pano2014 |
+| P29-40 | Side iwan's opening, by the printed measures | 5.50 m middle opening, 3.20 m the two at the sides (book of 2025, p. 176, partly misprinted, its own source not named); ours by the photo 5.82 (P29-24). Not settled | C | LIBRARY.md (the book), west-face-flat-rep05 |
+| P29-41 | Picture wall beside the clock tower | on the brick house's roof against the shaft's west edge: foot 6.4 m, top 15.2 m over the ground (by the tower's storeys), about 3.75 m broad (shaft 163 to wall 140 points on c2017-3); printed cloth, border of blue tiles with white flowers of about 15 cm, ridged blue sheet over it, steel tubes and slanting stays behind. Dated pictures: not there May 2013; there March 2017, 2021, March 2025, January 2026, with changing cloths | B (heights, look), C (breadth) | os1355 (dh-tower-day), os1986, c2017-3, os0124 |
+| P29-42 | Its heading in January 2026 | «آستان مقدس حضرت» / «سید علاءالدین حسین», grey nastaliq on cream, under a thin grey line with a pointed middle. First line traced over os1986 laid flat; the second in the hand of the roof's greeting, whose long strokes are longer than the cloth's. Below, the original has two standing portraits of leaders of the state on sky blue: left out, a plain field stands there. The back side is taken like the front without words | A (words), D (back) | os1986 at 5472 px |
+

@@ -2,6 +2,26 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-29 00:44: pass 29, the tall picture wall beside the clock tower; the tomb's arms measured again and left
+- **Why:** the finished search on the clock tower (28 Dec 2026) found a thing nearly 9 m tall that stands in the opening view beside the tower on every dated picture from March 2017 to January 2026 and was in none of our lists. The About writer's list also called the tomb's arms half a metre too narrow (4.0 against 4.5 m): a difference of that size has to be mended or disproved.
+- **Changed:**
+  - New `picture-wall.js` (hooked in `buildings.js`): 3.75 m broad, foot 6.4 m and top 15.2 m over the ground, cloth with a border of blue flower tiles, the heading of January 2026 in two lines, ridged blue sheet over it, steel tubes and stays behind. Before: empty sky.
+  - Tomb: nothing changed. A second measurement (int2015-1 from its own camera, laid beside the scene) gives 3.85 to 4.2 m, so the 4.0 m stays; NOTES P29-39 says how.
+- **Tried and dropped:** the portraits on the cloth are left out on purpose, a plain field stands there; a typeface for the heading (the photo is sharp enough to trace).
+- **Sources:** none new; os1986, os1355 (dh-tower-day), c2017-3, os0124 and the book of 2025 were listed before. The search's rows came with the entry of 28 Dec.
+- **Checked:** beside os1986 and os1355; opening view by day and night, from the square and from the court. The wall stands on a roof nobody can walk on. Phone: the wall from the square by day. The hidden-mesh lists do not know the new meshes yet, so they are always drawn (3 draws).
+- **Reviewed by:** a blind reader, for the heading only: both lines read right, no letter wrong; after it only the outline over the heading was shortened, because the reader found it touching the madda. No judge asked for the look.
+- **Left:** finer slats of the tower's top room, the brick house's bond and the opening under its doors (same search); the rough setts in the square's south.
+
+## 2026-12-29 00:15: pass 29, the phone's ready-made sheets made again
+- **Why:** the two steps before (side faces, flag, drum) draw some sheets otherwise than the ready-made ones phones fetch; until they are made again every phone draws all sheets itself, which costs the first visit many seconds.
+- **Changed:** 282 of 365 sheets made anew with `tools/cook.mjs` (branch `cooked`, `src/cooked/checked.json`); nothing in the look.
+- **Tried and dropped:** nothing else tried.
+- **Sources:** none new, not searched (speed only)
+- **Checked:** phone view from the new sheets: opening by day, west face by day, dome's tip by night (this also is the look at the phone the entry before left open); no console errors. Time to the first picture on a real phone not measured.
+- **Reviewed by:** none
+- **Left:** the scene's textures, heap and shaders are still over the phone's budget (468 MB, 747 MB, 239 at the measurement of 26 Dec).
+
 ## 2026-12-29 00:05: pass 29, the dome's finial, its flag with the whole line, the counts of drum and cornice
 - **Why:** on the owner's screenshot of the live scene (28 Dec 2026) a green ball hung in the air beside the finial, the flag's sign was thick and its line stopped after three words. Compared with the photos more was wrong: four golden balls instead of three of steel, no bowl, and a green iron gallery round the tip that has been gone since 2017. A search finished tonight (dome) brought the shrine's own picture os1801, on which the flag's line can be read, and counted 28 panels round the drum where we had 30.
 - **Changed:**

@@ -22,7 +22,7 @@ Tick an item here with date and hash. "Right when" is judged by a bare judge tha
 5. [x] (28 Dec, 5c9961ab; not shown to a judge alone) **Minarets' heads**: muqarnas a blocky ring, cap flat orange. Picture: c2015-minaret, dh-west-above. Real: deep cells in rows with dark hollows; cap of dark golden-brown metal, ribbed eave, a shine on one side. Right when: profile and rows agree with c2015-minaret from its camera.
 6. [ ] **Tiles that look printed** on the front, the galleries and the side porticos: flowers large, repeated, "clip-art"; no joints. Pictures: bl09, bl14, c2017-1, ls27. Real: finer scrolls, joint of each tile, uneven glaze. Bird-shaped writing in the porticos is a blot: draw it after the photo or leave plain. Right when: scale of the pattern measured equal, joints seen from 3 m, no field repeats within one view.
 7. [ ] **Palms, tubs, tree in the court** (bl07, nd22, mh-01): "plastic". `makeShrubs` in `src/lib/plants.js` (6.5/7.5 against 4.75/5.75). The dark ball of a tree in the court at night too. Only the species and places of the photos.
-8. [ ] **Things in the yard**: speakers as black cubes, street lamps, barriers, benches as blocks, wheelchair stand by the tower (tgs-23, missing), flags with the shrine's sign on the dome (5104-1, 4635-1). Right when: each is recognised from 3 m by a judge who is not told what it is.
+8. [ ] **Things in the yard**: speakers as black cubes, street lamps, barriers, benches as blocks, wheelchair stand by the tower (tgs-23, missing), flags with the shrine's sign on the dome (5104-1, 4635-1; done 29 Dec, fd2142c6). Right when: each is recognised from 3 m by a judge who is not told what it is.
 
 ## B. The heart: tomb, zarih, halls
 9. [ ] **Mirror work is noise, not a cut pattern** (tomb 6.5/7, great hall 6.5/7, south hall 6/6.5, pier halls 6/7; four parts at once, so one method for all). Pictures: int2015-1, int2015-2, dh-mirror-near, 2711-3, ls28. Real: ordered stars, frames and strips of cut glass, dark until a facet catches a lamp; the room far darker than ours.
@@ -41,7 +41,7 @@ Tick an item here with date and hash. "Right when" is judged by a bare judge tha
 
 ## D. Round about
 18. [ ] **Astaneh street** (6/5, 65 % built): portal with columns, shops, signs, traffic missing in the view (v-209IE-102, v-209IE-112.5). Beam of the portal to be measured anew (NOTES 62b). Shop signs without company names.
-19. [ ] **West face and halls outside** (5.5/6): window panels, east friezes, buttresses (2480-1, 559-1, 1947-4, 3772-9, 2381-3).
+19. [ ] (29 Dec, 89321902: both side faces' tile, plan and upper bays; one judge +1.5/+2.5; the halls' walls still open) **West face and halls outside** (5.5/6): window panels, east friezes, buttresses (2480-1, 559-1, 1947-4, 3772-9, 2381-3).
 20. [ ] **Seminary** (6/6.5): leaves too large, dado flat, new brick (1474-1, 2404-9); roof seen from the air reads as ground; roof bricks of the observatory far too large (ap-observatory).
 21. [ ] **Mosque** (inside 5.5/5.5): the judge was given no photo, yet there are: 3023-1 (prayer wall straight on), 2543-1 (wall with the door), ms2. Build after them: tiled niche, carved pulpit, rosettes, light from the slender windows. Outside: brick yellower (ap-mosque-1).
 22. [ ] **Library and museum** (6/7; 5.5/7): 4592-1 to -4, ap-library, ap-museum: used books, shadows, real glass, floor of slabs.

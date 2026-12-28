@@ -1,7 +1,9 @@
-# In pass 29, stopped again on 28 Dec 2026, 23:23 (the usage meter did not answer; written by the session from PROGRESS.md)
-**Live:** 79acfedd (22:39): About text mended after its outside reader, notes and source rows. This does part of "about-reader" in TASK.md: look only for what is left.
-**In the working tree, NOT published:** both side faces drawn anew after the hel2022 pictures and west-face-flat-rep05 (`sheet-side.js`, `side-motifs.js`, `side-bunch.js`, `plan.js`: blind panel 1.67 m, iwan 5.82, strips 0.94), net vault of the upper bays (`side-vault.js`), twelve shields of the west face (`side-shields.js`, read blind twice). A judge gave new 6/6.5 and 6/6 against live 4.5/4 before his faults were mended.
-**Next:** build; the unseen lists made again (the run of 22:56 was for an older build); walk, day, night, phone, console; publish; then cook the sheet `side` once, for the new drawing; then the order in TASK.md goes on.
+# In pass 29, 29 Dec 2026, 00:15 (the builder)
+**Live:** 89321902 side faces, shields, upper vaults; fd2142c6 dome's finial, flag, drum's 28 panels, cornice's 100 units. The working tree equals the live page but for the unread drawings (pub.sh leaves them out).
+**In hand:** cook the sheets (`zsh .work/p29/ship.sh cook`, then `ship.sh push "<message>"`): side faces, flag and drum are drawn otherwise than the cooked ones, till then phones draw them themselves.
+**Next:** the tomb's arms 4.5 m wide (inner-plan.js TOMB.arm 2.0, corners 7.9 m apart: h 3.85); picture wall beside the clock tower, finer slats, Flemish bond of the brick house (../dig/hunt/p-clock-tower/FINDINGS.md); setts in the square (p-square); violet panels over the windows on os2282 (list 69); the dome's navy glaze (p-dome: our dark is too neutral). Then plan items 2, 19, 21, 22, 10.
+**Lists of hidden things** (`zsh .work/p29/chk3.sh`, 18 min, server on 8236 from .work/p29/mix2): the finial's meshes are in none yet; run it with the next step that adds meshes.
+**Walk test:** `.work/p29/walkside.mjs` (live on 8237 from .work/p29/old, new on 8236); flood3/flood4 mislead since the ground comes in squares round the visitor.
 
 ---
 # In pass 29, stopped on 28 Dec 2026 at the account's limit (written by the session, the builder may add)
