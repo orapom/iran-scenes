@@ -1,11 +1,9 @@
 // The dome (photos c2015-dome, c2015-minaret, c2017-4, court2007; sizes PLAN.md#the-dome): an eight-sided base with
 // arched panels of yellow star tile and square Kufic, a round drum with a band of lotus flowers and panels of roses, a ring of brick teeth, the
-// full bulb 12.3 m across in rows of glazed-brick lozenges, a small green iron ring and the finial of brass balls with a
-// green flag. The light metal frame of 1952 carries it.
-import { CylinderGeometry, Group, LatheGeometry, Mesh, SphereGeometry, TorusGeometry, Vector2 } from 'three';
+// full bulb 12.3 m across in rows of glazed-brick lozenges; on its tip finial.js. The light metal frame of 1952 carries it.
+import { CylinderGeometry, Group, LatheGeometry, Mesh, Vector2 } from 'three';
 import { DOME, ROOF } from './plan.js';
-import { domeFlag } from '../../lib/flags.js';
-import { SHRINE_FLAG } from './flags.js';
+import { build as finial } from './finial.js';
 import { shared } from './context.js';
 import { DRUM } from './drum-sheet.js';
 import { FACE } from './octagon-sheet.js';
@@ -40,7 +38,7 @@ export function build(ctx) {
   const U = new Bag('dome'); round(M.drum, [[4.62, 15.4], [4.6, 17.78]], DRUM.n, 15.4, 1 / 2.38, U); U.add(M.mold, lathe([[4.59, 17.765], [4.63, 17.77], [4.69, 17.82], [4.7, 17.9], [4.58, 17.95]]));
   // the cornice under the bulb (c2015-dome near, NOTES.md P29-19): below, yellow panels with pointed heads and narrow dark ones set back between them; above, folded facets, in over each yellow panel and out over
   // each dark one, a kite of plaster on every outer fold; grey-green edges, near-black behind
-  U.add(M.dark, lathe([[4.6, 17.9], [4.63, 18.1], [4.76, 18.44]])); { const n = 112, th = Math.PI * 2 / n, k = Math.tan(th / 2), ry = (y) => 4.7 + Math.max(0, y - 18.1) * 0.62;
+  U.add(M.dark, lathe([[4.6, 17.9], [4.63, 18.1], [4.76, 18.44]])); { const n = 100, th = Math.PI * 2 / n, k = Math.tan(th / 2), ry = (y) => 4.7 + Math.max(0, y - 18.1) * 0.62;
     const at = (t, y, e) => { const r = ry(y) + e; return [t * k * r, y, r]; };   // t: -1 to 1 over one unit, e: metres in front of the row's face
     const flat = (t0, t1, y0, h, y1, e0, e1) => { const P = (f, y) => at(t0 + (t1 - t0) * f, y, e0 + (e1 - e0) * f), a = P(0, y0), b = P(1, y0), l = Math.hypot(b[0] - a[0], b[2] - a[2]), N = [-(b[2] - a[2]) / l * 0.95, -0.3, (b[0] - a[0]) / l * 0.95], uv = [[0, 0], [l, 0], [l, h - y0], [0, h - y0]];
       return y1 > h ? [[a, b, P(1, h), P(0, h), N, uv], [P(0, h), P(1, h), P(0.5, y1), P(0.5, y1), N, uv]] : [[a, b, P(1, h), P(0, h), N, uv]]; };
@@ -58,11 +56,6 @@ export function build(ctx) {
   // the bulb, its texture running with the length of the curve
   const S = smooth(PROF, 5), len = [0]; for (let i = 1; i < S.length; i++) len.push(len[i - 1] + Math.hypot(S[i][0] - S[i - 1][0], S[i][1] - S[i - 1][1]));
   const g = lathe(S, 96), uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setY(i, (13 + 405 * len[i % S.length] / len[len.length - 1]) / 418); const bulb = new Mesh(g, M.dome); bulb.castShadow = bulb.receiveShadow = true; bulb.name = 'bulb';
-  // the ring, the finial, the flag
-  B.add(M.green2, new TorusGeometry(0.72, 0.025, 6, 32).rotateX(Math.PI / 2).translate(0, 31.25, 0)); B.add(M.green2, new TorusGeometry(0.74, 0.02, 6, 32).rotateX(Math.PI / 2).translate(0, 31.62, 0)); for (let i = 0; i < 24; i++) { const t = i / 24 * Math.PI * 2; B.add(M.green2, box(-0.02, 0.02, 31.2, 31.24, 0.08, 0.72).rotateY(t)); if (i % 3 === 0) B.add(M.green2, new CylinderGeometry(0.012, 0.012, 0.4, 5).translate(Math.sin(t) * 0.73, 31.43, Math.cos(t) * 0.73)); }
-  B.add(M.brass, new CylinderGeometry(0.035, 0.05, 2.9, 8).translate(0, 32.5, 0)); for (const [r, y] of [[0.24, 31.45], [0.2, 32.05], [0.16, 32.6], [0.12, 33.05]]) B.add(M.brass, new SphereGeometry(r, 14, 10).translate(0, y, 0)); B.add(M.brass, new SphereGeometry(0.26, 14, 8).scale(1, 0.55, 1).translate(0, 33.55, 0)); B.add(M.greenLamp, new SphereGeometry(0.1, 10, 8).translate(0.2, 33.85, 0.1));
-  const G = new Group(); G.name = 'dome'; G.add(bulb, B.group());
-  // the green flag flies from its own thin pole beside the finial, out of the little gallery (c2017-4, bl07); its light hem, the shrine's own sign and the first words of the line under it: flags.js (5104-1, 4635-1, 147-1)
-  const flag = domeFlag(ctx, { design: SHRINE_FLAG, w: 2.3, h: 1.75, at: [[0.42, 31.22, 0.1]], mast: { h: 3.9, kind: 'steel', r: 0.028, top: 0.018, finial: 'ball', base: false, rope: false } }); G.add(flag);
+  const G = new Group(); G.name = 'dome'; G.add(bulb, B.group(), finial(ctx));
   return G;
 }

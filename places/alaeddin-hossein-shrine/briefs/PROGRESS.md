@@ -830,3 +830,4 @@ P28 complete
 28 23:18 ORCHESTRATOR: STOP (stale). Within 5 minutes: save, write HANDOVER.md, close your servers and browsers, end.
 23:23 ORCHESTRATOR: the stop of 23:18 came only from a usage meter that did not answer. When you run again: HANDOVER.md, first section; publish the side faces before anything new.
 23:25 P29 goes on (after the false stop): side faces first: build, unseen lists, walk, look, publish
+00:01 P29 LIVE 89321902: both side faces anew, twelve shields, upper vaults (walk equal, culling 22 px); 16 missing source rows. Now: dome's finial and flag after os1801/hel2022/5104-1 (gallery is gone since 2017, whole line of the flag read), 28 drum panels, 100 cornice units; then cook once

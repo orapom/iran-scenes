@@ -431,7 +431,7 @@ Replaces row 74 as far as it speaks of rim, cloth and flags. Built as the shrine
 What the photos show, for the shared cloth and flags (`src/lib/cloth.js`, `src/lib/flags/`). Sizes C, from the minarets' distance (28.1 m) or the dome's breadth, drawn nearer for things in the court.
 | What | Where, how it hangs | Size | Colours, words | Photo, time | In the scene |
 |---|---|---|---|---|---|
-| Flag on the dome | on its own thin pole beside the finial, from the little gallery, higher than the balls; flies or hangs | about 2.4 x 1.9 m, pole about 3 m | green, yellow round writing in the middle, not legible; another time a narrow black one | bl07, bl08, bl18, c2017-4; black: v-vwb408k-0, nd22 | yes, green, without words, 2.3 x 1.75 m, on its own pole **Pass 24:** light green hem, in ochre the shrine's sign and under it «السلام علیک یا سید», the rest of the line lies in the folds on every picture: left out (eitaa 5104-1, 4635-1, 147-1) |
+| Flag on the dome | on its own thin pole beside the finial, from the little gallery, higher than the balls; flies or hangs | about 2.4 x 1.9 m, pole about 3 m | green, yellow round writing in the middle, not legible; another time a narrow black one | bl07, bl08, bl18, c2017-4; black: v-vwb408k-0, nd22 | yes, since pass 29 with its whole line (P29-34, P29-35); before: green, without words, 2.3 x 1.75 m, on its own pole **Pass 24:** light green hem, in ochre the shrine's sign and under it «السلام علیک یا سید», the rest of the line lies in the folds on every picture: left out (eitaa 5104-1, 4635-1, 147-1) |
 | National flag | middle pole in the front court, before the great iwan; hangs along the pole | about 2.5 to 3 m long | the official one | bl08, nd15 | yes, official, 2.6 m long |
 | Flags beside it | two poles left and right in the front court | about 2 m long | plain green (bl07); national and black with yellow writing, not legible (nd15); black (bl02) | bl07, nd15, bl02 | green |
 | Middle flag of another day | the middle pole | about 2 m | rose red, words not legible | bl07 | no |
@@ -498,7 +498,7 @@ Read on the originals of c2015-minaret (4966x4000) and c2017-3 (4160x3120), look
 |---|---|---|---|---|
 | P9-1 | Dome's eight-sided base | square Kufic on 7x7 tiles of 2.8 cm: «الله» and «محمد», each once right way round and once mirrored; over the window a lozenge of 15x15 tiles with one name turned four times, not read | B; reading C | c2015-minaret (72 px a metre) |
 | P9-2 | Its arches | yellow stars of ten petals 0.35 m apart in rows of 0.26 m; short sides: white hexagons on dark red round a paler star arch; tiled corners between brick posts | B | c2015-minaret |
-| P9-3 | Drum | 30 white round-headed panels of roses, 0.94 m apart, yellow between; a band of pink lotus on sand; plain yellow tongues over it | B | c2015-minaret |
+| P9-3 | Drum | 28 (until pass 29: 30, 0.94 m apart; see P29-36) white round-headed panels of roses, 1.03 m apart, yellow between; a band of pink lotus on sand; plain yellow tongues over it | B | c2015-minaret |
 | P9-4 | Minaret's lantern | capitals about 0.26 m wide at the top and 0.43 m high in four rows of cut prisms; two rows of small prisms under the eave | C | c2015-minaret |
 | P9-5 | Clock tower's tiles | stars 0.26 by 0.21 m apart with turquoise discs; hexagon tile of 0.125 m; storeys from below hexagon, star, hexagon, star; a thin turquoise line inside the brick frame; the body smooth (the weave in ap-tower lies over the whole film picture) | B, C | c2017-3 (430 px a metre), bl07, ap-tower |
 | P9-6 | Great iwan's doorway | marble 2.52 m wide, top at 4.2 m; opening 1.56 by 2.57 m; back wall's arch: springing 6.45 m, tip 8.4 m; window 1.1 m wide from 4.3 to 6.1 m | C | mh-04 (54 px a metre), checked by the men standing in ts03 |
@@ -915,7 +915,7 @@ The ground of nd22 (dry, dull) and bl07 (wet) laid flat through their solved cam
 | P29-16 | Glazes in sun, in the middle of the bulb (means of the pixels of each colour) | turquoise 137 162 158, mustard 187 156 101, white 222 224 212, dark 66 59 55; low on the bulb turquoise 105 119 112, mustard 150 130 86 | C (one camera, uncalibrated) | court2007 |
 | P29-17 | Ledge between niches and bulb, from below | yellow and dark cord, turquoise, chequer of white and dark, turquoise, twisted white and dark cord, a thick turquoise roll | B | c2015-dome |
 | P29-18 | Band of hooked lozenges | long mustard lozenge with a turquoise arm to each side, small turquoise one between, white and dark steps round both, mustard points at both edges | B | c2015-dome |
-| P29-19 | Cornice under the ledge | below, yellow panels with pointed heads and narrower dark ones between; above, two yellow facets to each yellow panel, folded in over it and out over the dark one, plaster kites on the outer folds, grey-green edges, a yellow and dark cord underneath. 112 units round: about 6.7 to 7 to each of the band's 16 repeats, inferred from widths, not counted all round | B (shape), C (number) | c2015-dome |
+| P29-19 | Cornice under the ledge | below, yellow panels with pointed heads and narrower dark ones between; above, two yellow facets to each yellow panel, folded in over it and out over the dark one, plaster kites on the outer folds, grey-green edges, a yellow and dark cord underneath. about 100 units round (P29-37; first reckoned as 112) | B (shape), C (number) | c2015-dome |
 
 ### The west face after the near pictures of 2022 (pass 29)
 Three blind readings of the long band, two of the panels; in the last one 16 of 42 words in the close-set pieces were not certain to the reader, none read as another word. The third small panel (beside the halls) bears 44:42 on 52451237391; our drawing of it is not sure enough and stays out.
@@ -934,4 +934,17 @@ Three blind readings of the long band, two of the panels; in the last one 16 of 
 | P29-29 | West face, twelve shields | «يا» and: beside the halls above برهان, غفران, below منان, حنان; middle bay above ستار, غفار, below سبحان, برهان; at the minaret above سميع, رفيع, below رحيم, كريم (left, right as one looks). Two blind readers agree on every one, one of them from our drawing alone. The first searcher had رضوان and حكيم (B, C) for two of them: رحيم stays B, the others A or B | B | the six hel pictures above |
 | P29-30 | East face, its shields | not sure enough, plain navy: tried hel-52451265231, hel-52450745617, c2017-4 | open | the same |
 | P29-31 | East wall's length at the minaret | by the panel's breadth the east wall reaches about 1 m farther south than the west one before the minaret hides it; the scene's minarets stand alike: open | C | hel-52450745617 |
+
+### Dome's finial and flag (pass 29)
+Two measurements, made apart: ours on hel-52451263096, its camera solved with the whole outline of the dome (median miss 1.1 px; f 1772 px, 38.9 m off, 29 degrees up), and the searcher's on os1798 (scale by the drum). They agree within 0.1 m when both are counted from the foot of the stem; built is their mean.
+
+| # | Fact | Value | Grade | Source |
+|---|---|---|---|---|
+| P29-32 | Finial today | brass cone on the tip, a steel stem, THREE steel balls 0.40, 0.36, 0.27 m across, middles about 0.6, 1.35, 1.95 m over the tip; then a steel bowl turned down, 0.58 m across, rim at 2.5, top at 2.8 m, a lamp under it (green by the searcher's look at os1798), held by four thin wires | B (shape), C (sizes) | hel-52451263096, hel-52451535814, eitaa-5104-1, os1798, os1801 |
+| P29-33 | Green iron gallery round the tip | there on dated pictures from March 2010 to March 2017, not there from Sept 2017 on (nor in Dec 2007): taken out of today's scene | A for today | c2015-dome, c2017-3; hel-52451263096, os1801, eitaa-5104-1 |
+| P29-34 | Flag's pole | 0.53 m beside the axis, foot in the tiles, top about 3.0 m over the tip; cloth 1.9 m on the pole, about 2.4 m long, dark satin green, a lighter sleeve at the pole | C | os1798, eitaa-5104-1, os1801 |
+| P29-35 | Flag's writing | the sign «آستان» as on the lectern (eitaa-4635-1), 0.8 m high, and under it «السلام علیک یا سید علاءالدین حسین ابن موسی الکاظم» in the hand of the greeting on the roof. Read on os1801 but for «ین حس», which lies in a fold; those letters are filled from the roof | A to B; the five letters inferred | os1801 at 5472 px, eitaa-4635-1 |
+| P29-36 | Drum's panels | 28 round the drum, 1.03 m apart (before: 30, 0.94 m; replaces P9-3's number); 29 not wholly shut out | B | os1798, os2095, measured by the searcher |
+| P29-37 | Cornice's units | about 100 round (98 to 102; before 112, there inferred; replaces P29-19's number) | C | os2095, 29 units in a row; os1798 |
+| P29-38 | Hole at the foot of the flag's pole | broken tiles and a dark hole in January 2025; not built | A | os1801 |
 

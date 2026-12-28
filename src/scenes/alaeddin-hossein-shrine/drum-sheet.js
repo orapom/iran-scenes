@@ -6,10 +6,10 @@ import { canvas, tex } from './sheets.js';
 
 export const meta = {
   id: 'alaeddin-hossein-shrine/drum-sheet', name: { fa: 'گل و مرغ ساقهٔ گنبد', en: "Roses on the dome's drum" },
-  kind: 'material', place: 'alaeddin-hossein-shrine', made: 'code', size: { w: 1.88, d: 0, h: 2.38 },
+  kind: 'material', place: 'alaeddin-hossein-shrine', made: 'code', size: { w: 2.06, d: 0, h: 2.38 },
   sources: ['reference photo c2015-minaret at 4966 px (SOURCES.md)', 'places/alaeddin-hossein-shrine/NOTES.md#dome'], budget: { tris: 0, textures: 1 },
 };
-export const DRUM = { w: 1.88, h: 2.38, n: 15 };   // one repeat holds two panels; fifteen go round
+export const DRUM = { w: 2.06, h: 2.38, n: 14 };   // one repeat holds two panels; fourteen go round: 28 panels, 1.03 m apart (os1798, os2095; NOTES.md P29-36)
 const T = Math.PI * 2;
 const leaf = (g, x, y, a, l, col) => { g.save(); g.translate(x, y); g.rotate(a); g.fillStyle = col; g.beginPath(); g.moveTo(0, 0); g.bezierCurveTo(l * 0.3, -l * 0.42, l * 0.75, -l * 0.3, l, 0); g.bezierCurveTo(l * 0.7, l * 0.28, l * 0.3, l * 0.3, 0, 0); g.fill(); g.strokeStyle = 'rgba(20,50,30,0.45)'; g.lineWidth = l * 0.06; g.beginPath(); g.moveTo(0, 0); g.lineTo(l * 0.9, 0); g.stroke(); g.restore(); };
 // a full rose: rings of overlapping petals, darker inward
@@ -22,7 +22,7 @@ export function drumSheet(k = 1) {
   g.fillStyle = '#a99a6e'; g.fillRect(0, b0, w, b1 - b0); for (let i = -1; i < 5; i++) { const x = (i + 0.5) * w / 4, y = (b0 + b1) / 2, s = i % 2 ? 1 : -1; for (const e of [-1, 1]) { g.strokeStyle = '#d8b63a'; g.lineWidth = 0.02; g.beginPath(); g.moveTo(x + w / 8, y - s * 0.17); g.bezierCurveTo(x + w / 8 + e * 0.1, y - s * 0.1, x + w / 8 - e * 0.02, y + s * 0.02, x + w / 8 + e * 0.09, y + s * 0.15); g.stroke(); for (let q = 0; q < 4; q++) leaf(g, x + w / 8 + e * 0.035 * (q % 2), y - 0.14 + q * 0.085, e > 0 ? 0.5 - q * 0.3 : Math.PI - 0.5 + q * 0.3, 0.075, q % 2 ? '#6f8f3c' : '#d8b63a'); }
     for (let q = 0; q < 9; q++) { const a = q / 9 * T + (s > 0 ? 0 : 0.35); g.save(); g.translate(x, y); g.rotate(a); g.fillStyle = '#e0c9b0'; g.scale(0.78, 0.78); g.beginPath(); g.moveTo(0, -0.02); g.bezierCurveTo(0.055, -0.07, 0.045, -0.115, 0, -0.152); g.bezierCurveTo(-0.045, -0.115, -0.055, -0.07, 0, -0.02); g.fill(); g.fillStyle = '#a8626a'; g.beginPath(); g.moveTo(0, -0.03); g.bezierCurveTo(0.038, -0.07, 0.03, -0.105, 0, -0.132); g.bezierCurveTo(-0.03, -0.105, -0.038, -0.07, 0, -0.03); g.fill(); g.restore(); } g.fillStyle = '#5f8a4c'; g.beginPath(); g.arc(x, y, 0.028, 0, 7); g.fill(); }
   g.fillStyle = yl; for (const y of [b0 - 0.03, b1]) g.fillRect(0, y, w, 0.035); g.fillStyle = 'rgba(80,56,20,0.6)'; for (const y of [b0 - 0.034, b0 + 0.004, b1 - 0.002, b1 + 0.034]) g.fillRect(0, y, w, 0.006); for (let x = 0; x < w; x += 0.04) { g.fillStyle = '#6a4a26'; g.fillRect(x, 0.012, 0.02, 0.018); }
-  for (let i = 0; i < 2; i++) { const x = (i + 0.5) * w / 2, a = 0.37, y0 = 0.64;
+  for (let i = 0; i < 2; i++) { const x = (i + 0.5) * w / 2, a = 0.405, y0 = 0.64;
     // the panel's outline: a round head between two small steps, a sand-coloured edge
     const shape = (d) => { g.beginPath(); g.moveTo(x - a - d, h + 0.1); g.lineTo(x - a - d, y0 + 0.5 - d); g.quadraticCurveTo(x - a + 0.01 - d, y0 + 0.4, x - a + 0.05 - d, y0 + 0.37 - d); g.bezierCurveTo(x - a + 0.06, y0 + 0.12, x - 0.17, y0 - d, x, y0 - d); g.bezierCurveTo(x + 0.17, y0 - d, x + a - 0.06, y0 + 0.12, x + a - 0.05 + d, y0 + 0.37 - d); g.quadraticCurveTo(x + a - 0.01 + d, y0 + 0.4, x + a + d, y0 + 0.5 - d); g.lineTo(x + a + d, h + 0.1); g.closePath(); };
     // roses on yellow over the strip between the panels

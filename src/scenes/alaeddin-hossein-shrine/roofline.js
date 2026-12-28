@@ -16,7 +16,7 @@ export const meta = {
 };
 export function build(ctx) {
   const { M, phone } = shared(ctx), G = new Group(), B = new Bag('roof-things'), z = 11.4; G.name = 'roofline';
-  const w = 15.1, h = w * GREET.h / GREET.w, yl = 13.98, letters = new Mesh(new PlaneGeometry(w, h).translate(0, yl, z), M.neon); letters.name = 'greeting'; G.add(letters); const halo = new Mesh(new PlaneGeometry(w, h).translate(0, yl, z + 0.06), M.halo); halo.name = 'greeting-glow'; halo.userData.noCollide = true; const tip = new Sprite(M.tipGlow); tip.position.set(0.2, 33.85, 0.1); tip.scale.setScalar(2.2); tip.userData.noCollide = true; G.add(halo, tip);
+  const w = 15.1, h = w * GREET.h / GREET.w, yl = 13.98, letters = new Mesh(new PlaneGeometry(w, h).translate(0, yl, z), M.neon); letters.name = 'greeting'; G.add(letters); const halo = new Mesh(new PlaneGeometry(w, h).translate(0, yl, z + 0.06), M.halo); halo.name = 'greeting-glow'; halo.userData.noCollide = true; const tip = new Sprite(M.tipGlow); tip.position.set(0, 33.5, 0); tip.scale.setScalar(1.2); tip.userData.noCollide = true; G.add(halo, tip);
   // thin pale posts in pairs and one thin rail behind the letters (c2015-minaret, bl07, c2017-1)
   B.add(M.steel, box(-w / 2, w / 2, yl - 0.32, yl - 0.295, z - 0.05, z - 0.025)); for (const x of [-7.2, -6.9, -3.6, -0.1, 3.8, 5.0, 7.0, 7.3]) { B.add(M.steel, box(x - 0.02, x + 0.02, 11.5, yl + 0.1, z - 0.06, z - 0.02)); if (Math.abs(x) > 3) B.add(M.steel, new CylinderGeometry(0.016, 0.016, 2.2, 5).rotateX(-0.5).translate(x, 12.95, z - 0.58)); }
   // floodlights on the eave and by the minarets

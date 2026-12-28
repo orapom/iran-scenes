@@ -2,6 +2,18 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-29 00:05: pass 29, the dome's finial, its flag with the whole line, the counts of drum and cornice
+- **Why:** on the owner's screenshot of the live scene (28 Dec 2026) a green ball hung in the air beside the finial, the flag's sign was thick and its line stopped after three words. Compared with the photos more was wrong: four golden balls instead of three of steel, no bowl, and a green iron gallery round the tip that has been gone since 2017. A search finished tonight (dome) brought the shrine's own picture os1801, on which the flag's line can be read, and counted 28 panels round the drum where we had 30.
+- **Changed:**
+  - New `finial.js` (taken out of `dome.js`): brass cone, steel stem, three steel balls 0.40, 0.36 and 0.28 m across (before: four of brass, 0.48 to 0.24 m), over them a steel bowl turned down, 0.58 m across, on four thin wires, with a lamp in it that lights its inside green by night (bl01). The gallery and the loose lamp ball are out; the lamp's halo (`roofline.js`) sits in the bowl and is 1.2 m wide instead of 2.2.
+  - Flag (`flags.js`, `sign-letters.js`): 2.3 x 1.75 → 2.4 x 1.9 m, dark satin green, light sleeve at the pole; the sign drawn anew with slender strokes after the lectern's (eitaa-4635-1); the line «السلام علیک یا سید» → whole, «السلام علیک یا سید علاءالدین حسین ابن موسی الکاظم», in the hand of the roof's greeting.
+  - Drum (`drum-sheet.js`): 30 → 28 panels of roses, 0.94 → 1.03 m apart, each panel 9 % broader. Cornice (`dome.js`): 112 → 100 units.
+- **Tried and dropped:** plain grey steel without reflections (the balls came out black); the scale from eitaa-5104-1 alone (only the dome's top is on it, the camera could not be solved surely).
+- **Sources:** 6 new rows as the check counts them (os0400, os1798, os1801, eitaa-4635-1, hel-52451263096 and the dome's search); nine more lines from that search, most of them for pictures already listed.
+- **Checked:** beside os1801, eitaa-5104-1, hel-52451263096 by day and bl01 by night, from two places in the court and in the opening view; the two measurements of the finial agree within 0.1 m; the greeting's letters are the ones on the roof, read blind in pass 12, and were not read again on the cloth. Culling at 4 random eyes in eight places outside and in the tomb: 10 pixels at worst. The phone was looked at after the publish.
+- **Reviewed by:** none (the mending follows measured pictures; no judge asked)
+- **Left:** «ین حس» of the flag's line lies in a fold on the photo and is filled from the roof; the broken tiles with a hole at the foot of the flag's pole (January 2025) and the green light on the dome's tip by night (bl01) are not built; new meshes stand in no list of hidden things until the lists are made again, so they are always drawn.
+
 ## 2026-12-28 23:50: pass 29, both side faces after near pictures: own plan, tile fields, upper bays, twelve names
 - **Why:** laid beside the near pictures of September 2022 the side faces were the weakest thing a visitor stands before: grey violet, blurred (143 pixels a metre), with motifs that are not on the wall; a judge gave the live ones 4.5 for realism and 4 for accuracy. A picture of May 2020 (west-face-flat-rep05), found again in our own folder, shows the whole west face straight on: it proved that the west face is not the east one mirrored, as we had built it. This came before the other open points of the plan's items 16 and 19 because one drawing mends both faces at once.
 - **Changed:**
