@@ -8,7 +8,9 @@ build logs.
 ## 2026-12-28: new sources from the hunt (lists only, the picture is unchanged)
 - **What:** finds of the first four searchers, opened again and checked before they were written down; the last two wait. NOTES.md marks what the builders must change: kinds of fruit trees, the shallow moat, the mountain wall's southern turn, iron on the doors, two greens of the glazed bricks, the drain by the Unfinished Gate, the southern quarter's walls.
 - **Sources:** 26 new rows: papers, a thesis, three old books, news and pictures, each with what was seen in it.
-- **Review:** none, no scene code touched. **Left:** the finds not checked yet, two searchers' files, the searchers of the single parts.
+- **Second join, same day:** both tombs (the digger's own plan of the building below the northern one contradicts ours; door leaves, stones and labels of the southern one; its table of claims), sharp squeezes for three plain inscription fields, the gravel's true edges, the museum's changed walls, the mountain's beds and plants.
+- **Sources, second join:** 32 new rows, each opened again; what could not be opened waits unchecked.
+- **Review:** none, no scene code touched. **Left:** the finds not checked yet, the searchers of the other single parts.
 
 ## 2026-12-28: smooth from high above, and a higher ceiling (300 m)
 - **Why:** from high above the whole site is in view at once, and the flight ended 135 m over the plain.

@@ -231,6 +231,7 @@ Short names (DPa, XPa ...) are those of the editions. OP Old Persian, El Elamite
 | Ours | the depth of the cuts (about 3 mm), how the crust sits, whether the signs were once painted (left as bare stone) |
 
 Added on 28 Dec 2026: this copy has 35 lines and measures 182 x 83.5 cm; it writes the sign DH2 where the three other copies have DH1 (Henríquez Alzola 2022). The copy with a guard on its right (Livius photo, Palace of Artaxerxes, our Palace H): two stones one above the other, ruled lines, foot of the lower stone blank. **To cut it: change that one sign and read the line breaks off the photo.**
+The other three copies, on Palace H, have 26 lines each; of the fourth (d) only the last eight are left. The sunk written field of this copy is 158.6 x 60.7 cm (same paper). M.
 
 ### The other Old Persian texts
 All read by the same tool (`cuneiform/tools/README.md`): the signs in the order of E1, the places and wedges from the picture; `check.py` finds all 13 texts (5 999 signs) equal to E1, but for the one sign of A3Pa named above.
@@ -238,6 +239,8 @@ All read by the same tool (`cuneiform/tools/README.md`): the signs in the order 
 What this proves and what not: the order of the signs was taken from E1, so their being equal to it shows only that nothing went wrong on the way. That the stones say the same rests on the outlines laid over the pictures, looked at
 line by line by the builder; where a stone is broken or the picture coarse (XPa north-east lines 2, 3, 12; XPa on the engravings' hatched parts; the lowest lines of DPd and XPb east) single signs were not confirmed. Only A3Pa was read back by somebody else.
 On the western anta (XPc) many signs stand about one wedge's breadth too far left within their line: the plate is coarse there and the fit caught the neighbouring stroke. To mend with a sharper picture.
+
+Added on 28 Dec 2026: **that sharper picture exists**, paper squeezes photographed under many lights (SOURCES.md, "Paper squeezes"). Seen by us: XPc Babylonian of the western anta whole and sharp (C_110), DPg in strips (C_076 with its left edge), A3Pa of Palace H (C_091, lower half sharp). **So three fields need not stay plain: XPc Babylonian, DPg, and Palace H's A3Pa as far as the sheets go.** Listed by the museum, not looked at by us: the anta's Old Persian and Elamite, XPc on the stairs (C_104, C_105), XPd (C_089), XPb (C_094-100).
 
 | Text | Read on | Lines | Signs, lost today | Size (from the plate's scale) | Ours |
 |---|---|---|---|---|---|
@@ -545,7 +548,7 @@ Columns: **Then** = built by, page. **Later** = changed or reused. **T / C** = s
 | Wall over the mountain, the slope | `mountain-wall` `mountain`; `mount-wall` `tomb-land` `tomb-rocks` `ground` | part of the defences, p. 62; date as the terrace's, not proved | mounds | yes / yes | - |
 | Cistern | `cistern`; `court-cistern` | perhaps Darius I, pp. 40, 212 | grating today | yes / yes | - |
 | Southern tomb | `tomb-south` `tomb-south-*`; `tomb-face` `tomb-court` `tomb-crypt` `tomb-door` `tomb-fittings` | Artaxerxes II, usually, p. 43; s. p. 99 | - | yes / yes | - |
-| Northern tomb, its platform and building | `tomb-north` `tomb-north-*` `tomb-platform`; `tomb-platform` | Artaxerxes III, most probably, p. 43; s. pp. 102, 105 | footings restored | yes / yes | the building uncovered by the Iranian excavators, its use and date by its place only |
+| Northern tomb, its platform and building | `tomb-north` `tomb-north-*` `tomb-platform`; `tomb-platform` | Artaxerxes III, most probably, p. 43; s. pp. 102, 105 | footings restored | yes / yes | the building uncovered by the Iranian excavators, its use and date by its place only; **our closed box is CONTRADICTED by the digger's plan**, see "The tombs on the mountain" |
 | Unfinished tomb | `tomb-unfinished`; `tomb-quarry` | Darius III, p. 43; s. p. 107 | - | yes / unfinished | same in both |
 | Hall on the southern plain | `south-3`; `south-houses-hall` | Darius I or early Xerxes by its red floors, p. 55, fig. 14 | footings restored | yes / yes | sixteen columns and three porticoes since 23 Dec (we had twelve and none); its court with the stepped parapets: `south-court.js` since 24 Dec |
 | Other buildings there | `south-1` `south-2` `south-4`; `south-houses-stores` `south-houses-house` `south-houses-pavilion` | dug later; no report read: **date unknown**. Kept because the report gives the area to Darius and Xerxes (p. 55) | footings restored | yes / yes | named so on the map |
@@ -611,6 +614,8 @@ Added on 28 Dec 2026:
 - **West of the terrace** the ground radar gave only single spots without a plan (part 294885): no proof for or against our gardens.
 - **Western and southern edge of the terrace:** a rampart on the west only from the north to the Apadana, then perhaps a parapet; on the south a modest wall without towers (part 294863, after Tilia 1969 and Mousavi 1992). **A heavy towered wall there would be wrong.**
 - **Plane trees and cypresses** were planted in Fars in Achaemenid times (pollen of Lake Maharlou, 2020): cypress rows supported; plane trees are missing with us.
+- **The mountain's beds** dip 40 to over 59 degrees on our flank and change within a short way; bare rock meets the plain's fine soil almost without scree (Geological Survey's summary, read 28 Dec 2026). M. Near the Gate the beds look like thick rounded ledges with dark hollows under them and thin platy beds between (picture of 2009): **shape, not painted bands.**
+- **Wild plants by name:** wild almonds and cherry (*Prunus elaeagnifolia, microcarpa, eburnea*), *Rhamnus persica*, *Ephedra*, spurges were collected within 6 km (GBIF); wild pistachio, almonds and *Astragalus* are in the basin's list of 2019. M for today. That pistachio and almond stood on the slope in Achaemenid times is O.
 
 ## The fortification round the Great Stairway
 As built only, `stair-fort.js` (part `fort-stair`), 23 Dec 2026. "Report": the 1953 excavation report. T attested or drawn there, A ours. It is the least documented of the fortifications: nothing of it was found.
@@ -761,6 +766,8 @@ After the 1957 report, pp. 5-7, 53-137 (rooms by its numbers; `treasury-stores.j
 Not shown: the sinkings for pairs of statues in porticoes 18 and 20 (p. 69), the ivory leaves of room 83, the hoard of inlay in 63, gold rosettes and lions of stair 49 (too small to see on shelves).
 
 ## The museum today
+Added on 28 Dec 2026: **which walls differ from the dug plan** (thesis, Politecnico di Torino, p. 120, two plans without scale): of the six small four-column halls behind the museum hall only one, next to it on one side, keeps its columns and its narrow back room; in the other five the wall to the back room is gone and there are no columns. Cross walls in the long side corridors are gone, windows were broken through the outer walls. M for the arrangement. The offices have left the building and a new layout is begun (January 2025): ours is the state before.
+
 The base's own round pictures of the museum (`tour-ground/Persepolis-Museum-*`, 59 of them, date not given), read by eye.
 
 | Thing | Seen | Ours |
@@ -786,9 +793,11 @@ Added on 28 Dec 2026:
 - **Pine wood:** tall bare trunks, crowns only high up, see-through; grey box rooms stood in it in October 2024. M.
 - **The paved way** to the terrace is being laid anew since 16 August 2026, about 6,000 m2: ours is the old paving. Look again after March 2027.
 - **Gravel by the plaza:** a picture called 1975 shows only the avenue and a small square before the Great Stairway, no wide gravel field: it is later. O, the date is the page's.
+- **Gravel, its edges** (ground photographs of Nov 2009; satellite, 18 March 2022): flush and dead straight against the slabs, without a kerb by the wall, a low kerb further west; on the far side it frays into earth and weeds. From above the southern field is a long gently bent, tapering band with a pale track along either edge, the western the broader. M. **Ours, hard and one grey all round, is right only on the slab side.** Between band and terrace a green strip in one satellite picture, brown in another: by season.
+- **Approach** (picture of 2010): lawn, bushes and lamps behind a kerb with block seats on its right, not gravel.
 - **Garrison rooms in the 1960s:** rough high walls, in several rooms close rows of short thick piers (narrow bays or benches for stores, ours); we draw empty rooms.
 
-**Searched on 28 Dec 2026 without result** (Persian and English web, university and journal sites, archive.org; by the searchers' lists): the northern tomb's inside and any newer measured section; heights and tops of the mountain towers; reports on the Hall of 32 Columns, the garrison, Palaces D, G and H; towers 1, 2, 7; the drain seasons of 2017 and 2020; the fortification round the Great Stairway; laboratory colour of an outer palace wall; the Tripylon's floor; the place of any curtain, carpet or lamp.
+**Searched on 28 Dec 2026 without result** (Persian and English web, university and journal sites, archive.org; by the searchers' lists): the northern tomb's inside and any newer measured section; heights and tops of the mountain towers; reports on the Hall of 32 Columns, the garrison, Palaces D, G and H; towers 1, 2, 7; the drain seasons of 2017 and 2020; the fortification round the Great Stairway; laboratory colour of an outer palace wall; the Tripylon's floor; the place of any curtain, carpet or lamp. Second join, same day: a near picture of the mountain fort, a scaled plan of the rooms below the southern tomb, a section of either tomb's chambers, colour on the northern tomb's front, elevation data finer than 30 m, the year the gravel was laid.
 
 ## From the library
 Read 24 Dec 2026 in the books of LIBRARY.md. **M** measured, dug or seen by the author; **T** told or drawn, not measured; **P** a parallel; **O** an author's opinion; **A** ours. Sami = *Gozareshha* 4 (1960); Tajvidi = 1976; page numbers are the printed ones.
@@ -816,6 +825,53 @@ Read 24 Dec 2026 in the books of LIBRARY.md. **M** measured, dug or seen by the 
 | | north Artaxerxes II, south Artaxerxes III | O: Sami pp. 217-220 | both stand on the map; nothing proves either |
 
 Added on 28 Dec 2026, southern tomb inside (picture of 2024; fig. 50 of 1929, taken 1923-28): recesses under low barrel vaults that run into the walls without a cornice, cream to ochre stone, vault black with damp and flaking; lids long and rounded on top; before the clearing some lay pushed aside over open troughs. M.
+
+**The building below the northern tomb** (Sami 1960, pp. 217 f., and his plan of 1955 over PDF pp. 315-316 of the library's scan; read and looked at 28 Dec 2026; lengths taken off the plan by a searcher, not measured again: ±0.3 m and about 10 % long against the satellite):
+- **Shape:** not a closed box but a comb open to the west: a straight thick back wall in the east, a northern hall with 2 x 2 columns, a southern hall with two, before the southern hall an open porch with two, long narrow passages north, between and south. In one room two column bases and the stone floor of its doorway stood in place; some doorways paved with large bricks. M. **To change: `BUILD.N` in `tomb-plan.js`** (closed rooms, no column, no porch), layout from the plan, outer size from the satellite.
+- **Porch columns** of mud brick with a thin white gypsum skin (one stump found). M. Which other points of the plan were found and which restored is not said.
+- **Court** before the front 19.5 x 25.25 m on p. 217, 19.5 x 20.25 m on p. 219: the book disagrees with itself. Its walls and floor are smoothed living rock; 4 m lower a second level of 21 x 23 m. Today the step between is one rough rock face with two cracks through it.
+- **Platform:** four stepped walls of big stones, turning back at both ends (plan; picture of 2013): four, not five. By the plan the treads are unequal, ours are equal.
+- **Not known:** height of the walls, roof, finds, date. Rooms for keepers and priests is Sami's opinion.
+- **Today:** black wet runs on the rock beside and below the front after rain, metal rail and stair; the one lid seen lies on its cist, rounded, almost the vault's breadth.
+
+**Southern tomb, what Sami found** (pp. 219, 255-257 and drawings, read 28 Dec 2026):
+- **Door:** two leaves on pivots, 28 cm thick, broken pieces 1.60 x 1.85 m. Outside bands of three grooves run over the sham door and the leaves alike: four above (one at the seam), three below. Inside four such bands, each ending in a round boss on a raised rounded border at the jamb, and a sunk lock box with a bolt between the second and third. M. **To add to our leaves: bosses, border, lock, thickness.**
+- **Rooms below:** more than at the northern tomb, one with column bases and a stone doorway; in it a stone of 1.03 x 1.03 m, 15 cm thick, a raised square of 46 cm in a channel with a spout; before the rooms two troughs of 1.45 x 1.45 m, inside 1.10 x 1.10 x 0.5 m. M, their use O. **Missing in ours**; they could replace the braziers, a guess of ours. Remains of mud walls on the rock north of the rooms.
+- **Labels** of the thirty bearers in three languages: the Bactrian's was found broken off (photograph and drawing). The Old Persian of all is on Livius; Elamite and Babylonian not found open. Still plain with us. No row of Sami's names the Skudrian.
+- **Chamber today:** one cist lies open with its front broken out in a rounded gap, others have lids; a paler scaled patch in the sooted ceiling, two long stones at the foot of a vault. M. The mud walls outside were repaired about 2023-24.
+
+#### Claims: southern tomb
+Table by a searcher, 28 Dec 2026; three rows drawn at random were checked against their source and held (rooms below; keepers and priests; front 19.80 m and columns 3.40 m). "Read" and "seen" are the searcher's words. OIP 70 = Schmidt, *Persepolis* III; Sami = *Gozareshha* 4.
+
+| Claim | State | Grade | Source | Against it |
+|---|---|---|---|---|
+| The tomb is cut in the rock about 250 m east-south-east of the terrace's corner and faces 15 degrees south of west | A, T | documented | OIP 70, Tomb V (read) | ours: placed after the satellite |
+| It is the tomb of Artaxerxes II | A, T | an opinion | OIP 70, Tomb V: "absolute proof is lacking" (read) | Sami pp. 218-220: Artaxerxes III (read); ours: both names must stand |
+| The palace front is 19.80 m long, columns 3.40 m apart | A, T | documented | OIP 70, Tombs V and VI (read) | - |
+| Four engaged columns with double bulls carry an entablature with a frieze of lions | A, T | documented | OIP 70 pl. 63, 64 (SOURCES.md); lions in its text (read) | - |
+| Two of the columns are broken, grey new blocks are let into the antae | T | documented by picture | visitor's picture (SOURCES.md); Livius s02 (seen) | - |
+| Thirty bearers carry the king's throne | A, T | documented | OIP 70 pl. 66, 67 (SOURCES.md); Livius A2Pa, thirty names (read) | Sami p. 219 speaks of 28 |
+| Each bearer has a label in three languages; of the Persepolis tombs only this one has them | A, T | documented | Davis 1932, extract (read); Sami pp. 219 f. (read) | ours: plain: missing in both states |
+| The Bactrian's label broke off and was found in the dig before the tomb | T | documented | Sami p. 220 and plate, PDF p. 317 (seen) | he counts the figure as seventh, his list gives sixth; ours: not shown |
+| The leaves of the cornice over the doorway were green and blue by turns | A | documented (traces seen 2008) | thesis of 2010 pp. 151-154, by NOTES.md; not opened by us today | - |
+| The other colours of the front | A | guess | none known for this tomb | ours: say so in the text |
+| The way in is 1.5 m wide and 1.6 m high, with a sham door above | A, T | documented | OIP 70 figs 36, 38, by tomb-door.js; fig. 36 seen | - |
+| Two stone leaves on pivots closed it, 28 cm thick, with a lock | A | documented | Sami p. 255 and drawings, PDF pp. 372-374 (seen); OIP 70 n. 120 (read) | ours: leaves with grooves only; bosses, border, lock missing; thickness not checked |
+| The leaves stand open | A | guess | none | Sami p. 255: locked after the burial; ours: should be told as our choice, for the visitor |
+| An iron grille closes it today | T | documented by picture | tomb-door.js; a dark gate in the doorway on the visitor's picture (seen) | ours: shown open for the visitor |
+| Vestibule about 13.05 x 2.65 m, 3 m high; three vaults about 3 m deep, two graves in each | A, T | documented | OIP 70, Tomb V, and fig. 36 (read, seen) | - |
+| Graves 2.15 to 2.20 m long, about 1 m wide and deep | A, T | documented | the same | - |
+| Lids flat below, round above, 2.30-2.37 m long, up to 44 cm thick | A, T | documented | the same, fig. 36 D | - |
+| Four lids and a fragment lay in the vestibule | T | documented for the survey's time | the same | a film's preview shows a lid on a cist; ours: today's places open |
+| The graves lie empty under their lids | A | guess | none; the survey only presumes coffins ("presumably sarcophagi") | ours: say so |
+| Vaults blackened by soot and damp | T | documented by picture; course and reach ours | NOTES.md, 25 Dec 2026; news picture of 2024 | ours: which streak runs where is ours |
+| Upper floor about 8.2 m deep, 4.7 m over the court | A, T | measured by us from satellite and photographs | tomb-plan.js; sat-south.png (seen) | Sami p. 219: "a narrow way 1.5 m wide", 4 m high; ours: tell the disagreement |
+| No stair led up | A | documented | Sami p. 219 (read) | - |
+| A masonry flight on the right | T | documented by picture | Livius s02 (seen) | ours: builder and year unknown for this tomb |
+| Rooms stood below the tomb | A, T | documented; plan measured by us from the satellite | Sami p. 219 (read); sat-south.png (seen) | ours: no scaled plan known |
+| One room had columns and a stone doorway; a square stone with a spout in it; two stone tubs before it | A, T | documented | Sami pp. 219, 256 f. (read) | ours: not in tomb-plan.js: missing |
+| The rooms housed keepers and priests | A | an opinion | Sami p. 218 (read) | no find proves it |
+| Bronze braziers on the floor and in the chamber | A | guess | none (tomb-fittings.js says so) | ours: could give way to the attested stones |
 
 ### White, grey or green
 The pages were read again on 24 Dec 2026 before anything was changed. "Report" = the 1953 report (OIP 68); "2017" = *From Palace to Town*, vol. 1.
@@ -912,6 +968,7 @@ Tajvidi 1976, plan fig. 22 (p. 64), walls fig. 25 (p. 68). The printed plan was 
 | Porticoes of building A as built | the floors lay above the ground outside | follows from the levels (pp. 72-82) | the low steps down |
 
 Added on 28 Dec 2026 (pictures of 2024 and undated): walls are low, smooth buff plaster with a thin projecting course and a rounded pebbly top, plans clear to read, not melted ridges; a row of stepped merlons stands on a long plastered bench; thorn and grass between. M.
+Also (three pictures on Livius, no date): grass and bushes stand in the rooms; one stair of a few broad stone steps; in a columned hall fluted, bell-like bases on slabs flush with the ground. A lone stone door frame stands on the bare plain behind a fence, place not told: to be found.
 
 ### More from the library
 | Thing | Fact | Grade, from | Ours |
@@ -925,7 +982,7 @@ Added on 28 Dec 2026 (pictures of 2024 and undated): walls are low, smooth buff 
 | Red floors | Tachara iron red with cinnabar, Treasury and hall C iron red; "no evidence whatsoever" elsewhere | M: Oudbashi 2022, pp. 2 f., 8 f. | Tachara a warmer scarlet, Treasury browner; no other floor of ours is red |
 | Statues of the sunk court | they seemed to float: the southern plain's sun picture begins a shadow 30 cm off its foot | - | a soft contact shade at their feet (`contact-shade.js`) |
 
-**Found in the books, not built yet**, most visible first: red in the eyes and nostrils of the Hundred Columns' guardian bulls and in the Apadana lions' mouths (Nagel 2023, pp. 95-98, 161-168); the northern tomb's porch with white pillars (Sami p. 218); the southern tomb's door leaves with bands, bosses and a lock (pp. 255-257);
+**Found in the books, not built yet**, most visible first: red in the eyes and nostrils of the Hundred Columns' guardian bulls and in the Apadana lions' mouths (Nagel 2023, pp. 95-98, 161-168); the porch of the BUILDING below the northern tomb, mud-brick columns under a thin white gypsum skin (Sami p. 218, read again 28 Dec 2026: not the tomb's own front); the southern tomb's door leaves with bands, bosses and a lock (pp. 255-257);
 the straight joint in the terrace's southern wall (Tajvidi pp. 56-63); a two-leaved gate and a road at the terrace's northern end (pp. 31 f.); hatches in the northern fortification's walls (Sami pp. 209-213); the guards' flasks, tub and basin (pp. 250-261); timber beams in pairs under every ceiling (Tajvidi pp. 178-184: only in building E);
 vaults inside narrow rooms (pp. 150-152: only in the mountain fort); kilns with blue pellets and bone pits (Matin pp. 10-18); houses under the terrace's northern foot (Nagel p. 178 n. 26).
 
