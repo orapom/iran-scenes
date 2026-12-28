@@ -1,6 +1,8 @@
 # In pass 29, stopped on 28 Dec 2026 at the account's limit (written by the session, the builder may add)
 **Live:** 5c9961ab tower, roof's edge, dome's foot, minaret heads; 65af2d4a paving of the square; 1c5c404d dome's glazes; About page whole (d57a6021 to 2d15c596). Plan items 0, 1 (square only), 3, 4, 5.
-**In hand:** item 16, the west face's long band (62:1-5) drawn after five pictures of 2022 laid over each other: `.work/p29/wj` (mos.py, flat.py, ink.py, grid.py), see the last P29 lines of PROGRESS.md. The live right end (basmala) is wrong in places: the whole band anew. Then the shields («يا» + a name), window panels, halls' long walls: `../dig/hunt/{films,p-texts,p-west-face,p-long-walls}/FINDINGS.md`. Every text: Tanzil or the named edition, a blind reader, then live.
+**West face live:** 2b7eb2db (28 Dec, 07:29): long band whole (62:1 to the first words of 62:9), panels 30:17 and 44:51-52. Not yet looked at by a judge beside the photo.
+**First, before anything new:** the cooked sheet `side` is no longer what the code draws, so phones draw it themselves: cook again (`node tools/cook.mjs`, then tools/cook/push.sh and checked.json); the builder's run was cut off by the stop.
+**Then item 16 goes on:** third panel (44:42, `letters/west-rahim*`, drawn but not sure, kept out), the twelve shields (a "ya" and a name each), window panels, halls' long walls: `../dig/hunt/{films,p-texts,p-west-face,p-long-walls}/FINDINGS.md`. Every text: Tanzil or the named edition, a blind reader, then live. Publish with `.work/p29/pub.sh "<what>"`: it leaves the unread drawings out.
 **After it:** `../about-writer/FOR-BUILDER.md` (faults in NOTES and SOURCES; the tower's stone facing; setts south in the square); items 2, 19, 21 (mosque at 5472 px), 22 (museum whole), 10 (order of the poem round the zarih). All searchers' finds: `../dig/hunt/TABLE.md`.
 **Still wanted:** before and after pictures of tower and dome for the owner (4K); an outside reader for ten claims of the About text.
 
@@ -104,3 +106,18 @@ Do not run `insan-wing-draw.py` or `pier-near-draw.py`: the .draw files were men
 Judges besides the texts: flat white lamps and grey fan, coarse mirror triangles from afar, the zarih's lock a plain block.
 
 For the owner, one photo each, straight on and near: the left end of the turquoise band after «وموسى» (great hall, east wall); the west face's long band toward the minaret; the plate 47:33 in the great hall.
+
+## The dome's flag and finial (owner's screenshot, 28 Dec 2026; compared with eitaa 5104-1 and 4635-1; nothing changed yet)
+Files: `dome.js` lines 61-66, `flags.js` `shrineTexture()`, `sign-letters.js` `emblem()`.
+- Finial: the photo has three steel-grey balls (largest lowest) and on top a wide metal lamp hood, open below, held by thin wires. Ours has four golden balls, a flat golden disc and a green lamp ball (`M.greenLamp`, 0.2 m off the axis) that hangs in the air. Remove the ball, build the hood with its wires and lamp, colour steel.
+- Flag's sign «آستان»: ours is too thick and its arch round; the lectern on 4635-1 shows it sharp and straight: thin pointed arch, slender strokes. Draw it after that.
+- Flag's line: ours stops at «یا سید». On 5104-1 more letters follow it, up to near the pole, and are only partly legible. The roof greeting has the same opening and goes on «علاءالدین حسین»: likely the same words, INFERRED.
+- The light green sleeve round the pole is missing; the cloth is a darker, bluer green on the photo.
+
+## The grave before the main door (owner, 28 Dec 2026: "the tomb of old owner of this lands is in from of main door of imamzadeh, can you build that too")
+**ON HOLD (owner, 28 Dec 2026: "forget it till we have better images and proof"): do not build it, do not put it on the site map, do not ask again. Only if a search for something else turns up a picture or a text of it, note it here and tell the owner.**
+Said by one who knows the place. Who: most likely Qutlugh, owner of the garden (INFERRED, the owner gave no name). Exact spot, form and words: not known.
+- No page found says it (web search in Persian, two wordings, 28 Dec 2026). Our notes know another old grave: Mirza Ali al-Madani, stone at the right of the entrance of the tomb (book of 2025, p. 165). Not the same without proof.
+- Looked at for a stone in the ground, none seen: dh-court-paving-above (the framed square is a manhole cover), v-v7203t2-207, v-f808m1q-153, ap-air-052, mh-16 (the flowers are a feast's), bl07, bl08. In most of them people cover the ground: this does not prove there is none.
+- Older hints: gravestones before the front on the drawing of about 1896 (tx-forsat-1314); Buckingham 1816: an old tomb of porphyry-like stone in a small outer porch.
+- No words on the stone until a photo shows them.

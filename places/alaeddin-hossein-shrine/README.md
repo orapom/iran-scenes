@@ -125,7 +125,7 @@ white); they belong to the building, so they stay. Inside, the lamps burn day an
 - The band on the halls' south face beside the east side carries 76:1-11 by deduction (NOTES.md): on the photo its words lie in glare.
 - Grade D outside: the halls' north and west walls, the mosque's east wall, three outer walls of the seminary, the building east of the mosque.
 - Ornament, not letters, because no photo shows them legibly: nine of the 42 names in the front's strips, three of its long panels, the shields of the side faces,
-  the middle of the west band, the halls' long bands and small panels, the jambs of the side iwans, the friezes inside, four of the enamels of the zarih's doors, eight of the twelve names in its flowers, the third of its gilt verses, its east side.
+  the halls' long bands and small panels, the jambs of the side iwans, the friezes inside, four of the enamels of the zarih's doors, the third of its gilt verses, its east side.
 - Left as plain tile, because not read: the middle of the seminary's corner panel and its eight olive fields, the fourfold name over the window of the dome's base; the short word over the seminary's corner arch is left out.
 - Library and museum: the shrine's film puts the museum "on the upper floor beside the library"; here both lie on a floor 1.9 m up, as the stair of mh-16 leads. Unsettled.
 - The square mixes the years 2017-2025 (NOTES.md, 67). The street gate's line is by the satellite picture, a metre or two unsure; on a tall phone screen it is left out of the opening view, which is taken from

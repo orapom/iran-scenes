@@ -177,7 +177,7 @@ The observatory: see "Over the roofs".
 
 ## Court
 The court: pale honey travertine in slabs, polished (bl05). The square: slabs in courses 0.4-0.5 m deep, 0.5-1.15 m long (C: against shoes and the 0.8 m manhole cover in mhr-39 and mhr-48; corrected in pass 6, before: up to 2.4 m), buff with muted grey and pink ones, close joints, paler diagonal strips (bl07, nd22, bl08). Two white entrance cabins with a canopy between them (bl07): a low gable, ridge along the way in; the women's door left with a slanting grille and the sign over it, the men's open doorway right; windows behind diagonal bars; printed panels on stands, their wording not legible except in part and changed from photo to photo, so plain bands stand for it (bl07, bl08, nd22). Heights and depths of the roofs are estimates (D).
-Clock tower: smooth, nearly white render without joints (bl07, nd17, mh-16). The arches are closed by green screens pierced with round openings, about four and a half across an arch (c2017-3). Frames of twelve-pointed star tile and of white hexagon tile by turns, edged in yellow brick, and a turquoise strip under the clock: on the **south face only** (c2017-3, bl07). The north and east faces are plain: the same arches with a thin brick edge, eight rose dentils under the clock (mh-01, mh-16, ap-tower). The west face is on no photo: taken as plain (D); the brown room on top has level boards between corner and middle posts and leans outward (nd17, bl07).
+Clock tower: faced with large slabs of pale, streaked, pitted stone, courses about 0.5 to 0.9 m high, brown stains at some joints (eitaa-3164-1; "white stones" also in iqna 2011); the far photos (bl07, nd17, mh-16) are too small for the joints, so earlier passes called it render. The arches are closed by green screens pierced with round openings, about four and a half across an arch (c2017-3). Frames of twelve-pointed star tile and of white hexagon tile by turns, edged in yellow brick, and a turquoise strip under the clock: on the **south face only** (c2017-3, bl07). The north and east faces are plain: the same arches with a thin brick edge, eight rose dentils under the clock (mh-01, mh-16, ap-tower). The west face is on no photo: taken as plain (D); the brown room on top has level boards between corner and middle posts and leans outward (nd17, bl07).
 
 Strings of lamps over the court, in 2025: about twelve lines from the front's eave southward, a bulb every metre or so (mh-01, mh-05, mh-16, bl09; by night bl02, nd15); older photos (bl07, c2017-1) have none; the height and place of their south ends D.
 
@@ -358,7 +358,7 @@ narrower and a few stand up to 0.13 m from their place. All other texts are stil
 | Great iwan's porch, permission to enter | whole: heading «اذن دخول ... حرم مطهر», thirteen lines (`letters/frames/texts.mjs`, i1 to i13) | printed naskh, there too | 1.0 x 1.73 m | os0571 (dh-permission-frame): left of the pointed door in the inner bay east of the iwan; bl09 shows a frame in the west bay as well, not legible, not built | the name of God stands in red on the original, ours is all dark; the tiny lines between are not read: a grey thread; the sun's small round text too |
 | Side iwan (east), panel over the door | «السلام علیک یا سید علاءالدین حسین ابن موسی کاظم علیه السلام» | nastaliq, ochre on navy, one line; **drawn stroke by stroke after the original** (`letters/salam-door.draw`), read back blind: every word and dot (`reviews/2026-12-24-pass21-read-back.md`) | 3.5 x 0.35 m | eitaa-4996-1 (near, whole), side-iwan-panel | the first letters lie under a blur on the photo; a long fatha with a small hook over «سید», «ابن» and «علیه» drawn as it stands; the west one is on 336-1 only in part: empty |
 Not read, so plain ornament: six names of the front's strips, three of its four long panels and the discs of its outer columns; the shields in the corners of the side faces; inside, the frieze under the dome, the bands of the south hall's south wall, the great iwan's band, the framed prayers.
-Reported but not seen: a verse with the date over the main door («... سال تاریخش بجو از خیر باقی والسلام»); on the dome, sura 76 by one source and sura 73 by another: neither is legible on any photo found, so nothing is written there.
+Reported but not seen: a verse with the date over the main door («... سال تاریخش بجو از خیر باقی والسلام»); sura 76 round the drum INSIDE, large thuluth on tile, by the city's guide; sura 73 on the dome by soltansafar.com (perhaps an older dome, or a mistake): our pictures show no writing on the present dome.
 Searches of 23 Dec 2026 for closer pictures of the texts, the west face, the minarets' bands and the north hall (Persian, the shrine's name with كتيبه، مناره، گنبد، سوره قدر، زلزال، خوشنويس; شبستان جديد, شبستان شمالي, نماز, گزارش تصويري): nothing that was not here already. Originals of bl06, bl12, bl16, bl17, bl18, bl20, c2015-minaret, c2017-1, c2017-4, mh-04 fetched again at full size and straightened.
 
 ## Best photos of the texts
@@ -471,7 +471,7 @@ The owner asked for these by name and has no picture either; built soberly, name
 - the dome's inside and the walls decorated with flowers, square writing worked in among them; many windows of coloured glass, much of it broken;
 - a small outer porch with an old tomb of the porphyry-like stone; before the door a rude stone lion on a wrestler's grave; many pilgrims.
 
-So in 1816 there was **no mirror work** on its walls (he names none; our inference), and it had coloured windows: the mirror is later (1309 solar by one source).
+So in 1816 there was **no mirror work** on its walls (he names none; our inference), and it had coloured windows: the mirror is later (1309 by three sources, only tasnim calling it solar; a half-verse in the city's guide sums to 1325, lunar if so: 1907/08; open).
 **Seen by the artist, about 1314 AH / 1896** (tx-forsat-1314): the front already had two storeys of arches in tall bays with pilasters and a stone foot; the dome was
 pear-shaped on a tall drum with small arches; **no minarets**; lower arcades on both sides of the court, trees, gravestones before the front. The minarets are therefore younger (our inference).
 **Reported by others** (article on Balakaft, note 7): Shadd al-Izar and Hazar Mazar tell of a garden of an emir called Qutlugh, a light seen there and a dome he had built;
@@ -540,7 +540,7 @@ Read on dh-porch-tile, dh-porch-night, dh-permission-frame, dh-front-low, dh-lat
 - 1280 AH: earthquake; the dome was rebuilt afterwards.
 - 1329 or 1330 solar (1950-51): the old dome taken down; 1331 solar (1952): the present dome on an iron frame.
 - The English article's "1330, 1338 and 1345 AH" are solar years (1951, 1959, 1966): the Persian article gives 1338
-  and 1345 as solar. One source puts the inner mirror work at 1309 (solar, 1930).
+  and 1345 as solar. Tasnim puts the inner mirror work at 1309 solar (1930); iqna and the film's caption give 1309 without a calendar; the half-verse in the city's guide sums to 1325 (AH, 1907/08). Not settled.
 - Unsure: who built first and when (Atabeg age by some, about 800 AH by others). «The minarets were replaced» after 1979 (one source).
 - One article's mosque in the court's south-east corner is another's tomb of a different sayyid: sources disagree.
 
@@ -916,6 +916,12 @@ The ground of nd22 (dry, dull) and bl07 (wet) laid flat through their solved cam
 | P29-17 | Ledge between niches and bulb, from below | yellow and dark cord, turquoise, chequer of white and dark, turquoise, twisted white and dark cord, a thick turquoise roll | B | c2015-dome |
 | P29-18 | Band of hooked lozenges | long mustard lozenge with a turquoise arm to each side, small turquoise one between, white and dark steps round both, mustard points at both edges | B | c2015-dome |
 | P29-19 | Cornice under the ledge | below, yellow panels with pointed heads and narrower dark ones between; above, two yellow facets to each yellow panel, folded in over it and out over the dark one, plaster kites on the outer folds, grey-green edges, a yellow and dark cord underneath. 112 units round: about 6.7 to 7 to each of the band's 16 repeats, inferred from widths, not counted all round | B (shape), C (number) | c2015-dome |
+
+### The west face after the near pictures of 2022 (pass 29)
+Three blind readings of the long band, two of the panels; in the last one 16 of 42 words in the close-set pieces were not certain to the reader, none read as another word. The third small panel (beside the halls) bears 44:42 on 52451237391; our drawing of it is not sure enough and stays out.
+
+| # | Fact | Value | Grade | Source |
+|---|---|---|---|---|
 | P29-20 | West face, long band, whole text | nothing is plain ground there: the band runs basmala, 62:1 to 62:9 (first four words) in one piece. This replaces the 5.3 m «plain» of P25-20 | B | hel2022: 52450714412, 52451505729, 52451507124, 52451231271 |
 | P29-21 | West face, tip of the band and flower panel at the minaret | on the pictures the lobed tip stands at about 0.76 of the minaret bay's width (z about 10.3) and the flower panel ends at about z 11.3; in the scene 9.86 and 10.45: the bay beside the minaret is squeezed there. Open, to be mended | C | 52451505729, 52450714412 |
 | P29-22 | West face, small panels | tiles of 15 cm give a field 0.31 m high; at the minaret 0.80 m long, next bay 1.29 m | B | the pictures named above |

@@ -7,6 +7,21 @@ PLAN.md, PARTS.md, CHANGELOG.md, briefs/PROGRESS.md here and the review named in
 Patterns: src/scenes/imam-ali-shrine* (a whole shrine from src/lib/shrine, with its site map), nasir-al-mulk*
 (a Shiraz building), persepolis-site (parts registry).
 
+## 28 DEC 2026, FROM 22:30: PASS 29 GOES ON, WITH A SMALL SHARED ALLOWANCE (read this first)
+The owner has named this scene again: "start kazerun bazar and seyed alladin and and bishapour when claude-work reset, up to 20 percent of claude work". Three scenes and two searches share these 20 %.
+**The switch:** `~/p/iran-scenes-work/CW-ROOM`. Look at it and at the end of PROGRESS.md before every step. SOON in it: publish what is proved, HANDOVER.md, nothing new, end. Gone: you have 5 minutes to save, then you are ended. Never write or remove that file. Never use the main account.
+**So work in small steps:** one part, proved, published, ticked in the plan; HANDOVER.md up to date after each. Judges only for a real step, bare, with `~/p/iran-scenes-work/judge.sh`, and only while CW-ROOM says OPEN.
+**New rules since the stop (CLAUDE.md, read them whole):** "The change log says why, in detail" (Why, Changed, Tried and dropped, Sources, Checked, Reviewed by, Left; the publish refuses without them; no reason made up afterwards); the About pages stand one a language, `check-about.mjs` stops a publish with a fault: a part you change gets its About text changed in the same publish.
+**Order tonight:**
+1. `../about-reader/RESULT.md` (an outside reader's verdict on ten claims): mend in about.js what does not hold. No file or not complete: go on, look again later.
+2. HANDOVER.md, top: cook the sheet `side` again, phones draw it themselves now.
+3. A judge of the west face's new band beside the photo, then the rest of item 16.
+4. HANDOVER.md, last sections: the dome's flag and finial (the green ball without a pole, three grey balls and the wide lamp hood, the slender sign, the sleeve). The greeting's hidden end is NOT written from a guess: search once more for a picture that shows it; if none, let the cloth's fold hide the place.
+   The grave before the main door is on hold by the owner's word: not built, not on the map, not asked about.
+5. `../about-writer/FOR-BUILDER.md`: the tower's stone facing, the setts in the square, the tomb's arms 4.5 m wide (ours 4.0), missing rows in SOURCES.md. Then items 2, 19, 21, 22, 10.
+With every publish: searches that have finished since (`../dig/hunt/hunt.log`, "done") get their rows into SOURCES.md with `python3 -I ../dig/hunt/to-sources.py <names>`, then `node tools/check-sources.mjs alaeddin-hossein-shrine`, and no row without an address.
+No questions to the owner tonight: what is open goes into HANDOVER.md.
+
 ## FROM PASS 29: ONE ORDERED PLAN (27 Dec 2026)
 The owner has chosen this scene to be built until it is really finished. Work through `briefs/2026-12-27-plan-from-pass-29.md` from the top; it goes before the order of work in the sections below, which stay valid as rules and as sources of detail.
 First read the owner's phone figures it names (item 25), then finish item 0. FIRST STEP of the next section is live (b60af0b4, a23b4a5d): only what the phone figures still show is left of it.

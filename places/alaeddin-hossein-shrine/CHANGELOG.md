@@ -2,6 +2,18 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-28 22:55: pass 29, the About text after its outside reader
+- **Why:** an independent reader opened the sources of ten claims of the About page taken at random (28 Dec 2026): five hold, five hold in part, one of them with a plain error of fact (a photo of 29 March 2026 dated to 1404, it is 1405). The page also still said that 5.3 m of the west band are plain, though they are drawn since 2b7eb2db. The About writer had besides listed faults in our notes and source rows.
+- **Changed** (text only, nothing in the scene):
+  - `about.js`: the Persian years of the two west wall photos; the western long wall is now called inferred; the standing boards were legible in part, not "not legible"; the front's panels: only their Quran verses were compared with Tanzil, and that is a document, not a photo; the clock's photo is dated by its post; three of the tent's four sheets, not "the banners". The west face's writing told as it stands now, with the panel still missing.
+  - `NOTES.md`: the clock tower is faced with stone slabs, not render; the mirror work's year 1309 is open (solar by one source only, 1325 lunar by a half-verse); sura 76 is reported inside the drum; the west face's rows of pass 29 have a heading of their own.
+  - `SOURCES.md`: two addresses put right (the city's guide, the Quran news agency); six pictures of the west face of 2022 have rows of their own.
+- **Tried and dropped:** nothing else tried.
+- **Sources:** 6 new rows (hel-52451232011, -52451505729, -52450714412, -52450716077, -52451237391, -52451237926), known as a series before; two addresses mended; no new search.
+- **Checked:** check-about finds no fault; the six pictures were opened again. The claims mended were not read again by the outside reader.
+- **Reviewed by:** the outside reader's result, ten claims (kept beside the working folder)
+- **Left:** source rows without an address (dh-mirror-near, three of the pier halls' pictures, some of the news agency's), told by the About writer; the other claims have had no second reader.
+
 ## 2026-12-28: pass 29, the west face's writing: the long band whole, two of the three small panels
 - **Changed:** the long band under the eave of the west face is now one drawing of 17.8 m, basmala and sura 62 from its beginning to the first words of verse 9, traced after near pictures of 2022. Before, 5.3 m in the middle were plain and the piece beside the minaret stood wrong in places. Its north end has the lobed rim of the original.
 - **New:** the small panels over the lower bays: 30:17 beside the minaret, 44:51-52 in the next bay, each with its own gold rim.

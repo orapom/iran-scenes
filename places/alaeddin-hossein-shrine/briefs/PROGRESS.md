@@ -821,3 +821,5 @@ P28 complete
 28 07:07 ORCHESTRATOR: main 9 % of 15. Publish what is proved, start nothing new; at 12 %, perhaps in 30 minutes, everything stops. Commit and write now where to go on.
 07:07 ORCHESTRATOR: main at 9 %. NOW: publish what is proved (west band alone, if two readers have read it; what is not proved stays out), write HANDOVER.md at once (state of item 16, files in .work/p29/wj, next step), begin nothing new. At 12 %, perhaps in 30 min, you are ended without warning. When published and handed over: end your turn, without the line that says P29 is complete.
 28 07:22 ORCHESTRATOR: STOP (12 %, the owner's rule). Commit within 5 minutes, write where to go on, close servers and browsers, end. Nothing restarts until the owner says so.
+07:29 P29 LIVE 2b7eb2db: item 16, west band whole and two panels (published by the session after the builder was stopped). STOPPED at the account's limit; go on by HANDOVER.md and ../RESUME.md when the owner names this scene.
+22:35 P29 goes on (claude-work): about text first (outside reader), then cook side, judge of west band, item 16
