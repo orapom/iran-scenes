@@ -39,7 +39,7 @@ northern one; its line runs on to a pale opening at the wall, u -32.5, v 68..77.
 The main avenue's lit strip lies along the north-western half of the paving as built: the crowns' shadows fall to the north-west in this picture.
 **Playground:** the rubber's upper edge falls from v 15.75 (u -117) to 15.0 (u -100), 2.7 degrees; its lower edge from 26.1 to 24.75, 4.6 degrees: 3.5 taken (± 1). **Beds:** inner and outer edge at 19 angles about the pool: 7.05 and 9.8 m on average, 6.4 to 8.0 and 9.4 to 10.1, as if the middle lay 0.6 m to the
 south-west: within the picture's own error, so the arc is drawn about the pool (± 0.5). South-east of the pool crowns hide the beds: the far one follows the northern one by symmetry (D), the near one stays where commons-28 shows its kerb, about 10 m out (C).
-**Streets:** the asphalt of Bagh-e Nazar street lies at u 92 to 100 from v 20 to 95 (B): OpenStreetMap's line comes 4 m too near at the east corner. North Hafez street beside the garden runs (113.8, -81.8), (118.6, -60), (125.6, -21) in the scene's x and z (B): OpenStreetMap has it 10 to 12 m farther in, across the garden's own corner. Both are
+**Streets:** the surface of Bagh-e Nazar street (stone paving since 2018, see the claims of 28 Dec 2026; asphalt in the scene) lies at u 92 to 100 from v 20 to 95 (B): OpenStreetMap's line comes 4 m too near at the east corner. North Hafez street beside the garden runs (113.8, -81.8), (118.6, -60), (125.6, -21) in the scene's x and z (B): OpenStreetMap has it 10 to 12 m farther in, across the garden's own corner. Both are
 moved in `streets.js`; the garden's edge was right, the street was wrong. Between the kerb and the asphalt lies a dusty pavement with trees.
 
 ## The south-east side and the south corner, measured (23 Dec 2026, B: aerial at 30 px to the metre; u, v)
@@ -371,7 +371,7 @@ hill and the bank from -6.7 to -4.5, with dark hollows in the slope above it; a 
 
 ## The relief on the black panel (C, shapur-4 laid flat)
 Traced again at 480 px to the metre (the original file has 3024 px): 38 % of the field is covered, the figures stand 1.5 to 1.9 m high. What was new: the groom wears a cloak and a belted, pleated tunic; the rider's far hand holds the reins, the near one lies at the belt; the kneeling one has sash ends and a sheath; the bearded one lays his bare arm on
-that one's shoulder; the third wears a peaked cap and a cloak gathered on the breast, a sword hanging straight. The depth, 5 to 8 cm, is the brief's; the photos only show that edges cast shadows.
+that one's shoulder; the third wears a peaked cap and a cloak gathered on the breast, a sword hanging straight. The depth, 5 to 8 cm, is the brief's; not proved: in shapur-4 the sun stands behind the wall, so the dark edges may be paint. A side view is needed.
 
 **Width (23 Dec 2026):** on the photo the group begins 11 % of the black field's width from its left edge and ends 5 % from its right, at the feet: 84 % (a review had judged about 90). As first traced it filled 79 %; stretched by a twentieth. Tones, 10th / 50th / 90th hundredth of the figures' brightness: photo 12 / 49 / 119, first version 1 / 83 / 126: so most of
 the stone is dark brown and only the backs of folds are pale. Depth 2 cm at the rims to 8 cm on bodies: D.
@@ -380,7 +380,7 @@ the stone is dark brown and only the backs of folds are pale. Depth 2 cm at the 
 Figures fill about 85 % of the black field's height. From the left: a man at the horse's flank in a knee-long tunic, his arm laid on it; a rider with a great ribbed globe on his crown, pleated ribbons
 streaming behind him, one arm bent, one to the reins; the horse's neck, bowed head and forelegs, one lifted; a man bending or kneeling before it with both arms held out; behind him a bearded man in a
 tall hat; at the right a man with a pointed crown and a raised open hand, a cloak over his shoulders; above the horse a winged figure with a ring; rocks along the foot.
-Faces, dress in small and what the tree hides at the right edge cannot be made out. Whom it shows is not known from any source read.
+Faces, dress in small and what the tree hides at the right edge cannot be made out. Whom it shows: no source says it of the panel, but side by side it copies the middle scene of Bishapur's relief II (28 Dec 2026, table of claims below).
 
 ## The statue, read again (23 Dec 2026; C, shapur-2 at 3024 px)
 1009 px = 1 m, soles at y 3120, middle at x 1448. Globe 0.32 m across, its middle at 2.42 m, fluted only low down, an iron ring on top; crown band 2.19 to 2.26 m, 0.25 m wide, four stepped battlements leaning out, their tips 0.37 m apart, chipped; the head stands 3 cm to the onlooker's left; eyes at 2.147 m, 0.10 m apart,
@@ -557,6 +557,24 @@ Addresses in SOURCES.md, "Search of 28 Dec 2026". Grade: documented / measured b
 | 1836: a separate kiosk in the garden nearly in ruins; the walk raised, of pebbles in mortar | documented, very likely this garden (searcher) | Ainsworth: SOURCES.md | the 1891 print shows an earth path before the house |
 | The deep pool was made by the governor who built the cistern, 1892-93 | disputed (searcher) | Mazlumzadeh, 1381 SH | Behruzi (1354 SH) calls it ancient, cause unknown. In our state of 1891 it is therefore a guess |
 | The cistern lay to the right of the old wooden gate, with rooms for pilgrims' families on top | documented (searcher) | Mazlumzadeh 1381 SH; the governor's memoir p. 172, as cited elsewhere | no picture; the poem slab's place is unknown |
+| Early 1876: the orange trees of the largest garden stood loaded with ripe sour fruit in winter; one central path; a ruined tank in the centre | documented for that garden, likely this one (passage read by the session) | Arnold, Through Persia by Caravan (1877), pp. 394-396 | garden not named |
+| Storeys of planting: palms above oranges, pomegranate below and between, roses, jasmine, side walks of grass | documented for a garden of Kazerun, likely this one (searcher) | Mounsey (1872), p. 240 | his two or three acres are far too few |
+| Poplars and cypresses rose over two walled groves at the town, June 1854 | documented for the town (searcher) | Petermann, Reisen im Orient, vol. 2, p. 164 | that one of them is this garden is not said |
+| Fields of 1891 near the town: wheat, barley, poppy, cotton, mostly sown for rain; farther out stony grazing and thorn bush | documented for the plain (searcher) | Forsat; Hauptverkehrswege Persiens (1890), p. 93; Curzon, vol. 2, pp. 205-207 | how near to this garden's wall: not said |
+| Muleteers on this road in 1884: round felt skull cap, light blue coat, dark blue trousers, white shoes | documented, one march from Kazerun (passage read by the session) | Pyne's journal, 4 May 1884 | - |
+| A gardener of Shiraz, 1891: low domed felt cap, side locks behind the ears, dark crossed coat, white shirt | documented for Shiraz (picture seen) | KITLV 81857 | not this garden |
+| A painting said to be of 1862 shows this garden as a long pale wall with one taller house | guess (picture seen, small) | Telegram old_kazerun 202 | only the channel says so, and only as a likelihood; not to be built from |
+| The mountain behind the mansion is Kuh-e Qebleh to the townspeople, Kuh-e Mast on newer maps, Sarbulist on the map of 1962; the one opposite is Kuh-e Davan | documented (searcher) | Telegram kazeroongeo1 1013, 3468; GeoNames 137133; the maps in SOURCES.md | - |
+| Skyline from the star pool: north-east wall highest 7.4 degrees at bearing 35, 5.0 at 0, 5.3 at 90; under 0.5 between 125 and 145; 0.5 to 1 between 315 and 335 | computed (searcher) | Copernicus DEM 30 m | trees and houses left out |
+| The black panel by the statue's pool copies the middle scene of Bishapur's relief II: Shapur I on horseback, a kneeling and a standing Roman, two courtiers, winged boy | inferred from the pictures side by side (seen) | Livius, relief 2, CC0; shapur-4 | no text says it; names of the Romans are Livius's |
+| The wall behind the statue: a printed banner of Bishapur photographs in May 2016 | documented (text read, pictures seen) | Telegram kazeroongeo1 2822-2825 | - |
+| The painting on that wall came after it: half done in a film uploaded on 11 Dec 2021, complete by Sept 2024 | documented (stills seen) | aparat 3soV5; shapur-4 | the day of filming is not given. Older rows here that call the banner a painted wall (Kojaro; kazeroongeo1 2826) are wrong |
+| The street in front is paved in stone or blocks on concrete since 2018, not asphalt: **the scene's asphalt is a known error, not mended yet** | documented for the lane named after the garden (mayor's words read by the session; OpenStreetMap by the searcher) | kazerunnegah.ir 28917 | which length of it, shape and colour of the stones: not said |
+| At least seven tall date palms on lawn in the garden's "south corner", April 2019 | documented (picture seen; the place is the channel's word) | Telegram kazeroon_cultural 19 | notes above: one palm seen in 2024, bare earth in the south corner. To be checked on the satellite picture |
+| Bakraei, the garden's second citrus: broad low tree, rough yellow-orange fruit | documented for the kind, grown from seed of Kazerun, 1975 (page read, pictures seen) | UC Riverside, CRC 3776 | travel pages give Aegle marmelos: wrong by this record |
+| About 800 bitter oranges once, a few hundred left in 2022 | told (searcher) | Telegram kazeroon_cultural 1247 | no count behind it |
+| The library in the garden was probably closed by 2018: letter no building "library" | inferred (searcher) | kazeroonnema 7728 (2011); kazerunnegah.ir 26345 (2018) | no text tells of the closing |
+| Second line of the Environment House's board: probably «خانه فرهنگیاران پریشو» | inferred, not sure (searcher) | commons-55 | first line, blue board and history panel stay unread: never to be made up |
 
 **Sought in vain, 28 Dec 2026** (Persian and Western web, archives, journals, map collections): a picture or plan of the old mansion's rooms, sides or back (a description of 1820 was found, above); the cistern and its poem slab; an old town map; an endowment deed; a sharper copy of the later photo; an old aerial picture of the garden; the library building and tree counts of today. So the old mansion's sides and back stay **guesses**, and its inside rests on one description of 1820 and on related houses.
 
@@ -572,4 +590,9 @@ Addresses in SOURCES.md, "Search of 28 Dec 2026". Grade: documented / measured b
 | Mansion inside | done (archive's full-text search failed: to be repeated) | 1884, 1836 | picture, plan |
 | Entrance house | done | Lumsden 1820, both houses | garden side, sizes |
 | Water, cistern | done | where the cistern lay; the deep pool's date disputed | picture, the poem's slab |
-| Planting; walls, gate, avenue; town and mountains; plaza of today; service buildings and playground; statue pool and today's texts | not started | - | - |
+| Planting and land behind | done (the archive's full-text search failed for several words) | ripe sour oranges in winter 1876; poplar and cypress in walled groves; crops | spacing, trunk sizes, a picture of the land behind before 1940 |
+| Walls, gate, avenue, people, animals | done (the same) | dress with colours, 1884; the sister prints of 1891 | a sure picture of the garden's own wall or gate |
+| Town and mountains | done | skyline for every degree; names of both mountains | the neighbours in 1891, an old town plan |
+| Plaza of today | done | a film of 2021; palms in 2019; the look of the bakraei | tree count, plan, makers |
+| Service buildings, playground, streets | done | the front street is paved in stone since 2018 | rooms, playground close to, wall on the police side |
+| Statue pool, reliefs, boards | done | the relief's model; banner before the painting | blue board's words, history panel's text, makers, a side view of the panel |

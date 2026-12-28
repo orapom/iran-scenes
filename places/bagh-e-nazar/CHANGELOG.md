@@ -2,6 +2,13 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-28 (night): sources only, nothing built
+- **Why:** six parts of the garden had not been searched yet: planting; walls, gate and avenue; town and mountains; today's plaza; service buildings; statue pool and signs. All fifteen parts and fields have now had a search.
+- **Found:** what the black panel by the statue's pool copies (Bishapur, relief II); a printed banner hung on that wall before it was painted; dress of the muleteers with its colours (1884); oranges ripe on the trees in winter (1876); names of both mountains and the skyline for every degree; what the bakraei looks like. Claims with grade, source and what speaks against them in NOTES.md.
+- **Errors of ours found, not mended:** the street in front has been stone paving since 2018 (ours is asphalt); several tall palms stood on lawn in the south corner in 2019 (ours has bare earth); the panel's carved depth is not proved.
+- **Sources:** 61 new rows from six searchers, and 26 further rows on addresses already listed. The session read five of the texts and opened the pictures marked so; the rest is the searchers' reading and says so. Many full-text searches of the Internet Archive failed with server errors, so old books may hold more.
+- **Left:** as below (rounds 18 and 19); then the errors above. Not found: any picture of the old mansion's rooms, sides or back, or of the garden's own wall and gate; the words of the blue board and the history panel.
+
 ## 2026-12-28: sources only, nothing built
 - **Found:** a description of 1820 of both garden houses, the mansion's inside included (Lumsden, p. 81); notes on the water and the cistern. Claims with grade and source in NOTES.md, with a table of what was searched and what was not.
 - **Sources:** 23 new rows (three searchers: mansion inside, entrance house, water); the passage of 1820 was read by the session, the rest is the searchers' reading and marked so.
