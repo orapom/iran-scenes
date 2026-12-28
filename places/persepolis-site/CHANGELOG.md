@@ -5,6 +5,14 @@ One entry per round of work, newest first. Add the entry in the same commit as t
 Commits are on `origin/main`; brief and log files are in `briefs/`, reviews in `reviews/`. Times are local, from the
 build logs.
 
+## 2026-12-29: new sources from the hunt, eighth join (lists only, the picture is unchanged)
+- **What:** the Treasury; the courts, Army Road and the Unfinished Gate; the Hall of a Hundred Columns; the Tachara. A table of claims for each.
+- **Why:** these four were built from plans and plates, while the excavation report's own text on them had been read only in part; judges had named blank walls, black jambs like plastic, walls like smooth pillows and doorways of one beige.
+- **Found wrong in ours:** the parasol stands over the king on the Tachara's northern doorways and belongs on the southern; the Tachara's western stair shows servants beside the text where delegations stand, and its bull is cut off; every southern jamb of the Hundred Columns repeats one set of fourteen peoples where there are twenty-eight in two sets; the blue ground behind that hall's doorways is contradicted by the study of 2024; the bench of the Treasury's hall 41 is too small (0.42 x 0.55 m for 0.90 x 0.67 m); two wide openings of the Hundred Columns' court are missing; new pale stone in the north-eastern doorway is missing.
+- **Found right:** one leaf in each of the Tachara's four doors; the Treasury's lower roof at 7.7 m; the eight wooden columns by two of the court's porch.
+- **Sources:** 36 new rows, 31 of them with new addresses, the others for new passages in sources already listed; each opened again (three pictures, one cut-out and one paper in kept copies; three museum pages answered only by their data); five closed doors added.
+- **Review:** none, no scene code touched. **Left:** the builders' list; the finds not checked; the About page, which was not touched and may still say some of this the old way; four parts not searched yet (Great Stairway's front, Gate of All Nations, the Apadana's hall and its reliefs).
+
 ## 2026-12-29: new sources from the hunt, seventh join (lists only, the picture is unchanged)
 - **What:** the unfinished tomb and its quarry; the avenue, the visitors' buildings, the guest house and the lamps; the mountain's rock behind the terrace; the later texts of the Tachara. A table of claims for each.
 - **Why:** these parts were drawn "after their like" or by rule: one ticket house beside the road, 17 equal lamps, rock bands of 17 m, chance joints and rounded cubes in the quarry, two Kufic texts of four.

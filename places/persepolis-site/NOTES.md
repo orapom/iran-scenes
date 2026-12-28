@@ -398,6 +398,59 @@ Table by a searcher, 28 Dec 2026; rows drawn at random were checked: robe of the
 | Lintel in new stone, low clay walls, two shelters | T | measured by us from photos | PLAN.md | - | years unknown |
 | Western rooms, perhaps the whole building, escaped the fire | A | documented for the west, "possible" for the rest | Report p. 122 (read) | - | not in our records |
 
+## The Tachara, read again (29 Dec 2026)
+Read and seen on 29 Dec 2026, eighth join (Report = Schmidt, OIP 68, 1953, pp. 221-229; rows in SOURCES.md, "From the source hunt").
+- **Parasol on the wrong doorway in ours.** The king walks under the parasol on the SOUTHERN doorway, leaving the hall (Report p. 226; Coste's key, pl. 113, b). On the two NORTHERN ones there is none: that attendant's hands are "at ease and crossed". `tachara-atlas.js` draws it over `kingIn`, which `tachara-plan.js` puts on the northern doorways.
+- **Western stair, front** (pp. 228 f.; picture of 11 June 2015): not servants in two rows beside the text, as in `tachara-stair.js`, but DELEGATIONS: eight panels framed with twelve-petalled rosettes, three registers each side of the text, an usher leading the first of three men by the hand, the other two with gifts; northern side Median ushers, southern Persian. North, middle: Cilicians? with skins and vessels; north, lowest: Sakas in pointed hats with a coat and rings; south, middle: Arachosians?; south, lowest: bareheaded men with vessels and two spears; the top ones only feet. Four more delegations climb over the triangles (the feet over lion and bull in the picture are theirs). Over the text the tail of a winged disk. The bull is WHOLE, its head turned back; ours is cut off behind the head.
+- **Western stair, flights:** servants in four files, perhaps 19 a side on the southern flight; four MORE before the lowest step of the northern; two guards on the southern newel. Only the servants in Median dress are beardless; figures stockier, rosettes smaller, animals' forelegs more bent than in the south. Merlons on the parapet. Today: honey crust on blue-grey stone, open joints between three slabs, timber treads on the steps, pale gravel at the foot.
+- **Was there a stair before Artaxerxes III?** The Report thinks so (the hero with the bull in the vestibule faces it); the first excavator dated the whole earlier.
+- **Southern stair** (pp. 224 f.): six files of 19, bearded and beardless in strict turn, and whole files in turn too: beardless Persians with bearded Medes on the western flight's front and northern face and the eastern flight's southern face; beardless Medes with bearded Persians on the other three. First and last a Persian. On the corner stone at each flight's foot a guard, on its return a stem of stacked blossoms with a palmette: missing in ours.
+- **Doors** (p. 222): four doorways only had a leaf: the hall's southern, its two northern, and the outer western one of the vestibule. The others stood open. **One leaf each:** Coste drew the cutting "for the collar of the post of a door with ONE leaf": a half-round channel up the jamb 22 cm wide, 9 cm deep, at the lintel a recess 40 cm wide with a slot over it. Which doorway: not said on the plate.
+- **Windows had shutters, "presumably of wood"; the niches covers too,** by hollows in the inner corners of their floors (p. 222). Add to ours.
+- **The kings' metal** (p. 226): tiara left rough with small tack holes, "probably" sheet gold; holes at neck, chest and wrists: necklace, bracelets; on the two northern doorways deep cuts under the chin: the BEARD was set in.
+- **Painted robe** (p. 226): scratched sketches on the king's robe in the north-WESTERN doorway: eastern jamb a file of walking lions along the hem between zigzag lines; western jamb encircled palmettes all over, border of two staggered rows of semicircles. "Undoubtedly" for the painter. Colours not told.
+- **Red floor** (p. 222): found by sounding only in "north-westerly rooms"; for hall and portico the Report infers it. The pigment study is in "More from the library".
+- **Columns** (p. 225): no shaft or capital found anywhere; wood "plausible", with a warning. The one square base with two steps lay loose in the eastern porch and "may have been brought here" from elsewhere; the type is taken from the king's tomb. PLAN.md calls the base "high": lower it to inferred.
+- **North** (pp. 227 f.): each side first had one room with four columns; the western was parted later by a mud-brick wall. North-eastern doorways: servants with bottle and towel, with censer and pail; room 15 had no door to 16.
+- **Roof edge:** the steps cut in the anta by Coste: from the top 20, 20, 20, 20, 23, 30, 37 cm, together 1.70 m, set back 3, 6, 9, 12, 17, 20 cm. Ours, after the Report's figure, has the same seven steps and 1.59 m: keep it. The square beam ends in the fifth step are his restoration.
+- **Coste's plan** (pl. 113): footings found then: eight in the hall, six in the portico; his sixteen for the hall is wrong (twelve, Report p. 226). A drain leads north from the axis.
+- **The polish:** the Report has the "exceptionally glossy" surface on the INSIDES of SOME niches and windows; ours spreads it over all dark stone. Pieces said to come from here, in museum light: warm dark brown to near black, satin with soft lights, thin pale and rusty veins, broken faces dull (New York 45.11.17; Copenhagen AEIN 1729); olive-brown and polished (New York 34.158); grey and matt, a man led by the hand, from a procession (39.133). No black mirror. That the two New York reliefs come from this palace is the museum's text as told by the searcher; its pages did not open to us, its open data say only Persepolis.
+- **Dated states:** 1840s-60s (western entrance leaning, guards nearly whole, feet broken; hero and monster with their feet in earth); COLOUR plates of 1927 before the digging (slope of earth up to the platform, frames brownish grey, fallen blocks in front); about 1968 (smooth dark front beside rough-picked backs, clean foot block, gravel to the sills). What stands now and not in 1927 was set up later.
+- **Searched without result, 29 Dec 2026** (by the searcher, about ten searches): colour of this palace's walls; anything of the wooden columns; furniture; the floor today from near; a list of what was set up again; paving of the southern court.
+
+#### Claims: the Tachara
+Table by a searcher, 29 Dec 2026; four rows drawn at random were checked and held (western stair, builders, shutters, door leaves). "Read" and "seen" mean by the searcher; "ours" is this project; the running scene was not looked at, only its records and files.
+
+| claim | state | grade | source | what contradicts it | wrong or missing in ours |
+|---|---|---|---|---|---|
+| Begun by Darius I, finished by Xerxes | A | documented | Report pp. 223 f. (read): their texts on door, antae, stair | - | - |
+| Called "tachara" in its texts | A, T | documented | Report p. 223 with n. 13 (read) | "hadish" is used of it too; not "winter palace" | say that both words stand on it |
+| Plan: portico, hall, side rooms, two northern apartments, 29.0 x 41.7 m | A, T | documented | Report pp. 222-228 (read), figs 90, 92 (PLAN.md) | north rebuilt from footings and marks; Coste pl. 113 (seen) draws it otherwise | - |
+| Hall with 12 columns, portico with 8 | A | documented | Report pp. 225 f. (read) | Coste pl. 113 (seen): 16 in the hall | - |
+| Wooden columns | A | inferred: no shaft or capital found | Report p. 225 (read): "plausible" | the report itself urges caution | thickness and height are not known |
+| Two-stepped square column bases | A, T | inferred by comparison with the king's tomb | Report p. 225, fig. 94 E (text read) | the one measured base "may have been brought here" | PLAN.md grades it "high": lower it |
+| Double-bull brackets | A | guess | tomb fronts, by comparison (PLAN.md) | no capital found | - |
+| Beams' bed at 5.93 m, stepped roof edge | A | documented (cuts in the antae) | Report p. 225, fig. 94 B; Coste, details (seen): seven steps, 1.70 m | the two differ by 11 cm | - |
+| Roof at 8.1 m, parapet with merlons on the roof | A | guess | PLAN.md, "low" | the cut ends at 7.52 m | - |
+| Mud-brick walls between stone frames | A | documented | Report p. 222 (read) | - | - |
+| Walls' plaster greenish grey | A | inferred by comparison | NOTES.md, walls' table | - | no find here; PLAN.md still says pale |
+| Red floor | A | documented for north-western rooms, inferred for the rest | Report p. 222 with n. 10 (read); pigments: study of 2022 (NOTES.md; not opened today) | - | floors "now mostly destroyed" |
+| Frames of dark grey stone, highly polished | A, T | documented for the insides of some niches and windows | Report p. 222 (read); museum pieces (seen, Finds): dark brown to black, satin | next row | gloss over ALL dark stone is ours; "like plastic" by the judges |
+| A thin whitish coat over the dark stone | A | documented on jambs and western stair (gypsum) | NOTES.md, "Carved stone", after the study of 2017 | whether meant to be seen is open | hard to square with bare black jambs: say so |
+| Four doorways had doors, one leaf each | A | documented | Report p. 222 (read); Coste, details (seen): channel for the post of a one-leaf door | which doorway he drew is not said | post, collar; channel in today's jambs |
+| Leaves with bronze and gold | A | guess | `hall-doors.js`; no find here | - | - |
+| Shutters in windows, covers in niches | A | documented by sockets and hollows; wood presumed | Report p. 222 (read) | - | not in our records: to add |
+| King on three doorways, with parasol only on the way out | A, T | documented | Report p. 226 (read) | - | `tachara-atlas.js` draws a parasol over the king of the NORTHERN doorways ("kingIn"): the report has none there |
+| The king's gold tiara, necklace, bracelets, inlaid beard | A | inferred from holes and cuts | Report p. 226 (read) | "probably" gold | holes and jewels left out (PLAN.md) |
+| Painted robe with lions or palmettes | A | documented as scratched sketches; colours unknown | Report p. 226 (read) | - | not in our records |
+| Hero against bull, monster, lion, cub; guards; servants | A, T | documented | Report pp. 225-228 (read) | - | - |
+| Southern stair: 2 x 9 guards, six files of 19 servants, winged disk with sphinxes | A, T | documented | Report pp. 224 f. (read) | - | corner guards and flower stems (PLAN.md) |
+| Western stair of Artaxerxes III | A, T | documented in part: he made "this ustashanam" | Report pp. 224, 228 (read) | a stair stood there earlier; first excavator dated it all earlier | say "finished or replaced" |
+| Western front: servants in two rows by the text | A, T | known to be wrong | - | Report p. 228 (read) and photograph of 2015 (seen): DELEGATIONS in three registers with ushers | to correct, with the bull's head |
+| Furniture, carpets, hangings, braziers, paved court | A | guess | `tachara-inside.js`, PLAN.md | - | - |
+| Later texts, Middle Persian to Qajar | T | documented | NOTES.md, "The later texts of the Tachara" | - | only one of AH 344 cut |
+| Shelter over the southern front, 33 x 3.4 m | T | measured by us from map and satellite | `tachara-shelter.js` | - | height +-0.5 m |
+
 ## The Hadish and Palaces G, H and D
 Read on 28 Dec 2026, fifth join (Report = Schmidt, OIP 68, 1953; rows in SOURCES.md, "From the source hunt"):
 - **Balcony, settled:** pieces of "the stone parapet of the balcony topped by crenelations" lay in the harem's debris (p. 244, fig. 98 B). The metal railing of Herzfeld 1929, p. 27, names no find: **no railing, ours is right.** Grooves at the balcony's edge led the rain onto the harem's roof, 2.40 m below it.
@@ -697,7 +750,7 @@ How the complete state is coloured, furnished and peopled, claim by claim (23 De
 | Traces of pigment "everywhere at the sculptures" of the Apadana's stairs | T | report p. 82 n. 90 | every carved figure painted |
 | The ground behind the figures of the Apadana's and the Tachara's stair fronts Egyptian blue, no stone to be seen | **P** (T until 24 Dec 2026) | Harvard, citing the monograph on the site's colour (pp. 109, 206), not read by us (docs/CLOSED-SOURCES.md); the thesis of 2010 (pp. 72 f., 109-115) knows only two weak traces for the Apadana and none for the Tachara | blue grounds there; the Hadish's and Tripylon's stairs alike by analogy (A) |
 | The report's authors did not know whether the ground was painted; an earlier excavator held the polished dark stone was meant to show | disagreement | report p. 82; Harvard | we follow the later laboratory study |
-| Ground of a doorway relief of the Hundred Columns: a blue powder, Egyptian blue by analysis | T | Blundell 1892, pp. 556 f. | all eight doorways of that hall blue (the other seven P); the Hadish's and the others' doorways stay bare |
+| Ground of a doorway relief of the Hundred Columns: a blue powder, Egyptian blue by analysis | T | Blundell 1892, pp. 556 f. | all eight doorways of that hall blue (the other seven P): **contradicted, to change** (29 Dec 2026: no paint on the ground by the study of 2024, see "The Hall of a Hundred Columns, read again"); the Hadish's and the others' doorways stay bare |
 | Throne legs: the fringe's rings blue and red, the newel blue, the ridges of the bell-shaped members red and blue by turns; niches of the southern wall red (hematite, one sample with cinnabar) | T | samples of 1975, thesis of 2010, pp. 119-124, 252-255 | so; how deep into the niche the red went, the yellow of foot and collar: A |
 | Wing feathers in rows blue, red, green from the top (one wing; the other blue, blue, green), the tips with a circle in another colour | T | the same | as they were already |
 | Cornice over the southern tomb's doorway: leaves green and blue by turns | T | thesis pp. 151-154 (seen 2008) | `tomb-door.js`; the northern tomb's stays bare |
@@ -761,6 +814,113 @@ Read by eye off photographs (SOURCES.md; no colour or outline copied into the sc
 - **Tachara** (tachara/cm/16): faces mostly washed warm, honey to orange-brown, in tongues down from the top edges; dark grey where the polish lasts; blocks differ, the wash does not run on over a joint.
 - **Hall of a Hundred Columns** (hundred/cm/17): pale buff and orange lintels beside grey-white and blue-grey jamb blocks, course by course; pale breaks at the edges.
 - **Hadish** (hadish/cm/18): dark blue-grey to greenish grey, narrow orange streaks, dark run-off; the wash strongest at edges and in cracks.
+
+## The courts, Army Road and the Unfinished Gate (29 Dec 2026)
+Read and seen on 29 Dec 2026, eighth join (Report = Schmidt, OIP 68, 1953; rows in SOURCES.md, "From the source hunt").
+- **Court of the Hundred Columns** (Report p. 130): only its walls were traced, its earth never cleared by that expedition. In the middle of the eastern side an open porch of 34.30 x 9.00 m, two rows of eight columns, floor of mud plaster, plain back wall with two stone sills of 1.70 m; north and south of it the wall is NICHED; south of the porch two rooms (2a, 2b) with unusually wide openings to the court, 3.05 m. In `hundred-plan.js` we found the two doors of 1.70 m but not the two of 3.05 m. Western wall straight, niched; the outer wall behind its narrow rooms stands back about 25 cm from the hall's western face. The open court's own surface is not described.
+- **No step** between the hall's portico and the court (p. 131).
+- **Unfinished Gate** (p. 130): known from stones on the surface and small tests. Two beasts at the SOUTHERN doorway, bulls or man-bulls; a northern doorway is assumed only. A plain piece of shaft on a partly finished base of torus and two steps; columns meant about as tall as the Apadana's; a leaf capital, a double bull. Open passages on BOTH sides of the gate: people went round it. No king is named; "Artaxerxes III, probably" is an encyclopaedia's view.
+- **The gate in 1840-41** (Coste, pl. 161, figures read off the plate): passage 4.70 m (ours 5.0); the eastern beast standing, blocks 1.20, 1.46, 1.05 and 1.55 m high over the earth; of the western one only two blocks in a row, 1.50 and 2.50 m; shaft 1.68 m thick; capital 2.68 m long and 40 cm more for the forelegs; drums lying in a row on both sides of the standing one. **In the 1930s the same** (Report pl. 90): so the western beast that stands to its head today was set up again after 1939; who and when: not found. That a longer shaft once stood and fell is our reading of the row of drums.
+- **The capital was carved ready** before it was lifted, collar, curls and eye finished, while beasts and shaft were still rough (photograph of 1933; Coste). As built it lies finished beside the gate.
+- **Order of work,** second hand (a travel page telling a paper of 2012 that we have not read): blocks set after a first dressing and finished in place, from the top down; marks on some column pieces.
+- **The gate today:** five courses; the western head one smooth-necked block leaning out; paler smooth mends as a band over and under its breast block and an L-shaped patch in the eastern jamb; in April 2019 green grass round the feet, gravel only on the way, a thin rope on posts; in October 2016 dry gravel all round. Two bases with torus and square steps north of it; the double bull stood free in March 2009, behind glass in October 2016.
+- **Army Road:** between niched walls, dug after 1939 (Report p. 130). 92 m long and 9.70 m wide by a thesis on the Italian restorers, "nearly 10 m" by the travel page; 9.4 m in PLAN.md: 9.4 to 9.7 is right, the satellite's 8.2 m too small.
+- **Water:** the Antiquity Service's plan shows an "apparently open" channel from north-north-west to south-south-east below the Gate's tank, joined by a branch across part of the court between Gate and Apadana (Report, on the tank). In the court SOUTH of the Apadana the runnels are cut in the living rock, 10-35 cm wide, up to 18 cm deep, rough: already in "The drains".
+- **Before the digging** (pl. 90 A, C): gently rolling earth with short dry grass, two or three pale footpaths, no gravel, no road walls.
+- **Gravel** was spread by the site's keepers against mud and for the visitors in winter; rain stands "in the courts, inside the palaces and in the streets" for want of slope (news of 2011). When it was laid: not told; none in the 1930s.
+- **Griffin capitals:** two, dug in 1952-55 in two parts of the building north of the road (news page; agrees with the digger). The one by the road is honey-coloured and smooth, one beak open with the tongue, upright ears, short toothed mane, one foot broken, a flaked patch on the flank (22 April 2019): not black.
+- **Searched without result, 29 Dec 2026** (by the searcher, Persian and English): floor of the northern and eastern courts and of the road; who raised the western beast; heights of the walls; trees, altars or stands; any dig or survey of the north-western quarter newer than the 1950s; ground pictures later than April 2019.
+
+#### Claims: courts, Army Road, Unfinished Gate, north-western quarter
+Table by a searcher, 29 Dec 2026; four rows drawn at random were checked and held (channel, postern, capital beside the gate, niched walls). "Read" and "seen" mean by the searcher; "ours" is this project; the running scene was not looked at, only its records and files.
+
+| claim | state | grade | source | what contradicts it | wrong or missing in ours |
+|---|---|---|---|---|---|
+| The gate before the Hundred Columns' court was never finished | A, T | documented | Report pp. 43, 130 (read) | - | - |
+| It was begun under Artaxerxes III | A | an opinion | livius.org, page on the gate (read): "probably" | Report names no king; a Commons title says Artaxerxes I | say "probably" |
+| Two rough guardian beasts face south over the court | A, T | documented | Report p. 130, pl. 90 B (read, seen); pictures 2006-2019 (seen) | bulls or man-bulls: Report leaves it open | - |
+| Both beasts stand to their heads today | T | documented by picture | pictures of 2019 (seen) | western one lay in pieces in 1841 and the 1930s (Coste; pl. 90, seen) | say it was set up again after 1939 |
+| Passage 5.0 m, jambs 6.7 m long | A, T | measured by us from plan | PLAN.md part 5 | Coste 1841: 4.70 m (seen) | check passage |
+| Four bases; one shaft begun, unfluted | A, T | documented for the one base and shaft | Report p. 130, fig. 61 B (read, seen) | row of fallen drums on Coste's plate: perhaps more had been put up | - |
+| Columns meant to be about as tall as the Apadana's | A | inferred by the excavator | Report p. 130 (read) | - | - |
+| Double-bull capital lies beside the gate | A | documented for the place, inferred for 330 BC | photograph of 1933 (seen) | - | carved ready, not rough |
+| Capital stands behind glass | T | documented | picture of 27 Oct 2016 (seen); free in March 2009 (seen) | - | - |
+| Brick walls 1 to 2.7 m high, scaffold, sledges | A | guess | - ; rope traces on drums, second hand (travel page, read) | - | say "guess" |
+| The gate's western half | A | guess, planned only | PLAN.md part 5 | open passages on both sides of the gate, Report p. 130 (read) | check that both passages are open |
+| Army Road between niched walls | A | documented | Report p. 130 and p. 5 n. 27 (read) | - | - |
+| Its width 9.4 m | A, T | measured by us from satellite and the Gate's part | PLAN.md part 5 | thesis, Bologna: 9.70 m, 92 m long (read); satellite 8.2 m | 9.4 to 9.7 |
+| Its walls 6.2 m high, with merlons | A | guess | - | - | say "guess" |
+| Rooms north of it: lodgings, stone-cutters' yard behind | A | rooms documented, use the digger's opinion | Sami 4 pp. 214-216, 230-248 (NOTES) | - | - |
+| Two griffin capitals lay there unused | A | documented | Sami 4 (NOTES); news page (read) | some say they were for the gate (Commons title) | - |
+| One griffin capital stands by the road | T | documented by picture; modern place | picture of 22 Apr 2019 (seen) | - | colour honey, not black |
+| Court of the Hundred Columns: niched walls, eastern porch of 2 x 8 wooden columns, 34.30 x 9.00 m | A | documented | Report p. 130 (read) | - | wall behind the porch is plain; two openings of 3.05 m south of it: check |
+| Its floor is trodden mud plaster | A | documented for the porch, inferred for the court | Report p. 130 (read) | - | say so |
+| Its walls 5.4 m high | A | guess | - | - | say "guess" |
+| A broad walk of slabs from the Gate to the Apadana's northern stair | A | guess | `court-things.js`; no source found | southern court's floor was dressed rock with cut runnels, Report fig. 32 (read) | say "guess" |
+| A stone-lined channel crosses the courts | A | documented that there was one | Report, on the Antiquity Service's plan (read): between Gate and Apadana | "apparently open" | ours runs along the eastern court: compare |
+| Courtiers, guards, delegations in the courts | A | guess | figures after the reliefs (README.md) | Report p. 130 takes the forecourt for crowds (read) | - |
+| Gravel on all courts | T | documented, modern | Mehr by way of Tabnak, 30 Apr 2011 (read); pictures (seen) | grass, not gravel, round the bulls in April 2019 | grass by season |
+| North-western quarter never fully levelled, rock standing out | A, T | documented | Report p. 61 (read) | - | heights are ours |
+| Postern or gate with a road at the northern edge | A | inferred by two excavators | Report p. 63 n. 4 (read); Tajvidi pp. 31 f. (NOTES) | - | - |
+
+## The Hall of a Hundred Columns, read again (29 Dec 2026)
+Read and seen on 29 Dec 2026, eighth join (Report = Schmidt, OIP 68, 1953, pp. 129-137; "Harvard" = Heritage 7/1, 2024; rows in SOURCES.md, "From the source hunt").
+
+**The twenty-eight throne-bearers** (Report pp. 134-136). The two southern doorways are alike; the two jambs of each carry DIFFERENT peoples. Ours repeats one set of fourteen types (`NATIONS`, `hundred-atlas.js`) on every jamb: **wrong, two sets are needed.** Rows from the top 4, 5, 5; in the Report's table the western jamb reads W4 to W1 from left to right, the eastern E1 to E4. "?" is the Report's.
+
+| Row | Western jamb, W1 to W14 | Eastern jamb, E1 to E14 |
+|---|---|---|
+| top | Mede (domed hat, belted coat); Arian? (hood over the chin, long cape on the back, boots); Babylonian (cone hat with a long tip, robe, scarf); Arachosian? (square-topped hood, scarf, boots) | Susian (Persian robe, dagger in front, boots); Armenian? (hat with knobs, belted coat); Syrian (cone hat, gown to the calves, tasselled scarf); Cilician? (scalloped headdress, gown to the calves, sash) |
+| middle | Cappadocian? (round hat, short cape with a brooch); pointed-cap Saka (unarmed); Parthian? (fillet, coat, boots); Bactrian? (fillet, coat, long trousers); Scythian (round cap with cheek flaps, cutaway coat) | Egyptian (bare head, beltless gown to the ankles); Ionian? (gown to the calves, scarf); Gandarian? (fillet, short skirt, cape, BARE legs); Sagartian? (domed hat, coat); Scythian (cutaway coat) |
+| bottom | Indian (upper body, legs and feet bare, short skirt); Sattagydian? (scarf over the left shoulder, skirt, sandals, bare legs); Scythian (cap, short-sleeved coat, cape, legs bare from knee to calf); "group III" (fillet, coat, short scarf); Ethiopian (short curls, skirt to the ankles, bare body with a sash, bare feet) | Scythian (cap with raised tip, coat over coat); Sogdian? (cap, tip bent forward, cutaway coat); "group VII", Arabian? (bare head, row of curls, gown to the ankles); Libyan (gown to the ankles, long cape with toothed edges); Scythian (cap pointed in front, cutaway coat) |
+
+- **Northern doorways** (pp. 132-134): cuts beside the king's tiara and holes at neck and wrists: metal cover, necklace, bracelets; in one case an ear ornament. Whisk-bearer beardless; the pail-bearer wears a hood. Five rows of ten guards: the top row Persians only, in each file of five the first two with a lance alone, the other three with lance and shield; the four lower rows Persians and Medes in turn.
+- **Southern doorways** (p. 134): no holes or cuts, the king without metal; one attendant only, his face destroyed in all four reliefs; the winged figure holds a **lotus** with two buds, not a ring.
+- **The ground behind the reliefs:** no paint found on it, neither on the Harvard piece nor at the site; rough from the claw chisel and greyish against the "deeply saturated taupe" of the polished stone; "some confidence" that the absence means there was none (Harvard). With "a deep black background" (first excavator, 1923) this speaks AGAINST our blue in all eight doorways, which rests on one powder of 1892. Better: bare dark stone, figures painted. Still open: one old sample.
+- **Floor and foot** (pp. 131 f.): a white coat suggested by small patches over mud plaster, no red; the walls' stone foot 55 cm high; no step from portico to court; bricks 33.5 x 34 x 13.5 cm. Charcoal and ash lay deepest along the portico's front row; burnt patches on its brick walls. A bronze sheet with rosettes or stars lay before the eastern doorway of the hall, twenty-one gold-capped nails about the portico.
+- **No door left a trace** in any doorway (p. 132); the Report finds curtains alone "difficult to believe". Ours has curtains: a guess.
+- **North-western doorway, block by block** (repair paper of 2023, fig. 13, p. 31): straight-on picture of the EASTERN jamb beside a line drawing of what is left. Eight blocks, joints level through; the fourth, one row of guards, almost wiped out; the eighth narrower. Lowest two blocks blue-grey and clean, 3 to 6 orange over grey, 7 and 8 dark grey with orange. WESTERN jamb set up and mended 1979-81, one new stone of 100 x 82 cm in course 5, cracks filled with sand and cement; the eastern one not touched before 2018-19.
+- **North-eastern doorway** (2 Oct 2015; which doorway: middling sure): large smooth pale-grey NEW slabs make nearly the whole inner edge of one jamb and several courses of the other's, with hard straight joints against dark, orange-stained old stone; backs rough with slanting strokes. The strongest contrast in the ruin, missing in ours.
+- **South-eastern doorway, western jamb:** its upper courses had fallen before 1857 and were set up again; a **blank piece of stone** fills the place of the winged figure now at Harvard. A picture of 1991 with a plain gap between the wings is likely this jamb.
+- **The two southern jambs differ in their losses too** (2008): on the eastern a long black gap through the middle and lower rows, on the western a hole between the rows. Never a mirrored copy.
+- **Guardian bulls today:** the western whole from its side, head set on again, rows of curls along breast and belly, on a high plain plinth; over its shoulder a narrow square pier of about four pale blocks, well above the head (2016). The eastern: forelegs and breast with bands of curls, a shapeless mass above, no head (2009, 2020). The eastern head is in Chicago (Report p. 131, n. 12).
+- **Repairs planned** (April 2025, the base through a newspaper): eight approved, among them the eastern jamb of the north-western doorway and the guardian bull on the east of the northern portico; new workshops in this hall from mid-September 2025 (news agency). Whether begun or ended: not known.
+- **Before the digging, 1840-41** (Coste, pls 150-151): two sections through the whole hall, every standing frame drawn block by block. The lower one, southern doorway at the left and a bull's trunk without head at the right, is by our reading the WESTERN wall: nine niches, three of them with a whole cornice, two side doorways and the guardroom's with their lintels. Earth stood about to the niches' sills. For losses one by one instead of by kind.
+- **After the digging of 1877** (a print of about 1880-95, others of about 1902): the northern doorways stand free to the foot with broken edges and no new stone.
+- **Searched without result, 29 Dec 2026** (by the searcher): a daylight study by measurement; how the doorways were closed; heights of base, shaft and capital in words (only the whole, 12.96 m); a coat on the walls; who raised the portico's column; the bull after 2025; a report on 1877. About a hundred more pictures on Commons were not looked through.
+
+#### Claims: the Hall of a Hundred Columns
+Table by a searcher, 29 Dec 2026; four rows drawn at random were checked and held (walls' colour, white coat, light, column parts). "Read" and "seen" mean by the searcher; "ours" is this project; the running scene was not looked at, only its records and files. "Repair paper" is the paper of 2023, "Coste" the plates of 1851.
+
+| claim | state | grade | source | what contradicts it | wrong or missing in ours |
+|---|---|---|---|---|---|
+| Begun by Xerxes, finished by Artaxerxes I | A | documented | foundation text, Report p. 129 (read) | - | - |
+| Hall 68.50 m square, 10 x 10 columns | A, T | documented | Report p. 132 (read); axes 6.227 m: fig. 59 (PLAN.md) | - | place on the terrace to about 1 m |
+| Columns 12.96 m high, hall and portico alike | A | documented, computed by the Report | Report p. 132 (read) | earlier writers: 11.41, 11.28, 9.14 m (its note 41) | - |
+| Heights of base, shaft and capital; 36 flutes | A, T | inferred by comparison (Apadana, scaled); flutes counted by us from photos | PLAN.md part 5 | - | say so |
+| Double bulls on the hall's columns, human-headed bulls on the portico's | A | documented for the hall; inferred for the portico | Report p. 131: "shattered fragments ... suggest" (read) | - | - |
+| Portico of two rows of eight, no step to the court | A, T | documented | Report p. 131 (read) | - | step: ours not checked |
+| Two guardian bulls | A, T | documented | Report p. 131 (read); photographs (seen) | - | as built one flat blue; today the pier over the western bull was judged too low (SCORES.csv) |
+| The bulls painted blue | A | documented on one of them | Harvard 4.1 (read); red in eyes and nostrils: Nagel 2023 (NOTES.md) | - | red not built |
+| Doorways: 4.0 x 9.18 m north, 3.12 x 8.35 south, 2.10 x 6.29 sides | A, T | documented | Report fig. 62 (PLAN.md) | Harvard gives the southern ones as 2.5 m wide, 11 m high (read) | measure against the figure once more |
+| North: the king in audience over five rows of ten guards | A, T | documented | Report pp. 132-134 (read); repair paper fig. 13 (seen) | - | - |
+| South: the king over fourteen throne-bearers a jamb, twenty-eight in all | A, T | documented; peoples' names partly tentative | Report pp. 134-136 (read) | - | WRONG: ours repeats one set of fourteen types on every jamb |
+| The southern winged figure holds a lotus | A, T | documented | Report p. 134 (read); Harvard (read) | - | ours not checked |
+| Sides: the hero with bull, lion and two monsters | A, T | documented | Report p. 136 f. (read in part) | - | - |
+| Blue ground behind the doorways' reliefs | A | guess for seven, one old sample for one | Blundell 1892 (NOTES.md, not opened by us today) | Harvard: no paint found on the ground; Herzfeld 1941 p. 255: "deep black background" (NOTES.md) | probably wrong: bare dark polished stone is better supported |
+| Throne legs blue and red | A | documented | Harvard fig. 28 text (read) | - | - |
+| Gold on the king's crown, neck and wrists | A | documented by holes and cuts, NORTHERN doorways only | Report pp. 133 f. (read) | - | ours not checked in the south |
+| No doors, curtains | A | documented that no pivots exist; curtains a guess | Report p. 132 (read) | the Report itself finds curtains alone "difficult to believe" | - |
+| Seven windows to the portico, 27 niches in the other walls, two in the north | A, T | documented | Report p. 132 (read); Coste (seen) | - | today's losses are placed by kind; Coste shows them one by one for 1840 |
+| Light through openings above the niches, hall higher than its corridors | A | inferred, the Report's opinion | Report p. 132, "perhaps" (read) | Herzfeld: completely dark; Krefter: 121 roof hatches (NOTES.md, "Paint") | say "choice" |
+| Cedar roof under earth | A | documented for cedar; layout and thickness a guess | ash analysed, Report p. 132 after Stolze (read) | roof earth 3-6 feet by Herzfeld (NOTES.md) | - |
+| White coat on a mud floor | A | inferred from small patches | Report p. 132 (read) | - | - |
+| Greenish-grey walls | A | guess | NOTES.md: no find of their own | - | say "guess"; stone foot 55 cm high is documented (Report p. 132, read) |
+| Throne toward the south, carpets, hangings, arms | A | guess for places; bronze sheets, gilt nails documented in the portico | Report p. 131 (read); Herzfeld 1941 p. 262 (NOTES.md) | the Report: a treasure hall "filled" with goods, p. 130 (read) | name both opinions |
+| Burnt | T | documented | ash 1 to 3 feet deep, deepest along the portico's front columns: Report pp. 131 f. (read) | - | no burnt marks named in our records of today's stone |
+| Dug in 1877 without a record | T | documented | Report pp. 42 (NOTES.md), 131 (read) | - | - |
+| Doorways set up and mended, new stone | T | documented for the north-western: 1979-81 and from 2018 | repair paper pp. 25-37 (read, seen) | - | MISSING: large pale new slabs of the north-eastern doorway (photograph 2015, seen; which doorway: middle) |
+| One portico column raised whole | T | measured by us from photos | PLAN.md; photographs (seen) | - | who and when: not found |
 
 ## The soldiers' quarters, the towers and the stores
 What stands in the garrison, the Hall of Thirty-two Columns, the guards' houses by the Treasury's street, the Apadana's towers and its southern storerooms as built (23 Dec 2026). Grades as above: **T** attested at Persepolis, **P** a parallel of the
@@ -1302,7 +1462,7 @@ After the 1957 report, pp. 5-7, 53-137 (rooms by its numbers; `treasury-stores.j
 | Room | Found | Page | Shown |
 |---|---|---|---|
 | 38 | nearly 300 mortars, pestles and plates of green chert; bronze pedestal of three lions, paws let into the red floor near the northern wall, socket about 6 cm | 53-55, 69, 102, pl. 33 | mortars, piles of plates, trays; the lions there |
-| 41 | stone tableware; a bench of mud brick along the southern wall and part of the eastern | 81; 1939 report p. 54 | shelves of it; the bench, 12 m of it in the east (length ours) |
+| 41 | stone tableware; a bench of mud brick along the southern wall and the southern HALF of the eastern, on average 67 cm high and 90 cm wide | 81; 1939 report p. 54; 1953 report p. 178 | shelves of it; the bench, 12 m of it in the east: **too small, ours is 0.42 and 0.55 m in section** (to change) |
 | 31 | marble statue of a seated Greek woman, broken in two | 66 | whole, at the corridor's northern end; pose ours |
 | 33 | 656 tablets; a weight of 4.93 kg | 5, 105 f. | two heaps, shelves, the weight |
 | 34, 39 | stacks of arrows (34: about 800 bronze, 132 iron heads; 39: about 1,000) | 97-99 | tied stacks on low racks |
@@ -1314,6 +1474,53 @@ After the 1957 report, pp. 5-7, 53-137 (rooms by its numbers; `treasury-stores.j
 | harem | pegs of blue composition, heads about 11 cm | 50, 74 | `harem-pegs.js`: a row high on the main rooms' walls; that they adorned walls is a guess of the report (O) |
 
 Not shown: the sinkings for pairs of statues in porticoes 18 and 20 (p. 69), the ivory leaves of room 83, the hoard of inlay in 63, gold rosettes and lions of stair 49 (too small to see on shelves).
+
+### The Treasury, read again (29 Dec 2026)
+Read on 29 Dec 2026, eighth join: Report = Schmidt, OIP 68, 1953; Report 2 = OIP 69, 1957; pages by the running heads of the scan's text, so give or take one. Pictures in SOURCES.md, "From the source hunt".
+- **Bench of hall 41** (p. 178): 67 cm high, 90 cm wide on average, bricks 33 x 33 x 10 cm, greenish-grey coat; for goods, not for sitting. The niches behind it on the south are filled to their floors, about 35 cm; the piers' slots filled and plastered over. At the door to corridor 31 its end is lowered to 16 cm and 15 cm wider. The red floor runs on under it.
+- **Floor of hall 41:** a patched strip of a DARKER red crosses the hall from the doorway of corridor 31 to that of room 56, the way most walked. Four entrances, one in each wall; only that to 31 has a stone sill; the northern one has no door; the southern one's floor falls 12 cm toward room 58.
+- **How goods stood** (pp. 178 f.): not told; "no clues" whether furniture, cloth, shelves or boxes. Of 99 bases eight stayed whole, seven of them in one bent line (D1, D2, E2, F2, G2, G3, G4): free of things that burn, which filled much of the hall. That this line was a lane is inferred. Many broken vessels lay in the north-eastern corner and in corridor 31 by the door, thrown there in the sack. No lamp was found anywhere on the terrace: "torches or the like".
+- **Marks of posts** (pp. 191, 196): room 89 five round holes 8-17 cm wide, 1-7 cm deep, three at the southern wall, two 1.08 and 0.95 m out; room 87 two of about 15 cm, 12 cm deep, 1.08 m out, one of 10 cm at the wall. Shelves, or props under a sagging roof: open. The only measure there is for our shelves.
+- **Show places** (pp. 178, 195): five alcoves in the south of hall 73, 2 m wide and 3.10 m deep, and five niches left open in the southern wall of hall 41, "perhaps" for the best pieces.
+- **Over room 33 perhaps an upper room** (p. 158; Report 2 pp. 5 f.): tablets and labels had fallen from high up across room 34 into hall 38; two pieces of wall without marks of fire lay on the burnt floor. High shelves are the other possibility. "Possibly" also hall 73; nowhere else.
+- **Lion pedestal of hall 38** (p. 182): near the northern wall, about 4 m east of the doorway to room 46; a bronze paw 6 m south of it: at least one more such thing stood there.
+- **Lost pairs of statues** (p. 171): sinkings beside the northern doorway of portico 18, about 1.40 x 0.50 and 1.50 x 0.65 m, 2-3 cm deep, without red (the floor was laid after the statues); beside the western doorway of portico 20 0.95 x 0.65 m, 0.5 cm deep, red like the floor. Leopards or mastiffs, in 18 perhaps ibexes or bulls: opinion only.
+- **Light and height** (pp. 158, 186 f.): no window found though walls stood 2-3 m; light under the eaves is "postulated", "dim at best", from the lower roofs of the narrow rooms all round, of corridors 31 and 69, of the row 60 to 88 and of the porticoes; rooms under low roofs perhaps wholly dark. Stair 49 reaches a roof at 7.67 m, ramp 25 one at 7.81 m; 10.06 and 10.56 m only "theoretically possible" with an outer wall of about 11 m, itself an estimate. Our 7.7 m stands; our 10.3 m for the great halls has no find behind it.
+- **The two audience reliefs:** no paint was found on them (p. 171). Today (T): the eastern one in its mud-walled housing has lost the towel-bearer's shoulder and side, most of the weapon-bearer and the feet of the last guards; the losses are filled smooth in buff against blue-grey stone; white and black streaks run down behind the prince (2019); the same losses in 2009, when long dark runs of water stained the wall behind. The southern one in the capital's museum is dark brown and polished, with thin pale veins, a step missing at its upper left.
+- **Walls today:** rounded caps of uneven width and height, slumped ends, broken corners; the great halls' floors bare, grass along the walls' feet and over the floors of some smaller rooms (two small pictures, year not given).
+- **Rain:** in July 2012 the Treasury flooded most of the whole terrace; in October 2014, with the old drains open, no more for two years (two newspapers).
+- **Searched without result, 29 Dec 2026** (by the searcher: both Reports by word, a few searches in Persian and English, Commons): the outer wall's top, merlons or paint; a wooden capital; near pictures after 2019; when and why the reliefs were moved from the Apadana; a pattern for the inlays of room 63 (Report 2: could not be determined). Fewer than three searches for some of these.
+
+#### Claims: the Treasury
+Table by a searcher, 29 Dec 2026; four rows drawn at random were checked and held (outer wall's height, eastern relief, goods room by room, outer face). "Read" and "seen" mean by the searcher; "ours" is this project; the running scene was not looked at, only its records and files.
+
+| claim | state | grade | source | what contradicts it | wrong or missing in ours |
+|---|---|---|---|---|---|
+| 133.90 by 77.60 m outside, about 75 rooms, two courts | A, T | documented | Report p. 157, fig. 65 (NOTES.md, PLAN.md; not opened today) | - | its place on the terrace only to ±2 m |
+| Shown in its third form, western part razed | A | documented | Report p. 178 (read), pp. 42, 200 (NOTES.md) | - | - |
+| Roof of the lower rooms at 7.7 m | A | documented for the stair, inferred for the rooms | Report pp. 186 f.: 7.67 m at stair 49 (read) | - | - |
+| Great halls' roofs at 10.3 m | A | guess | - ; Report p. 187 has 10.06 or 10.56 m as "theoretically possible" (read) | column height "unknown", same report p. 161 (read) | say "guess" |
+| Light through openings under the eaves | A | inferred | Report p. 158, "postulated" (read) | no window or shutter found | rooms under low roofs perhaps wholly dark: ours not checked |
+| Outer wall about 11 m high, with parapet and merlons | A | guess | an estimate, Report pp. 159, 187 (read in part) | no top was found | say "guess" |
+| Outer face: piers, recesses, stepped niches, slots | A | documented | Report pp. 158 f., fig. 69 (PLAN.md) | - | - |
+| Greenish-grey plaster on all walls | A | documented; tone is ours | Report p. 159; portico walls p. 171 (read) | white floor in court 17 only | - |
+| Brown-red floors | A | documented | Report pp. 171, 178, 186 (read) | stair room 48 has none (p. 186, read) | darker patched strip across hall 41 missing |
+| Hall 41 with 99 columns, before that 121; hall 73 with 20 | A, T | documented | Report pp. 178, 195 (read) | - | - |
+| Wooden shafts in painted plaster shells: lozenges, scrolls in blue, white, red | A | documented for halls 38 and 41 | Report pp. 160 f., 178 (read in part) | in hall 73 only "a possibility" (p. 195, read) | the pattern repeats exactly on every column (SCORES.csv) |
+| Two-fan brackets as capitals | A | guess | after the harem's restorers | no wooden capital found | - |
+| Bench of mud brick in hall 41 | A | documented | Report p. 178: 0.67 m high, 0.90 m wide, southern wall and southern half of the eastern (read) | - | WRONG in ours: too small in section |
+| Goods on shelves and racks in rows | A | guess | Report p. 179: "no clues" whether shelves or boxes (read) | whole bases show one bent free lane through a full hall 41 | post holes in rooms 87, 89 give the only measure |
+| 656 tablets in room 33 | A | documented | Report 2 p. 5 (NOTES.md; passage on the finding read) | many fell from an upper room or high shelves (read) | upper room over 33 missing in our records |
+| Stone tableware in 41, green chert in 38, arrows in 34 and 39, armour in 43 | A | documented for the room, spot is ours | Report 2 pp. 53-55, 81, 97-99 (NOTES.md); Report pp. 179, 182 (read) | chert perhaps of Artaxerxes I or Darius II, later than Xerxes (Report p. 182, read): no conflict with 330 BC | - |
+| Three bronze lions in hall 38 | A | documented | Report p. 182: near the northern wall, 4 m east of the door to 46 (read) | - | check the spot |
+| Two audience reliefs on the east wall of portico 18 and the south wall of portico 21, northern court | A | documented | Report p. 171 (read in part), pls 119-123 (PLAN.md); eastern one seen, picture of 2019 | first made for the Apadana's stairs: Livius (read); Tilia 1972: source named, not opened by us | - |
+| Reliefs left as bare stone | A | documented as a negative | Report p. 171: no pigment found (read) | "may have been planned in color", same page | - |
+| The enthroned king named by no name | A, T | documented dispute | Report p. 169: Darius (about.js); Livius: others say Xerxes (read) | - | - |
+| Lost pairs of statues at the doors of 18 and 20 | A | documented for place and size | Report p. 171 (read) | which animals: opinion only | MISSING: sinkings not shown |
+| Eastern relief broken behind the throne, in a mud-walled housing | T | measured by us from photos | Commons, Khazane.jpg 2019, Takhtejamshid_1174.jpg 2009 (seen) | - | rain streaks on the housing's wall; losses filled in buff |
+| Footings half a metre high with rounded caps | T | documented | Report p. 158, note 26 (about.js); pictures of Livius (seen) | - | caps too smooth and even; ends slump, corners break |
+| Treasury's own drain and mouth | A, T | documented | Asadi 2019, pp. 159-165 (NOTES.md; read by the drains' searcher) | - | MISSING in ours |
+| Pools between the footings after rain | T | documented until 2012, ended by 2014 | Hamshahri 14 July 2012, Jam-e Jam 9 Oct 2014 (read) | - | - |
 
 ## The museum today
 **Shafts, 28 Dec 2026:** sixteen flat sides, measured on a picture of 2015 (widest face 0.196 of the width); our round ones (`harem-column.js`) are **wrong for today**. Most bell bases in hall and portico are casts of concrete (Report p. 256, note 17), so all alike. Cases stood on dark red posts in 2007, on dark blocks in 2015; eaves flaking in 2024. An extension of 400 square metres was announced for autumn 2025; not proved open.
