@@ -2,13 +2,14 @@
 // and writes what a phone fetches. Needs macOS (its own encoder; nothing to install) and the scene's build.
 //   OUT=dist-x node tools/build.mjs <id>;  node tools/cook.mjs <id> dist-x [out folder: cooked]      -> <out>/<id>/low.bin, rest-<hash>.bin
 //                                                                               and notes it in src/cooked/checked.json: publish that with the scene, after push.sh
+//                                                               --rule: only the sheets the rule names (tools/cook/rule.mjs: dear to draw, most ms saved for each KB, 30 MB in all); without it all of them, until the rule was checked on a phone
 //   node tools/cook.mjs <id> dist-x --check       the drawing code changed (tools/cook/code.mjs): does it still draw what was cooked, to the point? Yes: noted, phones go on getting the
 //                                                 cooked sheets. No (code 1): cook again; until then phones draw for themselves. Reads the table from the branch `cooked`, or COOKED=<folder>
 // Only the site's own generated drawings go in. The files never go to main: tools/cook/push.sh puts them on the branch `cooked`.
 import { chromium } from 'playwright'; import { createServer } from 'node:http'; import { createHash } from 'node:crypto'; import { deflateSync } from 'node:zlib'; import { execFileSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'; import { tmpdir } from 'node:os'; import { extname, join } from 'node:path';
-import { inflateSync } from 'node:zlib'; import { codeOf } from './cook/code.mjs';
-const A = process.argv.slice(2), check = A.includes('--check') && !!A.splice(A.indexOf('--check'), 1), [id, dist, dest = 'cooked'] = A; if (!dist) { console.log('node tools/cook.mjs <id> <dist folder> [out folder]'); process.exit(2); }
+import { inflateSync } from 'node:zlib'; import { codeOf } from './cook/code.mjs'; import { rule } from './cook/rule.mjs';
+const A = process.argv.slice(2), every = !(A.includes('--rule') && A.splice(A.indexOf('--rule'), 1)), check = A.includes('--check') && !!A.splice(A.indexOf('--check'), 1), [id, dist, dest = 'cooked'] = A; if (!dist) { console.log('node tools/cook.mjs <id> <dist folder> [out folder]'); process.exit(2); }
 const FAIR = 36, FEW = 600000;   // decibels: a level whose blocks come less near than that is also packed plain, when it has at most so many points (blocks tint fine lines on tile and gave beaten gold green fringes: judges, 26 Dec); the phone takes it when its 64 MB allow
 const LOW = 64, SLOW = 2, WIDE = 256 * 256;   // points in the little pack; a sheet is worth cooking when it took so many ms (here) or has so many points
 const tmp = mkdtempSync(join(tmpdir(), 'cook-')), types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml' };
@@ -65,6 +66,11 @@ execFileSync('swiftc', ['-O', new URL('./cook/astc.swift', import.meta.url).path
 const good = L.filter((q) => q.tag && q.tag !== 'other'), names = new Set(good.map((q) => q.name)), sheets = {}, low = [], rest = []; let lowAt = 0, restAt = 0, near = 0, plainN = 0, plainB = 0;
 for (const n of names) { const G = good.filter((q) => q.name === n); if (L.some((q) => q.name === n && q.tag !== 'canvas' && q.tag !== 'data') || G.some((q) => q.extra.length) || !G.some((q) => q.ms >= SLOW || q.w * q.h >= WIDE)) names.delete(n); }
 const todo = good.filter((q) => names.has(q.name)); const said = execFileSync(join(tmp, 'astc'), { maxBuffer: 1e8, input: todo.map((q) => [join(tmp, `raw-${q.n}`), q.w, q.h, q.s ? 'srgb' : 'linear', join(tmp, `out-${q.n}`)].join('\t')).join('\n') + '\n', stdio: ['pipe', 'pipe', 'inherit'] }).toString().trim().split('\n'); todo.forEach((q, i) => { q.loss = said[i].split('\t')[1].split(' ').map(Number); });
+if (!every) {   // the rule, sheet by sheet (all pictures of one name together)
+  const R = rule([...names].map((n) => { const Q = todo.filter((q) => q.name === n); return { name: n, ms: Math.max(...Q.map((q) => q.ms || 0)), w: Q[0].w, h: Q[0].h, kb: Q.reduce((s, q) => s + deflateSync(readFileSync(join(tmp, `out-${q.n}`)), { level: 6 }).length / 1024, 0) }; })), of = (s) => R.filter((q) => q.say === s), S = (L, k) => Math.round(L.reduce((s, q) => s + q[k], 0));
+  for (const q of R) if (q.say !== 'ready') names.delete(q.name); for (let i = todo.length - 1; i >= 0; i--) if (!names.has(todo[i].name)) todo.splice(i, 1);
+  console.log(`the rule: ${of('ready').length} ready made (${S(of('ready'), 'phone')} ms on a phone, ${S(of('ready'), 'kb')} KB), ${of('cheap').length} cheap to draw (${S(of('cheap'), 'phone')} ms, ${S(of('cheap'), 'kb')} KB), ${of('full').length} over the budget (${S(of('full'), 'phone')} ms, ${S(of('full'), 'kb')} KB)`);
+}
 const at = (n, l) => Math.max(1, n >> l), size = (q, l) => Math.ceil(at(q.w, l) / 4) * Math.ceil(at(q.h, l) / 4) * 16;
 for (const q of todo) {
   const d = readFileSync(join(tmp, `out-${q.n}`)), base = Math.max(0, Math.ceil(Math.log2(Math.max(q.w, q.h) / LOW))), hi = []; let o = 0;

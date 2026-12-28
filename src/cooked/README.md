@@ -20,6 +20,9 @@ When the drawing code was touched, `publish-part.sh` draws everything once and c
 - Sheets with numbers in the fourth channel (the marble paving's roughness) are always plain: a canvas or the encoder spoils the colours under a low fourth channel (blotches on dark stone).
 - `dump.js`, `tools/cook.mjs`, `tools/cook/astc.swift`: the cooking (macOS: its own encoder, nothing to install; the smaller levels are the graphics card's own, read back, since its rule for odd sizes is not two by two). `tools/cook/push.sh`: onto the branch.
 
+## Which sheets
+One rule for all scenes, no trial (docs/PERFORMANCE.md, "Ready made or drawn"): `node tools/sheets.mjs <id>` estimates whether a scene is worth cooking; `tools/cook.mjs ... --rule` picks the sheets by their own times. Without `--rule` all are cooked, until the rule was checked on a phone.
+
 ## Bringing a scene over
 1. `import { sheet } from '../../cooked.js'` and put the slow drawings in it: `map: sheet('front', () => frontSheet(k))`. A name for each picture, the same every time; all changes to the picture inside
    `draw`. Not for sheets whose canvas or `userData` other code reads (it would find blocks): leave those as they are.

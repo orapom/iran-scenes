@@ -7,8 +7,9 @@ const HERE = new URL('.', import.meta.url).pathname, TYPES = { '.html': 'text/ht
 
 export async function measure(tree, id, { spots = null, era = '', keep = null, most = 150000 } = {}) {
   const t0 = Date.now(), dist = keep || realpathSync(mkdtempSync(join(tmpdir(), 'guard-'))), env = { ...process.env, BORN: '1', PLAIN: '1', OUT: relative(realpathSync(tree), dist) };   // (the build knows its files only by a path from where it stands)
+  if (!keep) process.once('exit', () => rmSync(dist, { recursive: true, force: true }));   // (stopped by hand as well)
   // (this tool's own build script reads the tree it stands in: another tree has to have it too)
-  execFileSync('node', ['tools/build.mjs', id], { cwd: tree, env, stdio: ['ignore', 'ignore', 'pipe'] }); const built = Date.now() - t0;
+  execFileSync('node', ['tools/build.mjs', id], { cwd: tree, env, timeout: 300000, stdio: ['ignore', 'ignore', 'pipe'] }); const built = Date.now() - t0;
   const server = createServer((q, r) => { let f = join(dist, decodeURIComponent(new URL(q.url, 'http://x').pathname)); if (f.endsWith('/')) f += 'index.html'; try { const b = readFileSync(f); r.writeHead(200, { 'content-type': TYPES[extname(f)] || 'application/octet-stream' }); r.end(b); } catch { r.writeHead(404); r.end(); } });
   await new Promise((ok) => server.listen(0, '127.0.0.1', ok)); const base = `http://localhost:${server.address().port}`; let b, stop;
   try {
@@ -39,7 +40,7 @@ export async function measure(tree, id, { spots = null, era = '', keep = null, m
 
 // from the stacks to our own files: the build keeps "// src/..." above each module
 function tell(o, dist, id) {
-  const files = new Map(), mods = (f) => { let m = files.get(f); if (!m) { m = []; try { readFileSync(join(dist, f), 'utf8').split('\n').forEach((l, i) => { const x = /^\s*\/\/ ((?:src|node_modules|site)\/\S+)$/.exec(l); if (x) m.push([i + 1, x[1]]); }); } catch { /* */ } files.set(f, m); } return m; };
+  const files = new Map(), mods = (f) => { let m = files.get(f); if (!m) { m = []; try { readFileSync(join(dist, f), 'utf8').split('\n').forEach((l, i) => { const x = /^\s*\/\/ (?:\.\.\/)*((?:src|node_modules|site)\/\S+)$/.exec(l); if (x) m.push([i + 1, x[1]]); }); } catch { /* */ } files.set(f, m); } return m; };
   const at = (stack) => { const L = []; for (const [, f, n] of String(stack || '').matchAll(/https?:\/\/[^/]+\/(\S+?\.js):(\d+):\d+/g)) { const m = mods(f).findLast((x) => x[0] <= +n)?.[1]; if (m && !m.startsWith('node_modules') && L.at(-1) !== m) L.push(m); }
     const own = L.filter((m) => m.startsWith('src/scenes/')); if (own.length) { const main = own.filter((m) => !m.endsWith(`/${id}.js`)); return (main.length ? main : own).slice(0, 1).concat((main[1] && main[1] !== main[0]) ? main[1] : []).map((m) => m.replace('src/scenes/', '')).join(' < '); } return (L.find((m) => m.startsWith('src/lib/')) || L[0] || '?').replace(/^src\//, ''); };
   const sum = (L, k) => { const r = {}; for (const x of L) { const f = at(x.from); r[f] = (r[f] || 0) + x[k]; } return Object.fromEntries(Object.entries(r).sort((a, b) => b[1] - a[1])); };

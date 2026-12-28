@@ -5,7 +5,17 @@
   Error.stackTraceLimit = 30;
   const born = new WeakMap(), all = { m: [], t: [] }, reads = new Map(); let late = false;
   globalThis.__born = (o, kind) => { born.set(o, new Error().stack); if (kind === 'Material') all.m.push(o); else if (kind === 'Texture') all.t.push(o); };   // (shapes are looked up from what is drawn)
-  const g = WebGL2RenderingContext.prototype;
+  const pens = new WeakMap(); for (const C of [HTMLCanvasElement, OffscreenCanvas]) { const was = C.prototype.getContext; C.prototype.getContext = function (k, ...a) { if (k === '2d' && !pens.has(this)) pens.set(this, new Error().stack); return was.call(this, k, ...a); }; }   // (who draws on it: the texture is often made elsewhere, later)
+  // The time each drawing took, only for tools/sheets.mjs (window.__timing): from one call to the next inside one task the time goes to the canvas that is drawn on (its loops over points stand between two calls);
+  // a shape or a material made in between takes its own share away
+  const took = new Map(), ends = new Map(), births = new Map(); let last = 0, beat = 0;   // (kept whole: this run ends with the page)
+  const mark = (o) => { const t = performance.now(); if (o && last) { took.set(o, (took.get(o) || 0) + t - last); ends.set(o, ++beat); } if (!last) queueMicrotask(() => { last = 0; }); last = t; };
+  if (window.__timing) { const begun = (f) => (typeof f !== 'function' ? f : function (...a) { mark(null); return f.apply(this, a); }), on = Object.getOwnPropertyDescriptor(MessagePort.prototype, 'onmessage');   // (what is reckoned before the first stroke counts too: from the task's beginning)
+    for (const k of ['setTimeout', 'requestAnimationFrame', 'requestIdleCallback']) { const was = window[k]; window[k] = (f, ...a) => was.call(window, begun(f), ...a); } Object.defineProperty(MessagePort.prototype, 'onmessage', { ...on, set(f) { on.set.call(this, begun(f)); } });
+    const then = Promise.prototype.then; Promise.prototype.then = function (a, b) { return then.call(this, begun(a), b); };
+    for (const C of [CanvasRenderingContext2D, OffscreenCanvasRenderingContext2D]) for (const k of Object.getOwnPropertyNames(C.prototype)) { const d = Object.getOwnPropertyDescriptor(C.prototype, k); if (typeof d.value !== 'function') continue; C.prototype[k] = function (...a) { if (!last) mark(null); const r = d.value.apply(this, a); mark(this.canvas); return r; }; }
+    const b = globalThis.__born; globalThis.__born = (o, kind) => { b(o, kind); if (kind === 'Texture') { births.set(o, ++beat); const w = last; queueMicrotask(() => { const i = o.image; if (i?.data && w && !took.has(i)) took.set(i, gap.get(o) || 0); }); gap.set(o, last ? performance.now() - last : 0); } mark(null); }; }
+  const gap = new WeakMap(), g = WebGL2RenderingContext.prototype;
   for (const k of ['readPixels', 'getBufferSubData', 'finish']) { const was = g[k]; g[k] = function (...a) { if (late && !(k === 'readPixels' && typeof a[6] === 'number')) { const w = new Error().stack; reads.set(w, (reads.get(w) || 0) + 1); } return was.apply(this, a); }; }   // (into a buffer of the card: nobody waits)
   const G = window.__guard = { reads, watch(on) { late = on; if (on) reads.clear(); }, drawn: null };
   // every draw call of the scene with the shape and the surface it belongs to; `scene` null: into the shadow map
@@ -23,6 +33,10 @@
   // the share of the picture a thing can fill, in points of the screen (its ball: never too small)
   const points = (view, o, cam) => { const b = o.boundingSphere || o.geometry?.boundingSphere, W = view.canvas.width, H = view.canvas.height; if (!b) return W * H; const c = b.center.clone().applyMatrix4(o.matrixWorld), k = o.matrixWorld.getMaxScaleOnAxis(), d = c.distanceTo(cam.position), R = b.radius * k; if (d <= R) return W * H; return Math.min(W * H, Math.PI * (R / d * cam.projectionMatrix.elements[5] * H / 2) ** 2); };
   G.told = (view, D) => [...D.by].map(([o, e]) => ({ name: o.name || o.parent?.name || o.type, from: born.get(e.geo), tris: e.n, points: Math.round(points(view, o, e.cam)) })).filter((x) => x.tris > 500);
+  const imgs = new Map(); let imgN = 0;
+  // canvases that never went to the card were for working on: their time belongs to the next sheet made after them
+  G.settle = () => { const L = [...births].map(([t, n]) => [n, t.image]).filter((q) => q[1]).sort((a, b) => a[0] - b[0]), own = new Set(L.map((q) => q[1])); for (const [c, n] of ends) if (!own.has(c)) { const q = L.find((x) => x[0] > n); if (q) took.set(q[1], (took.get(q[1]) || 0) + took.get(c)); } };
+  G.born = () => all.t.map((t) => { const i = t.image, w = i?.width || 0, h = i?.height || 0; return { name: t.name || '', image: imgs.get(i) ?? (imgs.set(i, ++imgN), imgN), from: pens.get(i) || born.get(t), w, h, one: t.format === 1028, ms: took.get(i), at: births.get(t), drawn: !!i && (i.getContext || i.data) && !t.isRenderTargetTexture && !t.isVideoTexture }; }).filter((t) => t.drawn && t.w * t.h >= 16384);
   G.early = new Set(); G.first = (view) => { for (const q of view.renderer.info.programs) G.early.add(q.id); };
   // every shader made so far, with the surfaces that use it and where those were born
   G.shaders = (view) => { const P = view.renderer.properties, by = new Map(), gl = view.renderer.getContext(); for (const m of all.m) { const ps = P.has(m) && P.get(m).programs; if (ps) for (const q of ps.values()) { let e = by.get(q.id); if (!e) by.set(q.id, e = []); e.push({ name: m.name || m.type, from: born.get(m) }); } }
