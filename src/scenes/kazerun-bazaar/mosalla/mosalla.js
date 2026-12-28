@@ -6,6 +6,7 @@ import { mats } from '../mats.js';
 import { arcade } from '../arcade.js';
 import { MZ, zNorth, zStreet, mzLocal } from './frame.js';
 import { hall } from './hall.js';
+import { texts } from './texts.js';
 import { mosallaMats } from './tiles.js';
 export const meta = { id: 'kazerun-bazaar/mosalla', name: { fa: 'مصلای جمعهٔ کازرون', en: 'Friday prayer hall of Kazerun' }, kind: 'building', place: 'kazerun-bazaar', made: 'code', size: { w: 53, d: 54, h: 11 }, sources: ['places/kazerun-bazaar/NOTES.md#prayer-hall'], budget: { tris: 80000 } };
 const PALE = [0.82, 0.74, 0.62], RUST = [0.2, 0.09, 0.05], BUFF = [1, 0.95, 0.84], { x0, x1, H } = MZ, TOP = H + 0.45;
@@ -30,8 +31,8 @@ function shell(B) {
       for (let k = 0; k < 8; k++) { const a = m(k, r), b = m(k + 1, r), c = m(k, r * 0.5), d = m(k + 3, r); const ok = (q) => q[1] < top(Math.min(1, Math.abs(q[0]) / hw)) + 0.05 && Math.abs(q[0]) < hw + 0.05; if (ok(a) && ok(b)) p.bar(P(...a), P(...b), 0.075, { col: C, lamp: 0.2 }); if (ok(a) && ok(d) && k % 2) p.bar(P(...a), P(...d), 0.045, { col: C, lamp: 0.2 }); void c; } } };
   for (const x of [-22.5, -18, -13.5, 13.5, 18, 22.5]) screen(x);
 }
-export function mosallaAt(M, renderer) {
-  M['mq-glaze'] ??= M.paint; const more = mosallaMats(M, renderer), A = new Bufs(), I = new Bufs(), g = new Group(), n = new Group(); g.name = 'mosalla'; shell(A); hall(I); A.meshes(M, g); I.meshes(M, n, { shadow: false }); g.add(n); g.position.set(MZ.x, 0, MZ.z); g.rotation.y = MZ.yaw;
+export function mosallaAt(M, renderer, ctx) {
+  M['mq-glaze'] ??= M.paint; const more = mosallaMats(M, renderer), A = new Bufs(), I = new Bufs(), g = new Group(), n = new Group(); g.name = 'mosalla'; shell(A); hall(I); A.meshes(M, g); I.meshes(M, n, { shadow: false }); g.add(n); if (ctx) n.add(texts(ctx)); g.position.set(MZ.x, 0, MZ.z); g.rotation.y = MZ.yaw;
   let left = 1; g.userData.indoors = false; g.userData.place = (p) => { const d = Math.hypot(p.x - MZ.x, p.z - MZ.z), [a, b] = mzLocal(p.x, p.z); n.visible = d < 62 && b > -30 && Math.abs(a) < 40 && p.y < 14; g.userData.indoors = a > x0 + 0.4 && a < x1 - 0.4 && b > zNorth(a) + 0.4 && b < zStreet(a) - MZ.porch - 1.2 && p.y < H; if (left && d < 85) left = more(); }; return g;
 }
-export function build(ctx) { const M = mats(ctx), g = mosallaAt(M, ctx.renderer), o = new Group(); g.position.set(0, 0, 0); g.rotation.y = 0; g.userData.place({ x: MZ.x, y: 2, z: MZ.z }); g.traverse((q) => { q.visible = true; }); o.add(g); return o; }
+export function build(ctx) { const M = mats(ctx), g = mosallaAt(M, ctx.renderer, ctx), o = new Group(); g.position.set(0, 0, 0); g.rotation.y = 0; g.userData.place({ x: MZ.x, y: 2, z: MZ.z }); g.traverse((q) => { q.visible = true; }); o.add(g); return o; }

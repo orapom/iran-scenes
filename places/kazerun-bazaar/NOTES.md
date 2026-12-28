@@ -252,6 +252,16 @@ Photos of 2024 (`tomb-2024-DSC_9317-2`, `_9388-2`) and of the hall, 2016 to 2025
 - The tomb: octagonal tiled house, walls about 5 m, a small bulbous tiled dome about 4 m across, about 9.5 m to a gold finial of several balls (cannot be right under a ceiling of about 9 m; as built the walls are 3.45 m, the whole about 8 m; to be measured again, 28 Dec 2026); a silver and gold zarih seen through its door.
 - Two bands are partly read on photos (dome: Quran 41:30; pulpit: 33:56). They are not drawn yet: scroll ornament stands in their place.
 
+## Texts of the prayer hall
+Read on photos 28 Dec 2026, drawn the same day on the owner's word. Edition for the Quran: Tanzil "Simple" (tanzil.net), words cut out by machine, `tools/check-texts.mjs kazerun-bazaar`.
+| Where | Words | Script, layout | Size as built | Colours | Photo | What is ours |
+|---|---|---|---|---|---|---|
+| Tomb, one face towards the qibla, over the two arches | the basmala and sura 106 whole | thuluth, words stacked on two to three levels, in a long cartouche with stepped ends | 2.23 x 0.29 m (scaled to the face, not measured) | white on navy, cream corners with scrolls | `tomb-2024-DSC_9388-2`, `tomb-2024-DSC_9317-2` | the strokes: the band has only some 25 to 50 pixels of height on the photos, too few to draw it stroke by stroke, so the letters are the shared thuluth set at the places of the original's words; small gap signs; dots and some vowel signs moved by a few centimetres so that each stands free at its own letter, 23 vowel signs and shaddas of the original text left out for want of a clear place (6 in the band of the qibla wall); which of the two faces towards the qibla it is |
+| Qibla wall, over the first text panel right of the picture of the Kaaba | the end of sura 108: 108:2 and 108:3, then «صدق الله العلي العظيم» | thuluth, two levels | 2.52 x 0.47 m (by eye) | white on ultramarine | `qibla-2024-DSC_9301` | the strokes, as above. The beginning is behind a banner on the photo: the ground right of «فصل» stays plain |
+
+Read but not drawn: dome band (41:30, only its first words), the bands over the three bays right of the green door (sura 97, very probable, not certain), white discs and roundels. Not read: the other faces of the tomb, the medallions, the lower
+panels, the band under the tulip roundel. Tried: photos of 2017 to 2024 of three news sites, crops enlarged and evened out; the largest pictures these sites give are 1620 pixels wide.
+
 ## Giveh craft of Kazerun
 Mazlumzadeh, "Giveh making in Kazerun", 1383 (2004), https://ensani.ir/fa/article/download/264594.
 - Spinners and knitters are women, at home. Sole makers have large vaulted workshops of their own: men in a row on cushions, each behind a sunken oak or konar trunk, a clay brazier. Maleki makers sit in bazaar shops, the master at the mouth on a four-legged stool, a low tool table and a squared stone before him.

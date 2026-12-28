@@ -141,6 +141,7 @@ What it gave on 23 Dec 2026, honestly:
    `[word, x0, x1, baseline]`. x from the left, y from the top. Options: `{ low: true }` the tall stroke stays short, `{ up: y }` it ends there,
    `{ short: n }` n font units shorter than the hand's own, `{ through: true }` the piece passes across the row above, `{ fix: true }` it does not give way, `{ back: [y, x] }` the
    last yeh turns back and runs right to x at the height y, `{ bare: true }` a last yeh without dots, `{ at: [[n, x, y]] }` the dots of its n-th letter stand at that place of the photo.
+   `{ sign: [[n, 'fatha', x, y]] }` the same for a vowel sign of its n-th letter (counted from 0; the name as the "no room for" lines give it); without x and y the sign is left out. Not with `near` or `cross`.
    The example with all of them: `laid-fajr` in `demo/texts.mjs`. A vowel sign is drawn only where its own letter is the nearest one; else it is left out and named with
    "no room for" (fewer signs than the original is a gap to note, a sign at another letter is a mistake). Gap signs: `gapsize: 0.45` makes them small,
    `field: [[u, v], ...]` keeps them inside a field with pointed ends (shares of breadth and height); give them a quieter colour with `signs` in `bandSheet`. `bold: 4` is a slim pen as on most tile bands, 86 (the default) a broad one.
@@ -274,6 +275,7 @@ another letter. Count on three. Blind score against the photo, old set type / th
 dense irregular filling marks and its closer comb of uprights.
 
 ## Changes
+- 2026-12-28: layout tables: `sign` puts a single vowel sign at a place of the photo or leaves it out (Kazerun bazaar, sura 106: signs taken for those of the word below). Texts without it keep their outlines.
 - 2026-12-24: `trace.py raw --follow ink.npy` and `area round`, from the letters of the shrine of Sayyid Ala al-Din Husayn (sura 105 from the same notes: common area with the ink 0.71 plain, 0.77 followed, the same as its own tool). Without the options the output is the same as before.
 - 2026-12-25, `inscription()`: a painted band with a `material` shows its own `ground` until its letters come (it flashed whitish); options `shadow: false` and `bare: true` (inscription.js). Calls as before.
 - 2026-12-25, `bake/hand.py`: the sign of the lam of a lam-alif stands over the two, not beyond the alif (a blind reader gave the fatha of «السَّلَامُ» to nobody). Texts baked before keep their places until they are baked again.

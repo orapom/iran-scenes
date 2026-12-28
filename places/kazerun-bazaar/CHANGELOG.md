@@ -2,6 +2,18 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-28 23:10: fifty-fifth pass, two texts of the prayer hall
+- **Why:** the reviews of passes 47 and 49 blamed the plain scrolls where the photos show writing (`reviews/2026-12-28-opus.md`, `reviews/2026-12-28-opus-pass-49.md` finding 3), and the owner said on 28 Dec that the texts which can be read should be drawn. Only two can be read whole, or to their end: sura 106 on one face of the tomb, the end of sura 108 on the qibla wall. A first version was not published: a blind reader found all words right but dots buried under strokes, and in a sacred text a hidden dot is a fault.
+- **Changed (today):**
+  - Tomb: scrolls → sura 106 whole with its basmala, white on navy, 2.23 x 0.29 m, in the cartouche with stepped ends on a cream ground (`letters/texts.mjs`, `mosalla/texts.js`, `mosalla/tiles.js`).
+  - Qibla wall: a plain blue band → 108:2 and 108:3 with «صدق الله العلي العظيم», 2.52 x 0.47 m, over the first text panel right of the picture of the Kaaba; the ground right of «فصل» stays plain, a banner hides it on the photo. The band under the picture of the Kaaba → plain brick, as on the photo (`mosalla/qibla.js`).
+  - After the first reading: measured, the dots or hamzas of 29 of 52 letters were hidden, tight against a stroke or nearer to another letter's strokes than to their own; most were moved to a free place at their own letter, a few words by 5 to 50 of the photo's 280 or 390 rows, the arms of the first لا of «لإيلاف» are a little shorter. The first alif of «أطعمهم» stood left of the ط: a misreading of ours; on the photo it stands right of it, and now here too (about 7 cm to the right). Vowel signs that lay beside another word's letter are left out, 13 on purpose; 16 more found no free place.
+- **Tried and dropped:** all vowel signs in smaller sizes by the outlines (`near`): about twice as many signs found no place, so the older way stayed; the shaddas of «الرحيم», «الشتاء» and «الذي»: no free place at their letters; dots moved by hand alone: slow and blind to neighbours, so a small tool measured the distance of every dot to every stroke; the first لا shortened further: it looked squashed.
+- **Sources:** 1 new row, `qibla-2024-DSC_9301` (found earlier today, its row was missing), not searched further; read on `tomb-2024-DSC_9388-2`, `tomb-2024-DSC_9317-2` and `qibla-2024-DSC_9301`; words from the Tanzil text.
+- **Checked:** `check-texts.mjs`: all 8 passages right, no wrong sign. Dot by dot: none covered, the narrowest gap to a foreign stroke about 4 mm on the wall. Both texts looked at in the scene by day and night and on an emulated phone, errors 0. Frame times read off while taking pictures: 4 to 7 ms, not a clean measurement. Not checked: a real phone, scores beside the photo.
+- **Reviewed by:** four blind readers in turn (independent Opus 5.6, not told the text; `reviews/2026-12-28-opus-texts.md`). The first of tonight found the alif of «أطعمهم» and a dot not seen in «وآمنهم»; the last reads every word of both bands right, no dot missing. Doubtful to that one, by their place: the dots of ن in «الرحمن», ي in «قريش» and «إيلافهم» (over the ر of the row below) and ف in «والصيف»; and it calls the first ل of «لإيلاف» and the first alif of «الرحمن» weak, because other strokes cross them.
+- **Left:** the strokes are the shared thuluth at the original's places, not drawn after the original: the band has only 25 to 50 pixels of height on the photos, a sharper one is being searched; fewer vowel signs than the original; all other texts of the hall (NOTES.md "Texts of the prayer hall"), not read or not sure.
+
 ## 2026-12-28: the account of the scene, with sources
 - **Changed:** `about.js` written: every built area of the site map in 24 parts, five disputes, each claim with its source or called inferred or a guess. The scene itself is unchanged.
 - **Sources:** new rows: 9 pictures of the prayer hall and tomb, 13 pages and posts, 4 books in LIBRARY.md (three of them seen only as sentences in the book search); 6 picture rows moved to the picture table with their addresses; full archive addresses for the seven `maleki-2009-*` rows and the series of 2008; the dead address of the elevation tiles replaced.
@@ -11,54 +23,75 @@ One entry per round of work, newest first. Add the entry in the same commit as t
 - **Left:** not built of the old shrine: the second court with the well-house, the stone carvers' shops, the mill; NOTES.md says that a heritage officer dates the bazaar to the early Qajar time, but the page of 2011 says so in its own words.
 
 ## 2026-12-28: fifty-fourth pass, light and materials of the prayer hall
+- **Why:** findings 2, 4 and 6 of the review of pass 53 (`reviews/2026-12-28-opus-pass-53.md`): light even everywhere and columns and people without shadow, against the glare of the high windows on `length-2022-DSC_0607`; the turquoise edge of the tomb standing out like a canopy, on the photos flush with the wall; a dark green carpet with thick outlines and columns of one flat plaster colour, on the photo a pale cream carpet and wood grain. Before this: hall 4.5 for realism and 6 for accuracy, tomb 5 and 6.5 (SCORES.csv).
 - **Changed (today):** pools of light under the hanging lamps and more daylight towards the high windows on the carpet, a paler and calmer carpet, upright wood grain on the columns, finer tiles over the gallery's arches, the tomb's turquoise parapet flush with its wall.
 - **Sources:** none new, not searched; built from `length-2022-DSC_0607`, `qibla-2024-DSC_9301` and `tomb-2024-DSC_9317-2`.
+- **Tried and dropped:** not recorded.
+- **Checked:** no review and no scores after this pass, no figures recorded; frame time not recorded.
 - **Reviewed by:** an independent Opus 5.6 before these mends (`reviews/2026-12-28-opus-pass-53.md`, 3 rows in SCORES.csv: qibla wall 4.5/6, hall 4.5/6, tomb 5/6.5).
 - **Left, from that review:** each painted panel of the qibla wall after its own photo, windows set back in their arches, clear glass with the zarih behind it, the ogee arch, the gallery's stair, contact shadows; the inscriptions.
 
 ## 2026-12-28: fifty-third pass, the qibla wall of the prayer hall bay by bay
+- **Why:** finding 6 of the review of pass 51 (`reviews/2026-12-28-opus-pass-51.md`): the walls mostly plain brick with a few blue niches and empty roundels, where the photo shows tall tile panels and patterned arches; and the seven equal bays named below, which no photo shows.
 - **Built anew (today, `mosalla/qibla.js`):** the wall had seven equal bays; the photos show narrow bays in two storeys in a fixed order, now followed from left to right: painted panel, yellow panel, three windows, the wide pulpit arch with its green curtain, window, painted panel, a stretch of brick with a studded green door under a roundel of tulips, then painted, yellow, yellow, painted, yellow, yellow; below them ultramarine panels, glazed openings and the mihrab right of the pulpit.
 - **Ours:** the widths of the bays (counted on the photos, not measured), the pictures in the painted panels, the last bay on the right (hidden on every photo). White discs, bands and the lower panels carry no text yet.
 - **Sources:** none new, not searched; built from `qibla-2018-57` to `59`, `qibla-2024-DSC_9301` and `qibla-left-2022-DSC_0600` in `searches/2026-12-28-prayer-hall-2.md`.
 - **Frame time (2560x1600, side by side with the live version, before this pass):** hall 4.1 ms against 4.6, maker's shop 4.4 against 5.3.
+- **Tried and dropped:** not recorded.
+- **Checked:** beside the photos by the builder; the review of this pass gave the qibla wall 4.5 for realism and 6 for accuracy, its first scores (hall 4.5 and 5.5 before, 4.5 and 6 after; tomb 5 and 6 before, 5 and 6.5 after).
 - **Reviewed by:** the builder beside the photos; the independent review follows.
 - **Left:** its texts, the ogee of the middle arch, the stair of the gallery.
 
 ## 2026-12-28: fifty-second pass, the gallery behind the arches and the tomb after the photos of 2024
+- **Why:** findings 1, 2, 3, 5 and 8 of the review of pass 51 (`reviews/2026-12-28-opus-pass-51.md`): a near, flat, orange wooden sheet behind the arches where `tomb-2024-DSC_9317-2` shows a deep gallery of brown brick columns; windows as flat pictures with a golden lattice, on the photo clear glass with the zarih behind; a dark grey ceiling with long lines, on the photo of 2022 small cream panels; a dome almost a whole ball without its blue neck; the two arches of the old shrine as pale niches, on `hamzeh-1` dark and deep.
 - **Prayer hall (today):** behind the pointed arches now a deep gallery: two rows of square brown brick pillars on pale stone feet, a wall of broad brown and buff stripes, a low warm ceiling with light panels, instead of one flat wooden sheet; the hall's ceiling of small pressed panels with black louvres.
 - **Tomb (today):** the dome drawn again (fuller, a soft point, a blue band at its foot), windows with an obscured upper pane and the zarih seen low behind clear glass, buff and grey-green bricks at the corners.
 - **Old shrine (1920s):** the two arches on the right open into a dark, deep room as in the photo.
 - **Sources:** none new, not searched; built from `tomb-2024-DSC_9317-2`, `tomb-2024-DSC_9388-2` and `hamzeh-1`. How many pillars stand in the gallery and how far apart is ours: the photos show at least two rows.
+- **Tried and dropped:** not recorded.
+- **Checked:** the review of pass 53 saw it: hall accuracy 5.5 before, 6 after, tomb 6 before, 6.5 after, realism the same (4.5 and 5). Frame time not recorded for this pass alone.
 - **Reviewed by:** an independent Opus 5.6 before these mends (`reviews/2026-12-28-opus-pass-51.md`, 5 rows in SCORES.csv).
 - **Left:** the ogee of the middle arch and the stair with its gilded rail, tall tile panels and filled roundels of the qibla wall, lamp glow and pools of light at night, contact shadows in the maker's shop, doors and windows on the houses near the old shrine; the inscriptions.
 
 ## 2026-12-28: fifty-first pass, the maker's shop, the prayer hall and the old court nearer to their photos
+- **Why:** findings 3, 4, 5, 6 and 8 of the review of pass 49 (`reviews/2026-12-28-opus-pass-49.md`): the shop almost empty and new, its maker without an apron, the lidded tub a plain cylinder; the hall's carpet a coarse prayer-row pattern, its columns pinkish, its ceiling blotchy without panels; the tomb's corners in straight stripes and its edge far too broad; the old dome with a round top, coarse pegs, and gravestones like clean boards in rows.
 - **Maleki shop of 2009 (today):** the maker's long cream cloth from the waist to the floor, a grey shirt, the lidded red tub, two cartons, two tubs, bags on nails, a yellow telephone, a bottle, small red boxes, loose wires (prints and names left out).
 - **Prayer hall (today):** beige and grey-green carpets with borders and medallions in place of the plain prayer rows (the exact pattern is ours), wood-look columns with white strips and a dark foot, a ceiling of small panels that brightens towards the high windows; the tomb's corners of mixed grey-green, rust and buff bricks and a pierced turquoise parapet hardly wider than the wall.
 - **Old court (1920s):** the dome's outline measured again (full to the shoulder, then almost straight to the point), smaller pegs and holes; gravestones askew, tilted, some broken across (the lie of each is ours); the two men talking wear different dress.
 - **Sources:** none new, not searched; built from `maleki-2009-5191`, `maleki-2009-5197`, `hamzeh-1`, `tomb-2024-*` and the photo of 2022 listed in `searches/2026-12-28-prayer-hall-2.md`.
+- **Tried and dropped:** not recorded.
+- **Checked:** the review of this pass (`reviews/2026-12-28-opus-pass-51.md`), before and after, realism and accuracy: shops today 4.5 and 5, then 5 and 6.5; tomb 5 and 5.5, then 5 and 6; old court 5 and 4, then 5 and 5; hall 4.5 and 5.5, unchanged; old shrine 6 and 7.5, unchanged. Hills and palms behind the court, also finding 8, were not built in this pass.
 - **Reviewed by:** the list came from the independent review of pass 49; the review of this pass follows.
 - **Left:** the inscriptions of tomb and hall (read, not drawn), the inside of the old shrine (no evidence), the qibla wall's order of bays against the photos of 2018 to 2024.
 
 ## 2026-12-28: fiftieth pass, tomb and columns of the prayer hall
+- **Why:** findings 4 and 5 of the review of pass 49 (`reviews/2026-12-28-opus-pass-49.md`): only a dark surface behind the tomb's doors and windows, where the photos of 2024 show the zarih; its edge standing out too far; pinkish stone-like columns, on the photo of 2022 brown and wood-like. The other findings needed longer work and came in pass 51.
 - **Changed (today):** the zarih shows lit behind the tomb's glass (painted; its real form was not found on any photo, so its lattice is ours), a shallower eave, brown columns as on the photos of 2018 to 2024.
 - **Sources:** none new, not searched; after `tomb-2024-*` and the photo of 2022 in `searches/2026-12-28-prayer-hall-2.md`.
+- **Tried and dropped:** not recorded.
+- **Checked:** no scores for this pass alone; the next review was made after pass 51. Frame time not recorded.
 - **Reviewed by:** an independent Opus 5.6 before these mends (`reviews/2026-12-28-opus-pass-49.md`, 9 rows in SCORES.csv).
 - **Left, from that review:** the inscriptions of tomb and hall, flat light and bare ceiling of the hall, clutter and an apron in the 2009 shop, fuller shoulder of the old dome, hills and palms behind the court, crooked gravestones, more kinds of dress.
 
 ## 2026-12-28: forty-ninth pass, people and vaults about 1927
+- **Why:** finding 4 of the first review of the quarter (`reviews/2026-12-28-opus.md`): "people break the picture close up": a cap like a drum, wider than the head, and a face veil like a flat white board; and its worst point for the lane of the 1920s, "one repeated vault bay".
 - **Changed (1920s):** the white face veil falls in folds round the body and is off-white, the round felt cap is lower and fits the head (shared `fars.js`); each bay of the old vaults has its own age of whitewash and soot (ours, not from a photo).
 - **Sources:** none new, not searched; after `naser-divan-fighters` and the plates named in NOTES.md.
+- **Tried and dropped:** not recorded.
+- **Checked:** people of 1927 4.5 for realism and 5 for accuracy before, 5 and 5.5 after (review of pass 49). That review found a flat white sheet over the face of the woman in the old shrine still: the mend did not hold there. Frame time not recorded.
 - **Reviewed by:** the builder only; the independent review follows.
 - **Left:** two visitors in the court wear the same blue; a thin line of light in a corner of the old shrine's room; the read bands of tomb and hall.
 
 ## 2026-12-28: forty-eighth pass, the maleki shop of 2009, the lane's roof, people in the prayer hall
+- **Why:** findings 2, 3 and 5 of the first review of the quarter (`reviews/2026-12-28-opus.md`): "the hall is an empty shell"; shops as "clean show rooms", evenly lit, floors empty, makers with empty hands; a lane whose ceiling "reads as orange sawn boards". The owner had also asked (28 Dec) for the most detail possible inside the bazaar and for maleki shops after real ones, not plain; the photos of a real shop in Kazerun (`maleki-2009-*`) had just been found, so the shop was made after them and no longer after shops in Shiraz.
 - **Rebuilt (today):** the Kazerun maleki shop after eight photos of 2009: grey plaster, a case of six boxes stuffed with pairs, planks on blue-green brackets with paper tags, black scissors and coils of cord on nails, dark bench with soles, leather, whetstone and pestle, a low plank with shoes still on the wedge, a shoe in the maker's hands. A shoe of its own: low, ribbed, blunt toe, red-brown leather sole.
 - **Shah Hamzeh lane (today):** the ceiling is of round peeled poles, no longer flat boards; a low gable on timber trusses lies over it (film of 2017); the plaster lost its pink tint.
 - **Prayer hall (today):** men sitting towards the qibla wall, two small rings talking, women by the rail; how many come on a weekday is ours.
 - **Maleki makers (1920s):** a shoe in each master's hands, strips of rag and scraps of hide on the floor, a heap waiting for heels (from the makers' own account, NOTES.md; the arrangement is ours).
 - **Sources:** none new since the entry below; built from its rows (`maleki-2009-*`, `irib-1728482-t5`).
 - **Frame time:** not measured cleanly: the computer was loaded (load 43). Side by side with the live version under the same load: lane at least 7.3 ms against 5.8, shop 7.2 against 7.1; triangles and draw calls about equal. To be measured again on a quiet machine.
+- **Tried and dropped:** not recorded.
+- **Checked:** against the photos of 2009 and the film of 2017; scores before and after (review of pass 49), realism and accuracy: shops today 5 and 5.5, then 4.5 and 5 (one of its two pictures showed a wall by a wrong camera spot); lane today 5.5 and 6, then 5 and 6; hall 4.5 and 5, then 4.5 and 5.5.
 - **Reviewed by:** not yet by an independent reviewer; findings 2, 3 and 5 of `reviews/2026-12-28-opus.md` were the work list.
 - **Left:** inside of the old shrine (inferred), heads, caps and veils of the 1927 people, bands of hall and tomb (texts read, to be checked), the 1927 lane's vault bays all alike, the town from above.
 

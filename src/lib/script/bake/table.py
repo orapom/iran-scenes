@@ -18,7 +18,7 @@ def place(words, lay, w, h, photo, em, gap=5, reach=(26, 9), top=0.03, mix=30, s
     height of the field there; x from its left, y from its upper edge); em: photo units that 1000 font units take.
     options: up: how high its tall strokes go (photo y), low: they stay as the hand draws them, short: they are this much shorter;
     through: they pass between and across the letters of the row above, as on interlaced bands (full: right up to the edge, whatever they cross); bare: a last yeh without dots;
-    dots: [[letter, up, right], ...] the dots or hamza of its n-th letter moved so far (font units); fix: it does not give way; at: [[letter, x, y], ...] the middle of its n-th letter's dots stands at this place of the photo (such a piece does not give way either); back: [y, x]: the last yeh is turned back and runs to x at the height y; stay: its uprights are not drawn on by cross; flat: the arm of its kaf
+    dots: [[letter, up, right], ...] the dots or hamza of its n-th letter moved so far (font units); fix: it does not give way; at: [[letter, x, y], ...] the middle of its n-th letter's dots stands at this place of the photo (such a piece does not give way either); sign: [[letter, name, x, y], ...] the vowel sign of its n-th letter stands with its middle at this place of the photo, without x and y it is left out (not with near); back: [y, x]: the last yeh is turned back and runs to x at the height y; stay: its uprights are not drawn on by cross; flat: the arm of its kaf
     is pressed down so far (font units).
     cross: how far under the upper edge (font units) the uprights end that are drawn on across the strokes above them; near: a sign only where its own letter is the
     nearest (comes with cross); sizes, clear, pen, below, side: near.py; kaf: the stem of a last kaf grows as an alif does; big: every piece so much higher than the table's em has it,
@@ -119,7 +119,7 @@ def place(words, lay, w, h, photo, em, gap=5, reach=(26, 9), top=0.03, mix=30, s
             whose[r:r + H_, c:c + W_][q] = ii * 64 + i
     ix = edt(whose < 0, return_distances=False, return_indices=True); whose = whose[ix[0], ix[1]]
     # the signs (each nearest to its own letter, or left out): over or under their own letter, in the nearest free place
-    G = []; solid = grow((occ > 0) | line, room) | wall; sg = np.zeros_like(solid); lost = []; todo = []
+    G = []; solid = grow((occ > 0) | line, room) | wall; sg = np.zeros_like(solid); lost = []; todo = []; put = []
     for wi, t in enumerate(words):
         mine = [it for it in items if it['w'] == wi]; keys = sorted([(g[2], j, i) for j, it in enumerate(mine) for i, g in enumerate(it['p'])]); G.append((mine, []))
         for m in shape(t)[1] if signs else []:
@@ -128,9 +128,16 @@ def place(words, lay, w, h, photo, em, gap=5, reach=(26, 9), top=0.03, mix=30, s
             if low: ty = min([max(b[1], -260)] + lo) - 60 - mh; tx = (b[0] + b[2]) / 2 - mw / 2
             elif tall(n): ty = KNEE + 160; tx = b[0] - mw - 60
             else: ty = max([b[3]] + hi) + 60; tx = (b[0] + b[2]) / 2 - mw / 2
+            set_ = next((q for q in it['o'].get('sign', []) if q[0] == i and q[1] == m['g']), None)
+            if set_ and len(set_) < 4: lost.append(f"{t}: {m['g']} (as asked)"); continue
+            if set_: put.append((wi, m['g'], cs, set_[2] / s - mw / 2, (photo[1] - set_[3]) / s - mh / 2)); continue
             todo.append((0 if m['g'].startswith('shadda') else 1, wi, m['g'], cs, ox + tx, oy + ty, ox, oy, b, n in ('lamfinal', 'lamisolated', 'arabickaffinal', 'kafisolated') or tall(n), next(q for q, v in enumerate(items) if v is it) * 64 + i, P + (ox + (b[0] + b[2]) / 2) / C if tall(n) else None))
     same = {}; tight = grow((occ > 0) | line, 1) | wall; mid = np.where(line.any(1))[0]; over_, under = np.zeros_like(solid), np.zeros_like(solid)
     if len(mid): under[:mid.min()] = True; over_[mid.max():] = True           # a word's signs stay on its own side of the long line
+    for wi, name, cs, tx, ty in put:         # signs at a place of the photo: first, the others keep clear of them
+        bx = box(cs); w_, h_ = int(bx[2] / C) + 9, int(bx[3] / C) + 9; r, c = P + H - round((ty + bx[3]) / C) - 4, P + round(tx / C) - 4; m = grow(raster(cs, -4 * C, bx[3] + 4 * C, w_, h_), 1.6)
+        if (m & (occ[r:r + h_, c:c + w_] > 0)).any(): notes.append(f'{words[wi]}: its {name} touches a stroke')
+        sg[r:r + h_, c:c + w_] |= m; G[wi][1].append([name, tx, ty, 0, 1.0])
     for _, wi, name, cs, tx, ty, ox, oy, b, alone, own, up_ in sorted(todo, key=lambda q: q[:2]):
         bx = box(cs); w_, h_ = int(bx[2] / C) + 9, int(bx[3] / C) + 9; r, c = P + H - round((ty + bx[3]) / C) - 4, P + round(tx / C) - 4
         for block, rim, ry, rx in ((solid, 1.6, 24, 26), (tight, 1, 24, 20)):          # a second look, closer to its neighbours and a little farther off

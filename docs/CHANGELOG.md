@@ -4,6 +4,14 @@ Everything that is not one scene's own: libraries (`src/lib/`), engine, explore 
 Form: `places/_template/CHANGELOG.md`, with a line **Touches** (which scenes or pages). Rule: CLAUDE.md, "The change log says why, in detail". Check: `node tools/check-changelog.mjs shared --range origin/main..HEAD`.
 The log begins on 28 Dec 2026. The entries before that day's 13:00 were written afterwards from the workers' own notes and the commits; where a reason or a figure was not noted, it is not given. Older shared work: `git log -- src/lib src/pages src/explore.js src/engine.js tools`.
 
+## 2026-12-28 23:10: vowel signs at a place of the photo (`sign`, thuluth layout tables)
+- **Why:** in the Kazerun bazaar's sura 106 a blind reader took five vowel signs for those of a neighbouring word: in interlaced rows the free place nearest to a letter often lies over the word below. The layout table could place letters and dots by hand (`at`), but no sign, and could not leave a single one out without changing the text itself.
+- **Changed:** `src/lib/script/bake/table.py`: a piece may carry `sign: [[letter, name, x, y], ...]`: that sign stands with its middle at this place of the photo, the others keep clear of it; without x and y it is left out and named as such. It says so if the sign touches a stroke. README of the script library: the option and a dated line.
+- **Tried and dropped:** the existing `near` with smaller sizes: it left out twice as many signs in so close a band.
+- **Touches:** nobody who does not use it. Because the store of finished layouts is keyed by the source of these files, any text baked again is worked out anew once; baked files stay as they are.
+- **Checked:** both texts of the Kazerun bazaar baked, the words by `check-texts.mjs`. No other scene's text was baked again; without the option the code takes the old way.
+- **Left:** it does not work together with `near` or `cross`.
+
 ## 2026-12-28 14:34: change logs that say why, in detail
 - **Why:** the owner, 28 Dec: "in the change log of every scene, and of the shared work too, you must say exactly why you do what you do; it must have detail". Until now the form asked only for what changed, the sources, the reviewer and what was left; and shared work had no log at all, only commit titles, so nobody could look up why, for example, a phone has no blur behind its buttons.
 - **Changed:** the form `places/_template/CHANGELOG.md` asks for Why, before → after, what was tried and dropped, checks with figures, and what is left with its reason. This file is new. New check `tools/check-changelog.mjs`: a change without an entry, an entry without Why, Changed, Checked or Left, and a Why of a few empty words are faults. `publish-part.sh` stops a publish on them. The rule stands in CLAUDE.md and docs/GUIDE.md.
