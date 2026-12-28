@@ -1,3 +1,9 @@
+# In pass 29, stopped again on 28 Dec 2026, 23:23 (the usage meter did not answer; written by the session from PROGRESS.md)
+**Live:** 79acfedd (22:39): About text mended after its outside reader, notes and source rows. This does part of "about-reader" in TASK.md: look only for what is left.
+**In the working tree, NOT published:** both side faces drawn anew after the hel2022 pictures and west-face-flat-rep05 (`sheet-side.js`, `side-motifs.js`, `side-bunch.js`, `plan.js`: blind panel 1.67 m, iwan 5.82, strips 0.94), net vault of the upper bays (`side-vault.js`), twelve shields of the west face (`side-shields.js`, read blind twice). A judge gave new 6/6.5 and 6/6 against live 4.5/4 before his faults were mended.
+**Next:** build; the unseen lists made again (the run of 22:56 was for an older build); walk, day, night, phone, console; publish; then cook the sheet `side` once, for the new drawing; then the order in TASK.md goes on.
+
+---
 # In pass 29, stopped on 28 Dec 2026 at the account's limit (written by the session, the builder may add)
 **Live:** 5c9961ab tower, roof's edge, dome's foot, minaret heads; 65af2d4a paving of the square; 1c5c404d dome's glazes; About page whole (d57a6021 to 2d15c596). Plan items 0, 1 (square only), 3, 4, 5.
 **West face live:** 2b7eb2db (28 Dec, 07:29): long band whole (62:1 to the first words of 62:9), panels 30:17 and 44:51-52. Not yet looked at by a judge beside the photo.

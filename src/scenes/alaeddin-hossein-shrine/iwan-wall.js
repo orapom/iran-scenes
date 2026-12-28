@@ -18,12 +18,12 @@ import { DOOR } from './iwan-gold-door.js';
 export const meta = {
   id: 'alaeddin-hossein-shrine/iwan-wall', name: { fa: 'دیوار تهٔ ایوان‌های کناری', en: "The side iwans' back walls" },
   kind: 'material', place: 'alaeddin-hossein-shrine', made: 'code',
-  size: { w: 5.36, d: 0.02, h: 10.1 },
+  size: { w: 5.82, d: 0.02, h: 10.1 },
   sources: ['reference photos c2017-4, v-jKi5c-126.4, eitaa-4996-1, eitaa-336-1 (SOURCES.md)', 'places/alaeddin-hossein-shrine/NOTES.md (P25-13, P25-14, P25-18)'],
   budget: { tris: 0, textures: 3 },
 };
 const GOLD = '#e0b84e', IV = '#efece2', INK = '#1d2c52', TURQ = '#2f97a4', T = Math.PI * 2;
-export const WALL = { w: 5.36, h: 10.1, dado: 1.5, brick: 0.16, win: { w: 1.24, y0: 5.2, spring: 6.75, apex: 7.5 }, band: [4.55, 5.0], strip: 5.72, disc: 3.68, cloud: 4.5 };
+export const WALL = { w: 5.82, h: 10.1, dado: 1.5, brick: 0.16, win: { w: 1.24, y0: 5.2, spring: 6.75, apex: 7.5 }, band: [4.55, 5.0], strip: 5.72, disc: 3.68, cloud: 4.5 };
 export const EAST = { e: 0.95, disc: 0.26 }, WEST = { e: 1.3, disc: 0.36 };
 const PAL = { ground: '#3c9fb6', stem: '#22407e', flowers: ['#f1eee6', '#f1eee6', '#e9e2d2'], hearts: ['#c2503e', '#d9ae4e', '#5a3f78', '#c2503e'], leaves: ['#e3b660', '#22407e', '#c98a48'], line: '#1b2c56', split: '#dcb060' };
 const line = (P, L, w, col) => { const { g, X, Y } = P; g.save(); g.strokeStyle = col; g.lineWidth = Math.max(0.8, w * (X(1) - X(0))); g.lineJoin = 'round'; g.beginPath(); L.forEach(([x, y]) => g.lineTo(X(x), Y(y))); g.stroke(); g.restore(); };

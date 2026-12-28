@@ -9,7 +9,7 @@ import { disc, khatai, lotus, ring, rosette } from './khatai.js';
 
 export const meta = {
   id: 'alaeddin-hossein-shrine/iwan-vault', name: { fa: 'طاق درون ایوان‌های کناری', en: "The side iwans' ribbed vault" },
-  kind: 'building-part', place: 'alaeddin-hossein-shrine', made: 'code', size: { w: 5.36, d: 3.15, h: 5.2 },
+  kind: 'building-part', place: 'alaeddin-hossein-shrine', made: 'code', size: { w: 5.82, d: 3.15, h: 5.2 },
   sources: ['reference photos v-jKi5c-126.4, bl18, c2017-4 (SOURCES.md)', 'places/alaeddin-hossein-shrine/NOTES.md#the-side-iwans-great-band'], budget: { tris: 2200, textures: 2 },
 };
 const FOOT = { front: 7.5, back: 5.6 }, HB = 3.85, HS = 2.45, lerp = (a, b, t) => a + (b - a) * t;
@@ -45,4 +45,4 @@ export function lunetteSheet(k = 1) {   // the green panel over the yellow field
   khatai(P, P.rect(0, 0, w, h), greens({ rad: [0.07, 0.2], f: 0.024, w: 0.008, gap: 0.075, seed: 32, sym: 'x', keep: (x, y, q) => d(x, y) > 1 + q })); sun(P, ...c, 0.4, 1.45, 26); for (const s of [-1, 1]) lotus(P.g, P.X(c[0]), P.Y(c[1] + s * 1.12), 0.12 * P.X(1), s > 0 ? 0 : Math.PI, FL[1], INK);
   P.fill(P.rect(0, 0, w, 0.07), '#1f3f74'); P.fill(P.rect(0, 0.07, w, 0.1), IV); return tex2(P);
 }
-export function build(ctx) { const o = { w: 5.36, y0: 0.02, spring: 7.5, apex: 10.08 }; return new Mesh(vault(o, 1.75, 4.9).translate(0, 0, 3.3), shared(ctx).M.iwanVault); }
+export function build(ctx) { const o = { w: 5.82, y0: 0.02, spring: 7.5, apex: 10.0 }; return new Mesh(vault(o, 1.75, 4.9).translate(0, 0, 3.3), shared(ctx).M.iwanVault); }

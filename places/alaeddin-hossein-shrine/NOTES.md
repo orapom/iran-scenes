@@ -24,7 +24,7 @@ Grades: A published, B from a map or satellite picture, C solved from photos, D 
 ## Sides
 | # | Fact | Value | Grade | Source |
 |---|---|---|---|---|
-| 11 | Side iwan | 5.36 m wide, tip 10.08 m, 0.45 m north of the dome's axis | C | c2017-4, bl18 |
+| 11 | Side iwan | 5.82 m wide, tip 10.0 m (until pass 29: 5.36 and 10.08; see P29-24), 0.45 m north of the dome's axis | C | c2017-4, bl18 |
 | 12 | Side bays | 3.36 m wide | C | c2017-4 |
 | 12b | Lower bays | closed by metal doors to 3.6 m under a glazed lunette: cream and ribbed by the minaret, pale green with a small blue sign by the halls; four air coolers on stands at the corner | C | c2017-4 at 8320 px; the west face taken as the same (D) |
 | 12a | Tile of the side faces | pier strips of blue lozenges, every second one in a gilt frame, eleven in a strip; blind panels: a pointed oval of flowers 1.5 x 2 m among ten white spirals a side on violet; corners of ivory spirals with a navy shield; the iwan's corners a net of small rosettes | C | c2017-4 at 8320 px |
@@ -923,6 +923,15 @@ Three blind readings of the long band, two of the panels; in the last one 16 of 
 | # | Fact | Value | Grade | Source |
 |---|---|---|---|---|
 | P29-20 | West face, long band, whole text | nothing is plain ground there: the band runs basmala, 62:1 to 62:9 (first four words) in one piece. This replaces the 5.3 m «plain» of P25-20 | B | hel2022: 52450714412, 52451505729, 52451507124, 52451231271 |
-| P29-21 | West face, tip of the band and flower panel at the minaret | on the pictures the lobed tip stands at about 0.76 of the minaret bay's width (z about 10.3) and the flower panel ends at about z 11.3; in the scene 9.86 and 10.45: the bay beside the minaret is squeezed there. Open, to be mended | C | 52451505729, 52450714412 |
+| P29-21 | West face, tip of the band and flower panel at the minaret | on the pictures the lobed tip stands at about 0.76 of the minaret bay's width (z about 10.3) and the flower panel ends at about z 11.3; in the scene 9.86 and 10.45. Settled by P29-23: the band stood right, the blind panel under it was too broad; with the west panel at its own breadth the tip stands at 0.76 of the bay | C | 52451505729, 52450714412 |
 | P29-22 | West face, small panels | tiles of 15 cm give a field 0.31 m high; at the minaret 0.80 m long, next bay 1.29 m | B | the pictures named above |
+| P29-23 | Blind panel beside the minaret: the two faces are NOT alike | west 1.80 m broad, middle at z 9.3; east 2.65 m, middle 9.7. Until now the west one was the east one mirrored (2.85 m) | B (west: straight on, 95.9 px a metre by the strips' 8.84 m, checked by the halls' corner within 0.2 m), C (east) | west-face-flat-rep05; hel-52450745617 |
+| P29-24 | Side iwan's opening | 5.82 m broad (before 5.36), tip about 9.9 to 10.0 m | B | west-face-flat-rep05 |
+| P29-25 | Pier strips | 0.94 m broad, middles 3.58 m either side of the iwan's and 8.28 m toward the minaret (before 0.78 to 1.0 m broad); NINE medallions 0.918 m apart, white and straw by turns, white at both ends (row 12a says eleven, half of them gilt: counted on an aslant evening photo) | B | west-face-flat-rep05, hel-52450714412 |
+| P29-26 | Narrow strips at both ends | a sprig of roses in a lobed field, white and turquoise by turns, about 0.74 m apart, one scroll between | B | hel-52451232011, west-face-flat-rep05 |
+| P29-27 | Colours of the side faces' tile | cobalt navy, white, straw, turquoise, pink, orange; not violet: c2017-4 shows an evening's cast. Darkest to lightest in the long band 0.03 to 0.15 red, 0.09 to 0.18 green, 0.42 to 0.55 blue | B | hel2022, west-face-flat-rep05 |
+| P29-28 | Upper bays | a niche under half a net vault: half a star with points every 22.5 degrees, its points 0.56 of the way from tip to springing; small turquoise kites in its notches, ochre kites and tall petals (turquoise, navy with ochre scrolls) by turns, black and white cords on the ribs. Plan and depth (2 m) are ours | B (pattern), D (depth) | hel-52451237926, hel-52450716077 |
+| P29-29 | West face, twelve shields | «يا» and: beside the halls above برهان, غفران, below منان, حنان; middle bay above ستار, غفار, below سبحان, برهان; at the minaret above سميع, رفيع, below رحيم, كريم (left, right as one looks). Two blind readers agree on every one, one of them from our drawing alone. The first searcher had رضوان and حكيم (B, C) for two of them: رحيم stays B, the others A or B | B | the six hel pictures above |
+| P29-30 | East face, its shields | not sure enough, plain navy: tried hel-52451265231, hel-52450745617, c2017-4 | open | the same |
+| P29-31 | East wall's length at the minaret | by the panel's breadth the east wall reaches about 1 m farther south than the west one before the minaret hides it; the scene's minarets stand alike: open | C | hel-52450745617 |
 

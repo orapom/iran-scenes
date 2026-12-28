@@ -5,6 +5,7 @@ import { leaf } from './gate-leaf.js';
 import { CylinderGeometry, SphereGeometry } from 'three';
 import { nicheGeometry } from '../../lib/shrine/arch.js';
 import { arch, box, face, moulding, post, quads, reveal } from './kit.js';
+import { sideVault } from './side-vault.js';
 
 const B = 0.085, D = 0.06;   // the brick edge: 8.5 cm wide standing 6 cm proud
 export const edge = (bag, M, o) => bag.add(M.mold, moulding(arch(o, 14), B, D));
@@ -38,10 +39,9 @@ export function gallery(bag, M, o, inside, T) {
   bag.add(M.globe, new SphereGeometry(0.13, 12, 8).translate(o.x, o.apex - 0.62, -T * 0.55)); bag.add(M.dark, new CylinderGeometry(0.008, 0.008, 0.5, 4).translate(o.x, o.apex - 0.3, -T * 0.55));
   rail(bag, M, o.x, o.w, o.y0 + 0.02, o.rail, -0.12);
 }
-// an upper gallery of the side faces (c2017-4, bl18): the back wall one painted sheet, a glazed wooden door in its middle, a dark dotted vault
+// an upper bay of the side faces: a niche under half a net vault (side-vault.js), a glazed wooden door in its middle, a rail
 export function sideGallery(bag, M, o, T) {
-  const d = 2.6, h = o.apex - o.y0, y = o.y0; bag.add(M.galVault, nicheGeometry({ w: o.w, spring: o.spring, apex: o.apex, y0: y, d, n: 10, back: false }).translate(o.x, 0, -T)); bag.add(M.plinth, box(o.x - o.w / 2, o.x + o.w / 2, y - 0.02, y, -T - d, 0));
-  bag.add(M.galBack, face(arch(o, 12), [], { u0: o.x - o.w / 2, su: o.w, v0: y, sv: h }).translate(0, 0, -T - d + 0.004)); const z = -T - d + 0.03, dr = { x: o.x, w: 1.24, y0: y, spring: y + 1.62, apex: y + 2.12 };
+  const y = o.y0, { z, dr, back } = sideVault(bag, M, o); void T; bag.add(M.plinth, box(o.x - o.w / 2, o.x + o.w / 2, y - 0.02, y, back, 0));
   bag.add(M.glass, face(arch(dr)).translate(0, 0, z)); bag.add(M.mold, moulding(arch(dr), 0.07, 0.07).translate(0, 0, z - 0.02)); for (const [a, b, p, q] of [[-0.62, -0.54, 0, 1.68], [0.54, 0.62, 0, 1.68], [-0.05, 0.05, 0, 1.6], [-0.62, 0.62, 1.6, 1.7], [-0.62, 0.62, 0, 0.62], [-0.3, -0.26, 0.6, 1.6], [0.26, 0.3, 0.6, 1.6]]) bag.add(M.wood, box(o.x + a, o.x + b, y + p, y + q, z, z + 0.045));
   bag.add(M.greenGlobe, new SphereGeometry(0.15, 14, 10).translate(o.x, o.apex - 0.66, -T * 0.55)); bag.add(M.iron, new CylinderGeometry(0.012, 0.012, 0.5, 5).translate(o.x, o.apex - 0.3, -T * 0.55)); rail(bag, M, o.x, o.w, y + 0.02, o.rail, -0.12);
 }

@@ -13,7 +13,7 @@ import { SIDE } from './plan.js';
 
 export const meta = {
   id: 'alaeddin-hossein-shrine/iwan-jamb', name: { fa: 'زیر طاق ایوان‌های کناری', en: "The underside of the side iwans' arch" },
-  kind: 'building-part', place: 'alaeddin-hossein-shrine', made: 'code', size: { w: 5.36, d: 1.75, h: 10.1 },
+  kind: 'building-part', place: 'alaeddin-hossein-shrine', made: 'code', size: { w: 5.82, d: 1.75, h: 10.1 },
   sources: ['film site-2025-10-20 (LIBRARY.md)', 'places/alaeddin-hossein-shrine/NOTES.md#the-side-iwans-great-band'], budget: { tris: 140, textures: 2 },
 };
 const K = 1.4583, RAW = { deep: 1.2, field: [0.34, 0.86], step: 0.86 };   // the sheet is drawn at two thirds, as it was first measured
@@ -61,4 +61,4 @@ export function words(ctx, o, n = 10) {
     m.applyMatrix4(new Matrix4().makeBasis(new Vector3(d[0], d[1], 0), new Vector3(0, 0, 1), N).setPosition(L[i - 1][0] + d[0] * q + N.x * 0.006, L[i - 1][1] + d[1] * q + N.y * 0.006, -(f0 + f1) / 2)); G.add(m); }
   return G;
 }
-export function build(ctx) { return new Mesh(jamb({ x: 0, w: 5.36, y0: 0.02, spring: 7.5, apex: 10.08 }, JAMB.deep).g, shared(ctx).M.jamb); }
+export function build(ctx) { return new Mesh(jamb({ x: 0, w: SIDE.iwan.hw * 2, y0: 0.02, spring: SIDE.iwan.spring, apex: SIDE.iwan.apex }, JAMB.deep).g, shared(ctx).M.jamb); }
