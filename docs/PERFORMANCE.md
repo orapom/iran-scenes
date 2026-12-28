@@ -80,6 +80,17 @@ A place may grow with every pass; **the time to its first picture must not.** Th
   scene's ceiling, standing, a full circle, down to the ground at once and up again, the wheel. Goal on a phone: **30 pictures a second or more, no stop over 0.5 s, under 900 thousand triangles**, and nothing one sees from there missing or worse.
 - On an emulated phone: `node tools/phone-weight.mjs <url> <id> --query full=1` (or `--query "pair=pace&start=1"`).
 
+### The guard: no scene gets heavy again unseen (28 Dec 2026)
+- **A new scene** begins with `node tools/new-scene.mjs <id>`: a small walkable court, built in steps, with workers, shared surfaces, cells, far levels and a hall that is let go when nobody is near (`places/_template/scene/README.md`). It opens with 9 shaders, 27 in all, and at most 36 thousand triangles.
+- **At every publish** `tools/guard.mjs` measures the scene for about a minute (more where browsers wait for a place): shaders before the first picture and in all, draws, triangles in the opening view, at three places of its map, always the same, and one new one (the largest of four directions) and from 40, 120, 300 m and the ceiling, sheets and shapes on the card, readings while walking.
+  Each publish is a row in `places/<id>/weight.csv`; `places/<id>/shaders.json` lists its shaders and which file its triangles come from. Both are written by the tool only.
+- **It stops a publish only on a count** that is over the limit below AND more than the noise above the scene's own best since the last written reason, AND again in a second measuring, after taking off what the live version itself gained since its last row, measured in the same minutes (so shared code is not held against a scene). A place never measured before, and a scene that was never live, are held to the limits themselves; a live scene without a table is compared with what is live. If the scene does not open in two tries, or the second measuring fails, the publish stops too; if no browser can run, it says so and lets it pass. A scene over a limit is not blocked, only kept from getting worse. `WHY="the reason"` before the publish line lets it pass; the reason stands in the table and the scene is measured against that row from then on.
+- **Under the limit** it says what grew and by which file. **Seconds only speak**: first picture and longest stop are written down, never decide.
+- **Why so.** Three scenes, three runs each, the computer's load between 9 and 60: shaders and draws the same but for one draw, triangles within 0.7 %, sheets the same, shapes within 0.4 % (in a fourth, whose parts still came, 45 and 49 shaders in all); the first picture 2.2 to 4.7 s. What counts as noise is wider than that: 4 % and at least 25 thousand triangles, 2 shaders before the first picture, 6 in all, 5 % of the draws, 3 % of the MB (`tools/guard/limits.js`).
+- It also names, as hints: shaders that differ only by numbers, canvases kept after they went to the card, a mirror that never rests, things finer than the screen from above, and what `tools/guard/source.mjs` reads in the source (work done anew at every picture, reading back, `backdrop-filter`). A line that is right as it is gets `// guard: <why>` behind it.
+- By hand while building: `node tools/guard.mjs <id>`.
+- What it cannot see: a real phone's heat and memory, the walk between its places, night, the other state, weather. For those the runs above stay.
+
 ### Limits
 Shared, in `src/numbers/budget.js` (warnings, not refusals), for an emulated phone:
 

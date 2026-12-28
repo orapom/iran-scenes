@@ -17,6 +17,7 @@ import { treasury, treasuryPage, indexModule } from './treasury.mjs';
 import { rules, oneLine } from './treasury-rules.mjs';
 import { codeOf } from './cook/code.mjs';
 import { listParts } from './parts-list.mjs';
+import { born } from './guard/born.mjs';
 
 const only = process.argv[2];
 const D = process.env.OUT || 'dist';
@@ -49,7 +50,7 @@ const strays = (e) => { try {   // what git does not know among the files it sto
 // the cooked sheets a phone may have (src/cooked/README.md): only where the code draws what it drew when they were checked
 const cooked = {}; { const N = JSON.parse(readFileSync('src/cooked/checked.json', 'utf8')); for (const id of Object.keys(N)) if (built.some((p) => p.id === id)) { if (await codeOf(id) === N[id].code) cooked[id] = N[id].rest; else console.warn(`cooked: ${id}'s drawings may have changed, phones draw them themselves until: node tools/cook.mjs ${id} <dist> --check`); } }
 const out = await build({
-  entryPoints: { home: 'src/pages/home.js', map: 'src/pages/map.js', scene: 'src/pages/scene.js', parts: 'src/pages/parts.js', treasury: 'src/pages/treasury.js', 'treasury-pictures': 'src/pages/treasury-pictures.js', phone: 'src/pages/phone.js', 'cooked-worker': 'src/pages/cooked-worker.js', 'iran-scenes': 'src/view.js' }, plugins: [partsPlugin],
+  entryPoints: { home: 'src/pages/home.js', map: 'src/pages/map.js', scene: 'src/pages/scene.js', parts: 'src/pages/parts.js', treasury: 'src/pages/treasury.js', 'treasury-pictures': 'src/pages/treasury-pictures.js', phone: 'src/pages/phone.js', 'cooked-worker': 'src/pages/cooked-worker.js', 'iran-scenes': 'src/view.js' }, plugins: [partsPlugin, ...(process.env.BORN ? [born] : [])],
   bundle: true, splitting: true, format: 'esm', minify: !process.env.PLAIN, target: 'es2022', outdir: `${D}/assets`,
   define: { __BUILD__: JSON.stringify(commit), __COOKED__: JSON.stringify(cooked) }, chunkNames: 'chunks/[name]-[hash]', metafile: true, logLevel: 'error', legalComments: 'none',
 }).catch(strays);

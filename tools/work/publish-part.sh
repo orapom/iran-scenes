@@ -7,6 +7,8 @@
 # Library only: publish-part.sh - "<msg>" src/lib/<x>.js src/lib/<x> (no scene). SRC=<your worktree> takes the files from there
 # instead of the main clone; a named shared file that is OLDER than the live one is refused, and an edit made on
 # an older one is merged onto the live file, or refused on a conflict (FORCE=1 to insist). DRY=1: everything but the push, and what it would publish.
+# Its weight is measured before it goes live (tools/guard.mjs, about a minute): over a limit AND heavier than the scene's own best is refused; WHY="the reason" lets it pass
+# and is written into places/<id>/weight.csv (FORCE=1 alone does not; NOGUARD=1 leaves the measuring out where no browser can run, and says so).
 # Asking for help, a missing message or an option in place of the id or message prints this text and publishes nothing.
 [[ $# -ge 2 && ( $1 == - || $1 == [a-z0-9]* ) && $1 != *[^a-z0-9-]* && $2 == *[^[:space:]]* && $2 != -* ]] || { sed -n '2,/^\[\[/p' $0 | grep '^#' | cut -c3-; exit 2; }
 id=$1; msg=$2; shift 2; R=$HOME/p/iran-scenes; L=$R/.git/publish-part.lock
@@ -22,12 +24,13 @@ if [[ -z $FORCE ]]; then for f in "$@"; do for g in $(git -C $T ls-tree -r --nam
 done; done; fi
 # the scene's own files: never put an older published version back over newer work (it happened twice from the main clone's stale copy)
 if [[ -z $FORCE && $id != - ]]; then old=(); for g in $(git -C $T ls-tree -r --name-only HEAD -- $own | grep -v "/refs/"); do
-  [[ -f $S/$g ]] || continue
+  [[ -f $S/$g && $g != places/$id/(weight.csv|shaders.json) ]] || continue
   h=$(hashof $S/$g); [[ $h == $(git -C $T rev-parse HEAD:$g) ]] && continue
   for c in $(git -C $T log --format=%h HEAD -- $g); do [[ $(git -C $T rev-parse -q --verify $c:$g) == $h ]] && { old+=("$g ($c)"); break; }; done
 done; (( $#old )) && { echo "REFUSED: $#old of $id's files in $S are older published versions; take origin/main's in first (FORCE=1 only to undo on purpose):"; print -l ${old[1,8]}; exit 1; }; fi
 [[ $id != - && -d $S/places/$id && ! -f $S/places/$id/README.md ]] && own=(${own:#places/$id})   # only refs/ lies there (a library kept for a place built elsewhere): the live notes stay
 for f in $own "$@"; do [ -e $S/$f ] || continue; rm -rf $T/$f; mkdir -p $T/$(dirname $f); cp -R $S/$f $T/$(dirname $f)/; done
+if [[ $id != - ]]; then for g in weight.csv shaders.json; do rm -f $T/places/$id/$g; git -C $T checkout -q HEAD -- places/$id/$g 2>/dev/null; done; fi   # written by the guard alone, below
 [[ $id != - && ! -e $S/places/$id/LIBRARY.md ]] && git -C $T checkout -q HEAD -- places/$id/LIBRARY.md 2>/dev/null   # a worktree older than the list of books must not delete it
 if [[ -z $FORCE && $# -gt 0 ]]; then python3 $T/tools/work/merge-shared.py $T $S "$@" || exit 1; fi   # never undo what others published since
 [[ $id != - && -d $T/places/$id/refs ]] && find $T/places/$id/refs -mindepth 1 ! -name README.md -delete   # photos never go in; the README stays
@@ -52,6 +55,9 @@ if [[ -z $DRY ]] && grep -q "^cooked:" $T.log; then git fetch -q origin cooked; 
 # sacred texts: a wrong word, sign or verse stops the publishing, and so does a check that could not run (FORCE=1 insists); doubts about single strokes of a drawing are only shown
 node tools/check-texts.mjs $([[ $id == - ]] || echo $id) > $T.texts 2>&1; c=$?; grep -E "^(SIGNS|WORDS|WRONG VERSE|cannot read|DRAWING|no Quran)" $T.texts | head -8
 if [[ -z $FORCE ]] && { (( c > 1 )) || grep -qE "^(SIGNS|WORDS|WRONG VERSE|cannot read)" $T.texts; }; then echo "TEXTS: not right, or not checked (code $c), nothing published"; exit 1; fi
+# its weight: a row in its table; code 3 = over a limit and heavier than before, seen twice (28 Dec 2026)
+[[ -z $(git status --porcelain -- src places docs tools "$@") ]] && { echo "nothing new to publish"; exit 0; }   # (before the guard writes its row)
+if [[ $id != - && -z $NOGUARD && -f tools/guard.mjs ]]; then node tools/guard.mjs $id --write --live origin/main --why "$WHY" < /dev/null; [[ $? == 3 ]] && { echo "TOO HEAVY, nothing published"; exit 1; }; elif [[ $id != - ]]; then echo "WEIGHT $id: not measured (NOGUARD)"; fi
 rm -rf dist-x node_modules; [[ -f tools/library-index.mjs ]] && node tools/library-index.mjs > /dev/null; git add -A src places; [[ -f docs/LIBRARY.md ]] && git add docs/LIBRARY.md; for f in "$@"; do git add -A -- "$f" 2>/dev/null; done; git diff --cached --quiet && { echo "nothing new to publish"; exit 0; }
 git -c user.name="$(git -C $R config user.name)" -c user.email="$(git -C $R config user.email)" commit -q -m "$msg"
 # sources: every address used is in the lists, new rows are whole, the changelog says what was searched and found (owner, 28 Dec 2026); FORCE=1 insists

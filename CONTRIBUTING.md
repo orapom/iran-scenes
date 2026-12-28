@@ -51,13 +51,15 @@ gardens, villages and cities), is in [CLAUDE.md](CLAUDE.md) under "Standards for
 ## Add a place
 1. If the place is not on the map yet, add it to `src/places.js` (Persian and English names, province, lat/lon checked
    against two sources, `ref`) and say so in the pull request.
-2. `cp -R places/_template places/<id>` and fill it as you go: SOURCES.md while collecting photos (at least 10–15 good
+2. `node tools/new-scene.mjs <id>`: it copies `places/_template` to `places/<id>` and a small walkable starting scene to `src/scenes/`, light from its
+   first line, and adds the loader to `src/view.js`. Fill the papers as you go: SOURCES.md while collecting photos (at least 10–15 good
    ones, day and night, from the classic viewpoint, most of them not from Wikimedia Commons), NOTES.md while measuring
    (a plan, elevation data or published dimensions), README.md once the viewpoint is chosen.
-3. Write `src/scenes/<id>.js` and a folder `src/scenes/<id>/` for its parts. Copy patterns from the built scenes:
+3. Put the real place into `src/scenes/<id>.js` and `src/scenes/<id>/`, unit by unit, keeping the starting scene's way of building
+   (`places/_template/scene/README.md`); after each unit `node tools/guard.mjs <id>` says in a minute what it weighs. Copy patterns from the built scenes:
    terrain and meadow (`damavand/`), architecture with lit stone (`persepolis-site/`), village, forest and mist
    (`masuleh/`). The scene contract is in `src/scenes/README.md`.
-4. Add `<id>: () => import('./scenes/<id>.js')` to `LOADERS` in `src/view.js`; set `built: true` in `src/places.js`.
+4. Set `built: true` in `src/places.js`.
 5. Update the table in README.md.
 6. Check it, write the first CHANGELOG entry, open a pull request.
 

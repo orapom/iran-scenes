@@ -107,7 +107,7 @@ If the place is not on the map yet, add one line to `PLACES` (copy a neighbour's
 
 ### 2.3 The place folder
 ```sh
-cp -R places/_template places/<id>
+node tools/new-scene.mjs <id>     # the place folder, a light starting scene in src/scenes/, and its loader (2.2)
 ```
 It holds (see [places/README.md](../places/README.md) for the standard):
 

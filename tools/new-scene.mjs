@@ -1,0 +1,11 @@
+// A new scene that is light from its first line: copies places/_template (the papers) to places/<id>/ and places/_template/scene to src/scenes/<id>.js and src/scenes/<id>/, and gives it its line in src/view.js.
+//   node tools/new-scene.mjs <id>        the names, province and position come from its entry in src/places.js: write that first
+// It builds, opens and can be walked at once; then put the real place in, unit by unit. Nothing that is there already is overwritten.
+import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'; import { PLACES } from '../src/places.js';
+const id = process.argv[2], p = PLACES.find((q) => q.id === id), T = 'places/_template/scene', stop = (s) => { console.log(s); process.exit(1); };
+if (!id) stop('node tools/new-scene.mjs <id>'); if (!p) stop(`no entry for ${id} in src/places.js: write it first (names, province, county, lat/lon)`); for (const f of [`src/scenes/${id}.js`, `src/scenes/${id}`]) if (existsSync(f)) stop(`${f} is there already`);
+const words = { PLACE_ID: id, NAME_FA: p.fa.place, NAME_EN: p.en.place, CITY_FA: p.fa.city || '', PROVINCE_FA: p.fa.province || '', PLACE_LAT: p.lat, PLACE_LON: p.lon }, fill = (s) => s.replace(/PLACE_ID|NAME_FA|NAME_EN|CITY_FA|PROVINCE_FA|PLACE_LAT|PLACE_LON/g, (k) => String(words[k]).replace(/'/g, "\\'"));
+mkdirSync(`src/scenes/${id}`, { recursive: true }); writeFileSync(`src/scenes/${id}.js`, fill(readFileSync(`${T}/scene.js`, 'utf8'))); for (const f of readdirSync(`${T}/parts`)) writeFileSync(`src/scenes/${id}/${f}`, fill(readFileSync(`${T}/parts/${f}`, 'utf8')));
+if (!existsSync(`places/${id}/README.md`)) { cpSync('places/_template', `places/${id}`, { recursive: true, force: false }); rmSync(`places/${id}/scene`, { recursive: true, force: true }); }
+const V = readFileSync('src/view.js', 'utf8'); if (!new RegExp(`'?${id}'?: \\(\\) => import`).test(V)) writeFileSync('src/view.js', V.replace('export const LOADERS = {', `export const LOADERS = {\n  '${id}': () => import('./scenes/${id}.js'),`));
+console.log(`src/scenes/${id}.js and src/scenes/${id}/ stand. See it: BUILD_EXTRA=${id} node tools/build.mjs ${id}, node tools/serve.mjs, /${id}/?debug=1. Its weight: BUILD_EXTRA=${id} node tools/guard.mjs ${id}`);

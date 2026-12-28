@@ -235,13 +235,14 @@ function addStyle() {
 // registry. After a jump on the map many come near at once: they wait in one queue for each scene and are made a few milliseconds a picture, so that the page never
 // stands still longer than the longest single step; the shadow picture is drawn anew with each that comes. `build` may be a generator with a `yield` between its steps (each under ~10 ms on a desk computer is right).
 const QUEUES = new WeakMap(), PART = 10;   // ms of making in one picture
-export const nearPart = (make, near) => (ctx) => {
-  const g = new Group(); let o = null, asked = false; if (!QUEUES.has(ctx)) QUEUES.set(ctx, { list: [], at: -1, again: 0 }); const Q = QUEUES.get(ctx);
+// { rest: 60 }: let go again (its shapes, on the card and in memory) when nobody was near for so many seconds, and made anew when one comes back; materials and sheets stay, they are shared (28 Dec 2026)
+export const nearPart = (make, near, { rest = 0 } = {}) => (ctx) => {
+  const g = new Group(); let o = null, asked = false, seen = 0; if (!QUEUES.has(ctx)) QUEUES.set(ctx, { list: [], at: -1, again: 0 }); const Q = QUEUES.get(ctx);
   g.userData.update = (t, dt, cam) => {
     const on = near(cam); g.visible = on; if (on && !o && !asked) { asked = true; Q.list.push({ g, make, near, done(x) { o = x; g.add(x); shade(ctx); Q.again = performance.now() + 500; } }); }
     if (Q.list.length && performance.now() - Q.at > 3) { work(Q, ctx, cam); Q.at = performance.now(); }   // (the first of them to be updated in a picture does the work for all; by the real clock: the scene's stands still for who wants no motion)
     if (Q.again && performance.now() > Q.again) { Q.again = 0; shade(ctx); }   // (once more when all has settled: trees choose their level a picture or two later)
-    if (on) o?.userData.update?.(t, dt, cam);
+    if (on) { seen = performance.now(); o?.userData.update?.(t, dt, cam); } else if (rest && o && performance.now() - seen > rest * 1000) { const was = o; o = null; asked = false; g.remove(was); was.traverse((m) => { m.geometry?.dispose(); if (m.isInstancedMesh || m.isBatchedMesh) m.dispose(); }); }
   };
   return g;
 };

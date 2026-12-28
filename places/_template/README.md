@@ -38,4 +38,5 @@ A short history with sources (links).
 - `SOURCES.md`: every reference image, each a link or a file. `refs/`: the local copies (git-ignored; `node tools/fetch-refs.mjs <id>`).
 - `LIBRARY.md`: the books, papers, plans and films, linked, or kept in `refs/library/` when hard to get (git-ignored).
 - `NOTES.md`: measured facts and proportions with their sources.
+- `weight.csv`, `shaders.json`: what the scene weighed at each publish, written by `tools/guard.mjs` alone. Heavier than its own best and over a limit: the publish stops and says which file did it (docs/PERFORMANCE.md, "The guard").
 - `CHANGELOG.md`: one entry per round of work. `reviews/`, `briefs/`: dated reviews, briefs and build logs.

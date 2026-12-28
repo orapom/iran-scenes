@@ -137,6 +137,8 @@ you have checked it (day and night, desktop and phone, console clean, frame budg
 scene's files (and the files you name) on top of origin/main, adds the place and its loader if new, builds the whole
 site and pushes, one publish at a time. Publish a part once it is at least as good as what is live; never batch work
 for later. Outside contributors open a pull request instead.
+It measures the scene's weight first (`tools/guard.mjs`, about a minute). Over a limit AND heavier than the scene's own best: refused, with the file that did it;
+mend it, or put `WHY="the reason"` before the line (kept in `places/<id>/weight.csv`). See docs/PERFORMANCE.md, "The guard".
 
 ### Clean up after yourself, always (owner, 23 Dec 2026, binding on every session)
 Delete what you no longer need without being asked: at the end of every pass, before you pause, and when less than 15 GB of disk is free.
@@ -247,9 +249,10 @@ floor. Parts not built yet are on the map, greyed, "not built yet", not clickabl
 `view.explore.goto()`. Update each area's `built` flag (and add areas) every pass, in the same commit as the scene.
 
 ## Adding a place
-1. Make `places/<id>/` from `places/_template/` (see the standards above). Write `src/scenes/<id>.js` (and a folder `src/scenes/<id>/` for its parts). Copy patterns from the built scenes:
+1. `node tools/new-scene.mjs <id>` (its entry in `src/places.js` first): `places/<id>/` from `places/_template/`, and a small walkable starting scene in
+   `src/scenes/<id>.js` and `src/scenes/<id>/`, light from its first line. Put the real place in, unit by unit. Copy patterns from the built scenes:
    terrain and meadow (`damavand/`), architecture with lit stone (`persepolis/`), village, forest and mist (`masuleh/`).
-2. Add `<id>: () => import('./scenes/<id>.js')` to `LOADERS` in `src/view.js`; set `built: true` in `src/places.js`.
+2. The loader in `src/view.js` is there already; set `built: true` in `src/places.js`.
 3. `node tools/build.mjs <id>` then `node tools/serve.mjs` → http://localhost:8102/<id>/?debug=1. Check day and night
    (the moon/sun button), desktop 1280×800 and phone 375×812, and the console.
 4. Update the table in README.md, commit, push to `main` (the site updates in ~1 min).
