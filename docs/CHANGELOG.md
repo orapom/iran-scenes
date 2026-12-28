@@ -4,6 +4,14 @@ Everything that is not one scene's own: libraries (`src/lib/`), engine, explore 
 Form: `places/_template/CHANGELOG.md`, with a line **Touches** (which scenes or pages). Rule: CLAUDE.md, "The change log says why, in detail". Check: `node tools/check-changelog.mjs shared --range origin/main..HEAD`.
 The log begins on 28 Dec 2026. The entries before that day's 13:00 were written afterwards from the workers' own notes and the commits; where a reason or a figure was not noted, it is not given. Older shared work: `git log -- src/lib src/pages src/explore.js src/engine.js tools`.
 
+## 2026-12-29 00:22: the shrine of Sayyid Ala al-Din Husayn's ready-made sheets marked good again (`src/cooked/checked.json`)
+- **Why:** since the west face's band of 28 Dec (2b7eb2db) the code drew some sheets otherwise than the ready-made ones, so phones drew all of them themselves; two more steps tonight (side faces, flag) changed sheets again. They were made once after both, not three times.
+- **Changed:** `src/cooked/checked.json`: the scene's mark, code 66991511d2c0 → cb4e0ef6da6b, file rest-a4fff57e39 → rest-c1a4e06997; the sheets themselves are on the branch `cooked`.
+- **Tried and dropped:** nothing else tried.
+- **Touches:** this one scene on phones.
+- **Checked:** three phone views from the new sheets (opening and west face by day, dome's tip by night), no console errors. Not measured on a real phone.
+- **Left:** nothing known.
+
 ## 2026-12-28 23:10: vowel signs at a place of the photo (`sign`, thuluth layout tables)
 - **Why:** in the Kazerun bazaar's sura 106 a blind reader took five vowel signs for those of a neighbouring word: in interlaced rows the free place nearest to a letter often lies over the word below. The layout table could place letters and dots by hand (`at`), but no sign, and could not leave a single one out without changing the text itself.
 - **Changed:** `src/lib/script/bake/table.py`: a piece may carry `sign: [[letter, name, x, y], ...]`: that sign stands with its middle at this place of the photo, the others keep clear of it; without x and y it is left out and named as such. It says so if the sign touches a stroke. README of the script library: the option and a dated line.
