@@ -176,6 +176,52 @@ and adds the facts logged in the build logs (`briefs/*progress*`). Grades: **A**
 | Night | 14 braziers, light to ≈ 24 m (1/r²) | A, low |
 | Grades and reasoning | `src/scenes/persepolis-site/PLAN.md#complete-apadana` | — |
 
+### The Apadana's southern side, towers and stores (28 Dec 2026)
+Read on 29 Dec 2026, sixth join (Report = Schmidt, OIP 68, 1953; rows in SOURCES.md, "From the source hunt"):
+- **A columned porch along the whole south, MISSING in ours** (Report pp. 76 f., figs 30, 48): eleven round seats in one line, 80-85 cm across, found in the rock; two more in the west are the digger's guess, up to the Palace of Darius. Fluted stone shafts, 45 cm at the top, 56 cm at the foot (reckoned from drums found); bell bases, all robbed;
+  capitals small versions of the great ones: rising leaves, double volutes, double bulls. One restored bull capital: 1.37 m long, 1.00 m at the base, back 40 cm high and 45 cm between the necks, heads 32 cm above it. Porch floor 73 cm above passage 17.
+- **Its place, measured by us on fig. 30** (1:600, NORTH IS DOWN; hall inside = 60.5 m; ±0.3 m): thirteen columns about 3.1 m apart, about 4.2 m south of the stores' southern wall, from about 23 m east to 14 m west of the hall's middle.
+- **The stores' roof lay low:** "undoubtedly much lower than the flanking towers and the southern wall of the main hall" (p. 78). **Ours, carried up to the hall's roof (`apadana-hall.js`, `whole(F, HALL.tower, HALL.rt)`), is WRONG.** How low is not told.
+- **Half-round shafts, form settled** (p. 73, fig. 36 A, measured drawing): three groups of three on the eastern face of the south-eastern tower; a group 3.03 m wide, three arcs of 59 cm radius, centres 1.05 m apart; crests FLUSH with the wall's face, the hollows between cut 22 to 31 cm into it. **Ours stand out 42 cm on a plinth: WRONG.**
+  Northern and southern faces of that tower were plain; the other towers' shafts are the digger's postulate.
+- **Glazed bricks** (pp. 77 f., fig. 35): a panel of Xerxes' text in three languages, about fifty bricks each, high in the middle of that tower's WESTERN face, over the stores' roof, patterned bricks beside it, but no sign of a long frieze there; on its SOUTHERN face a frieze "continuous (or intermittent)" from corner to corner. All inferred from where they fell.
+  Ten bands drawn with green, yellow and blue: triangles, double lines, rosettes, stacked palmettes, rings; their order is not known. A band along the southern block has no find.
+- **The text (XPg):** fourteen lines, one course of bricks to a line, on the drawing at Livius and on the panel in Chicago (whether original or cast is not told). Three bricks of the Babylonian version, mended in 2026: green ground, pearly signs by the report's words; the picture beside it is coloured blue with red signs, without a word why. Colour of the signs stays open.
+- **Tower:** at least as high as the eastern portico, four floors, a theory from the stair (p. 74). Window in its northern wall likely, not proved (p. 74).
+- **Doors and floors** (pp. 73-76, 285): sills of mud brick 9-20 cm; two-leaved doors at the southern exits, iron sockets in carved limestone rings; greenish grey on walls and floors; floor sample of room 5: 13 mm of fine gypsum mortar on brown clay with chaff.
+- **Today** (picture of 19 March 2008, seen): the stores' walls have ROUNDED tops of rough straw mud over a small lip, smooth reddish sides, differing heights, grass between. **Ours, all 0.62 m, are too even.** In the gravel before them a row of five or more flat pale slabs: where the porch's seats should be (our reading, middle).
+- **Searched without result (28 Dec, by the searcher's list):** the towers' true height, tops, merlons; who mended the walls and when; contents of the northern and western towers.
+
+#### Claims: the Apadana's towers, stores and southern porch
+Table by a searcher, 28 Dec 2026; four rows drawn at random were checked and held (no porch, plain faces, height of the stores, walls today). "Read" and "seen" mean by the searcher; "by us" is this project.
+
+| Claim | State | Grade | Source | Against it | Wrong or missing in ours |
+|---|---|---|---|---|---|
+| Four corner towers | A | documented for the two eastern (dug); the western rebuilt from them | Report p. 73, fig. 30 (read, seen) | - | say that the western are mirrored |
+| Towers 25.5 m square | A | measured by us on the plan | PLAN.md, Part 10; Report fig. 21 (not opened today) | - | - |
+| Towers 3 m higher than the roof | A | guess | PLAN.md: "A, low" | Report p. 74: only "at least as high as the adjacent eastern portico" (read) | height open |
+| Four floors in the tower | A | the digger's theory, from the stair | Report p. 74 (read) | - | upper floors missing |
+| Mud-brick stair 1.40 m wide, steps 16 cm high and 34.5 cm deep on average, up to the roof | A | documented for the lowest ten steps; the rest theory | Report p. 74 (read), fig. 46 D (seen) | - | ends at a closed door; the western stair mirrored |
+| Three groups of three half-round shafts on a face | A | documented on the SE tower's eastern face; the other faces postulated | Report p. 73 (read), fig. 36 A (seen) | - | WRONG in form: ours stand out 42 cm on a plinth, radius 42 cm; found: sunk in the wall, radius 59 cm, 1.05 m apart, group 3.03 m wide |
+| Northern and southern faces of the SE tower were plain | A | documented | Report p. 73 (read) | - | - |
+| Greenish-grey coat on walls and floors | A | documented (passage 17, stair 7, room 6) | Report pp. 74, 76 (read) | - | - |
+| Glazed bricks on the SE tower | A | documented as finds; their place inferred from where they fell | Report pp. 77 f. (read), fig. 35 (seen) | order of the bands "problematical" | - |
+| One rosette band round all towers and along the southern block | A | guess | PLAN.md: "A, low" | Report p. 78: no trace of a long frieze over the stores' side; none reported for the southern block (read) | the block's band to go; palmettes missing |
+| Panels of Xerxes' text (XPg) in three languages high in the middle of the tower's western face, perhaps also of its southern | A | inferred by the digger from the find-spots | Report pp. 77 f. (read); text and lines: Livius, XPg (read, seen) | few Old Persian bricks found there | missing |
+| The southern block is as high as the hall | A | guess, against the source | `apadana-hall.js` | Report p. 78: stores "undoubtedly much lower" than towers and hall (read) | WRONG |
+| No porch in the south | A | guess, against the source | PLAN.md lists none | Report p. 76, figs 30, 48: eleven column seats found, two more supposed (read, seen) | WRONG: porch with small double-bull capitals missing |
+| Fourteen long stores in three groups, two ways through | A | documented in the east and in part in the middle; the western group mirrored | Report pp. 75 f. (read), fig. 30 (seen) | the west "almost entirely obliterated" (p. 75) | PLAN.md says "four groups": the Report three |
+| Stores without doors, doors only at the hall and the southern exits | A | documented for the eastern and central stores; the exits by their sockets | Report pp. 75 f. (read) | - | exits' two-leaved doors and steps up to the porch to check |
+| Furniture trimmed with gold and bronze lay in the eastern stores and burnt | A | documented as finds; the furniture's form a guess | Report p. 75 (read) | - | - |
+| The western stores were furnished alike | A | guess | - | nothing left there, Report p. 75 (read) | say so |
+| Two sitting mastiffs in the SE tower's vestibule | A | documented; first at the door, stored inside later | Report p. 73 (read), fig. 46 B (seen) | - | size of ours a guess |
+| Two standing ibexes in the NE tower's vestibule | A | documented for one and pieces of a second; thought to flank the entrance | Report p. 73 with n. 28 (read) | - | horns and lower legs ours |
+| Building supplies, green pigment, column bases in the tower's rooms | A | documented | Report p. 74 (read) | - | lime a guess |
+| The other towers' goods | A | guess | - | - | say so |
+| Merlons on towers and roofs | A | guess for the form | PLAN.md, after the stairs; Herzfeld 1941 p. 273 names white crenellations on the Apadana (NOTES.md; not opened by us today) | - | - |
+| Low walls of the two eastern towers and the stores stand today; the western are gone | T | documented for the stores by a photograph of 2008, for the rest measured by us from the satellite | Commons, Persepolis-Darafsh 1 (33) (seen); PLAN.md, Part 10 | - | WRONG in look: tops are rounded and rough, heights differ; ours all 0.62 m |
+| Nothing marks the porch today | T | guess | - | the same photograph: a row of flat pale slabs in the gravel (our reading) | slabs missing |
+
 ## The harem
 From the 1953 excavation report, pp. 255-263, figs 105-108 (full text: archive.org, oip68). What is judgement: PLAN.md, "The harem again".
 
@@ -717,7 +763,7 @@ Columns: **Then** = built by, page. **Later** = changed or reused. **T / C** = s
 | Unfinished Gate | `unfinished-gate`; `hundred-gate` | never finished, pp. 43, 130; Livius: begun by Artaxerxes III | - | yes / unfinished | - |
 | Garrison's row, Hall of Thirty-two Columns, rooms east of the gate | `garrison` `garrison-*` `hall-32` `hall-32-portico`; `garrison-*` | no king in the report; Livius: the hall Artaxerxes III | dug after 1939, p. 5 n. 27; footings restored | yes / yes | their finds not read |
 | Guards' houses by the Treasury | `garrison-house` `east-street`; `fort-east-ground` `fort-east-house-inside` | first ones with the wall, Darius I; the house we follow lies over them, later but Achaemenid, pp. 207-210 | footings restored | yes / yes | - |
-| Eastern fortification | `east-fort` `east-tower-*` `east-moat`; `fort-east` | Darius I, pp. 40, 206-211 | one tower dug, six are mounds; western faces set up again | yes / yes | moat not built (p. 211; only 6.5-9 m wide and 1.6 m deep, see "In the real place"); the gate toward the tombs is ours (A) |
+| Eastern fortification | `east-fort` `east-tower-*` `east-moat`; `fort-east` | Darius I, pp. 40, 206-211 | one tower dug, six are mounds; western faces set up again | yes / yes | moat not built (p. 211; 6 to 9.5 m wide at the bottom, at least 3.7 m deep; the 1.6 m written here before was the top of its silt, see "The eastern fortification"); the gate toward the tombs is ours (A) |
 | Stone wall at the mountain's foot | `east-stone-wall`; `fort-east` | - | modern facing | yes / no | modern |
 | Northern fortification | `north-fort` `north-bastion` `north-fort-rooms`; `fort-north` | Darius I; tablets of 509-494 BC stored there later, pp. 40-42 | one bastion dug | yes / yes | - |
 | Wall over the mountain, the slope | `mountain-wall` `mountain`; `mount-wall` `tomb-land` `tomb-rocks` `ground` | part of the defences, p. 62; date as the terrace's, not proved | mounds | yes / yes | - |
@@ -740,6 +786,52 @@ Columns: **Then** = built by, page. **Later** = changed or reused. **T / C** = s
 2. (done 23 Dec 2026: the two rooms at the northern end of the street by the harem)
 3. (done 24 Dec 2026: the court with stepped parapets and its four stairs, see "The court on the southern plain"; the porticoed building north of it is Building A). Still open on fig. 14: the rooms east of the court, the building south of it (+1.00), the walls west of building C.
 4. The moat; the service gate in the south-east (our slope is too high there).
+
+## The eastern fortification (28-29 Dec 2026)
+Read on 29 Dec 2026, sixth join (Report = Schmidt, OIP 68, 1953, pp. 206-212, figs 21, 82, 83, 85, 86; our y = the report's level minus 11.82):
+- **The moat was deep, CORRECTED:** 6.00 to 9.50 m wide AT THE BOTTOM; its floor at about 14.7 (section D-D), the retaining wall's surviving top about 18.5: at least 3.7 m deep on the hill side. The "1.6 m" we had from Gondet 2011 is the top of the flood SILT: 60 cm of loose debris, then twenty-eight layers of silt between 0.60 and 1.60 m,
+  then almost 1 m of crumbled wall; almost 2.50 m of fill before the tower fell in. Rock was not reached. In ours: floor y about +2.9, brink at least +6.6.
+- **Its hill side:** "a slanting buttress of heavy boulders", remnants of a mud-brick facing leaning on it, the upper part apparently mud brick too. Straight for about 53 m north of the dig, there it turns EAST toward the cistern; beyond that the moat's course is unknown. **No bare modern-looking stone wall as built.**
+- **Tower:** brick shell 4.50-5.50 m thick round three voids packed with rubble; curtains likewise. **No rooms inside.** Bricks 31-33 cm square, 12 cm thick, joints 1-5 cm; plaster 2-8 cm on the outer faces, greenish-grey wash on the western. It stands on a step of living rock 90 cm high, plastered grey (p. 209).
+- **Height:** eastern side at least 11.50 m, western at least 15 m if the top was level: y about +14.4, our 14.5 holds as the LEAST. Curtain: not known, taken as lower; parapets: "no clues"; slits: not named. So 11 m, merlons and slits stay guesses.
+- **Seven or five towers:** seven hillocks, one dug (p. 206); Garrison (SAOC 72, 2017, p. 25) writes five, and that the date under Darius I has not been confirmed by digging; after him Roaf 1983 thinks the walls may be later than 480 BC. We keep seven and name five; the date is an opinion. The wall's northern end and its join with the northern bastion are the digger's inference.
+- **Today, near** (Livius picture, day not given; picture of 2018): under the top a thin course that juts out with a row of small teeth, over it a thin pale edge; even buff face with few cracks, soft runs, one jagged crack of about 2 m on a curtain; a small mud shelter on a post on the tower's top, a yellow bank behind. A dark rectangle ON the face is not seen.
+  Face about 4 m by the report's section (11.2 to 15.2), 4.5 to 5 m by a man in the picture of 2018 (searcher's measure, ±0.6); ours 5.75 m: the ground before it should climb to about y -0.6.
+- **The other towers today** are soft, round, grassy mounds with paths round them, no edge; the moat is filled and not to be seen (satellite of 8 Jan 2025, fig. 85 A).
+- **New small part:** a rock-cut drain 40 cm wide, once slabbed, from the south-eastern corner of the cistern's platform (2.60 x 6.15 m, rock face behind it 2.95 m high): about 7 m west, then south, perhaps across the retaining wall's eastward arm (p. 212).
+- **Searched without result (28-29 Dec, by the searcher's list):** who set the wall up again and when; heights of curtain and merlons; a gate toward the tombs (ours stays a guess). Commons' search was too busy: to be tried again.
+
+#### Claims: the eastern fortification
+Table by a searcher, 29 Dec 2026; four rows drawn at random were checked and held (seven towers, their distance, merlons, rock step). "Read" and "seen" mean by the searcher; "by us" is this project.
+
+| Claim | State | Grade | Source | Against it | Wrong or missing in ours |
+|---|---|---|---|---|---|
+| A mud-brick wall with towers stood along the terrace's eastern edge | A | documented | Report pp. 62, 206 (read) | - | - |
+| It had seven towers | A | documented for one, six inferred from mounds | Report p. 206 (read), fig. 21 (seen) | SAOC 72: five towers (read) | name both |
+| The towers stand 39.4 m apart | A | measured by us from the plan and satellite | fig. 21: knolls 38-39 m apart (seen); satellite of 2025 (seen) | - | tower 1 has no closed knoll |
+| A tower is about 19 x 19.5 m, the curtain 10 m thick | A | documented | Report p. 206, fig. 82 (read, seen) | - | - |
+| It was built under Darius I | A | inferred by comparison | Report pp. 40, 207 (NOTES.md; SAOC 72 n. 98, read) | Roaf 1983: perhaps after 480 BC (named in SAOC 72; not opened by us) | call it an opinion |
+| The towers rise to 14.5 m over our zero | A | documented as a least height | Report p. 211: eastern side at least 11.50 m, western at least 15 m (read) = y +14.4 | - | - |
+| The curtain rises to 11 m over our zero | A | guess | Report p. 211: height not known, "to be assumed" lower than the tower (read) | - | - |
+| Stepped merlons crown it | A | inferred by comparison | Report p. 211: no clue, "no doubt" parapets, "perhaps" as on the stairways (read) | - | - |
+| Slits pierce towers and curtain | A | guess | - | Report p. 211 names no slit (read) | - |
+| The towers are solid: brick shell, core of rubble in three long voids | A | documented | Report p. 211, figs 82, 83, 86 C (read, seen) | - | the core is not shown; no rooms may be shown |
+| Guards stood on a mud floor on top | A | inferred by the digger | Report p. 211 (read) | - | way up unknown |
+| The wall was plastered greenish grey | A | documented for the tower's western face | Report pp. 209, 211 (read) | - | plaster 2-8 cm, many coats: ours too even |
+| The tower stands on a step of living rock 90 cm high, plastered grey | A | documented | Report p. 209, fig. 83 B-B (read) | - | MISSING |
+| Plain faces without niches | A | documented for the dug tower's western face | figs 82, 86 (seen) | - | other towers by analogy |
+| A moat ran behind the wall | A | documented by the dig | Report pp. 206, 211, figs 82, 83 (read, seen) | - | NOT BUILT |
+| The moat was 1.6 m deep and 6.5-9 m wide | A | WRONG, not to be used | Gondet 2011, part 294865 (read) | Report p. 211: 1.60 m is the top of the silt; 6.00-9.50 m wide at the bottom; floor el. 14.7, bank's top el. 18.46: at least about 3.7 m deep (read, seen) | corrected here on 29 Dec 2026 |
+| It led rain water away and served defence too | A | inferred by the digger | Report p. 211: twenty-eight layers of flood silt (read) | Gondet: not for defence (NOTES.md) | - |
+| Its hill side was a sloping boulder wall faced with mud brick | A | documented | Report p. 211, fig. 83 (read, seen) | - | MISSING; a "modern-looking" wall stands there |
+| The northern end stood on the scarped rock and met the northern bastion | A | inferred by the digger | Report p. 206: "may well", "must have" (read) | - | scarp not built |
+| A gate opened toward the tombs | A | guess | - | Herzfeld 1941 p. 225: one gate only, no side entrance (parts/north-fort.md) | say it is ours |
+| The western faces of three towers and curtains are set up again in mud brick and plastered | T | measured by us from satellite and photographs | NOTES.md; photographs Livius and 2018 (seen) | - | who and when: not found |
+| The top is where the diggers found it | T | documented for the dug tower | fig. 82: el. 15.20 = y +3.4 (seen) | - | - |
+| The face is about 6 m high | T | guess | - | Report: 4.0 m at the tower (seen); photograph of 2018: 4.5-5 m (measured by us, ±0.6) | ground before the tower too low |
+| The face is dull brown with a pale cap | T | measured by us from photos | photograph of 2018 (seen) | - | toothed course under the edge and the mud shelter missing; streaks too ruled |
+| The other towers are earth mounds | T | documented | Report p. 206 (read); photograph of 2018, satellite of 2025 (seen) | - | must be round, grassy, without edges |
+| The moat cannot be seen | T | measured by us from satellite | satellite, 8 Jan 2025 (seen): a path there | the bank's top was traceable in the 1930s (Report p. 211) | - |
 
 ## The two rooms closing the street by the harem
 As built, `street-rooms.js` (23 Dec 2026). "Report": the 1953 excavation report, pp. 263-264, fig. 109, and X' on fig. 21. T attested there, A ours.
@@ -866,13 +958,58 @@ Read off the satellite at zoom 17 and 18, two aerial photographs of 1971, photog
 | Where trees stand | tree cover in cells of 5 m, 100 x 149 (`woods-map.js`); about 5 700 trees, each one's place in its cell ours | satellite, zoom 17 |
 | Eastern fortification's plastered wall | dull brown; beside its pale cap 0.64 as bright (ours was orange, 0.95) | treasury/cm/07 |
 
+### The tents, the wood and the yard behind the museum, read again (28 Dec 2026)
+Read on 29 Dec 2026, sixth join (rows in SOURCES.md, "From the source hunt"). F = the feast of October 1971, not built by us.
+- **Tent of Honour, WRONG in ours:** its frame still stands (satellite of 20 June 2024: about 24 spokes to a small ring); the paper of 2022, p. 572, says only the smaller tents' frames survive: contradicted. A picture of April 2015 shows it: PALE GREY-WHITE, a flat cone cap on a double ring, thick STRAIGHT tubes down to one knee, there a ring of lattice posts and crosses.
+  Ours is rust-brown with evenly curved girders. That this frame is the Tent of Honour's is inferred: no other great one is known.
+- **A common frame, straight from the front** (students' project of 2024): paired legs crossing under a triangle's head, thin single posts, bundles of raking legs at the sides, four posts of an inner room behind; a raised floor of large broken slabs wider than the ring, a bed of grass let into it, shards about. The searcher's measure on it, about 10 %: eaves 3.7 to 4.1 m, tip 5.8 to 6.4 m
+  (ours 3.45 m at the eaves: probably low). The frames are pale cream-white, little rust.
+- **Round the star:** a wire fence between wood and tents (2024); shrubs taller than a person and knee-high dry grass (June 2012), green grass in spring; the north-western avenue one long pale slab on one half, cracked paving with grass on the other; the fountain's pale floor inside a DARK UPRIGHT RIM, dark round trees about it. A palm stands by a tent.
+- **Trees:** by the terrace PINES (12,000 of two and three years planted along the first 4 km by early 1962), cypress and ash mostly on the 7 km beyond (history of the wood, 2023, pp. 35-44). Nearest trees 110 m from the terrace, 20 to 30 m from the southern ruins. Trunks bare for a third to a half, straight, red-brown inside the wood, bark in thick grey-brown plates, orange-red where broken off (2022);
+  at the wood's edge crowns are full and reach low (2011); floor of rust-coloured needles, tall grass and reeds (2010); one broad-leaved tree in autumn yellow (2010). **Needles, not broad leaves.** More than 100 dead trees felled in early 2020, five-year-old pines promised; planting not confirmed.
+- **Grey boxes in the wood:** movable toilets of autumn 2024; the heritage base wanted them stopped; whether they stand now is not known. A rusty brown sign "protected area, entry strictly forbidden" on a green iron fence (pictures of Dec 2024).
+- **The "walled garden" south of the terrace is the visitors' yard behind the museum:** OpenStreetMap has a kiosk, a prayer room, a bookshop and drinking water there. Two satellite pictures (20 June 2024 and an older one, seen side by side): pale paving, a WHITE-ROOFED BUILDING in the north-west, tall dense trees all round.
+  **Our pool of 11.6 x 8.6 m is most likely a tree:** the older picture shows a green crown and its shadow there. Middle, until somebody photographs it from the ground.
+- **F:** living tents beige and royal blue, three hairdressers' tents, a heliport of 1,800 square metres in the south, dining tent 13 m high, fountain "with 1211 pumps and 400 projectors" (paper of 2022); lawns between the avenues inside the ring road, long red stands by the road (air picture of 1971).
+- **Searched without result (28 Dec, by the searcher's list):** a ground picture of that yard; the fountain from near; an official plan with names; a drawing of a frame; any repair or decided plan.
+
+#### Claims: the garden, the tent city, the woods
+Table by a searcher, 28 Dec 2026; four rows drawn at random were checked and held (nothing Achaemenid stood, the wood's size and year, colour of the cloth by the paper, the frame's colour and form). The film of 1971 was not opened again. "Read" and "seen" mean by the searcher; "by us" is this project.
+
+| Claim | State | Grade | Source | Against it | Wrong or missing in ours |
+|---|---|---|---|---|---|
+| Nothing of this part stood in Achaemenid times | A | inferred | the tents are of 1971, the woods from 1961 (below) | what lay there then: claims/town.md | - |
+| Fifty round tents in a star of five avenues, ten to an avenue | T, F | documented | paper of 2022, SAHANZ, pp. 562-572 (read); satellite of 20 June 2024 (seen); OpenStreetMap numbers 1-50 (read) | - | - |
+| A tent was 13 m across and 3 m high at the wall | F | documented | the same paper (read) | - | whether 13 m is the ring or the feet is not said |
+| Eaves ring 3.45 m up, tip about 6 m | T | measured by us from photos | NOTES.md, "Today: the tent city and the woods" | our find of a straight front picture (2024): eaves 3.7 to 4.1 m, tip 5.8 to 6.4 m, about 10 % | eaves probably too low |
+| The frames stand, pale steel pipe with rust | T | documented by picture | Commons 2012 and 2017; student project pictures published 2024 (seen) | - | rust less, colour paler cream |
+| Floors of pale tiles or slabs, many broken, grass between | T | documented by picture | Commons 2017; project picture 2024 (seen) | - | grass bed in the floor and shards missing |
+| The middle is a dry fountain about 29 m across in twelve panels | T | measured by us from the satellite | NOTES.md, same section; drone picture (seen): pale floor, dark upright rim | - | rim's height, nozzles, pipes: guess; no near picture |
+| The fountain had 1,211 pumps and 400 lamps | F | documented, second hand | paper of 2022 (read) | the number of pumps looks high; perhaps nozzles | not shown |
+| The Tent of Honour was 34 m across, its ceiling 6 m | F | documented | paper of 2022 (read) | - | - |
+| Its steel frame still stands | T | documented by picture | satellite of 20 June 2024 (seen: spokes); travel blog of April 2015 (seen) | paper of 2022, p. 572: only the smaller tents' frames survive | - |
+| Its frame is rust-brown with evenly curved girders | T | colour from one picture of 2007; curve a guess | Commons, Persepolistent2007.jpg (by NOTES.md) | picture of 2015: pale grey-white, straight tubes with one knee and a ring of lattice posts | colour and shape to change |
+| The dining tent was 68 x 24 m and 13 m high; only its floor is left | F, T | size documented; floor by satellite | paper of 2022 (read); NOTES.md | - | - |
+| The club tent was 24.5 m across, beside a heliport of 1,800 square metres | F | documented | paper of 2022 (read) | - | frame and heliport not built |
+| The cloth was beige and royal blue | F | documented | paper of 2022 (read); film of 1971 at 12:30 (seen) | - | not shown |
+| A wire fence stands between wood and star | T | documented by picture | project picture published 2024 (seen) | its whole course: OpenStreetMap has three fence lines, not compared | missing |
+| About 60 hectares of wood, planted from autumn 1961 | T | documented | history of the wood, Ganjine-ye Asnad 129, pp. 35-44 (read) | - | - |
+| By the terrace the trees are pines; cypress and ash mostly along the road | T | documented for the planting | the same (read); pictures of 2010, 2011, 2024 (seen) | a broad-leaved tree and palms are seen too | palms and broad-leaved trees missing |
+| Pines have bare trunks and high open crowns; at the wood's edge crowns reach lower | T | documented by picture | Commons 2010, 2011; project pictures 2024 (seen) | - | leaf shape wrong by the judges (SCORES.csv, 25 Dec); edge trees too bare |
+| About 5,700 trees | T | measured by us: cover from the satellite | NOTES.md | - | each tree's place in its 5 m cell: guess |
+| More than 100 dead trees were cut in 2020 and young pines promised | T | documented as announced | alef.ir, 2 March 2020 (read) | planting not confirmed | not shown |
+| South of the terrace lies a walled garden | T | measured by us from the satellite | NOTES.md, PLAN.md part 10 | OpenStreetMap (read): kiosk, bookshop, prayer room and water there: the visitors' yard behind the museum | name and use wrong; white-roofed building missing |
+| A pool of 11.6 x 8.6 m lies in its middle | T | guess | read off the satellite as a dark patch | an older satellite picture shows a green crown and its shadow at that place: probably a tree | probably wrong; a ground picture is needed |
+| The yard's paving is sawn limestone slabs | T | guess | none; the satellite shows only a pale even surface | - | say "guess" |
+| Grey box rooms among the pines are movable toilets of autumn 2024 | T | documented | hamshahrionline.ir/news/907900, Dec 2024 (read, seen) | building was to be stopped; whether they still stand is not known | not built |
+
 ## In the real place, not here yet
 Counted on 23 Dec 2026 on the satellite picture (zoom 18 and 20), OpenStreetMap and the excavation report's plan of the whole terrace (fig. 21) laid over the scene: 82 places were missing or only stood in for. Most were built the same day
 (PLAN.md, "Part 10"); each of the rest has its outline in `sitemap.js` with `built: false` or is named here.
 
 Where | What | Why, source
 ---|---|---
-Terrace, east | the moat behind the fortification with its retaining wall; towers 1, 2 and 7; the rock scarp in the north-east (8 m high on the report's contours) | they would cut the published slope of the tombs; the report, figs 21, 82. **For the moat this reason falls** (28 Dec 2026): 6.5 to 9 m wide, 1.6 m deep, at the foot of the rampart by the garrison, against storm water (Gondet 2011, part 294865, after the 1953 report): to build as a shallow ditch
+Terrace, east | the moat behind the fortification with its retaining wall; towers 1, 2 and 7; the rock scarp in the north-east (8 m high on the report's contours) | they would cut the published slope of the tombs; the report, figs 21, 82. **Corrected 29 Dec 2026:** the moat was NOT a shallow ditch of 1.6 m (Gondet 2011, part 294865, took the top of the silt for its depth) but at least 3.7 m deep on the hill side, 6 to 9.5 m wide at the bottom: see "The eastern fortification"; so the slope of the tombs must be cut for it
 Under the terrace | the drains but for one stretch of ninety metres (24 Dec 2026: about thirty openings, the open channel by the gate, the mouth are there) | the survey's plan is in `drain-plan.js` only as far as it is built
 Southern plain | two or three more buildings further west (OpenStreetMap's outlines, marks in the grass) | no walls to trace
 Mountain | how the wall came back down in the south: at the crest's southern end it turns sharply down for a short stretch and the drawing stops (excavator's key to the air picture of 1936, seen 28 Dec 2026); in 1929 the first excavator wrote that it came down to the terrace's south-eastern corner | build the turn; the rest down to the corner is O
@@ -1114,6 +1251,43 @@ Read 24 Dec 2026 in the books of LIBRARY.md. **M** measured, dug or seen by the 
 | Date | the oldest palace of all | O: Sami p. 226 | said on the map |
 | Walls' colour | the palaces' greenish grey; no find of its own is told | A | ours |
 | Today | walls set up again by the Institute to about 40 cm | M: Sami p. 226 | unchanged |
+
+Read on 29 Dec 2026, sixth join (rows in SOURCES.md, "From the source hunt"):
+- **One column stood until about 1803.** Seen by Le Brun in Nov 1704: a tall shaft without capital, broken top, its foot in a ring of rubble, nothing else upright (pls 118, 119). Ouseley (1821, p. 236, visit of July 1811): pulled down "but a few years before our visit" for the lead or iron in its joints. Ker Porter (1821, p. 680, visit of 1818): felled "about fifteen years ago" for the iron,
+  told by a man who had taken part. That it was E's: Tajvidi p. 65 and Mousavi 2012, p. 197. So shafts were joined with metal, and the drums that lie there are one column felled whole.
+- **Its height:** 10 m, Mousavi 2012, p. 197; where he has the figure from we did not find (Schmidt p. 62 and Ouseley give none). Without its capital, so our 13.4 m to the beams with capital is possible. The searcher's reckoning on the engraving, 11 to 13 m, is too rough to use.
+- **Shafts of stone:** the only building of the quarter with them; pieces lay in the porticoes (Tajvidi pp. 65 f.). He also weighs the height of its floor against the neighbours' as a sign of rank: higher, no measure given.
+- **Today, now a near picture** (Livius, "Lower City, Gate"; placed by the searcher: hall E from its northern side; the bases, the empty north-western slab and the southern doorway agree with the satellite): the bells are WHOLE or nearly, two with crisp hollowed leaves, one worn with a band of small leaves at its foot; pale square slabs flush with the ground; few big rough blocks beside them;
+  walls about knee high with a paler overhanging rounded cap; dry grass, a trodden path to the southern door. **Ours cut the bells at 0.55 to 0.65 m: WRONG, they stand near their full 1 m.**
+- **Lone stone door frame** (Livius, "unidentified structure"): perhaps the doorway north of the terrace that Ker Porter (p. 680) and Schmidt (p. 55) name; not proved, not part of E.
+- **Searched without result (29 Dec, by the searcher's list):** pictures of the capitals; colour, niches, door leaves; use; photographs before the walls were set up; what dates it. Kaempfer's and Niebuhr's plates, which Ouseley says show the column, were not looked at.
+
+#### Claims: Building E
+Table by a searcher, 29 Dec 2026; four rows drawn at random were checked and held (south-western room, drums, the flutes' number a guess, the lone column). It stands above the four rows on E in the table of the row and the Hall of Thirty-two Columns. "Read" and "seen" mean by the searcher; "by us" is this project.
+
+| Claim | State | Grade | Source | Against it | Wrong or missing in ours |
+|---|---|---|---|---|---|
+| Ten columns: four in the hall, two in each porch north, south and west | A | documented | Tajvidi pp. 65 f. (read), fig. 22 (seen); Sami p. 226 by NOTES.md | Blundell 1892, pp. 548-550, by NOTES.md: sixteen | - |
+| The hall is 18 x 18 m | A, T | documented | Sami p. 226 by NOTES.md | - | - |
+| Columns stand 6.2 m apart, porch pairs 19.2 m from the hall's centre | A, T | measured by us from the satellite | NOTES.md | Coste 1851, pl. 168 (seen): 6 m apart; plan of 1976: 18.5 to 18.9 m, by NOTES.md | - |
+| Corner rooms open to the porches; a long room closes the east | A | documented | Tajvidi p. 66, fig. 22 (read, seen); satellite (seen) | - | - |
+| A narrow south-western room, entered from outside only, led to the roof | A | the room documented, its use inferred by the excavator | Tajvidi p. 66 (read) | - | - |
+| The shafts were of stone, the only ones in the southern quarter | A | documented | Tajvidi p. 66 (read) | - | - |
+| Bell base 1.00 m high, 1.95 m across the foot, 1.22 m the seat, long hollowed leaves | A, T | documented | Coste pl. 168 (seen); Livius photograph (seen) agrees in form | one base today has a band of small leaves at its foot | - |
+| Each base has 28 leaves | A | measured by us from the plate | Coste pl. 168, by NOTES.md | not counted again on the photograph | - |
+| Shafts are fluted; 40 flutes | A | flutes and their number: guess | none in NOTES.md; comment in south-great-hall.js calls the number ours | Le Brun's plates (seen) are too small to show flutes | say so |
+| Double lions on eight columns, man-headed beasts on the southern two | A | documented by broken pieces, places inferred | Sami p. 226 by NOTES.md | no picture known | modelling and direction: guess |
+| 13.4 m to the beams, roof at 15.8 m | A | guess, by the Hadish's proportions | NOTES.md | Tajvidi p. 65 (read): about or near the Apadana's height; Mousavi 2012, p. 197: last shaft 10 m high, without capital | open |
+| Three stone doorways, slabs of 4.20 m | A, T | documented | Sami p. 226 by NOTES.md; Coste pl. 168 (seen: two slabs, 4.20 by 3.30 to 3.50 m) | - | frame and cornice: after the Hadish, a guess |
+| Walls' colour greenish grey, inside and out | A | inferred by comparison | no find of its own told in NOTES.md | - | - |
+| Walls are plain, without niches or bands | A | guess | none | - | judges: blank boxes |
+| Floor, furniture and light inside | A | guess | none; Tajvidi p. 66 (read) leaves the use open | - | - |
+| It is the oldest palace of all | A | an opinion | Sami p. 226 by NOTES.md | the quarter's date is "not fixed with certainty" (Gondet 294871, by southern-houses.md) | - |
+| Its floor lay higher than the other buildings of the quarter | A | documented | Tajvidi p. 66 (read) | - | not checked in ours |
+| One column stood until about 1803 and was felled for its metal | T (history) | documented | Ouseley 2, 1821, p. 236 n. (read); Porter 1, 1821, pp. 680 f. (read); Le Brun 1718, pls 118, 119 (seen) | that it was E's is Tajvidi's reading, p. 65 | told here since 29 Dec 2026 |
+| Walls were set up again to about 40 cm | T | documented | Sami p. 226 by NOTES.md; Livius photograph (seen): about knee high | - | overhanging pale cap and bare brick side missing |
+| Three bells in the hall, one in the southern porch; the north-western slab is empty | T | documented by picture | Livius photograph (seen); satellite (seen) | - | WRONG in height: ours 0.55 to 0.65 m, really near the full 1 m |
+| Drums and rubble lie about | T | documented by picture | Tajvidi p. 65 (read): shaft pieces in the porches; Livius (seen): few big rough blocks by the bases | - | places in the porches: satellite only |
 
 ### The tombs on the mountain
 | Thing | Fact | Grade, from | Ours |

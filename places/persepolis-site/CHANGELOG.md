@@ -5,6 +5,14 @@ One entry per round of work, newest first. Add the entry in the same commit as t
 Commits are on `origin/main`; brief and log files are in `briefs/`, reviews in `reviews/`. Times are local, from the
 build logs.
 
+## 2026-12-29: new sources from the hunt, sixth join (lists only, the picture is unchanged)
+- **What:** the Apadana's towers, stores and south; the eastern fortification; the tent city, its wood and the yard behind the museum; the great hall on the plain (building E). A table of claims for each, and a wrong depth put right.
+- **Why:** the fourth review scored these parts low ("huge bare southern wall", "modern-looking retaining wall left in", broad leaves on pines, bases and rubble missing), and much in them was a guess.
+- **Found wrong in ours:** a columned porch stood along the Apadana's south and the stores' roof lay far below the hall's; the towers' half-round shafts were sunk in the wall, not standing out; the eastern moat was at least 3.7 m deep, not 1.6 m (that was the top of its silt: our own note of 28 Dec was wrong); the Tent of Honour's frame is pale and straight with one knee; the "walled garden" is the visitors' yard and its pool most likely a tree; the bells of building E stand near their full height.
+- **Found right:** the eastern towers' 14.5 m as a least height; the plan of building E.
+- **Sources:** 21 new rows and three more on sources already listed, each opened again; four older rows added to; three new closed doors.
+- **Review:** none, no scene code touched. **Left:** the builders' list; a ground picture of the yard behind the museum; the finds not checked; the About page, which was not touched, may still say some of this the old way.
+
 ## 2026-12-28: a change of state leaves you where you stand
 - **Why:** on the plain in the west (the pine wood, the tent city, the hotel) the change from today to as built carried a visitor on foot 372 m away, to the terrace; from the mountain fort's corridor as built 322 m.
 - **What changed:** the walkable floor of the western plain and that of the fort on the mountain now exist in both states (`persepolis-site.js`, `levelsOf`); before, each was there in one state only. As built the gardens' houses in the west stop one, as they should.
