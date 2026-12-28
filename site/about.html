@@ -15,5 +15,17 @@
 <p class="mute"><span lang="fa">{{fa.where}}</span> · <span lang="en" dir="ltr">{{en.where}}</span></p>
 {{body}}
 </main>
+<script>
+// a link into a closed section opens it, first; printing opens all of them
+(() => {
+  const all = [...document.querySelectorAll('details')], show = () => { let e; try { e = document.getElementById(decodeURIComponent(location.hash.slice(1))); } catch { /* no such place */ } if (!e) return;
+    for (let d = e.closest('details'); d; d = d.parentElement.closest('details')) d.open = true;
+    e.scrollIntoView({ block: 'center' }); if (e.matches('li,sup,summary,details')) e.tabIndex = -1; e.focus({ preventScroll: true }); };
+  addEventListener('hashchange', show); if (location.hash) show();
+  document.addEventListener('click', (ev) => { const a = ev.target.closest('a[href^="#"]'); if (a && a.hash === location.hash) { ev.preventDefault(); show(); } });
+  const b = document.querySelector('[data-open-all]'); if (b) b.onclick = () => { const D = document.querySelectorAll('details.part'), o = [...D].some((d) => !d.open); D.forEach((d) => { d.open = o; }); };
+  let was = null; addEventListener('beforeprint', () => { was = all.map((d) => d.open); all.forEach((d) => { d.open = true; }); }); addEventListener('afterprint', () => { if (was) all.forEach((d, i) => { d.open = was[i]; }); });
+})();
+</script>
 </body>
 </html>

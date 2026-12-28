@@ -70,6 +70,7 @@ gardens, villages and cities), is in [CLAUDE.md](CLAUDE.md) under "Standards for
 - Put your frames next to the best reference photo from the same viewpoint and list the biggest differences in
   proportion, material, colour, light and foreground. Fix them, or write them under "Known gaps".
 - `node tools/check-places.mjs <id>`: the place folder is complete and the changelog is up to date.
+- `node tools/check-about.mjs <id>`: the account at `<id>/about/` changes with the scene; every claim has its citation or says that it is a guess.
 - Headless shots (optional, needs `npm i --no-save playwright`):
   `node tools/work/shot.mjs "http://localhost:8102/<id>/?theme=night" .work/<id>/night.jpg [--mobile]`
 

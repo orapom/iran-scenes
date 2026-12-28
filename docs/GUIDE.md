@@ -814,11 +814,35 @@ src/scenes/persepolis-site/ (PLAN.md, parts.js, dem.js), and the owner's decisio
 - The orchestrator starts no new scenes; each new place is built in its own session.
 - **Where to find sources:** docs/SOURCES.md is the shared catalogue of source kinds the sessions used and the gaps; add good finds there.
 
-## The account of each scene for its visitors (23 Dec 2026)
-Every scene page links to `<id>/about/` ("توضیح و منابع"): what the place is, each state shown, what is known, assumed and missing, and all sources.
-The build makes it (`tools/about.mjs`) from two files of the place:
-- `places/<id>/about.js`, written for visitors in Persian and English: copy `places/_template/about.js`. Without it the README's "What it is" is shown
-  and the page says that the full account is still to be written. `node tools/about.mjs` lists the places without one.
-- `places/<id>/SOURCES.md`: every table is read; a photo needs its page address, a book, plan or data set its title, link and what it gave.
+## The account of each scene (23 Dec 2026; as an exact text that can be checked, 28 Dec 2026)
+Every scene page links to `<id>/about/` ("توضیح و منابع"). The owner, 28 Dec 2026: "very exact ... very honest and very complete: what we built, what we guessed ... and every claim must
+have a reference, something that when clicked goes to the references at the bottom of the page ... in all scenes it must be like an exact scientific text, one that can be checked."
+The build makes the page (`tools/about.mjs`, `tools/about-cited.mjs`) from `places/<id>/about.js` and the tables of `SOURCES.md` and `LIBRARY.md`. Copy `places/_template/about.js`: its
+comments are the whole format. An older about.js without `refs` or `parts` still shows as before, until its scene converts it. Without any about.js the README's "What it is" is shown
+(`node tools/about.mjs` lists those places).
+
+**Citing**
+- **Never cite what was not opened.** Not a title found in another book's notes, not a page known from a search result. What another author reports of a book we did not see is cited to that
+  author, and the text says so ("according to ..., we have not seen the book itself").
+- **A citation supports exactly the claim it stands at**, with page, plate, minute or picture. Two claims from two sources get two citations, each at its own words, not a heap at the end.
+- **No source: say guess**, `[=guess]` or the field `guess`. A guess that is named is good work; a guess with a citation beside it that does not carry it is the worst fault this page can have.
+- The four marks: `[=doc]` a text, plan or inscription says it; `[=photo]` we saw, read or measured it ourselves; `[=inferred]` we concluded it, from what is cited; `[=guess]` nothing. "Not on any
+  photo we know" and "there was none" are different sentences: silence of a source is at most `inferred`.
+- `read` in `refs` says how much was really opened (whole, pages, summary, picture). A claim that rests on a summary only is reported by the check: read the thing or say so in the text.
+- Our own measurements are a source too: `kind: 'own'` with a heading of NOTES.md, and beside it the photo or plan they were taken from.
+
+**What must stand there**
+- Every part of the scene (every built area of `sitemap.js`, tiny ones grouped), for every state by itself: what stands there, which piece was made from which document, measures with source and
+  error, colours and materials, writing, what is inferred and from what, what is guess, what is missing or known to be wrong.
+- Where sources contradict each other, or the scene, and what was chosen and why; how things were measured; the day of the text and the commit of the scene it describes.
+- Persian and English say and cite the same. Plain words: no codes of passes, no file names in the sentences.
+
+**Checking**
+- `node tools/check-about.mjs <id>` (`--links all` tries every address). Faults: a citation without an entry, an entry never cited, without address or title, or whose row is gone; words with neither
+  citation nor mark; Persian and English that cite differently; a built area no part speaks of. `publish-part.sh` runs it: a warning until about.js says `cited: true`, from then on a fault stops
+  the publish. So set `cited: true` when it finds none, and change the text in the same publish as the part it describes.
+- The check cannot see whether a source really says it. Before `cited: true` a reader who did not write the text follows at least ten claims, drawn at random, to their sources, and says what
+  the source has instead; one that fails means the rest of that part is gone over too.
+
 A scene may show more than two states: any `eras` entry but `today` says that it is a reconstruction, in its own words when the scene gives
 `eraNames: { islamic: { fa, en, line: { fa, en } } }`.

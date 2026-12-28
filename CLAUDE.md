@@ -184,6 +184,15 @@ The owner: "make sure sources are always automatically and honestly updated with
 - Every scene looks for new sources by itself in each building pass, for the parts it is about to build and its weakest ones; where it searched and found nothing goes into NOTES.md with the date.
 - `tools/check-sources.mjs <id>` checks this; `publish-part.sh` refuses a publish whose new addresses, rows or changelog line are missing. It cannot see whether a row is true: that is yours.
 
+### The About page is an exact text that can be checked (owner, 28 Dec 2026, binding on every session)
+The owner: "every part, everything you pointed to, must be both very honest and very complete: what we built, what we guessed ... every claim must have a reference, something that when clicked goes to
+the references at the bottom of the page ... in all scenes it must be like an exact scientific text, one that can be checked."
+- `places/<id>/about.js`, Persian and English, format in `places/_template/about.js`: every part and every state; each claim with its citation `[@key, p. 12]` and its mark (documented, measured by us,
+  inferred, guess); all references in one numbered list below; what is missing or known to be wrong; where sources contradict each other.
+- Never cite what was not opened. A citation supports exactly the claim it stands at. No source: say guess.
+- The text changes in the same publish as the part it describes. `tools/check-about.mjs <id>` checks it; for a scene with `cited: true` a fault stops the publish. Whether the source really says it, an
+  independent reader checks on ten claims at random. How: docs/GUIDE.md, "The account of each scene".
+
 ### Never lose an important source (owner, 23 Dec 2026, binding on every session)
 "make sure we dont loose imporant sources like official data and official websites of scenes anymore. if some source, specially important source is not accessible, you should retry and if not successful, tell me to do it."
 - Every scene first looks for the place's official sources and names them in SOURCES.md under "Official sources": its own website, its keeper (heritage base, endowment, museum, city), the national register file, UNESCO file,
