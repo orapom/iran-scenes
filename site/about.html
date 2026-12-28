@@ -1,31 +1,34 @@
 <!doctype html>
-<html lang="fa">
+<html lang="{{lang}}" dir="{{dir}}">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{{fa.place}}: توضیح و منابع · {{en.place}}: about and sources</title>
-<meta name="description" content="{{en.place}}: what it is, the states shown, what is known and what is assumed, and all sources.">
+<title>{{title}}</title>
+<meta name="description" content="{{desc}}">
+<link rel="canonical" href="{{canon}}">
+<link rel="alternate" hreflang="fa" href="{{urlfa}}"><link rel="alternate" hreflang="en" href="{{urlen}}"><link rel="alternate" hreflang="x-default" href="{{urlfa}}">
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="../../style.css">
-<script>try{document.documentElement.dataset.theme=localStorage.getItem('iran-scenes.theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'night':'day')}catch(e){}</script>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('iran-scenes.theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'night':'day')}catch(e){}document.documentElement.classList.add('js')</script>
+<link rel="preload" as="font" type="font/woff2" href="{{up}}fonts/markazi-text.woff2" crossorigin>
+<link rel="stylesheet" href="{{up}}about.css">
 </head>
-<body class="about" dir="rtl">
+<body class="about{{nomap}}">
+<header class="bar">
+<a class="home" href="{{scene}}" aria-label="{{back}}" title="{{back}}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span class="long">{{back}}</span><span class="short">{{scenew}}</span></a>
+<button type="button" class="where" aria-expanded="false" aria-controls="side"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5l6-2.5 6 2.5 6-2.5v13.5l-6 2.5-6-2.5-6 2.5zM9 4v13.5M15 6.5V20"/></svg><span>{{sheet}}</span></button>
+<nav class="lang" aria-label="{{langs}}"><a href="{{fa}}" hreflang="fa" lang="fa" dir="rtl"{{curfa}}>فارسی</a><a href="{{en}}" hreflang="en" lang="en" dir="ltr"{{curen}}>English</a></nav>
+</header>
+<div class="cols">
 <main>
-<a class="btn" href="../">→ <span lang="fa">برگشت به صحنه</span> <small lang="en" dir="ltr">Back to the scene</small></a>
-<h1><span lang="fa">{{fa.place}}</span> <small lang="en" dir="ltr">{{en.place}}</small></h1>
-<p class="mute"><span lang="fa">{{fa.where}}</span> · <span lang="en" dir="ltr">{{en.where}}</span></p>
+<div class="open"><h1 data-k="top">{{place}}</h1><p class="place">{{where}}</p>{{pic}}{{meta}}</div>
 {{body}}
 </main>
-<script>
-// a link into a closed section opens it, first; printing opens all of them
-(() => {
-  const all = [...document.querySelectorAll('details')], show = () => { let e; try { e = document.getElementById(decodeURIComponent(location.hash.slice(1))); } catch { /* no such place */ } if (!e) return;
-    for (let d = e.closest('details'); d; d = d.parentElement.closest('details')) d.open = true;
-    e.scrollIntoView({ block: 'center' }); if (e.matches('li,sup,summary,details')) e.tabIndex = -1; e.focus({ preventScroll: true }); };
-  addEventListener('hashchange', show); if (location.hash) show();
-  document.addEventListener('click', (ev) => { const a = ev.target.closest('a[href^="#"]'); if (a && a.hash === location.hash) { ev.preventDefault(); show(); } });
-  const b = document.querySelector('[data-open-all]'); if (b) b.onclick = () => { const D = document.querySelectorAll('details.part'), o = [...D].some((d) => !d.open); D.forEach((d) => { d.open = o; }); };
-  let was = null; addEventListener('beforeprint', () => { was = all.map((d) => d.open); all.forEach((d) => { d.open = true; }); }); addEventListener('afterprint', () => { if (was) all.forEach((d, i) => { d.open = was[i]; }); });
-})();
-</script>
+<aside id="side" aria-label="{{sheet}}">
+<button type="button" class="shut" aria-label="{{close}}" title="{{close}}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+<div class="map" hidden></div>
+<nav class="toc" aria-label="{{contents}}"><h2>{{contents}}</h2>{{toc}}</nav>
+</aside>
+</div>
+<script type="application/json" id="about-data">{{data}}</script>
+<script type="module" src="{{up}}assets/about.js"></script>
 </body>
 </html>

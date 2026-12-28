@@ -1,6 +1,6 @@
 // The full 3D map by mouse and touch: drag moves the ground under the pointer, right-drag (or Shift, or two fingers)
 // turns and tilts, the wheel or a pinch comes nearer; a click or tap picks, a long press or the other button sets a goal.
-export function input(v, el, { full, onPick, onHover, onGrow, onTouch = () => {} }) {
+export function input(v, el, { full, onPick, onHover, onGrow, onTouch = () => {}, wheel = () => true }) {
   const ptr = new Map(), off = []; let began = false, moved = 0, mode = '', grab = null, two = null, hold = 0, touch = 0, held = false, hoverAt = 0;
   const on = (t, f, o) => { el.addEventListener(t, f, o); off.push(() => el.removeEventListener(t, f, o)); }, rel = (e) => { const b = el.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; };
   const lim = (p) => ({ x: Math.min(v.model.half[0], Math.max(-v.model.half[0], p.x)), z: Math.min(v.model.half[1], Math.max(-v.model.half[1], p.z)) });
@@ -30,6 +30,6 @@ export function input(v, el, { full, onPick, onHover, onGrow, onTouch = () => {}
   on('pointerup', up); on('pointercancel', up); on('pointerleave', () => onHover(-1));
   on('click', () => { if (!full() && !began) onGrow(); });   // (a click that began on the full map has already picked)
   on('contextmenu', (e) => e.preventDefault());
-  on('wheel', (e) => { if (!full()) return; e.preventDefault(); const d = Math.max(-120, Math.min(120, e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY)); zoom(Math.exp(-d * (e.ctrlKey ? 0.012 : 0.0032)), ...rel(e)); }, { passive: false });
+  on('wheel', (e) => { if (!full() || !wheel(e)) return; e.preventDefault(); const d = Math.max(-120, Math.min(120, e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY)); zoom(Math.exp(-d * (e.ctrlKey ? 0.012 : 0.0032)), ...rel(e)); }, { passive: false });
   return { zoom: (k) => zoom(k, v.size[0] / 2, v.size[1] / 2), move(dx, dy) { const a = v.want.az * Math.PI / 180, s = v.want.span; v.pose({ ...lim({ x: v.want.x + (dx * Math.cos(a) - dy * Math.sin(a)) * s, z: v.want.z + (dx * Math.sin(a) + dy * Math.cos(a)) * s }) }, 0.25); }, turn: (a, t = 0) => v.pose({ az: v.want.az + a, tilt: Math.min(78, Math.max(0, v.want.tilt + t)) }, 0.3), destroy() { clearTimeout(hold); clearTimeout(touch); for (const f of off) f(); } };
 }

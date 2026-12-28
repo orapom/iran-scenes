@@ -138,8 +138,17 @@ with that id, else the highest floor whose `z` is at or below the eye's feet (+1
 scene's explore levels and a click also lands on the right level (`goto.level`, else the area's first floor). Faint areas (other floors)
 switch to their floor when clicked.
 
+## Embedded in a page of text
+
+The About pages (`src/pages/about-map.js`) show the same panel beside the text: `sitemapPanel(host, map, { embed: { lang, onPick(area), onHand(), wheel: () => bool } })`. It fills `host`, is always open, has no button of
+its own, no explore mode, no goal, and stands still (no frame loop) while nothing moves. `lang: 'fa' | 'en'`: words, names and labels in that language only (`one()` in `words.js`). `onPick` gets every area clicked, also
+one not built yet; `onHand` tells that the visitor moves the map; the wheel scrolls the page until the map has been taken hold of (or with Ctrl, or when `wheel()` says so). `panel.show(ids | null, { secs })` marks areas
+(`glow.js`: outline and tint; the flat plan too), frames them on their floor, and with null shows the whole place again. An area that is a room or lies under
+a roof is shown on its floor, opened. Names lose their last remark in brackets (the card has it) and keep clear of anything marked `data-over-map`; the floors, the scale and the key stand under the map. `forEra(map, era)` (`data.js`) gives a map in one of its states.
+
 ## Changes
 
+- 28 Dec 2026: `embed`: the map in a page of text, one language, areas marked from outside with `show()`, picks told to the page, still when nothing moves; `forEra()` moved here from the scene page. Without `embed` nothing changes.
 - 27 Dec 2026: opening the map no longer stops a phone: its 13 shaders are made without holding the page (1.6 to 1.9 s in one stop before, 0.35 to 0.65 now, emulated), and the map shows itself when it is whole, a few seconds after the tap at the latest.
 - 23 Dec 2026: a third state, `built: 'shell'` (outside or floor only): half-toned in 3D, on relief and in the flat plan, with its own words
   («فقط پوسته ساخته شده · shell only») and its own line in the key, which shows only on maps that use it. `true` and `false` work as before.

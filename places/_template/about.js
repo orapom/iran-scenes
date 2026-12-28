@@ -1,5 +1,6 @@
 // The account of this scene, shown at <id>/about/ (tools/about.mjs, about-cited.mjs). Owner, 28 Dec 2026: an exact text that can be checked. Every claim leads to
 // its source in the numbered list at the foot of the page, or is called a guess. How to write it: docs/GUIDE.md, "The account of each scene".
+// Two pages are made of it, each in one language: about/ (Persian) and about/en/ (English). Beside the text stands the scene's map: it marks `areas` of the part one reads, and a click on one of them opens that part.
 // Texts are { fa, en }, each a string or a list of paragraphs (the same number in both); **bold** and [links](https://...) work. Plain words, no working notes.
 //   [@key]  [@key, p. 12]  [@a; @b, pl. 4]   a citation, with page, plate, minute or row where there is one. Persian and English cite the same things at the same place.
 //   [=doc] stated by a text, plan or inscription we opened   [=photo] seen, read or measured by us on photos, films or maps

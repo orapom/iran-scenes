@@ -1,6 +1,7 @@
 // The flat site map: the whole place from straight above, north up, as SVG. It is the 2D view of the panel (easy to
 // read, print and reach by keyboard) and what every map falls back to when WebGL is not to be had.
 //   const p = plan(M, host, { state: () => 'mini' | 'full', onPick(area, why) })
+//   lang: 'fa' | 'en' (names in that language only); p.mark(indices), p.look(indices | null, seconds)
 //   p.setFloor(f), p.reset(), p.fit(), p.zoom(k), p.marker(me), p.goal(route), p.destroy()
 import { esc, T } from './words.js';
 
@@ -10,7 +11,7 @@ const FILL = {
   court: '#e8dcc4', terrace: '#d8cfae', garden: '#9fbf86', park: '#a9c68f', hill: '#bcae92', water: '#7fb2d6', stair: '#cdbfa6',
   street: '#d6d0c4', path: '#d6d0c4', roof: '#b0906c', area: '#d2cbb8',
 };
-export function plan(M, host, { state, onPick, onZoom }) {
+export function plan(M, host, { state, onPick, onZoom, lang = null, wheel = () => true, still = true }) {
   const mapData = M.map, svg = document.createElementNS(NS, 'svg'); svg.setAttribute('class', 'sm-svg'); host.prepend(svg);
   // the drawing is in true metres: x east, y = -north
   const pts = (P) => P.map(([e, n]) => `${e.toFixed(2)},${(-n).toFixed(2)}`).join(' ');
@@ -26,12 +27,12 @@ export function plan(M, host, { state, onPick, onZoom }) {
   for (const a of order) {
     const g = document.createElementNS(NS, 'polygon');
     g.setAttribute('points', pts(a.P)); g.dataset.id = a.id; g.setAttribute('class', `sm-a sm-${a.kind} ${a.built ? 'sm-built' : 'sm-not'}${a.built === 'shell' ? ' sm-shell' : ''}`); g.style.setProperty('--f', a.fill || FILL[a.kind] || FILL.area);
-    const t = document.createElementNS(NS, 'title'); t.textContent = `${a.name.fa} · ${a.name.en}${a.built === 'shell' ? ` (${T.shellTip} · ${T.shellTipEn})` : a.built ? '' : ` (${T.notBuilt} · ${T.notBuiltEn})`}`; g.append(t);
-    if (a.built) { g.setAttribute('tabindex', '0'); g.setAttribute('role', 'button'); g.setAttribute('aria-label', `${T.go} ${a.name.fa} · ${T.goEn} ${a.name.en}`); }
+    const t = document.createElementNS(NS, 'title'); t.textContent = lang ? `${a.name[lang]}${a.built ? '' : ` (${lang === 'fa' ? T.notBuilt : T.notBuiltEn})`}` : `${a.name.fa} · ${a.name.en}${a.built === 'shell' ? ` (${T.shellTip} · ${T.shellTipEn})` : a.built ? '' : ` (${T.notBuilt} · ${T.notBuiltEn})`}`; g.append(t);
+    if (a.built && !lang) { g.setAttribute('tabindex', '0'); g.setAttribute('role', 'button'); g.setAttribute('aria-label', `${T.go} ${a.name.fa} · ${T.goEn} ${a.name.en}`); }
     a.el = g; a.span = Math.sqrt(area2(a.P)); gA.append(g);
   }
-  for (const p of M.paths) { const g = document.createElementNS(NS, 'polyline'); g.setAttribute('points', pts(p.L)); g.setAttribute('class', `sm-p sm-p-${p.kind || 'path'}`); if (p.name?.fa) { const t = document.createElementNS(NS, 'title'); t.textContent = `${p.name.fa}${p.name.en ? ' · ' + p.name.en : ''}`; g.append(t); } p.el = g; gP.append(g); }
-  const labelOf = (fa, en, c, cls, item) => { const g = document.createElementNS(NS, 'text'), x = c[0].toFixed(2); g.setAttribute('class', `sm-t ${cls}`); g.setAttribute('x', x); g.setAttribute('y', (-c[1]).toFixed(2)); g.innerHTML = `<tspan>${esc(fa)}</tspan>${en ? `<tspan class="sm-tl-en" x="${x}" dy="1.25em">${esc(en)}</tspan>` : ''}`; item.tel = g; gL.append(g); };
+  for (const p of M.paths) { const g = document.createElementNS(NS, 'polyline'); g.setAttribute('points', pts(p.L)); g.setAttribute('class', `sm-p sm-p-${p.kind || 'path'}`); if (p.name?.fa) { const t = document.createElementNS(NS, 'title'); t.textContent = lang ? p.name[lang] || '' : `${p.name.fa}${p.name.en ? ' · ' + p.name.en : ''}`; g.append(t); } p.el = g; gP.append(g); }
+  const labelOf = (fa, en, c, cls, item) => { if (lang) { if (lang === 'en') fa = en || fa; en = ''; } const g = document.createElementNS(NS, 'text'), x = c[0].toFixed(2); g.setAttribute('class', `sm-t ${cls}`); g.setAttribute('x', x); g.setAttribute('y', (-c[1]).toFixed(2)); g.innerHTML = `<tspan>${esc(fa)}</tspan>${en ? `<tspan class="sm-tl-en" x="${x}" dy="1.25em">${esc(en)}</tspan>` : ''}`; item.tel = g; gL.append(g); };
   for (const a of M.areas) if (a.name?.fa && !a.nolabel) labelOf(a.name.fa, a.name.en, a.c, a.built ? 'sm-tb' : 'sm-tn', a);
   for (const l of M.labels) labelOf(l.name?.fa || l.fa, l.name?.en || l.en, l.c, 'sm-tx', l);
   const labelItems = [...M.areas, ...M.labels].filter((a) => a.tel);
@@ -39,7 +40,7 @@ export function plan(M, host, { state, onPick, onZoom }) {
   let floor = null;
   function setFloor(f) {
     floor = f;
-    for (const a of M.areas) { const on = a.floors.includes(f.id); a.el.classList.toggle('sm-off', !on); if (a.tel) a.tel.classList.toggle('sm-off', !on); if (a.built) a.el.setAttribute('tabindex', on ? '0' : '-1'); }
+    for (const a of M.areas) { const on = a.floors.includes(f.id); a.el.classList.toggle('sm-off', !on); if (a.tel) a.tel.classList.toggle('sm-off', !on); if (a.built && !lang) a.el.setAttribute('tabindex', on ? '0' : '-1'); }
     for (const a of order) if (!a.floors.includes(f.id)) gA.append(a.el);   // other floors faint and under this one
     for (const a of order) if (a.floors.includes(f.id)) gA.append(a.el);
     for (const p of M.paths) p.el.classList.toggle('sm-off', !p.floors.includes(f.id));
@@ -64,7 +65,7 @@ export function plan(M, host, { state, onPick, onZoom }) {
     const w = Math.min(full.w * 1.5, Math.max(12, vb.w / k)), kk = vb.w / w; vb = { x: px - (px - vb.x) / kk, y: py - (py - vb.y) / kk, w, h: vb.h / kk }; apply();
   }
   const on = (t, f, o) => svg.addEventListener(t, f, o), rel = (e) => { const r = svg.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
-  on('wheel', (e) => { if (state() !== 'full') return; e.preventDefault(); zoomAt(Math.exp(-Math.max(-100, Math.min(100, e.deltaY)) * 0.0025), ...rel(e)); }, { passive: false });
+  on('wheel', (e) => { if (state() !== 'full' || !wheel(e)) return; e.preventDefault(); zoomAt(Math.exp(-Math.max(-100, Math.min(100, e.deltaY)) * 0.0025), ...rel(e)); }, { passive: false });
   const ptr = new Map(); let pinch = 0, moved = 0, hold = 0, held = false;
   const pick = (e, why) => { const g = e.target.closest?.('.sm-a'), a = g && M.areas.find((q) => q.id === g.dataset.id); if (a) onPick(a, why, e.pointerType || 'mouse', g.classList.contains('sm-off')); return a; };
   on('pointerdown', (e) => { ptr.set(e.pointerId, [e.clientX, e.clientY]); moved = 0; held = false; clearTimeout(hold); if (state() === 'full' && e.button === 0) hold = setTimeout(() => { if (moved < 6 && ptr.size === 1) held = !!pick(e, 'goal'); }, 550); if (ptr.size === 2) { const [a, b] = [...ptr.values()]; pinch = Math.hypot(a[0] - b[0], a[1] - b[1]); } });
@@ -92,5 +93,14 @@ export function plan(M, host, { state, onPick, onZoom }) {
     for (const it of labelItems) if (Math.abs(it.c[0] - E) < 75 * mpp && Math.abs(it.c[1] - N) < 34 * mpp) { it.tel.classList.add('sm-near'); near.push(it.tel); }
   }
   function goal(route) { routeEl.setAttribute('points', route ? pts(route.L) : ''); goalEl.toggleAttribute('hidden', !route); if (route) { const g = route.L[route.L.length - 1]; goalEl.setAttribute('cx', g[0]); goalEl.setAttribute('cy', -g[1]); } }
-  return { el: svg, setFloor, fit: () => apply(), reset() { vb = { ...full }; apply(); }, zoom: zoomAt, move(dx, dy) { const m = scale(); vb.x += dx * m; vb.y += dy * m; apply(); }, marker, goal, light(i, b) { M.areas[i]?.el.classList.toggle('sm-hot', b); }, destroy() { clearTimeout(hold); svg.remove(); } };
+  // some areas marked, and the view on them (or on the whole again)
+  function mark(I) { M.areas.forEach((a, i) => a.el.classList.toggle('sm-sel', I.includes(i))); }
+  let fly = 0; function look(I, secs = 0) {
+    cancelAnimationFrame(fly); let to = { ...full }; const P = (I || []).flatMap((i) => M.areas[i].P);
+    if (P.length) { const x = P.map((p) => p[0]), y = P.map((p) => -p[1]), x0 = Math.min(...x), y0 = Math.min(...y), w = Math.max(...x) - x0, h = Math.max(...y) - y0, m = 0.35 * Math.max(w, h, 14); to = { x: x0 - m, y: y0 - m, w: w + 2 * m, h: h + 2 * m }; }
+    if (!secs || still) { vb = to; apply(); return; } const from = { ...vb }, t0 = performance.now();
+    const step = () => { const t = Math.min(1, (performance.now() - t0) / 1000 / secs), e = 1 - (1 - t) ** 3; for (const k in to) vb[k] = from[k] + (to[k] - from[k]) * e; apply(t === 1); if (t < 1) fly = requestAnimationFrame(step); }; step();
+  }
+  on('pointerdown', () => cancelAnimationFrame(fly));
+  return { el: svg, mark, look, setFloor, fit: () => apply(), reset() { vb = { ...full }; apply(); }, zoom: zoomAt, move(dx, dy) { const m = scale(); vb.x += dx * m; vb.y += dy * m; apply(); }, marker, goal, light(i, b) { M.areas[i]?.el.classList.toggle('sm-hot', b); }, destroy() { clearTimeout(hold); cancelAnimationFrame(fly); svg.remove(); } };
 }

@@ -12,6 +12,7 @@ import { mkdirSync, rmSync, readFileSync, writeFileSync, copyFileSync, cpSync, e
 import { join } from 'node:path';
 import { PLACES, where, countryOf } from '../src/places.js';
 import { aboutPage } from './about.mjs';
+import { mapOf, mapsModule } from './about-maps.mjs';
 import { homePage } from './home.mjs';
 import { treasury, treasuryPage, indexModule } from './treasury.mjs';
 import { rules, oneLine } from './treasury-rules.mjs';
@@ -38,6 +39,8 @@ try { const w = oneLine(rules(halls)); if (w) console.warn(w); } catch (e) { con
 const partsPlugin = { name: 'parts-index', setup(b) {
   b.onResolve({ filter: /^parts:index$/ }, () => ({ path: 'parts-index', namespace: 'parts' }));
   b.onResolve({ filter: /^treasury:(cards|makers)$/ }, (a) => ({ path: a.path, namespace: 'treasury' }));
+  b.onResolve({ filter: /^about:maps$/ }, () => ({ path: 'about-maps', namespace: 'about' }));
+  b.onLoad({ filter: /.*/, namespace: 'about' }, () => ({ contents: mapsModule(built.map((p) => p.id)), resolveDir: join(process.cwd(), 'src/scenes'), loader: 'js' }));
   b.onLoad({ filter: /.*/, namespace: 'treasury' }, (a) => ({ contents: rooms[a.path.split(':')[1]], resolveDir: process.cwd(), loader: 'js' }));
   b.onLoad({ filter: /.*/, namespace: 'parts' }, () => ({ contents: partsIndex, resolveDir: process.cwd(), loader: 'js' }));
 } };
@@ -50,7 +53,7 @@ const strays = (e) => { try {   // what git does not know among the files it sto
 // the cooked sheets a phone may have (src/cooked/README.md): only where the code draws what it drew when they were checked
 const cooked = {}; { const N = JSON.parse(readFileSync('src/cooked/checked.json', 'utf8')); for (const id of Object.keys(N)) if (built.some((p) => p.id === id)) { if (await codeOf(id) === N[id].code) cooked[id] = N[id].rest; else console.warn(`cooked: ${id}'s drawings may have changed, phones draw them themselves until: node tools/cook.mjs ${id} <dist> --check`); } }
 const out = await build({
-  entryPoints: { home: 'src/pages/home.js', map: 'src/pages/map.js', scene: 'src/pages/scene.js', parts: 'src/pages/parts.js', treasury: 'src/pages/treasury.js', 'treasury-pictures': 'src/pages/treasury-pictures.js', phone: 'src/pages/phone.js', 'cooked-worker': 'src/pages/cooked-worker.js', 'iran-scenes': 'src/view.js' }, plugins: [partsPlugin, ...(process.env.BORN ? [born] : [])],
+  entryPoints: { home: 'src/pages/home.js', map: 'src/pages/map.js', scene: 'src/pages/scene.js', about: 'src/pages/about.js', parts: 'src/pages/parts.js', treasury: 'src/pages/treasury.js', 'treasury-pictures': 'src/pages/treasury-pictures.js', phone: 'src/pages/phone.js', 'cooked-worker': 'src/pages/cooked-worker.js', 'iran-scenes': 'src/view.js' }, plugins: [partsPlugin, ...(process.env.BORN ? [born] : [])],
   bundle: true, splitting: true, format: 'esm', minify: !process.env.PLAIN, target: 'es2022', outdir: `${D}/assets`,
   define: { __BUILD__: JSON.stringify(commit), __COOKED__: JSON.stringify(cooked) }, chunkNames: 'chunks/[name]-[hash]', metafile: true, logLevel: 'error', legalComments: 'none',
 }).catch(strays);
@@ -77,7 +80,8 @@ mkdirSync(`${D}/phone`, { recursive: true }); writeFileSync(`${D}/phone/index.ht
 const O = out.metafile.outputs, sizes = new Map(), sizeOf = (f) => { if (!sizes.has(f)) { const x = readFileSync(f); sizes.set(f, [x.length, gzipSync(x, { level: 6 }).length]); } return sizes.get(f); };
 const scripts = (id) => { const all = new Set(), go = (f) => { if (!f || all.has(f)) return; all.add(f); for (const i of O[f].imports) if (i.kind === 'import-statement' && O[i.path]) go(i.path); }; go(`${D}/assets/scene.js`); go(Object.keys(O).find((f) => O[f].entryPoint === `src/scenes/${id}.js`)); let b = 0, z = 0; for (const f of all) { const [x, y] = sizeOf(f); b += x; z += y; } return { b, z }; };
 const rowOf = (id) => { const r = times[id] || times._; if (!r) return null; const { raw, real, f, ...phone } = r.phone || {}; return { ...scripts(id), phone: r.phone ? phone : null, desk: r.desk || null }; };
-const times = JSON.parse(readFileSync('site/load-times.json', 'utf8')), tpl = page('site/scene.html').replace('<script src="loading-bar.js"></script>', () => `<script>\n${readFileSync('site/loading-bar.js', 'utf8')}</script>`), aboutTpl = readFileSync('site/about.html', 'utf8');
+const times = JSON.parse(readFileSync('site/load-times.json', 'utf8')), tpl = page('site/scene.html').replace('<script src="loading-bar.js"></script>', () => `<script>\n${readFileSync('site/loading-bar.js', 'utf8')}</script>`), aboutTpl = page('site/about.html');
+copyFileSync('site/about.css', `${D}/about.css`); if (existsSync('site/about')) cpSync('site/about', `${D}/about`, { recursive: true });
 for (const p of built) {
   mkdirSync(`${D}/${p.id}`, { recursive: true });
   // {{where.en}}: city and province (or country, or sea); {{loc.en}}: the same, ending in the country
@@ -86,7 +90,9 @@ for (const p of built) {
   const esc = (x) => String(x ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
   writeFileSync(`${D}/${p.id}/index.html`, tpl.replace('{{load}}', () => JSON.stringify(rowOf(p.id))).replace(/\{\{(\w+)(?:\.(\w+))?\}\}/g, (_, a, b) => esc(b ? v[a]?.[b] : v[a])));
   // the account behind the scene's link: what it is, its states, all sources
-  mkdirSync(`${D}/${p.id}/about`, { recursive: true }); writeFileSync(`${D}/${p.id}/about/index.html`, await aboutPage(aboutTpl, p));
+  // (two pages: Persian at about/, English at about/en/)
+  const more = { map: mapOf(p.id), pic: existsSync(`site/about/${p.id}-day.webp`) }; mkdirSync(`${D}/${p.id}/about/en`, { recursive: true });
+  for (const l of ['fa', 'en']) writeFileSync(`${D}/${p.id}/about/${l === 'en' ? 'en/' : ''}index.html`, await aboutPage(aboutTpl, p, l, more));
 }
 const kb = Object.values(out.metafile.outputs).reduce((s, o) => s + o.bytes, 0) / 1024;
 console.log(`${D}: main page + map + ${built.length} scene pages + parts (${parts.length}) + treasury (${halls.reduce((n, h) => n + h.things.length, 0)}), ${kb.toFixed(0)} KB of scripts, ${Date.now() - t0} ms`);

@@ -3,29 +3,30 @@
 import { esc } from './words.js';
 
 const MAIN = { building: 5, tower: 3, gate: 4, hall: 4, water: 2.2, garden: 1.4, court: 2, roof: 2, iwan: 2, park: 0.6, hill: 1, terrace: 1, area: 0.8 };
-export function labels(v, host) {
+export function labels(v, host, lang = null) {   // lang: 'fa' | 'en': names in that language only
   const { M, model } = v, box = document.createElement('div'); box.className = 'sm-names'; box.setAttribute('aria-hidden', 'true'); host.append(box);
-  const make = (fa, en, cls) => { const d = document.createElement('div'); d.className = 'sm-n ' + cls; d.innerHTML = `<b lang="fa">${esc(fa)}</b>${en ? `<span>${esc(en)}</span>` : ''}`; box.append(d); return d; };
+  const short = (s) => s.replace(/\s*\([^()]*\)\s*$/, '') || s;   // (remarks in brackets are for the card, not for the name on the map)
+  const make = (fa, en, cls) => { const d = document.createElement('div'); d.className = 'sm-n ' + cls; d.innerHTML = lang ? `<b lang="${lang}">${esc(short(lang === 'fa' ? fa : en || fa))}</b>` : `<b lang="fa">${esc(fa)}</b>${en ? `<span>${esc(en)}</span>` : ''}`; box.append(d); return d; };
   const L = []; M.areas.forEach((a, i) => { if (a.name?.fa && !a.nolabel) L.push({ i, it: model.items[i], el: make(a.name.fa, a.name.en, a.built ? '' : 'sm-n-no'), s: Math.sqrt(model.items[i].A) }); });
   // a building drawn with no name of its own (nolabel: its rooms carry theirs) still gets one while it stands whole
   M.areas.forEach((a, i) => { const it = model.items[i]; if (a.name?.fa && a.nolabel && a.built && it.kids.length) L.push({ i, it, el: make(a.name.fa, a.name.en, ''), s: Math.sqrt(it.A), whole: true }); });
   for (const l of M.labels) { const [x, z] = model.toXZ(l.c), out = Math.abs(x) > model.half[0] || Math.abs(z) > model.half[1]; if (!out) L.push({ i: -1, at: [x, model.topAt(...l.c, 0) + 1, z], el: make(l.name?.fa || l.fa, l.name?.en || l.en, 'sm-n-free'), s: 1e3, floors: l.floors }); }
   const tags = M.floors.length > 1 ? M.floors.map((f, i) => { const b = model.items.filter((it) => it.f === i && (i || it.kids.length)); return b.length ? { f: i, b, el: make(f.name.fa, f.name.en, 'sm-n-tag') } : null; }).filter(Boolean) : [];   // each floor's name beside it when they are pulled apart
   // the panel's own buttons, title and floor list: no name goes under them
-  let busy = [], busyAt = ''; const taken = () => { const k = v.size.join(); if (k !== busyAt) { busyAt = k; const o = host.getBoundingClientRect(); busy = [...host.parentElement.querySelectorAll('.sm-floors, .sm-title, .sm-top .sm-b, .sm-dial, .sm-zoom .sm-b, .sm-key, .sm-scale')].map((e) => e.getBoundingClientRect()).filter((r) => r.width).map((r) => [r.left - o.left, r.top - o.top, r.right - o.left, r.bottom - o.top]); } return busy; };
+  let busy = [], busyAt = ''; const taken = () => { const k = v.size.join(); if (k !== busyAt) { busyAt = k; const o = host.getBoundingClientRect(); busy = [...host.parentElement.querySelectorAll('.sm-floors, .sm-title, .sm-top .sm-b, .sm-dial, .sm-zoom .sm-b, .sm-key, .sm-scale'), ...(lang ? document.querySelectorAll('[data-over-map]') : [])].map((e) => e.getBoundingClientRect()).filter((r) => r.width).map((r) => [r.left - o.left, r.top - o.top, r.right - o.left, r.bottom - o.top]); } return busy; };
   let sized = false; const shown = [];   // the names that stand on the map now: [area, box]
   const size = () => { if (sized || !box.offsetParent) return; for (const l of L) { l.w = l.el.offsetWidth; l.h = l.el.offsetHeight; } sized = L.every((l) => l.w); };
   const vis = (l, on) => { if (l.on !== on) { l.on = on; l.el.style.opacity = on ? 1 : 0; } };
   function full(hot = -9) {   // after each drawing of the full map
     box.classList.remove('sm-mini-names'); size(); const [W, H] = v.size, kept = taken().slice(), f = v.floor, me = v.guide?.me; if (me) { const p = v.project(me.x, me.y + v.liftOf(me.floor), me.z); kept.push([p[0] - 17, p[1] - 17, p[0] + 17, p[1] + 17]); }
     for (const t of tags) { const on = v.apart > 0.5; vis(t, on); if (!on) continue; let best = null; for (const it of t.b) for (const p of it.P) { const [x, z] = model.toXZ(p), s = v.project(x, it.y + v.liftOf(t.f), z); if (!best || s[0] < best[0]) best = s; } const w = (t.w ||= t.el.offsetWidth), h = (t.h ||= t.el.offsetHeight), x = Math.max(76, best[0] - w - 14), y0 = best[1] - h / 2; let y = y0; for (let n = 0; n < 6 && kept.some((q) => x < q[2] && x + w > q[0] && y < q[3] && y + h > q[1]); n++) y += h * 0.6; t.el.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; kept.push([x, y, x + w, y + h]); }
-    const cand = []; for (const l of L) {
+    const cand = [], air = lang ? 0 : 10, most = lang && f == null ? 8 : 1e3; for (const l of L) {
       let on = true; const it = l.it; if (it) { const cap = model.caps.find((c) => c.it === it || it.kids.length === 0 && it.in === c.it && c.it !== it), whole = f == null; on = whole ? (it.f === 0 || !it.in) : it.floors.includes(f); if (l.whole) on = whole && (cap?.k ?? 1) > 0.5; else if (whole && (it.under || (it.shell && ['room', 'stair', 'hall'].includes(it.a.kind))) && (model.caps.find((c) => c.it === (it.shell || it.in))?.k ?? 1) > 0.4 && l.i !== hot) on = false; else if (whole && it.in && cap && cap.k > 0.4) on = false; else if (whole && it.f > 0 && it.in) on = false; }
       if (!on) { vis(l, false); continue; }
       const p = l.at || model.spot(l.i, v.apart > 0.3), y = p[1] + (it ? v.liftOf(it.f) : 0), [x, sy, ok] = v.project(p[0], y, p[2]), px = l.s / v.cam.span * Math.min(W, H); cand.push({ l, x, y: sy, ok, px, pr: (l.i === hot ? 1e9 : 0) + px * (it ? (it.a.built ? 1.3 : 1) * (MAIN[it.a.kind] || 1) ** 0.5 : 1) });
     }
     cand.sort((a, b) => b.pr - a.pr); shown.length = 0;
-    for (const c of cand) { const { l } = c, w = (l.w || 60) / 2 + 3, h = l.h || 28, b = [c.x - w, c.y - h + 2, c.x + w, c.y + 4]; const on = c.ok && (c.px > 24 || l.i === hot) && b[0] > -10 && b[2] < W + 10 && b[1] > 0 && b[3] < H && !kept.some((k) => b[0] < k[2] && b[2] > k[0] && b[1] < k[3] && b[3] > k[1]); vis(l, on); if (on) { kept.push(b); if (l.i >= 0) shown.push([l.i, b]); l.el.style.transform = `translate(${(c.x - w + 3).toFixed(1)}px,${(c.y - h + 2).toFixed(1)}px)`; l.el.classList.toggle('sm-n-hot', l.i === hot); } }
+    for (const c of cand) { const { l } = c, w = (l.w || 60) / 2 + 3, h = l.h || 28, b = [c.x - w, c.y - h + 2, c.x + w, c.y + 4]; const on = c.ok && (c.px > (lang && W < 500 ? 12 : 24) || l.i === hot) && shown.length < most && b[0] > -air && b[2] < W + air && b[1] > 0 && b[3] < H && !kept.some((k) => b[0] < k[2] && b[2] > k[0] && b[1] < k[3] && b[3] > k[1]); vis(l, on); if (on) { kept.push(lang ? [b[0] - 5, b[1] - 5, b[2] + 5, b[3] + 5] : b); if (l.i >= 0) shown.push([l.i, b]); l.el.style.transform = `translate(${(c.x - w + 3).toFixed(1)}px,${(c.y - h + 2).toFixed(1)}px)`; l.el.classList.toggle('sm-n-hot', l.i === hot); } }
   }
 
   // ---------------------------------------------------------------- the corner map's rim

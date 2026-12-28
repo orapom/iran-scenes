@@ -55,6 +55,8 @@ const ui = document.createElement('div'); ui.className = 'ui';
 let paintEra = () => {};
 if (embed) document.body.classList.add('embed');
 else {
+  // the account in the language last chosen there (src/pages/about.js)
+  let aboutAt = 'about/'; try { if (localStorage.getItem('iran-scenes.lang') === 'en') aboutAt = 'about/en/'; } catch { /* no storage */ }
   // the age in one quiet line per language; a phone leaves out the era to keep it short
   const line = (lang) => { const a = ageTagged(p.age, lang); return a.length ? `<small class="age" lang="${lang}"${lang === 'fa' ? ' dir="rtl"' : ''}>${a.map((x, i) => `<span class="a-${x.k}">${i ? ' · ' : ''}${x.t}</span>`).join('')}</small>` : ''; };
   ui.innerHTML = `
@@ -64,7 +66,7 @@ else {
       <button class="btn theme" type="button" aria-label="Day or night"></button>
       ${eras ? '<p class="recon" hidden><span lang="fa" dir="rtl"></span><span class="en"></span></p>' : ''}
     </div>
-    <div class="label" tabindex="0"><b lang="fa" dir="rtl">${p.fa.place}</b><span lang="fa" dir="rtl">${where(p, 'fa', { county: false })}</span><i>${p.en.place} · ${where(p, 'en', { county: false })}</i>${line('fa')}${line('en')}${p.age?.note ? `<small class="age anote" lang="fa" dir="rtl">${p.age.note.fa}</small><small class="age anote" lang="en">${p.age.note.en}</small>` : ''}<a class="abt" lang="fa" dir="rtl" href="about/">توضیح و منابع <span lang="en" dir="ltr">About &amp; sources</span></a></div>
+    <div class="label" tabindex="0"><b lang="fa" dir="rtl">${p.fa.place}</b><span lang="fa" dir="rtl">${where(p, 'fa', { county: false })}</span><i>${p.en.place} · ${where(p, 'en', { county: false })}</i>${line('fa')}${line('en')}${p.age?.note ? `<small class="age anote" lang="fa" dir="rtl">${p.age.note.fa}</small><small class="age anote" lang="en">${p.age.note.en}</small>` : ''}<a class="abt" lang="fa" dir="rtl" href="${aboutAt}">توضیح و منابع <span lang="en" dir="ltr">About &amp; sources</span></a></div>
     ${built.length > 1 ? `<nav class="pn"><a class="btn" href="../${prev.id}/" title="${prev.en.place}">‹</a><a class="btn" href="../${next.id}/" title="${next.en.place}">›</a></nav>` : ''}`;
   document.body.append(ui);
   const tb = ui.querySelector('.theme');
@@ -196,16 +198,10 @@ if (v0 && !embed && sm) {
   // a scene with two eras may have a map for each: `sitemap: (era) => import(...)`, or areas, paths and labels with an `era` of their own
   // (./sitemap/README.md); then the panel is made anew when the era changes, open as it was
   const parts = import('../lib/sitemap.js'); let panel = null, shownMap = null, turn = 0; mapPanel = () => panel;
-  const only = (m, e) => {
-    const K = ['areas', 'paths', 'labels'].filter((k) => m[k]?.some?.((a) => a.era)); if (!K.length) return m;
-    const n = { ...m }; for (const k of K) n[k] = m[k].filter((a) => !a.era || a.era === e);
-    if (m.floors?.length > 1 && n.areas) { const f = n.areas.flatMap((a) => a.floor ?? []); if (!f.includes('*')) { n.floors = m.floors.filter((x, i) => f.includes(x.id) || (!i && n.areas.some((a) => a.floor == null))); if (!n.floors.length) n.floors = m.floors; } }   // (no button for a floor this era does not have)
-    return n;
-  };
   mapOf = async (e) => {
     const my = ++turn;
     try {
-      const [{ sitemap }, { sitemapPanel }] = await Promise.all([sm(e), parts]); const m = only(sitemap, e);
+      const [{ sitemap }, { sitemapPanel, forEra }] = await Promise.all([sm(e), parts]); const m = forEra(sitemap, e);
       if (my !== turn || m === shownMap) return;
       const start = panel ? (panel.state === 'closed' ? null : panel.state) : ['mini', 'full'].includes(q.get('map')) ? q.get('map') : null;
       panel?.destroy(); shownMap = m; panel = sitemapPanel(ui, m, { getView: () => view, button: ui.querySelector('.tr'), start });

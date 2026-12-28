@@ -13,6 +13,14 @@ const centroid = (P) => {   // the area centroid of a polygon (its mean for a de
   return [x / (3 * a), y / (3 * a)];
 };
 
+// a map in one of its states: its areas, paths and labels marked with another `era` left out, and floors nothing of it stands on
+export function forEra(m, e) {
+  const K = ['areas', 'paths', 'labels'].filter((k) => m[k]?.some?.((a) => a.era)); if (!K.length) return m;
+  const n = { ...m }; for (const k of K) n[k] = m[k].filter((a) => !a.era || a.era === e);
+  if (m.floors?.length > 1 && n.areas) { const f = n.areas.flatMap((a) => a.floor ?? []); if (!f.includes('*')) { n.floors = m.floors.filter((x, i) => f.includes(x.id) || (!i && n.areas.some((a) => a.floor == null))); if (!n.floors.length) n.floors = m.floors; } }
+  return n;
+}
+
 // map → { floors, areas, paths, labels, box: [e0, n0, e1, n1], toEN(x, z), floorOf(y) }
 export function prepare(map) {
   const N = map.north || 0, k = 1 / (map.scale || 1);

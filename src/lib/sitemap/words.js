@@ -1,7 +1,7 @@
 // The map's words, Persian first, English second; and small helpers for text.
 export const T = {
   map: 'نقشه', mapEn: 'Site map', grow: 'بزرگ کردن نقشه · Larger map', shrink: 'کوچک کردن · Smaller', close: 'بستن نقشه · Close',
-  notBuilt: 'هنوز ساخته نشده', notBuiltEn: 'not built yet', built: 'ساخته شده', builtEn: 'built', shell: 'فقط پوسته ساخته شده', shellEn: 'shell only', shellTip: 'فقط بیرون یا کف آن ساخته شده', shellTipEn: 'only its outside or floor is built', go: 'برو به', goEn: 'Go to', goBtn: 'برو', goBtnEn: 'Go', here: 'شما اینجایید', hereEn: 'you are here', set: 'نمای صحنه',
+  notBuilt: 'هنوز ساخته نشده', notBuiltEn: 'not built yet', built: 'ساخته شده', builtEn: 'built', shell: 'فقط پوسته ساخته شده', shellEn: 'shell only', shellTip: 'فقط بیرون یا کف آن ساخته شده', shellTipEn: 'only its outside or floor is built', go: 'برو به', goEn: 'Go to', goBtn: 'برو', goBtnEn: 'Go', read: 'خواندن این بخش', readEn: 'Read about it', here: 'شما اینجایید', hereEn: 'you are here', set: 'نمای صحنه',
   floors: 'طبقه‌ها · Floors', whole: 'همه', wholeEn: 'Whole', noExplore: 'این صحنه هنوز گردش ندارد', noExploreEn: 'this scene cannot be explored yet',
   flat: 'نقشهٔ تخت از بالا · Flat plan', deep: 'نقشهٔ سه‌بعدی · 3D map', apart: 'جدا کردن طبقه‌ها · Pull the floors apart', turnN: 'شمال رو به بالا · North up', turnMe: 'چرخش با نگاه شما · Turn with you',
   goal: 'مقصد', goalEn: 'Goal', setGoal: 'مقصد کن', setGoalEn: 'Set goal', dropGoal: 'پاک کردن مقصد · Clear the goal', arrived: 'رسیدید', arrivedEn: 'you are there', parts: 'جاهای این نقشه · Places on this map',
@@ -12,6 +12,15 @@ export const KIND = {
   terrace: ['سکو', 'terrace'], garden: ['باغ', 'garden'], park: ['دشت و پارک', 'open ground'], hill: ['تپه', 'hill'], water: ['آب', 'water'], stair: ['پلکان', 'stair'], street: ['خیابان', 'street'], path: ['راه', 'path'], roof: ['بام', 'roof'], area: ['محدوده', 'area'],
 };
 export const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+// a map in one language only (`embed.lang`): the other language's words are taken out of what has just been written, and of its titles and labels
+const AR = /[\u0600-\u06ff]/;
+export function one(root, lang) {
+  if (!lang) return root; const fa = lang === 'fa';
+  for (const e of [root, ...root.querySelectorAll('*')]) { for (const k of ['title', 'aria-label']) { const v = e.getAttribute(k); if (v?.includes(' · ')) e.setAttribute(k, v.split(' · ')[fa ? 0 : 1]); } if (e.dir === 'rtl' && !fa) e.dir = 'ltr'; }
+  for (const e of root.querySelectorAll(fa ? '.sm-en, .sm-ce' : '[lang=fa]:not(.sm-where, .sm-dist)')) e.remove();
+  if (!fa) { const w = document.createTreeWalker(root, 4), out = []; while (w.nextNode()) if (AR.test(w.currentNode.data)) out.push(w.currentNode); for (const t of out) t.remove(); }
+  return root;
+}
 export const faN = (n) => String(n).replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[d]);
 export const metres = (m) => { const v = m < 20 ? Math.round(m) : m < 1000 ? Math.round(m / 5) * 5 : Math.round(m / 100) / 10; return m < 1000 ? [`${faN(v)} متر`, `${v} m`] : [`${faN(v)} کیلومتر`, `${v} km`]; };
 const I = (d, w = 18) => `<svg viewBox="0 0 24 24" width="${w}" height="${w}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;

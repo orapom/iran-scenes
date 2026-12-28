@@ -3,8 +3,9 @@
 //                           with citations [@key] and a list of references it is laid out as a scholarly text by tools/about-cited.mjs
 //   places/<id>/README.md   its "What it is" section, used while there is no about.js
 //   places/<id>/SOURCES.md  every table in it: photos by site, plans, books, data, with links, author and licence
+// Two pages, one per language: <id>/about/ (Persian) and <id>/about/en/ (English); the page itself is site/about.html, site/about.css and src/pages/about.js.
 // It shows no photo, only links. `node tools/about.mjs` lists the places that still have no about.js.
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { resolve } from 'node:path';
 import { ageLine, faNum } from '../src/pages/age.js';
@@ -53,39 +54,60 @@ export const fromReadme = (text) => {
   for (const p of s.split(/\n\s*\n/)) { const t = p.replace(/\s*\n\s*/g, ' ').trim(); if (t && !/^[|#]/.test(t)) out[isFa(t) ? 'fa' : 'en'].push(t.replace(/^[-*] /, '')); }
   return { fa: out.fa, en: out.en };
 };
-const paras = (v) => (Array.isArray(v) ? v : v ? [v] : []);
-const both = (v) => (v ? `${paras(v.fa).map((t) => `<p lang="fa" dir="rtl">${md(t)}</p>`).join('')}${paras(v.en).map((t) => `<p class="en" lang="en" dir="ltr">${md(t)}</p>`).join('')}` : '');
-const h2 = (fa, en, id = '') => `<h2${id ? ` id="${id}"` : ''}><span lang="fa">${fa}</span> <small lang="en" dir="ltr">${en}</small></h2>`;
-const listOf = (v) => `<ul>${v.map((x) => `<li>${both(x)}</li>`).join('')}</ul>`;
+// one language at a time (owner, 28 Dec 2026: "english and persian language, but separated and not inside one page"): <id>/about/ is Persian, <id>/about/en/ English.
+// kit(l): the words, headings and paragraphs of one of them. Every block carries data-k, the same on both pages, so that the reader keeps the place when changing the language.
+export const kit = (l) => {
+  const w = (fa, en) => (l === 'fa' ? fa : en), n = (x) => (l === 'fa' ? faNum(x) : String(x)), paras = (v) => (Array.isArray(v?.[l]) ? v[l] : v?.[l] ? [v[l]] : []);
+  const own = (t) => (isFa(String(t)) === (l === 'fa') ? '' : l === 'fa' ? ' lang="en" dir="ltr"' : ' lang="fa" dir="rtl"');   // words of a source in its own language
+  return { l, w, n, paras, own, sec: (id, fa, en, body, more = '') => `<section class="sec" id="${id}" data-sec${more}><h2 data-k="${id}">${w(fa, en)}</h2>${body}</section>` };
+};
 
-// the plans, writings, photos and films of SOURCES.md as lists
-function looked(S, id) {
-  let h = '';
-  if (S.other.length) h += `<h3><span lang="fa">نقشه‌ها، نوشته‌ها و داده‌ها</span> <small lang="en" dir="ltr">Plans, writings and data (${S.other.length})</small></h3><ol class="src" dir="ltr">${S.other.map((o) => `<li>${md(o.what)}${o.urls.map((u) => ` <a class="u" href="${esc(u)}" rel="noopener">${esc(new URL(u).hostname.replace(/^www\./, ''))}</a>`).join('')}${o.gave ? `<span>${md(o.gave)}</span>` : ''}</li>`).join('')}</ol>`;
+// the plans, writings, photos and films of SOURCES.md as lists (what they are called and show stays in the language of the lists)
+function looked(S, id, { l, w, n, own }) {
+  let h = ''; const host = (u) => esc(new URL(u).hostname.replace(/^www\./, ''));
+  if (S.other.length) h += `<details><summary>${w('نقشه‌ها، نوشته‌ها و داده‌ها', 'Plans, writings and data')} <small>${n(S.other.length)}</small></summary><ol class="src" data-own>${S.other.map((o) => `<li><span class="t"${own(o.what)}>${md(o.what)}</span>${o.urls.map((u) => ` <a class="u" href="${esc(u)}" rel="noopener" dir="ltr">${host(u)}</a>`).join('')}${o.gave ? `<span class="gave"${own(o.gave)}>${md(o.gave)}</span>` : ''}</li>`).join('')}</ol></details>`;
   const by = new Map(); for (const x of S.photos) { const k = new URL(x.page).hostname.replace(/^www\./, ''); if (!by.has(k)) by.set(k, new Map()); const m = by.get(k); if (!m.has(x.page)) m.set(x.page, x); }
-  const n = [...by.values()].reduce((s, m) => s + m.size, 0);
-  if (n) h += `<h3><span lang="fa">عکس‌ها و فیلم‌هایی که دیده شده</span> <small lang="en" dir="ltr">Photos and films looked at (${n})</small></h3>${both({ fa: 'از این عکس‌ها فقط برای نگاه کردن استفاده شده؛ هیچ عکسی در صحنه یا در این صفحه نیست.', en: 'Used for looking only: no photo is in the scene or on this page.' })}${[...by].sort((a, b) => b[1].size - a[1].size).map(([k, m]) => `<details><summary dir="ltr">${esc(k)} <small>${m.size}</small></summary><ol class="src" dir="ltr">${[...m.values()].map((x) => `<li><a href="${esc(x.page)}" rel="noopener">${esc((x.what || decodeURIComponent2(x.page)).slice(0, 220))}</a>${x.by ? `<span>${md(x.by)}</span>` : ''}</li>`).join('')}</ol></details>`).join('')}`;
-  if (S.lost) h += both({ fa: `نشانی ${faNum(S.lost)} عکس دیگر ثبت نشده است.`, en: `The address of ${S.lost} more pictures was not recorded.` });
-  if (!n && !S.other.length && !S.lost) h += both({ fa: 'منبعی ثبت نشده است.', en: 'No source is recorded.' });
-  h += `<p class="en" dir="ltr"><a href="https://github.com/orapom/iran-scenes/tree/main/places/${id}">Working notes, measurements and history of the work</a></p>`;
-  return h;
+  const all = [...by.values()].reduce((s, m) => s + m.size, 0);
+  if (all) h += `<h3>${w('عکس‌ها و فیلم‌هایی که دیده شده', 'Photos and films looked at')} <small>${n(all)}</small></h3><p>${w('از این عکس‌ها فقط برای نگاه کردن استفاده شده؛ هیچ عکسی در صحنه یا در این صفحه نیست.', 'Used for looking only: no photo is in the scene or on this page.')}</p>${[...by].sort((a, b) => b[1].size - a[1].size).map(([k, m]) => `<details><summary><bdi dir="ltr">${esc(k)}</bdi> <small>${n(m.size)}</small></summary><ol class="src" data-own>${[...m.values()].map((x) => { const t = (x.what || decodeURIComponent2(x.page)).slice(0, 220); return `<li><a href="${esc(x.page)}" rel="noopener"${own(t)}>${esc(t)}</a>${x.by ? `<span class="gave"${own(x.by)}>${md(x.by)}</span>` : ''}</li>`; }).join('')}</ol></details>`).join('')}`;
+  if (S.lost) h += `<p>${w(`نشانی ${faNum(S.lost)} عکس دیگر ثبت نشده است.`, `The address of ${S.lost} more pictures was not recorded.`)}</p>`;
+  if (!all && !S.other.length && !S.lost) h += `<p>${w('منبعی ثبت نشده است.', 'No source is recorded.')}</p>`;
+  return `${h}<p class="work"><a href="https://github.com/orapom/iran-scenes/tree/main/places/${id}">${w('یادداشت‌های کار، اندازه‌ها و تاریخچهٔ ساخت', 'Working notes, measurements and history of the work')}</a></p>`;
 }
 
-export async function aboutHtml(p, { root = 'places' } = {}) {
-  const dir = `${root}/${p.id}`, read = (f) => (existsSync(`${dir}/${f}`) ? readFileSync(`${dir}/${f}`, 'utf8') : '');
-  const A = existsSync(`${dir}/about.js`) ? (await import(pathToFileURL(resolve(`${dir}/about.js`)).href)).about : null;
-  const what = A?.what || fromReadme(read('README.md')), S = readSources(read('SOURCES.md'));
-  if (isCited(A)) return citedHtml(A, { p, S, root, esc, md, h2, looked });
-  let h = `<section>${h2('اینجا کجاست', 'What it is', 'what')}${both(what)}${p.age ? `<p lang="fa" dir="rtl" class="mute">${esc(ageLine(p.age, 'fa'))}</p><p class="en" lang="en" dir="ltr">${esc(ageLine(p.age, 'en'))}</p>` : ''}${p.age?.note ? both(p.age.note) : ''}</section>`;
-  if (A?.eras?.length) h += `<section>${h2('دوره‌هایی که نشان داده می‌شود', 'The states shown', 'eras')}${A.eras.map((e) => `<article id="era-${esc(e.id)}"><h3><a href="../?era=${encodeURIComponent(e.id)}"><span lang="fa">${esc(e.name.fa)}</span> <small lang="en" dir="ltr">${esc(e.name.en)}</small></a></h3>${both(e.years)}${both(e.text)}</article>`).join('')}</section>`;
-  for (const [k, fa, en] of [['known', 'چه چیزهایی از روی مدرک است', 'What rests on evidence'], ['assumed', 'چه چیزهایی حدس است', 'What is assumed'], ['missing', 'چه چیزهایی نیست، و چرا', 'What is missing, and why']]) if (A?.[k]?.length) h += `<section>${h2(fa, en, k)}${listOf(A[k])}</section>`;
-  if (!A) h += '<p class="note" lang="fa" dir="rtl">توضیح کامل این صحنه هنوز نوشته نشده است.</p><p class="note en" lang="en" dir="ltr">The full account of this scene is still to be written.</p>';
-  return h + `<section>${h2('منابع', 'Sources', 'sources')}${looked(S, p.id)}</section>`;
+const cache = new Map();
+async function read(p, root) {
+  if (cache.has(p.id + root)) return cache.get(p.id + root);
+  const dir = `${root}/${p.id}`, file = (f) => (existsSync(`${dir}/${f}`) ? readFileSync(`${dir}/${f}`, 'utf8') : ''), A = existsSync(`${dir}/about.js`) ? (await import(pathToFileURL(resolve(`${dir}/about.js`)).href)).about : null;
+  const r = { A, what: A?.what || fromReadme(file('README.md')), S: readSources(file('SOURCES.md')) }; cache.set(p.id + root, r); return r;
+}
+// → { html, toc: [{ id, name, sub }], data } for one language
+export async function aboutHtml(p, l, { root = 'places' } = {}) {
+  const { A, what, S } = await read(p, root), K = kit(l), { w, paras, sec } = K;
+  if (isCited(A)) return citedHtml(A, { p, S, root, esc, md, looked, K });
+  const toc = [], out = [], add = (id, fa, en, body) => { toc.push({ id, name: w(fa, en) }); out.push(sec(id, fa, en, body)); };
+  const P = (v, k) => paras(v).map((t, i) => `<p data-k="${k}/${i + 1}">${md(t)}</p>`).join(''), items = (v, k) => `<ul class="its">${v.map((x, i) => `<li>${P(x, `${k}/${i + 1}`)}</li>`).join('')}</ul>`;
+  add('what', 'اینجا کجاست', 'What it is', `${A ? '' : `<p class="note">${w('توضیح کامل این صحنه هنوز نوشته نشده است.', 'The full account of this scene is still to be written.')}</p>`}${P(what, 'what')}${p.age ? `<p class="mute">${esc(ageLine(p.age, l))}</p>` : ''}${p.age?.note ? P(p.age.note, 'age') : ''}`);
+  if (A?.eras?.length) add('eras', 'دوره‌هایی که نشان داده می‌شود', 'The states shown', A.eras.map((e) => `<article id="era-${esc(e.id)}" data-sec data-era="${esc(e.id)}"><h3><a href="{{scene}}?era=${encodeURIComponent(e.id)}">${esc(e.name[l])}</a></h3>${P(e.years, `era-${e.id}/y`)}${P(e.text, `era-${e.id}`)}</article>`).join(''));
+  for (const [k, fa, en] of [['known', 'چه چیزهایی از روی مدرک است', 'What rests on evidence'], ['assumed', 'چه چیزهایی حدس است', 'What is assumed'], ['missing', 'چه چیزهایی نیست، و چرا', 'What is missing, and why']]) if (A?.[k]?.length) add(k, fa, en, items(A[k], k));
+  add('sources', 'منابع', 'Sources', looked(S, p.id, K));
+  return { html: out.join(''), toc, parts: [], meta: '' };
 }
 const decodeURIComponent2 = (u) => { try { return decodeURIComponent(u.split('/').filter(Boolean).pop()); } catch { return u; } };
-export async function aboutPage(tpl, p) {
-  const v = { 'fa.place': p.fa.place, 'en.place': p.en.place, id: p.id, 'fa.where': where(p, 'fa', { county: false }), 'en.where': where(p, 'en', { county: false }) }, body = await aboutHtml(p);
-  return tpl.replace(/\{\{([\w.]+)\}\}/g, (_, k) => (k === 'body' ? body : esc(v[k])));
+// the whole page: site/about.html filled in. `map`: { eras, names, opens } of the scene (tools/about-maps.mjs), null without a map; `pic`: has site/about/<id>-day.webp
+export async function aboutPage(tpl, p, l = 'fa', { map = null, pic = null } = {}) {
+  const K = kit(l), { w } = K, { A } = await read(p, 'places'), B = await aboutHtml(p, l), up = l === 'fa' ? '../../' : '../../../', scene = l === 'fa' ? '../' : '../../', site = 'https://orapom.github.io/iran-scenes/';
+  const place = p[l].place, eras = (map?.eras || []).map((id) => ({ id, name: (A?.eras?.find((e) => e.id === id)?.name || map.names?.[id] || { today: { fa: 'امروز', en: 'Today' }, complete: { fa: 'کامل', en: 'Complete' } }[id] || { [l]: id })[l] }));
+  const data = { id: p.id, map: !!map, eras, opens: p.opens && eras.some((e) => e.id === p.opens) ? p.opens : eras[0]?.id || null, parts: B.parts, missing: B.toc.some((t) => t.id === 'missing') ? 'missing' : 'what' };
+  const v = {
+    lang: l, dir: w('rtl', 'ltr'), up, scene, place: esc(place), other: esc(p[w('en', 'fa')].place), where: esc(where(p, l, { county: false })), meta: B.meta,
+    title: esc(w(`${place}: توضیح و منابع`, `${place}: about and sources`)), desc: esc(w(`${place}: چیست، چه دوره‌هایی نشان داده شده، چه چیز دانسته و چه چیز حدس است، و همهٔ منابع.`, `${place}: what it is, the states shown, what is known and what is assumed, and all sources.`)),
+    canon: `${site}${p.id}/about/${w('', 'en/')}`, urlfa: `${site}${p.id}/about/`, urlen: `${site}${p.id}/about/en/`, fa: w('./', '../'), en: w('en/', './'), curfa: w(' aria-current="page"', ''), curen: w('', ' aria-current="page"'),
+    back: w('برگشت به صحنه', 'Back to the scene'), scenew: w('صحنه', 'Scene'), langs: w('زبان', 'Language'), contents: w('فهرست', 'Contents'), sheet: map ? w('نقشه و فهرست', 'Map and contents') : w('فهرست', 'Contents'), close: w('بستن', 'Close'),
+    pic: pic ? `<figure class="pic"><a href="${scene}" tabindex="-1" aria-hidden="true"><img alt="" width="1600" height="900" data-day="${up}about/${p.id}-day.webp" data-night="${up}about/${p.id}-night.webp" fetchpriority="high"><script>(function(i){i.src=i.dataset[document.documentElement.dataset.theme==='night'?'night':'day']})(document.currentScript.previousElementSibling)</script></a><figcaption>${w('تصویری که صحنهٔ خود ما کشیده است؛ عکس نیست.', 'Drawn by our own scene; not a photograph.')}</figcaption></figure>` : '',
+    toc: `<ol>${B.toc.map((t) => `<li><a href="#${t.id}">${t.name}</a>${t.sub?.length ? `<ol>${t.sub.map((x) => `<li><a href="#${x.id}">${x.name}</a></li>`).join('')}</ol>` : ''}</li>`).join('')}</ol>`,
+    body: B.html, data: JSON.stringify(data).replace(/</g, '\\u003c'), nomap: map ? '' : ' nomap',
+  };
+  const fill = (s) => s.replace(/\{\{(\w+)\}\}/g, (_, k) => v[k] ?? ''); return fill(fill(tpl));
 }
 if (process.argv[1]?.endsWith('about.mjs')) {
   const { PLACES } = await import('../src/places.js'), none = PLACES.filter((p) => p.built && !existsSync(`places/${p.id}/about.js`)).map((p) => p.id);

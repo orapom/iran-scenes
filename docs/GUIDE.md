@@ -817,6 +817,15 @@ src/scenes/persepolis-site/ (PLAN.md, parts.js, dem.js), and the owner's decisio
 ## The account of each scene (23 Dec 2026; as an exact text that can be checked, 28 Dec 2026)
 Every scene page links to `<id>/about/` ("توضیح و منابع"). The owner, 28 Dec 2026: "very exact ... very honest and very complete: what we built, what we guessed ... and every claim must
 have a reference, something that when clicked goes to the references at the bottom of the page ... in all scenes it must be like an exact scientific text, one that can be checked."
+**The page (28 Dec 2026).** Two pages, each in one language, whole: `/<id>/about/` (Persian, right to left) and `/<id>/about/en/` (English). The selector keeps the reader's paragraph and is remembered; the scene's link
+opens the language last chosen. A number leads to its reference, which then carries a round button back to exactly that number (so does the browser's Back) until it has left the screen. The scene's own map
+(`src/lib/sitemap/`, `embed`) stands beside the text as its contents: it marks the areas of the part one reads, on their floor and in their state, is whole again elsewhere, and a click on an area opens the part
+that speaks of it (`parts[].areas`; an exact id goes before a group with `*`); on narrow screens it opens as a sheet. You write only `about.js`; keep `areas` right, the map goes by them. Files: `site/about.html`,
+`site/about.css`, `src/pages/about.js`, `src/pages/about-map.js`, `tools/about-maps.mjs`. The picture that opens a page is drawn by the scene itself: `zsh tools/about-pictures.sh <base url> <id>` writes
+`site/about/<id>-day.webp` and `-night.webp`; look at both, and take them again when the opening view has changed. Never a photo.
+How a claim is known (`[=doc]` ...) is a small sign after its numbers, explained in the key at the top; its word shows on pointing or a tap, to screen readers, in the table of measures and in print. Numbers and signs are
+bound to the word before them and stand before the full stop on every page, wherever about.js has it.
+Because each page has one language, a source's `title`, `author` and `site` given as `{ fa, en }` show only that page's; a plain string stays as it is on both.
 The build makes the page (`tools/about.mjs`, `tools/about-cited.mjs`) from `places/<id>/about.js` and the tables of `SOURCES.md` and `LIBRARY.md`. Copy `places/_template/about.js`: its
 comments are the whole format. An older about.js without `refs` or `parts` still shows as before, until its scene converts it. Without any about.js the README's "What it is" is shown
 (`node tools/about.mjs` lists those places).
@@ -841,6 +850,8 @@ comments are the whole format. An older about.js without `refs` or `parts` still
 - `node tools/check-about.mjs <id>` (`--links all` tries every address). Faults: a citation without an entry, an entry never cited, without address or title, or whose row is gone; words with neither
   citation nor mark; Persian and English that cite differently; a built area no part speaks of. `publish-part.sh` runs it: a warning until about.js says `cited: true`, from then on a fault stops
   the publish. So set `cited: true` when it finds none, and change the text in the same publish as the part it describes.
+- `node tools/check-about-page.mjs <id>`: the two pages themselves: no paragraph in the other language, every number and link has its target, the counts are those of about.js, every area of the map leads somewhere.
+  `node tools/check-about-clicks.mjs <base url> <id>`: the same with real clicks in a browser (number, reference, button back, map, language, phone); after a change to the page or the map library.
 - The check cannot see whether a source really says it. Before `cited: true` a reader who did not write the text follows at least ten claims, drawn at random, to their sources, and says what
   the source has instead; one that fails means the rest of that part is gone over too.
 
