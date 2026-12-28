@@ -72,7 +72,7 @@ Plates of the first excavator that show what was lost since (beads, breast strap
 ## Other sources
 | Source | URL | What it gave |
 |---|---|---|
-| SRTM 1 arc-second (public domain) through the Terrarium elevation tiles, zoom 14 | https://s3.amazonaws.com/elevation-tiles-prod/terrarium/14/{x}/{y}.png | the land (`src/scenes/shapur-cave/dem.js`, made by `gen/make-dem.py`) |
+| SRTM 1 arc-second (public domain) through the Terrarium elevation tiles, zoom 14 | https://s3.amazonaws.com/elevation-tiles-prod/terrarium/14/{x}/{y}.png ; the set's own page: https://registry.opendata.aws/terrain-tiles/ | the land (`src/scenes/shapur-cave/dem.js`, made by `gen/make-dem.py`) |
 | OpenStreetMap contributors, ODbL 1.0: node 4100344940 (cave), ways 408009928 (path), 408009929 (steps), 459551634 (river), villages 4459618508, 4459618509, 4459618516 | https://www.openstreetmap.org/ | position, path, stair, river, villages |
 | A free world satellite basemap, zoom 17 | (tiles, looked at only) | the mouth's true place and width, the cliff, the zigzag path |
 | J. Johnson, A Journey from India to England... in the Year 1817, London 1818, pp. 41-45 | https://archive.org/details/b22013258 (second scan: in.ernet.dli.2015.43340) | the statue lying, measured; mouth, hall, passages, cistern |

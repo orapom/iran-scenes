@@ -169,6 +169,7 @@ the way north are ours. The floor before 1958 is recorded in one plate of the ex
 ## inscriptions
 Panels on the west wall: a crown in relief, the army's account of 1336, a Persian account of Shapur I.
 Both texts are drawn whole after the photos since 24 Dec 2026, officers' names included; reading, method and doubts: `places/bishapur/NOTES.md`, "Inscriptions".
+Blind reading of our drawings on 24 Dec 2026, by a reader who did not know the texts: some 40 % of the first panel and 70 % of the second (recorded there, "Blind readings").
 Places: the framed panel with the crown stands 6 m before the statue on the west wall, 1.3 x 2.1 m (mouth-2016-a, camera solved, C). Where the second is is not
 known to us; it is set further in (D).
 
@@ -230,7 +231,7 @@ Grades: **documented**; **measured** (by us, from photos); **inferred** (by comp
 | Claim | Grade | Source opened | What speaks against it |
 |---|---|---|---|
 | Two cisterns cut into the floor, 4.05 x 2 m and 2.68 x 1.5 m, two steps and one | documented | restorers' page of 2014 (SOURCES.md) | other pages: 4 x 3 and 2 x 1.5 m |
-| They lie about 1.6 m apart | **WRONG** | popular text of 2015; film of 2019 with a man on the strip between | about 0.5 m |
+| They lie about 1.6 m apart | **WRONG** | popular text of 2015 («0.5 m»); film of 2019 with a man on the strip between | about 0.5 m; Kojaro prints five metres for the same distance (opened 28 Dec) |
 | Raised rims | none in the films of 2016, 2019 and 2020 | the same films | - |
 | 81 to 86 m in from the mouth | documented | restorers' page: 81.4 m | Garosi's section has basins at 63 and 65 m; not reconciled |
 | Water all year | **WRONG** | full in one film, low and brown in two | it changes with the season |
@@ -241,7 +242,7 @@ Grades: **documented**; **measured** (by us, from photos); **inferred** (by comp
 | Claim | Grade | Source opened | What speaks against it |
 |---|---|---|---|
 | No survey plan exists | **WRONG** | plan of 1997 with a scale bar (Raeisi and Kowsar, fig. 3); plan of 2020 on the film's screen | the second cannot be read in its small print |
-| The dome hall is about 36 m across, its floor some 12 m below the statue's | documented by a traveller of 1817, too small | Johnson 1818, pp. 43-44 | 1997: 40 m across; 2020: 52 m, 39 m from roof to bottom, a slope of 45 degrees. The two differ by 12 m |
+| The dome hall is about 36 m across, its floor some 12 m below the first terrace | documented by a traveller of 1817, too small | Johnson 1818, pp. 43-44 | 1997: 40 m across; 2020: 52 m, 39 m from roof to bottom, a slope of 45 degrees. The two differ by 12 m |
 | Beyond the cisterns lies a pit about 100 m across | **WRONG** | travel page only | likely the same dome hall told twice: no plan has a second one |
 | Beyond it a gallery of dripstone about 80 m long, passages, a pool passage of 65 m with up to 0.70 m of water in season, a chamber of bats | documented | Raeisi and Kowsar | not built, grey on the map |
 | A second mouth higher in the mountain | documented | the same: 40 m higher; film of 2020: 64 m higher, 159 m away | the two heights differ; not in the scene |
