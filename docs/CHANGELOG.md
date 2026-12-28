@@ -4,6 +4,14 @@ Everything that is not one scene's own: libraries (`src/lib/`), engine, explore 
 Form: `places/_template/CHANGELOG.md`, with a line **Touches** (which scenes or pages). Rule: CLAUDE.md, "The change log says why, in detail". Check: `node tools/check-changelog.mjs shared --range origin/main..HEAD`.
 The log begins on 28 Dec 2026. The entries before that day's 13:00 were written afterwards from the workers' own notes and the commits; where a reason or a figure was not noted, it is not given. Older shared work: `git log -- src/lib src/pages src/explore.js src/engine.js tools`.
 
+## 2026-12-29 02:37: the shrine of Sayyid Ala al-Din Husayn's ready-made sheets made once more (`src/cooked/checked.json`)
+- **Why:** two publishes of tonight (6f73e03a: the west wing's blue; 01539fe9: the long walls' bands higher, one new sheet) changed what the code draws, so phones had gone back to drawing every sheet themselves.
+- **Changed:** `src/cooked/checked.json`: the scene's mark, code cb4e0ef6da6b → 9fc0b3136a83, file rest-c1a4e06997 → rest-439b9977de; 282 of 366 sheets, on the branch `cooked`.
+- **Tried and dropped:** nothing else tried.
+- **Touches:** this one scene on phones.
+- **Checked:** two phone views by day from the new sheets (opening, west wing). Not measured on a real phone.
+- **Left:** every later change of a drawn sheet of this scene asks for the same step again.
+
 ## 2026-12-29 01:05: the guard no longer counts the card's one-time trial as the scene's readings (`tools/guard/page.js`)
 - **Why:** a sound publish of the shrine of Sayyid Ala al-Din Husayn was refused twice (29 Dec, 00:36: "readings from the card while walking 1 -> 3"). The three readings of `speed()` in `src/fit/astc.js`, made once on every card to learn its pace, wait until no shader is being made, so by chance they fall before or into the guard's walk. Left out by what they ask for (one point of whole numbers, which nothing else in `src/` reads) rather than by a mark in `astc.js`: so the site's own code, and the ready-made sheets that depend on it, stay as they are.
 - **Changed:** `tools/guard/page.js`: a `readPixels` of 1 x 1 in RGBA_INTEGER / UNSIGNED_INT is not counted; every other reading still is.
