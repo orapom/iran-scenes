@@ -2,6 +2,13 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-28: the About page, sixth step: the court, the things of the square, the east court with the tent and the water coolers
+- **Changed** (text only, nothing in the scene): three new parts. What a person who knows the place told on 23 and 24 December 2026 (the two water coolers, name and size of the tent) is cited as told, everything else by photo or satellite picture. Three entries left the old lists.
+- **Mended:** the fifth step said that the band round the mosque's prayer niche was unread. It was read in pass 25 (2:255 to 257, its end letter by letter, the rest recognised), and its last metre stands in the scene.
+- **Checked:** the citations by machine (no fault in the new parts); the pictures cited were opened again. No second reader yet.
+- **Sources:** none new, not searched; about thirty of the listed pictures were looked at again.
+- **Left:** the side faces and long walls, roof, streets, and the citations of what is left in the three lists.
+
 ## 2026-12-28: the About page, fifth step: the mosque, the Mahmudiyya seminary, library, museum and observatory
 - **Changed** (text only, nothing in the scene): three new parts, with what the captions of the short film about the shrine say word by word (the seminary's founder and year, the number of books and manuscripts, the year of the museum and the observatory), sizes, texts, what is inferred, guessed and missing. Three entries left the old lists.
 - **Said openly:** the film puts the museum on the upper floor, the scene 1.9 m above the court; not settled.

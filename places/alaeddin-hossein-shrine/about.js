@@ -188,8 +188,8 @@ export const about = {
       },
       guess: { fa: 'اینکه کدام سنگ با چه رنگی کجا نشسته، از ماست.', en: 'Which slab of which colour lies where is ours.' },
       missing: {
-        fa: 'در عکسی از سال ۲۰۲۵، در جلو تصویر و دورتر از حرم، کف میدان سنگ‌های کوچک و ناهموار میان نوارهایی از قطعه‌های باریک دارد [@dh-tower-day] [=photo]؛ این بخش هنوز در صحنه نیست و جای مرز آن را نسنجیده‌ایم. دیگر چیزهای میدان در این بخش هنوز شرح داده نشده‌اند.',
-        en: 'On a photo of 2025 the ground in the foreground, farther from the shrine, has small rough stones between bands of narrow pieces [@dh-tower-day] [=photo]; this is not in the scene yet, and we have not measured where it begins. The other things of the square are not yet described here.',
+        fa: 'در عکسی از سال ۲۰۲۵، در جلو تصویر و دورتر از حرم، کف میدان سنگ‌های کوچک و ناهموار میان نوارهایی از قطعه‌های باریک دارد [@dh-tower-day] [=photo]؛ این بخش هنوز در صحنه نیست و جای مرز آن را نسنجیده‌ایم.',
+        en: 'On a photo of 2025 the ground in the foreground, farther from the shrine, has small rough stones between bands of narrow pieces [@dh-tower-day] [=photo]; this is not in the scene yet, and we have not measured where it begins.',
       },
     },
     {
@@ -528,6 +528,10 @@ export const about = {
         { what: { fa: 'کف مسجد', en: 'Floor of the mosque' }, value: { fa: '۰٫۸۵ متر بالای صحن، با پنج پله', en: '0.85 m over the court, with five steps' }, grade: 'photo', cite: '[@ap-mosque-2; @n-mosque, row 40]' },
         { what: { fa: 'محراب', en: 'The prayer niche' }, value: { fa: 'پهنا ۱٫۸۶ متر، نوک در ۴٫۱ متر', en: '1.86 m wide, tip at 4.1 m' }, sure: { fa: 'وابسته به اندازهٔ قفسهٔ کتاب', en: 'depends on the size of the bookcase' }, grade: 'photo', cite: '[@eitaa-3023-1; @n-mosque21, row P21-2]' },
       ],
+      writing: {
+        fa: 'نوار سرمه‌ای دور محراب بسم‌الله، آیه‌های ۲۵۵ تا ۲۵۷ سورهٔ بقره و «صدق الله العلي العظيم وصدق رسوله النبي الكريم» را دارد. پایان نوار حرف‌به‌حرف خوانده و در صحنه کشیده شده است [@eitaa-3023-1; @n-25, ردیف P25-8، P25-9] [=photo]. باقی نوار از دوازده حرف رنگ‌شده و درازای متن شناخته شده [@n-25, ردیف P25-8] [=inferred] و چون در عکس‌ها ریز است، در صحنه بی‌نوشته مانده [@n-25, ردیف P25-9] [=photo].',
+        en: 'The navy band round the niche bears the basmala, verses 255 to 257 of sura al-Baqara (2) and "God, the high, the great, spoke truly, and so did His Messenger, the noble Prophet". The end of the band was read letter by letter and is drawn in the scene [@eitaa-3023-1; @n-25, row P25-8, P25-9] [=photo]. The rest was recognised by twelve coloured letters and by the length of the text [@n-25, row P25-8] [=inferred]; as it is very small on the photos, it stands without words in the scene [@n-25, row P25-9] [=photo].',
+      },
       inferred: {
         fa: 'خبری که یکی از عکس‌های درون با آن آمده تنها از «حرم» نام می‌برد. از ستون‌ها، که سه در چهار دهانه می‌سازند، و از دوازده گنبد کوتاه بام در عکس ماهواره‌ای نتیجه گرفته‌ایم که همین مسجد است [@ms2; @sat; @n-rooms6, ردیف 88، 89] [=inferred].',
         en: 'The news item with which one of the inside photos came speaks only of "the shrine". From the columns, which make three by four bays, and from the twelve shallow domes of the roof on the satellite picture we concluded that it is this mosque [@ms2; @sat; @n-rooms6, row 88, 89] [=inferred].',
@@ -537,8 +541,8 @@ export const about = {
         en: 'The east wall of the mosque is on no photo and is kept plain; the number of windows in the north wall is ours.',
       },
       missing: {
-        fa: 'از نوشتهٔ دور محراب تنها پایانش خوانده شد، «... خالدين فيها ... صدق الله العلي العظيم»؛ نمی‌دانیم کدام آیه است و جایش پیچک ساده آمده [@eitaa-3023-1; @n-mosque21, ردیف P21-4] [=photo]. ترنج‌های لچکی‌ها هم خوانا نبودند [@ap-mosque-1; @n-mosque, ردیف 42a] [=photo]. در سنجش کنار عکس‌ها آجر بیرون قهوه‌ای‌تر و کدرتر از اصل و نور درون یکنواخت دیده شد [@r-28] [=photo].',
-        en: 'Of the writing round the niche only the end was read, "... abiding therein ... God, the high, the great, spoke truly"; we do not know which verse it is, and plain tendrils stand in its place [@eitaa-3023-1; @n-mosque21, row P21-4] [=photo]. The medallions of the spandrels were not legible either [@ap-mosque-1; @n-mosque, row 42a] [=photo]. Compared with photos, the brick outside was found browner and duller than the real one and the light inside too even [@r-28] [=photo].',
+        fa: 'ترنج‌های لچکی‌ها خوانا نبودند [@ap-mosque-1; @n-mosque, ردیف 42a] [=photo]. در سنجش کنار عکس‌ها آجر بیرون قهوه‌ای‌تر و کدرتر از اصل و نور درون یکنواخت دیده شد [@r-28] [=photo].',
+        en: 'The medallions of the spandrels were not legible [@ap-mosque-1; @n-mosque, row 42a] [=photo]. Compared with photos, the brick outside was found browner and duller than the real one and the light inside too even [@r-28] [=photo].',
       },
     },
     {
@@ -599,6 +603,92 @@ export const about = {
         en: 'The film puts the museum on the upper floor [@ap-museum] [=doc], but in the scene both lie on a floor 1.9 m above the court, to which the stair beside the court leads [@mh-16; @n-sem, row 44] [=photo]; this disagreement is not settled. The inside of the observatory\'s dome we saw on no photo [@n-over] [=photo]. The small writing and the painted figures on the things in the museum are not copied.',
       },
     },
+    {
+      id: 'court', areas: ['court', 'entrance'], name: { fa: 'صحن و ورودی آن', en: 'The court and the way into it' },
+      stands: {
+        fa: 'صحنی سنگ‌فرش در جلو حرم، میان مسجد و مدرسه [@mh-05; @mh-16; @sat] [=photo]. از میدان، از میان دو اتاقک سفید و زیر سایبانی به آن وارد می‌شوند: زنان از یک سو و مردان از سوی دیگر [@bl07; @bl08; @bl02; @os2122] [=photo]. رشته‌های چراغ از لبهٔ بام حرم به سوی جنوب کشیده شده‌اند [@mh-01; @mh-05; @mh-16] [=photo].',
+        en: 'A paved court before the shrine, between the mosque and the seminary [@mh-05; @mh-16; @sat] [=photo]. From the square one enters it between two white cabins and under a canopy, women on one side and men on the other [@bl07; @bl08; @bl02; @os2122] [=photo]. Strings of lamps run from the eave of the shrine towards the south [@mh-01; @mh-05; @mh-16] [=photo].',
+      },
+      built: {
+        fa: 'خط بیرونی صحن از عکس ماهواره‌ای است [@sat; @sat2; @n-precinct, ردیف 70] [=photo]. اتاقک‌ها، سایبان، پرچم‌ها و چراغ‌ها از عکس‌هایی‌اند که در یک سال گرفته نشده‌اند؛ پس این صحنِ سال‌های اخیر است، نه یک روز معین [@bl07; @bl08; @bl02; @mh-16; @n-square, ردیف 67] [=photo].',
+        en: 'The outline of the court comes from the satellite picture [@sat; @sat2; @n-precinct, row 70] [=photo]. The cabins, the canopy, the flags and the lamps follow photos that were not all taken in one year, so this is the court of recent years, not of one certain day [@bl07; @bl08; @bl02; @mh-16; @n-square, row 67] [=photo].',
+      },
+      measures: [
+        { what: { fa: 'بخش جلو حرم', en: 'The part before the front' }, value: { fa: 'پهنا ۶۲ متر، ژرفا ۲۴ متر', en: '62 m wide, 24 m deep' }, grade: 'photo', cite: '[@sat; @sat2; @n-precinct, row 70]' },
+      ],
+      writing: {
+        fa: 'تابلوی سایبان آیهٔ ۸۰ سورهٔ اسراء را دارد، «رب أدخلني مدخل صدق»؛ خط آن از روی عکس کشیده شده و دو واژهٔ پنهان پشت پرچم‌ها از حرف‌های خود تابلو ساخته شده‌اند [@bl02; @bl08; @os2095; @n-texts] [=photo]. بر لچکی سایبان «سلام عليكم» است [@os2122; @n-25, ردیف P25-10] [=photo]. بر اتاقک‌ها «ورودی خواهران» و «ورودی برادران» نوشته شده [@bl02; @bl08; @os2122; @n-texts] [=photo].',
+        en: 'The board of the canopy bears verse 80 of sura al-Isra (17), "My Lord, let me enter by the gate of truth"; its hand is drawn after photos, and two words hidden behind flags are made up of the board\'s own letters [@bl02; @bl08; @os2095; @n-texts] [=photo]. In the gable of the canopy stands "salam alaykum" [@os2122; @n-25, row P25-10] [=photo]. The cabins bear "sisters\' entrance" and "brothers\' entrance" [@bl02; @bl08; @os2122; @n-texts] [=photo].',
+      },
+      guess: {
+        fa: 'جای و بلندی سر جنوبی رشته‌های چراغ، و اینکه کدام سنگ کف با چه رنگی کجا نشسته، از ماست.',
+        en: 'The place and height of the southern ends of the strings of lamps, and which slab of which colour lies where, are ours.',
+      },
+      missing: {
+        fa: 'پارچه‌ها و پرچم‌های سیاه روزهای سوگواری [@bl02; @bl05] [=photo] نشان داده نمی‌شوند. نوشتهٔ ریز تابلوهای ایستاده خوانا نبود [@bl07; @n-court] [=photo]. در سنجش کنار عکس‌ها درختان شب توده‌ای تیره دیده شدند [@r-28] [=photo].',
+        en: 'The black cloths and flags of the days of mourning [@bl02; @bl05] [=photo] are not shown. The small print of the standing boards was not legible [@bl07; @n-court] [=photo]. Compared with photos, the trees by night were found to be dark lumps [@r-28] [=photo].',
+      },
+    },
+    {
+      id: 'square-things', areas: ['street-front', 'portal-w', 'portal-e', 'fountain', 'great-bed', 'kiosk-6'], name: { fa: 'سردرهای سنگی و چیزهای میدان', en: 'The stone portals and the things of the square' },
+      stands: {
+        fa: 'در لبهٔ جنوبی میدان دو سردر سنگی است، هر یک تیری پهن بر دو ستون با شیارهای مارپیچ، و میان آن‌ها طاقی کوتاه با دو دست گشودهٔ آبی و کاسه‌ای زیر آن‌ها [@bl10; @bl01; @v-209IE-102] [=photo]. نردهٔ سفید پشت آن‌هاست [@bl10; @bl01] [=photo]. نخل‌های گلدانی، کیوسکی شش‌گوش و باغچه‌ای بزرگ نیز در میدان ساخته شده‌اند [@bl07; @bl08; @v-jKi5c-285; @sat] [=photo].',
+        en: 'At the southern edge of the square stand two stone portals, each a broad beam on two columns with spiral flutes, and between them a low arch with two open blue hands and a bowl under them [@bl10; @bl01; @v-209IE-102] [=photo]. A white railing runs behind them [@bl10; @bl01] [=photo]. Palms in tubs, a six-sided kiosk and a large bed are built on the square as well [@bl07; @bl08; @v-jKi5c-285; @sat] [=photo].',
+      },
+      built: {
+        fa: 'شکل سردرها از یک عکس روز و یک عکس شب است [@bl10; @bl01; @n-square, ردیف 62، 64] [=photo] و جایشان از عکس ماهواره‌ای [@sat; @n-square, ردیف 61] [=photo].',
+        en: 'The form of the portals comes from one photo by day and one by night [@bl10; @bl01; @n-square, row 62, 64] [=photo], their place from the satellite picture [@sat; @n-square, row 61] [=photo].',
+      },
+      measures: [
+        { what: { fa: 'پهنای هر سردر', en: 'Breadth of each portal' }, value: { fa: 'حدود ۸ متر', en: 'about 8 m' }, sure: { fa: 'نامطمئن؛ از روی فیلم خیابان ۵٫۵ تا ۷ متر برمی‌آید', en: 'unsure; the film of the street would give 5.5 to 7 m' }, grade: 'photo', cite: '[@sat; @v-209IE-90; @n-square, row 61, 62b]' },
+        { what: { fa: 'طاق میانی', en: 'The middle arch' }, value: { fa: 'بلندی حدود ۳٫۱ متر، پهنا ۳٫۵ متر', en: 'about 3.1 m high, 3.5 m wide' }, grade: 'photo', cite: '[@bl10; @n-square, row 64]' },
+      ],
+      writing: {
+        fa: 'شب‌ها بر سردر چپ «السلام علیک یا سید علاء الدین حسین (ع)» و بر سردر راست «السلام علیک یا حجة ابن الحسن (ع)» با نور سبز نوشته می‌شود [@bl01; @n-square, ردیف 63] [=photo].',
+        en: 'By night the left portal shows in green light "Peace be upon you, O Sayyid Ala al-Din Husayn", and the right one "Peace be upon you, O Proof, son of al-Hasan", a greeting to the Twelfth Imam [@bl01; @n-square, row 63] [=photo].',
+      },
+      guess: {
+        fa: 'جای هر گلدان، درخت و نیمکت و اینکه لبهٔ نرده درست کجاست، از ماست.',
+        en: 'The place of each tub, tree and bench, and the exact line of the railing, are ours.',
+      },
+      missing: {
+        fa: 'سطر ریز سرخ زیر سردر چپ خوانا نبود [@bl01; @n-square, ردیف 63] [=photo]. حوض و جوی میدان، که در عکسی از زمستان ۱۳۸۶ هست، در هیچ عکس تازه‌تری نیست و ساخته نشده [@nd17; @nd20; @n-square, ردیف 60] [=photo]. در سنجش کنار عکس‌ها آدم‌ها و درختان میدان ساختگی و کف آن بی‌کهنگی دیده شد [@r-28] [=photo].',
+        en: 'The small red line under the left portal\'s greeting was not legible [@bl01; @n-square, row 63] [=photo]. The basin and channel of the square, on a photo of the winter of 2007/08, are on no later photo and are not built [@nd17; @nd20; @n-square, row 60] [=photo]. Compared with photos, the people and trees of the square were found artificial and its ground without wear [@r-28] [=photo].',
+      },
+    },
+    {
+      id: 'east-court', areas: ['east-court', 'east-bed', 'cooler-0', 'cooler-1', 'east-terrace', 'kiosk', 'east-strip', 'blue-yard'], name: { fa: 'صحن شرقی، خیمهٔ فاطمیه و آبسردکن‌ها', en: 'The east court, the Fatimiyya tent and the water coolers' },
+      stands: {
+        fa: 'زمینی باز و کج در شرق شبستان‌ها، با دیوارک‌های سفید کوتاه، درختان و دیواری سفید رو به خیابان [@sat; @v-jKi5c-12; @v-v7203t2-155; @v-kwn93s7-107] [=photo]. در آن خیمهٔ فاطمیه است: حلقه‌ای از دیوار گلی با توری سبز تیره و سپرهای گرد، و درون آن خانه‌ای گلی و قبور نمادین بقیع [@dh-tent-1; @dh-tent-2; @dh-tent-5; @dh-tent-8; @dh-mud-house] [=photo]. دو آبسردکن در کنار آن ساخته شده که کسی که اینجا را می‌شناسد از آن‌ها گفته است [@told] [=doc].',
+        en: 'Open ground on crooked lines east of the halls, with low white walls, trees and a white wall towards the street [@sat; @v-jKi5c-12; @v-v7203t2-155; @v-kwn93s7-107] [=photo]. In it stands the Fatimiyya tent: a ring of mud wall with dark green net and round shields, and inside it a mud house and symbolic graves of al-Baqi [@dh-tent-1; @dh-tent-2; @dh-tent-5; @dh-tent-8; @dh-mud-house] [=photo]. Beside it two water coolers are built, of which a person who knows the place told us [@told] [=doc].',
+      },
+      built: {
+        fa: 'خط‌ها و جای حلقه از عکس ماهواره‌ای است [@sat; @sat2; @n-precinct, ردیف 70، 73، 74] [=photo]. خیمه چنان ساخته شده که در عکس‌های آبان و آذر ۱۴۰۴ سایت آستان، در روزهای فاطمیه، برپاست [@dh-tent-1; @dh-tent-2; @dh-tent-3; @dh-tent-8; @n-tent] [=photo]. نام خیمه، اندازهٔ حلقه و بلندی دیوار آن را همان شخص گفته یا تأیید کرده است [@told; @n-tent] [=doc].',
+        en: 'The lines and the place of the ring come from the satellite picture [@sat; @sat2; @n-precinct, row 70, 73, 74] [=photo]. The tent is built as it stands on pictures of November 2025 on the shrine\'s own site, in the Fatimiyya days [@dh-tent-1; @dh-tent-2; @dh-tent-3; @dh-tent-8; @n-tent] [=photo]. The name of the tent, the size of the ring and the height of its wall were told or confirmed by the same person [@told; @n-tent] [=doc].',
+      },
+      measures: [
+        { what: { fa: 'صحن شرقی', en: 'The east court' }, value: { fa: 'درازا ۱۲۳ متر، پهنا ۲۰ تا ۴۶ متر', en: '123 m long, 20 to 46 m wide' }, grade: 'photo', cite: '[@sat; @sat2; @n-precinct, row 70]' },
+        { what: { fa: 'حلقهٔ خیمه', en: 'Ring of the tent' }, value: { fa: '۱۶٫۶ متر', en: '16.6 m across' }, grade: 'doc', cite: '[@told; @sat; @n-tent]' },
+        { what: { fa: 'دیوار گلی خیمه', en: 'Mud wall of the tent' }, value: { fa: '۰٫۸۸ متر', en: '0.88 m high' }, grade: 'doc', cite: '[@told; @dh-tent-1; @n-tent]' },
+        { what: { fa: 'هر آبسردکن', en: 'Each water cooler' }, value: { fa: 'حدود ۱٫۲ در ۱٫۲ متر، بلندی حدود ۲٫۵ متر، ۱٫۵ متر از هم', en: 'about 1.2 by 1.2 m, about 2.5 m high, 1.5 m apart' }, grade: 'doc', cite: '[@told]' },
+      ],
+      writing: {
+        fa: 'بر سپرها تنها «یا علی بن ابی طالب» و «یا فاطمة الزهراء» آمده که در عکس کامل خوانده می‌شوند [@dh-tent-1; @n-tent] [=photo]. بالای در خانهٔ گلی پایان آیهٔ ۳۳ سورهٔ احزاب است [@dh-mud-house; @n-tent] [=photo]. بر پرده‌های درون، صلوات بر امام سجاد، امام باقر و امام حسن، و بر پردهٔ کنار ورودی دو مصراع فارسی است که آغاز اولی در عکس بریده و نیامده است [@dh-tent-2; @dh-tent-3; @n-tent] [=photo].',
+        en: 'Of the shields only "Ya Ali ibn Abi Talib" and "Ya Fatima al-Zahra" bear their words, which can be read in full on the photo [@dh-tent-1; @n-tent] [=photo]. Over the door of the mud house stands the end of verse 33 of sura al-Ahzab (33) [@dh-mud-house; @n-tent] [=photo]. The banners inside bear the blessings on Imam Sajjad, Imam Baqir and Imam Hasan, and the one beside the way in two Persian half-lines, the first of them without its beginning, which is cut off on the photo [@dh-tent-2; @dh-tent-3; @n-tent] [=photo].',
+      },
+      inferred: {
+        fa: 'فیلم آستان کارگاه سنگ‌تراشی را «در محوطهٔ پشت حرم» می‌داند [@ap-workshop] [=doc]. حیاط دیواردار پر از سنگ در شمال شرقی را همان گرفته‌ایم، چون تنها جایی است که در عکس ماهواره‌ای سنگ در آن دیده می‌شود [@sat; @n-precinct, ردیف 76، 77] [=inferred].',
+        en: 'The film about the shrine places the stone-carving workshop "in the grounds behind the shrine" [@ap-workshop] [=doc]. We took the walled yard full of stone in the north-east for it, the only place where stone is seen on the satellite picture [@sat; @n-precinct, row 76, 77] [=inferred].',
+      },
+      guess: {
+        fa: 'جنس، شیرها و شکل آبسردکن‌ها، که عکسی از آن‌ها نداریم، مانند نمونه‌های معمول است. خانهٔ سفید، غرفه‌های زیر سایبان، جای درختان و کف درون خیمه نیز ساده و از ماست.',
+        en: 'The metal, taps and form of the water coolers, of which we have no photo, are like those of the usual kind. The white house, the stalls under the awnings, the places of the trees and the ground inside the tent are kept simple and are ours too.',
+      },
+      missing: {
+        fa: 'دیگر سپرهای خیمه بی‌نوشته‌اند، چون در عکس بریده یا بسیار مورب‌اند [@dh-tent-1; @n-tent] [=photo]. درون کارگاه [@ap-workshop] [=photo]، خانهٔ سفید و اتاق‌های کنار دیوار ساخته نشده است. نیمکت‌ها در سنجش کنار عکس‌ها بلوک‌هایی ساده دیده شدند [@r-28] [=photo].',
+        en: 'The other shields of the tent bear no words, for on the photo they are cut off or seen too much from the side [@dh-tent-1; @n-tent] [=photo]. The inside of the workshop [@ap-workshop] [=photo], of the white house and of the rooms along the wall is not built. Compared with photos, the benches were found to be plain blocks [@r-28] [=photo].',
+      },
+    },
   ],
   disputes: [
     { fa: '**قتلغ‌خان و سال ۹۴۳:** دانشنامه‌ای یک جا ۹۴۳ قمری را سال ساخت بنا به دستور قتلغ‌خان می‌نویسد و جای دیگر او را حاکم شیراز در پایان سدهٔ هشتم یا آغاز سدهٔ نهم می‌داند [@fawiki] [=doc]. این دو با هم نمی‌خوانند؛ ۹۴۳ را، مانند دو خبرگزاری، سال پایان کارهای تکمیلی در زمان شاه طهماسب گرفتیم [@tasnim; @iqna] [=inferred].', en: '**Qutlugh Khan and the year 943:** an encyclopaedia in one place gives 943 AH as the year the building was made by order of Qutlugh Khan, and in another calls him governor of Shiraz at the end of the 8th or the beginning of the 9th century AH [@fawiki] [=doc]. The two do not agree; like two news agencies we take 943 for the year in which the finishing works under Shah Tahmasp ended [@tasnim; @iqna] [=inferred].' },
@@ -613,15 +703,12 @@ export const about = {
     { fa: '**طرح کلی:** جای بناها، حیاط‌ها، دیوارها، خیابان‌ها و پارکینگ‌ها از نقشهٔ آزاد OpenStreetMap و سه عکس ماهواره‌ای اندازه گرفته شده، با همان کجی‌های واقعی.', en: '**The plan:** buildings, courts, walls, streets and car parks are measured from OpenStreetMap and three satellite pictures, as crooked as they really are.' },
     { fa: '**دیوار بلند شبستان‌ها از بیرون:** از عکسی روبه‌رو: پیش‌آمدگی با دو طاق کاشی و در چوبی، زنجیرهٔ لوزی‌ها و طاقنماهای آجر و کاشی.', en: '**The halls\' long wall outside:** after one photo taken straight on: the projecting bay with its two tiled niches and wooden door, the chains of lozenges, the blind arches of brick and tile.' },
     { fa: '**نمای جنوبی شبستان‌ها کنار حرم و درگاه طلا:** پنجره‌ها، قاب‌های کاشی، آجرچینی‌ها و میناکاری درگاه از عکس‌های بزرگ سال‌های ۱۳۹۶ به بعد کشیده شده است. نوشتهٔ قاب‌های بنفش بالای پنجره‌ها و دو برگ قاب‌شدهٔ کنار درگاه خوانا نبود و خالی مانده است.', en: '**The halls\' south faces beside the shrine and the gold doorway:** windows, tile panels, brickwork and the doorway\'s enamel are drawn after large photos of 2017 and later. The words in the violet panels over the windows and on the two framed sheets beside the doorway could not be read and are left out.' },
-    { fa: '**خیمهٔ فاطمیه و دو آبسردکن در صحن شرقی:** نام و اندازهٔ خیمه و جای و اندازهٔ آبسردکن‌ها و آبخوری‌های چهارسویشان را کسی که اینجا را از نزدیک می‌شناسد گفته است. جای حلقهٔ خیمه در عکس ماهواره‌ای هم پیداست.', en: '**The Fatimiyya tent and two water coolers in the east court:** the tent\'s name and size and the place and size of the coolers, with a drinking place on each of their four sides, were told by one who knows the place. The ring of the tent is also seen on the satellite picture.' },
     { fa: '**متن‌های دینی.** هر متن فقط جایی آمده که در عکسی خوانده شده باشد، و آیه‌ها واژه‌به‌واژه با متن قرآن تنزیل سنجیده شده‌اند. هر سه قاب بالای نما، نوار بالا و پایین هر دو گلدسته، ۳۷ نام از ستون‌ها و سلام روی بام حرف‌به‌حرف از روی عکس اصل کشیده شده‌اند. در باقی جاها واژه‌ها خوانده و سنجیده شده‌اند، ولی خط هنوز خط اصل بنا نیست و از قلم‌های چاپی آمده است.', en: '**The religious texts.** A text stands only where it was read on a photo, and the verses were compared word for word with the Tanzil text of the Quran. All three panels over the front, the upper and lower bands of both minarets, 37 names on the piers and the greeting on the roof are drawn letter by letter after photos of the original. Elsewhere the words have been read and checked, but the hand is not yet the original\'s: those letters come from typefaces.' },
     { fa: '**نمای شرقی و نمای جنوبی شبستان:** سورهٔ انسان، که از شبستان آغاز می‌شود و در نمای شرقی پایان می‌یابد؛ سه قاب کوچک هم آیه‌های ۱۸۰ تا ۱۸۲ سورهٔ صافات را دارند. در عکسی بزرگ از سال ۱۳۹۶ تقریباً همهٔ بخش شرقی خواناست و این بخش واژه‌به‌واژه از روی آن کشیده شده است. بر شبستان، جای واژه‌ها از روی کشیده‌های بلند خط در عکس آمده و حرف‌ها به همان خط است. **نمای غربی** سورهٔ جمعه را دارد: نیمهٔ چپ آن، از «قل یا أیها الذین هادوا» در آیهٔ ۶ تا آیهٔ ۹، از روی عکس کشیده شده و نیمهٔ دیگر ساده مانده است.', en: '**The east face and the south face of the halls:** sura al-Insan (76), beginning on the halls and ending on the east face; three small panels carry verses 180 to 182 of sura al-Saffat (37). On a large photo of 2017 nearly all of the eastern part is legible, and that part is drawn after it word by word; on the halls the places of the words follow the long strokes on the photo, in letters of the same hand. **The west face** bears sura al-Jumu\'a (62): its left half, from "qul ya ayyuha alladhina hadu" in verse 6 to verse 9, is drawn after a photo, the other half stays plain.' },
-    { fa: '**روی بام، پایهٔ گنبد و ورودی:** سلام سرخ‌رنگ بر صاحب آرامگاه، «الله» و «محمد» به خط کوفی بنایی (در خود بنا هم یک بار راست و یک بار آینه‌ای)، و آیهٔ ۸۰ سورهٔ اسراء بر تابلوی سبز ورودی.', en: '**On the roof, the dome\'s base and the entrance:** the red greeting to him who is buried here; "Allah" and "Muhammad" in square Kufic, on the building too once straight and once mirrored; and verse 80 of sura al-Isra (17) on the green board of the entrance.' },
     { fa: '**بال غربی شبستان‌ها:** آیه‌های ۹ تا ۱۱ سورهٔ جمعه (از «إذا نودی») و «صدق الله العلی العظیم» در نوار بلند زیر لبهٔ بام، حرف به حرف از روی دو عکس که روی هم گذاشته شدند، مطابق متن تنزیل. نه نقش کوفی بنایی در ستون‌نماهای همین دیوار نیز خشت به خشت از عکس گرفته شده‌اند؛ تنها «الله» در یکی از آن‌ها با اطمینان خوانده می‌شود.', en: '**The west wing of the halls:** sura al-Jumu\'a (62), verses 9 (from «إذا نودي») to 11, and the closing words, in the long band under the eave, letter by letter after two photos laid over each other, checked against the Tanzil text. The nine pieces of square Kufic in the pilasters of the same wall are taken from the photo brick by brick; only the name of God in one of them is read for certain.' },
     { fa: '**کوه‌های گرد شیراز** از داده‌های ارتفاعی ماهواره‌ای (SRTM): هر قله از دید حرم در جهت و ارتفاع واقعی خود دیده می‌شود.', en: '**The mountains round Shiraz**, from satellite elevation data (SRTM): seen from the shrine, each summit stands at its true bearing and height.' },
   ],
   assumed: [
-    { fa: '**خیمهٔ فاطمیه** چنان‌که در روزهای فاطمیه برپا می‌شود، از روی عکس‌های سایت خود آستان. بر سپرهای گرد، فقط دو نامی آمده که در عکس کامل خوانده می‌شود و باقی بی‌نوشته مانده‌اند. تصویرهای میان پرده‌ها ساده‌تر از اصل‌اند. جنس و شیرهای آبسردکن‌ها از نمونه‌های معمول است.', en: '**The Fatimiyya tent** stands as it is put up in the Fatimiyya days, after pictures on the shrine\'s own site. Of the round shields only the two whose names can be read in full on a picture bear words; the others are left without. The pictures on the banners are simpler than the real ones. The steel and taps of the water coolers follow the usual kind.' },
     { fa: '**بخش‌هایی از متن‌ها که با حساب کامل شده‌اند:** باقی سورهٔ زلزال در نوار بالای گلدسته‌ها (بسم‌الله و آغاز سوره و واژه‌های پایانی، چیدمان ماست)؛ در نوارهای پایین، پای حرف‌های «نشرح لک صدرک» که در عکس پشت مردم مانده، و «والر» از «والروح» و «جر» از «الفجر»؛ آغاز سورهٔ انسان بر شبستان از روی جای کشیده‌های بلند خط. اینکه هر واژه در سطر بالا یا پایین باشد، در چند نوار برداشت ماست.', en: '**Stretches of text completed by reckoning:** the rest of sura al-Zalzala on the upper bands of the minarets (the basmala, the beginning and the last words are our own arrangement); on the lower bands the feet of the letters of "nashrah laka sadrak", hidden behind people on the photo, a few letters of "war-ruh" and the last two of "al-fajr"; the beginning of sura al-Insan on the halls, from the places of its long strokes. On some bands, which word stands above or below is our reading.' },
     { fa: '**مغازه‌های آن سوی خیابان آستانه:** شکل کلی‌شان از یک فیلم خیابان است؛ این‌که هر مغازه کجاست و چه اندازه دارد حدس ماست، و تابلوها نوشته ندارند.', en: '**The shops across Astaneh street:** their general look comes from a film of the street; where each shop stands and how wide it is are our guess, and the boards carry no words.' },
     { fa: '**دیوارهایی که عکس ندارند:** نمای شمالی شبستان‌ها، دیوار غربی آن‌ها (مانند دیوار شرقی گرفته شده)، دیوار شرقی مسجد، خانهٔ سفید و غرفه‌های صحن شرقی و بیشتر خانه‌های محله. خط بیرونی آن‌ها درست است و ظاهرشان ساده گرفته شده.', en: '**Walls without photos:** the north face of the halls, their west wall (taken to be like the east one), the mosque\'s east wall, the white house and stalls of the east court and most houses of the quarter. Their outlines are right, their looks are kept simple.' },
@@ -694,6 +781,9 @@ export const about = {
     'n-lib': { kind: 'own', notes: 'NOTES.md#library-pass-23', title: { fa: 'یادداشت‌های اندازه‌گیری: کتابخانه', en: 'Measuring notes: the library' } },
     'n-libmus': { kind: 'own', notes: 'NOTES.md#library-and-museum', title: { fa: 'یادداشت‌ها: کتابخانه و موزه', en: 'Notes: library and museum' } },
     'n-over': { kind: 'own', notes: 'NOTES.md#over-the-roofs', title: { fa: 'یادداشت‌های اندازه‌گیری: روی بام‌ها', en: 'Measuring notes: over the roofs' } },
+    'told': { kind: 'own', notes: 'NOTES.md#the-two-water-coolers', title: { fa: 'گفتهٔ کسی که اینجا را می‌شناسد، ۲ و ۳ دی ۱۴۰۵', en: 'Told by a person who knows the place, 23 to 24 December 2026' } },
+    'n-square': { kind: 'own', notes: 'NOTES.md#the-square', title: { fa: 'یادداشت‌های اندازه‌گیری: میدان', en: 'Measuring notes: the square' } },
+    'n-tent': { kind: 'own', notes: 'NOTES.md#the-fatimiyya-tent', title: { fa: 'یادداشت‌ها: خیمهٔ فاطمیه', en: 'Notes: the Fatimiyya tent' } },
     'n-20': { kind: 'own', notes: 'NOTES.md#new-measurements-and-readings-of-pass-20', title: { fa: 'اندازه‌ها و خوانده‌های نوبت ۲۰', en: 'Measurements and readings of pass 20' } },
     'n-25': { kind: 'own', notes: 'NOTES.md#pass-25', title: { fa: 'اندازه‌های نوبت ۲۵', en: 'Measurements of pass 25' } },
     'n-26': { kind: 'own', notes: 'NOTES.md#pass-26', title: { fa: 'اندازه‌های نوبت ۲۶', en: 'Measurements of pass 26' } },
