@@ -130,6 +130,8 @@ Read and seen on 29 Dec 2026, seventh join (rows in SOURCES.md, "From the source
 - **Night:** 21 April 2015, whole front from the north-west: one very strong lamp before the wall south of the stairs, a few small ones; light yellow, brightest on stairs and wall near it, the wall north of the stairs nearly dark; the slope behind the Gate lit by itself, amber. **Our 17 equal masts and even wash are a guess and contradicted.** 21 May 2020: the Gate in warm amber and pale yellow, cold blue-white points in the plain beyond. 28 July 2018: Gate in GREEN light: an occasion, not the common night. A news page of Dec 2018 calls the lighting about half a century old and worn out; whether renewed since: not found.
 - **Searched without result (29 Dec, by the searcher's list; web in Persian and English, Commons, booking pages, one visitor's album):** gate house and court from the ground; number and height of the lamps; year the gravel was laid; the paving of 2026; plan and architect of the guest house. Offices and works yard were not searched for.
 
+**Words of the site's directors** (news, read; tenth join, 29 Dec 2026): the car park of about four hectares is to be moved away from the terrace; the park of 50 hectares is closed because its trees dried out (6 Dec 2025); both works stood still for want of money in June 2026. On the avenue foot ways are planned 8 m wide on each side; the first 530 m from the Square of Nations were laid with concrete blocks of 1 m x 80 cm (year of the page not read). In a colour film of 1963 (stills seen) the road runs bare to the terrace, no wood beside it.
+
 #### Claims: plaza, avenue, visitors' buildings, guest house, lamps
 Table by a searcher, 29 Dec 2026; four rows drawn at random were checked and held (garden wall against railing, gravel by 2006, the avenue's paving; the pines' distance stands in our own notes). "Read" and "seen" mean by the searcher; "by us" is this project.
 
@@ -170,6 +172,13 @@ Read and seen on 29 Dec 2026, seventh join (Report = Schmidt, OIP 68, 1953). A a
 - **Paths and plants, T:** north of the northern tomb a trodden earth track without kerb below a flat shelf of grey chips (panorama of 2010). Two small pines on the slope above the Treasury (Oct 2010). April: globe thistle out of a rock joint, red and violet horned poppies on bare earth; November: straw-gold; March: brown-grey spiny cushions, a little green. Labels of 1842: wild almond on stony slopes, *Dionysia* cushions on north-facing rock walls; 1959: feather grass on the mountain above the terrace. Place plants by habitat, not evenly.
 - **Not ours:** the Middle Persian burial writing and square rock holes near Naqsh-e Rajab are Sasanian and in the next valley.
 - **Searched without result (29 Dec, by the searcher's list):** free heights finer than 30 m; a way to the crest; true bed thickness and dip above the terrace; a colour picture of capital or basin.
+
+**More on the rock** (tenth join, 29 Dec 2026):
+- **Cracks:** 311 joints measured on Kuh-e Rahmat fall into FOUR main sets and some chance ones (Zamani Lenjani, 2012, abstract read; the directions are in the full paper, closed). Blocks should break along a few repeated directions, not at random.
+- **Heights, a newer grid:** the Copernicus 30 m model gives 1612.7 at the plaza, 1626.9 on the terrace, 1723.5 and 1714.6 near the northern and southern tomb (read by us from the kept window). Terrace over plaza: 14.2 m, nearer to the wall's real height than SRTM's 18 m (that figure by the searcher). `dem.js` could be sampled again from it; which is truer on the slope is not known.
+- **Lichen on the stone, T:** one kind (Bagliettoa) lives inside the stone, makes fine pits and costs it up to 0.5 mm of skin (CSIC, 2024, read). No colour or share of cover is given.
+- **Map of the northern valley** (Gondet 2011, plate 21, seen; 5 m contours, scale bar): two stream beds, north and south of the red mound, meeting just west of it; three quarry grounds, at the terrace's north-western corner, on the slope about 280 m north with the two unfinished capitals, and north-east of the terrace; a dug rectangle of a later building; two rock niches and a pit.
+- **Two small rock-cut chambers, T only:** 520 m and about 980 m from the terrace, square openings, the second high in a face of about five metres (Ahmadinya and Razmjou 2021, p. 19 seen, text read). After 330 BC: not in the state as built.
 
 #### Claims: Kuh-e Rahmat behind the terrace
 Table by a searcher, 29 Dec 2026; four rows drawn at random were checked and held (the low spur, winter floods, "looks alike" a guess, the shape of the rock). "Read" and "seen" mean by the searcher; "by us" is this project.
@@ -232,6 +241,8 @@ Read and seen on 29 Dec 2026, ninth join (Report = Schmidt, OIP 68, 1953; rows i
 - **No glazed brick, plaster colour or pigment is named for this gate** in the Report's chapter: our glazed frieze and greenish plaster rest on likeness only.
 - **Not checked:** the first excavator's negatives of 1923-34 (curls, feathers, crown of the beasts). The searcher described them, but their server refuses automated clients, so we did not look; what the table says from "GN" numbers is the searcher's word alone. See docs/CLOSED-SOURCES.md.
 - **Searched without result, 29 Dec 2026** (by the searcher): glazed brick or colour at this gate; the room's light; the southern doorway's height; the two southern copies of XPa in a photograph.
+
+**Two old pictures** (seen; tenth join, 29 Dec 2026): about 1912 the gate from inside the terrace, only TWO columns up, ground of stones and low bushes (Viollet, HV.895); a group before the eastern man-bulls, dated 1297 (about 1918) by the news site: faces gone and the wing whole, as now.
 
 #### Claims: the Gate of All Nations
 Table by a searcher, 29 Dec 2026; some rows were checked, picked by weight and not by lot, and held (bench, third column, doors); **the rows that rest on GN numbers were not checked.** "Read" and "seen" mean by the searcher; "ours" is this project; the running scene was not looked at, only its records and files.
@@ -634,6 +645,8 @@ Read and seen on 29 Dec 2026, eighth join (Report = Schmidt, OIP 68, 1953, pp. 2
 - **Dated states:** 1840s-60s (western entrance leaning, guards nearly whole, feet broken; hero and monster with their feet in earth); COLOUR plates of 1927 before the digging (slope of earth up to the platform, frames brownish grey, fallen blocks in front); about 1968 (smooth dark front beside rough-picked backs, clean foot block, gravel to the sills). What stands now and not in 1927 was set up later.
 - **Searched without result, 29 Dec 2026** (by the searcher, about ten searches): colour of this palace's walls; anything of the wooden columns; furniture; the floor today from near; a list of what was set up again; paving of the southern court.
 
+**The western stair about 1912** (Viollet, HV.897, seen; tenth join, 29 Dec 2026): earth up to the inscribed panel, big fallen blocks beside it, the steps broken open. For an old state only.
+
 #### Claims: the Tachara
 Table by a searcher, 29 Dec 2026; four rows drawn at random were checked and held (western stair, builders, shutters, door leaves). "Read" and "seen" mean by the searcher; "ours" is this project; the running scene was not looked at, only its records and files.
 
@@ -999,6 +1012,12 @@ Added on 28 Dec 2026:
 | Bronze sheets with twelve-petalled rosettes, bronze bands, gold-headed nails, gold tacks near doorways | T | report pp. 72, 74-76, 130 f. | `hall-doors.js`: plank leaves, bronze bands, rosettes, gold nail heads; their pattern A |
 | Fabrics fed the Apadana's fire | T | report p. 79 | hangings and carpets; none survives, every place and pattern A |
 | Bronze tubes with flanges, "curtain rings" | T | report p. 159 | cloths on rods |
+| Bronze ornaments worked in relief: a pair of galloping horses, a crested bird's head with its wing, wings, scales, a winged piece; a band of twelve-petalled rosettes under a row of nails; a sheet with a star pattern. Drawn at half size | T for the finds; "tempting and plausible" for doors is the author's word | OIP 69 pls 39, 42 (seen), p. 74 | our leaves carry rosettes and nails only: a frieze of winged beasts may be added, grade A |
+| Nails and tacks of 1935-39: about 150 plain bronze, 64 gold-capped, 6 silver-capped, 27 gold tacks, 3 iron with large heads | T | OIP 69 p. 75, table (read) | mostly plain bronze heads, fewer gilt than ours |
+| The Treasury's door leaves had a middle panel standing out a few centimetres, by the notched edges of the stone sills | T for the sills, inferred for the leaf | Report pp. 159 f., fig. 70 (text read) | our leaves are flat: to change |
+| Two charred cloths of the Treasury were very fine wool, "probably goat": one with wefts twisted round free warps (court 29), one in plain weave (hall 41) | T | OIP 69 p. 137 (read) | weave and stuff of hangings; no colour is told |
+| Cedar: charcoal gathered in 1958 is of the genus Cedrus, no building named; "much of the palace was built of cedar" (a Roman writer); an Assyrian "who handles cedar(?)" at Persepolis, in the king's 24th year | T, second hand / P / T with the translator's question mark | Idaho leaflet p. 1; Curtius 5.7.5; tablet PF 1799 (all read) | roof timbers in cedar's red-brown |
+| A bronze lion's leg of a throne, 36.3 cm high, 10 cm wide, said to be from Samaria | P | Israel Museum's record (read, picture not enlarged) | size and metal for the throne's lower legs |
 | Hangings on silver rings and marble pillars, couches of gold and silver | P | Esther 1:6 ([Bible Hub](https://biblehub.com/esther/1-6.htm)), a story set at Susa; versions differ on the colours | cloths between portico columns |
 | The knotted carpet from Pazyryk, 183 x 200 cm, deep red field, borders; dated 5th to 3rd century BC, Persian origin argued | P | [Citizendium](https://citizendium.org/wiki/Pazyryk_Carpet), [Wikipedia](https://en.wikipedia.org/wiki/Persian_carpet) | field of squares in borders, our own drawing |
 | Carpets of Sardis spread for the king's walk through the guards' hall | P | Athenaeus 12 (514) | runners down the middle aisles |
@@ -1104,6 +1123,8 @@ Read and seen on 29 Dec 2026, eighth join (Report = Schmidt, OIP 68, 1953, pp. 1
 - **Before the digging, 1840-41** (Coste, pls 150-151): two sections through the whole hall, every standing frame drawn block by block. The lower one, southern doorway at the left and a bull's trunk without head at the right, is by our reading the WESTERN wall: nine niches, three of them with a whole cornice, two side doorways and the guardroom's with their lintels. Earth stood about to the niches' sills. For losses one by one instead of by kind.
 - **After the digging of 1877** (a print of about 1880-95, others of about 1902): the northern doorways stand free to the foot with broken edges and no new stone.
 - **Searched without result, 29 Dec 2026** (by the searcher): a daylight study by measurement; how the doorways were closed; heights of base, shaft and capital in words (only the whole, 12.96 m); a coat on the walls; who raised the portico's column; the bull after 2025; a report on 1877. About a hundred more pictures on Commons were not looked through.
+
+**Two more views** (tenth join, 29 Dec 2026): about 1912 (Viollet, HV.894, seen from the hill) earth stood banked against the hall's northern side with one bull of the portico half buried and the hall full of broken stone. Krefter's section of 1971, printed small in a paper of 2009 (p. 88, seen): double walls, one row of small hatches between the columns, 121 of 50 x 50 cm by the text (read). The paper itself says no find proves an opening: the light stays our choice, grade A.
 
 #### Claims: the Hall of a Hundred Columns
 Table by a searcher, 29 Dec 2026; four rows drawn at random were checked and held (walls' colour, white coat, light, column parts). "Read" and "seen" mean by the searcher; "ours" is this project; the running scene was not looked at, only its records and files. "Repair paper" is the paper of 2023, "Coste" the plates of 1851.
@@ -1707,6 +1728,11 @@ Read on 29 Dec 2026, eighth join: Report = Schmidt, OIP 68, 1953; Report 2 = OIP
 - **Rain:** in July 2012 the Treasury flooded most of the whole terrace; in October 2014, with the old drains open, no more for two years (two newspapers).
 - **Searched without result, 29 Dec 2026** (by the searcher: both Reports by word, a few searches in Persian and English, Commons): the outer wall's top, merlons or paint; a wooden capital; near pictures after 2019; when and why the reliefs were moved from the Apadana; a pattern for the inlays of room 63 (Report 2: could not be determined). Fewer than three searches for some of these.
 
+**More on the Treasury** (Report, text read; tenth join, 29 Dec 2026). A:
+- **Roof beams of two sizes** in room 40: 18 x 24 cm and 14 x 18 cm, squared ends, scorched (p. 185). We noted only the first.
+- **Roof drains:** large pierced capstones over the ends of the canals under the walls; scorched patches and charcoal above one of them suggest that the shaft was lined with wood (p. 162).
+- **Room 83:** a few small bits of painted plaster, red and blue: "may be remnants of a mural, perhaps a frieze", or of an object, a shaft or the doorway (p. 193). The only hint of painted walls away from doorways: **no figures on our walls**, at most a narrow band in this one room, marked as a guess.
+
 #### Claims: the Treasury
 Table by a searcher, 29 Dec 2026; four rows drawn at random were checked and held (outer wall's height, eastern relief, goods room by room, outer face). "Read" and "seen" mean by the searcher; "ours" is this project; the running scene was not looked at, only its records and files.
 
@@ -1758,6 +1784,10 @@ The base's own round pictures of the museum (`tour-ground/Persepolis-Museum-*`, 
 |---|---|---|
 | Gate's south-eastern column | put together again from 1965; bluish beside the others (the base's older site) | the tone |
 | Fence on the mountain (`mountain-fence.js`) | wire on steel posts, 1000 m, since 2017 (newsletter 7, p. 11) | line along the old wall's bank, 440 m |
+| Light-show stairs | stand upon a part of the northern fortification; the clay tablets came from near by, "where Kuh-e Rahmat begins"; no sign told so in May 2024 (news, read) | none: to be weighed |
+| Red floor, worn | a palace's corner close up (blog after a book of 2009, seen; palace not said): thin dark-red skin with pale patches, coarse bed with pebbles under it | how a floor remnant should look |
+| Restorers' scaffold | steel tubes and plank floors before a front of reliefs, orange run-off stains on the stone (press picture, December 2025, seen; which front is not said) | none |
+| Washing marks on the eastern stair | gypsum crystals after washing with well water, reacting with old cement mends: activists' words of 2011 (news, read) | white bloom at the mends, sparingly |
 | Gate's northern bench | a raised, stepped place in its middle, "for an usher" (older site; O); ours is the stepped block the 1953 report drew there, already built | - |
 | Tripylon's northern bench | there already (`tripylon-platform.js`) | - |
 
@@ -1853,6 +1883,8 @@ Added on 28 Dec 2026, southern tomb inside (picture of 2024; fig. 50 of 1929, ta
 - **Rooms below:** more than at the northern tomb, one with column bases and a stone doorway; in it a stone of 1.03 x 1.03 m, 15 cm thick, a raised square of 46 cm in a channel with a spout; before the rooms two troughs of 1.45 x 1.45 m, inside 1.10 x 1.10 x 0.5 m. M, their use O. **Missing in ours**; they could replace the braziers, a guess of ours. Remains of mud walls on the rock north of the rooms.
 - **Labels** of the thirty bearers in three languages: the Bactrian's was found broken off (photograph and drawing). The Old Persian of all is on Livius; Elamite and Babylonian not found open. Still plain with us. No row of Sami's names the Skudrian.
 - **Chamber today:** one cist lies open with its front broken out in a rounded gap, others have lids; a paler scaled patch in the sooted ceiling, two long stones at the foot of a vault. M. The mud walls outside were repaired about 2023-24.
+
+**Today, before the southern tomb** (visitor's pictures of January 2020, seen; tenth join, 29 Dec 2026): low restored walls with rounded mud-and-straw tops and paler, flat ends at the openings; pale grey gravel between them; a big rough stone tub with a round hole and a broken lip in its side, standing on grass beside the path.
 
 #### Claims: southern tomb
 Table by a searcher, 28 Dec 2026; three rows drawn at random were checked against their source and held (rooms below; keepers and priests; front 19.80 m and columns 3.40 m). "Read" and "seen" are the searcher's words. OIP 70 = Schmidt, *Persepolis* III; Sami = *Gozareshha* 4.
@@ -2003,6 +2035,7 @@ Added on 28 Dec 2026:
 - **What lay there:** many pieces of large jars, sixty clay sealings by the steps, a bronze pulley, bits, gold leaf, over 150 bronze arrowheads and four large iron ones; traces of fire on the seats; no sign of lasting dwelling (pp. 191, 193, 204, 210).
 - **Towers:** twenty-five by Mousavi (p. 40); the three on the plan (fig. 136) are not alike: ours repeat one type every 28 m, **too many and too even.**
 - **Southern arm:** Kleiss's plan of 1992 (Mousavi, fig. 1.3) draws it as a band of mounds below the southern tomb to the terrace's south-eastern corner: a third voice for it.
+- **The whole course on one plan** (Gondet 2011, plate 18, seen; 20 m contours, scale bar of 300 m): from the north-eastern corner of the terrace up to the crest, south along it, a sharp corner in the south-east, then back north-west to the dug tower by the garrison. A closed ring, so the wall did come down again in the south (tenth join, 29 Dec 2026).
 - **Storeys:** Herzfeld 1941, p. 226: where the wall touches the mountain it had two storeys, "the upper one alone continuing up the mountain".
 - **Today:** the dug stretch is an open trench with thin parallel walls of rooms at its south-eastern end (satellite, 8 Jan 2025), not a closed bank; after the dig it was coated with mud and edged with brick (fig. 1.28). By the searcher's measure our line lies 7 to 17 m too far north-east in its southern half: measure again, then move `RIDGE`.
 
@@ -2088,6 +2121,8 @@ Tajvidi 1976, plan fig. 22 (p. 64), walls fig. 25 (p. 68). The printed plan was 
 | Three steps down | wall 1 from east to west, face to the south, 1.40 m thick, over 2 m high in the west; wall 2 from north to south just east of D; wall 3 toothed, west of B | M: pp. 72-82, fig. 25 | the ground stands 0.8 and 1.7 m over the lowest part (`south-levels.js`); their lines to 3 m; the pool's 4 m deeper ground not built |
 | Lanes vaulted | "very probably" | O: p. 144 | not built |
 | Date | Xerxes, one plan, work until Darius III | O: pp. 77, 170, 185 f. | A is early Darius I after the dig of 2018: both on the map |
+
+**A second plan of the quarter** (Gondet 2011, plate 19, seen; tenth join, 29 Dec 2026): an OLD CANAL, dashed, comes from the slope by the terrace's south-eastern corner and runs south between building H and the mountain; column pieces are marked on its line east of H; a "southern gate" is written at the terrace's southern wall, without a reason on the plate. The canal is not in ours; the gate stays open.
 
 **Life in the houses, from the finds** (Tajvidi 1976; read 28 Dec 2026). Not built:
 - **B:** a wall fireplace with chimney in room 23, steps up beside it, the way to the roof from vestibule 19 (p. 105, fig. 50); seats in 25 and 4 and along the western wall of 21, a square washing slab with hollow and spout in 13, a big water jar sunk in the floor by entrance 14, a jar in 24 (p. 106); 44 baked bricks of 32 x 32 cm in four rows by the eastern wall of court 7 (p. 107). Hall 26's last column ring, 54 cm across, is cut from a tablet of Xerxes (text XPf, Akkadian; pp. 108 f.): that hall as it stands is later than the tablet.

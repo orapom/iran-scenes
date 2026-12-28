@@ -5,6 +5,14 @@ One entry per round of work, newest first. Add the entry in the same commit as t
 Commits are on `origin/main`; brief and log files are in `briefs/`, reviews in `reviews/`. Times are local, from the
 build logs.
 
+## 2026-12-29: new sources from the hunt, tenth join (lists only, the picture is unchanged)
+- **What:** the field searchers' finds that earlier joins had left unchecked: bronze ornaments, nails and cloth of the 1957 report, cedar, the Treasury's roof and painted bits, the mountain's joints and a newer height grid, three survey maps, pictures of 1912, 1963, 2020 and 2025, words of the site's directors.
+- **Why:** they had waited in a work folder, where nobody else could use them.
+- **Found wrong in ours:** the Treasury's door leaves are flat, where the notched sills speak for a middle panel standing out; an old canal between building H and the mountain is missing.
+- **Found right:** the mountain wall came down again in the south, by a scaled plan.
+- **Sources:** 23 new rows, one of them for new plates of a report already listed; pages and pictures opened again, one paper and the height grid in kept copies; two closed doors added.
+- **Review:** none, no scene code touched. **Left:** the builders' list; films that show only an empty page to us; some finds of the parts' searchers not opened a second time; the About page, which was not touched.
+
 ## 2026-12-29: new sources from the hunt, ninth join (lists only, the picture is unchanged)
 - **What:** the Great Stairway's front with the western wall and its parapets; the Gate of All Nations; the Apadana's hall and porticoes; the Apadana's two relief stairs. A table of claims for each, and a table of the 23 delegations.
 - **Why:** these four were the last parts without a searcher of their own; judges had named the wall "blotchy" and "too evenly coursed", the portico bases "bare of their carved leaves" and the reliefs "glazed toys", and the excavation report's text on them had been used only in part.
