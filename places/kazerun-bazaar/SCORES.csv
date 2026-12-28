@@ -269,3 +269,6 @@ time,commit,pass,when,part,era,realism,accuracy,built_pct,reviewer,method,tool,m
 2026-12-28T06:15,26f72b6,51,after,hamzeh-tomb,today,5,6,65,claude-opus-5-6,none,code,0,"پنجره‌ها صفحهٔ تخت با شبکهٔ طلایی‌اند؛ در عکس شیشه‌دارند و ضریح از پشتشان پیداست"
 2026-12-28T06:15,26f72b6,51,after,hamzeh-shrine,complete,6,7.5,75,claude-opus-5-6,none,code,0,"دهانه‌های نما کم‌عمق و روشن‌اند و شهر پشت بنا جعبه‌های بی‌در و پنجره است"
 2026-12-28T06:15,26f72b6,51,after,hamzeh-court,complete,5,5,55,claude-opus-5-6,none,code,0,"سنگ قبرها تخته‌های نو و تقریباً هم‌شکل‌اند که روی خاک صاف چیده شده‌اند؛ چیدمان صحن با عکس موجود تأییدشدنی نیست"
+2026-12-28T06:35,00cc188,53,after,qibla-wall,today,4.5,6,70,claude-opus-5-6,none,code,0,"نقاشی‌های تخت و کودکانه (گنبد سبز، لاله‌ها) و پنجره‌های بی‌عمق به‌جای کاشی معرق و طاق‌نمای گود"
+2026-12-28T06:35,00cc188,53,after,prayer-hall,today,4.5,6,65,claude-opus-5-6,none,code,0,"نور یکنواخت و بی‌سایه؛ نه درخشش نورگیرها هست، نه بازتاب سقف، نه سایهٔ تماس"
+2026-12-28T06:35,00cc188,53,after,hamzeh-tomb,today,5,6.5,70,claude-opus-5-6,none,code,0,"درها و پنجره‌های مات و تخت؛ شیشه، عمق و ضریح درون دیده نمی‌شود"

@@ -2,6 +2,12 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-28: fifty-fourth pass, light and materials of the prayer hall
+- **Changed (today):** pools of light under the hanging lamps and more daylight towards the high windows on the carpet, a paler and calmer carpet, upright wood grain on the columns, finer tiles over the gallery's arches, the tomb's turquoise parapet flush with its wall.
+- **Sources:** none new, not searched; built from `length-2022-DSC_0607`, `qibla-2024-DSC_9301` and `tomb-2024-DSC_9317-2`.
+- **Reviewed by:** an independent Opus 5.6 before these mends (`reviews/2026-12-28-opus-pass-53.md`, 3 rows in SCORES.csv: qibla wall 4.5/6, hall 4.5/6, tomb 5/6.5).
+- **Left, from that review:** each painted panel of the qibla wall after its own photo, windows set back in their arches, clear glass with the zarih behind it, the ogee arch, the gallery's stair, contact shadows; the inscriptions.
+
 ## 2026-12-28: fifty-third pass, the qibla wall of the prayer hall bay by bay
 - **Built anew (today, `mosalla/qibla.js`):** the wall had seven equal bays; the photos show narrow bays in two storeys in a fixed order, now followed from left to right: painted panel, yellow panel, three windows, the wide pulpit arch with its green curtain, window, painted panel, a stretch of brick with a studded green door under a roundel of tulips, then painted, yellow, yellow, painted, yellow, yellow; below them ultramarine panels, glazed openings and the mihrab right of the pulpit.
 - **Ours:** the widths of the bays (counted on the photos, not measured), the pictures in the painted panels, the last bay on the right (hidden on every photo). White discs, bands and the lower panels carry no text yet.
