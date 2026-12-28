@@ -189,6 +189,136 @@ From the 1953 excavation report, pp. 255-263, figs 105-108 (full text: archive.o
 | Walls | mud plaster 3-5 cm, greenish-grey finish 5 mm |
 | Finds in the west wing | 28 bronze nails with gold caps, gold rosette, button and globe, two large coarse vessels, traces of burnt furniture and fabrics in the main rooms |
 
+Read on 28 Dec 2026, fifth join (Report = Schmidt, OIP 68, 1953; rows in SOURCES.md, "From the source hunt"):
+- **Shafts:** form of the wooden capitals not known; "no traces of painted plaster" on the west wing's shafts, unlike the Treasury's (p. 260). Painted wood is our guess. M for the words.
+- **Room 4:** five polished cornice bands under the roof line on the rock wall, cut at both corners to take cornices of wood; perhaps painted alike (p. 262). **Ours has no cornice there: to add.**
+- **Room 6:** white gypsum patches in up to two coats over the greenish grey at the two niches near the north-western corner (p. 262).
+- **Outside:** two baked bricks of 36 x 36 x 9.6 cm with raised rings glazed green and yellow by turns, found close to the southern face of corridor 12's outer wall; the report takes them for ornament of that face (p. 263). The only colour found on the outside; how many and how high is unknown.
+- **Three small Median guards** cut in the rock beside the landing of the western stair, under half life size, heads cut off by the groove for the harem's roof (pp. 260 f.): hidden behind the roof as built, in the open today. **Not in ours.**
+- **Scratched horsemen:** one on the hall's southern wall west of the doorway to the inner court, one on the portico's southern wall under the westernmost window (p. 258, pl. 199).
+- **Foundation slab XPf** came from under the south-western corner; that corner was renewed from its foundation in 1931, the old brick stood about 1 m high (SAOC 5, 1932).
+- **Contradicted:** a popular page of 22 Dec 2026 (Kojaro) tells of red floors and of cedar shafts under red and blue plaster, without a reference; the report has neither. Not to be built from.
+
+#### Claims: the harem and the museum
+Table by a searcher, 28 Dec 2026; rows drawn at random were checked: the name "harem" (Livius), the bays on the street side (two pictures), the doorways' reliefs (Report pp. 256-258) held. Report = Schmidt, OIP 68, 1953. "Read" and "seen" are the searcher's words.
+
+| Claim | State | Grade | Source | Against it | Wrong or missing in ours |
+|---|---|---|---|---|---|
+| Xerxes built the main wing | A | documented | foundation slab XPf, found in place under the south-western corner: Herzfeld 1932, p. 1 (read); Report p. 255 (read) | - | the slab is not named in NOTES.md |
+| The western part of the Treasury was razed for it | A | documented | Report p. 255 (read); NOTES.md | the first excavator thought of an older harem of Darius (1932): disproved there | - |
+| It was a harem, the women's house | A | inferred by comparison, from the plan only | Report pp. 255, 258 (read) | Livius: name "better avoided" (read); paper of 2010: source named, not opened by us | say "so-called" |
+| The northern rooms were service rooms, one with tools | A | rooms and finds documented, "superintendent" a guess of the report | Report pp. 255 f. (read) | - | tools of room 8 not in NOTES.md |
+| Columns of the west wing 6.195 m from floor to the beams' top edge, on bell bases | A | documented for room 4, others inferred | Report pp. 260 f. (read) | - | - |
+| Shafts were of wood | A | inferred: no stone pieces found | Report pp. 257 f. (read) | - | - |
+| Shafts were round and painted | A | guess | - | "no traces of painted plaster", Report p. 260 (read) | say so on the page |
+| Capitals were double bulls of wood | A | guess | Report p. 257: form "not known" (read) | - | say so on the page |
+| Stepped niches in the main rooms, 1.90 m high | A | documented in room 4, others inferred from stumps | Report p. 260, fig. 108 (text read) | - | cornice of five bands above them missing in the records |
+| Walls inside greenish grey | A | documented | Report pp. 256, 260 (read) | - | white gypsum patches in room 6 (p. 262) not in the records |
+| Floors greenish grey, in the north stamped earth, nowhere red | A | documented | Report pp. 255, 260 (read) | Kojaro, 22 Dec 2026, says red: no reference | - |
+| Outer walls greenish grey | A | documented for one wall | Report p. 259 (read) | - | two bricks with green and yellow rings found at that wall (p. 263) not in the records |
+| Doors on stone sills, curtains in the side rooms | A | sills and sockets documented; curtains a guess of the report | Report pp. 256, 260, 262 (read) | - | - |
+| Torches on the walls at 2.30 m | A | holes documented in room 4, torches a guess of the report | Report p. 261 (read) | "no satisfactory explanation" | elsewhere: guess |
+| Openings high in the side walls | A | guess | after the restorers' hall, Report p. 258 (read) | - | - |
+| Couches, tables, carpets, chests and their places | A | guess | burnt contents and 28 gold-capped nails only, Report p. 263 (read) | - | - |
+| Kings, heroes and guards on the stone doorways of hall and portico | A, T | documented | Report pp. 256-258, pls. 193-196 (text read) | - | right hand with the sceptre: to be checked |
+| The front with its red wooden eaves is the building of Xerxes | T | FALSE if said so: frames and antae old and set up again, the rest of 1931-32 | Report p. 258, pls. 191, 192 (seen) | - | page must tell old from new |
+| Bell bases in hall and portico | T | documented: most are concrete casts | Report p. 256, note 17 (read) | - | not in the records |
+| Shafts in the museum are round | T | FALSE: sixteen sides, measured by us from a photo | Commons, 25 Sept 2015 (seen); Report pl. 192 (seen) | harem-column.js of 23 Dec 2026 | to be put back |
+| Twenty open bays with stones on the street side | T | bays documented by photos of 2006 and 2009 (seen); the number is from treasury-museum.js, not counted by us | Commons (seen) | - | pale blue-green inside: to be compared |
+| Rooms and cases of the museum as in the base's round pictures | T | documented for the state before 2025; places of pieces a guess | NOTES.md, "The museum today" | extension announced for autumn 2025, Mehr news (read); opening not proved | give the year on the page |
+| Two rooms closed the street in the north | A | documented | Report pp. 263 f., by NOTES.md | the booklet of 1939, p. 91 calls their pots post-Achaemenid (read) | - |
+
+## The Tripylon (Council Hall)
+Read on 28 Dec 2026, fifth join (Report = Schmidt, OIP 68, 1953; rows in SOURCES.md, "From the source hunt"):
+- **Southern stair, today: WRONG in ours.** The small carved stair is "now in the Tehran museum" (Report p. 121, note 39) and is seen there in pictures of 2015 and 2016; `tripylon-south.js` builds it on the spot in both states. What stands in its place today was not found.
+- **Courtyard porches, as built: WRONG in ours.** Their four small columns "seem to have had capitals in the form of horned feline monsters, resembling those of the eastern portico of the Apadana" (Report p. 121, from fragments); ours carry plain bulls.
+- **Colour:** the king's shoes blue below red patches on the ankles (p. 116); gold leaf seen in 1932 on the edge of the king's cloak in THIS building; the winged figure's robe with remains of red, on it rings and broad bands of walking lions (Heritage 7, 2024, 1; for the robe it tells what the Tilias saw). M for the words, the Tilias' book not opened.
+- **Ground of the reliefs:** the excavator's letter of 1932 says "perhaps on the polished, black ground" (Nagel 2023, excerpt). The thin blue ground of our northern stair has no find of its own: guess.
+- **Floors:** passage and, "it seems", the western rooms mud plaster; brick paving (33 x 33 x 5.5 cm) on part of the strip south of the building (p. 122). Hall and porticoes stay unknown.
+- **No fire:** no traces of burning on the walls of the western rooms; "possible that the entire structure escaped" (p. 122).
+- **Finds:** gold band and gold button (room 19a), iron sword hilt, a bronze band with rosettes "which may have been applied to a wooden door" (p. 122): the nearest evidence for the look of our door leaves.
+- **Glazed bricks** of room 19a and passage 14 "must have fallen from the southeast tower of the Apadana" (p. 122); those seen in 1929 behind the building are not proved to be the same.
+- **Today:** air trench along the northern stair since 2012; eastern doorway mended and its scaffold taken down (year not read); removable light mortar, 2022-23.
+- **Searched without result (28 Dec, by the searcher's list):** floor of hall and porticoes, total height of the columns, what replaces the southern stair and since when, years of the shelters.
+
+#### Claims: the Tripylon
+Table by a searcher, 28 Dec 2026; rows drawn at random were checked: robe of the winged figure (Heritage 7), throne-bearers in nine, ten and nine, the guards with shields, 20, 2 and 8 steps (Report pp. 107-118) held. Report = Schmidt, OIP 68, 1953. "Read" and "seen" are the searcher's words.
+
+| Claim | State | Grade | Source | Against it | Wrong or missing in ours |
+|---|---|---|---|---|---|
+| Built at the end of Darius I's life or the beginning of Xerxes' | A | inferred by comparison (prince in the eastern doorway, link with the Apadana) | Report pp. 107, 116 (read) | Livius: its place suggests it is later than its neighbours (read) | no foundation text exists: say so |
+| A council hall for the nobles | A | guess of the report from the stair's reliefs | Report pp. 107, 111 (read) | Livius: a gate or passage (read) | give both |
+| Hall 15.46 m square, four columns, a stone with an incised circle in the middle | A, T | documented | Report p. 116 (read), figs. 51, 52 (named in PLAN.md) | - | - |
+| Eastern half's rooms | A | guess | Report p. 116: "postulated"; walls eroded away (read) | - | mirrored from the west: say so |
+| Northern stair: 20, 2 and 8 steps on each side, 2.59 m high | A, T | documented | Report p. 107 (read) | - | - |
+| Its panels were made ready for an inscription and left blank | A, T | documented | Report p. 107 (read) | - | - |
+| Persian and Median nobles climb it at their ease with flowers; guards, lion and bull, sphinxes | A, T | documented | Report pp. 107, 111 (read), pls. 62-74 (named in SOURCES.md); Commons photographs (seen) | - | lion's locks pointed, not engraved lines |
+| Eighty guards inside the portico's parapet, the front twenty of each forty with shields | A, T | documented | Report p. 111 (read) | - | - |
+| Hall's and porticoes' capitals: double man-bulls | A | documented for fragments, their place a guess of the report | Report p. 111 (read); Chicago capital (seen in a photograph) | - | - |
+| Small columns of the courtyard porches bear plain bulls | A | guess, against the source | `tripylon-columns.js`, NOTES.md | Report p. 121: "horned feline monsters", from fragments (read) | WRONG: horned lions |
+| Columns 10 m to the beams, 36 flutes; hall roof 12 m, corridors 10.4, low rooms 6.4, towers 1.2 m higher | A | guess | PLAN.md: "A, low" | - | say so on the page |
+| King leaves the hall in the northern and southern doorways, staff in the right hand, flower in the left | A, T | documented | Report p. 116 (read) | - | staff's hand on both jambs to be checked |
+| King enthroned, the crown prince behind him, in the eastern doorway | A, T | documented; names Darius and Xerxes are the report's inference | Report p. 116 (read) | - | write "taken to be" |
+| Twenty-eight throne-bearers in rows of nine, ten and nine | A, T | documented | Report pp. 117 f. (read) | - | of the bearers' nations many uncertain in the report; ours types only |
+| King's robe red, blue at the hem, blue shoes, attendants' shoes red | A | documented | Report p. 116 (read) | - | red ankles; gold leaf on the cloak's edge (Heritage 7, 2024, 1, read) not placed here in NOTES.md |
+| Winged figure's robe red with rings and lion bands | A | documented | Tilia 1978 as told in Heritage 7, 2024, 1 (read); Tilia: source named, not opened by us | - | not in our records |
+| Thin blue ground on the northern stair | A | guess | NOTES.md (analogy) | letter of 1932: "perhaps on the polished, black ground" (Nagel 2023, excerpt, read) | say guess |
+| Floors of hall and porticoes greenish grey | A | guess | Report p. 111: "not known to us" (read) | - | `tripylon-platform.js` and PLAN.md still speak of a red coat, NOTES.md of grey: settle |
+| Floors of the western rooms mud plaster | A | documented, "it seems" | Report p. 122 (read) | - | not in our records |
+| Doors with two leaves in the three doorways | A | documented for the sill rings of two, the third inferred | Report p. 116 (read) | - | PLAN.md calls it "A, low": better than that. Bronze rosette band found, p. 122 |
+| Carpet, stools, stands, hangings, painted bands inside | A | guess | `tripylon-inside.js`: "a judgement" | - | say so |
+| The carved southern stair stands in the courtyard | A | documented | Report p. 121 (read); photographs in the museum (seen) | - | - |
+| The carved southern stair stands in the courtyard | T | known to be wrong | `tripylon-south.js` builds it in both states | Report p. 121, note 39: "now in the Tehran Museum" (read); photographs 2008-2020 (seen) | WRONG |
+| Brick floor in hall and porticoes is modern | T | documented, by hearsay | Report p. 111: "we were told" (read) | - | - |
+| Lintel in new stone, low clay walls, two shelters | T | measured by us from photos | PLAN.md | - | years unknown |
+| Western rooms, perhaps the whole building, escaped the fire | A | documented for the west, "possible" for the rest | Report p. 122 (read) | - | not in our records |
+
+## The Hadish and Palaces G, H and D
+Read on 28 Dec 2026, fifth join (Report = Schmidt, OIP 68, 1953; rows in SOURCES.md, "From the source hunt"):
+- **Balcony, settled:** pieces of "the stone parapet of the balcony topped by crenelations" lay in the harem's debris (p. 244, fig. 98 B). The metal railing of Herzfeld 1929, p. 27, names no find: **no railing, ours is right.** Grooves at the balcony's edge led the rain onto the harem's roof, 2.40 m below it.
+- **Southern stairs:** landings and lower flights enclosed, upper flights and balcony open, "partly protected by the projecting roof"; a door of two wings at the turn of the south-western stair (p. 244).
+- **Hall:** all doorways had doors; every window had shutters turning in sockets in sill and lintel, niches had like covers; niches alternated with windows in the eastern and western walls (pp. 242 f.). King: staff always in the right hand, holes at wrists and neck for jewels, a plain tiara once covered, "presumably with precious metal"; no combats in this palace.
+- **Column rings** carried a text: "I, Xerxes ... This tachara I built" (p. 239). "Hadish" and "tachara" stand on this palace and on Darius' alike: neither is a name for one of them. Which columns bore which version is open.
+- **Statues:** chipped seats on both sides at the heads of the western and eastern stairs, "may" be for statuary; a bull's torso in the round was found near the northern end of the eastern stair (pp. 240 f.; drawn on Coste pl. 135, standing or lying not certain).
+- **Palace D:** under it filled rooms with floors at 9.61-9.63 m, five pieces of bell bases, 1.40 m of a fluted stone shaft 59 cm thick, horns and lions of blue composition, gold-headed rivets (p. 269): debris of an unknown older building, no proof for Palace D. Any plan "could only claim to be a hypothetical sketch". Hill of chips 15 m across, 3.50 m high.
+- **Frames' outlines:** broken long ago: Coste pls 133 and 135 (drawn 1840-41) show them measured. **Ours are too whole.**
+- **Today:** wooden treads and a red-brown clay wall on the eastern stair (2019); a pipe gate over the worn rock stair (2015); western doorway mended every year since 2018; hollowed stone and lichen, more than elsewhere by the conservator's words.
+- **Colour:** no find on this palace; greenish grey floor and walls stay by comparison. The word "red" in `hadish-platform.js` and PLAN.md, Part 6, is out of date.
+- **Searched without result (28 Dec, by the searcher's list):** any colour of its own, height of columns, roof and walls, Palace G's building, the older ground under Palace H.
+
+#### Claims: the Hadish, Palaces G, H and D
+Table by a searcher, 28 Dec 2026; rows drawn at random were checked: Palace D's sketch and hill (p. 269), nine joints and sixteen seats on Palace G (p. 274) held; the plaster is ours by comparison, as it says. Report = Schmidt, OIP 68, 1953. "Read" and "seen" are the searcher's words.
+
+| Claim | State | Grade | Source | Against it | Wrong or missing in ours |
+|---|---|---|---|---|---|
+| Built by Xerxes, who calls it "hadish" on stairs and antae and "tachara" on its column rings | A | documented | Report pp. 238-239 (read) | both words were used of Darius' palace too: "neither term should be used to identify either" (p. 239) | say that "Hadish" is a modern label |
+| Finished by Artaxerxes I | A | source named, not opened by us | Livius, page Palace of Xerxes (read), after the text A1Pa | the stone with A1Pa stands by Palace H; which palace it speaks of is open (Report pp. 280 f., read in part) | do not state it as fact |
+| Hall 26.5 m square, 6 x 6 columns; portico 6 x 2; an apartment on each side | A, T | documented | Report pp. 238, 242-244 (read), fig. 97 (PLAN.md); Coste pl. 131 (seen) | - | - |
+| The rooms beside the portico, stair to the roof in the east | A | inferred from guide lines cut in the rock | Report p. 242 (read): "appears to have been" | no trace of a stair in the west | - |
+| Stone, fluted columns under double bulls | A | inferred from pieces found in the harem | Report p. 241 with n. 27 (read) | "perhaps" portico and hall only; none left on the platform | wood is possible in Rooms 9 and 10; 32 flutes and the capital's size are guesses |
+| The column rings carried a text | A | documented | Report p. 239, fig. 101 (read) | which columns had which version is open | texts not in our records as cut: to check |
+| Beams at 7.66 m, roof 9.9 m | A | beams: inferred from the antae; roof: guess | PLAN.md, Part 6 | - | no source for the roof |
+| Walls' plaster greenish grey | A | inferred by comparison | NOTES.md, walls' table | - | no find here |
+| Floor greenish grey | A | inferred by comparison | NOTES.md (none reported for the Hadish) | PLAN.md and a comment in `hadish-platform.js` still say red | put the two right |
+| Paint on its reliefs | A | inferred by comparison | NOTES.md, paint tables | no colour in the Report's chapters (searched word by word) | say: no trace known to us here |
+| Hall's doorways: the king with two attendants; guardrooms: guards; apartments: bottle and towel, censer and pail | A, T | documented | Report pp. 238, 242-244 (read), pls 176-183 (SOURCES.md) | the hall's southern doorway is lost: "presumably" alike | - |
+| King's plain tiara under metal, jewels at neck and wrists | A | holes and slots documented, metal inferred | Report p. 242 (read) | - | to check in ours |
+| Shutters on windows and niches, door leaves in all the hall's doorways | A | documented by socket holes; the leaves' look is a guess | Report pp. 242-243 (read) | - | to check shutters in ours |
+| Windows with servants; the southern ones a Persian with vessels and a Mede leading an ibex | A, T | documented | Report p. 243 (read), pl. 187 | Rooms 3 and 4: assumed alike | - |
+| Name and titles of Xerxes on frames, windows and robe (XPe) in three languages | A, T | documented | Report pp. 238 f. (read) | - | plain in ours |
+| Western stair: two flights of thirty steps, guards, lion and bull, winged figure between sphinxes, XPd | A, T | documented | Report p. 240 (read); Commons photographs (seen) | - | XPd plain |
+| Eastern stair: two double flights of thirty steps; gate with four columns behind it | A, T | documented; the gate's walls inferred | Report pp. 240 f. (read); Coste pl. 131 (seen) | much of it filled in and mended by the first excavator (p. 241) | today: wooden treads, red-brown clay wall (photograph 2019, seen) |
+| Pairs of statues at the heads of both stairs | A | inferred from chipped seats and a bull's torso | Report pp. 240 f. (read); Coste pl. 135 (seen) | the bull may belong to Palace D (p. 269) | to check whether ours has them |
+| Balcony 9.35 m over the harem, stone parapet with merlons | A | documented | Report p. 244, fig. 98 B (read) | Herzfeld 1929, p. 27 (read): "parapet en métal", no find named | ours agrees with the finds |
+| Two southern stairs, upper flight in stone, lower cut in the rock | A, T | documented; number of the lower steps guess | Report p. 244 (read); photograph 2015 (seen) | - | pipe gate at the head today; landings and lower flights were enclosed |
+| The place today: hollowed, spalled stone, closed to visitors, mended doorways | T | documented | Kojaro/ISNA 2025, Tehran Times 2020 (read) | - | more decay than on the other palaces |
+| Palace G: platform with the front of Artaxerxes III on its south | A | inferred, strongly: nine joints and sixteen seats fit | Report p. 274, fig. 117 (read) | rosettes on one slab differ (p. 275); Livius shows the front as Palace H's stair | the building itself is unknown and left out |
+| Palace G's double stair with ten steps back along the front | A | documented for the blocks, inferred for the whole | Yazdani 2012, pp. 169-171 (NOTES.md) | the Report's own stair (fig. 117 C) differs | - |
+| Palace D: portico, hall, side rooms | A | guess | Report p. 269 (read): "only ... a hypothetical sketch" | - | say so on the page |
+| Palace D: filled rooms below, hill of chips above | T | documented | Report p. 269 (read): hill 15 m across, 3.50 m high | - | to compare the hill's size |
+| Palace H left out of the state as built | A | inferred by the Report | Report pp. 43, 279-282 (NOTES.md; read in part) | Livius: palace of Artaxerxes I with a later stair (read) | give both views |
+| Palace H's front: guards, servants and tribute-bearers put together from older buildings | T | documented | Report pp. 274, 279-281 (read in part); photographs of 1968 and 2019 (seen) | who the bearers are: Report "Indian nations", Sattagydians likely (p. 281) | A3Pa plain |
+
 ## Inscriptions
 
 Until 23 Dec 2026 every panel was plain or filled with unreadable signs. Since then they are cut one by one, each after the stone itself (`src/scenes/persepolis-site/cuneiform/`, its `tools/README.md`).
@@ -486,10 +616,54 @@ period, **A** our judgement. "Report": the 1953 excavation report (SOURCES.md, o
 | The other three towers' contents; in the north-eastern vestibule a pair of standing ibexes (`beast-statues.js`) | A; the ibexes M | report p. 73; the 1957 report pp. 69 f., pl. 36 C: one with its head, about 1.1 m high as preserved (off the plate, ±10 %), pale limestone not of the site, a pillar under the belly; remnants of the second. Ours: horns, lower legs, the exact place | arms, mats, jars, by analogy |
 | Guards' house by the Treasury's street: a big vessel, perhaps for water, in the main room's corner; tall narrow-mouthed pots; canteens; a pitcher by the only latrine found at Persepolis, two low walls with two steps; a round stone slab nearly 1 m across, for grinding or pounding; iron scale armour; iron and bronze arrowheads; knives, a sickle, a spade; bridle bits; a socket stone for one single leaf turning inward | T | report pp. 207-210 | `garrison-house-inside.js`; our houses follow another, simpler plan, so the rooms are A |
 | Spears, shields, bow cases | T (carved), the racks A | the stairs' guards | racks and pegs |
-| The garrison's row of rooms, the Hall of Thirty-two Columns and the rooms east of the Unfinished Gate were dug after 1939 by the Iranian Antiquity Service; its finds are not in the report, so their contents and even their use are unknown to us | unknown | report p. 5 n. 27, fig. 21 | sleeping rooms, kitchen, mill, arms, stores, benches: all A, of the kinds found in the guards' house |
+| The garrison's row of rooms, the Hall of Thirty-two Columns and the rooms east of the Unfinished Gate were dug after 1939 by the Iranian Antiquity Service; its finds are not in the report, so their contents are unknown to us; use in dispute, two finds known (28 Dec 2026, below) | unknown | report p. 5 n. 27, fig. 21 | sleeping rooms, kitchen, mill, arms, stores, benches: all A, of the kinds found in the guards' house |
 | Clay sealings, tablets without writing | T | report pp. 73, 209 | left out: too small |
 | "Not a single receptacle indicating use as a lamp has been found at Persepolis" | T (negative) | report, note 169 | no lamps: torches on brackets (after the harem's wall sockets, P within the site), burning by day too where there is no window (A) |
 | Reed mats, wool blankets, sacks, baskets, pegs, plank doors, benches of mud brick in the quarters | A | benches of mud brick and mats laid in roofs are known on the site; nothing of these survives here | so |
+
+Read on 28 Dec 2026, fifth join (Report = Schmidt, OIP 68, 1953; rows in SOURCES.md, "From the source hunt"):
+- **Who and when:** hall and portico are in the diggers' plan of 1946 (Godard, CRAI 90/2, p. 266 f.); the portico's line was found before 1939 by the American expedition. By Mousavi 2012 (after Sami's reports): brick rooms east of the Hundred Columns from 1942-43, the hall 1944-47, the rooms by the Hundred Columns 1947-49. The words "only traced, never dug" in `garrison-inside.js` are **wrong**.
+- **Use of the row, in dispute:** its digger thought of **stables for chariots and horses** (Sami, *Persepolis*, p. 43, as told by Mousavi 2012, p. 18; Sami's page not opened); the plan of 1950 calls it "The Royal Stables". "Garrison" is our name: the report's garrison quarters are the houses by the Treasury. Beds, mill and kitchen stay guesses; both readings must stand in the text.
+- **Finds in the hall:** a prince's head called lapis lazuli, 1946; a square plaque of Egyptian Blue, 12.5 cm, 1948, by the caption in this hall, by the same book's year list in the rooms by the Hundred Columns: place in doubt.
+- **Portico:** 34.30 x 9.00 m, floor of mud plaster, one hole of a base found; two doorways of 1.70 m with stone sills into the hall; its back wall plain, the court's walls north and south of it niched (Report p. 130).
+- **Bases today:** upright fluted stumps, chipped, with a narrow broken seat (Livius picture). **Ours, flat smooth cushions, are WRONG.** Whether they stood so as built is not told.
+- **Walls today:** the hall's stand higher than the row's; the row's piers stand free, each with its own rounded cap (2010); the thin-walled rooms by the Unfinished Gate stand capped, **not under grass** as PLAN.md says (Nov 2009).
+- **Roof:** "traces of barrel roofing" on a tour firm's page of 2020, its source unnamed: low; flat timber is our guess too.
+- **Building F:** traces of fire, red plaster floor in the main hall (Mousavi 2012, p. 197, after Sami).
+- **Searched without result (28 Dec, by the searcher's list):** shafts, capitals and heights of the hall, mangers or tethering stones in the row, near pictures of E and F today.
+
+#### Claims: the row, the Hall of Thirty-two Columns, E and F
+Table by a searcher, 28 Dec 2026; rows drawn at random were checked: the stables reading and the years (Mousavi pp. 18, 195 f.; Report p. 130) held, the rest say themselves that they are guesses. Report = Schmidt, OIP 68, 1953. "Read" and "seen" are the searcher's words.
+
+| Claim | State | Grade | Source | Against it | Wrong or missing in ours |
+|---|---|---|---|---|---|
+| A hall of 4 x 8 columns stood east of the court of the Hundred Columns | A, T | documented | Godard p. 267, plan p. 266 (read, seen); Report fig. 21 (PLAN.md) | Sami 4, English p. 18, says 36: a slip (read) | - |
+| Before it a portico of two rows of eight columns, 34.30 x 9.00 m | A | documented | Report p. 130 (read); Godard p. 267 (read) | - | - |
+| The portico's floor was mud plaster; its bases are gone | A, T | documented: floor, and one hole of a base | Report p. 130 (read) | that ALL are gone: satellite and pictures only | floor to compare |
+| Two doorways with stone sills, 1.70 m wide, lead from portico to hall | A | documented | Report p. 130 (read) | - | stone sills: missing in PLAN.md |
+| The hall is 20.7 x 34.6 m inside, columns 4.2 x 3.8 m apart | A, T | measured by us from plan and satellite | PLAN.md | - | - |
+| Its columns had stone bases | A, T | documented by picture | Livius, interior (seen) | - | today: fluted, broken stumps; ours are flat smooth cushions: WRONG |
+| Wooden shafts, plain brackets | A | guess | - (after the Treasury) | no shaft or capital published to us | say so |
+| Hall 6.6 m high, light from openings under the eaves | A | guess | - | - | say so |
+| Built by Artaxerxes III | A | an opinion | Livius, Hall of 32 Columns (read); no reason given | the Report names no king | - |
+| Used as a place to sit and sleep for guards | A | guess | - | ante-room for visitors' servants: unnamed guide (tour firm's page, read); Livius: unclear | benches, mats and spears are ours |
+| A small head of a prince of artificial lapis lazuli lay in the hall, found 1946 | A | documented | Sami 4, English p. 18 (read); Mousavi fig. 9.2 (caption read) | - | not told anywhere |
+| A square plaque of Egyptian Blue with an eagle, 12.5 cm, found 1948 | A | documented; place in doubt | hall: Mousavi pl. 14, Livius (read) | adjacent rooms: Mousavi pp. 195 f. (read) | not told anywhere |
+| Hall and row were dug by the Iranian Archaeological Service in 1942-51, the portico's line found before by the Americans | T | documented | Mousavi pp. 195 f.; Report pp. 5 n. 27, 130 (read) | `garrison-inside.js`: "only traced, never dug": WRONG | correct the comment and the text |
+| The row east of the Hundred Columns was a garrison | A | guess (a name of ours; OSM has "garrison quarters") | - ; the Report's "garrison quarters" are the houses by the Treasury | the digger: stables for chariots and horses: Sami, *Persepolis* p. 43, not opened by us, after Mousavi p. 18 (read); plan of 1950: "The Royal Stables" (legend read) | name and furnishing: both opinions must stand |
+| 28 x 103 m, seven rooms between two corridors | A, T | measured by us from plan and satellite | PLAN.md; pictures of 2004 and 2010 agree (seen) | - | - |
+| Rows of free square piers stood in several rooms | A, T | documented by picture; age of each pier not known | pictures of 1960s, 2004, 2010 (SOURCES.md; seen: 2004, 2010) | - | today each has its own domed cap |
+| The row was 5 m high under flat timber roofs | A | guess | height after the Report's guess for the Treasury's houses (PLAN.md) | "traces of barrel roofing": unnamed guide (read) | say so; vaults are the other possibility |
+| Beds, kitchen, mill, arms, stores in the row | A | guess | kinds after the house by the Treasury (NOTES.md) | stables, as above | - |
+| Rooms east of the Unfinished Gate: two long halls with niched faces, thinner rooms behind | A, T | measured by us from plan; seen | Report fig. 21 (PLAN.md); picture of 24 Nov 2009 (seen) | - | PLAN.md says the rooms behind are under grass today: WRONG, they stand capped |
+| Masons and guards used them | A | guess | - | chariot drivers and harness keepers: unnamed guide (read) | - |
+| Low walls with rounded mud caps show the plan today, two heights: hall high, row low | T | documented by picture; heights not measured | pictures of 2004, 2009, 2010 (seen) | - | hall's walls too low if one height is used |
+| E: a hall of 18 x 18 m with four columns and three porticoes of two | A, T | documented | Mousavi pp. 26 f., 197 f. (read); Sami 4 p. 226, Tajvidi pp. 64-66 (NOTES.md) | Blundell 1892: sixteen columns (NOTES.md) | - |
+| E's columns were wholly of stone with double lions | A | documented | Mousavi pp. 26 f., 197 f. (read); Sami 4 p. 226 (NOTES.md) | - | - |
+| E was about as high as the Hadish's proportions give, 13.4 m to the beams | A | guess | - | last column 10 m high still standing before 1811: Mousavi pp. 197 f. (read) | - |
+| E is the oldest palace of all | A | an opinion | Sami 4 p. 226 (NOTES.md) | - | - |
+| F: a square hall of twelve columns, a base with Xerxes' name | A, T | documented | Mousavi p. 197 (read); Tajvidi (claims/southern-houses.md) | - | - |
+| F's floor was red plaster; walls and floor showed fire | A | documented | Mousavi p. 197, citing Sami, *Paytakhtha* pp. 335 f. (read there) | - | floor colour of F to be checked in ours |
 
 ## The complete state, dated
 Checked on 23 Dec 2026 against the 1953 excavation report's own text, plan titles and keys ("p." below; SOURCES.md, oip68), and for the tombs the 1970 survey ("s. p.", oip70). Where another source is meant it is named.
@@ -863,7 +1037,7 @@ Table by a searcher, 28 Dec 2026; rows drawn at random were checked against thei
 | Thing | Fact | Grade, from | Ours |
 |---|---|---|---|
 | Northern portico of the Hundred Columns | its sixteen capitals ended in double man-bulls, the hall's hundred in double bulls | the 1939 report p. 93 and the 1953 report p. 131 agree; "shattered fragments ... suggest" is the later one's word: likely, not proven | `manbull-capital.js`; the crown and beard of the Gate's colossi, smaller; the locks as knobs |
-| Tripylon | hall's four and the porticoes' four "were alike" | 1953 p. 111 ("we may guess") | the courtyard porches' four small ones keep plain bulls: no source names theirs |
+| Tripylon | hall's four and the porticoes' four "were alike" | 1953 p. 111 ("we may guess") | the courtyard porches' four small ones carry plain bulls: **wrong**, the report p. 121 names horned lions (see "The Tripylon") |
 | Proportion | height over the foot 2.3 times the saddle's | drawing ISAC P 60499, 1:40 (looked at, measured for height only) | - |
 | Beams | - | - | two high over the man-bulls, so that the crowns stand clear of the joists; in the Tripylon and the Hadish the beasts now look north and south, across the beams they carry (they stood along them, the beam through their necks: wrong) |
 
@@ -887,6 +1061,8 @@ After the 1957 report, pp. 5-7, 53-137 (rooms by its numbers; `treasury-stores.j
 Not shown: the sinkings for pairs of statues in porticoes 18 and 20 (p. 69), the ivory leaves of room 83, the hoard of inlay in 63, gold rosettes and lions of stair 49 (too small to see on shelves).
 
 ## The museum today
+**Shafts, 28 Dec 2026:** sixteen flat sides, measured on a picture of 2015 (widest face 0.196 of the width); our round ones (`harem-column.js`) are **wrong for today**. Most bell bases in hall and portico are casts of concrete (Report p. 256, note 17), so all alike. Cases stood on dark red posts in 2007, on dark blocks in 2015; eaves flaking in 2024. An extension of 400 square metres was announced for autumn 2025; not proved open.
+
 Added on 28 Dec 2026: **which walls differ from the dug plan** (thesis, Politecnico di Torino, p. 120, two plans without scale): of the six small four-column halls behind the museum hall only one, next to it on one side, keeps its columns and its narrow back room; in the other five the wall to the back room is gone and there are no columns. Cross walls in the long side corridors are gone, windows were broken through the outer walls. M for the arrangement. The offices have left the building and a new layout is begun (January 2025): ours is the state before.
 
 The base's own round pictures of the museum (`tour-ground/Persepolis-Museum-*`, 59 of them, date not given), read by eye.

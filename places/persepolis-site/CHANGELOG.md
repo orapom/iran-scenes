@@ -30,6 +30,8 @@ build logs.
 - **Sources, third join:** 12 new rows, each opened again; four new closed doors.
 - **Fourth join, same day:** the drains (no even fall, three kinds of wall, the Treasury's own second mouth, rain pipes in the walls) and the plain (plots of 50 to 70 m with lanes between double ditches, what the trenches met, Bagh-e Firuzi); a table of claims for each.
 - **Sources, fourth join:** 12 new rows, each opened again, and one more on a paper already listed; three new closed doors.
+- **Fifth join, same day:** the harem and museum, the Tripylon, the Hadish with Palaces G, H and D, the row east of the Hundred Columns with the Hall of Thirty-two Columns; a table of claims for each. Why: these were the parts with the most guesses. Found wrong in ours: the Tripylon's carved southern stair stands in Tehran's museum, its courtyard capitals were horned lions, the museum's shafts have sixteen sides, the hall's bases are fluted stumps, the row may have been stables. Found right: the Hadish's stone balcony parapet.
+- **Sources, fifth join:** 36 new rows, each opened again; five new closed doors.
 - **Review:** none, no scene code touched. **Left:** the finds not checked yet, the searchers of the other single parts.
 
 ## 2026-12-28: smooth from high above, and a higher ceiling (300 m)
