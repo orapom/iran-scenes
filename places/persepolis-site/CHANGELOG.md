@@ -10,6 +10,8 @@ build logs.
 - **Sources:** 26 new rows: papers, a thesis, three old books, news and pictures, each with what was seen in it.
 - **Second join, same day:** both tombs (the digger's own plan of the building below the northern one contradicts ours; door leaves, stones and labels of the southern one; its table of claims), sharp squeezes for three plain inscription fields, the gravel's true edges, the museum's changed walls, the mountain's beds and plants.
 - **Sources, second join:** 32 new rows, each opened again; what could not be opened waits unchecked.
+- **Third join, same day:** building A and the sunk court (which bases and merlons stand today), the stone pool, the mountain fort (its foot, slits, steps, towers), the northern bastion (the walled-up room of the clay tablets), the houses of the southern quarter; a table of claims for each. One line of the first join was wrong and is corrected (only A, C and H have capped walls).
+- **Sources, third join:** 12 new rows, each opened again; four new closed doors.
 - **Review:** none, no scene code touched. **Left:** the finds not checked yet, the searchers of the other single parts.
 
 ## 2026-12-28: smooth from high above, and a higher ceiling (300 m)

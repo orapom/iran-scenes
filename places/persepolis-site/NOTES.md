@@ -732,11 +732,49 @@ Read on 24 Dec 2026: the 1953 report p. 55 with figs 14 (plan 1:400, levels) and
 | Thing | Fact | Grade, from | Ours |
 |---|---|---|---|
 | Court (`south-court.js`) | about 27 x 36 m and a strip of 14 x 3.7 m before building C's southern side; floor at +0.02 to +0.19, the floors round it +0.54 to +0.66 | M: fig. 14, text ("40-50 cm. below") | one depth, 46 cm, everywhere |
-| Southern edge | a course of dressed blocks, on it slabs about 0.42 m high and 0.34 m thick, on them four-stepped merlons with blind slots, 0.54 m apart | M: fig. 15 A, B | how much stands today: the satellite shows the line, no recent photograph found |
+| Southern edge | a course of dressed blocks, on it slabs about 0.42 m high and 0.34 m thick, on them four-stepped merlons with blind slots, 0.54 m apart | M: fig. 15 A, B | how much stands today is drawn at random; known since 28 Dec 2026, see below the table |
 | Stairs | A 1.68 m wide, 4 steps; B 3.06 m, 6 steps; C and D about 2.0 and 2.6 m, 5 steps; merlons going down on both cheeks | M: fig. 15 (C, D: views, widths off fig. 14) | treads 36 to 37.5 cm |
-| Beasts by stair B | two slabs 0.60 x 1.55 m at its foot with the marks of hoofs, facing the court; a torso, "ibex(?)" | M: fig. 15 B; 1957 p. 70, pl. 37 A | that both were ibexes; heads and horns |
+| Beasts by stair B | two slabs 0.60 x 1.55 m at its foot with the marks of hoofs, facing the court; a torso, "ibex(?)" | M: fig. 15 B; 1957 p. 70, pl. 37 A | that both were ibexes; heads and horns. The second beast, found by Tajvidi (p. 119, figs 69, 70): white stone like Pasargadae's, once fixed to a thin slab, a pair with the first; smooth trunk without head and legs. He says only "animal" |
 | Leopards | two, lying, polished grey stone, at the southern side of building C's eastern portico; block about 0.54 m long as preserved | M: 1957 p. 70, pls 36 D-E; ISAC PS-139a | the exact places, the heads |
 | Eastern and northern edge | walls of neighbouring buildings, partly dug | fig. 14 | plain green-plastered walls 3.4 m high |
+
+**The southern parapet today** (28 Dec 2026; M that these pieces stand: pictures of 26 May 2024 and one undated, both opened; places by the searcher off the pictures, 0.3 m, terrace x from west to east, to be laid on the satellite before building). In front of building C: slab 60.8 to 67.9 with worn merlons; stair A open 67.9 to 69.7 (ours lies 0.8 m further west); slab to 73.8.
+Before the court: slab 76.2 to 79.6 with three merlons; slab 82.7 to 85.0 with one; stair B open; slab 87.8 to 89.0 with one; slab 89.5 to 91.3 with three; slab 91.9 to 101.2 with a broken one at its western end, then bare, then a row of twelve from 93.5 to 99.5, some worn flat. The slabs' tops are rounded, ochre, cracked at the joints; merlons paler with a sunk double-framed slot; thorn at the foot. A big rough block lies south of it.
+The court's northern side is a bare earth bank with A's walls on top, a trodden path leads to stair B, the eastern edge is a low pale line in scrub.
+
+**Building A, more** (28 Dec 2026): which foundations carry a base today, counted on the air picture of 2018 by the shadow (from the west): northern portico, northern row nos. 7, 9, 13, southern row 4, 5; southern portico, northern row 1, 4 to 8, southern row 1; five and seven as the text says (sure in the south, fair in the north). `south-portico.js` puts them elsewhere: **to change.**
+Walls: bricks 33 x 33 x 9 to 11 cm in mud joints of 5 to 7 cm, between some courses a layer of rammed mud of about 30 cm; the western part all rammed mud; the eastern wall with the half-columns is bare and crumbling today (Morovatipour and Fadaei 2023, pp. 40 f., fig. 8). The other walls' rounded coat is the repair of 1968-73, since worn.
+
+**The stone pool** (28 Dec 2026): a great reservoir built of stone between the southernmost buildings and the unfinished tomb, very probably part of the drains (Gondet 2011, parts 294869, 294874): M that it was dug, its use O. On the satellite an earth-filled square of about 25 m, turned like the terrace, near x -70, z 775 (+-8 m, searcher's measure). Depth and stones: not found. Not built, not on our map.
+
+#### Claims: building A, the sunk court, the stone pool
+Table by a searcher, 28 Dec 2026; rows drawn at random were checked against their source: the benches (Tajvidi p. 94) and the two porticoes (newsletter picture) held; the merlons' form was seen on pl. 37 A, their 0.54 m rests on our own earlier reading of the 1953 report's fig. 15. 1953 = Schmidt, *Persepolis* I; 1957 = *Persepolis* II; NL 19 = newsletter 19 of the site's base. "Read" and "seen" are the searcher's words.
+
+| Claim | State | Grade | Source | Against it | Wrong or missing in ours |
+|---|---|---|---|---|---|
+| Building A was dug in 1968-73 and again in 2018 | A, T | documented | Morovatipour and Fadaei 2023, pp. 38 f. (read); NL 19 pp. 4-9 | - | - |
+| It has a northern portico of 2 x 14 and a southern of 2 x 8 columns, a corridor right through | A, T | documented | NL 19 p. 6, air picture (seen) | - | - |
+| The bases are black limestone in two steps, 79 and 62 cm square, under a 6 cm cushion | A, T | documented | NL 19 pp. 4-9 | Tajvidi p. 95: 80 and 64 cm | - |
+| Five bases stand in the north, seven in the south | T | documented; which ones: measured by us from photos | NL 19 text and picture p. 6 (seen) | - | ours stand on other foundations |
+| Shafts and capitals were of wood | A | inferred: none found (the diggers' opinion) | NL 19 | - | form of the capitals: guess |
+| The building is 4.6 m high with a flat roof | A | guess | - | Tajvidi pp. 150-152: narrow rooms vaulted inside | say so on the page |
+| Walls of raw brick, plastered green inside and out, about 2 cm | A | documented | Morovatipour and Fadaei 2023, p. 40 (read) | - | the shade of green is a guess; western part is of rammed mud, not brick |
+| Half-columns stand along the wall of the eastern street | A, T | documented | NL 19; 2023 paper fig. 8 (seen) | - | T: the real ones are bare, broken brick; their colours unknown |
+| Mud-brick benches run round both porticoes | A | documented | Tajvidi p. 94 | - | height and depth guess |
+| Building A is early Darius I | A | an opinion | NL 19 | Tajvidi p. 77: Xerxes | both must stand |
+| Today's walls are low, with rounded coated backs, the coat of about 1973, not mended since | T | documented | Tajvidi fig. 75 (seen); 2023 paper p. 40 (read); pictures of 2024 (seen) | - | ours too even; grass on top, falls and bare places missing |
+| The court is about 27 x 36 m, its floor 40-50 cm under the floors round it | A, T | documented | 1953 p. 55, fig. 14 | the plan's bar is 4 % off the satellite | one depth everywhere |
+| Four small stairs lead down; the southern one, B, is the widest, 3.06 m | A, T | documented | 1953 figs 14, 15; Tajvidi p. 119 (read) | - | T: stair A stands about 0.8 m further east by our measure |
+| A stone parapet with four-stepped merlons, 0.54 m apart, edges the court in the south | A | documented | 1953 fig. 15; 1957 pl. 37 A (seen) | - | - |
+| Parts of the parapet stand today: long slabs and some two dozen merlons or more | T | measured by us from photos | Mehr 26 May 2024; Faradeed 281490 (both seen) | - | ours draws them at random |
+| Two beasts stood as a pair before stair B, facing it | A | documented | 1957 p. 70, pl. 37 A (plate seen); Tajvidi p. 119, figs 69, 70 (read) | - | - |
+| They were ibexes with horns | A | inferred by comparison | 1957 pl. 37 A caption "Ibex(?)", pl. 36 C another ibex with its head (seen) | Tajvidi says only "animal" | horns, heads, lower legs are ours |
+| They were of white stone like that of Pasargadae | A | documented | Tajvidi p. 119 (read) | - | check our stone's shade |
+| Two lying leopards of grey polished stone belong to building C's eastern portico | A | documented; exact places guess | 1957 p. 70, pls 36 D-E, caption "feline (leopard?)" (plate seen) | the kind is doubted by the caption itself | - |
+| Plain green walls 3.4 m high close the court in the north and east | A | guess after partly dug walls | 1953 fig. 14 | - | - |
+| Hall C and its court were a fire temple or stood for Anahita | A | an opinion | 1953 text on Herzfeld (read in passing); Tajvidi pp. 127-130 | the two disagree | not to be stated as fact |
+| A great stone-built pool lies south of the buildings, west of the unfinished tomb | A, T | documented | Gondet 2011, § text and pl. 19 (read, seen); satellite (seen) | - | missing in ours; about 25 x 24 m; depth unknown |
+| The pool gathered the rain of the royal quarter | A | an opinion | Gondet 2011 ("tres probablement") (read) | - | - |
 
 ## The capitals with human heads
 | Thing | Fact | Grade, from | Ours |
@@ -796,6 +834,8 @@ Added on 28 Dec 2026:
 - **Gravel, its edges** (ground photographs of Nov 2009; satellite, 18 March 2022): flush and dead straight against the slabs, without a kerb by the wall, a low kerb further west; on the far side it frays into earth and weeds. From above the southern field is a long gently bent, tapering band with a pale track along either edge, the western the broader. M. **Ours, hard and one grey all round, is right only on the slab side.** Between band and terrace a green strip in one satellite picture, brown in another: by season.
 - **Approach** (picture of 2010): lawn, bushes and lamps behind a kerb with block seats on its right, not gravel.
 - **Garrison rooms in the 1960s:** rough high walls, in several rooms close rows of short thick piers (narrow bays or benches for stores, ours); we draw empty rooms.
+
+**Third join, same day, searched without result** (by the searchers' lists; web in Persian and English, the books named above): any height, capital or shaft of building A, its dig report of 2018, where the two beasts are kept; depth of the stone pool; measured height, tops or merlons of the northern and the mountain walls; which ornament the red ochre was; a near picture of the mountain fort after 1971 or of B, D, G and F; a report on the repair of the northern mud walls; an upper storey in the houses.
 
 **Searched on 28 Dec 2026 without result** (Persian and English web, university and journal sites, archive.org; by the searchers' lists): the northern tomb's inside and any newer measured section; heights and tops of the mountain towers; reports on the Hall of 32 Columns, the garrison, Palaces D, G and H; towers 1, 2, 7; the drain seasons of 2017 and 2020; the fortification round the Great Stairway; laboratory colour of an outer palace wall; the Tripylon's floor; the place of any curtain, carpet or lamp. Second join, same day: a near picture of the mountain fort, a scaled plan of the rooms below the southern tomb, a section of either tomb's chambers, colour on the northern tomb's front, elevation data finer than 30 m, the year the gravel was laid.
 
@@ -906,7 +946,7 @@ clue to "the facades of other Persepolitan structures". So it now stands on the 
 | The same, drawn | shaft 13 cm, head about 22 cm wide (off the drawing) and 29.5 cm high, 1.33 m of upright shaft, sloping foot 25.5 cm: 1.88 m from lip to point; 53 cm deep | M: fig. 69 A, 1:40; seen in fig. 74 D, E | so built (`pier-slot.js`); the text's 1.30 to 1.50 m fits the upright shaft alone |
 | Inside of it | - | nothing told | the wall's own coat, without paint |
 | Upper row, high on the walls | - | no page has them | A: plain narrow slits; on the walls nobody has dug only |
-| Mountain fort, outside | loopholes in the recesses, many (p. 191: nearly all) stopped with stone and other stuff in antiquity; ochre within, to darken them against sight from outside | M: Tajvidi pp. 189, 191; NO shape given | plain slits 16 cm wide, 1.35 m high (A), most stopped with rubble, the rest open and ochre |
+| Mountain fort, outside | loopholes in the recesses, many (p. 191: nearly all) stopped with stone and other stuff in antiquity; ochre within, to darken them against sight from outside | M: Tajvidi pp. 189, 191; shape from inside, 28 Dec 2026: narrow, tapering to a blunt top, about 0.7 to 0.9 m high off the man beside it (p. 201, fig. 158); outside, one cut runs through nearly the whole standing height (Mousavi 2012, pl. 9) | **to change:** plain slits 16 cm wide, 1.35 m high, all alike (A), most stopped with rubble, the rest open and ochre |
 | Mountain fort, inside | narrow niches shaped like an arrow, about 1 m over the floor, like those on the buildings east of the Treasury; some painted ochre; ornament or for weapons (O) | M: Tajvidi pp. 189, 191 | in the corridor and both rooms, two in three painted; 1.05 m high, 30 cm deep (A) |
 | Colour of the fort's rooms | the green plaster is "the same" as on the terrace and in the southern quarter | M: Tajvidi p. 189 | one greenish grey for all three (24 Dec: the fort and southern quarter were greener) |
 
@@ -942,6 +982,80 @@ Added on 28 Dec 2026:
 - **Length:** about 1.8 km of wall round 18 ha (Gondet 2011, part 294864); ours is about 1,040 m, the southern arm is missing. The excavator's key to the air picture of 1936 draws towers all along the crest, evenly spaced, and ends just after the turn at the southern end.
 - **Height, open:** the first excavator (1941, p. 225 f.) wrote that the walls on the north side and over the mountain "still stand forty-five feet high" (about 14 m) and had casemates and loopholes. We draw about 6.2 m. One man's round figure, foot not told: **weigh it before the next change, do not copy it.**
 - **On the slope inside:** many small drains cut in the rock to shield the tombs and lead rain to the cistern (Gondet, same part, after Kleiss 1992). M that they exist, course only sketched. Not built.
+- **Foot (28 Dec 2026):** the brick stands straight on uneven rock; hollows were filled with undressed stones, rock in the way cut off, on steep ground the walls are thicker (Tajvidi pp. 189, 191; seen in Mousavi 2012, pl. 9). No plinth, no stepped underside: **ours hangs in steps, to change.**
+- **Inside:** steps at the end of the main corridor (fig. 139), a guard's recess in the southern wall of corridors 1 and 2, corridor narrower at its ends (p. 204); the vault from room 4 down to 5 in four steps (p. 202, fig. 162). Outside corridor 1 a yard and a stair of two flights cut in the rock, a doorway blocked later (pp. 204 f., fig. 166). All M, none built.
+- **What lay there:** many pieces of large jars, sixty clay sealings by the steps, a bronze pulley, bits, gold leaf, over 150 bronze arrowheads and four large iron ones; traces of fire on the seats; no sign of lasting dwelling (pp. 191, 193, 204, 210).
+- **Towers:** twenty-five by Mousavi (p. 40); the three on the plan (fig. 136) are not alike: ours repeat one type every 28 m, **too many and too even.**
+- **Southern arm:** Kleiss's plan of 1992 (Mousavi, fig. 1.3) draws it as a band of mounds below the southern tomb to the terrace's south-eastern corner: a third voice for it.
+- **Storeys:** Herzfeld 1941, p. 226: where the wall touches the mountain it had two storeys, "the upper one alone continuing up the mountain".
+- **Today:** the dug stretch is an open trench with thin parallel walls of rooms at its south-eastern end (satellite, 8 Jan 2025), not a closed bank; after the dig it was coated with mud and edged with brick (fig. 1.28). By the searcher's measure our line lies 7 to 17 m too far north-east in its southern half: measure again, then move `RIDGE`.
+
+#### Claims: the fort on the mountain
+Table by a searcher, 28 Dec 2026; rows drawn at random were checked against their source: arrow niches, white coat with red ochre (Tajvidi pp. 189, 191) and the open trench on the satellite held; its 104 m are the searcher's measure. Mousavi = *Persepolis*, 2012. "Read" and "seen" are the searcher's words.
+
+| Claim | State | Grade | Source | Against it | Wrong or missing in ours |
+|---|---|---|---|---|---|
+| A mud-brick wall with towers ran from the terrace's north-eastern corner up Kuh-e Rahmat and along its crest | A | documented | Tajvidi pp. 187-191 (read); Mousavi p. 40 (read); air picture of 1936, *Flights over Ancient Cities*, pl. 2 | - | line 7 to 17 m off in the southern half of the dug stretch |
+| It came down again in the south to the terrace's south-eastern corner | A | an opinion, on mounds | Kleiss's plan in Mousavi fig. 1.3 (seen); Herzfeld 1929 p. 30; Gondet 2011 pl. 18 | the key of 1936-40 stops after two dashed towers | southern arm not built |
+| Whole length about 1.8 km round 18 ha | A | documented | Gondet 2011, part 294864 | - | ours about 1,040 m |
+| Twenty-five towers | A | documented as a count of mounds | Mousavi p. 40 (read); key of 1936-40: 21 sure, 4 dashed | Tajvidi's sketch: about 45 knolls, p. 188 | ours one every 28 m, too many |
+| All towers alike, 13.5 m broad | A | guess; contradicted | - | Tajvidi fig. 136: three dug towers, three plans (seen) | one type repeated |
+| Inside runs a corridor, 1.40 m wide at its door, wider after | A | documented | Tajvidi pp. 189, 192 (read) | - | ours 2.2 m all along; no steps, recesses or narrowed doors |
+| Walls 2.5 to 3 m thick, 7 to 8 m in all | A | measured by us off a plan, 10 % | Tajvidi fig. 136 | - | - |
+| Pilasters and recesses "like teeth" on both faces | A | documented | Tajvidi pp. 189, 191 (read); Mousavi fig. 1.28, pl. 9 (seen) | - | - |
+| The brick stands straight on the rock, which was cut away or filled up with rubble | A | documented | Tajvidi pp. 189, 191, 202, 204 (read); Mousavi p. 40 (read), pl. 9 (seen) | - | ours hangs in ragged steps |
+| The walls stood 6.2 m high, towers 2.6 m more | A | guess | - | Herzfeld 1941 pp. 225 f.: walls "still stand" 45 feet, about 14 m | height open |
+| Merlons on wall and towers | A | guess by comparison | "crenellated" in Mousavi p. 40 (read), no find named | Krefter's model has none (Mousavi pl. 15, seen) | - |
+| The outside was plastered white with ornament in red ochre | A | documented | Tajvidi p. 191 (read) | - | - |
+| The red ornament was a band under the merlons | A | guess | - | - | which ornament is told nowhere |
+| Narrow slits in the recesses, most stopped with stones already in antiquity | A | documented | Tajvidi pp. 189, 191 (read); Mousavi p. 41 (read) | - | ours plain rectangles, 1.35 m; seen: tapering, blunt-topped, about 0.7 to 0.9 m from inside (Tajvidi fig. 158) |
+| Most entrances were blocked too before 330 BC | A | documented | Mousavi p. 41, citing Tajvidi p. 206 (read) | - | none blocked in ours |
+| Arrow-shaped niches inside, about 1 m over the floor, some ochre | A | documented; size and number guess | Tajvidi pp. 189, 191 (read) | - | - |
+| Vaulted rooms of mud brick, green clay walls, flat roof above | A | documented; the flat roof his opinion | Tajvidi pp. 189-192, 200-204, figs 158-164 (read, seen) | - | stepped vault and pointed arch not built |
+| Jars, arrowheads, horse bits, a pulley and about sixty clay sealings lay inside | A | documented | Tajvidi pp. 191-209 (read); sealings also AJA review 714 (read) | 52 sealings in other counts (not opened) | rooms stand empty in ours |
+| Built under Darius, no longer used in earnest from Xerxes on | A | an opinion | Tajvidi pp. 191, 212 f. (read) | - | - |
+| A long low bank of melted brick along the crest | T | documented by picture | satellite of 8 Jan 2025 (seen); Herzfeld 1929 fig. 44 | - | bank's height and section are a guess |
+| Part of it was dug in 1968-73 and lies open: a trench of about 104 m and three rooms | T | measured by us from the satellite, +-5 m | the same (seen); Mousavi fig. 1.28, pl. 9 (seen) | Tajvidi's plan: 86 m; Gondet: 120 m | ours a closed bank |
+| After the dig its walls were coated with mud and edged with brick | T | documented by picture, 1970-71 | Mousavi fig. 1.28 (seen) | "partly not repaired" in 2024, news of 2024 | missing |
+
+### The northern bastion and the clay tablets (28 Dec 2026)
+- **Where the tablets lay:** Herzfeld's finished plan (1941, fig. 329) has a small closed box just past the eastern end of the long corridor, about 2.4 x 1.3 m if the bastion is 28 m broad (ours); his text: "walled up in a small room below", the guards' office in the storey above (p. 226). His hand sketch of 1933 (SAOC 72, fig. 2.9) has two chambers there. M for the place; **our wall is solid there, to change;** no tableware or open shelves for them.
+- **How they were kept:** jars, shelves or baskets are inferences (Henkelman 2008); in the ground they were small lumps in loose earth (SAOC 72, fig. 2.10).
+- **Slits:** at corridor level, each in a niche: three north, two each east and west, two in the long corridor's southern wall with steps up to them (fig. 329). Ours sit high up only.
+- **Stair:** one narrow straight flight on the finished plan, as ours; the sketch of 1933 turns back on itself.
+- **Height, open:** Herzfeld "forty-five feet", foot not told; the 1953 report 10 to 15 m above the terrace's foundation (p. 62).
+- **Entrance in the north-west:** certain for Kleiss and Henkelman, denied by Herzfeld ("not even for service purposes", p. 225). O both ways; not to be built before Kleiss 1992 is read.
+- **Stone wall below, today:** an old open crack beside a corner, dovetail clamps once on its face (gone), a block replaced in the north-west in 2003; the site's conservator puts the clamps in Achaemenid times and suspects a fault. One stone skin with pale crust and dark runs, not blocks of many colours. Which corner: not told.
+
+#### Claims: northern fortification
+Table by a searcher, 28 Dec 2026; rows drawn at random were checked against their source: the set-backs, the walled-up tablet room and "but one gate" (Herzfeld 1941, pp. 225 f., fig. 329) held. Report = Schmidt, OIP 68, 1953. "Read" and "seen" are the searcher's words.
+
+| Claim | State | Grade | Source | Against it | Wrong or missing in ours |
+|---|---|---|---|---|---|
+| A mud-brick wall stood on the terrace's northern edge | A | documented | Report p. 62 (read); Herzfeld pp. 225 f. (read) | - | - |
+| It was begun under Darius I | A | inferred by comparison | Report p. 40: "plausible to assume" (read) | - | name it an opinion |
+| It follows the edge in set-backs to the north-western corner | A | documented | Herzfeld p. 226: "followed the projecting and retreating angles" (read); Report fig. 21 (PLAN.md) | - | - |
+| It had no regular towers, only large bastions here and there | A | documented | Herzfeld p. 226 (read) | Report p. 62: "rather evenly spaced hillocks" on a part of the northern edge (read) | say both |
+| The great bastion is about 28 x 23 m with walls of 5.5 to 7 m | A, T | documented | Report fig. 21 (PLAN.md); form: Herzfeld fig. 329 (seen) | - | - |
+| Two corridors of about 2 m lie round one narrow straight stair | A, T | documented | Herzfeld fig. 329 (seen); Report fig. 21 (PLAN.md) | his field sketch of 1933 has a second, broken-line flight (SAOC 72 fig. 2.9, seen) | - |
+| The stair leads over the corridors' roofs to a gallery | A | guess | - ; that an upper storey stood there: Herzfeld p. 226 (read) | - | upper storey = "office of the guards", not a bare gallery |
+| The wall is 9.5 m high, the bastion 12.5 m, over the shelf | A | inferred | Report p. 62: 10-15 m above the terrace foundation (read) | Herzfeld p. 226: 45 feet (13.7 m) still standing, 60 "no exaggeration" (read) | his foot level is not said |
+| Merlons and coping crown it | A | guess for their form | Herzfeld p. 273 names white crenellations on the Apadana, not here | - | - |
+| Slits pierce the wall high up, at 8.6 to 10.2 m | A | guess | - | Herzfeld fig. 329: niches with slits at corridor level, three north, two each east and west, two south with steps (seen) | slits and niches of the corridors to be built |
+| The walls are plastered greenish grey | A | inferred by comparison | Report pp. 209, 211, eastern tower | - | no find of its own |
+| Clay tablets of 509-494 BC were kept in the fortification | A | documented | Report pp. 40 f. (read) | first date uncertain by some years (the same) | shown nowhere |
+| They lay walled up in a small room just past the long corridor's eastern end, about 2.4 x 1.3 m | A | documented; metres measured by us from the plan | Herzfeld p. 226, fig. 329; sketch, SAOC 72 fig. 2.9 (seen); Henkelman 2008 pp. 69-72, 168 (read) | the sketch has two chambers, one longer | MISSING: our wall is solid there |
+| They had been moved there from another office | A | an opinion | Report p. 41 (read) | Henkelman pp. 167-171: a stored archive, not refuse (read) | both to be named |
+| They stood in jars, baskets or on shelves | A | inferred | Henkelman p. 170: potsherds stuck to tablets, layers by size (read) | no wood or shelf seen in the picture of 1933 (SAOC 72 fig. 2.10) | Treasury tableware on our shelves: wrong |
+| Soldiers' mats, arms, benches, water jars and grain fill corridors and rooms | A | guess | after the guards' house by the Treasury | - | the guards' office was upstairs |
+| Low store rooms stand in three groups along the wall | A, T | documented for the plan | Report fig. 21, broken lines, and the satellite (PLAN.md) | - | use unknown; height 4.2 m a guess |
+| Small openings join neighbouring rooms, for clerks | A | documented; use an opinion | Sami 1954 pp. 78 f. after Henkelman pp. 168 f. (read there) | Razmjou doubts that they are the tablets' rooms (the same) | not built |
+| No service gate in the northern wall | A | in dispute | Herzfeld p. 225: one gate only (read) | Kleiss 1992, Tilia 1978, Mousavi 1992: an entrance in the north-west (sources named, not opened by us) | say so |
+| The bastion was dug in 1933; the tablets came to light in clearing a way for a road | T | documented | Report p. 3 (read); SAOC 72 p. 28 (read) | some report a planned dig there (SAOC 72, note) | - |
+| Low repaired footings, about 1 m high, show the plan today | T | measured by us from satellite and photographs | PLAN.md; `north-fort.js` | - | rounded coping, cracks, earth banks missing; who repaired them and when: not found |
+| The stone wall below is of large unequal blocks without mortar | A, T | documented | an earlier reading; picture of 2025 (seen) | - | today's blocks too many colours |
+| An old crack parts the northern stone wall near a corner; dovetail clamps on its face held it | A, T | documented by picture and the conservator's word | asriran.com 1054558, 26 Apr 2025 (read, seen) | age Achaemenid: the conservator's opinion | MISSING |
+| A keepers' hut stands among the stores | T | documented by picture | Livius, northern wall (seen) | - | - |
 
 ### The southern quarter
 Tajvidi 1976, plan fig. 22 (p. 64), walls fig. 25 (p. 68). The printed plan was laid over the satellite by the four buildings standing on both (A, C, E, H): they fit within 1 to 2 m, its southern half moved 5 m north. H fits room for room.
@@ -954,10 +1068,46 @@ Tajvidi 1976, plan fig. 22 (p. 64), walls fig. 25 (p. 68). The printed plan was 
 | H | six houses a to f, 48 x 58 m, between lanes; northern street 8 m wide, eastern lane over 2.5 m | M: pp. 141-144 | walls after the satellite; since 24 Dec its courts are open and its halls roofed (four were the wrong way round) |
 | Halls e 4 and f 4 | four columns, porticoes of two; bell bases with hanging leaves, in f 4 a chain of lotus flowers and buds; eight niches stepped back three times; a low square hearth in the middle | M: pp. 161-172, figs 116-119 | base 72 cm across and 45 cm high off the staff in fig. 117; 26 leaves; niche sizes |
 | Bath f 6 | 2.25 x 1.75 m, two parts with a step, baked brick, a bench, a brick of 55 cm with a hole of 18 cm | M: pp. 173-177 | its place in the western rooms of house f; direction |
-| F | hall of twelve columns; Xerxes' inscription calls it a "tachara" | M: fig. 22; find-spot Sami | closing walls east and west |
+| F | hall of twelve columns; Xerxes' inscription calls it a "tachara"; the same words on about 50 broken pieces of column rings scattered in H, which the digger gives to hall f 4 (O) | M: fig. 22; Tajvidi pp. 156-158 with n. 7, citing Sami | closing walls east and west |
 | Three steps down | wall 1 from east to west, face to the south, 1.40 m thick, over 2 m high in the west; wall 2 from north to south just east of D; wall 3 toothed, west of B | M: pp. 72-82, fig. 25 | the ground stands 0.8 and 1.7 m over the lowest part (`south-levels.js`); their lines to 3 m; the pool's 4 m deeper ground not built |
 | Lanes vaulted | "very probably" | O: p. 144 | not built |
 | Date | Xerxes, one plan, work until Darius III | O: pp. 77, 170, 185 f. | A is early Darius I after the dig of 2018: both on the map |
+
+**Life in the houses, from the finds** (Tajvidi 1976; read 28 Dec 2026). Not built:
+- **B:** a wall fireplace with chimney in room 23, steps up beside it, the way to the roof from vestibule 19 (p. 105, fig. 50); seats in 25 and 4 and along the western wall of 21, a square washing slab with hollow and spout in 13, a big water jar sunk in the floor by entrance 14, a jar in 24 (p. 106); 44 baked bricks of 32 x 32 cm in four rows by the eastern wall of court 7 (p. 107). Hall 26's last column ring, 54 cm across, is cut from a tablet of Xerxes (text XPf, Akkadian; pp. 108 f.): that hall as it stands is later than the tablet.
+- **H:** halls had timber roofs (charcoal), porticoes and small rooms vaults, by the digger's judgement (p. 150); **ours are flat.** The outer and inner door of each vestibule do not face each other (p. 150): a rule for the doors we guessed. Two iron pivots in stone in the westernmost lane (p. 142); a hollowed stone like a mortar in portico b 3 (p. 156); a bowl-shaped stone pivot in e 4, white plaster in e 3 where the rest is green (p. 164).
+- **Levels:** C's floors lie 10 cm above A's (Gondet, part 294868): weigh against `south-levels.js`, which puts C lowest.
+
+#### Claims: southern quarter
+Table by a searcher, 28 Dec 2026; rows drawn at random were checked against their source: B's fireplace and washing slab (Tajvidi pp. 105 f.) and f 4's lotus chain and eight niches (p. 168) held; the third row is a guess and says so. One row mended: the white plaster of portico e 3. "Read" and "seen" are the searcher's words.
+
+| Claim | State | Grade | Source | Against it | Wrong or missing in ours |
+|---|---|---|---|---|---|
+| The quarter had eight buildings, A to H, dug mostly 1968-73 | A, T | documented | Tajvidi fig. 22 (seen); Gondet 294869 (read) | C and E were dug from the 1930s, F by Sami | - |
+| They stand turned about 25 degrees west of north, 5 more than the terrace | A, T | documented | Gondet 294869 after OIP 68 p. 55 (read there) | - | check ours |
+| Places and walls follow the plan of 1976 laid over the satellite | A, T | measured by us | see the table above | - | walls to 0.5 m, places to 2 m |
+| B was two houses in one wall: 28 pieces round two courts, 8 round a hall with one column | A | documented | Tajvidi pp. 104 f., fig. 22 (read) | - | half of the doors guessed |
+| B's porticoes and court bays were vaulted | A | inferred by the excavator | Tajvidi pp. 104, 107 (read) | - | ours flat |
+| B had a wall fireplace with chimney, steps up, benches, a foot-washing slab, a sunk water jar | A | documented | Tajvidi pp. 105 f., fig. 50 (read) | - | missing |
+| B's columns were of wood on stone bases | A | inferred (no shaft found, much burnt wood) | Tajvidi p. 106 (read) | - | - |
+| D was one building round an open court with half-columns on two walls | A | plan documented, open court a guess | Tajvidi fig. 22 (seen) | it may have been a hall; may be one complex with A and G (Gondet 294869) | say so |
+| G was four houses like those of H, one lost | A | documented | Tajvidi fig. 22 (three seen on the plan); the fourth by an earlier reading | - | three built |
+| F had a hall of twelve columns | A | documented | Tajvidi fig. 22 and p. 158 n. 7 (read) | - | eastern and western closing walls: guess |
+| Xerxes calls the building "this tachara" on its column bases | A | documented, for F and for H | Tajvidi pp. 156-158, 166, 170, figs 102, 103 (read); F's dig: Sami 2, 1952, named, not opened by us | in H almost all pieces lay loose | ours gives it to F alone; not cut on the bases |
+| H was six houses, a to f, between an eight-metre street and lanes | A | documented | Tajvidi pp. 141-144 (read) | - | street's brick paving, pipes and guard room's sill (37 cm up) not checked in ours |
+| H's halls had flat timber roofs | A | documented by the charcoal | Tajvidi pp. 150 f. (read) | - | - |
+| H's porticoes, narrow rooms and lanes had vaults | A | inferred by the excavator | Tajvidi pp. 141, 150-152 (read) | - | ours flat; lanes open |
+| Two halls of H stood on bell bases with leaves, one with a lotus chain, with eight niches | A | documented | Tajvidi pp. 164-170, figs 112, 116-119 (read) | - | 72 cm and 26 leaves: measured by us from a photo |
+| f 4 had a low square platform marked by fire | A | documented; its rite a guess | Tajvidi p. 172 (read) | - | - |
+| House f had a bath of 2.25 x 1.75 m | A | documented | Tajvidi pp. 173-176, figs 120-127 (read) | - | direction ours; its vessels missing |
+| The walls were plastered green | A | documented | Tajvidi pp. 164 f. (read); state report of 2023, by an earlier reading | portico e 3 had white gypsum plaster, preserved to about 25 cm over the floor (p. 164): how high it went is not known | e 3 should be white, not green; no band of 25 cm |
+| Heights of 4.6 to 6.6 m | A | guess | none | stairs in B, a 6 and f 18 lead up; Tajvidi p. 155 n. 6 leaves an upper storey open | no stair to a roof seen in our code for H |
+| The quarter was built by Xerxes on one plan | A | an opinion | Tajvidi p. 170 (read) | B's hall 26 re-used a tablet of Xerxes (pp. 108-110); A early Darius after the dig of 2018; "not fixed with certainty" (Gondet 294871) | give both |
+| The ground went down in steps held by walls | A | documented | Gondet 294868 (read); Tajvidi pp. 72-82, by an earlier reading | C's floors 10 cm above A's (Gondet, after OIP 68 fig. 14) | step heights 0.8 and 1.7 m: guess; C perhaps too low |
+| C had a columned hall with three porticoes; a stone block in its axis | A | documented | Gondet 294870 (read); Tajvidi pp. 127-130, by an earlier reading | statue or fire: opinions; OIP 68 doubts a fire temple | - |
+| C and H stand as low walls, capped and plastered; C keeps fluted bell bases | T | documented by picture | news pictures of 2024 and undated (SOURCES.md, rows of 28 Dec; seen) | - | - |
+| B, D and G are low melted ridges under scrub | T | documented by picture, by an earlier reading (newsletter 19, not opened by us) | the 2024 picture does not show them | - | - |
+| Life in the lanes and yards | A | guess | finds only: jars, mortar, scoops, flask, coins (Tajvidi, read) | - | nearly nothing shown |
 
 ### The southern quarter today (25 December 2026)
 | Thing | Fact | Grade, from | Ours |
@@ -967,7 +1117,7 @@ Tajvidi 1976, plan fig. 22 (p. 64), walls fig. 25 (p. 68). The printed plan was 
 | Grove, store yard, single trees | a row of dark evergreens at z 505 to 540, a concrete yard with a white-roofed shed and stacks of white panels | M: satellite | heights, kinds (pine), the shed's walls |
 | Porticoes of building A as built | the floors lay above the ground outside | follows from the levels (pp. 72-82) | the low steps down |
 
-Added on 28 Dec 2026 (pictures of 2024 and undated): walls are low, smooth buff plaster with a thin projecting course and a rounded pebbly top, plans clear to read, not melted ridges; a row of stepped merlons stands on a long plastered bench; thorn and grass between. M.
+Added on 28 Dec 2026 (pictures of 2024 and undated): walls are low, smooth buff plaster with a thin projecting course and a rounded pebbly top, plans clear to read; a row of stepped merlons stands on the court's stone slabs; thorn and grass between. M. **Corrected the same day:** these are A, C and H only; B, D and G lie outside those pictures, and nothing seen speaks against the melted ridges built there.
 Also (three pictures on Livius, no date): grass and bushes stand in the rooms; one stair of a few broad stone steps; in a columned hall fluted, bell-like bases on slabs flush with the ground. A lone stone door frame stands on the bare plain behind a fence, place not told: to be found.
 
 ### More from the library
