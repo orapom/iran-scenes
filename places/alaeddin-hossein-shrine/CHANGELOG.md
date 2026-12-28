@@ -2,6 +2,13 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-28: the About page, fourth step: side iwans and porticos, the mirrored halls on piers, the great hall, the north hall
+- **Changed** (text only, nothing in the scene): four new parts with sizes, texts, what is inferred (among it why the halls lie where they lie), guessed and missing. Seven entries left the old lists.
+- **Mended:** the third step said that the permission to enter hangs in the two small frames beside the gilt door; it hangs large on the porch's back wall, right of the iwan, and in the west iwan.
+- **Checked:** the citations by machine (no fault in the new parts); the pictures cited were opened again. No second reader yet.
+- **Sources:** none new, not searched; twenty-five of the listed pictures were looked at again.
+- **Left:** mosque, seminary, court, long walls, museum and library, streets, and the citations of what is left in the three lists.
+
 ## 2026-12-28: the About page, third step: the south front with the great iwan, the front porch and the galleries over it
 - **Changed** (text only, nothing in the scene): two new parts, the front with the great iwan and the porch with the upper galleries: what stands, built from what, sizes with how sure they are, every text of the front with what is drawn after the original and what is ours, what is inferred, guessed, missing or known to be wrong. Four entries left the old list of what is known.
 - **Checked:** the citations by machine (no fault in the new parts); the pictures cited for the look of these parts were opened again. No second reader yet.
