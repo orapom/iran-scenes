@@ -2,6 +2,12 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-28: the About page, third step: the south front with the great iwan, the front porch and the galleries over it
+- **Changed** (text only, nothing in the scene): two new parts, the front with the great iwan and the porch with the upper galleries: what stands, built from what, sizes with how sure they are, every text of the front with what is drawn after the original and what is ours, what is inferred, guessed, missing or known to be wrong. Four entries left the old list of what is known.
+- **Checked:** the citations by machine (no fault in the new parts); the pictures cited for the look of these parts were opened again. No second reader yet.
+- **Sources:** none new, not searched; sixteen of the listed pictures were looked at again.
+- **Left:** halls, porticos, mosque, seminary, court, long walls, museum and library, streets, and the citations of the three lists.
+
 ## 2026-12-28: the About page, second step: the tomb chamber and the zarih
 - **Changed** (text only, nothing in the scene): two new parts, the tomb chamber with its four arms and the two spaces beside the zarih, and the zarih itself: what stands, built from what, sizes with how sure they are, colours, every text and which stretches are ours, what is inferred, guessed and missing. Their sentences left the old lists of known, assumed and missing.
 - **Said openly:** the arms are 4.0 m wide in the scene and 4.5 m on the all-round picture; the dome's mirror work and the floor north of the zarih are simpler than the real ones; the inside of the zarih is not built; its gold is too yellow and clean.
