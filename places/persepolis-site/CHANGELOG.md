@@ -12,6 +12,8 @@ build logs.
 - **Sources, second join:** 32 new rows, each opened again; what could not be opened waits unchecked.
 - **Third join, same day:** building A and the sunk court (which bases and merlons stand today), the stone pool, the mountain fort (its foot, slits, steps, towers), the northern bastion (the walled-up room of the clay tablets), the houses of the southern quarter; a table of claims for each. One line of the first join was wrong and is corrected (only A, C and H have capped walls).
 - **Sources, third join:** 12 new rows, each opened again; four new closed doors.
+- **Fourth join, same day:** the drains (no even fall, three kinds of wall, the Treasury's own second mouth, rain pipes in the walls) and the plain (plots of 50 to 70 m with lanes between double ditches, what the trenches met, Bagh-e Firuzi); a table of claims for each.
+- **Sources, fourth join:** 12 new rows, each opened again, and one more on a paper already listed; three new closed doors.
 - **Review:** none, no scene code touched. **Left:** the finds not checked yet, the searchers of the other single parts.
 
 ## 2026-12-28: smooth from high above, and a higher ceiling (300 m)
