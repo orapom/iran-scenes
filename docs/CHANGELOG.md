@@ -4,6 +4,14 @@ Everything that is not one scene's own: libraries (`src/lib/`), engine, explore 
 Form: `places/_template/CHANGELOG.md`, with a line **Touches** (which scenes or pages). Rule: CLAUDE.md, "The change log says why, in detail". Check: `node tools/check-changelog.mjs shared --range origin/main..HEAD`.
 The log begins on 28 Dec 2026. The entries before that day's 13:00 were written afterwards from the workers' own notes and the commits; where a reason or a figure was not noted, it is not given. Older shared work: `git log -- src/lib src/pages src/explore.js src/engine.js tools`.
 
+## 2026-12-29 03:20: the shrine of Sayyid Ala al-Din Husayn's ready-made sheets made again (`src/cooked/checked.json`)
+- **Why:** ad40a756 brought new tile sheets for the long walls, so phones had gone back to drawing every sheet of the scene themselves.
+- **Changed:** `src/cooked/checked.json`: the scene's mark, code 9e0ca085ae99 → 6f3c7c76faac, file rest-586aa85d24 → rest-0e3bc9e6ac; the sheets are on the branch `cooked`.
+- **Tried and dropped:** nothing else tried.
+- **Touches:** this one scene on phones.
+- **Checked:** two phone views by day from the new sheets (opening, west lane), both ready in under 4 s on the Mac (8 s when drawn there). Not measured on a real phone.
+- **Left:** nothing until a drawn sheet of the scene changes again.
+
 ## 2026-12-29 02:55: the shrine of Sayyid Ala al-Din Husayn's ready-made sheets after the west long wall (`src/cooked/checked.json`)
 - **Why:** 6c7d55aa drew the long walls' pilasters and lozenge fields anew, so phones had gone back to drawing every sheet of the scene themselves.
 - **Changed:** `src/cooked/checked.json`: the scene's mark, code 9fc0b3136a83 → 9e0ca085ae99, file rest-439b9977de → rest-586aa85d24; the sheets are on the branch `cooked`.
