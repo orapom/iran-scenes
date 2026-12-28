@@ -2,6 +2,12 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-28: the About page as an exact text, first step: history, method, dome, minarets, clock tower, the square's paving
+- **Changed** (text only, nothing in the scene): what the place is and its history, how it was measured, the state shown, four parts and seven disputes between sources now carry a citation and a mark (documented, measured by us, inferred, guess) at each claim, with one numbered list of references below. The lists of what is known, assumed and missing are still the old ones and wait for theirs (`cited: false`).
+- **Checked:** a reader who did not write it followed 75 of 99 claims; its 23 findings were worked in, and each was then followed to its source once more by a second writer. On that way three more faults were mended: the clock tower is faced with stone slabs, not render (a near photo of February 2026 shows the joints); the city's guide places the band of sura 76 inside round the drum, but says nothing of its lying below the mirror work; the film about the dome does not speak of its metal frame.
+- **Sources:** none new; nine texts already listed were opened again on 28 Dec 2026 (two encyclopaedias, two news agencies, the city's guide in the web archive, two articles, Buckingham, the captions of the short film) and some twenty of the pictures cited. Not searched for new ones.
+- **Left:** the parts not yet described (zarih, tomb, iwan and porch, halls, mosque, seminary, court, long walls, museum and library, streets), and the citations of the three lists.
+
 ## 2026-12-28: pass 29, fifth step: the dome's glazes, the ledge and the cornice under the bulb
 - **Changed:** the dome's turquoise, mustard and dark bricks have the tones measured on court2007, duller low on the bulb; the band low on the bulb has its long lozenges with arms, whole-brick steps of white and dark round them and mustard points at both edges; under it the ledge with a thick turquoise roll, twisted cord, chequer and yellow cord; the cornice is built as it is there: yellow and dark panels below, folded facets with plaster kites above (c2015-dome).
 - **Checked:** one bare judge, not told which was new: from the court 6.5/7 against 6/6 live, near 6.5/7 against 6/5.5. After it the cornice, the band's steps and the lower cord were built anew for the three faults it named; that last state was looked at by us beside the photo, not judged again. The sheets phones get ready made cooked anew.
