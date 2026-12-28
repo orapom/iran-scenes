@@ -16,7 +16,8 @@
     for (const C of [CanvasRenderingContext2D, OffscreenCanvasRenderingContext2D]) for (const k of Object.getOwnPropertyNames(C.prototype)) { const d = Object.getOwnPropertyDescriptor(C.prototype, k); if (typeof d.value !== 'function') continue; C.prototype[k] = function (...a) { if (!last) mark(null); const r = d.value.apply(this, a); mark(this.canvas); return r; }; }
     const b = globalThis.__born; globalThis.__born = (o, kind) => { b(o, kind); if (kind === 'Texture') { births.set(o, ++beat); const w = last; queueMicrotask(() => { const i = o.image; if (i?.data && w && !took.has(i)) took.set(i, gap.get(o) || 0); }); gap.set(o, last ? performance.now() - last : 0); } mark(null); }; }
   const gap = new WeakMap(), g = WebGL2RenderingContext.prototype;
-  for (const k of ['readPixels', 'getBufferSubData', 'finish']) { const was = g[k]; g[k] = function (...a) { if (late && !(k === 'readPixels' && typeof a[6] === 'number')) { const w = new Error().stack; reads.set(w, (reads.get(w) || 0) + 1); } return was.apply(this, a); }; }   // (into a buffer of the card: nobody waits)
+  const trial = (a) => a[2] === 1 && a[3] === 1 && a[4] === 0x8D99 && a[5] === 0x1405;   // one point of whole numbers: the card's one-time trial (speed() in src/fit/astc.js), not the scene's weight; its moment is chance
+  for (const k of ['readPixels', 'getBufferSubData', 'finish']) { const was = g[k]; g[k] = function (...a) { if (late && !(k === 'readPixels' && (typeof a[6] === 'number' || trial(a)))) { const w = new Error().stack; reads.set(w, (reads.get(w) || 0) + 1); } return was.apply(this, a); }; }   // (into a buffer of the card: nobody waits)
   const G = window.__guard = { reads, watch(on) { late = on; if (on) reads.clear(); }, drawn: null };
   // every draw call of the scene with the shape and the surface it belongs to; `scene` null: into the shadow map
   G.hook = (view) => {

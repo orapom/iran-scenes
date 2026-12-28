@@ -4,6 +4,14 @@ Everything that is not one scene's own: libraries (`src/lib/`), engine, explore 
 Form: `places/_template/CHANGELOG.md`, with a line **Touches** (which scenes or pages). Rule: CLAUDE.md, "The change log says why, in detail". Check: `node tools/check-changelog.mjs shared --range origin/main..HEAD`.
 The log begins on 28 Dec 2026. The entries before that day's 13:00 were written afterwards from the workers' own notes and the commits; where a reason or a figure was not noted, it is not given. Older shared work: `git log -- src/lib src/pages src/explore.js src/engine.js tools`.
 
+## 2026-12-29 01:05: the guard no longer counts the card's one-time trial as the scene's readings (`tools/guard/page.js`)
+- **Why:** a sound publish of the shrine of Sayyid Ala al-Din Husayn was refused twice (29 Dec, 00:36: "readings from the card while walking 1 -> 3"). The three readings of `speed()` in `src/fit/astc.js`, made once on every card to learn its pace, wait until no shader is being made, so by chance they fall before or into the guard's walk. Left out by what they ask for (one point of whole numbers, which nothing else in `src/` reads) rather than by a mark in `astc.js`: so the site's own code, and the ready-made sheets that depend on it, stay as they are.
+- **Changed:** `tools/guard/page.js`: a `readPixels` of 1 x 1 in RGBA_INTEGER / UNSIGNED_INT is not counted; every other reading still is.
+- **Tried and dropped:** letting the guard wait for the trial before it walks: longer for every publish, and a scene without sheets never makes the trial.
+- **Touches:** the publish step of every scene; nothing on the site.
+- **Checked:** in a browser with the guard's page code: three trial readings count 0, an ordinary one-point reading counts 1; the guard once through on Nasir al-Mulk (45 s, no fault).
+- **Left:** the refusal itself was not made to happen again; it depends on chance.
+
 ## 2026-12-29 00:22: the shrine of Sayyid Ala al-Din Husayn's ready-made sheets marked good again (`src/cooked/checked.json`)
 - **Why:** since the west face's band of 28 Dec (2b7eb2db) the code drew some sheets otherwise than the ready-made ones, so phones drew all of them themselves; two more steps tonight (side faces, flag) changed sheets again. They were made once after both, not three times.
 - **Changed:** `src/cooked/checked.json`: the scene's mark, code 66991511d2c0 → cb4e0ef6da6b, file rest-a4fff57e39 → rest-c1a4e06997; the sheets themselves are on the branch `cooked`.
