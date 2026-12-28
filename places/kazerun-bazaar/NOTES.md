@@ -334,3 +334,18 @@ A = said by a source, B = seen on a photo, D = inferred.
 - D: shares in the crowd and all colours. The Pahlavi hat came in August 1927: none here.
 - Today, B: about half to three quarters of the women in the bazaar in black chadors; men over 35 in tucked shirts and pleated trousers, young men in T-shirts. No tribal felt hats and no maleki on passers-by.
 - Craftsmen, A/B: about 1927 the maleki master sat beside the shop door on a wooden stool with a cushion, a low table before him, helpers facing him; sole makers in a row on floor cushions behind sunk blocks. The last working maker in Kazerun's bazaar died in April 2024: the shops of today only sell. Porters: bent 45 degrees with the load on the back (Shiraz, 1925) or on the head (Bushehr, 1925).
+
+## Claims and grades: Shah Hamzeh quarter
+For the About page. Grades: documented (a text says so), seen (on a picture), measured (by us from pictures), inferred.
+| Part | State | Claim | Grade | Source |
+|---|---|---|---|---|
+| Old shrine | 1920s | white arched front, pointed egg-shaped dome with rows of holes, two round minarets with wooden lanterns | seen, 1950s; that it was so in the 1920s is inferred | `hamzeh-1` |
+| Old shrine | 1920s | inside: passage, room, grave, niches | inferred; three searches found no picture | - |
+| Old shrine | 1920s | exact place and the way the front looks | inferred | Shah Hamzeh court, above |
+| Court | 1920s | paved with gravestones, platforms, corridor opposite the sanctuary | documented; size and plan inferred | Kazeruniyeh vol. 3 (above) |
+| Prayer hall | today | low eight-sided tomb room with tiled dome in the hall | seen; eight sides likely, not counted | `tomb-2024-*` |
+| Prayer hall | today | the tomb is Shah Hamzeh's | inferred: no plaque with the name seen | searches of 28 Dec 2026 |
+| Lane | today | ceiling of round poles with matting, gable on trusses above | seen | `irib-1728482-t5`, `irib-2017-07b` |
+| Lane | 1920s | vaulted | inferred from "early Qajar" (heritage officer, about 2011) and the standing vault | search report, films |
+| Maleki shop | today | case, planks, tags, scissors, bench, shoe | seen, 2009, Kazerun; that such shops line this lane is ours | `maleki-2009-*` |
+| Maleki maker | 1920s | tools, steps, blue rag sole | documented by the makers' memories (about 1930-60); for 1927 inferred | Maleki makers, above |

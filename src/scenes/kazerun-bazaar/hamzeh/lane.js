@@ -1,4 +1,4 @@
-// What is the Shah Hamzeh lane's own: over its middle part a flat ceiling of close-set peeled poles under matting, on walls raised to 5.7 m with a row of
+// What is the Shah Hamzeh lane's own: over its middle part a flat ceiling of close-set peeled round poles under matting, with a low gable on timber trusses over it, on walls raised to 5.7 m with a row of
 // oblong openings below it (irib-2017-07b); in its last part a long blank grey plaster wall, a rusty post let into its corner (irib-2022); the paving of
 // 2022, cream sawn stone in courses across the lane with one strip along it (chtn-2022-12); and the light that falls through the vaults' round holes.
 import { Group, Mesh, BufferGeometry, Float32BufferAttribute, ShaderMaterial, AdditiveBlending, DoubleSide } from 'three';
@@ -15,7 +15,7 @@ export const POLES = 5.7;
 const at3 = (q) => (s, t, y) => { const a = q.at(Math.min(q.len, Math.max(0, s)), t); return [a[0], y, a[1]]; };
 export function poleLane(B, lane, { r = rng(9) } = {}) {
   const q = lane.path, L = q.len, hw = lane.w / 2, P = at3(q), w = B.of('wood'), W = B.of('limed'), Y = POLES - 0.08;
-  for (let s = 0.06; s < L; s += 0.125 + r() * 0.03) { const y = Y + (r() - 0.5) * 0.035, c = 0.82 + r() * 0.5, k = 0.085 + r() * 0.035; w.bar(P(s, -hw - 0.22, y), P(s + (r() - 0.5) * 0.09, hw + 0.22, y + (r() - 0.5) * 0.04), k, { col: [1.3 * c, 1.5 * c, 1.62 * c], sky: 0.52, lamp: 0.34 }); }
+  for (let s = 0.06; s < L; s += 0.125 + r() * 0.03) { const y = Y + (r() - 0.5) * 0.035, c = 0.82 + r() * 0.5, k = 0.085 + r() * 0.035; const b = B.of('paint'), y1 = y + (r() - 0.5) * 0.04, ds = (r() - 0.5) * 0.09, R = k / 2, tone = r() < 0.12 ? 0.7 : 1; for (let j = 0; j < 4; j++) { const f = Math.PI * j / 4, g = Math.PI * (j + 1) / 4, a = [Math.cos(f) * R, -Math.sin(f) * R], e = [Math.cos(g) * R, -Math.sin(g) * R], v = c * tone * [0.62, 1, 1, 0.62][j]; b.quad(P(s + a[0], -hw - 0.22, y + a[1]), P(s + ds + a[0], hw + 0.22, y1 + a[1]), P(s + ds + e[0], hw + 0.22, y1 + e[1]), P(s + e[0], -hw - 0.22, y + e[1]), { col: [0.6 * v, 0.47 * v, 0.31 * v], sky: 0.52, lamp: 0.34 }); } }
   B.of('mat').sheet(Math.ceil(L), 2, (u, v) => ({ p: P(u * L, (v * 2 - 1) * (hw + 0.25), Y + 0.075), uv: [u * L, v * 4], sky: 0.42, lamp: 0.25 }), { col: [0.95, 0.92, 0.8], flip: true }); B.of('mat').sheet(Math.ceil(L), 2, (u, v) => ({ p: P(u * L, (v * 2 - 1) * (hw + 0.55), Y + 0.13), uv: [u * L, v * 4], sky: 1, lamp: 0 }), { col: [0.86, 0.8, 0.68], flip: false });
   for (const e of [-1, 1]) {
     const put = (m, s0, s1, y0, y1, d, o) => { const T = e * (hw - d), k = [P(s0, T, y0), P(s1, T, y0), P(s1, T, y1), P(s0, T, y1)], uv = o.uv || [[s0, y0], [s1, y0], [s1, y1], [s0, y1]]; if (e < 0) { k.reverse(); uv.reverse(); } B.of(m).quad(...k, { ...o, uv }); };
@@ -25,6 +25,9 @@ export function poleLane(B, lane, { r = rng(9) } = {}) {
     }
     put('paint', 0, L, 3.0, 3.03, 0.02, { col: [0.05, 0.05, 0.05], sky: 0.3, lamp: 0.3 });
   }
+  // the second layer: sawn boards on the poles, and on them low timber trusses under pale sheet (film of 22 July 2017); seen from the roofs only
+  { const E = Y + 0.22, H = hw * 0.62 + 0.25, T = hw + 0.75, n = Math.round(L / 3); for (const e of [-1, 1]) { const k = [P(-0.1, e * T, E), P(L, e * T, E), P(L, 0, E + H), P(-0.1, 0, E + H)], uv = [[0, 0], [L, 0], [L, T], [0, T]]; if (e < 0) { k.reverse(); uv.reverse(); } B.of('metal').quad(...k, { col: [0.56, 0.56, 0.5], sky: 1, lamp: 0, uv }); }
+    for (let i = 0; i <= n; i++) { const s = Math.min(L - 0.05, Math.max(0.05, i * L / n)), o = { col: [0.95, 0.8, 0.6], sky: 0.8 }; w.bar(P(s, -hw - 0.5, E), P(s, hw + 0.5, E), 0.1, o); w.bar(P(s, 0, E), P(s, 0, E + H - 0.06), 0.1, o); for (const e of [-1, 1]) { w.bar(P(s, e * (hw + 0.6), E), P(s, 0, E + H - 0.07), 0.1, o); w.bar(P(s, 0, E + 0.05), P(s, e * hw * 0.5, E + H * 0.48), 0.08, o); } } }
   const g = B.of('glow'); for (let s = 2.5; s < L; s += 5.5) { const c = P(s, 0.15, 0); w.bar([c[0], 4.3, c[2]], [c[0], Y, c[2]], 0.012, { col: [0.03, 0.03, 0.03], sky: 0.3 }); g.lathe(c[0], 4.16, c[2], [[0.005, 0], [0.04, 0.04], [0.045, 0.08], [0.02, 0.14]], 8, { col: [1, 1, 1] }); } void W;
 }
 // the blank wall of the last part, on the prayer hall's side: rough grey render to the eaves, stained low down, a rusty steel post at each end

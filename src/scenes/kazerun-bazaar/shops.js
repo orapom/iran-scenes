@@ -16,7 +16,7 @@ export const meta = {
   id: 'kazerun-bazaar/shop', name: { fa: 'مغازهٔ راسته', en: 'Shop of a lane' }, kind: 'building-part', place: 'kazerun-bazaar', made: 'code',
   size: { w: 3, d: 4.4, h: 4.5 }, sources: ['places/kazerun-bazaar/NOTES.md#vaulted-lanes', 'places/kazerun-bazaar/NOTES.md#sheds'], budget: { tris: 300 },
 };
-const SHUT = ['#c9ccc6', '#8f9b9f', '#b9b7a6', '#7f8d92', '#d8d6cc', '#a9b3ab'].map(hex), SIGN = ['#1f4e8c', '#b3282d', '#e9b52c', '#f0eee6', '#1d7a4a', '#2a2a2e'].map(hex), PLAS = ['#f3efe4', '#e8e2d2', '#dcd6c6', '#efe9dc', '#cfd8d6'].map(hex), SOIL = ['#ddd2c8', '#d2c5ba', '#dccbc3', '#e4dbd0', '#c6b9b0'].map(hex);
+const SHUT = ['#c9ccc6', '#8f9b9f', '#b9b7a6', '#7f8d92', '#d8d6cc', '#a9b3ab'].map(hex), SIGN = ['#1f4e8c', '#b3282d', '#e9b52c', '#f0eee6', '#1d7a4a', '#2a2a2e'].map(hex), PLAS = ['#f3efe4', '#e8e2d2', '#dcd6c6', '#efe9dc', '#cfd8d6'].map(hex), SOIL = ['#dad6c9', '#cdc8b9', '#d6cfbf', '#e2ddd0', '#bfbbae'].map(hex);
 
 // the inside of today's shops, no two neighbours alike (ava-1, com-kazerunhistoricalbazaar: whitewash, white boards, veneer; the tints are free)
 const ROOMS = [{ col: '#ece6d8', kind: 'plain', line: 1, dim: 1 }, { col: '#b9cdbd', kind: 'dado', line: 0.62, dim: 0.92 }, { col: '#e9ebea', kind: 'slat', line: 0.55, dim: 1.12 }, { col: '#b08a5c', kind: 'panel', line: 0.45, dim: 0.95 }, { col: '#e3e6e4', kind: 'tile', line: 0.7, dim: 1.05 }, { col: '#c4d3dc', kind: 'dado', line: 0.55, dim: 0.85 }, { col: '#cbb795', kind: 'plain', line: 1, dim: 0.68 }];

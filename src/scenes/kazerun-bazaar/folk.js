@@ -10,6 +10,7 @@ import { mouth } from './square.js';
 import { stalls, pavement, mouths } from './bazaar-front.js';
 import { streetPosts } from './square-street.js';
 import { marketStalls } from './market.js';
+import { worshippers } from './mosalla/folk.js';
 import { hzWorld, HZ } from './hamzeh/shrine.js';
 import { Group } from 'three';
 import { Bufs } from './geo.js';
@@ -83,6 +84,7 @@ export function* folk(ctx, shops, old, camera) {
   }
   if (!old) { still.push(...berlianFolk()); for (const q of berlianWays()) for (let i = 0; i < 5; i++) { const s = 1.5 + i * (q.len - 3) / 5 + r(), dir = i % 2 ? 1 : -1, t = dir * 0.45, p = q.at(s, t), d = q.dir(s); walk.push({ x: p[0], y: 0.02, z: p[1], rot: Math.atan2(d[0] * dir, d[1] * dir), pose: 'walk', outfit: pickMix(r, mix) }); W.push({ q, t, dir }); } }   // in the halls of Berlian
   if (old) for (const [u, v, t, pose, outfit] of [[0.6, -1.9, 3.1, 'worship', 'robe'], [-0.5, -5.2, 1.57, 'sitCross', 'farsTurban'], [2.9, -7.0, -0.6, 'stand', 'chador'], [2.2, -1.5, 3.3, 'stand', 'chador'], [-2, 6.5, 0.4, 'talk', 'robe'], [-2.5, 7.3, 2.6, 'talk', 'robe'], [6, 9, -1.2, 'walk', 'chador'], [9.2, 5, 2.4, 'sitCross', 'farsPeasant'], [-7.5, 11, 0.8, 'stand', 'farsTribeswoman'], [-6.8, 11.2, -0.6, 'stand', 'farsGirl']]) { const p = hzWorld(u, v); still.push({ x: p[0], y: 0.02, z: p[1], rot: HZ.yaw + t, pose, outfit, ...(v < -1 ? { indoors: 0.3 } : {}) }); }
+  if (!old) still.push(...worshippers());
   if (old) still.push(...bathers(), ...travellers(), ...clerks());
   if (!old) still.forEach((p, i) => { if (p.pose === 'stand' && !p.body && p.outfit !== 'chador' && p.outfit !== 'boy' && i % 5 < 2) p.pose = 'holdBag'; });
   if (old) {   // the dress of Kazerun about 1919 to 1927 (lib/people/fars.js): felt caps, robes and sashes, the odd khan, soldier, tribeswoman; no two alike

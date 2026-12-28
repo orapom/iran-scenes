@@ -41,6 +41,9 @@ function niche(B, x, y, w, h) { const o = { col: [0.2, 0.155, 0.105], sky: 0.14,
 
 export function stock(B, r, old, v = 0) {
   const e = v % 2 ? 1 : -1, sh = { col: WOOD, step: 0.17, depth: 0.32 }; floor(B, r, e); stool(B, 0.74 * e, -0.72); bench(B, r, 0.3 * e, -0.42, e); for (let i = 0; i < 3 + (v % 3); i++) last(B, -0.2 * e + i * 0.11, F, -1.5 - (i % 2) * 0.1, 0.3 + i * 0.5);
+  maleki(B, 0.47 * e, 0.735, -0.5, 0.5 * e, { ...coat(r), over: v % 3 === 1, bare: true, pitch: 0.15 });   // the shoe in his hands
+  for (let i = 0; i < 34; i++) box(B, 'cloth', (r() - 0.5) * 1.7, F + 0.008 + r() * 0.004, -0.3 - r() * 1.9, 0.015 + r() * 0.05, 0.004, 0.04 + r() * 0.13, i % 3 ? [0.62, 0.57, 0.46].map((c) => c * (0.6 + r() * 0.5)) : HIDE[i % 2], r() * 3);   // strips of rag and scraps of hide
+  for (let i = 0; i < 12; i++) maleki(B, -0.72 * e + (r() - 0.5) * 0.4, F + Math.floor(i / 5) * 0.055, -1 + (r() - 0.5) * 0.4, r() * 6.28, { ...coat(r), over: r() < 0.4, flat: 0.6 });   // a heap waiting for heels
   if (v === 0) { rail(B, r, -0.06, 2.3, [-1, -0.62, -0.2, 0.24, 0.66, 1.02], () => 2 + Math.floor(r() * 3)); shelves(B, -e, 4, (x, y, z, w, yaw) => stack(B, r, x, y, z, yaw, 1 + Math.floor(r() * 3)), { ...sh, y0: 0.62, dy: 0.44, from: -1.3 }); soles(B, r, 0.5 * e, -2.4, 3, 9); uppers(B, 0.62 * e, -3); }
   if (v === 1) { shelves(B, 0, 5, (x, y, z, w, yaw) => stack(B, r, x, y, z, yaw, 2 + Math.floor(r() * 2)), { ...sh, y0: 0.6, dy: 0.4 }); for (const z of [-1.5, -2.1, -2.7, -3.3]) for (const s of [-1, 1]) string(B, r, s * 1.08, z, 2.25, 4 + Math.floor(r() * 3), s * 1.4); uppers(B, -0.6 * e, -2.9); }
   if (v === 2) { rail(B, r, -1.7, 2.35, [-0.9, -0.5, 0, 0.45, 0.92], () => 3 + Math.floor(r() * 2)); soles(B, r, -0.95, -3.1, 7, 14); uppers(B, 0.55 * e, -2.2); uppers(B, 0.7 * e, -2.75); for (let i = 0; i < 6; i++) pair(B, -0.8 * e + (i % 2) * 0.16, F + 0.012, -1.7 - i * 0.19, e * 1.5 + (r() - 0.5) * 0.4, coat(r)); }

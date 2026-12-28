@@ -2,6 +2,16 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-28: forty-eighth pass, the maleki shop of 2009, the lane's roof, people in the prayer hall
+- **Rebuilt (today):** the Kazerun maleki shop after eight photos of 2009: grey plaster, a case of six boxes stuffed with pairs, planks on blue-green brackets with paper tags, black scissors and coils of cord on nails, dark bench with soles, leather, whetstone and pestle, a low plank with shoes still on the wedge, a shoe in the maker's hands. A shoe of its own: low, ribbed, blunt toe, red-brown leather sole.
+- **Shah Hamzeh lane (today):** the ceiling is of round peeled poles, no longer flat boards; a low gable on timber trusses lies over it (film of 2017); the plaster lost its pink tint.
+- **Prayer hall (today):** men sitting towards the qibla wall, two small rings talking, women by the rail; how many come on a weekday is ours.
+- **Maleki makers (1920s):** a shoe in each master's hands, strips of rag and scraps of hide on the floor, a heap waiting for heels (from the makers' own account, NOTES.md; the arrangement is ours).
+- **Sources:** none new since the entry below; built from its rows (`maleki-2009-*`, `irib-1728482-t5`).
+- **Frame time:** not measured cleanly: the computer was loaded (load 43). Side by side with the live version under the same load: lane at least 7.3 ms against 5.8, shop 7.2 against 7.1; triangles and draw calls about equal. To be measured again on a quiet machine.
+- **Reviewed by:** not yet by an independent reviewer; findings 2, 3 and 5 of `reviews/2026-12-28-opus.md` were the work list.
+- **Left:** inside of the old shrine (inferred), heads, caps and veils of the 1927 people, bands of hall and tomb (texts read, to be checked), the 1927 lane's vault bays all alike, the town from above.
+
 ## 2026-12-28: films, archived news and the prayer hall, two more searches
 - **Changed:** nothing in the scene yet.
 - **Sources:** 8 new rows (seven photos of a maleki maker in his shop in Kazerun, 2009; one film frame of the lane, 2017), looked at; 2 reports with 24 addresses, their other pictures seen by the search workers only.
