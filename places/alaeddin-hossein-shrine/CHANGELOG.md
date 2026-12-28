@@ -2,6 +2,13 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-28: the About page, fifth step: the mosque, the Mahmudiyya seminary, library, museum and observatory
+- **Changed** (text only, nothing in the scene): three new parts, with what the captions of the short film about the shrine say word by word (the seminary's founder and year, the number of books and manuscripts, the year of the museum and the observatory), sizes, texts, what is inferred, guessed and missing. Three entries left the old lists.
+- **Said openly:** the film puts the museum on the upper floor, the scene 1.9 m above the court; not settled.
+- **Checked:** the citations by machine (no fault in the new parts); the pictures cited were opened again, four captions read enlarged. No second reader yet.
+- **Sources:** none new, not searched; twenty of the listed pictures were looked at again.
+- **Left:** court, square, tent and coolers, long walls, streets, and the citations of what is left in the three lists.
+
 ## 2026-12-28: the About page, fourth step: side iwans and porticos, the mirrored halls on piers, the great hall, the north hall
 - **Changed** (text only, nothing in the scene): four new parts with sizes, texts, what is inferred (among it why the halls lie where they lie), guessed and missing. Seven entries left the old lists.
 - **Mended:** the third step said that the permission to enter hangs in the two small frames beside the gilt door; it hangs large on the porch's back wall, right of the iwan, and in the west iwan.
