@@ -45,7 +45,7 @@ export class Buf {
     let dx = b[0] - a[0], dy = b[1] - a[1], dz = b[2] - a[2]; const L = Math.hypot(dx, dy, dz) || 1; dx /= L; dy /= L; dz /= L;
     let sx = dz, sy = 0, sz = -dx; let l = Math.hypot(sx, sz); if (l < 0.01) { sx = 1; sz = 0; l = 1; } sx /= l; sz /= l;
     const ux = dy * sz - dz * sy, uy = dz * sx - dx * sz, uz = dx * sy - dy * sx, h = t / 2, C = (q, i, j) => [q[0] + sx * h * i + ux * h * j, q[1] + sy * h * i + uy * h * j, q[2] + sz * h * i + uz * h * j];
-    for (const [i, j, k, m] of [[-1, -1, 1, -1], [1, -1, 1, 1], [1, 1, -1, 1], [-1, 1, -1, -1]]) this.quad(C(a, k, m), C(a, i, j), C(b, i, j), C(b, k, m), o);
+    for (const [i, j, k, m] of [[-1, -1, 1, -1], [1, -1, 1, 1], [1, 1, -1, 1], [-1, 1, -1, -1]]) this.quad(C(a, i, j), C(a, k, m), C(b, k, m), C(b, i, j), o);   // faces outwards (until 28 Dec 2026 every bar was inside out)
   }
   // a turned shape: profile [[r, y], ...] from the bottom up
   lathe(x, y, z, prof, n, o = {}) {

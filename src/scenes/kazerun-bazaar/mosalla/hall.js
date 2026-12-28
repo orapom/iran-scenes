@@ -1,6 +1,6 @@
 // The inside of the Friday prayer hall: one vast room under a flat ceiling of small pale panels, a ribbon of high windows, a row of tall clad columns,
 // the tiled qibla wall with its balcony pulpit and mihrab, the brick walls with blue panels, the women's part behind flat arches (NOTES.md#prayer-hall).
-import { MZ, zNorth, zStreet } from './frame.js';
+import { MZ, zNorth, zHall } from './frame.js';
 import { PANEL } from './tiles.js';
 import { tomb } from './tomb.js';
 import { qibla } from './qibla.js';
@@ -8,10 +8,10 @@ import { arcade, flat } from '../arcade.js';
 import { fan } from '../prayer-kit.js';
 import { under } from '../soft.js';
 import { curve } from '../vault.js';
-export const meta = { id: 'kazerun-bazaar/mosalla-hall', name: { fa: 'تالار مصلای جمعه', en: 'Hall of the Friday prayer hall' }, kind: 'building-part', place: 'kazerun-bazaar', made: 'code', size: { w: 52, d: 48, h: 9 }, sources: ['places/kazerun-bazaar/NOTES.md#prayer-hall'], budget: { tris: 60000 } };
+export const meta = { id: 'kazerun-bazaar/mosalla-hall', name: { fa: 'تالار مصلای جمعه', en: 'Hall of the Friday prayer hall' }, kind: 'building-part', place: 'kazerun-bazaar', made: 'code', size: { w: 56, d: 49, h: 9 }, sources: ['places/kazerun-bazaar/NOTES.md#prayer-hall'], budget: { tris: 60000 } };
 const L = { sky: 0.3, lamp: 1 }, STONE = [0.66, 0.58, 0.46], CLAD = [0.42, 0.315, 0.215], JOINT = [0.8, 0.79, 0.74], BUFF = [1, 0.98, 0.95], WHITE = [0.86, 0.86, 0.83];
-export const X0 = MZ.x0 + 0.5, X1 = MZ.x1 - 0.5, zIn = (x) => zStreet(x) - MZ.porch - 0.4, zN = (x) => zNorth(x) + 0.5;
-export const COLS = [-17, -8, 1, 10].map((x) => [x, 1.2]);
+export const X0 = MZ.x0 + 0.5, X1 = MZ.x1 - 0.5, zIn = (x) => zHall(x) - 0.4, zN = (x) => zNorth(x) + 0.5;
+export const COLS = [-21.6, -12, -2.4, 7.2].map((x) => [x, 1.2]);
 export function hall(B) {
   const p = B.of('paint'), w = B.of('white'), T = B.of('terrazzo'), H = MZ.H, W0 = 7.65, br = B.of('mz-brick');
   // a wall seen from inside, a -> b left to right: q(u along, y, d into the room)
@@ -50,12 +50,12 @@ export function hall(B) {
   // ceiling: rows of small pale panels between dark joints, white pipes under it
   { const n = 36, m = 30, near = (x, z) => Math.exp(-Math.min(x - X0, zIn(x) - z, z - zN(x)) / 5); for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) { const a = X0 + (X1 - X0) * i / n, b = X0 + (X1 - X0) * (i + 1) / n, za = (x, t) => zN(x) + (zIn(x) - zN(x)) * t, t0 = j / m, t1 = (j + 1) / m, v = 0.95 + ((i * 7 + j * 5) % 5) * 0.012; B.of('mz-ceil').quad([a, H, za(a, t0)], [b, H, za(b, t0)], [b, H, za(b, t1)], [a, H, za(a, t1)], { lamp: 0.8 + 0.2 * near((a + b) / 2, za(a, (t0 + t1) / 2)), sky: 0.3 + 0.35 * near((a + b) / 2, za(a, (t0 + t1) / 2)), col: [v, 0.985 * v, 0.95 * v], uv: [[a / 2.4, za(a, t0) / 2.4], [b / 2.4, za(b, t0) / 2.4], [b / 2.4, za(b, t1) / 2.4], [a / 2.4, za(a, t1) / 2.4]] }); }
     for (let x = X0 + 3; x < MZ.women - 1; x += 4.8) for (let z = -21; z < 20; z += 4.8) { p.box(x, H - 0.02, z, 0.62, 0.02, 0.62, { ...L, col: [0.62, 0.58, 0.5], skip: 't' }); for (let i = 0; i < 6; i++) p.box(x - 0.24 + i * 0.096, H - 0.032, z, 0.05, 0.012, 0.54, { ...L, col: [0.03, 0.03, 0.03], skip: 't' }); }   // black louvres of the air ducts
-    for (const z of [-17, -8, 8, 16]) p.bar([X0, H - 0.55, z], [MZ.women, H - 0.55, z], 0.07, { ...L, col: WHITE }); for (const x of [-20, -4, 12]) p.bar([x, H - 0.62, zN(x)], [x, H - 0.62, zIn(x)], 0.07, { ...L, col: WHITE }); }
-  for (let i = 0; i < 5; i++) for (const z of [-20, -11, 6, 14]) { const x = -21 + i * 8.2; if (x > MZ.women - 1) continue; p.bar([x, H - 0.55, z], [x, 6.3, z], 0.015, { ...L, col: [0.1, 0.1, 0.1] }); B.of('tube').lathe(x, 5.98, z, [[0.004, 0], [0.09, 0.05], [0.1, 0.13], [0.05, 0.24], [0.04, 0.32]], 10, { col: [1, 0.97, 0.9] }); }
-  for (const x of [-14, 0]) for (const z of [-15, 10]) fan(B, x, H - 1.8, z);
+    for (const z of [-17, -8, 8, 16]) p.bar([X0, H - 0.55, z], [MZ.women, H - 0.55, z], 0.07, { ...L, col: WHITE }); for (const x of [-26, -16.8, -7.2, 2.4, 12]) p.bar([x, H - 0.62, zN(x)], [x, H - 0.62, zIn(x)], 0.07, { ...L, col: WHITE }); }
+  for (let i = 0; i < 5; i++) for (const z of [-20, -11, 6, 14]) { const x = -26.4 + i * 9.6; if (x > MZ.women - 1) continue; p.bar([x, H - 0.55, z], [x, 6.3, z], 0.015, { ...L, col: [0.1, 0.1, 0.1] }); B.of('tube').lathe(x, 5.98, z, [[0.004, 0], [0.09, 0.05], [0.1, 0.13], [0.05, 0.24], [0.04, 0.32]], 10, { col: [1, 0.97, 0.9] }); }
+  for (const x of [-16.8, -2.4]) for (const z of [-15, 10]) fan(B, x, H - 1.8, z);
   // floor: polished stone at the doors and among the women, beige carpets in rows across the qibla
   T.quad([X0, 0.03, zIn(X0)], [X1, 0.03, zIn(X1)], [X1, 0.03, zN(X1)], [X0, 0.03, zN(X0)], { ...L, col: [1.15, 1.05, 0.92] });
-  const glow = (X, Z) => { let s = 0; for (let i = 0; i < 5; i++) for (const q of [-20, -11, 6, 14]) s += Math.exp(-((X + 21 - i * 8.2) ** 2 + (Z - q) ** 2) / 11); return Math.min(1, 0.66 + 0.34 * s); };   // pools of light under the hanging lamps
+  const glow = (X, Z) => { let s = 0; for (let i = 0; i < 5; i++) for (const q of [-20, -11, 6, 14]) s += Math.exp(-((X + 26.4 - i * 9.6) ** 2 + (Z - q) ** 2) / 11); return Math.min(1, 0.66 + 0.34 * s); };   // pools of light under the hanging lamps
   const lay = (x0, x1, z0, z1) => { const n = Math.max(1, Math.round((x1 - x0) / 3)), m = Math.max(1, Math.round((z1 - z0) / 2)), W = (x1 - x0) / n, D = (z1 - z0) / m; for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) { const a = x0 + i * W + 0.01, b = x0 + (i + 1) * W - 0.01, c = z0 + j * D + 0.01, d = z0 + (j + 1) * D - 0.01, y = 0.045 + 0.002 * ((i + j) % 2); B.of('mz-carpet').quad([a, y, d], [b, y, d], [b, y, c], [a, y, c], { lamp: [[a, d], [b, d], [b, c], [a, c]].map(([X, Z]) => glow(X, Z)), sky: [[a, d], [b, d], [b, c], [a, c]].map(([X, Z]) => 0.34 + 0.4 * Math.exp(-Math.min(X - X0, zIn(X) - Z, Z - zN(X)) / 6)), col: [1, 0.94 + 0.01 * ((i * 5 + j * 3) % 3), 0.84], uv: [[0, 0], [0, 1], [1, 1], [1, 0]] }); } };
   lay(X0 + 0.1, 9, zN(X0) + 1.2, 15.5); lay(9.1, 14.5, 3, 16); lay(9.1, 14.5, zN(9) + 1, -8);
   tomb(B, ...MZ.tomb);

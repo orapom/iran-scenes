@@ -248,7 +248,17 @@ From Kazeruniyeh vol. 3, the essay on the gravestone in Namvareh-ye Afshar and t
 
 ## Prayer hall
 Photos of 2024 (`tomb-2024-DSC_9317-2`, `_9388-2`) and of the hall, 2016 to 2025; measures from people, +/- 25 %.
-- Great flat metal roof over the plot, street front with two pale piers and a deep porch; inside a tiled qibla wall with a mihrab and pulpit, clad columns, a women's gallery behind an arcade.
+- **Size, measured again 28 Dec 2026 (B).** World Imagery, zoom 18, the picture of today and the one served on 18 Nov 2024 (Wayback), scale 1 degree = 96,773 m east and 110,860 m north, as for the whole plan. Each reading from the start, without the scene's outline on the picture:
+  | Reading | Along the qibla axis | Roof across | Where the qibla edge lies (frame of `mosalla/frame.js`) |
+  |---|---|---|---|
+  | 1, today's picture, north up | 57.0 m (back edge), 55.6 (front edge) | 50.5 and 50.2 m | -30.9 |
+  | 2, today's picture, turned by 35.5 degrees | 58.1 and 58.6 m | 49.5 m | -31.5 to -32.5 |
+  | 3, picture of Nov 2024, turned | 57.1 and 57.5 m | 49 to 49.7 m | -28 to -29 |
+  The roof stands about 9 m over the ground and leans west on one picture and east on the other, by about 3 m between them: the place taken, -30.6, lies between; +-1.5 m. Built until then: 52.45 m, qibla edge at -26.25.
+- The roof has two slopes with a ridge along the long axis, pale green sheet. In front of it, 7 to 13 m deep, a lower pale flat roof in two wings; its line runs with the street, about 6 degrees askew to the hall the other way than built before.
+- Two tall piers: the tips of their shadows lie 9.2 m apart; they stand in the front line at about -1.9 and 7.3 (built before: 18.4 m apart). To the ledge about 12 m, counted in heights of a man at the foot (`mosalla-front-2018`), +-25 %. The same photo shows the hall's band of windows above the front; in the scene it is hidden from the pavement, so the hall is too low or the front too high: open.
+- Hazrati Street before the hall is two roadways with a planted strip, together about 26 m, 20 m farther south-east than drawn before; the lane on the south-west and the alley on the north-east run 3 to 4 m farther out. A blue awning, about 3.5 x 7 m, stands at the western corner.
+- Great metal roof over the plot, street front with two pale piers and a deep porch; inside a tiled qibla wall with a mihrab and pulpit, clad columns, a women's gallery behind an arcade.
 - The tomb: octagonal tiled house, walls about 5 m, a small bulbous tiled dome about 4 m across, about 9.5 m to a gold finial of several balls (cannot be right under a ceiling of about 9 m; as built the walls are 3.45 m, the whole about 8 m; to be measured again, 28 Dec 2026); a silver and gold zarih seen through its door.
 - Two bands are partly read on photos (dome: Quran 41:30; pulpit: 33:56). They are not drawn yet: scroll ornament stands in their place.
 

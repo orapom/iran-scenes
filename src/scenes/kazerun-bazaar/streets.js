@@ -50,13 +50,14 @@ export function* streets(B, old) {
     for (let i = 0; i < n; i++) {
       const a = i * q.len / n, b = (i + 1) * q.len / n, P = (u, t, y) => { const k = q.at(u, t); return [k[0], y, k[1]]; }, lp = (u) => 0.3 + 0.65 * Math.exp(-(((u % 24) - 12) ** 2) / 40);
       for (let j = 0; j < 4; j++) { const t0 = -hw + j * hw / 2, t1 = t0 + hw / 2, y = -0.06; A.quad(P(a, t0, y), P(a, t1, y), P(b, t1, y), P(b, t0, y), { uv: [[t0, a], [t1, a], [t1, b], [t0, b]], lamp: [lp(a), lp(a), lp(b), lp(b)] }); }
-      const mid = q.at((a + b) / 2, 0); if (i % 2 === 0 && !near(mid[0], mid[1], s, 2)) B.of('paint').quad(P(a, -0.07, -0.045), P(a, 0.07, -0.045), P(b, 0.07, -0.045), P(b, -0.07, -0.045), { col: [0.6, 0.6, 0.57], lamp: 0.2 });
+      const mid = q.at((a + b) / 2, 0); if (i % 2 === 0 && !near(mid[0], mid[1], s, 2) && !(s.bed && distTo(s.bed, mid[0], mid[1]) < 6)) B.of('paint').quad(P(a, -0.07, -0.045), P(a, 0.07, -0.045), P(b, 0.07, -0.045), P(b, -0.07, -0.045), { col: [0.6, 0.6, 0.57], lamp: 0.2 });
       for (const e of [-1, 1]) {   // pavement, kerb
         const m = q.at((a + b) / 2, e * (hw - 1.5)); if (near(m[0], m[1], s, 0.6)) continue; const t0 = e * hw, t1 = e * (hw - 3), T = B.of('terrazzo'), k = [P(a, t0, 0.02), P(a, t1, 0.02), P(b, t1, 0.02), P(b, t0, 0.02)], c = [P(a, t1, -0.06), P(b, t1, -0.06), P(b, t1, 0.02), P(a, t1, 0.02)]; if (e > 0) { k.reverse(); } else c.reverse();
         T.quad(...k, { col: [0.95, 0.95, 0.98], lamp: lp(a) + 0.1, uv: e > 0 ? [[t0, b], [t1, b], [t1, a], [t0, a]] : [[t0, a], [t1, a], [t1, b], [t0, b]] }); B.of('paint').quad(...c, { col: i % 2 ? [0.6, 0.45, 0.03] : [0.7, 0.7, 0.68], lamp: 0.2 });
       }
       const u = a % 24; if (u <= 12 && u + q.len / n > 12) for (const e of [i % 2 ? 1 : -1]) { const c = q.at((a + b) / 2, e * (hw - 2.7)), d = q.at((a + b) / 2, e * (hw - 5)); if (!near(c[0], c[1], s, 1)) lampPost(B, c, d); }
     }
+    if (s.bed) bed(B, s.bed);
     const m = Math.round(q.len / 4.3); for (const e of [-1, 1]) for (let i = 0; i < m; i++) { const a = q.at(i * q.len / m, e * hw), b = q.at((i + 1) * q.len / m, e * hw); e > 0 ? facade(b, a, 300 + i * 13 + s.w, s) : facade(a, b, 700 + i * 17 + s.w, s); if (i % 4 === 3) yield; }
     yield;
   }
@@ -65,6 +66,15 @@ export function* streets(B, old) {
   let k = 0; for (const s of STREETS) for (let u = 14 + r() * 8; u < s.path.len - 14; u += 9 + r() * 26) for (const e of [-1, 1]) { if (r() < 0.45) continue; const c = s.path.at(u, e * (s.w / 2 - 4.1)), d = s.path.dir(u); if (near(c[0], c[1], s, 4) || Math.hypot(c[0], c[1]) > 330) continue; park(c[0], c[1], Math.atan2(d[0] * e, d[1] * e), COLS[k++ % 8]); }
   // what drives round the island and through the square: traffic.js
   return open;
+}
+// the planted strip between the two roadways of Hazrati Street (satellite image: line and breadth; plants and trees placed by eye)
+const BED = 3.6; export const BED_TREES = [];
+{ const s = STREETS.find((q) => q.bed), r = rng(31); for (let i = 1; i < s.bed.length; i++) { const [a, b] = [s.bed[i - 1], s.bed[i]], l = Math.hypot(b[0] - a[0], b[1] - a[1]); for (let u = 3; u < l - 1; u += 4.4) { const t = u / l, o = (r() - 0.5) * 3; BED_TREES.push([a[0] + (b[0] - a[0]) * t - (b[1] - a[1]) / l * o, a[1] + (b[1] - a[1]) * t + (b[0] - a[0]) / l * o, 'broad', 0.6 + r() * 0.4]); } } BED_TREES.push([172.5, 223.5, 'broad', 0.8], [167.5, 229.5, 'broad', 0.7], [177, 220, 'broad', 0.55]); }   // the last three: before the hall's south-western end
+function bed(B, pts) {
+  const n = pts.length, D = pts.map((p, i) => { const a = pts[Math.max(0, i - 1)], b = pts[Math.min(n - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]); return [-(b[1] - a[1]) / l, (b[0] - a[0]) / l]; }), at = (i, t, y) => [pts[i][0] + D[i][0] * t, y, pts[i][1] + D[i][1] * t], both = (m, q, o) => { B.of(m).quad(...q, o); };
+  const W = (i) => (i === 0 || i === n - 1 ? 0.8 : BED);
+  for (let i = 0; i < n - 1; i++) { const j = i + 1, a = W(i), b = W(j), uv = (q) => q.map((p) => [p[0], p[2]]), g = [at(i, a, 0.16), at(j, b, 0.16), at(j, -b, 0.16), at(i, -a, 0.16)]; both('lawn', g, { col: [0.95, 0.86, 0.7], lamp: 0.3, uv: uv(g) });
+    for (const e of [-1, 1]) { const k = [at(i, e * a, -0.06), at(j, e * b, -0.06), at(j, e * b, 0.2), at(i, e * a, 0.2)], t = [at(i, e * a, 0.2), at(j, e * b, 0.2), at(j, e * (b - 0.25), 0.2), at(i, e * (a - 0.25), 0.2)]; if (e < 0) { k.reverse(); t.reverse(); } both('paint', k, { col: i % 2 ? [0.6, 0.45, 0.03] : [0.7, 0.7, 0.68], lamp: 0.3 }); both('white', t, { col: [0.7, 0.68, 0.63], lamp: 0.3 }); } }
 }
 function lampPost(B, c, d) {
   const m = B.of('paint'), col = [0.3, 0.32, 0.33]; m.lathe(c[0], 0, c[1], [[0.12, 0], [0.12, 0.4], [0.07, 0.5], [0.05, 8]], 8, { col }); m.bar([c[0], 7.9, c[1]], [d[0], 8.5, d[1]], 0.06, { col }); B.of('glow').bar([d[0] + (c[0] - d[0]) * 0.3, 8.33, d[1] + (c[1] - d[1]) * 0.3], [d[0], 8.42, d[1]], 0.16, { col: [1, 1, 1] }); posts.push([c[0], c[1], 0.2]);

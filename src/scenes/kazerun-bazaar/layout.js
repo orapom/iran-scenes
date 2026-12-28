@@ -42,7 +42,7 @@ export const LANES = [
   // image, the order of its roofs (vault, timber ceiling, gable, open) off four press photos of 2017-2022; the joint with the square is INFERRED
   { id: 'hamzeh-1', pts: [en(-6, 9), [68, -92], [76, -116], [88, -139]], w: 4.2, roof: 'vault', oldRoof: 'vaultHz', trades: ['spices', 'maleki', 'spices', 'pots', 'grocer', 'maleki'] },
   { id: 'hamzeh-2', pts: [[88, -139], [101, -157], [112, -170]], w: 4.4, roof: 'poles', oldRoof: 'vaultHz', trades: ['spices', 'maleki', 'cloth', 'maleki', 'spices'] },
-  { id: 'hamzeh-3', pts: [[112, -170], [122, -182], [126, -188]], w: 4.4, roof: 'shed', trades: ['maleki', 'spices', 'maleki'] },
+  { id: 'hamzeh-3', pts: [[112, -170], [117.3, -181], [122, -188.5]], w: 4.4, roof: 'shed', trades: ['maleki', 'spices', 'maleki'] },
   // three roofed passages between the western and the main lane, read off the image (two long pale gables and one across); their ends are inferred to about 8 m
   { id: 'brothers-1', tan: true, pts: [[-60.1, -7.8], [-53, -1], [-34, 16], [-25.3, 24.4]], w: 4.4, roof: 'shed', trades: ['clothes', 'shoes', 'cloth'], now: true },
   { id: 'brothers-2', tan: true, pts: [[-46.3, -21], [-42, -17], [-16, 6], [-8.2, 13]], w: 3.8, roof: 'shed', trades: ['cloth', 'gold', 'clothes'], now: true },
@@ -76,9 +76,9 @@ export const ALLEYS = [
   { id: 'alley-abafath', pts: [en(-14, 3), [31, -84], [-1, -115]], w: 6 },
   { id: 'alley-south', pts: [[14, -77], [25, -90]], w: 3.4 },
   { id: 'alley-abafath-north', pts: [[68, -2], [66, 12], [60, 17]], w: 4.4 },
-  { id: 'alley-hamzeh', pts: [[126, -188], [137, -205], [155, -232]], w: 4.4 },
+  { id: 'alley-hamzeh', pts: [[122, -188.5], [134.6, -205], [146.4, -220.5], [156, -233]], w: 4.4 },
   { id: 'alley-east', pts: [[158, -30], [168, -18]], w: 4 },
-  { id: 'alley-dyers', pts: [[112, -76], [140, -103], [207, -186]], w: 5 },
+  { id: 'alley-dyers', pts: [[112, -76], [139, -107], [158, -131.5], [169.8, -146.2], [200, -186.2], [206.5, -194]], w: 5 },
   { id: 'alley-seminary', pts: [[182, 320], [187.4, 315.5], [218.7, 282.4], [258.4, 320]], w: 7 },
   { id: 'alley-mir-abdollah', pts: [[-236, 70], [-204.5, 37], [-195.3, 29], [-210.5, 15.4]], w: 4.5 },
   { id: 'alley-berlian', pts: [[-5, 107.7], [0, 100], [4, 90], [4, 83], [2, 73]], w: 3 },
@@ -93,10 +93,10 @@ export const STREETS = [
   { id: 'abu-ishaq', name: { fa: 'خیابان ابواسحاق', en: 'Abu Ishaq Street' }, pts: [[40, 384], [95, 325], [250, 185], [398, 26]], w: 22 },
   { id: 'abuzar', name: { fa: 'خیابان ابوذر', en: 'Abuzar Street' }, pts: [[-132, 48], [-120, 26], [-5, -122], [130, -290]], w: 19 },
   { id: 'shohada-north', name: { fa: 'خیابان شهدای شمالی', en: 'North Shohada Street' }, pts: [[-83, 114], [-79, 131], [-66, 152], [-50, 170], [0, 217], [55, 266], [95, 325], [160, 400]], w: 20 },
-  { id: 'hazrati', name: { fa: 'خیابان حضرتی', en: 'Hazrati Street' }, pts: [[398, 26], [330, -60], [215, -190], [150, -232], [60, -300]], w: 20 },
+  { id: 'hazrati', name: { fa: 'خیابان حضرتی', en: 'Hazrati Street' }, pts: [[398, 26], [330, -60], [298, -92], [270, -127], [238, -165], [220, -201], [201.5, -218.5], [185, -235], [168.5, -252.5], [150.5, -265], [131, -276], [75, -308]], w: 26, bed: [[229.5, -182], [225, -191], [216.5, -204.4], [201.5, -218.5], [185, -235], [168.5, -252.5], [150.5, -265], [134, -274.5]] },
   { id: 'west-street', name: { fa: 'خیابان سلمان فارسی', en: 'Salman Farsi Street' }, pts: [[-160, 142], [-300, 264]], w: 20 },
   { id: 'south-west', name: { fa: 'خیابان شهدای جنوبی', en: 'South Shohada Street' }, pts: [[-196, 107], [-240, 77], [-330, 18]], w: 20 },
-].map((s) => ({ ...s, pts: P(s.pts) }));
+].map((s) => ({ ...s, pts: P(s.pts), ...(s.bed ? { bed: P(s.bed) } : {}) }));   // bed: the planted strip between the two roadways
 
 // open places. `today`/`old`: in which state it is there
 export const PLACES = [

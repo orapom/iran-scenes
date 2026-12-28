@@ -26,6 +26,7 @@ import { trees } from './kazerun-bazaar/trees.js';
 import { goods } from './kazerun-bazaar/goods/index.js';
 import { mosqueAt, MOSQUE } from './kazerun-bazaar/mosque.js';
 import { GARDEN_TREES } from './kazerun-bazaar/garden.js';
+import { BED_TREES } from './kazerun-bazaar/streets.js';
 import { STREET_TREES } from './kazerun-bazaar/square-street.js';
 import { marketAt } from './kazerun-bazaar/market.js';
 import { shrineAt } from './kazerun-bazaar/mir-abdollah.js';
@@ -77,7 +78,7 @@ function* steps(ctx) {   // stops at each yield, so that another era can be buil
   lap('streets'); yield; const H = yield* housesSteps(M, old); lap('houses'); yield; const L = land(M, old); lap('land'); yield; const W = wares(M, old); yield; const O = old ? oldTown(M) : null; yield; const PA = old ? packAnimals(M) : null, Mq = old ? null : mosqueAt(M, renderer); yield; const New = []; if (!old) for (const make of [() => marketAt(M), () => shrineAt(M), () => seminaryAt(M), () => bazaarMosqueAt(M), () => hosseiniyehAt(M), () => hoSquareAt(M), () => carParkAt(M), () => northStreetAt(M), () => westCornerAt(M), () => balustradeAt(M), () => mallsAt(M), () => berlianAt(M, open), () => mosallaAt(M, renderer, ctx), () => abolfathAt(M)]) { New.push(make()); yield; }
   const cars = old ? null : fleet(M), wheels = old ? [] : carPosts();
   if (old) { const b = open.filter((s) => s.f.lane === 'south').slice(0, 7); for (const s of b) s.trade = 'butcher'; }
-  const spots = [...treeSpots, ...(old ? COURT_TREES.map(([a, b, ...k]) => [...hzWorld(a, b), ...k]) : [...GARDEN_TREES, ...STREET_TREES, ...HO_TREES, ...NORTH_TREES, ...ISLE_TREES])];
+  const spots = [...treeSpots, ...(old ? COURT_TREES.map(([a, b, ...k]) => [...hzWorld(a, b), ...k]) : [...GARDEN_TREES, ...BED_TREES, ...STREET_TREES, ...HO_TREES, ...NORTH_TREES, ...ISLE_TREES])];
   if (!old) for (const u of [-10.5, -6.6, 8.6]) { const c = Math.cos(MOSQUE.yaw), s = Math.sin(MOSQUE.yaw); spots.push([MOSQUE.x + u * c + 7.4 * s, MOSQUE.z - u * s + 7.4 * c, 'orange', 1.15]); }   // before the mosque
   const T = trees(M, spots); lap('trees'); yield; const GD = yield* goods(M, open, old); lap('goods'); yield; const box = goodsBoxes(open, old), people = yield* folk(ctx, open, old, VIEW.pos);
   let TR = null; root.add(lanes, SG, TG, H, L, W, T, GD.group, box); if (O) root.add(O, PA); if (Mq) root.add(Mq); if (New.length) { root.add(...New, cars); TR = traffic(M, { still: ctx.STILL }); TR.userData.update(0, VIEW.pos); root.add(TR); } scene.add(root, ...people.groups);
