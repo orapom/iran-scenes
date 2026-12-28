@@ -683,7 +683,7 @@ u-map-50 (plan), u-map-51 and 52 (sections), 2017, A; `palace/west-plan.js` keep
 | Vaults, heights, the yard without a roof, plain plaster, lamps in 270 | assumed | D |
 
 ### The triumphal arch
-The gateway of eight piers N of the rampart, "Sasanian entrance" to the heritage base. Two surveys: the base's drawing of 2017 (u-map-60: plan, two elevations) and A. Shahmohammadpour, "A Sasanian Triumphal Arch in Bishapur", *Near Eastern Archaeology* 84.4 (2021), pp. 306-315 (**S**; read whole on 24 Dec 2026). He takes it for a triumphal arch after Roman and Syrian models, on the axis bridge - columns of the city's grid; neither city gate nor summer house (the first excavator's guess, S p. 307).
+The gateway of eight piers N of the rampart, "Sasanian entrance" to the heritage base. Two surveys: the base's drawing of 2017 (u-map-60: plan, two elevations) and A. Shahmohammadpour, "A Sasanian Triumphal Arch in Bishapur", *Near Eastern Archaeology* 84.4 (2021), pp. 306-315 (**S**; read whole on 24 Dec 2026). He takes it for a triumphal arch after Roman and Syrian models, on the axis bridge - columns of the city's grid; neither city gate nor summer house (the guess of Sarfaraz, who found it, S p. 307).
 
 | Fact | Value | Source, grade |
 |---|---|---|
@@ -823,7 +823,7 @@ Plain: konar (Ziziphus spina-christi), wild fig, mulberry, Euphrates poplar, wil
 Depth: I 62 cm for the two lying men, 33 for Philip, 28 for the riders; II 13 cm; III 7-8 cm; IV 20 cm; V 30 cm; VI 5-6 cm (pp. 50, 55, 65, 73, 76, 79). Every figure of IV, V and VI is described there one by one, and all six were drawn in 1841 (u-map-75 to 80). VI may have been only the ground for painted stucco (Iranica). Under the king's horse on V lies a man, found when the water channel was cleared away (published 1976).
 
 ## Claims
-One line for each thing the scene claims, part by part, for the page about the place. Begun 28 Dec 2026 from the search of that day, from this file, README.md and about.js; reliefs I to III, the gorge, the temple, the four arches, the baths, the mosque and the madrasa were added the same evening. Not listed yet: columns, triumphal arch, mountains, plants, people.
+One line for each thing the scene claims, part by part, for the page about the place. Begun 28 Dec 2026 from the search of that day, from this file, README.md and about.js; reliefs I to III, the gorge, the temple, the four arches, the baths, the mosque and the madrasa were added the same evening. The two columns, the triumphal arch and the town were added with the About text (about-city, 28 Dec 2026). Not listed yet: mountains, plants, people.
 Grades: **documented**; **measured** (by us, from photos or plans); **inferred** (by comparison); **guess**. **WRONG** marks what the scene shows against its sources today. Works by their row in LIBRARY.md, pictures by their row in SOURCES.md; UNESCO sheets by number; "report I" is Ghirshman 1971, "report II" Ghirshman 1956.
 
 ### The great hall, AD 270
@@ -883,7 +883,7 @@ Grades: **documented**; **measured** (by us, from photos or plans); **inferred**
 | The wall stands up to 5.6 m high today | **WRONG** | sheet 61: 1.1 to 3.7 m | - |
 | It is 6.8 m thick | **WRONG** | sheet 61: 8 to 9.3 m; Sarfaraz and Teymouri 2007, p. 97: over 9 m | - |
 | Height in 270: 8.7 m | guess, between two official figures | nomination, p. 58: 7 m; the base's page: at least 10 m | the two contradict each other |
-| Arrow slits | documented: eight found | the base's page | height over the ground and size are read by us from `h28-slits` |
+| Arrow slits | documented: eight found | the base's page | no picture of them known: the two openings on `h28-slits`, which we had taken for them, are the channels of pier D of the triumphal arch (its article, p. 310 and fig. 10; seen 28 Dec 2026) |
 | Stepped merlons | guess | none for this wall | - |
 | Round towers also on SE, SW and NW | guess | proved on the N only | report I, p. 29: "n'avait pas de tours" |
 | SW and SE today: wall with towers | **WRONG** | nomination, photo 2-50; contours of sheet 48 | a bare ridge of earth; perhaps of mud brick (survey of 1931, p. 178) |
@@ -1077,6 +1077,36 @@ Grades: **documented**; **measured** (by us, from photos or plans); **inferred**
 | Carving of the stone bases | **WRONG**, a guess of ours | `h28-madrasa-base-26`, `-side`, `-letters` | a flattened ball with a band of tall letters, ring and flat seat, a square plinth with three blind arches a side, on another roundels and a stem; much of each smoothed over with mortar |
 | The letters are Koran verses | the keepers' word | both boards | which verses is nowhere said; we can make out strokes, no word: not to be drawn as a text |
 | The board shown in the scene | **out of date** | `h28-madrasa-board` | a metal board with a plan stands there since 2024 at the latest |
+
+### The two columns and the statue
+| Claim | Grade | Source opened | What speaks against it |
+|---|---|---|---|
+| They stand where the two main streets cross | documented | report I, p. 18; Iranica "Bisapur" | the later excavator rejects a sure east-west street in Sasanian times (P1, p. 110) |
+| Set up in the 24th year of Shapur, about AD 266, by Apasay, a scribe of Harran | documented | 1936, pp. 123-126; Back 1978, pp. 378-383; Iranica | the year of Shapur's accession is not certain |
+| Each shaft was one stone of 6.06 m | documented | 1936, p. 121 | - |
+| Steps 0.27, 0.50, 0.47 m, platform 7.0 m long | **WRONG** | 1936, p. 121: 0.47, 0.33, 0.31 m, platform 6.60 x 3.30 m | - |
+| A square plinth lies under the round base today | measured, seen on a photo | `h28-col-reibai`; also on `h28-col-pedestals-1936` | the drawing of 1936 shows none; the older note above that there is no slab holds for that drawing only |
+| Capital of 270 like today's, 0.94 m across | **WRONG** | `h28-col-capital-1936`; 1936, p. 121: 1.10 m | its corners and free volutes were still there in 1936 |
+| Only the middle pedestal | **WRONG**, both states | 1936, p. 121 and pl. XLII; `h28-col-unesco-3-99` | the two small ones stand there today; fire altars, says report I, p. 17 |
+| A statue of the king belonged to the monument | documented | the text itself; 1936, p. 122 | nothing that is surely part of it was found |
+| It stood on the middle pedestal | inferred | report I, pp. 17-18 | 1936, p. 122: three other places possible |
+| It was of pale stone | guess, probably wrong | none | al-Muqaddasi: "black stone" (report I, p. 17, and the row "Statue in the road"); the knee found is of white marble (report I, p. 18) |
+| It faces NW | guess, unlikely | none | pedestals, holes and writing are on the SE side (1936, p. 121) |
+
+### Triumphal arch
+| Claim | Grade | Source opened | What speaks against it |
+|---|---|---|---|
+| Eight piers in two rows, 22.6 x 21.1 m | documented | Shahmohammadpour 2021, p. 307 | the lengths written on UNESCO sheet 60 are some 15 per cent larger |
+| It is a triumphal arch | one scholar's reading | the same, pp. 313-314 | a summer house, thought Sarfaraz, who found it (the same, p. 307) |
+| Three vaulted passages, a great vault, two storeys, merlons | his proposal | the same, figs 13, 14 and 17 | nothing above some 3 m is kept |
+
+### The town in 270
+| Claim | Grade | Source opened | What speaks against it |
+|---|---|---|---|
+| Two main streets, a loose grid, four gates | documented | report I, pp. 29-30; gates named by al-Muqaddasi, p. 433 (read in Arabic) | the gates have not been found (report I, p. 29) |
+| Houses in rows along the streets | **unlikely** | none | report I, p. 33: each house in a garden of its own |
+| Houses in the S of the town | **unlikely** | none | report I, p. 35: free of buildings, "a park?" |
+| Olive groves near the town | documented | report I, p. 22; al-Muqaddasi, p. 433, for about AD 985 | the scene has palms and no olives |
 
 ### Searched on 28 Dec 2026 and not found
 Reliefs: the drawings of Herrmann and Howell (1980, 1983), a drawing of the late text's letters, a near photo of relief III's top rows, any source for its lowest row at the right. Gorge: a measured height or section, a report of a rock fall, the name of the round tower, the end of the N road.

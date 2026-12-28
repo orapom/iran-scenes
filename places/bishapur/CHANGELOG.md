@@ -4,6 +4,21 @@ One entry per round of work, newest first. Add the entry in the same commit as t
 Commit hashes are on `origin/main` (git log of `src/scenes/bishapur.js` and `src/scenes/bishapur/`). Times are local
 (+03:30), from the build logs.
 
+## 2026-12-28 23:45: The account of the city written, not yet published; what writing it found, in the lists (part "about-city", pass 1)
+Nothing in the scene has changed, and the About page is still the older one.
+- **Why:** the owner, 28 Dec 2026: "very honest and very complete ... every claim must have a reference". The present page has some 40 passages without numbers, and nobody can see which source carries which sentence. A new text goes live only when an independent reader finds its claims to hold (the rule for this part), and they did not hold well enough: so only the lists, corrected by this work, are published.
+- **Changed:**
+  - The new text exists whole, outside the repo: 27 parts, each for today and AD 270 by itself, 76 measures, 9 disputes, 145 references, Persian and English. `check-about.mjs` and `check-about-page.mjs` find no fault in it. That says nothing about its truth: see Reviewed by.
+  - `NOTES.md`, "Claims": new tables for the two columns and the statue, the triumphal arch, and the town of 270 (18 claims). Mended: the arch was called a summer house by Sarfaraz, who found it, not by Ghirshman (two places); the "arrow slits" of the rampart on the photo `h28-slits` are the two channels of pier D of the triumphal arch.
+  - `SOURCES.md`: 6 new rows for the columns and the statue; the row of `h28-slits` says what the picture really shows; the six Livius pages on the reliefs have an address each.
+  - `README.md`, "Known gaps": 25 to 27.
+- **Known now to be wrong in the scene:** the two small pedestals before the columns are missing in both states; the capital of 270 lacks its corners and free volutes and is 0.94 m broad instead of 1.10; the king's statue is of pale stone where the only old witness writes black, and it turns its back to the side where pedestals, holes and writing are; houses stand in the south of the town, which the dig report has empty; no olives.
+- **Tried and dropped:** publishing after the second reader (7 of 10): not done. After it every claim with an outside source was gone over once more by the writer and some 25 places mended; the third reader still found 5 of 10. The writer's own second look does not catch his own errors: those left were names and pictures taken over from our notes without opening them again. No fourth draw: drawing until ten good ones come would prove nothing.
+- **Sources:** 6 new rows in SOURCES.md, found by the search for the columns the same evening; all six opened again by the writer, the five pictures at reduced size. Opened again for the text: reports of 1936, 1938, I and II, Iranica, Livius on the reliefs, al-Muqaddasi on the town (pp. 432-433, in Arabic), the surveys of 1931 and 2021 and others in part. Not opened again: many of the photos and films it cites.
+- **Checked:** links of the text's references all answered; its pages looked at in both languages on a computer and in Persian at phone size, console clean. No frames, no scores, no speed: the scene is the same.
+- **Reviewed by:** three independent Opus 5.6 readers, `reviews/2026-12-28-2338-about.md`: 6, 7 and 5 of ten claims, 68, 72 and 73 of 76 measures.
+- **Left:** (1) open every picture and film the new text cites and every page it knows only from our notes, then a new reader; (2) set it live; (3) claims for mountains, plants and people; (4) the faults named above, by the parts "column-base", "town-life" and "royal-quarter".
+
 ## 2026-12-28 23:00: The rest of the search in the lists: reliefs I to III, gorge, temple, baths, mosque, madrasa (part "sources", pass 3)
 Lists and texts only: nothing in the scene has changed.
 - **Why:** pass 2 of this part (this morning) had to leave out six searches that were not finished then. Their finds lay outside the repo, where neither a builder nor a visitor sees them, and several say that something built is wrong. They came before building, because the next passes on these parts start from "Claims" and "Known gaps".
