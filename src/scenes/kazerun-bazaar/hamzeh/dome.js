@@ -10,7 +10,7 @@ export const meta = {
   size: { w: 5.4, d: 5.4, h: 10 }, sources: ['places/kazerun-bazaar/NOTES.md#shah-hamzeh-shrine'], budget: { tris: 14000 },
 };
 // [height above the dome's foot, radius], read off the photo every 20-30 points (32 points a metre)
-const EGG = [[0, 2.42], [0.45, 2.5], [0.94, 2.53], [1.72, 2.47], [2.5, 2.28], [3.28, 1.97], [3.9, 1.62], [4.5, 1.13], [4.9, 0.68], [5.12, 0.32], [5.22, 0.1]];
+const EGG = [[0, 2.44], [0.56, 2.54], [1.34, 2.53], [1.97, 2.43], [2.6, 2.2], [3.22, 1.86], [3.69, 1.51], [4.16, 1.06], [4.47, 0.72], [4.78, 0.42], [5.05, 0.19], [5.22, 0.08]];   // full to the shoulder, then almost straight to the point (measured again, 28 Dec 2026)
 export const radius = (h) => {   // a smooth line through them
   let i = 1; while (i < EGG.length - 1 && EGG[i][0] < h) i++; const [a, b] = [EGG[i - 1], EGG[i]], p = EGG[i - 2] || a, q = EGG[i + 1] || b, t = Math.max(0, Math.min(1, (h - a[0]) / (b[0] - a[0]))), d = b[0] - a[0];
   const m0 = i === 1 ? 0.2 : (b[1] - p[1]) / (b[0] - p[0]), m1 = (q[1] - a[1]) / (q[0] - a[0] || 1), t2 = t * t, t3 = t2 * t;
@@ -31,9 +31,9 @@ export function dome(B, x, y, z) {
   W.sheet(64, 34, (u, v) => { const a = -u * T, h = EGGH * (1 - Math.pow(1 - v, 1.25)), r = Math.max(0.05, radius(h) + bump(a, h) * Math.min(1, (EGGH - h) / 0.8)); return { p: [x + Math.cos(a) * r, y2 + h, z + Math.sin(a) * r], uv: [u * T * 2.2, h + 3], sky: 1, lamp: 0.04 }; });
   // the small square holes, in six rows, each hole over the gap below it, broken stubs of poles left in the upper three; each a dark hole with a worn sill
   const H = B.of('paint'); for (const [h, m, o, stub] of [[1.32, 10, 0.2, 0], [2.05, 10, 0.7, 0], [2.72, 10, 0.2, 0], [3.32, 10, 0.7, 1], [3.86, 9, 0.2, 1], [4.36, 7, 0.6, 1]]) for (let i = 0; i < m; i++) {
-    const a = (i + o) / m * T, r = radius(h) + bump(-(Math.PI / 2 - a), h) + 0.012, k = (radius(h + 0.1) - radius(h - 0.1)) / 0.2, s = 0.075, P = (e, f) => { const rr = r + k * f; return [x + Math.sin(a) * rr + Math.cos(a) * e, y2 + h + f, z + Math.cos(a) * rr - Math.sin(a) * e]; };
+    const a = (i + o) / m * T, r = radius(h) + bump(-(Math.PI / 2 - a), h) + 0.012, k = (radius(h + 0.1) - radius(h - 0.1)) / 0.2, s = 0.062, P = (e, f) => { const rr = r + k * f; return [x + Math.sin(a) * rr + Math.cos(a) * e, y2 + h + f, z + Math.cos(a) * rr - Math.sin(a) * e]; };
     H.quad(P(-s, -s), P(s, -s), P(s, s), P(-s, s), { col: [0.03, 0.026, 0.02], sky: 0.4 }); W.quad(P(-s - 0.02, -s - 0.035), P(s + 0.02, -s - 0.035), P(s + 0.01, -s), P(-s - 0.01, -s), { col: [0.8, 0.77, 0.7] });
-    if (stub && (i * 7 + m) % 5 < 4) { const l = 0.12 + ((i * 13) % 7) * 0.018, q = P(0, 0); B.of('wood').bar(q, [q[0] + Math.sin(a) * l, q[1] + 0.02, q[2] + Math.cos(a) * l], 0.055, { col: [0.36, 0.3, 0.24], sky: 0.9 }); }
+    if (stub && (i * 7 + m) % 5 < 4) { const l = 0.07 + ((i * 13) % 7) * 0.013, q = P(0, 0); B.of('wood').bar(q, [q[0] + Math.sin(a) * l, q[1] + 0.02, q[2] + Math.cos(a) * l], 0.036, { col: [0.36, 0.3, 0.24], sky: 0.9 }); }
   }
   finial(B, x, y2 + EGGH - 0.05, z, 1.75, 0.55);
 }

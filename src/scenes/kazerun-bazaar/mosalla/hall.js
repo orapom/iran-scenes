@@ -4,11 +4,11 @@ import { MZ, zNorth, zStreet } from './frame.js';
 import { BAY, PANEL } from './tiles.js';
 import { tomb } from './tomb.js';
 import { arcade, flat } from '../arcade.js';
-import { carpets, fan } from '../prayer-kit.js';
+import { fan } from '../prayer-kit.js';
 import { under } from '../soft.js';
 import { curve } from '../vault.js';
 export const meta = { id: 'kazerun-bazaar/mosalla-hall', name: { fa: 'تالار مصلای جمعه', en: 'Hall of the Friday prayer hall' }, kind: 'building-part', place: 'kazerun-bazaar', made: 'code', size: { w: 52, d: 48, h: 9 }, sources: ['places/kazerun-bazaar/NOTES.md#prayer-hall'], budget: { tris: 60000 } };
-const L = { sky: 0.3, lamp: 1 }, STONE = [0.66, 0.58, 0.46], CLAD = [0.46, 0.27, 0.16], JOINT = [0.72, 0.66, 0.58], BUFF = [1, 0.98, 0.95], WHITE = [0.86, 0.86, 0.83];
+const L = { sky: 0.3, lamp: 1 }, STONE = [0.66, 0.58, 0.46], CLAD = [0.42, 0.315, 0.215], JOINT = [0.8, 0.79, 0.74], BUFF = [1, 0.98, 0.95], WHITE = [0.86, 0.86, 0.83];
 export const X0 = MZ.x0 + 0.5, X1 = MZ.x1 - 0.5, zIn = (x) => zStreet(x) - MZ.porch - 0.4, zN = (x) => zNorth(x) + 0.5;
 export const COLS = [-17, -8, 1, 10].map((x) => [x, 1.2]);
 export function hall(B) {
@@ -56,15 +56,16 @@ export function hall(B) {
     for (let i = 0; i <= 40; i++) p.bar([x + 0.2, 5.2, z0 + i * l / 40], [x + 0.2, 6.1, z0 + i * l / 40], 0.03, { ...L, col: WHITE }); for (const y of [5.65, 6.1]) p.bar([x + 0.2, y, z0], [x + 0.2, y, z1], 0.045, { ...L, col: WHITE });
     for (const [a, b] of [[z0 + 1, MZ.tomb[1] - 5], [MZ.tomb[1] + 5, z1 - 3]]) { const m = Math.round((b - a) / 0.16); for (let i = 0; i <= m; i++) p.bar([x - 2.2, 0.05, a + (b - a) * i / m], [x - 2.2, 1, a + (b - a) * i / m], 0.018, { ...L, col: WHITE }); for (const y of [0.12, 1]) p.bar([x - 2.2, y, a], [x - 2.2, y, b], 0.04, { ...L, col: WHITE }); } }
   // columns: brown-pink slabs with pale joints
-  for (const [x, z] of COLS) { w.box(x, 0, z, 1, H, 1, { ...L, col: CLAD, skip: 'bt' }); for (let y = 0.9; y < H; y += 1.15) w.box(x, y, z, 1.012, 0.035, 1.012, { ...L, col: JOINT, skip: 'bt' }); for (const [a, b] of [[-0.25, -0.507], [0.25, 0.507]]) for (const t of [0, 1]) w.box(x + (t ? a : b), 0, z + (t ? b : a), t ? 0.03 : 0.012, H, t ? 0.012 : 0.03, { ...L, col: JOINT, skip: 'bt' }); under(B, x, 0.075, z, 2.2, 2.2); p.box(x + 0.62, 3.1, z, 0.28, 0.6, 0.36, { ...L, col: [0.02, 0.02, 0.02] }); }
+  for (const [x, z] of COLS) { w.box(x, 0, z, 1, H, 1, { ...L, col: CLAD, skip: 'bt' }); for (let y = 0.9; y < H; y += 1.15) w.box(x, y, z, 1.012, 0.035, 1.012, { ...L, col: JOINT, skip: 'bt' }); for (const [a, b] of [[-0.25, -0.507], [0.25, 0.507]]) for (const t of [0, 1]) w.box(x + (t ? a : b), 0, z + (t ? b : a), t ? 0.03 : 0.012, H, t ? 0.012 : 0.03, { ...L, col: JOINT, skip: 'bt' }); w.box(x, 0, z, 1.02, 1.55, 1.02, { ...L, col: [0.05, 0.048, 0.046], skip: 'b' }); under(B, x, 0.075, z, 2.2, 2.2); p.box(x + 0.62, 3.1, z, 0.28, 0.6, 0.36, { ...L, col: [0.02, 0.02, 0.02] }); }
   // ceiling: rows of small pale panels between dark joints, white pipes under it
-  { const n = 26, m = 12; for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) { const a = X0 + (X1 - X0) * i / n, b = X0 + (X1 - X0) * (i + 1) / n, za = (x, t) => zN(x) + (zIn(x) - zN(x)) * t, t0 = j / m, t1 = (j + 1) / m, v = 0.94 + ((i * 7 + j * 5) % 5) * 0.025; w.quad([a, H, za(a, t0)], [b, H, za(b, t0)], [b, H, za(b, t1)], [a, H, za(a, t1)], { ...L, sky: 0.42, col: [0.68 * v, 0.68 * v, 0.63 * v] }); }
-    for (let i = 1; i < n; i++) { const a = X0 + (X1 - X0) * i / n; p.box(a, H - 0.012, (zN(a) + zIn(a)) / 2, 0.02, 0.012, zIn(a) - zN(a), { ...L, col: [0.3, 0.3, 0.28], skip: 't' }); }
+  { const n = 72, m = 60, near = (x, z) => Math.exp(-Math.min(x - X0, zIn(x) - z, z - zN(x)) / 5); for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) { const a = X0 + (X1 - X0) * i / n, b = X0 + (X1 - X0) * (i + 1) / n, za = (x, t) => zN(x) + (zIn(x) - zN(x)) * t, t0 = j / m, t1 = (j + 1) / m, v = 0.95 + ((i * 7 + j * 5) % 5) * 0.012; w.quad([a, H, za(a, t0)], [b, H, za(b, t0)], [b, H, za(b, t1)], [a, H, za(a, t1)], { lamp: 0.95 + 0.1 * near((a + b) / 2, za(a, (t0 + t1) / 2)), sky: 0.34 + 0.6 * near((a + b) / 2, za(a, (t0 + t1) / 2)), col: [0.78 * v, 0.74 * v, 0.65 * v] }); }
+    for (let i = 1; i < n; i++) { if (i % 3) continue; const a = X0 + (X1 - X0) * i / n; p.box(a, H - 0.012, (zN(a) + zIn(a)) / 2, 0.02, 0.012, zIn(a) - zN(a), { ...L, col: [0.3, 0.3, 0.28], skip: 't' }); }
     for (const z of [-17, -8, 8, 16]) p.bar([X0, H - 0.55, z], [MZ.women, H - 0.55, z], 0.07, { ...L, col: WHITE }); for (const x of [-20, -4, 12]) p.bar([x, H - 0.62, zN(x)], [x, H - 0.62, zIn(x)], 0.07, { ...L, col: WHITE }); }
   for (let i = 0; i < 5; i++) for (const z of [-20, -11, 6, 14]) { const x = -21 + i * 8.2; if (x > MZ.women - 1) continue; p.bar([x, H - 0.55, z], [x, 6.3, z], 0.015, { ...L, col: [0.1, 0.1, 0.1] }); B.of('tube').lathe(x, 5.98, z, [[0.004, 0], [0.09, 0.05], [0.1, 0.13], [0.05, 0.24], [0.04, 0.32]], 10, { col: [1, 0.97, 0.9] }); }
   for (const x of [-14, 0]) for (const z of [-15, 10]) fan(B, x, H - 1.8, z);
   // floor: polished stone at the doors and among the women, beige carpets in rows across the qibla
   T.quad([X0, 0.03, zIn(X0)], [X1, 0.03, zIn(X1)], [X1, 0.03, zN(X1)], [X0, 0.03, zN(X0)], { ...L, col: [1.15, 1.05, 0.92] });
-  const BEIGE = { red: [0.5, 0.44, 0.34], blue: [0.4, 0.36, 0.28], line: [0.66, 0.6, 0.48] }; carpets(B, X0 + 0.1, 9, zN(X0) + 1.2, 15.5, 0.045, BEIGE); carpets(B, 9.1, 14.5, 3, 16, 0.045, BEIGE); carpets(B, 9.1, 14.5, zN(9) + 1, -8, 0.045, BEIGE);
+  const lay = (x0, x1, z0, z1) => { const n = Math.max(1, Math.round((x1 - x0) / 3)), m = Math.max(1, Math.round((z1 - z0) / 2)), W = (x1 - x0) / n, D = (z1 - z0) / m; for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) { const a = x0 + i * W + 0.01, b = x0 + (i + 1) * W - 0.01, c = z0 + j * D + 0.01, d = z0 + (j + 1) * D - 0.01, y = 0.045 + 0.002 * ((i + j) % 2); B.of('mz-carpet').quad([a, y, d], [b, y, d], [b, y, c], [a, y, c], { ...L, col: [0.93 + 0.04 * ((i * 5 + j * 3) % 3), 0.95, 0.94], uv: [[0, 0], [0, 1], [1, 1], [1, 0]] }); } };
+  lay(X0 + 0.1, 9, zN(X0) + 1.2, 15.5); lay(9.1, 14.5, 3, 16); lay(9.1, 14.5, zN(9) + 1, -8);
   tomb(B, ...MZ.tomb);
 }

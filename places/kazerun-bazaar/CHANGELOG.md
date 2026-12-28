@@ -2,6 +2,14 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-28: fifty-first pass, the maker's shop, the prayer hall and the old court nearer to their photos
+- **Maleki shop of 2009 (today):** the maker's long cream cloth from the waist to the floor, a grey shirt, the lidded red tub, two cartons, two tubs, bags on nails, a yellow telephone, a bottle, small red boxes, loose wires (prints and names left out).
+- **Prayer hall (today):** beige and grey-green carpets with borders and medallions in place of the plain prayer rows (the exact pattern is ours), wood-look columns with white strips and a dark foot, a ceiling of small panels that brightens towards the high windows; the tomb's corners of mixed grey-green, rust and buff bricks and a pierced turquoise parapet hardly wider than the wall.
+- **Old court (1920s):** the dome's outline measured again (full to the shoulder, then almost straight to the point), smaller pegs and holes; gravestones askew, tilted, some broken across (the lie of each is ours); the two men talking wear different dress.
+- **Sources:** none new, not searched; built from `maleki-2009-5191`, `maleki-2009-5197`, `hamzeh-1`, `tomb-2024-*` and the photo of 2022 listed in `searches/2026-12-28-prayer-hall-2.md`.
+- **Reviewed by:** the list came from the independent review of pass 49; the review of this pass follows.
+- **Left:** the inscriptions of tomb and hall (read, not drawn), the inside of the old shrine (no evidence), the qibla wall's order of bays against the photos of 2018 to 2024.
+
 ## 2026-12-28: fiftieth pass, tomb and columns of the prayer hall
 - **Changed (today):** the zarih shows lit behind the tomb's glass (painted; its real form was not found on any photo, so its lattice is ours), a shallower eave, brown columns as on the photos of 2018 to 2024.
 - **Sources:** none new, not searched; after `tomb-2024-*` and the photo of 2022 in `searches/2026-12-28-prayer-hall-2.md`.

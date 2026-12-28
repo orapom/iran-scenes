@@ -14,10 +14,15 @@ const STONE = [0.66, 0.6, 0.5], OLD = [0.95, 0.9, 0.8];
 export function court(B) {
   const r = rng(77), { x0, x1, z1, out, door: d, h } = CT, w = B.of('white'), V = B.of('old'), W = B.of('wood'), I = B.of('metal'), sit = B.of('lime');
   B.of('earth').quad([x0, 0.012, z1], [x1, 0.012, z1], [x1, 0.012, 0], [x0, 0.012, 0], { lamp: 0.1, uv: [[x0, z1], [x1, z1], [x1, 0], [x0, 0]] });
-  // gravestones: no two alike, laid close, a little askew, a path worn between the two doors
-  for (let z = 0.75; z < z1 - 0.5; z += 0.92) for (let x = x0 + 0.5; x < x1 - 1.2;) {
-    const l = 1.05 + r() * 0.75, b = 0.5 + r() * 0.25, cx = x + l / 2; x += l + 0.08 + r() * 0.3; if (r() < 0.16 || cx + l / 2 > x1 - 0.2) continue; const k = 0.72 + r() * 0.4, worn = Math.abs(cx) < 1.4, y = 0.02 + r() * 0.012, t = (r() - 0.5) * 0.09, c = [STONE[0] * k, STONE[1] * k * (0.97 + r() * 0.06), STONE[2] * k];
-    w.box(cx, 0.005, z, l, y, b, { yaw: t, col: c, lamp: 0.1 }); if (!worn && r() < 0.6) { w.box(cx, y + 0.005, z, l - 0.16, 0.004, b - 0.14, { yaw: t, col: c.map((v) => v * 0.8), lamp: 0.1 }); w.box(cx, y + 0.007, z, l - 0.24, 0.004, b - 0.21, { yaw: t, col: c.map((v) => v * 1.04), lamp: 0.1 }); }
+  // gravestones: no two alike, askew, sunk to one side, some broken across or half under the earth, a path worn between the two doors (the lie of each is ours)
+  for (let z = 0.75; z < z1 - 0.5; z += 0.92) for (let x = x0 + 0.3 + r() * 0.7; x < x1 - 1.2;) {
+    const l = 1.05 + r() * 0.75, b = 0.5 + r() * 0.25, cx = x + l / 2; x += l + 0.08 + r() * 0.3; if (r() < 0.16 || cx + l / 2 > x1 - 0.2) continue; const k = 0.72 + r() * 0.4, worn = Math.abs(cx) < 1.4, y = 0.02 + r() * 0.012, t = (r() - 0.5) * (r() < 0.25 ? 0.5 : 0.2), c = [STONE[0] * k, STONE[1] * k * (0.97 + r() * 0.06), STONE[2] * k], zz = z + (r() - 0.5) * 0.2, C = Math.cos(t), S = Math.sin(t);
+    const lay = (a0, a1, tilt, dt = 0) => { const n = 7, at = (a, q, h) => [cx + a * C + q * S, h, zz - a * S + q * C], cut = (i) => 0.009 * Math.sin(i * 2.7 + cx * 5) + 0.007 * Math.sin(i * 5.1 + z), rim = [];   // a worn slab: uneven edges, one side lower than the other
+      for (let i = 0; i <= n; i++) rim.push([a0 + (a1 - a0) * i / n, -b / 2 + cut(i)]); for (let i = 0; i <= 3; i++) rim.push([a1 + cut(i + 9) + (i ? 0.01 : 0), -b / 2 + b * i / 3]); for (let i = n; i >= 0; i--) rim.push([a0 + (a1 - a0) * i / n, b / 2 + cut(i + 20)]); for (let i = 3; i >= 0; i--) rim.push([a0 + cut(i + 30), -b / 2 + b * i / 3]);
+      const H = ([a, q]) => 0.014 + y + tilt * (a / l) + dt * q, mid = [(a0 + a1) / 2, 0], M = at(...mid, H(mid) + 0.002);
+      for (let i = 0; i < rim.length; i++) { const p = rim[i], q = rim[(i + 1) % rim.length], P1 = at(...p, H(p)), Q1 = at(...q, H(q)); if (Math.hypot(p[0] - q[0], p[1] - q[1]) < 0.004) continue; w.quad(M, Q1, P1, P1, { col: c, lamp: 0.1 }); w.quad([P1[0], 0, P1[2]], P1, Q1, [Q1[0], 0, Q1[2]], { col: c.map((v) => v * 0.72), lamp: 0.1 }); } };
+    const how = r(); if (!worn && how < 0.34) { if (how < 0.13) { const m = (r() - 0.5) * l * 0.4; lay(-l / 2, m - 0.012, 0.03, 0.02); lay(m + 0.012, l / 2, -0.03, -0.02); } else lay(-l / 2, l / 2, (r() - 0.5) * 0.06, (r() - 0.5) * 0.06); continue; }
+    w.box(cx, 0.005, zz, l, y, b, { yaw: t, col: c, lamp: 0.1 }); if (!worn && r() < 0.6) { w.box(cx, y + 0.005, zz, l - 0.16, 0.004, b - 0.14, { yaw: t, col: c.map((v) => v * 0.8), lamp: 0.1 }); w.box(cx, y + 0.007, zz, l - 0.24, 0.004, b - 0.21, { yaw: t, col: c.map((v) => v * 1.04), lamp: 0.1 }); }
   }
   // platforms: rubble under plaster, a stone edge, mats of reed on two of them
   const plat = (a, b, c, e, y) => { sit.box((a + b) / 2, 0, (c + e) / 2, b - a, y - 0.07, e - c, { col: OLD, lamp: 0.1 }); w.box((a + b) / 2, y - 0.07, (c + e) / 2, b - a + 0.08, 0.07, e - c + 0.08, { col: STONE, lamp: 0.1 }); };

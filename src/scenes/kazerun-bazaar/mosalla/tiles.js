@@ -28,11 +28,15 @@ const paint = {
   panel() { const { w, h } = PANEL, P = tilePainter({ W: 640, H: 848, w, h, seed: 12 }), c = w / 2, A = archPts(0.16, w - 0.16, 0.12, 1.75, h - 0.18, 16); P.fill(P.rect(0, 0, w, h), CREAM[0]);
     area(P, A, '#2f55ad'); arab(P, P.rect(0.5, 0.25, w - 0.5, 1.9), { ground: '#2f55ad', line: '#cfe0ea', line2: '#e3bd55', cols: ['#f1ecdc', '#7fb7d6'], rep: 0.55 }); shamsa(P, c, 2.2, 0.42, 0.36, { ground: NAVY, line: '#cfe0ea', edge: '#e3bd55', cols: ['#f1ecdc', TURQ], rep: 0.2 }); P.outline(A, '#f1ecdc', 0.035); brickEdge(P, archPts(0.08, w - 0.08, 0.05, 1.75, h - 0.08, 16), 0.1, CREAM); return P; },
   face() { const { w, h } = FACE, P = tilePainter({ W: 896, H: 1120, w, h, seed: 13 }), R = P.rect; P.fill(R(0, 0, w, h), '#cdb692');
-    for (let y = 0; y < h; y += 0.075) { P.fill(R(0, y, w, y + 0.012), '#8f7a5a'); }   // long thin bricks
+    { const C = ['#a89a80', '#8f9488', '#9c6f52', '#b9ab8d', '#7f8a80', '#a5805f', '#c2b08c', '#8a7762'], k = (i, j) => { const q = Math.sin(i * 12.9 + j * 78.2) * 43758.5; return q - Math.floor(q); }; P.fill(R(0, 0, w, h), '#6f6350');   // long thin stone-faced bricks, grey-green, rust and buff mixed (photos of 2024)
+      for (let j = 0; j * 0.062 < h; j++) for (let i = -1; i < 14; i++) { const x = i * 0.215 + (j % 2) * 0.107; P.fill(R(Math.max(0, x + 0.004), j * 0.062 + 0.005, Math.min(w, x + 0.211), j * 0.062 + 0.058), C[Math.floor(k(i, j) * 8)]); } }
     const a = 0.26, b = w - 0.26; arab(P, R(a, 0.3, b, 2.72), { ground: '#5fb0b2', line: '#1d5f86', line2: '#d8c36a', cols: ['#24368f', '#f1ecdc', '#e3bd55'], rep: 0.36 }); belt(P, R(a, 2.8, b, 3.2));
     for (const x of [w / 2, a + 0.2, b - 0.2]) shamsa(P, x, 2.42, 0.13, 0.13, { ground: '#e3bd55', line: '#8a5a1e', edge: '#f1ecdc', cols: ['#8a5a1e'], rep: 0.12 });
     for (const x of [w / 2 - 0.56, w / 2 + 0.56]) { pane(P, x, 0.43, 0.06, 1.55, 2, LIT); brickEdge(P, archPts(x - 0.49, x + 0.49, 0.03, 1.55, 2.09, 14), 0.1, ['#c9a878', '#6d5638']); }
     for (const e of [[[a, 0.3], [a, 3.22]], [[b, 0.3], [b, 3.22]], [[a, 3.23], [b, 3.23]], [[a, 2.76], [b, 2.76]]]) brickEdge(P, e, 0.05, ['#f1ecdc', NAVY]); return P; },
+  carpet() { const w = 2, h = 3, P = tilePainter({ W: 768, H: 1152, w, h, seed: 21 }), R = P.rect; P.fill(R(0, 0, w, h), '#a89f86');   // machine-made carpet: beige ground, grey-green borders, scrolls and a medallion (photo of 2022; the exact pattern is ours)
+    P.fill(R(0, 0, w, h), '#7f8470'); arab(P, R(0.04, 0.04, w - 0.04, h - 0.04), { ground: '#8a8c77', line: '#c9c0a4', line2: '#6d705d', cols: ['#d3cab0', '#a48468'], rep: 0.3 }); P.fill(R(0.27, 0.27, w - 0.27, h - 0.27), '#d0c7ad'); arab(P, R(0.3, 0.3, w - 0.3, h - 0.3), { ground: '#b5ab8f', line: '#8a866c', line2: '#d6cdb4', cols: ['#ddd5bf', '#97795f', '#7d8570'], rep: 0.42 });
+    shamsa(P, w / 2, h / 2, 0.62, 0.5, { ground: '#8b8e78', line: '#d3cab0', edge: '#6a6c59', cols: ['#d8cfb7', '#a07f62'], rep: 0.24 }); return P; },
   brick() { const w = 2, h = 2, P = tilePainter({ W: 768, H: 768, w, h, seed: 15 }), T = ['#d3bf9a', '#ccb68f', '#dac7a5', '#c4ad86', '#d6c19d']; P.fill(P.rect(0, 0, w, h), '#b5a383');   // buff bricks, 20 x 5.5 cm faces in running bond
     for (let j = 0; j < 32; j++) for (let i = -1; i < 10; i++) { const x = i * 0.2 + (j % 2) * 0.1, y = j * 0.0625, a = Math.max(0, x + 0.004), b = Math.min(w, x + 0.196); if (b > a) P.fill(P.rect(a, y + 0.004, b, y + 0.057), T[(((i + 10) % 10) * 7 + j * 3 + (j % 5)) % 5]); } return P; },
   dome() { const w = 4, h = 4, P = tilePainter({ W: 1024, H: 1024, w, h, seed: 14 }); P.fill(P.rect(0, 0, w, h), TURQ); arab(P, P.rect(0, 0.55, w, h), { ground: '#8fbdb8', line: '#2b4a9a', line2: '#d9b85a', cols: ['#f1ecdc', '#2b9aa0', '#24368f', '#e3bd55'], rep: 1.35, weight: 1.6 }); belt(P, P.rect(0, 0.02, w, 0.52)); return P; },
@@ -40,9 +44,9 @@ const paint = {
 const blankOf = (col) => { const c = document.createElement('canvas'); c.width = c.height = 4; const x = c.getContext('2d'); x.fillStyle = col; x.fillRect(0, 0, 4, 4); const t = new CanvasTexture(c); t.colorSpace = SRGBColorSpace; return t; };
 export function mosallaMats(M, renderer) {   // returns: paint one sheet more, how many are left
   const env = renderer ? envOf(renderer) : null, todo = [];
-  for (const [k, col] of [['bay', '#8fae9f'], ['panel', '#5a78b4'], ['face', '#7da39a'], ['dome', '#4f9fa4'], ['brick', '#c9aa70']]) {
-    const m = (M[`mz-${k}`] = patch(new MeshStandardMaterial({ map: blankOf(col), vertexColors: true, roughness: k === 'brick' ? 0.9 : 0.4, side: k === 'dome' ? DoubleSide : 0 }))); if (env && k !== 'brick') { m.envMap = env; m.envMapIntensity = 0.22; }
-    todo.push(() => { m.map = paint[k]().texture(k === 'dome' || k === 'brick'); if (k === 'brick') m.map.repeat.set(0.5, 0.5); m.needsUpdate = true; });
+  for (const [k, col] of [['bay', '#8fae9f'], ['panel', '#5a78b4'], ['face', '#7da39a'], ['dome', '#4f9fa4'], ['brick', '#c9aa70'], ['carpet', '#aaa28a']]) {
+    const m = (M[`mz-${k}`] = patch(new MeshStandardMaterial({ map: blankOf(col), vertexColors: true, roughness: k === 'brick' || k === 'carpet' ? 0.9 : 0.4, side: k === 'dome' ? DoubleSide : 0 }))); if (env && k !== 'brick' && k !== 'carpet') { m.envMap = env; m.envMapIntensity = 0.22; }
+    todo.push(() => { m.map = paint[k]().texture(k === 'dome' || k === 'brick' || k === 'carpet'); if (k === 'brick') m.map.repeat.set(0.5, 0.5); m.needsUpdate = true; });
   }
   return () => { const f = todo.shift(); if (f) f(); return todo.length; };
 }

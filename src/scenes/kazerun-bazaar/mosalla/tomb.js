@@ -12,9 +12,9 @@ export function tomb(B, cx, cz) {
   for (let i = 0; i < n; i++) {
     const t = i * Math.PI / 4 + Math.PI / 8, O = [Math.cos(t), Math.sin(t)], R = [O[1], -O[0]], P = (u, y, d = 0) => [cx + O[0] * (a + d) + R[0] * u, y, cz + O[1] * (a + d) + R[1] * u], s = FACE.w / 2;
     F.quad(P(-s, 0), P(s, 0), P(s, h), P(-s, h), { ...L, uv: [[0, 0], [1, 0], [1, 1], [0, 1]] });
-    const q = (a + 0.24) / a, rows = [[0, h, 1], [0.13, h + 0.02, (a + 0.13) / a], [0.24, h + 0.12, q], [0.24, h + 0.26, q], [0.1, h + 0.5, (a + 0.1) / a]], cols = [[0.55, 0.45, 0.3], [0.04, 0.3, 0.32], [0.08, 0.42, 0.42], [0.05, 0.34, 0.35]];   // the tiled eave
+    const q = (a + 0.1) / a, rows = [[0, h, 1], [0.07, h + 0.02, (a + 0.07) / a], [0.1, h + 0.08, q], [0.16, h + 0.42, (a + 0.16) / a], [0.1, h + 0.5, (a + 0.1) / a]], cols = [[0.4, 0.34, 0.25], [0.3, 0.42, 0.38], [0.1, 0.42, 0.4], [0.3, 0.42, 0.38]];   // the pierced turquoise parapet, hardly wider than the wall (photos of 2017 and 2024)
     for (let j = 0; j < 4; j++) { const [d0, y0, k0] = rows[j], [d1, y1, k1] = rows[j + 1]; p.quad(P(-s * k0, y0, d0), P(s * k0, y0, d0), P(s * k1, y1, d1), P(-s * k1, y1, d1), { ...L, col: cols[j] }); }
-    for (let j = 0; j < 14; j++) { const u = -s + (j + 0.5) * FACE.w / 14; p.quad(P(u - 0.05, h + 0.11, 0.245), P(u + 0.05, h + 0.11, 0.245), P(u + 0.05, h + 0.22, 0.245), P(u - 0.05, h + 0.22, 0.245), { ...L, col: [0.02, 0.16, 0.19] }); }
+    for (let j = 0; j < 26; j++) for (let l = 0; l < 3; l++) { const u = -s + (j + 0.5 + (l % 2) * 0.5 - 0.25) * FACE.w / 26, y = h + 0.15 + l * 0.095, d = 0.115 + (y - h - 0.08) / 0.34 * 0.06, e = 0.034; p.quad(P(u - e, y, d), P(u, y - e, d - 0.006), P(u + e, y, d), P(u, y + e, d + 0.006), { ...L, col: [0.02, 0.13, 0.14] }); }   // its star-shaped holes
     const k = (a + 0.1) / a; w.quad(P(-s * k, h + 0.5, 0.1), P(s * k, h + 0.5, 0.1), [cx, h + 0.56, cz], [cx, h + 0.56, cz], { ...L, col: [0.5, 0.4, 0.33] });
   }
   const prof = [[1.5, 0], [1.5, 0.12], [1.5, 0.5], [1.62, 0.72], [1.72, 1.05], [1.74, 1.4], [1.66, 1.8], [1.46, 2.2], [1.12, 2.55], [0.68, 2.8], [0.28, 2.95], [0.05, 3.04]], y0 = h + 0.5, D = B.of('mz-dome'), m = prof.length - 1;
