@@ -12,9 +12,14 @@
 # Asking for help, a missing message or an option in place of the id or message prints this text and publishes nothing.
 [[ $# -ge 2 && ( $1 == - || $1 == [a-z0-9]* ) && $1 != *[^a-z0-9-]* && $2 == *[^[:space:]]* && $2 != -* ]] || { sed -n '2,/^\[\[/p' $0 | grep '^#' | cut -c3-; exit 2; }
 id=$1; msg=$2; shift 2; R=$HOME/p/iran-scenes; L=$R/.git/publish-part.lock
-for n in {1..120}; do mkdir $L 2>/dev/null && break; sleep 5; done; trap 'rmdir $L 2>/dev/null' EXIT
+# one at a time: the lock holds the number of its process; one whose process is gone (or an old one without a number, over 25 min) is taken over; after 15 min of waiting it stops
+got=; free() { [[ $(cat $L/pid 2>/dev/null) == $$ ]] && { rm -f $L/pid; rmdir $L 2>/dev/null; }; }
+for n in {1..180}; do mkdir $L 2>/dev/null && { echo $$ > $L/pid; got=1; break; }
+  o=$(cat $L/pid 2>/dev/null); if [[ -n $o ]]; then kill -0 $o 2>/dev/null || { rm -f $L/pid; rmdir $L 2>/dev/null; continue; }
+  elif [[ -n $(find $L -maxdepth 0 -mmin +25 2>/dev/null) ]]; then rmdir $L 2>/dev/null; continue; fi; sleep 5; done
+[[ -n $got ]] || { echo "ANOTHER PUBLISH is running (process $(cat $L/pid 2>/dev/null)), nothing published; try again"; exit 1; }; trap free EXIT
 T=$(mktemp -d)/pp; cd $R; git fetch -q origin; git worktree add -q --detach $T origin/main || exit 1
-trap 'cd $R; git worktree remove --force $T 2>/dev/null; rmdir $L 2>/dev/null' EXIT
+trap 'cd $R; git worktree remove --force $T 2>/dev/null; free' EXIT
 hashof() { LC_ALL=C sed "s#$HOME#~#g" "$1" | git hash-object --stdin; }   # as it is published: the home path written as ~ (below)
 S=${SRC:-$R}; own=(); [[ $id != - ]] && own=(src/scenes/$id.js src/scenes/$id places/$id)
 if [[ -z $FORCE ]]; then for f in "$@"; do for g in $(git -C $T ls-tree -r --name-only HEAD -- $f); do
