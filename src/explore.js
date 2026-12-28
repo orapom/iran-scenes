@@ -38,7 +38,8 @@ import { Vector3, Quaternion, Euler, Matrix4, MathUtils, OrthographicCamera, Web
 import { solidsOnGrid, levelOf } from './explore-solids.js';
 import { inMass } from './explore-mass.js';
 import { asked, watch, sign, dip, COMING, FAILED } from './explore-wait.js';
-import { hover as hoverAt, onward, roofOver, toward } from './explore-way.js';
+import { hover as hoverAt, onward, roofOver, topAt, toward } from './explore-way.js';
+import { ease, pace, sight, zoomer } from './explore-zoom.js';
 import { skyline, nearAt, shadersOf, heights, heightOf, readBack, resting } from './explore-near.js';
 
 // view.js: wrap a scene so that its build() result, if it has `explore`, gets a controller (hook.ctl)
@@ -509,7 +510,7 @@ export function explorer(ctx, cfg) {
   function seeAround() {   // what stands around, from above: when flying starts, and again if the scene has changed or grown
     const L = first(), sig = L.G && `${L.G.sig}/${L.G.ver}`;
     if (cfg.near === false || making || (line && line.sig === sig && performance.now() - lineT < 20000)) return;
-    const all = LV.flatMap((l) => l.bounds), xs = all.map((p) => p[0]), zs = all.map((p) => p[1]), B = [Math.min(...xs) - 24, Math.min(...zs) - 24, Math.max(...xs) + 24, Math.max(...zs) + 24];
+    const A = AIR(), B = [A[0] - 4, A[1] - 4, A[2] + 4, A[3] + 4];   // (all one can fly over, also the hills no floor reaches: a zoom has to know where they are)
     const box = new Box3(); for (const o of groundOf(L)) box.expandByObject(o);
     let lo = box.min.y, hi = box.max.y;
     if (L.terrain) for (let a = 0; a <= 40; a++) for (let b = 0; b <= 40; b++) { const h = L.terrain.height(B[0] + (B[2] - B[0]) * a / 40, B[1] + (B[3] - B[1]) * b / 40); if (h < lo) lo = h; if (h > hi) hi = h; }
@@ -545,7 +546,7 @@ export function explorer(ctx, cfg) {
   const pos = new Vector3(), vel = new Vector3(), q = new Quaternion(), eul = new Euler(0, 0, 0, 'YXZ');
   let state = 'off', fly = false, yaw = 0, pitch = 0, tYaw = 0, tPitch = 0, floor = 0, push = 0, lift = 0, landing = false;
   let fovNow = 0, baseFov = 0, setFov = -1, enterT = 0, leave = null, checkT = 0, soonT = 0, glide = null, noFloor = 0;   // noFloor: since when a floor that is not there yet is waited for
-  const keys = new Set();
+  const keys = new Set(), zoom = zoomer(), paces = pace();   // (in the air the wheel, the pinch and + / - go to `zoom`, on foot to `push`)
   const targetFov = () => (camera.aspect < 0.8 ? 74 : camera.aspect < 1.2 ? 64 : 56);
 
   // the same for the people of the scene (src/lib/people/avoid.js), from the floors whose grids are made already, whether one explores or not
@@ -570,7 +571,7 @@ export function explorer(ctx, cfg) {
     expect,
     toPeek: null, peeked(n, ms) { api.toPeek = null; if (trip) { trip.lacks = n; trip.looks = (trip.looks || 0) + 1; trip.lookAt = performance.now() + Math.max(250, ms * 5); } },
     // for scripts and tests: where the eye is, and a direct look
-    info: () => ({ state, fly, level: cur.id, pos: pos.toArray().map((x) => +x.toFixed(2)), floor: +floor.toFixed(2), yaw: +yaw.toFixed(3), pitch: +pitch.toFixed(3), grid: G && { nx: G.nx, nz: G.nz, cell: G.cell, ms: G.ms, tris: G.tris }, near: +camera.near.toFixed(3) }),
+    info: () => ({ state, fly, level: cur.id, pos: pos.toArray().map((x) => +x.toFixed(2)), floor: +floor.toFixed(2), above: +above().toFixed(2), yaw: +yaw.toFixed(3), pitch: +pitch.toFixed(3), grid: G && { nx: G.nx, nz: G.nz, cell: G.cell, ms: G.ms, tris: G.tris }, near: +camera.near.toFixed(3) }),
     around: () => line,   // what the near plane in the air goes by (explore-near.js)
     look(y, p) { tYaw = yaw = y; tPitch = pitch = p; },
     goto,
@@ -619,7 +620,7 @@ export function explorer(ctx, cfg) {
       baseFov = fovNow = camera.fov;
     }
     // (from 'leaving': carry on from where the flight back has got to)
-    leave = null; noFloor = 0; fly = false; api.moved = false; lift = 0; push = 0; vel.set(0, 0, 0);
+    leave = null; noFloor = 0; fly = false; api.moved = false; lift = 0; push = 0; zoom.clear(); vel.set(0, 0, 0);
     if (MANY) use(LV.find((l) => l.id === cfg.startLevel && isReady(l)) || levelBelow(pos.x, pos.z, pos.y - 0.8));
     let h = hAt(pos.x, pos.z);
     if (Number.isNaN(h) || !free(pos.x, pos.z, h) || walled(pos.x, pos.z)) { const p = nearestFree(pos.x, pos.z); if (p) { pos.x = p[0]; pos.z = p[1]; h = hAt(p[0], p[1]); } }
@@ -643,7 +644,7 @@ export function explorer(ctx, cfg) {
     const need = () => (L && isReady(L) ? lacks(L, p[0], p[2]) && L : MANY && p[1] != null ? unmade(p[0], p[2], p[1] + 1, () => true) : large(first()) && lacks(first(), p[0], p[2]) && first());
     if (!ask && !(L && isReady(L) && !there(L)) && !need()) { if (jump(p, y, pt, o)) return true; if (!mayCome(p[0], p[2])) { pill.say(FAILED); return false; } }
     // still being fetched or built, or its floor's grid is missing: on the way at once (explore-way.js), and down when it is there
-    keys.clear(); push = 0; lift = 0; glide = null; const T = trip = { p, y, pt, o, L, ask, need, t0: performance.now(), from: pos.clone(), flew: fly, at: null, it: null, looks: 0, lacks: null, lookAt: 0, input: 0 };
+    keys.clear(); push = 0; zoom.clear(); lift = 0; glide = null; const T = trip = { p, y, pt, o, L, ask, need, t0: performance.now(), from: pos.clone(), flew: fly, at: null, it: null, looks: 0, lacks: null, lookAt: 0, input: 0 };
     T.it = arrive(T); T.fast = MathUtils.clamp(Math.hypot(p[0] - pos.x, p[2] - pos.z) / 3, 10, 70);
     if (!v0) vel.set(0, 0, 0); if (!ctx.STILL) { noEdge(); landing = false; fly = true; seeAround(); }
     if (!ctx.STILL && !T.flew && overAt?.top > pos.y && overAt.p.distanceTo(pos) < 3) { T.held = true; dip(host, () => { T.held = false; if (trip === T && !T.landing) { pos.y = Math.min(FLY_MAX - 2, overAt.top + 3); vel.set(0, 3, 0); } }); }   // out of a room: a short dip to dark, not up through its ceiling
@@ -745,7 +746,7 @@ export function explorer(ctx, cfg) {
     const arc = Math.min(30, d * 0.25); glide = { t: 0, p0: pos.clone(), p1: to, y0: yaw, y1: yaw + dy, q0: pitch, q1: MathUtils.clamp(pt, -1.35, 1.35), fly: wantFly, v0: o.v0 || null, swoop: air ? 1.7 : 0, oy: 0, op: 0,
       dur: ctx.STILL || o.cut ? 0.01 : air ? 0.8 + Math.min(1.4, d / 60) : 0.9 + Math.min(1.6, d / 90), arc: ctx.STILL || o.cut ? 0 : air ? Math.max(0, arc - Math.max(0, pos.y - to.y)) : arc };
     if (wantFly) seeAround();
-    keys.clear(); vel.set(0, 0, 0); push = 0; lift = 0;
+    keys.clear(); vel.set(0, 0, 0); push = 0; zoom.clear(); lift = 0;
     return true;
   }
   const inside = (B, x, z) => { let c = false; for (let i = 0, j = B.length - 1; i < B.length; j = i++) if ((B[i][1] > z) !== (B[j][1] > z) && x < B[j][0] + (B[i][0] - B[j][0]) * (z - B[j][1]) / (B[i][1] - B[j][1])) c = !c; return c; };
@@ -795,7 +796,7 @@ export function explorer(ctx, cfg) {
   const stickEl = pad.querySelector('.xp-stick'), knob = stickEl.firstElementChild, hint = pad.querySelector('.xp-hint'), edge = pad.querySelector('.xp-edge');
   edge.innerHTML = `<span lang="fa" dir="rtl">${coarse ? 'لبهٔ بام: برای پایین رفتن بزنید' : 'لبهٔ بام: برای پایین رفتن کلید C'}</span><small>${coarse ? 'The edge: tap to go down' : 'The edge: press C to go down'}</small>`;
   edge.addEventListener('pointerdown', (e) => e.stopPropagation()); edge.addEventListener('click', () => goDown());
-  const stick = { on: false, id: -1, x: 0, y: 0, dx: 0, dy: 0 }, looks = new Map(); let pinch = null, hintTimer = 0;
+  const stick = { on: false, id: -1, x: 0, y: 0, dx: 0, dy: 0 }, looks = new Map(); let pinch = null, hintTimer = 0, lastDown = -1e9;
   const SR = 52;   // the stick's reach, px
   function showHint() {
     hint.innerHTML = (coarse ? FA.touch : FA.desk).map((s) => `<span>${s}</span>`).join('');
@@ -812,8 +813,11 @@ export function explorer(ctx, cfg) {
     if (state !== 'on') return;
     e.preventDefault(); pad.setPointerCapture?.(e.pointerId);
     const [x, y] = rel(e), b = pad.getBoundingClientRect();
-    if (e.pointerType !== 'mouse' && !stick.on && x < b.width * 0.5 && y > b.height * 0.45) {
-      stick.on = true; stick.id = e.pointerId; stick.dx = stick.dy = 0;
+    // two fingers put down together in the air are a pinch, also where one of them lands on the stick's side
+    const both = fly && e.pointerType !== 'mouse' && performance.now() - lastDown < 250; lastDown = performance.now();
+    if (both && stick.on && Math.hypot(stick.dx, stick.dy) < 0.25 && !looks.size) { looks.set(stick.id, [stick.x0 + stick.dx * SR, stick.y0 + stick.dy * SR]); stick.on = false; stick.dx = stick.dy = 0; restStick(); }
+    if (e.pointerType !== 'mouse' && !stick.on && !(both && looks.size === 1) && x < b.width * 0.5 && y > b.height * 0.45) {
+      stick.on = true; stick.id = e.pointerId; stick.dx = stick.dy = 0; stick.x0 = x; stick.y0 = y;
       stick.x = MathUtils.clamp(x, SR + 8, b.width - SR - 8); stick.y = MathUtils.clamp(y, SR + 8, b.height - SR - 8);
       placeStick(stick.x, stick.y); stickEl.classList.add('xp-on'); hideHintSoon(); return;
     }
@@ -832,7 +836,7 @@ export function explorer(ctx, cfg) {
     const [px, py] = looks.get(e.pointerId); looks.set(e.pointerId, [x, y]);
     if (looks.size >= 2 && pinch !== null) {
       const [p, r] = [...looks.values()], d = Math.hypot(p[0] - r[0], p[1] - r[1]);
-      push += (d - pinch) * 0.025; pinch = d; return;
+      if (fly) zoom.pinch(d - pinch, Math.log(Math.max(20, d) / Math.max(20, pinch)), [(p[0] + r[0]) / 2, (p[1] + r[1]) / 2]); else push += (d - pinch) * 0.025; pinch = d; return;
     }
     if (glide) { glide.oy += (x - px) * sens(); glide.op += (y - py) * sens(); return; } if (trip) trip.looked = true;
     tYaw += (x - px) * sens(); tPitch = MathUtils.clamp(tPitch + (y - py) * sens(), -1.35, 1.35);
@@ -842,7 +846,7 @@ export function explorer(ctx, cfg) {
     looks.delete(e.pointerId); if (looks.size < 2) pinch = null; if (!looks.size) pad.style.cursor = 'grab';
   };
   pad.addEventListener('pointerup', up); pad.addEventListener('pointercancel', up); pad.addEventListener('lostpointercapture', up);
-  pad.addEventListener('wheel', (e) => { e.preventDefault(); if (state !== 'on') return; const d = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY; push -= MathUtils.clamp(d, -120, 120) / 100 * (e.ctrlKey ? 0.5 : 1.4); }, { passive: false });
+  pad.addEventListener('wheel', (e) => { e.preventDefault(); if (state !== 'on') return; if (fly) { zoom.wheel(e, e.clientX || e.clientY ? rel(e) : null); return; } const d = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY; push -= MathUtils.clamp(d, -120, 120) / 100 * (e.ctrlKey ? 0.5 : 1.4); }, { passive: false });
   pad.addEventListener('contextmenu', (e) => e.preventDefault());
   pad.addEventListener('dblclick', (e) => e.preventDefault());
   const hideHintSoon = () => { clearTimeout(hintTimer); hint.classList.remove('xp-show'); };
@@ -860,8 +864,8 @@ export function explorer(ctx, cfg) {
       if (e.code === 'Escape') { if (!giveUp()) exit(); return; }
       if (e.code === 'KeyC' && !fly && below) { goDown(); return; }
       if (e.code === 'KeyF') { api.setFly(!fly); return; }
-      if (e.key === '+' || e.key === '=' || e.code === 'NumpadAdd') push += 2;
-      if (e.key === '-' || e.code === 'NumpadSubtract') push -= 2;
+      if (e.key === '+' || e.key === '=' || e.code === 'NumpadAdd') { if (fly) zoom.key(2); else push += 2; }
+      if (e.key === '-' || e.code === 'NumpadSubtract') { if (fly) zoom.key(-2); else push -= 2; }
     }
     keys.add(e.code); hideHintSoon();
   }
@@ -909,6 +913,24 @@ export function explorer(ctx, cfg) {
   const goDown = () => { if (!below) return; const b = below; noEdge(); goto(b.p, yaw, pitch, { fly: false, level: b.level }); };
   const noEdge = () => { below = null; edge.hidden = true; edgeT = 0; };
 
+  // what one looks at in the air (explore-zoom.js): the height of what stands at (x, z), from the look from above, or the ground where nothing stands on it
+  const standing = (x, z) => { const t = topAt(line, x, z), h = G ? hAt(x, z) : NaN; return Number.isFinite(t) && !(t - h < 0.7) ? t : h; };
+  // the ground under one, also where no floor reaches; and how high above it one is
+  const bottom = () => { let h = G ? hAt(pos.x, pos.z) : NaN; if (Number.isFinite(h)) return Math.min(floor, pos.y); h = topAt(line, pos.x, pos.z); return Math.min(Number.isFinite(h) ? h : floor, pos.y); }, above = () => pos.y - bottom();
+  const look = (d) => { const b = bottom(); return sight(standing, pos, d, b, pos.y - b); };
+  function rayAt(at) {   // the direction through the point `at` (px) of the picture, its middle when null
+    const d = new Vector3(0, 0, -1); if (at) { const b = pad.getBoundingClientRect(), t = Math.tan(fovNow * Math.PI / 360); d.x = (2 * at[0] / b.width - 1) * t * camera.aspect; d.y = (1 - 2 * at[1] / b.height) * t; }
+    return d.normalize().applyQuaternion(q.setFromEuler(eul.set(pitch, yaw, 0, 'YXZ')));
+  }
+  // the ground no zoom goes under: the lowest floor there is at (x, z) (roofs are flown through), and where there is none what the look from above saw
+  const deepest = (x, z) => { let g = NaN; for (const L of LV) { if (!L.G || !L.here) continue; const h = on(L, () => hAt(x, z)); if (!(h >= g)) g = Number.isNaN(h) ? g : h; } return Number.isNaN(g) ? topAt(line, x, z) : g; };
+  function zoomed(dt) {
+    const mvd = zoom.step(dt, pos, rayAt, look, above()); if (!mvd) return;
+    const room = FLY_MAX - pos.y; if (mvd.y > 0 && room < Infinity) { const most = ease(room, dt); if (mvd.y > most) { mvd.multiplyScalar(most / mvd.y); if (room < 0.3) zoom.clear(); } }   // (at the ceiling one comes to rest, not on backward along it)
+    const g0 = deepest(pos.x, pos.z) + 1.2, over = pos.y >= g0 - 1; if (over && mvd.y < 0) mvd.y = Math.max(mvd.y, -ease(pos.y - g0, dt, 10));
+    pos.add(mvd); if (!over) return; const g = deepest(pos.x, pos.z) + 1.2; if (pos.y < g && g - g0 < 2.5) pos.y = Math.max(g - 0.9, pos.y + (g - pos.y) * (1 - Math.exp(-dt * 10)));   // (up along a slope; the side of a terrace is flown through as any wall)
+  }
+
   // the camera where the visitor is now (as last drawn); not in the set view, nor on the flight back to it
   function put(cam) {
     if (state !== 'on') return;
@@ -940,7 +962,7 @@ export function explorer(ctx, cfg) {
     else if (busy && busy === wanted && large(busy)) { if (round(busy, pos.x, pos.z, 8) && fly) seeAround(); }
     else if (busy) { if (work(busy, busy === wanted ? 8 : 4) && fly) seeAround(); }   // parts that came or changed are read a bit each frame
     else if (checkT > 2) { checkT = 0; if (signature() !== G.sig) work(cur, 4); else if (!fly && shownLater(cur)) readLater(cur); }
-    else if (MANY && soonT > 0.3) { soonT = 0; const l = coming(12 + 1.5 * Math.hypot(vel.x, vel.z)); if (l) round(l, pos.x, pos.z, 4); }   // (so are floors one comes near)
+    else if (MANY && soonT > 0.3) { soonT = 0; const l = coming(12 + Math.min(45, 1.5 * Math.hypot(vel.x, vel.z))); if (l) round(l, pos.x, pos.z, 4); }   // (so are floors one comes near)
     // looking: eased toward where the pointer put it
     const kl = 1 - Math.exp(-dt * 22); yaw += (tYaw - yaw) * kl; pitch += (tPitch - pitch) * kl;
     // where the input wants to go
@@ -951,15 +973,15 @@ export function explorer(ctx, cfg) {
     if (keys.has('KeyE') || keys.has('Space') || keys.has('PageUp')) u += 1; if (keys.has('KeyQ') || keys.has('KeyC') || keys.has('PageDown')) u -= 1;
     if (stick.on) { const m = Math.hypot(stick.dx, stick.dy), g = m < 0.12 ? 0 : (m - 0.12) / 0.88 / m; f -= stick.dy * g; s += stick.dx * g; }
     let led = false; if (trip && !trip.landing) {   // on the way: the visitor's own move takes over at once; far from the place it ends the trip, near it one flies about and still comes down when it is ready
-      if (f || s || u || Math.abs(push) > 0.05) { trip.input = performance.now(); if (!trip.land) { trip.mine = true; if (Math.hypot(pos.x - trip.p[0], pos.z - trip.p[2]) > 70) giveUp(); } }
+      if (f || s || u || Math.abs(push) > 0.05 || zoom.on) { trip.input = performance.now(); if (!trip.land) { trip.mine = true; if (Math.hypot(pos.x - trip.p[0], pos.z - trip.p[2]) > 70) giveUp(); } }
       led = !!trip && !trip.land && !trip.mine && fly;
     }
     const l = Math.hypot(f, s); if (l > 1) { f /= l; s /= l; }
-    const speed = (fly ? cfg.fly?.speed ?? 11 : 2.1) * (run ? 2.6 : stick.on && Math.hypot(stick.dx, stick.dy) > 0.97 ? 1.7 : 1);
+    const plain = fly ? cfg.fly?.speed ?? 11 : 2.1, faster = (run ? 2.6 : stick.on && Math.hypot(stick.dx, stick.dy) > 0.97 ? 1.7 : 1);
     fwd.set(-Math.sin(yaw), 0, -Math.cos(yaw)); side.set(-fwd.z, 0, fwd.x);
-    if (fly) { const cp = Math.cos(pitch); mv.set(fwd.x * cp * f, Math.sin(pitch) * f + u, fwd.z * cp * f).addScaledVector(side, s); }
-    else mv.copy(fwd).multiplyScalar(f).addScaledVector(side, s);
-    mv.multiplyScalar(speed);
+    if (fly) { const cp = Math.cos(pitch); let v = { go: 0, side: 0, up: 0 }; if (f || s || u) v = paces.at(plain, faster, look(rayAt(null)), above(), dt); else if (vel.lengthSq() < 1) paces.rest();
+      mv.set(fwd.x * cp * f * v.go, Math.sin(pitch) * f * v.go + u * v.up, fwd.z * cp * f * v.go).addScaledVector(side, s * v.side); }
+    else mv.copy(fwd).multiplyScalar(f).addScaledVector(side, s).multiplyScalar(plain * faster);
     if (led) {
       const T = trip, gx = T.at ? T.at.to.x : T.p[0], gz = T.at ? T.at.to.z : T.p[2], gy = T.at ? T.at.to.y - EYE : T.p[1] != null ? T.p[1] - EYE : T.from.y - (T.flew ? 0 : EYE);
       onward(pos, hoverAt(gx, gz, gy, T.y, line, AIR(), FLY_MAX), line, T.fast, FLY_MAX, mv); if (!T.looked) { const a = toward(pos, gx, gy + 1, gz, yaw, pitch, T.y, dt); yaw = tYaw = yaw + a.yaw; pitch = tPitch = pitch + a.pitch; }
@@ -967,11 +989,12 @@ export function explorer(ctx, cfg) {
     } else if (trip?.landing) mv.set(0, 0, 0);
     vel.lerp(mv, 1 - Math.exp(-dt * (led ? 2.6 : mv.lengthSq() ? 7 : 9)));
     // the wheel, + / - and the pinch: a push forward or back, used up smoothly
-    const pk = 1 - Math.exp(-dt * 6), pd = push * pk; push -= pd;
-    const pdir = fly ? new Vector3(0, 0, -1).applyQuaternion(cam.quaternion) : fwd;
+    if (fly) push = 0; else zoom.clear(); const pk = 1 - Math.exp(-dt * 6), pd = push * pk; push -= pd;
     if (fly) {
       const lk = lift * (1 - Math.exp(-dt * 2.2)); lift -= lk;
-      pos.addScaledVector(vel, dt).addScaledVector(pdir, pd); pos.y += lk;
+      const E = AIR(), to = (v, room, k) => (dt > 0 && v * dt > ease(room, dt, k) ? ease(room, dt, k) / dt : v);   // (fast up there: one comes to rest at the ends of the world)
+      if (!led) { vel.x = vel.x > 0 ? to(vel.x, E[2] - pos.x, 5) : -to(-vel.x, pos.x - E[0], 5); vel.z = vel.z > 0 ? to(vel.z, E[3] - pos.z, 5) : -to(-vel.z, pos.z - E[1], 5); if (FLY_MAX < Infinity && vel.y > 0) vel.y = to(vel.y, FLY_MAX - pos.y, 6); }
+      pos.addScaledVector(vel, dt); zoomed(dt); pos.y += lk;
       // through everything, walls, roofs and hills (owner, 23 Dec 2026): only the world's own ends hold one, a little beyond the bounds,
       // under the ceiling and not below the lowest ground; along them one slides
       const A = AIR(); pos.x = MathUtils.clamp(pos.x, A[0], A[2]); pos.z = MathUtils.clamp(pos.z, A[1], A[3]);

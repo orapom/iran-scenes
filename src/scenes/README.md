@@ -229,6 +229,9 @@ return { camera, flock, update, applyColors,
   and back; F or the «پرواز» button to fly (Q / E, Space, PageUp / PageDown down and up); Esc or «بازگشت» flies back
   to the set view. Phone and tablet: a thumb stick bottom left, drag elsewhere to look, pinch forward and back. While
   exploring, the page's own keys (arrows to the next place, + and − zoom) wait; the day/night switch still works.
+- Zoom and speed in the air (28 Dec 2026, `src/explore-zoom.js`, in every scene by itself): wheel, trackpad, pinch and + / − take away a share of the distance to what stands under the pointer or
+  between the fingers, W A S D and the stick go by the distance to what is in the middle of the picture; near the ground both are the plain metres they were. From the ceiling to 5 m in 1.6 to 3.5 s of wheel or
+  two to four pinches; no zoom goes under the ground, and it rests 3 m before what it aims at until one pauses or presses on. On foot and in the set view nothing changed. Check: `node tools/check-zoom.mjs <base url> <ids> [--phone]`.
 - Apps: `view.explore` is the controller (null when the scene does not opt in): `start()`, `enter()`, `exit()`, `toggle()`,
   `setFly(b)`, `active`, `fly`, `onchange`. `show(el, id, { fixed: true })` leaves explore mode out.
 - Keep the frame budget for the views a visitor can reach, not only the set one: measure a few with `?debug=1`
