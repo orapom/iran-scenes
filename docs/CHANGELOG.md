@@ -20,6 +20,14 @@ The log begins on 28 Dec 2026. The entries before that day's 13:00 were written 
 - **Checked:** two phone views by day from the new sheets (opening, west wing). Not measured on a real phone.
 - **Left:** every later change of a drawn sheet of this scene asks for the same step again.
 
+## 2026-12-29 03:00: the guard counts only answers the page really waits for (`tools/guard/page.js`)
+- **Why:** after the change of 01:05 three more sound publishes of the shrine of Sayyid Ala al-Din Husayn were refused (29 Dec, 02:15 to 02:33), and its builder had to publish with a written reason, which weakens the guard. Its builder's figures for one and the same code: 1, 0, 3, 3, 10 readings while walking. Counted were the answers of `apart()` in `src/fit/astc.js` (how far a small sheet is from its large one), fetched from a buffer only after the fence behind them has passed: nobody waits for these, and how many fall into the 3.5 s of walking depends on how busy the computer is.
+- **Changed:** `tools/guard/page.js` follows when a buffer was written, when a fence was set and when the page saw it passed. A `getBufferSubData` of a buffer written before a passed fence is not counted; one without a fence, with a fence nobody looked at, or of a buffer written again since, still is.
+- **Tried and dropped:** counting milliseconds in place of readings: they depend on the computer's load even more, and the guard decides nothing by time.
+- **Touches:** the publish step of every scene; nothing on the site.
+- **Checked:** six cases in a browser with the guard's page code: fetched at once 1, fence not looked at 1, fence passed (asked either way) 0 and 0, written again after the fence 1, plain reading 1. Then the guard's own measuring: the shrine twice at the same time 0 and 0 readings while walking, Bishapur 0, no console errors. A whole publish has not gone through it yet.
+- **Left:** rows in `weight.csv` written before this may hold more readings than would be counted now; the comparison takes the least of them, so they do no harm.
+
 ## 2026-12-29 01:05: the guard no longer counts the card's one-time trial as the scene's readings (`tools/guard/page.js`)
 - **Why:** a sound publish of the shrine of Sayyid Ala al-Din Husayn was refused twice (29 Dec, 00:36: "readings from the card while walking 1 -> 3"). The three readings of `speed()` in `src/fit/astc.js`, made once on every card to learn its pace, wait until no shader is being made, so by chance they fall before or into the guard's walk. Left out by what they ask for (one point of whole numbers, which nothing else in `src/` reads) rather than by a mark in `astc.js`: so the site's own code, and the ready-made sheets that depend on it, stay as they are.
 - **Changed:** `tools/guard/page.js`: a `readPixels` of 1 x 1 in RGBA_INTEGER / UNSIGNED_INT is not counted; every other reading still is.
