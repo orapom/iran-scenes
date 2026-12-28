@@ -10,7 +10,7 @@ import { HALL, SIDE } from './plan.js';
 import { canvas, tex } from './sheets.js';
 import { inscription } from '../../lib/script/inscription.js';
 import FAR from './letters/east-band.far.js';
-import WEST from './letters/west-jumua.far.js';
+import WEST from './letters/west-band.far.js';
 import WING from './letters/insan-wing.far.js';
 
 // by night the court's white lamps reach the bands from below (os1183)
@@ -39,8 +39,14 @@ export function wingBandSheet(k = 1) {
 // the long band's words, drawn stroke by stroke after the original (letters/insan.draw): 17.8 m from the corner of the halls to the panel of scrolls
 // the west face's band, sura 62, drawn after the flat picture of 2020 and a night photo (letters/west-jumua.draw): from the halls to «بئس مثل القوم» (62:5), and at the minaret the basmala and the beginning of 62:1.
 // What lies between, 5.3 m, no picture shows word by word: plain ground
+// the flower panel's lobed rim at the band's north end, read off the flat picture of 2022
+const RIM = [[0, 1], [0, 0], [0.9896, 0.000], [0.9932, 0.064], [0.9943, 0.144], [0.9966, 0.204], [0.9978, 0.260], [0.9974, 0.350], [0.9998, 0.480], [0.9994, 0.598], [0.9977, 0.688], [0.9970, 0.778], [0.9940, 0.870], [0.9920, 0.940], [0.9900, 1.000]];
+// the west face: the basmala and sura 62 as far as «آمنوا» of its ninth verse, one band from the flower panel at the north end to the halls' corner, where jumua9 goes on
 export function westBand(ctx) {
-  const G = new Group(), [y0, y1] = SIDE.band; G.name = 'west-band'; for (const [id, w, z] of [['west-jumua-left', 10.679, 11.5 - (T1 - 0.02 - 10.679 / 2)], ['west-jumua-right', 1.828, 8.906]]) { const m = inscription(ctx, { from: () => import('./letters/west-jumua.js'), far: WEST, id, look: 'tile', ink: '#eceef4', signs: '#a9b0d2', ground: '#1f2050', edge: ['#17183e', 0.0015], width: w, height: 0.7124, frame: [], near: 60, calm: 0.12, rough: 0.32, env: 0.4, lit: NIGHT }); m.rotation.y = -Math.PI / 2; m.position.set(-SIDE.x - 0.014, (y0 + y1) / 2, z); G.add(m); } return G;
+  const G = new Group(), [y0, y1] = SIDE.band, w = 17.846; G.name = 'west-band';
+  const m = inscription(ctx, { from: () => import('./letters/west-band.js'), far: WEST, id: 'west-band', look: 'tile', ink: '#eceef4', signs: '#a9b0d2', ground: '#1f2050', edge: ['#17183e', 0.0015],
+    width: w, height: 0.7124, frame: [], near: 60, calm: 0.12, rough: 0.32, env: 0.4, lit: NIGHT, outline: RIM });
+  m.rotation.y = -Math.PI / 2; m.position.set(-SIDE.x - 0.014, (y0 + y1) / 2, 11.5 - (T1 - 0.02 - w / 2)); G.add(m); return G;
 }
 export function longBand(ctx) {
   const w = 17.8, m = inscription(ctx, { from: () => import('./letters/east-band.js'), far: FAR, id: 'insan', look: 'tile', ink: '#eceef4', signs: '#a9b0d2', ground: '#1f2050', edge: ['#17183e', 0.0015], width: w, height: 0.7124, frame: [], near: 60, calm: 0.12, rough: 0.32, env: 0.4, lit: NIGHT }), [y0, y1] = SIDE.band;

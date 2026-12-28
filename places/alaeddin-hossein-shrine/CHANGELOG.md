@@ -2,6 +2,14 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-28: pass 29, the west face's writing: the long band whole, two of the three small panels
+- **Changed:** the long band under the eave of the west face is now one drawing of 17.8 m, basmala and sura 62 from its beginning to the first words of verse 9, traced after near pictures of 2022. Before, 5.3 m in the middle were plain and the piece beside the minaret stood wrong in places. Its north end has the lobed rim of the original.
+- **New:** the small panels over the lower bays: 30:17 beside the minaret, 44:51-52 in the next bay, each with its own gold rim.
+- **Checked:** machine check of the words; three blind readings of the band, two of the panels. The last found no word that reads as another; in the close-set pieces of the band 16 of 42 words were not certain to the reader. Looked at by day and night, and on the phone by day. No bare judge beside the photo this time.
+- **Done differently:** many small pictures laid over each other and the ink's middle lines followed by the machine, then mended by hand; what the pen leaves out (teeth, small signs) is taken from the ink's edge.
+- **Sources:** 91 new or changed rows from the searchers of 28 December (published measures, museum, mosque, halls, streets, zarih, tomb, east court, texts). The band and panels themselves rest on the 2022 pictures (films/full/hel2022); the other rows are not used in the scene yet.
+- **Left:** the third panel (44:42) is drawn but not sure enough, plain till then; the twelve shields; the bay beside the minaret is squeezed (NOTES P29-21).
+
 ## 2026-12-28: the About page, seventh step: the side faces and the halls from outside, roof and stairs, streets
 - **Changed** (text only, nothing in the scene): the last three parts. Every built area of the site map has its part now; the old lists keep only what belongs to the whole place, with citations.
 - **Mended:** the old list said that the west face's sura al-Jumu'a was drawn from verse 6 on; since pass 25 it is the first words of verse 1 and verse 5 onwards.

@@ -13,7 +13,7 @@ export function sideSheet(k = 1) {
   sunStrip(P, 0.0, 0.42, t, top, 11);
   const px = u(S.panel.z), pa = px - S.panel.w / 2, pb = px + S.panel.w / 2;
   for (const [y0, sp, ap, yt, n] of [[6.24, 8.7, 10.1, top, 5], [1.62, 4.0, 5.36, 5.55, 8]]) { scrollCorners(P, pa, pb, sp - 0.2, yt, { x: px, w: S.panel.w - 0.1, spring: sp, apex: ap }); bouquet(P, px, S.panel.w, y0, sp, ap, n); }
-  flowerPanel(P, pa, pb, 5.62, 6.14); sunStrip(P, u(7.98), u(7.2), t, top); sunStrip(P, u(3.5), u(2.52), t, top); sunStrip(P, u(-3.4), u(-4.4), t, top); sunStrip(P, u(-8.02), u(-8.46), t, top);
+  flowerPanel(P, pa, pb, 5.62, 6.14, 0.36); sunStrip(P, u(7.98), u(7.2), t, top); sunStrip(P, u(3.5), u(2.52), t, top); sunStrip(P, u(-3.4), u(-4.4), t, top); sunStrip(P, u(-8.02), u(-8.46), t, top);
   const I = S.iwan; rosetteCorners(P, u(2.4), u(-3.3), 7.1, top, { x: u(I.z), w: I.hw * 2, spring: I.spring, apex: I.apex });
   for (const z of S.bays) { const x = u(z), a = x - S.bw / 2, b = x + S.bw / 2; scrollCorners(P, a, b, 8.1, top, { x, w: S.bw, ...S.up }); flowerPanel(P, a, b, 5.62, 6.14); scrollCorners(P, a, b, 3.3, 5.55, { x, w: S.bw, ...S.low }); }
   // the inscription band: scrolls run in it on the west (no photo near enough); a square of small flowers at the minaret's end

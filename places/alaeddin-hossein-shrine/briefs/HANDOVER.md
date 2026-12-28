@@ -1,3 +1,10 @@
+# In pass 29, stopped on 28 Dec 2026 at the account's limit (written by the session, the builder may add)
+**Live:** 5c9961ab tower, roof's edge, dome's foot, minaret heads; 65af2d4a paving of the square; 1c5c404d dome's glazes; About page whole (d57a6021 to 2d15c596). Plan items 0, 1 (square only), 3, 4, 5.
+**In hand:** item 16, the west face's long band (62:1-5) drawn after five pictures of 2022 laid over each other: `.work/p29/wj` (mos.py, flat.py, ink.py, grid.py), see the last P29 lines of PROGRESS.md. The live right end (basmala) is wrong in places: the whole band anew. Then the shields («يا» + a name), window panels, halls' long walls: `../dig/hunt/{films,p-texts,p-west-face,p-long-walls}/FINDINGS.md`. Every text: Tanzil or the named edition, a blind reader, then live.
+**After it:** `../about-writer/FOR-BUILDER.md` (faults in NOTES and SOURCES; the tower's stone facing; setts south in the square); items 2, 19, 21 (mosque at 5472 px), 22 (museum whole), 10 (order of the poem round the zarih). All searchers' finds: `../dig/hunt/TABLE.md`.
+**Still wanted:** before and after pictures of tower and dome for the owner (4K); an outside reader for ten claims of the About text.
+
+---
 # After pass 28: what the next pass finds
 Pass 28 is finished in one published step: porch and great iwan (stone foot, brick, mosaic piece by piece, star net), side porticos' panels, seminary's corners, mosque's brick. CHANGELOG has the numbers; facts NOTES.md P28-1 to P28-8; judges `reviews/2026-12-25-pass28-judged.md` (new nearer in 12 of 12).
 **Two points of the opening review that are no faults:** the near-black `front-2-night` and `minarets-1-night` came from a computer without memory (drawn sheets empty): take such a picture again before searching the scene. The seminary's south-east corner is closed on the newest photo (eitaa-1474-1, May 2025).
