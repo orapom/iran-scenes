@@ -2,6 +2,14 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-28: fifty-third pass, the qibla wall of the prayer hall bay by bay
+- **Built anew (today, `mosalla/qibla.js`):** the wall had seven equal bays; the photos show narrow bays in two storeys in a fixed order, now followed from left to right: painted panel, yellow panel, three windows, the wide pulpit arch with its green curtain, window, painted panel, a stretch of brick with a studded green door under a roundel of tulips, then painted, yellow, yellow, painted, yellow, yellow; below them ultramarine panels, glazed openings and the mihrab right of the pulpit.
+- **Ours:** the widths of the bays (counted on the photos, not measured), the pictures in the painted panels, the last bay on the right (hidden on every photo). White discs, bands and the lower panels carry no text yet.
+- **Sources:** none new, not searched; built from `qibla-2018-57` to `59`, `qibla-2024-DSC_9301` and `qibla-left-2022-DSC_0600` in `searches/2026-12-28-prayer-hall-2.md`.
+- **Frame time (2560x1600, side by side with the live version, before this pass):** hall 4.1 ms against 4.6, maker's shop 4.4 against 5.3.
+- **Reviewed by:** the builder beside the photos; the independent review follows.
+- **Left:** its texts, the ogee of the middle arch, the stair of the gallery.
+
 ## 2026-12-28: fifty-second pass, the gallery behind the arches and the tomb after the photos of 2024
 - **Prayer hall (today):** behind the pointed arches now a deep gallery: two rows of square brown brick pillars on pale stone feet, a wall of broad brown and buff stripes, a low warm ceiling with light panels, instead of one flat wooden sheet; the hall's ceiling of small pressed panels with black louvres.
 - **Tomb (today):** the dome drawn again (fuller, a soft point, a blue band at its foot), windows with an obscured upper pane and the zarih seen low behind clear glass, buff and grey-green bricks at the corners.

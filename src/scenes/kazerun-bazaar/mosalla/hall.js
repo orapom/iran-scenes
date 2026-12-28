@@ -1,8 +1,9 @@
 // The inside of the Friday prayer hall: one vast room under a flat ceiling of small pale panels, a ribbon of high windows, a row of tall clad columns,
 // the tiled qibla wall with its balcony pulpit and mihrab, the brick walls with blue panels, the women's part behind flat arches (NOTES.md#prayer-hall).
 import { MZ, zNorth, zStreet } from './frame.js';
-import { BAY, PANEL } from './tiles.js';
+import { PANEL } from './tiles.js';
 import { tomb } from './tomb.js';
+import { qibla } from './qibla.js';
 import { arcade, flat } from '../arcade.js';
 import { fan } from '../prayer-kit.js';
 import { under } from '../soft.js';
@@ -22,21 +23,7 @@ export function hall(B) {
   };
   const Q = wall([X0, zIn(X0)], [X0, zN(X0)]), N = wall([X0, zN(X0)], [X1, zN(X1)]), E = wall([X1, zN(X1)], [X1, zIn(X1)]), S = wall([X1, zIn(X1)], [X0, zIn(X0)]);
   for (const k of [Q, N, E, S]) high(k);
-  // the qibla wall: bays of tile, two storeys; pulpit bay in the middle, the mihrab to its right
-  { const n = 7, s = Q.l / n, mid = 3, c = (mid + 0.5) * s; for (let i = 0; i < n; i++) if (i !== mid) sheet('mz-bay', Q, i * s, (i + 1) * s, 0, W0, 0, { uv: [[0, 0], [1, 0], [1, 1], [0, 1]] });
-    // pulpit: a deep pointed recess on the upper floor with a green curtain
-    const hw = 1.95, sp = 5.1, ap = 7.1, n2 = 18, top = (t) => sp + (ap - sp) * Math.pow(1 - Math.pow(Math.abs(t), 1.7), 0.72), at = (i) => -1 + 2 * i / n2, uv = (u, y) => [(u - mid * s) / s, y / BAY.h];
-    for (const e of [[mid * s, c - hw], [c + hw, (mid + 1) * s]]) B.of('mz-panel').quad(...[[e[0], 0.9], [e[1], 0.9], [e[1], W0], [e[0], W0]].map(([u, y]) => Q.q(u, y)), { ...L, uv: [[0.3, 0.12], [0.7, 0.12], [0.7, 0.55], [0.3, 0.55]] });
-    for (let i = 0; i < n2; i++) { const a = at(i), b = at(i + 1), A = c + a * hw, D = c + b * hw; B.of('mz-bay').quad(Q.q(A, top(a)), Q.q(D, top(b)), Q.q(D, W0), Q.q(A, W0), { ...L, uv: [uv(A, 7), uv(D, 7), uv(D, 7.5), uv(A, 7.5)] }); w.quad(Q.q(D, top(b)), Q.q(A, top(a)), Q.q(A, top(a), -1.2), Q.q(D, top(b), -1.2), { ...L, col: [0.05, 0.27, 0.3] });
-      const f = (u) => -1.1 + 0.07 * Math.sin(u * 34); B.of('cloth').quad(Q.q(A, 3.4, f(A)), Q.q(D, 3.4, f(D)), Q.q(D, top(b), f(D)), Q.q(A, top(a), f(A)), { ...L, lamp: 0.8, col: [0.02, 0.1, 0.06] }); }
-    w.quad(Q.q(c - hw, 3.4, 0.9), Q.q(c + hw, 3.4, 0.9), Q.q(c + hw, 3.4, -1.2), Q.q(c - hw, 3.4, -1.2), { ...L, col: STONE });
-    sheet('paint', Q, c - hw, c + hw, 2.6, 4.3, 0.9, { col: [0.03, 0.2, 0.1] }); sheet('mq-glaze', Q, c - hw - 0.1, c + hw + 0.1, 4.25, 4.4, 0.93, { col: [0.5, 0.36, 0.14] }); sheet('mq-glaze', Q, c - hw - 0.1, c + hw + 0.1, 2.5, 2.62, 0.93, { col: [0.5, 0.36, 0.14] });
-    for (const e of [-1, 1]) { const u = c + e * hw, v = [Q.q(u, 2.6, 0), Q.q(u, 2.6, 0.9), Q.q(u, 4.3, 0.9), Q.q(u, 4.3, 0)]; if (e < 0) v.reverse(); w.quad(...v, { ...L, col: [0.03, 0.2, 0.1] }); }
-    w.quad(Q.q(c - hw, 2.6, 0), Q.q(c + hw, 2.6, 0), Q.q(c + hw, 2.6, 0.9), Q.q(c - hw, 2.6, 0.9), { ...L, col: STONE }); sheet('white', Q, c - hw, c + hw, 0, 2.6, 0, { col: [0.55, 0.5, 0.42] });
-    // the mihrab: a lit pointed niche in turquoise
-    const m = c + s, h2 = 0.95, t2 = (t) => 2.1 + 1.1 * Math.pow(1 - Math.pow(Math.abs(t), 1.7), 0.72); for (let i = 0; i < 14; i++) { const a = -1 + i / 7, b = a + 1 / 7, A = m + a * h2, D = m + b * h2; sheet('mz-dome', Q, A, D, 0.05, Math.max(t2(a), t2(b)), 0.03, { lamp: 1.6, uv: [[A, 0.7], [D, 0.7], [D, 2.4], [A, 2.4]] }); B.of('mq-glaze').quad(Q.q(A, t2(a), 0.05), Q.q(D, t2(b), 0.05), Q.q(D, t2(b) + 0.16, 0.05), Q.q(A, t2(a) + 0.16, 0.05), { ...L, col: [0.62, 0.5, 0.2] }); }
-    for (const e of [-1, 1]) sheet('mq-glaze', Q, m + e * (h2 + 0.08) - 0.08, m + e * (h2 + 0.08) + 0.08, 0.05, 2.15, 0.05, { col: [0.62, 0.5, 0.2] });
-  }
+  qibla(B, Q, W0);
   // the brick walls: a stone foot, pointed blue panels, small roundels (names of Imams on the real ones, left plain), a moulded top
   for (const [k, n] of [[N, 11], [S, 11]]) {
     sheet('mz-brick', k, 0, k.l, 1.1, W0, 0, { col: BUFF, uv: [[0, 1.1], [k.l, 1.1], [k.l, W0], [0, W0]] }); sheet('white', k, 0, k.l, 0, 1.1, 0.02, { col: STONE }); sheet('mz-brick', k, 0, k.l, W0 - 0.25, W0, 0.08, { col: [0.85, 0.78, 0.66] });
@@ -61,7 +48,7 @@ export function hall(B) {
   // columns: brown-pink slabs with pale joints
   for (const [x, z] of COLS) { w.box(x, 0, z, 1, H, 1, { ...L, col: CLAD, skip: 'bt' }); for (let y = 0.9; y < H; y += 1.15) w.box(x, y, z, 1.012, 0.035, 1.012, { ...L, col: JOINT, skip: 'bt' }); for (const [a, b] of [[-0.25, -0.507], [0.25, 0.507]]) for (const t of [0, 1]) w.box(x + (t ? a : b), 0, z + (t ? b : a), t ? 0.03 : 0.012, H, t ? 0.012 : 0.03, { ...L, col: JOINT, skip: 'bt' }); w.box(x, 0, z, 1.02, 1.55, 1.02, { ...L, col: [0.05, 0.048, 0.046], skip: 'b' }); under(B, x, 0.075, z, 2.2, 2.2); p.box(x + 0.62, 3.1, z, 0.28, 0.6, 0.36, { ...L, col: [0.02, 0.02, 0.02] }); }
   // ceiling: rows of small pale panels between dark joints, white pipes under it
-  { const n = 36, m = 30, near = (x, z) => Math.exp(-Math.min(x - X0, zIn(x) - z, z - zN(x)) / 5); for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) { const a = X0 + (X1 - X0) * i / n, b = X0 + (X1 - X0) * (i + 1) / n, za = (x, t) => zN(x) + (zIn(x) - zN(x)) * t, t0 = j / m, t1 = (j + 1) / m, v = 0.95 + ((i * 7 + j * 5) % 5) * 0.012; B.of('mz-ceil').quad([a, H, za(a, t0)], [b, H, za(b, t0)], [b, H, za(b, t1)], [a, H, za(a, t1)], { lamp: 0.95 + 0.1 * near((a + b) / 2, za(a, (t0 + t1) / 2)), sky: 0.34 + 0.6 * near((a + b) / 2, za(a, (t0 + t1) / 2)), col: [1.42 * v, 1.36 * v, 1.24 * v], uv: [[a / 2.4, za(a, t0) / 2.4], [b / 2.4, za(b, t0) / 2.4], [b / 2.4, za(b, t1) / 2.4], [a / 2.4, za(a, t1) / 2.4]] }); }
+  { const n = 36, m = 30, near = (x, z) => Math.exp(-Math.min(x - X0, zIn(x) - z, z - zN(x)) / 5); for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) { const a = X0 + (X1 - X0) * i / n, b = X0 + (X1 - X0) * (i + 1) / n, za = (x, t) => zN(x) + (zIn(x) - zN(x)) * t, t0 = j / m, t1 = (j + 1) / m, v = 0.95 + ((i * 7 + j * 5) % 5) * 0.012; B.of('mz-ceil').quad([a, H, za(a, t0)], [b, H, za(b, t0)], [b, H, za(b, t1)], [a, H, za(a, t1)], { lamp: 0.8 + 0.2 * near((a + b) / 2, za(a, (t0 + t1) / 2)), sky: 0.3 + 0.35 * near((a + b) / 2, za(a, (t0 + t1) / 2)), col: [v, 0.985 * v, 0.95 * v], uv: [[a / 2.4, za(a, t0) / 2.4], [b / 2.4, za(b, t0) / 2.4], [b / 2.4, za(b, t1) / 2.4], [a / 2.4, za(a, t1) / 2.4]] }); }
     for (let x = X0 + 3; x < MZ.women - 1; x += 4.8) for (let z = -21; z < 20; z += 4.8) { p.box(x, H - 0.02, z, 0.62, 0.02, 0.62, { ...L, col: [0.62, 0.58, 0.5], skip: 't' }); for (let i = 0; i < 6; i++) p.box(x - 0.24 + i * 0.096, H - 0.032, z, 0.05, 0.012, 0.54, { ...L, col: [0.03, 0.03, 0.03], skip: 't' }); }   // black louvres of the air ducts
     for (const z of [-17, -8, 8, 16]) p.bar([X0, H - 0.55, z], [MZ.women, H - 0.55, z], 0.07, { ...L, col: WHITE }); for (const x of [-20, -4, 12]) p.bar([x, H - 0.62, zN(x)], [x, H - 0.62, zIn(x)], 0.07, { ...L, col: WHITE }); }
   for (let i = 0; i < 5; i++) for (const z of [-20, -11, 6, 14]) { const x = -21 + i * 8.2; if (x > MZ.women - 1) continue; p.bar([x, H - 0.55, z], [x, 6.3, z], 0.015, { ...L, col: [0.1, 0.1, 0.1] }); B.of('tube').lathe(x, 5.98, z, [[0.004, 0], [0.09, 0.05], [0.1, 0.13], [0.05, 0.24], [0.04, 0.32]], 10, { col: [1, 0.97, 0.9] }); }
