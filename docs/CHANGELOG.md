@@ -4,6 +4,14 @@ Everything that is not one scene's own: libraries (`src/lib/`), engine, explore 
 Form: `places/_template/CHANGELOG.md`, with a line **Touches** (which scenes or pages). Rule: CLAUDE.md, "The change log says why, in detail". Check: `node tools/check-changelog.mjs shared --range origin/main..HEAD`.
 The log begins on 28 Dec 2026. The entries before that day's 13:00 were written afterwards from the workers' own notes and the commits; where a reason or a figure was not noted, it is not given. Older shared work: `git log -- src/lib src/pages src/explore.js src/engine.js tools`.
 
+## 2026-12-29 02:55: the shrine of Sayyid Ala al-Din Husayn's ready-made sheets after the west long wall (`src/cooked/checked.json`)
+- **Why:** 6c7d55aa drew the long walls' pilasters and lozenge fields anew, so phones had gone back to drawing every sheet of the scene themselves.
+- **Changed:** `src/cooked/checked.json`: the scene's mark, code 9fc0b3136a83 → 9e0ca085ae99, file rest-439b9977de → rest-586aa85d24; the sheets are on the branch `cooked`.
+- **Tried and dropped:** nothing else tried.
+- **Touches:** this one scene on phones.
+- **Checked:** two phone views by day from the new sheets (opening, west lane). Not measured on a real phone.
+- **Left:** nothing until a drawn sheet of the scene changes again.
+
 ## 2026-12-29 02:37: the shrine of Sayyid Ala al-Din Husayn's ready-made sheets made once more (`src/cooked/checked.json`)
 - **Why:** two publishes of tonight (6f73e03a: the west wing's blue; 01539fe9: the long walls' bands higher, one new sheet) changed what the code draws, so phones had gone back to drawing every sheet themselves.
 - **Changed:** `src/cooked/checked.json`: the scene's mark, code cb4e0ef6da6b → 9fc0b3136a83, file rest-c1a4e06997 → rest-439b9977de; 282 of 366 sheets, on the branch `cooked`.
