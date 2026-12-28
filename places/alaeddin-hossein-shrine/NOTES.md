@@ -1000,3 +1000,12 @@ Two photos (52450736187, 52451525574) laid flat over the solved panel (P29-54), 
 | P29-71 | Joint | no black slot: a recess with brick on both sides, in shadow | A | 52451525574 |
 | P29-72 | No lean-to at the west wall | corrects row 81: the blue strip on the satellite pictures (z -32 to the north end) steps out by about 1 m exactly where the wall's entrances stand and ends where the wall's joint is: it is the sheet of the hall's own eave, seen from above. The photos of 17 Sept 2022 show the wall's foot open all along, without roof, posts or coolers | A (no roof in 2022), B (eave) | zoom 20 picture marked 2026 and two other basemaps, seen 29 Dec 2026; hel2022: 52450736187, 52451525574, 52451773153 |
 | P29-73 | The entrance is too narrow | jamb alone is about 2 m broad on the flat wall (edge -0.1 to -2.1), so the whole some 6.5 to 7 m, as the step in the eave from above; ours is 4.48 m, so its broad flower panel has no room | B, open | 52451528619, satellite |
+
+### The dome's crown, its glazes and its flag by night (pass 29)
+| No. | What | Measured or read | Sure | Source |
+|---|---|---|---|---|
+| P29-74 | Glazes | the dark one is navy, turquoise clear, not grey: ours moved about two thirds of the way from the values of court2007 (P29-16) to the look of os1801 (by eye beside it) | B (navy), C (figures) | os1801, 5472 px |
+| P29-75 | Crown | in each of 16 fields between mustard posts a white kite: stepped point below, widest at about a quarter of its height, sharp tip; over the kites a zigzag of navy between two mustard lines, highest over the posts; above it turquoise with thin mustard lines | A (form), B (heights) | os1801 |
+| P29-76 | Flag by night | stands out dimly against the black sky, lit from the dome below | B | bl01 |
+| P29-77 | The flag's words on our cloth | read by one reader who was not told them, on a near picture of the scene: «السّلام علیک یا سیّد علاء الدّین حسین ابن موسی الکاظم», every word sure; the sign read as «آستانه», not sure (it is «آستان» with its flourish) | A | picture of the scene, 29 Dec 2026 |
+| P29-78 | Side iwans by day | the tile at the back is about half as bright as on the face | B (by eye) | west-face-flat-rep05 |

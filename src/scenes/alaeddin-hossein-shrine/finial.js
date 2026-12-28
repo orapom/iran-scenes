@@ -26,6 +26,8 @@ export function build(ctx) {
   for (let i = 0; i < 4; i++) { const t = i * Math.PI / 2 + 0.5, P = [[0.11, 33.923], [0.27, 33.783], [0.3, 33.619], [0.2, 33.426], [0.036, 33.31]].map(([r, y]) => new Vector3(Math.sin(t) * r, y, Math.cos(t) * r)); B.add(M.finSteel, new TubeGeometry(new CatmullRomCurve3(P), 14, 0.007, 4)); }
   // the cloth's light sleeve round its pole
   const F = FLAG, y1 = F.top - 0.1; B.add(M.sleeve, new CylinderGeometry(0.044, 0.044, F.hoist + 0.05, 10, 6).translate(F.x, y1 - F.hoist / 2, F.z));
-  const G = new Group(); G.name = 'finial'; G.add(B.group(), domeFlag(ctx, { design: SHRINE_FLAG, w: 2.4, h: F.hoist, at: [[F.x, F.foot, F.z]], mast: { h: F.top - F.foot, kind: 'steel', color: '#b8ab90', r: 0.034, top: 0.03, finial: 'none', base: false, rope: false } }));
+  const G = new Group(), flag = domeFlag(ctx, { design: SHRINE_FLAG, w: 2.4, h: F.hoist, at: [[F.x, F.foot, F.z]], mast: { h: F.top - F.foot, kind: 'steel', color: '#b8ab90', r: 0.034, top: 0.03, finial: 'none', base: false, rope: false } }); G.name = 'finial'; G.add(B.group(), flag);
+  // by night the lit dome throws its amber light up on the cloth (bl01: the flag stands out against the black sky)
+  const seen = new Set(), U = shared(ctx).S.U; flag.traverse((o) => { for (const m of [o.material].flat()) { if (!m?.isMeshStandardMaterial || !m.map || seen.has(m)) continue; seen.add(m); const before = m.onBeforeCompile, key = m.customProgramCacheKey?.() || ''; m.onBeforeCompile = (sh, r) => { before.call(m, sh, r); sh.uniforms.uDomeLamp = U.uLamp; sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uDomeLamp;').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += (diffuseColor.rgb * vec3(1.0, 0.72, 0.4) + vec3(0.03, 0.016, 0.006)) * 0.55 * uDomeLamp;'); }; m.customProgramCacheKey = () => key + '-domelamp'; } });
   return G;
 }

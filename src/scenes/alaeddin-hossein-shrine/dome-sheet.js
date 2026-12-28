@@ -14,8 +14,8 @@ export const meta = {
   budget: { tris: 0, textures: 1 },
 };
 export const DOME_LEN = 15.05, BRICKS = [672, 279];   // heads round, courses up the curve
-// glazes measured on court2007 in sun, part against part (NOTES.md P29-16); low on the bulb green and mustard are duller
-const T = [130, 160, 153], O = [212, 167, 88], W = [240, 234, 214], N = [90, 80, 84], T2 = [112, 134, 122], O2 = [168, 124, 62], N2 = [62, 56, 62], X = [0, 0, 0], REP = 42, COL = 7, ROW = 16, Y0 = 47;
+// glazes measured on court2007 in sun, part against part (NOTES.md P29-16), taken two thirds of the way to those of os1801, the sharpest daylight photo: the dark one is navy, no brown (P29-74); low on the bulb green and mustard are duller
+const T = [102, 168, 166], O = [216, 165, 78], W = [240, 236, 222], N = [62, 62, 116], T2 = [98, 137, 130], O2 = [172, 126, 60], N2 = [52, 52, 86], X = [0, 0, 0], REP = 42, COL = 7, ROW = 16, Y0 = 47;
 // the cells' colours by row, for the columns 0, 1, 2, 3 away from the repeat's middle
 const TIER = { '-2': [T, T, W, T], '-1': [T, W, T, X], 0: [W, T, O, T], 1: [T, O, T, T], 2: [O, T, T, T], 3: [T, T, T, W], 4: [O, T, T, T], 5: [T, O, T, T], 6: [W, T, O, T], 7: [T, W, T, X], 8: [T, T, W, T] };
 
@@ -46,8 +46,9 @@ const at = (hx, hy) => {   // hx: heads from the repeat's middle, hy: courses fr
   if (y < 285) return check(hx, hy); if (y < 286) return T;
   const e = 36 - d, p = d * 0.62 + Math.abs(y - 312), w = e * 0.62 + Math.min(Math.abs(y - 303), Math.abs(y - 322));   // gold posts on the middle, pairs of white lozenges between
   if (y < 334) { if (p < 14) return p < 1.2 ? O : p < 5 ? W : p < 8.4 ? N : p < 13 ? O : T; if (w < 8) return w < 1.2 ? N : w < 3 ? O : w < 4 ? N : W; const z = Math.abs(y - 298 + d * 0.3); if (z < 2.2) return O; if (y < 296 - d * 0.3) return z < 5 ? N : W; if (y > 324 && d < 2.4) return O; return T; }
-  if (y < 386) { const f = (y - 336) / 48, hw = f < 0 ? 0 : f < 0.16 ? f / 0.16 * 17 : 17 - (f - 0.16) * 11; return f > 0 && f < 0.98 && e < hw ? W : d < 2.4 + f * 2 ? O : T; }
-  if (y < 394) return Math.abs(d - 18 - (y - 390) * 4) < 9 ? O : T; return T;
+  // the crown (os1801 near): in each field between the posts a white kite, a stepped point below, broad shoulders, a sharp tip; over them a zigzag of navy between mustard, highest over the posts; then turquoise to the tip
+  if (y < 385) { const f = (y - 335) / 47, hw = f < 0 ? 0 : f < 0.24 ? f / 0.24 * 24 : 24 * (1 - (f - 0.24) / 0.76) ** 0.9; return f > 0 && f < 1 && e < hw ? W : d < 2.6 + Math.max(0, f) ? O : T; }
+  const z = Math.abs(y - 393 + d / 36 * 6); if (z < 4) return z < 1.5 ? N : O; if (y > 400 && (y - 400) % 8 < 1.4) return O; return T;
 };
 export function domeSheet(k = 1) {
   const [w, H] = BRICKS, s = k < 1 ? 3 : 5, [C, G] = canvas(w * s, H * s), [c, g] = canvas(w, H), im = g.createImageData(w, H), R = rng(9), rep = new Array(REP);
@@ -71,6 +72,6 @@ export function glaze(m) {
     float bn = 1.0 - smoothstep(0.35, 1.1, max(bf.x, bf.y)); roughnessFactor *= mix(1.0, 0.45 + 1.0 * bh.z, bn);`)
     .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
     normal = normalize(normal + (bh - 0.5) * vec3(0.16, 0.16, 0.0) * bn);`)
-    .replace('#include <emissivemap_fragment>', `{ float eg = dot(texture2D(emissiveMap, vEmissiveMapUv).rgb, vec3(0.33)); vec3 et = texture2D(emissiveMap, vEmissiveMapUv).rgb; et = mix(et, eg * vec3(0.98, 0.78, 0.72), 0.75 * smoothstep(0.0, 0.12, et.g - et.r)); totalEmissiveRadiance *= et * et * 1.15 + et * 0.25 + vec3(0.03, 0.03, 0.03) + eg * eg * vec3(0.3, 0.3, 0.26); }   // white stays bright, turquoise and blue sink: the pattern is seen under the lamps`); };
+    .replace('#include <emissivemap_fragment>', `{ float eg = dot(texture2D(emissiveMap, vEmissiveMapUv).rgb, vec3(0.33)); vec3 et = texture2D(emissiveMap, vEmissiveMapUv).rgb; et = mix(et, eg * vec3(0.98, 0.78, 0.72), 0.75 * smoothstep(0.0, 0.12, et.g - et.r)); totalEmissiveRadiance *= et * et * 1.15 + et * 0.38 + vec3(0.075, 0.075, 0.075) + eg * eg * vec3(0.3, 0.3, 0.26); }   // white stays bright, turquoise and blue sink: the pattern is seen under the lamps`); };
   m.customProgramCacheKey = () => key + '-glaze'; return m;
 }

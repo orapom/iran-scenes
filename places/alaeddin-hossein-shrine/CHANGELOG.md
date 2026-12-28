@@ -2,6 +2,18 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-29 03:27: pass 29, the dome's crown and glazes, its flag by night, shade in the side iwans
+- **Why:** the orchestrator set the live page beside os1801 and the straight picture of the west face (01:22): long white tongues ran from the dome's tip where the photo has short white points under a zigzag, the flag was nearly black by night, and the west iwan shone light turquoise inside where the photo is dark teal. The searcher of 28 Dec had also found that the dome's dark glaze is navy; ours looked brown.
+- **Changed:**
+  - `dome-sheet.js`: white kites with a sharp tip, half width 24 of 36 units at a quarter of their height (before 17, blunt); a zigzag of navy between mustard; navy (62, 62, 116) for the dark glaze (90, 80, 84), turquoise (102, 168, 166) for (130, 160, 153). By night the bricks' least glow raised, so that the darker glazes do not darken the lit dome.
+  - `finial.js`: the lit dome throws amber light on its flag by night.
+  - `context.js`: the tile of both side iwans falls to 45 % of its brightness three metres in, with less sheen; by day only.
+- **Tried and dropped:** a stronger blue for the long band of the west face from 15 m: on the straight photo it reads just as violet from afar.
+- **Sources:** none new; os1801, bl01 and west-face-flat-rep05 were listed before.
+- **Checked:** the crown near by day and night, the opening view by day and night, both side faces by day and the west one by night, live and new side by side for the night dome. No console errors. Phone and frame time not measured apart (no mesh and no texture added).
+- **Reviewed by:** the flag's words by one reader who was not told them: every word of the line sure. The rest was looked at by the builder alone, beside the photos.
+- **Left:** near the tip the photo shows a small open hatch and worn mortar; the ready-made sheets for phones have to be cooked again.
+
 ## 2026-12-29 03:14: pass 29, the west long wall: its star tile, brick lattices, door's head and pierced window drawn after the photos; a roof that never stood there taken away
 - **Why:** the judge of 02:45 gave the stretch beside the middle entrance only 4 for realism: star tile a grey-blue blur, lattices tilted where the real ones stand upright, loose glass in the door, a black slot for the joint. And a low blue roof hid most of the wall, although no near photo shows one.
 - **Changed:**

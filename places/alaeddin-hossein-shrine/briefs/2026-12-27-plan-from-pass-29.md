@@ -41,7 +41,7 @@ Tick an item here with date and hash. "Right when" is judged by a bare judge tha
 
 ## D. Round about
 18. [ ] **Astaneh street** (6/5, 65 % built): portal with columns, shops, signs, traffic missing in the view (v-209IE-102, v-209IE-112.5). Beam of the portal to be measured anew (NOTES 62b). Shop signs without company names.
-19. [ ] (29 Dec, 89321902: both side faces' tile, plan and upper bays; one judge +1.5/+2.5; the halls' walls still open) **West face and halls outside** (5.5/6): window panels, east friezes, buttresses (2480-1, 559-1, 1947-4, 3772-9, 2381-3).
+19. [ ] (29 Dec, ad40a756 two bays by W2; 89321902: both side faces' tile, plan and upper bays; one judge +1.5/+2.5; the halls' walls still open) **West face and halls outside** (5.5/6): window panels, east friezes, buttresses (2480-1, 559-1, 1947-4, 3772-9, 2381-3).
 20. [ ] **Seminary** (6/6.5): leaves too large, dado flat, new brick (1474-1, 2404-9); roof seen from the air reads as ground; roof bricks of the observatory far too large (ap-observatory).
 21. [ ] **Mosque** (inside 5.5/5.5): the judge was given no photo, yet there are: 3023-1 (prayer wall straight on), 2543-1 (wall with the door), ms2. Build after them: tiled niche, carved pulpit, rosettes, light from the slender windows. Outside: brick yellower (ap-mosque-1).
 22. [ ] **Library and museum** (6/7; 5.5/7): 4592-1 to -4, ap-library, ap-museum: used books, shadows, real glass, floor of slabs.
