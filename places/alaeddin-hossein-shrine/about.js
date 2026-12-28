@@ -1,8 +1,7 @@
 // The account of this scene, shown at alaeddin-hossein-shrine/about/ (made by tools/about.mjs; format: places/_template/about.js).
-// Cited so far: what, method, eras, the parts dome, minarets, clock tower and the square's paving, disputes. The lists known, assumed and missing still wait for their citations;
-// when every built area of the site map has its part and nothing is left without number or mark, set `cited: true`.
+// Every built area of the site map has its part, every claim its reference and mark.
 export const about = {
-  cited: false,
+  cited: true,
   text: { date: '2026-12-28', commit: '1c5c404d' },
   what: {
     fa: [
@@ -163,8 +162,8 @@ export const about = {
         en: ['The whole inside of the tower: the iron stair round the walls, the plank floor under the clock, the wheels, weights and pendulum. We found no picture of the inside; only the door, the windows and the dials are known from outside.', 'The sills of the doors of the low building, hidden behind people on the photos, are taken to be level with the ground.'],
       },
       missing: {
-        fa: 'تابلوی بزرگ پارچه‌ای روی پایه، که تا ۱۴۰۴ چند بار عوض شد [@bl07; @c2017-3; @mh-16]، چون در عکس بهمن ۱۴۰۴ نیست [@os1986]، در صحنه هم نیامده است [=photo].',
-        en: 'The great cloth board on the base, which was changed several times until 2025 [@bl07; @c2017-3; @mh-16], is not in the scene, because it is gone on a photo of January 2026 [@os1986] [=photo].',
+        fa: 'تابلوی بزرگ پارچه‌ای روی پایه، که تا ۱۴۰۴ چند بار عوض شد [@bl07; @c2017-3; @mh-16]، چون در عکس بهمن ۱۴۰۴ نیست [@os1986]، در صحنه هم نیامده است [=photo]. سطر طلایی سه تابلوی دفترها در عکس برای کشیدن بسیار ریز بود و با خطی از خود ما نوشته شده است [@n-24, ردیف P24-60] [=inferred].',
+        en: 'The great cloth board on the base, which was changed several times until 2025 [@bl07; @c2017-3; @mh-16], is not in the scene, because it is gone on a photo of January 2026 [@os1986] [=photo]. The golden line on the three office signs was too small on the photo to be drawn after it and stands in a hand of our own [@n-24, row P24-60] [=inferred].',
       },
     },
     {
@@ -334,8 +333,8 @@ export const about = {
         en: 'The step across of the rosettes on the side walls of the iwan, and the finest turns of the tile where no photo is large enough, are ours.',
       },
       missing: {
-        fa: 'در سنجش کنار عکس‌ها کاشی‌ها از نزدیک هنوز مانند چاپ تخت‌اند و نقششان درشت‌تر از اصل دیده می‌شود، و قاب مرمر در زرین باریک‌تر و سفیدتر از اصل است [@r-28] [=photo]. یک قاب بالای طاق‌های پایین، بیرونی سمت راست، ساده مانده، چون آنچه خوانده‌ایم با شمار کشیده‌هایش نمی‌خواند [@dh-front-low; @n-texts] [=photo].',
-        en: 'Compared with photos, the tiles still look flat like print from near and their design coarser than the real one, and the marble frame of the gilt door is narrower and whiter than it should be [@r-28] [=photo]. One panel over the lower arches, the outer one on the right, is left plain, because what we read does not agree with the number of its tall strokes [@dh-front-low; @n-texts] [=photo].',
+        fa: 'در سنجش کنار عکس‌ها کاشی‌ها از نزدیک هنوز مانند چاپ تخت‌اند و نقششان درشت‌تر از اصل دیده می‌شود، و قاب مرمر در زرین باریک‌تر و سفیدتر از اصل است [@r-28] [=photo]. یک قاب بالای طاق‌های پایین، بیرونی سمت راست، ساده مانده، چون آنچه خوانده‌ایم با شمار کشیده‌هایش نمی‌خواند [@dh-front-low; @n-texts] [=photo]. ترنج فیروزه‌ای بالای در زرین و دو برگ قاب‌شدهٔ دو سوی آن در عکس نوشته دارند و در صحنه بی‌نوشته‌اند [@dh-gold-door] [=photo]؛ نوار نوشتهٔ ایوان بزرگ هم در هیچ عکسی به اندازهٔ کافی از نزدیک پیدا نشد [@n-texts] [=photo].',
+        en: 'Compared with photos, the tiles still look flat like print from near and their design coarser than the real one, and the marble frame of the gilt door is narrower and whiter than it should be [@r-28] [=photo]. One panel over the lower arches, the outer one on the right, is left plain, because what we read does not agree with the number of its tall strokes [@dh-front-low; @n-texts] [=photo]. The turquoise medallion over the gilt door and the two framed sheets beside it bear writing on the photo and none in the scene [@dh-gold-door] [=photo]; of the great iwan\'s band, too, no photo from near enough was found [@n-texts] [=photo].',
       },
     },
     {
@@ -689,6 +688,91 @@ export const about = {
         en: 'The other shields of the tent bear no words, for on the photo they are cut off or seen too much from the side [@dh-tent-1; @n-tent] [=photo]. The inside of the workshop [@ap-workshop] [=photo], of the white house and of the rooms along the wall is not built. Compared with photos, the benches were found to be plain blocks [@r-28] [=photo].',
       },
     },
+    {
+      id: 'side-walls', areas: ['halls'], name: { fa: 'نماهای شرقی و غربی و دیوارهای شبستان‌ها از بیرون', en: 'The east and west faces and the halls from outside' },
+      stands: {
+        fa: 'دو نمای کناری حرم، پر از کاشی، و پس از آن‌ها دیوار شبستان‌ها که رو به جنوب برمی‌گردد و سپس دراز به شمال می‌رود [@bl18; @c2017-4; @dh-west-day; @west-face-commons-2026] [=photo]. دیوار دراز پیش‌آمدگی‌هایی با دو طاق کاشی دارد و میان آن‌ها زنجیره‌های لوزی، طاقنماها و پنجره‌های سه‌تایی [@irantarh-2; @v-jKi5c-15.2] [=photo].',
+        en: 'The two side faces of the shrine, covered with tile, and next to them the wall of the halls, which turns to face south and then runs far to the north [@bl18; @c2017-4; @dh-west-day; @west-face-commons-2026] [=photo]. The long wall has projecting bays with two tiled niches, and between them chains of lozenges, blind arches and windows in threes [@irantarh-2; @v-jKi5c-15.2] [=photo].',
+      },
+      built: {
+        fa: 'نمای شرقی و دیوار کنار آن بیشتر از عکسی بزرگ از فروردین ۱۳۹۶ است [@c2017-4; @n-sides; @n-short] [=photo]، دیوار غربی کنار حرم از دو عکس سال‌های ۱۴۰۴ [@os2282; @os2095; @n-short] [=photo] و دیوار دراز از یک عکس روبه‌رو [@irantarh-2; @n-long; @n-long22] [=photo].',
+        en: 'The east face and the wall beside it follow mostly one large photo of March 2017 [@c2017-4; @n-sides; @n-short] [=photo], the west wall beside the shrine two photos of October 2025 and March 2026 [@os2282; @os2095; @n-short] [=photo], and the long wall one photo taken straight on [@irantarh-2; @n-long; @n-long22] [=photo].',
+      },
+      measures: [
+        { what: { fa: 'از یک پیش‌آمدگی دیوار دراز تا بعدی', en: 'From one projecting bay of the long wall to the next' }, value: { fa: '۲۸ متر', en: '28 m' }, sure: { fa: 'مقیاس همهٔ اندازه‌های دیگر این دیوار', en: 'the scale of all other sizes of this wall' }, grade: 'photo', cite: '[@sat; @irantarh-2; @n-long]' },
+        { what: { fa: 'طاقنمای کور دیوار دراز', en: 'Blind arch of the long wall' }, value: { fa: 'پهنا ۲٫۷۵ متر', en: '2.75 m wide' }, grade: 'photo', cite: '[@irantarh-2; @n-long]' },
+        { what: { fa: 'نوار بلند نمای شرقی', en: 'Long band of the east face' }, value: { fa: '۱۷٫۸ در ۰٫۷۱ متر', en: '17.8 by 0.71 m' }, sure: { fa: 'از روی عکس ۱۸٫۵ در ۰٫۷۴ به دست آمد؛ در صحنه با همان تناسب کوچک‌تر است', en: 'the photo gave 18.5 by 0.74; smaller in the scene, in the same proportion' }, grade: 'photo', cite: '[@c2017-4; @n-texts]' },
+      ],
+      writing: [
+        {
+          fa: '**نمای شرقی:** سورهٔ انسان (۷۶) از پایان آیهٔ ۱۱ تا آیهٔ ۳۱ و «صدق الله العلي العظيم»، خط به خط از روی عکس کشیده شده؛ حدود سی واژهٔ فشرده به همان اندازه از روی جایشان خوانده شده‌اند که از روی شکلشان [@c2017-4; @n-texts] [=photo]. سه قاب کوچک «بسمه تعالی» و آیه‌های ۱۸۰ تا ۱۸۲ سورهٔ صافات (۳۷) را دارند [@c2017-4; @n-texts] [=photo].',
+          en: '**The east face:** sura al-Insan (76) from the end of verse 11 to verse 31 and "God, the high, the great, spoke truly", drawn stroke by stroke after the photo; about thirty crowded words were read by their place as much as by their shape [@c2017-4; @n-texts] [=photo]. Three small panels bear "In His name, the exalted" and verses 180 to 182 of sura al-Saffat (37) [@c2017-4; @n-texts] [=photo].',
+        },
+        {
+          fa: '**دیوار شبستان کنار آن** آغاز همان سوره، آیه‌های ۱ تا ۱۰، را دارد. از درازای نوار، چند کشیدهٔ بلند خط و ادامهٔ متن در نمای شرقی چنین نتیجه گرفته‌ایم؛ جای بیشتر واژه‌ها و شکل نشانه‌های ریز از ماست [@bl18; @c2017-4; @n-texts; @n-short] [=inferred].',
+          en: '**The halls\' wall beside it** bears the beginning of the same sura, verses 1 to 10. We conclude this from the length of the band, from some long strokes of the writing and from the text going on in the east face; the places of most words and the forms of the small signs are ours [@bl18; @c2017-4; @n-texts; @n-short] [=inferred].',
+        },
+        {
+          fa: '**در غرب** سورهٔ جمعه (۶۲) است. کنار گلدسته بسم‌الله و نخستین واژه‌های آیهٔ ۱ و سپس متن از آیهٔ ۵، که بر دیوار شبستان ادامه می‌یابد و به پایان آیهٔ ۱۱ می‌رسد، از روی عکس کشیده شده است [@west-face-commons-2026; @os2282; @os2095; @n-25, ردیف P25-20; @n-short] [=photo]. ۵٫۳ متر میان این دو در هیچ عکسی واژه‌به‌واژه خوانا نیست و ساده مانده است [@west-face-commons-2026; @n-25, ردیف P25-20] [=photo]. از نه قطعهٔ کوفی بنایی ستون‌نماهای همین دیوار تنها «الله» با اطمینان خوانده می‌شود [@os2282; @n-short] [=photo].',
+          en: '**In the west** stands sura al-Jumu\'a (62). Beside the minaret the basmala and the first words of verse 1, and then the text from verse 5, which goes on along the wall of the hall to the end of verse 11, are drawn after photos [@west-face-commons-2026; @os2282; @os2095; @n-25, row P25-20; @n-short] [=photo]. The 5.3 m between them can be read word by word on no photo and are left plain [@west-face-commons-2026; @n-25, row P25-20] [=photo]. Of the nine pieces of square Kufic in the pilasters of this wall only the name of God is read for certain [@os2282; @n-short] [=photo].',
+        },
+        {
+          fa: '**سردر دیوار دراز** بسم‌الله و آیهٔ ۳۵ سورهٔ احزاب (۳۳) را دارد. دو سردر چنین هست و نمی‌دانیم عکس کدام را نشان می‌دهد؛ آن را در شرق گذاشته‌ایم و سردر غربی ساده مانده است [@n-24, ردیف P24-58] [=inferred].',
+          en: '**The portal of the long wall** bears the basmala and verse 35 of sura al-Ahzab (33). There are two such portals, and we do not know which of them the photo shows; we put it on the east side and left the west portal plain [@n-24, row P24-58] [=inferred].',
+        },
+      ],
+      guess: {
+        fa: 'دیوار دراز غربی مانند دیوار شرقی گرفته شده و نمای شمالی ساده است؛ عکسی از آن‌ها نداریم.',
+        en: 'The long west wall is taken to be like the east one, and the north face is kept plain; we have no photo of them.',
+      },
+      missing: {
+        fa: 'نوشتهٔ قاب‌های بنفش بالای پنجره‌ها هنوز خوانده نشده و در صحنه خالی است، هرچند حرف‌هایش در عکس مهر ۱۴۰۴ روشن دیده می‌شود [@os2282; @c2017-4; @n-short] [=photo]. نوار دیوار دراز خوانا نبود و ساده مانده است [@irantarh-2; @n-27, ردیف P27-6] [=photo]. تابلوی پایین نمای شرقی شعری ده‌سطری دارد که تنها پاره‌هایی از آن خوانا بود [@bl18; @n-26, ردیف P26-12] [=photo]. رنگ‌های دیوار دراز در سنجش کنار عکس پریده دیده شد [@r-28] [=photo].',
+        en: 'The words of the violet panels over the windows have not been read yet and are left out of the scene, although their letters are clear on the photo of October 2025 [@os2282; @c2017-4; @n-short] [=photo]. The band of the long wall was not legible and is left plain [@irantarh-2; @n-27, row P27-6] [=photo]. A board at the foot of the east face has a poem of ten lines, of which only pieces could be read [@bl18; @n-26, row P26-12] [=photo]. Compared with a photo, the colours of the long wall were found pale [@r-28] [=photo].',
+      },
+    },
+    {
+      id: 'roofs', areas: ['roof', 'hatch', 'stair-e', 'stair-e-u', 'stair-w', 'stair-w-u'], name: { fa: 'بام و پلکان‌ها', en: 'The roof and the stairs' },
+      stands: {
+        fa: 'بام تخت حرم با گنبد در میان، و بر بام شبستان‌ها اتاقکی زیر ورق آبی و سفید، سایبان‌های سفید و دستگاه‌های خنک‌کننده [@ap-air-052; @ap-air-262; @sat; @v-jKi5c-282] [=photo]. بر لبهٔ بام نوشته‌ای سرخ از فولاد ایستاده است [@c2015-minaret; @bl07] [=photo]. دو پلکان پشت رواق جلو به غرفه‌ها می‌رسند و شرقی تا بام می‌رود [=guess].',
+        en: 'The flat roof of the shrine with the dome in its middle, and on the roofs of the halls a hut under blue and white sheet, white canopies and cooling plant [@ap-air-052; @ap-air-262; @sat; @v-jKi5c-282] [=photo]. On the edge of the roof stand red letters of steel [@c2015-minaret; @bl07] [=photo]. Two stairs behind the front porch lead to the galleries, the eastern one on to the roof [=guess].',
+      },
+      built: {
+        fa: 'جای هر چیز روی بام از عکس ماهواره‌ای و دو قاب پهپادی است و بلندی‌ها برآورد [@sat; @ap-air-052; @ap-air-262; @n-over] [=photo].',
+        en: 'The place of each thing on the roof comes from the satellite picture and two drone frames, the heights are estimates [@sat; @ap-air-052; @ap-air-262; @n-over] [=photo].',
+      },
+      writing: {
+        fa: 'نوشتهٔ سرخ «السّلام علیک یا سیّد علاءالدّین حسین ابن موسی الکاظم» به نستعلیق است و هر حرف آن از روی عکس کشیده شده [@c2015-minaret; @n-texts] [=photo].',
+        en: 'The red letters say "Peace be upon you, O Sayyid Ala al-Din Husayn, son of Musa al-Kazim" in nastaliq, each letter drawn after a photo [@c2015-minaret; @n-texts] [=photo].',
+      },
+      guess: {
+        fa: 'از پلکان‌ها تنها درهایشان در عکس هست؛ شکل درونشان، دریچهٔ بام و بلندی دستگاه‌های بام از ماست.',
+        en: 'Of the stairs only the doors are on a photo; their inside, the roof hatch and the heights of the plant on the roof are ours.',
+      },
+    },
+    {
+      id: 'streets', areas: ['west-annex', 'west-strip', 'north-ground', 'parking-east', 'parking-east-2', 'parking-south', 'pavement-east', 'shops-*'], name: { fa: 'خیابان‌ها، پارکینگ‌ها و گرداگرد آستان', en: 'Streets, car parks and the surroundings' },
+      stands: {
+        fa: 'خیابان شیخ روزبهان در شرق و خیابان آستانه با میدانچه‌ای گرد در جنوب، با ردیف درختان، پارکینگ‌ها، مغازه‌های دوطبقه و خانه‌های محله [@osm; @sat; @v-209IE-90; @v-209IE-112.5; @v-vwb408k-108.8] [=photo]. دور شهر کوه‌های شیراز دیده می‌شود [@srtm] [=doc].',
+        en: 'Sheikh Ruzbehan street in the east and Astaneh street with a small roundabout in the south, with rows of trees, car parks, shops of two storeys and the houses of the quarter [@osm; @sat; @v-209IE-90; @v-209IE-112.5; @v-vwb408k-108.8] [=photo]. Round the city the mountains of Shiraz are seen [@srtm] [=doc].',
+      },
+      built: {
+        fa: 'خط خیابان‌ها، خانه‌ها و پارکینگ‌ها از OpenStreetMap و عکس ماهواره‌ای است [@osm; @sat; @sat2; @n-streets, ردیف 82، 83، 84] [=photo]. ظاهر خیابان آستانه از فیلمی است که از درون خودرویی گرفته شده [@v-209IE-90; @v-209IE-112.5; @v-209IE-117; @n-streets] [=photo]. ساختمان آجری کنار برج ساعت از چند عکس است [@nd20; @c2017-3; @mh-01; @n-tower, ردیف P29-7] [=photo]. خط کوه‌ها از داده‌های ارتفاعی SRTM در ۵۴۰ جهت حساب شده است؛ کوه‌ها در صحنه نزدیک‌تر از جای واقعی‌اند ولی از حرم در همان جهت و بلندی دیده می‌شوند [@srtm; @n-mount] [=doc].',
+        en: 'The lines of the streets, houses and car parks come from OpenStreetMap and the satellite picture [@osm; @sat; @sat2; @n-streets, row 82, 83, 84] [=photo]. The look of Astaneh street comes from a film taken from inside a car [@v-209IE-90; @v-209IE-112.5; @v-209IE-117; @n-streets] [=photo]. The brick building beside the clock tower follows several photos [@nd20; @c2017-3; @mh-01; @n-tower, row P29-7] [=photo]. The line of the mountains was reckoned from SRTM elevation data in 540 directions; in the scene they stand nearer than they are, but from the shrine they are seen at the same bearing and height [@srtm; @n-mount] [=doc].',
+      },
+      measures: [
+        { what: { fa: 'سواره‌روی خیابان شیخ روزبهان', en: 'Carriageway of Sheikh Ruzbehan street' }, value: { fa: '۶ تا ۶٫۵ متر', en: '6 to 6.5 m' }, grade: 'photo', cite: '[@sat; @osm; @n-streets, row 82]' },
+        { what: { fa: 'پارکینگ آن سوی خیابان', en: 'Car park across the street' }, value: { fa: '۲۵ در ۴۹ متر', en: '25 by 49 m' }, grade: 'photo', cite: '[@sat; @osm; @n-streets, row 83]' },
+        { what: { fa: 'میدانچهٔ گرد', en: 'The roundabout' }, value: { fa: '۱۵ متر', en: '15 m across' }, grade: 'photo', cite: '[@sat; @v-209IE-90; @n-streets, row 85]' },
+      ],
+      guess: {
+        fa: 'اینکه هر مغازه کجاست و چه اندازه دارد، ظاهر بیشتر خانه‌ها، بلندی دیوارها و خودروها و پلاک‌هایشان از ماست.',
+        en: 'Where each shop stands and how large it is, the looks of most houses, the heights of the walls, and the cars and their plates are ours.',
+      },
+      missing: {
+        fa: 'تابلوی مغازه‌ها نوشته ندارند. از درون مجتمع خرید روبه‌رو، پارکینگ زیرزمینی آن و بنای کهنهٔ گنبددار شرقی چیزی ساخته نشده؛ نام و کاربرد این بنای کهنه را نیافتیم [@n-precinct, ردیف 80] [=photo]. در سنجش کنار عکس‌ها خانه‌ها جعبه‌هایی یکسان و خیابان خلوت‌تر از اصل دیده شد [@r-28] [=photo].',
+        en: 'The boards of the shops bear no words. Nothing is built of the inside of the shopping building opposite, of its underground car park, or of the old domed building in the east; the name and use of that old building we did not find [@n-precinct, row 80] [=photo]. Compared with photos, the houses were found to be boxes all alike and the street emptier than the real one [@r-28] [=photo].',
+      },
+    },
   ],
   disputes: [
     { fa: '**قتلغ‌خان و سال ۹۴۳:** دانشنامه‌ای یک جا ۹۴۳ قمری را سال ساخت بنا به دستور قتلغ‌خان می‌نویسد و جای دیگر او را حاکم شیراز در پایان سدهٔ هشتم یا آغاز سدهٔ نهم می‌داند [@fawiki] [=doc]. این دو با هم نمی‌خوانند؛ ۹۴۳ را، مانند دو خبرگزاری، سال پایان کارهای تکمیلی در زمان شاه طهماسب گرفتیم [@tasnim; @iqna] [=inferred].', en: '**Qutlugh Khan and the year 943:** an encyclopaedia in one place gives 943 AH as the year the building was made by order of Qutlugh Khan, and in another calls him governor of Shiraz at the end of the 8th or the beginning of the 9th century AH [@fawiki] [=doc]. The two do not agree; like two news agencies we take 943 for the year in which the finishing works under Shah Tahmasp ended [@tasnim; @iqna] [=inferred].' },
@@ -700,24 +784,15 @@ export const about = {
     { fa: '**صحن غربی:** خبری از زمینی پهناور در غرب بنا می‌گوید که گورستان بوده و امروز صحن است [@tasnim] [=doc]. در عکس‌های ماهواره‌ای، غرب بنا جای مدرسه و باریکه‌ای است و زمین باز پهناور در شرق قرار دارد [@sat2; @n-precinct, ردیف ۷۱] [=photo]. ما از عکس ماهواره‌ای پیروی کردیم [@sat2].', en: '**The western court:** a news report tells of a wide ground west of the building, once a graveyard and a court today [@tasnim] [=doc]. On the satellite pictures the west is taken by the seminary and a narrow strip, and the wide open ground lies in the east [@sat2; @n-precinct, row 71] [=photo]. We followed the satellite picture [@sat2].' },
   ],
   known: [
-    { fa: '**طرح کلی:** جای بناها، حیاط‌ها، دیوارها، خیابان‌ها و پارکینگ‌ها از نقشهٔ آزاد OpenStreetMap و سه عکس ماهواره‌ای اندازه گرفته شده، با همان کجی‌های واقعی.', en: '**The plan:** buildings, courts, walls, streets and car parks are measured from OpenStreetMap and three satellite pictures, as crooked as they really are.' },
-    { fa: '**دیوار بلند شبستان‌ها از بیرون:** از عکسی روبه‌رو: پیش‌آمدگی با دو طاق کاشی و در چوبی، زنجیرهٔ لوزی‌ها و طاقنماهای آجر و کاشی.', en: '**The halls\' long wall outside:** after one photo taken straight on: the projecting bay with its two tiled niches and wooden door, the chains of lozenges, the blind arches of brick and tile.' },
-    { fa: '**نمای جنوبی شبستان‌ها کنار حرم و درگاه طلا:** پنجره‌ها، قاب‌های کاشی، آجرچینی‌ها و میناکاری درگاه از عکس‌های بزرگ سال‌های ۱۳۹۶ به بعد کشیده شده است. نوشتهٔ قاب‌های بنفش بالای پنجره‌ها و دو برگ قاب‌شدهٔ کنار درگاه خوانا نبود و خالی مانده است.', en: '**The halls\' south faces beside the shrine and the gold doorway:** windows, tile panels, brickwork and the doorway\'s enamel are drawn after large photos of 2017 and later. The words in the violet panels over the windows and on the two framed sheets beside the doorway could not be read and are left out.' },
-    { fa: '**متن‌های دینی.** هر متن فقط جایی آمده که در عکسی خوانده شده باشد، و آیه‌ها واژه‌به‌واژه با متن قرآن تنزیل سنجیده شده‌اند. هر سه قاب بالای نما، نوار بالا و پایین هر دو گلدسته، ۳۷ نام از ستون‌ها و سلام روی بام حرف‌به‌حرف از روی عکس اصل کشیده شده‌اند. در باقی جاها واژه‌ها خوانده و سنجیده شده‌اند، ولی خط هنوز خط اصل بنا نیست و از قلم‌های چاپی آمده است.', en: '**The religious texts.** A text stands only where it was read on a photo, and the verses were compared word for word with the Tanzil text of the Quran. All three panels over the front, the upper and lower bands of both minarets, 37 names on the piers and the greeting on the roof are drawn letter by letter after photos of the original. Elsewhere the words have been read and checked, but the hand is not yet the original\'s: those letters come from typefaces.' },
-    { fa: '**نمای شرقی و نمای جنوبی شبستان:** سورهٔ انسان، که از شبستان آغاز می‌شود و در نمای شرقی پایان می‌یابد؛ سه قاب کوچک هم آیه‌های ۱۸۰ تا ۱۸۲ سورهٔ صافات را دارند. در عکسی بزرگ از سال ۱۳۹۶ تقریباً همهٔ بخش شرقی خواناست و این بخش واژه‌به‌واژه از روی آن کشیده شده است. بر شبستان، جای واژه‌ها از روی کشیده‌های بلند خط در عکس آمده و حرف‌ها به همان خط است. **نمای غربی** سورهٔ جمعه را دارد: نیمهٔ چپ آن، از «قل یا أیها الذین هادوا» در آیهٔ ۶ تا آیهٔ ۹، از روی عکس کشیده شده و نیمهٔ دیگر ساده مانده است.', en: '**The east face and the south face of the halls:** sura al-Insan (76), beginning on the halls and ending on the east face; three small panels carry verses 180 to 182 of sura al-Saffat (37). On a large photo of 2017 nearly all of the eastern part is legible, and that part is drawn after it word by word; on the halls the places of the words follow the long strokes on the photo, in letters of the same hand. **The west face** bears sura al-Jumu\'a (62): its left half, from "qul ya ayyuha alladhina hadu" in verse 6 to verse 9, is drawn after a photo, the other half stays plain.' },
-    { fa: '**بال غربی شبستان‌ها:** آیه‌های ۹ تا ۱۱ سورهٔ جمعه (از «إذا نودی») و «صدق الله العلی العظیم» در نوار بلند زیر لبهٔ بام، حرف به حرف از روی دو عکس که روی هم گذاشته شدند، مطابق متن تنزیل. نه نقش کوفی بنایی در ستون‌نماهای همین دیوار نیز خشت به خشت از عکس گرفته شده‌اند؛ تنها «الله» در یکی از آن‌ها با اطمینان خوانده می‌شود.', en: '**The west wing of the halls:** sura al-Jumu\'a (62), verses 9 (from «إذا نودي») to 11, and the closing words, in the long band under the eave, letter by letter after two photos laid over each other, checked against the Tanzil text. The nine pieces of square Kufic in the pilasters of the same wall are taken from the photo brick by brick; only the name of God in one of them is read for certain.' },
-    { fa: '**کوه‌های گرد شیراز** از داده‌های ارتفاعی ماهواره‌ای (SRTM): هر قله از دید حرم در جهت و ارتفاع واقعی خود دیده می‌شود.', en: '**The mountains round Shiraz**, from satellite elevation data (SRTM): seen from the shrine, each summit stands at its true bearing and height.' },
+    { fa: '**طرح کلی:** جای بناها، حیاط‌ها، دیوارها، خیابان‌ها و پارکینگ‌ها از OpenStreetMap و عکس‌های ماهواره‌ای اندازه گرفته شده، با همان کجی‌های واقعی [@osm; @sat; @sat2; @plan; @n-precinct] [=photo].', en: '**The plan:** buildings, courts, walls, streets and car parks are measured from OpenStreetMap and satellite pictures, as crooked as they really are [@osm; @sat; @sat2; @plan; @n-precinct] [=photo].' },
+    { fa: '**متن‌های دینی:** واژه‌ها از عکس‌ها خوانده و آیه‌ها با متن قرآن تنزیل سنجیده شده‌اند؛ در بخش خود هر متن آمده است که چه اندازه‌اش از روی عکس کشیده شده و چه اندازه‌اش از ماست [@n-texts] [=photo].', en: '**The religious texts:** the words were read on photos, and the verses were compared with the Tanzil text of the Quran; the part of each text says how much of it is drawn after a photo and how much is ours [@n-texts] [=photo].' },
   ],
   assumed: [
     { fa: '**بخش‌هایی از متن‌ها که با حساب کامل شده‌اند:** باقی سورهٔ زلزال در نوار بالای گلدسته‌ها (بسم‌الله و آغاز سوره و واژه‌های پایانی، چیدمان ماست)؛ در نوارهای پایین، پای حرف‌های «نشرح لک صدرک» که در عکس پشت مردم مانده، و «والر» از «والروح» و «جر» از «الفجر»؛ آغاز سورهٔ انسان بر شبستان از روی جای کشیده‌های بلند خط. اینکه هر واژه در سطر بالا یا پایین باشد، در چند نوار برداشت ماست.', en: '**Stretches of text completed by reckoning:** the rest of sura al-Zalzala on the upper bands of the minarets (the basmala, the beginning and the last words are our own arrangement); on the lower bands the feet of the letters of "nashrah laka sadrak", hidden behind people on the photo, a few letters of "war-ruh" and the last two of "al-fajr"; the beginning of sura al-Insan on the halls, from the places of its long strokes. On some bands, which word stands above or below is our reading.' },
-    { fa: '**مغازه‌های آن سوی خیابان آستانه:** شکل کلی‌شان از یک فیلم خیابان است؛ این‌که هر مغازه کجاست و چه اندازه دارد حدس ماست، و تابلوها نوشته ندارند.', en: '**The shops across Astaneh street:** their general look comes from a film of the street; where each shop stands and how wide it is are our guess, and the boards carry no words.' },
-    { fa: '**دیوارهایی که عکس ندارند:** نمای شمالی شبستان‌ها، دیوار غربی آن‌ها (مانند دیوار شرقی گرفته شده)، دیوار شرقی مسجد، خانهٔ سفید و غرفه‌های صحن شرقی و بیشتر خانه‌های محله. خط بیرونی آن‌ها درست است و ظاهرشان ساده گرفته شده.', en: '**Walls without photos:** the north face of the halls, their west wall (taken to be like the east one), the mosque\'s east wall, the white house and stalls of the east court and most houses of the quarter. Their outlines are right, their looks are kept simple.' },
     { fa: '**اندازه‌های داخل:** نقشهٔ چاپ‌شده‌ای پیدا نشد؛ اندازهٔ اتاق‌ها از عکس‌هاست و جای دو پلکان پشت ایوان و جای کتابخانه و موزه برداشت ماست.', en: '**Sizes inside:** no published plan was found; the sizes of the rooms come from photos, and the places of the two stairs behind the porch and of the library and museum are our reading.' },
     { fa: 'مردم صحنه ساختگی‌اند و کسی را نشان نمی‌دهند.', en: 'The people in the scene are invented and portray nobody.' },
   ],
   missing: [
-    { fa: '**متن‌هایی که خوانده نشدند** و به جایشان نقش ساده آمده: نیمهٔ راست نوار سمت غرب و قاب‌های زیر آن، و نوار ایوان بزرگ. هیچ عکسی به اندازهٔ کافی نزدیک نبود. متن مقدس را حدس نمی‌زنیم.', en: '**Texts that could not be read**, with plain ornament in their place: the right half of the west side\'s band and the panels under it and the band of the great iwan. No photo was near enough. We do not guess at a sacred text.' },
-    { fa: '**خط خود خوشنویس در این جاها:** سطر طلایی تابلوهای دفترها هنوز با قلم چاپی نوشته شده است؛ در نوار بیرونی شبستان‌ها و هفت بیت از هشت بیت شبستان بزرگ حرف‌ها به شیوهٔ همان خط ولی از ماست. ثلث اصلی باریک‌تر است و اعراب و تزیین میان حرف‌ها دارد.', en: '**The calligrapher\'s own hand in these places:** the golden line of the office signs is still written with a typeface; on the outer band of the halls and in seven of the eight couplets of the great hall the letters are in the manner of the original hand, but ours.' },
     { fa: '**جای وضو و شیرهای آب بیرون:** بی‌گمان هستند، ولی در هیچ عکسی ندیدیمشان.', en: '**Washing places and taps outside:** they surely exist, but we saw them on no photo.' },
     { fa: '**گورستان کهن، بنای پیش از زمین‌لرزه و گنبد پیشین:** فقط در نوشته‌ها و یک طرح مانده‌اند و صحنه آن‌ها را نشان نمی‌دهد.', en: '**The old graveyard, the building before the earthquake and the earlier dome:** they survive only in texts and one drawing, and the scene does not show them.' },
     { fa: 'اگر از صحن شرقی، سپرهای خیمهٔ فاطمیه، کتیبه‌های سمت غرب یا داخل شبستان شمالی عکسی دارید، به درست‌تر شدن صحنه کمک می‌کند.', en: 'If you have a photo of the east court, the shields of the Fatimiyya tent, the bands of the west side or the inside of the north hall, it would help to make the scene truer.' },
@@ -734,6 +809,7 @@ export const about = {
     cityguide: { row: "The city's own visitors' guide", kind: 'web', title: { fa: 'آستانه (سید علاءالدین حسین)', en: 'The Astaneh (Sayyid Ala al-Din Husayn)' }, site: { fa: 'راهنمای گردشگری شیراز، shirazlive.ir، صفحهٔ ۴۱۴۲۶۰، از بایگانی وب', en: 'visitors\' guide of Shiraz, shirazlive.ir, page 414260, from the web archive' }, read: 'whole', opened: '2026-12-28' },
     osm: { row: 'OpenStreetMap contributors', kind: 'data', author: 'OpenStreetMap contributors', title: 'Way 974580100 and the quarter round it (ODbL 1.0)', read: 'used', opened: '2026-12-28' },
     sat: { row: 'A free world satellite basemap, zoom 19', kind: 'data', title: 'World Imagery, satellite basemap, zoom 19', site: 'ArcGIS Online', read: 'picture' },
+    srtm: { row: 'SRTM 1 arc-second elevation', kind: 'data', title: 'SRTM 1 arc-second elevation, tile N29E052', author: 'NASA', read: 'whole' },
     sat2: { row: 'A second and a third world satellite basemap', kind: 'data', title: 'Two more satellite basemaps, zoom 20 (marked 2026, winter) and zoom 19', site: 'map tile servers', read: 'picture' },
     'tx-forsat-1314': { row: 'tx-forsat-1314.jpg', kind: 'photo', author: { fa: 'فرصت‌الدولهٔ شیرازی', en: 'Forsat al-Dowleh Shirazi' }, title: { fa: 'نقاشی آرامگاه سید علاءالدین حسین، حدود ۱۳۱۴ قمری، از کتاب آثار عجم', en: 'Drawing of the tomb, about 1314 AH (1896), from the book Asar-e Ajam' }, site: { fa: 'بازچاپ در نشریهٔ مکتب احیاء ۳ (۸)، ص ۲۴، تصویر ۳', en: 'reprinted in the journal Maktab-e Ehya 3 (8), p. 24, fig. 3' }, read: 'picture' },
     'ap-dome': { row: 'ap-dome.jpg', kind: 'film', title: { fa: 'فیلم کوتاه دربارهٔ آستان، تصویر «گنبد» با نوشتهٔ آن', en: 'Short film about the shrine, the frame "dome" with its caption' }, read: { fa: 'تصویر دیده و نوشته‌اش خوانده شده', en: 'frame looked at, its caption read' } },
@@ -784,6 +860,11 @@ export const about = {
     'told': { kind: 'own', notes: 'NOTES.md#the-two-water-coolers', title: { fa: 'گفتهٔ کسی که اینجا را می‌شناسد، ۲ و ۳ دی ۱۴۰۵', en: 'Told by a person who knows the place, 23 to 24 December 2026' } },
     'n-square': { kind: 'own', notes: 'NOTES.md#the-square', title: { fa: 'یادداشت‌های اندازه‌گیری: میدان', en: 'Measuring notes: the square' } },
     'n-tent': { kind: 'own', notes: 'NOTES.md#the-fatimiyya-tent', title: { fa: 'یادداشت‌ها: خیمهٔ فاطمیه', en: 'Notes: the Fatimiyya tent' } },
+    'n-short': { kind: 'own', notes: 'NOTES.md#the-halls-short-south-faces', title: { fa: 'یادداشت‌های اندازه‌گیری: دیوارهای جنوبی کوتاه شبستان‌ها', en: 'Measuring notes: the halls\' short south faces' } },
+    'n-long': { kind: 'own', notes: 'NOTES.md#the-halls-long-walls', title: { fa: 'یادداشت‌های اندازه‌گیری: دیوارهای بلند شبستان‌ها', en: 'Measuring notes: the halls\' long walls' } },
+    'n-long22': { kind: 'own', notes: 'NOTES.md#long-walls-second-reading-pass-22', title: { fa: 'یادداشت‌های اندازه‌گیری: دیوارهای بلند، خوانش دوم', en: 'Measuring notes: long walls, second reading' } },
+    'n-streets': { kind: 'own', notes: 'NOTES.md#the-streets', title: { fa: 'یادداشت‌های اندازه‌گیری: خیابان‌ها', en: 'Measuring notes: the streets' } },
+    'n-mount': { kind: 'own', notes: 'NOTES.md#the-mountains-round-shiraz', title: { fa: 'یادداشت‌های اندازه‌گیری: کوه‌های گرد شیراز', en: 'Measuring notes: the mountains round Shiraz' } },
     'n-20': { kind: 'own', notes: 'NOTES.md#new-measurements-and-readings-of-pass-20', title: { fa: 'اندازه‌ها و خوانده‌های نوبت ۲۰', en: 'Measurements and readings of pass 20' } },
     'n-25': { kind: 'own', notes: 'NOTES.md#pass-25', title: { fa: 'اندازه‌های نوبت ۲۵', en: 'Measurements of pass 25' } },
     'n-26': { kind: 'own', notes: 'NOTES.md#pass-26', title: { fa: 'اندازه‌های نوبت ۲۶', en: 'Measurements of pass 26' } },

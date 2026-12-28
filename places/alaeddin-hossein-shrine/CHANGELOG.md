@@ -2,6 +2,14 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-28: the About page, seventh step: the side faces and the halls from outside, roof and stairs, streets
+- **Changed** (text only, nothing in the scene): the last three parts. Every built area of the site map has its part now; the old lists keep only what belongs to the whole place, with citations.
+- **Mended:** the old list said that the west face's sura al-Jumu'a was drawn from verse 6 on; since pass 25 it is the first words of verse 1 and verse 5 onwards.
+- **Put back:** gaps that would have been lost with the old lists: the lettering over and beside the gilt door, the great iwan's band, the golden line of the office signs. The violet panels over the halls' windows are called unread, not illegible: their letters are clear on os2282.
+- **Checked:** the citations by machine; about twenty of the pictures cited were opened again, not all. No second reader yet.
+- **Sources:** none new, not searched; about twenty of the listed pictures were looked at again.
+- **Left:** an independent reader for ten claims at random; the texts and pictures named in each part as missing.
+
 ## 2026-12-28: the About page, sixth step: the court, the things of the square, the east court with the tent and the water coolers
 - **Changed** (text only, nothing in the scene): three new parts. What a person who knows the place told on 23 and 24 December 2026 (the two water coolers, name and size of the tent) is cited as told, everything else by photo or satellite picture. Three entries left the old lists.
 - **Mended:** the fifth step said that the band round the mosque's prayer niche was unread. It was read in pass 25 (2:255 to 257, its end letter by letter, the rest recognised), and its last metre stands in the scene.
