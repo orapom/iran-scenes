@@ -2,6 +2,12 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-28: pass 29, fifth step: the dome's glazes, the ledge and the cornice under the bulb
+- **Changed:** the dome's turquoise, mustard and dark bricks have the tones measured on court2007, duller low on the bulb; the band low on the bulb has its long lozenges with arms, whole-brick steps of white and dark round them and mustard points at both edges; under it the ledge with a thick turquoise roll, twisted cord, chequer and yellow cord; the cornice is built as it is there: yellow and dark panels below, folded facets with plaster kites above (c2015-dome).
+- **Checked:** one bare judge, not told which was new: from the court 6.5/7 against 6/6 live, near 6.5/7 against 6/5.5. After it the cornice, the band's steps and the lower cord were built anew for the three faults it named; that last state was looked at by us beside the photo, not judged again. The sheets phones get ready made cooked anew.
+- **Sources:** for the dome nothing new: court2007 and c2015-dome, already in SOURCES.md, measured anew. SOURCES.md also gets the searchers' own section of 28 Dec (near pictures of the whole outside, the mosque, the zarih): their rows, not used in the scene yet and not all looked at a second time.
+- **Left:** frame time not measured (busy computer); the pattern is still more contrasty than on court2007; the number of cornice units round (112) is inferred.
+
 ## 2026-12-28: pass 29, fourth step: the square's paving laid as it really is
 - **Changed:** the square before the court no longer has one kind of large slab with three broad stripes: panels of 5.1 m between bands of paler stone, a banded diamond in each, courses of 0.4 to 0.5 m turning with them, buff, grey and rust slabs side by side, open dark joints, streaks and worn patches (nd22, bl07, bl08). One shader for court and square. The court itself is as before.
 - **Checked:** one bare judge, not told which was new, beside nd22 and bl08: by day 6.5/7 against 5.5/4 live, by night 6.5/6.5 against 5.5/4; after it the bands were made quieter and their joints finer, as it asked. On a phone 2 draw calls and 0.4 % triangles more at the opening view, no program more. The sheets phones get ready made cooked anew.

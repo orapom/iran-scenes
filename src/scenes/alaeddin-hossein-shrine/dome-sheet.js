@@ -14,7 +14,8 @@ export const meta = {
   budget: { tris: 0, textures: 1 },
 };
 export const DOME_LEN = 15.05, BRICKS = [672, 279];   // heads round, courses up the curve
-const T = [112, 160, 154], O = [220, 164, 70], W = [240, 232, 206], N = [66, 58, 76], X = [0, 0, 0], REP = 42, COL = 7, ROW = 16, Y0 = 47;
+// glazes measured on court2007 in sun, part against part (NOTES.md P29-16); low on the bulb green and mustard are duller
+const T = [130, 160, 153], O = [212, 167, 88], W = [240, 234, 214], N = [90, 80, 84], T2 = [112, 134, 122], O2 = [168, 124, 62], N2 = [62, 56, 62], X = [0, 0, 0], REP = 42, COL = 7, ROW = 16, Y0 = 47;
 // the cells' colours by row, for the columns 0, 1, 2, 3 away from the repeat's middle
 const TIER = { '-2': [T, T, W, T], '-1': [T, W, T, X], 0: [W, T, O, T], 1: [T, O, T, T], 2: [O, T, T, T], 3: [T, T, T, W], 4: [O, T, T, T], 5: [T, O, T, T], 6: [W, T, O, T], 7: [T, W, T, X], 8: [T, T, W, T] };
 
@@ -32,12 +33,12 @@ const net = (x, y) => {
 };
 const check = (x, y) => ((((x + ((y & 1) ? 1.4 : 0)) * 8 / REP) % 1) + 1) % 1 < 0.5 ? W : N;   // three courses, the middle one half a brick to the side
 // the band under the net: a long stepped lozenge of mustard with arms, a small one between, white and dark chevrons round both (c2018)
-const hooked = (x, v) => { const d = Math.abs(x), e = 21 - d, f = Math.min(d + v - 6, Math.max(v - 2, 0) + Math.max(d - 9, 0)), h = e + v - 5;
-  if (f <= 0) { const q = d + v; return q === 0 ? O : q === 1 ? W : v === 0 && d === 8 ? W : v === 0 && d < 8 || q === 2 ? T : O; }
-  if (h <= 0) { const q = e + v; return q === 0 ? N : q < 3 ? O : q < 5 ? T : N; } const r = Math.min(f, h); return r === 1 || r === 4 || r === 7 ? N : W; };
+const hooked = (x, v) => { const d = Math.abs(x), e = 21 - d, f = Math.min(d + v - 6, Math.max(v - 2, 0) + Math.max(d - 11, 0)), h = e + v - 5, t = Math.abs(d - 13.5) + (7 - v) * 1.3;
+  if (f <= 0) { const q = d + v; return q <= 1 ? W : v === 0 && d === 9 ? W : v === 0 && d < 9 || q <= 3 ? T2 : O2; }
+  if (h <= 0) { const q = e + v; return q === 0 ? N2 : q < 3 ? O2 : T2; } if (t <= 2.6) return O2; if (t <= 3.7) return N2; return h < f ? ((h >> 1) & 1 ? N2 : W) : f % 3 === 1 ? N2 : W; };   // (c2015-dome near: about the small one white and dark by turns, over the long one two courses of white in dark, mustard points between them at both edges)
 const at = (hx, hy) => {   // hx: heads from the repeat's middle, hy: courses from the foot
-  if (hy < 8) return hy < 2 ? T : hy < 5 ? check(hx * 1.5, hy) : hy < 6 ? T : hy < 7 ? ((hx + 42) % 4 < 2 ? W : N) : T;
-  if (hy < 23) return hooked(hx, Math.abs(hy - 15)); if (hy < 24) return T; if (hy < 27) return check(hx, hy); if (hy < 28) return T; if (hy < 167) return net(hx, hy - Y0);
+  if (hy < 8) return hy < 1 ? ((hx + 42) % 4 < 2 ? O : N2) : hy < 2 ? T2 : hy < 5 ? ((hx + 42 + (hy === 3 ? 1 : 0)) % 4 < 2 ? W : N) : hy < 6 ? T2 : hy < 7 ? (hx & 1 ? W : N) : T2;   // the ledge: yellow cord, chequer between turquoise, twisted cord, the great roll (dome.js)
+  if (hy < 23) return hooked(hx, Math.abs(hy - 15)); if (hy < 24) return T2; if (hy < 27) return check(hx, hy); if (hy < 28) return T2; if (hy < 167) { const c = net(hx, hy - Y0); return hy > 62 ? c : c === T ? T2.map((v, i) => v + (T[i] - v) * Math.max(0, hy - 40) / 22) : c; }
   // above the net the older drawing, counted in bricks of two thirds
   const x = (hx + 0.5) * 12 / 7, y = (hy + 0.5) * 1.5, q = ((x + 36) % 72 + 72) % 72, d = Math.abs(q - 36);
   if (y < 251) return T; if (y < 255) return check(hx, hy);

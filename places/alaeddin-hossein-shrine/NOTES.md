@@ -907,3 +907,12 @@ The ground of nd22 (dry, dull) and bl07 (wet) laid flat through their solved cam
 | P29-14 | Slabs | courses 0.4 to 0.5 m, toward the shrine in the corners and aslant in the diamonds; joints open and dark | B | the same |
 | P29-15 | Colour | buff, grey and rust side by side: red to green 1.09, blue to green 0.93, in sun and dull light | C | nd22, bl08 |
 
+### The dome's glazes and the ledge under the bulb (pass 29)
+
+| # | Fact | Value | Grade | Source |
+|---|---|---|---|---|
+| P29-16 | Glazes in sun, in the middle of the bulb (means of the pixels of each colour) | turquoise 137 162 158, mustard 187 156 101, white 222 224 212, dark 66 59 55; low on the bulb turquoise 105 119 112, mustard 150 130 86 | C (one camera, uncalibrated) | court2007 |
+| P29-17 | Ledge between niches and bulb, from below | yellow and dark cord, turquoise, chequer of white and dark, turquoise, twisted white and dark cord, a thick turquoise roll | B | c2015-dome |
+| P29-18 | Band of hooked lozenges | long mustard lozenge with a turquoise arm to each side, small turquoise one between, white and dark steps round both, mustard points at both edges | B | c2015-dome |
+| P29-19 | Cornice under the ledge | below, yellow panels with pointed heads and narrower dark ones between; above, two yellow facets to each yellow panel, folded in over it and out over the dark one, plaster kites on the outer folds, grey-green edges, a yellow and dark cord underneath. 112 units round: about 6.7 to 7 to each of the band's 16 repeats, inferred from widths, not counted all round | B (shape), C (number) | c2015-dome |
+

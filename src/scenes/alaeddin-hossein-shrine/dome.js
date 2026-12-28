@@ -37,13 +37,23 @@ export function build(ctx) {
   }
   const lathe = (p, n = 72) => new LatheGeometry(p.map(([r, y]) => new Vector2(r, y)), n), round = (m, p, u, v0, vs, B) => { const g = lathe(p), k = g.attributes.uv, q = g.attributes.position; for (let i = 0; i < k.count; i++) k.setXY(i, k.getX(i) * u, (q.getY(i) - v0) * vs); B.add(m, g); };
   // the drum: panels below, the flowered band over them, teeth, a check ring
-  const U = new Bag('dome'); round(M.drum, [[4.62, 15.4], [4.6, 17.78]], DRUM.n, 15.4, 1 / 2.38, U); U.add(M.mold, lathe([[4.62, 17.74], [4.74, 17.8], [4.74, 17.9], [4.66, 17.94]]));
-  // the gallery under the bulb (c2015-dome at 4966 px): two rows of small yellow piers with pointed heads, half a step apart, the upper row longer and leaning out, near-black hollows between, grey-green edges
-  U.add(M.dark, lathe([[4.6, 17.9], [4.62, 18.08], [4.78, 18.44]])); { const n = 144, th = Math.PI * 2 / n; for (const [y0, y1, r0, r1, w, d, o, m] of [[17.93, 18.12, 4.68, 4.72, 0.066, 0.1, 0, 0.055], [18.08, 18.4, 4.76, 4.94, 0.064, 0.14, 0.5, 0.075]]) for (let i = 0; i < n; i++) { const a = (i + o) * th, R = (y) => r0 + (r1 - r0) * (y - y0) / (y1 - y0), p = (x, y, e = 0) => [x, y, R(y) - e], h = y1 - m, l = Math.hypot(w, m), put = (mt, q) => U.add(mt, quads(q).rotateY(a)), uv = [[0, 0], [w * 2, 0], [w * 2, h - y0], [0, h - y0]];
-    put(M.toothTile, [[p(-w, y0), p(w, y0), p(w, h), p(-w, h), [0, -0.3, 0.95], uv], [p(-w, h), p(w, h), p(0, y1), p(0, y1), [0, -0.3, 0.95], uv]]); put(M.toothEdge, [[p(w, y0), p(w, y0, d), p(w, h, d), p(w, h), [1, 0, 0], uv], [p(-w, y0, d), p(-w, y0), p(-w, h), p(-w, h, d), [-1, 0, 0], uv], [p(w, h), p(w, h, d), p(0, y1, d), p(0, y1), [m / l, w / l, 0], uv], [p(0, y1), p(0, y1, d), p(-w, h, d), p(-w, h), [-m / l, w / l, 0], uv]]); } }
-  U.add(M.mold, lathe([[4.8, 18.38], [4.98, 18.39], [5.0, 18.43], [4.96, 18.45]], 96));
+  const U = new Bag('dome'); round(M.drum, [[4.62, 15.4], [4.6, 17.78]], DRUM.n, 15.4, 1 / 2.38, U); U.add(M.mold, lathe([[4.59, 17.765], [4.63, 17.77], [4.69, 17.82], [4.7, 17.9], [4.58, 17.95]]));
+  // the cornice under the bulb (c2015-dome near, NOTES.md P29-19): below, yellow panels with pointed heads and narrow dark ones set back between them; above, folded facets, in over each yellow panel and out over
+  // each dark one, a kite of plaster on every outer fold; grey-green edges, near-black behind
+  U.add(M.dark, lathe([[4.6, 17.9], [4.63, 18.1], [4.76, 18.44]])); { const n = 112, th = Math.PI * 2 / n, k = Math.tan(th / 2), ry = (y) => 4.7 + Math.max(0, y - 18.1) * 0.62;
+    const at = (t, y, e) => { const r = ry(y) + e; return [t * k * r, y, r]; };   // t: -1 to 1 over one unit, e: metres in front of the row's face
+    const flat = (t0, t1, y0, h, y1, e0, e1) => { const P = (f, y) => at(t0 + (t1 - t0) * f, y, e0 + (e1 - e0) * f), a = P(0, y0), b = P(1, y0), l = Math.hypot(b[0] - a[0], b[2] - a[2]), N = [-(b[2] - a[2]) / l * 0.95, -0.3, (b[0] - a[0]) / l * 0.95], uv = [[0, 0], [l, 0], [l, h - y0], [0, h - y0]];
+      return y1 > h ? [[a, b, P(1, h), P(0, h), N, uv], [P(0, h), P(1, h), P(0.5, y1), P(0.5, y1), N, uv]] : [[a, b, P(1, h), P(0, h), N, uv]]; };
+    for (let i = 0; i < n; i++) { const put = (m, q) => U.add(m, quads(q).rotateY(i * th)), edge = [], tile = [], back = [];
+      tile.push(...flat(-0.54, 0.54, 17.94, 18.055, 18.115, 0.03, 0.03)); edge.push(...flat(-0.64, 0.64, 17.93, 18.065, 18.132, 0.024, 0.024));
+      back.push(...flat(0.7, 1.3, 17.94, 18.055, 18.115, 0.006, 0.006)); edge.push(...flat(0.62, 1.38, 17.93, 18.065, 18.135, 0, 0));
+      for (const s of [-1, 1]) { const f = (a, b, ...r) => s > 0 ? flat(a, b, ...r) : flat(-b, -a, r[0], r[1], r[2], r[4], r[3]);
+        tile.push(...f(0.1, 0.88, 18.15, 18.275, 18.35, 0, 0.075)); edge.push(...f(0, 1, 18.14, 18.285, 18.365, -0.016, 0.079)); }
+      put(M.toothTile, tile); put(M.toothEdge, edge); put(M.dark, back); put(M.mold, [[at(1, 18.27, 0.084), at(1, 18.27, 0.084), at(1.42, 18.4, 0.06), at(0.58, 18.4, 0.06), [Math.sin(th / 2) * 0.9, -0.4, Math.cos(th / 2) * 0.9], [[0, 0], [0, 0], [0.1, 0.1], [0, 0.1]]]]); } }
+  U.add(M.mold, lathe([[4.8, 18.38], [4.92, 18.385], [4.93, 18.41]], 96));
   // the ledge: turquoise rolls with a chequered band and a twisted cord between them, the lowest thirteen courses of the bulb's own drawing
-  const LS = [[4.94, 18.44], [5.0, 18.46], [5.02, 18.5], [5.0, 18.53], [5.0, 18.64], [5.03, 18.67], [5.02, 18.71], [4.98, 18.74], [4.9, 18.77]]; { const g = lathe(LS, 96), k = g.attributes.uv; let q = [0]; for (let i = 1; i < LS.length; i++) q.push(q[i - 1] + Math.hypot(LS[i][0] - LS[i - 1][0], LS[i][1] - LS[i - 1][1])); for (let i = 0; i < k.count; i++) k.setY(i, 0.002 + q[i % LS.length] / q[q.length - 1] * 13 / 418); U.add(M.dome, g); }
+  const LS = [[4.9, 18.4, 0], [4.98, 18.415, 0.1], [4.99, 18.44, 1], [4.99, 18.475, 2], [4.99, 18.6, 5], [5.0, 18.63, 6], [5.02, 18.665, 7], [5.07, 18.69, 7.1], [5.09, 18.74, 7.5], [5.06, 18.785, 7.8], [4.96, 18.805, 7.95]]; { const g = lathe(LS, 96), k = g.attributes.uv; for (let i = 0; i < k.count; i++) k.setY(i, LS[i % LS.length][2] / 279); U.add(M.dome, g);
+    const c = lathe([[4.6, 17.752], [4.645, 17.758], [4.645, 17.782], [4.62, 17.79]], 96), v = c.attributes.uv; for (let i = 0; i < v.count; i++) v.setY(i, 0.5 / 279); U.add(M.dome, c); }   // and the yellow and dark cord under the cornice
   for (const [m, L] of U.m) for (const g of L) B.add(m, g.translate(0, -D.ringDown, 0));   // measured 0.35 m lower than drawn here (P29-9)
   // the bulb, its texture running with the length of the curve
   const S = smooth(PROF, 5), len = [0]; for (let i = 1; i < S.length; i++) len.push(len[i - 1] + Math.hypot(S[i][0] - S[i - 1][0], S[i][1] - S[i - 1][1]));
