@@ -249,7 +249,7 @@ From Kazeruniyeh vol. 3, the essay on the gravestone in Namvareh-ye Afshar and t
 ## Prayer hall
 Photos of 2024 (`tomb-2024-DSC_9317-2`, `_9388-2`) and of the hall, 2016 to 2025; measures from people, +/- 25 %.
 - Great flat metal roof over the plot, street front with two pale piers and a deep porch; inside a tiled qibla wall with a mihrab and pulpit, clad columns, a women's gallery behind an arcade.
-- The tomb: octagonal tiled house, walls about 5 m, a small bulbous tiled dome about 4 m across, about 9.5 m to a gold finial of several balls; a silver and gold zarih seen through its door.
+- The tomb: octagonal tiled house, walls about 5 m, a small bulbous tiled dome about 4 m across, about 9.5 m to a gold finial of several balls (cannot be right under a ceiling of about 9 m; as built the walls are 3.45 m, the whole about 8 m; to be measured again, 28 Dec 2026); a silver and gold zarih seen through its door.
 - Two bands are partly read on photos (dome: Quran 41:30; pulpit: 33:56). They are not drawn yet: scroll ornament stands in their place.
 
 ## Giveh craft of Kazerun

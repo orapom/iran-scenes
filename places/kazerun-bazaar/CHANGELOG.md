@@ -2,6 +2,14 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-28: the account of the scene, with sources
+- **Changed:** `about.js` written: every built area of the site map in 24 parts, five disputes, each claim with its source or called inferred or a guess. The scene itself is unchanged.
+- **Sources:** new rows: 9 pictures of the prayer hall and tomb, 13 pages and posts, 4 books in LIBRARY.md (three of them seen only as sentences in the book search); 6 picture rows moved to the picture table with their addresses; full archive addresses for the seven `maleki-2009-*` rows and the series of 2008; the dead address of the elevation tiles replaced.
+- **Reviewed by:** an independent reader who followed ten random claims to their sources: 7 hold, 3 only partly, none fails; what was worded too strongly is mended (`reviews/2026-12-28-about.md`).
+- **Left:** on a second reading of the satellite image the prayer hall is about 57 m along the street, the scene has 52: the qibla side may be about 5 m short; the seminary is a skewed block, built as a rectangle, a strip of up to 5 m missing on the south-east.
+- **Left:** the felt makers' lane stands in the south, the local news page puts it in North Shohada Street; the coppersmiths' square is less crooked than on the satellite image; the last stretch of the Shah Hamzeh lane has mats in 1927 while the notes speak of vaults.
+- **Left:** not built of the old shrine: the second court with the well-house, the stone carvers' shops, the mill; NOTES.md says that a heritage officer dates the bazaar to the early Qajar time, but the page of 2011 says so in its own words.
+
 ## 2026-12-28: fifty-fourth pass, light and materials of the prayer hall
 - **Changed (today):** pools of light under the hanging lamps and more daylight towards the high windows on the carpet, a paler and calmer carpet, upright wood grain on the columns, finer tiles over the gallery's arches, the tomb's turquoise parapet flush with its wall.
 - **Sources:** none new, not searched; built from `length-2022-DSC_0607`, `qibla-2024-DSC_9301` and `tomb-2024-DSC_9317-2`.
