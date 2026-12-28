@@ -71,10 +71,11 @@ function buttress(M) {
 }
 // a long wall in its own frame, x = z0 - z from the southern corner; west: turned round by the caller, and with that wall's own piece of the band
 export function longWall(M, z0, z1, west = false) {
-  const B = new Bag(), W = z0 - z1, put = (S, x, s) => { for (const [m, L] of S.m) for (const g of L) B.add(m, s < 0 ? mirror(g).translate(x, 0, 0) : g.clone().translate(x, 0, 0)); }, X = HALL.butt.map((b) => z0 - b);
-  X.forEach((x, i) => { put(i === 1 ? portal(M) : buttress(M), x, 1);   /* the middle one: the great hall's tall entrance (hall-portal.js) */
+  // the eave's sheet is blue on the west wall from the joint northward (satellite pictures, NOTES.md, P29-72)
+  const MB = west ? Object.create(M, { tin: { get: () => M.tinBlue } }) : M, B = new Bag(), W = z0 - z1, put = (S, x, s) => { for (const [m, L] of S.m) for (const g of L) B.add(m, s < 0 ? mirror(g).translate(x, 0, 0) : g.clone().translate(x, 0, 0)); }, X = HALL.butt.map((b) => z0 - b);
+  X.forEach((x, i) => { put(i === 1 ? portal(MB) : buttress(i ? MB : M), x, 1);   /* the middle one: the great hall's tall entrance (hall-portal.js) */
     put(wing(M, i < X.length - 1 ? 14 : W - x, i === 0, west && !i), x, 1); put(west && i === 1 ? westBays(M) : wing(M, i ? 14 : x, false), x, -1); });
-  const E = [0, ...X.flatMap((x) => [x - LW.half, x + LW.half]), W]; for (let i = 0; i < E.length; i += 2) if (E[i + 1] - E[i] > 0.1) eave(B, M, E[i], E[i + 1], 12.1, 0.85, 0.6, 0.5, i === 0, i === E.length - 2); return B;
+  const E = [0, ...X.flatMap((x) => [x - LW.half, x + LW.half]), W]; for (let i = 0; i < E.length; i += 2) if (E[i + 1] - E[i] > 0.1) { const J = X[1] - 12.59, e = [E[i], ...(west && E[i] < J && E[i + 1] > J ? [J] : []), E[i + 1]]; for (let k = 0; k < e.length - 1; k++) eave(B, e[k] >= J ? MB : M, e[k], e[k + 1], 12.1, 0.85, 0.6, 0.5, i === 0, i === E.length - 2 && k === e.length - 2); } return B;
 }
 function mirror(g0) { const g = g0.clone(), p = g.attributes.position, n = g.attributes.normal, u = g.attributes.uv; for (let i = 0; i < p.count; i++) { p.setX(i, -p.getX(i)); n.setX(i, -n.getX(i)); } for (const [a, k] of [[p, 3], [n, 3], [u, 2]]) for (let i = 0; i < p.count; i += 3) for (let c = 0; c < k; c++) { const t = a.array[(i + 1) * k + c]; a.array[(i + 1) * k + c] = a.array[(i + 2) * k + c]; a.array[(i + 2) * k + c] = t; } return g; }
 // where the long walls have windows, in the scene's z (z1: where the wall ends); rooms.js sets them inside

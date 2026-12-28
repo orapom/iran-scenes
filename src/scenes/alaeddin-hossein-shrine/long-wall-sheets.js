@@ -1,6 +1,7 @@
 // The tile and brick of the halls' long outer walls, every field after irantarh-2 (straight on; 35.5 pixels a metre, enlarged), sizes in metres. Glazed bricks 4.5 cm thick set on their points make the lines: rust,
 // turquoise and white on buff. The band under the eave carries white writing on violet that the photo's 720 pixels do not give: its field stays plain (NOTES.md, "The halls' long walls").
 import { PIECE, pieceSheet } from './long-west-band.js';
+import { WEST_SHEETS } from './long-west-tiles.js';
 import { rng } from '../../tex.js';
 import { rosette } from './porch-girih.js';
 import { canvas, tex } from './sheets.js';
@@ -33,7 +34,7 @@ const lozenges = (line, a, b, thick, spare = false) => sheet(PIN.w, PIN.h, 330, 
 // a pilaster's chain, 0.85 x 9.1, after hel2022 (52451703025, 52451525574): buff bricks laid as herringbone on their points between thin turquoise edges; in it glazed heads 4.7 cm square, step by step: navy, a small lozenge, a large one
 // with two turquoise crosses, a small one; then the same length in turquoise, an open lozenge between two points
 const steps = (g, P, col, u = 0.047) => { for (let i = 0; i < P.length - 1; i++) { const [a, b] = P[i], [c, d] = P[i + 1], n = Math.max(1, Math.round(Math.max(Math.abs(c - a), Math.abs(d - b)) / u)); g.fillStyle = col; for (let k = 0; k <= n; k++) g.fillRect(a + (c - a) * k / n - u / 2, b + (d - b) * k / n - u / 2, u, u); } };
-const chain = () => sheet(0.85, 9.1, 250, BUFF, (g) => { const u = 0.047, R = rng(31);
+const chain = () => sheet(0.85, 9.1, 250, '#e6d6b6', (g) => { const u = 0.047, R = rng(31);
   for (let j = -4; j < 200; j++) for (let i = -5; i < 24; i++) { const m = ((i - j) % 8 + 8) % 8; if (m !== 0 && m !== 7) continue; const v = R(), x = i * u, y = j * u, [w, h] = m ? [u, u * 4] : [u * 4, u]; g.fillStyle = v < 0.5 ? `rgba(255,246,222,${0.3 * v})` : `rgba(134,100,62,${0.24 * (v - 0.4)})`; g.fillRect(x, y, w, h); g.strokeStyle = 'rgba(96,76,50,0.4)'; g.lineWidth = 0.006; g.strokeRect(x, y, w, h); }
   const x = 0.425; let y = 0.1; for (let k = 0; y < 8.8; k++) { if (k % 2) { steps(g, [[x - 0.376, y], [x, y + 0.376]], TQ); steps(g, [[x, y + 0.376], [x + 0.376, y]], TQ); steps(g, loz(x, y + 0.62, 0.188), TQ); steps(g, [[x - 0.376, y + 1.24], [x, y + 0.864]], TQ); steps(g, [[x, y + 0.864], [x + 0.376, y + 1.24]], TQ); y += 1.24; } else { for (const [m, a] of [[0.235, 0.235], [0.86, 0.376], [1.485, 0.235]]) steps(g, loz(x, y + m, a), NV); for (const e of [-0.094, 0.094]) for (const [p, q] of [[0, 1], [1, 0], [0, -1], [-1, 0]]) { g.fillStyle = TQ; g.fillRect(x + p * u - u / 2, y + 0.86 + e + q * u - u / 2, u, u); } y += 1.72; } } g.fillStyle = TQ; g.fillRect(0, 0, 0.012, 9.1); g.fillRect(0.838, 0, 0.012, 9.1); });
 // nested squares on their points: `rings` from outside in, each a colour; 0.27 m apart
@@ -64,6 +65,7 @@ export const BAND = { long: [11.7, 1.02], head: [4.24, 0.95] };
 const BLUE = ['#557a9c', '#b0573f', '#efe9da'], AQUA = ['#7fa6ae', '#2f4a78', '#d9b24e'], NIGHT = ['#274a63', '#c08a34', '#efe9da'], GREEN = ['#3c6a62', '#d0983a', '#5a2526'];
 // name: [sheet, metres a repeat]
 export const LONG_SHEETS = {
+  ...WEST_SHEETS,
   lwPortal: [portalSheet],
   lwBrick: [() => sheet(1.0, 0.95, 480, BUFF, (g) => bricks(g, 1.0, 0.95, 0.24)), 1], lwLoz: [() => pin(lozenges(TQ, [NV, NV, TQ], [TQ, TQ], 0.66))], lwLozR: [() => pin(lozenges(NV, [TQ, TQ, NV], [TQ, NV], 0.62, true))], lwChain: [chain],
   lwMaze: [key, 0.42], lwNestD: [() => nest([CREAM, TURQ, CREAM, INK], 0.34, 0.036, '#7a3a30'), 0.34], lwNest: [() => nest(['#a3875f', '#e2d6b6', '#dccda6', '#a3875f', '#e2d6b6'], 0.4, 0.03, '#ead9a8'), 0.4], lwRows: [rows, 0.52],

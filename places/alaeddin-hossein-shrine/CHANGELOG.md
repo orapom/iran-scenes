@@ -2,6 +2,20 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-29 03:14: pass 29, the west long wall: its star tile, brick lattices, door's head and pierced window drawn after the photos; a roof that never stood there taken away
+- **Why:** the judge of 02:45 gave the stretch beside the middle entrance only 4 for realism: star tile a grey-blue blur, lattices tilted where the real ones stand upright, loose glass in the door, a black slot for the joint. And a low blue roof hid most of the wall, although no near photo shows one.
+- **Changed:**
+  - New `long-west-tiles.js`: two constructed star nets (ten-fold 0.533 m, twelve-fold 0.356 and 0.322 m a repeat) in four colourings, the amber belt, two brick lattices of 32 x 32 heads, diamond borders, slim strip, cream edge bricks with turquoise joints, the pierced window traced (1.21 x 1.49 m). Before: one small mosaic of 0.34 m everywhere and a pinwheel lattice.
+  - New `long-west-door.js`: head of the door with its fitted panes traced on the photo, side lights of four panes; before: eight loose lozenges.
+  - `long-west-bays.js`: edges 15 cm broad (8.5), the joint a recess 16 cm deep.
+  - `long-wall-sheets.js`: pilasters' brick paler on both long walls; all sheets of the long walls a quarter brighter (`context.js`).
+  - `back-grounds.js`: the lean-to of blue sheet (44 x 5 m) with its posts and four coolers is gone; `long-wall.js`: the west eave's sheet is blue from the joint northward (NOTES P29-72).
+- **Tried and dropped:** opening the door as on the photo: behind it one would see a bare black sheet, since the hall is not drawn from the lane.
+- **Sources:** none new; the photos were listed on 28 Dec (series hel2022), the satellite basemaps on 24 Dec.
+- **Checked:** repeats measured on the flattened wall; looked at from three places by day, one by night, from above and at phone size; no console errors; the wall is still shut and the lane walkable (squares of 0.25 m along 16 m). Frame time not measured apart.
+- **Reviewed by:** one judge with the photos, not told which was new, from two spots: realism 2.5 → 5, accuracy 3 → 7, the new one «clearly» nearer. (The roof counted against the old one this time.)
+- **Left:** the entrance itself: about 6.5 to 7 m broad, ours 4.48 m, so the jamb's broad flower panel with written medallions has no room (NOTES P29-73); steps before the door; carved brackets under the eave; the other bays of both long walls still have the old tile; the ready-made sheets for phones have to be cooked again.
+
 ## 2026-12-29 02:48: pass 29, the west long wall beside the middle entrance: its real bays, and navy instead of brown in the brickwork
 - **Why:** laying the new band flat showed that the bays under it were wrong: ours had a narrow strip, a blind bay and windows in threes, the photos of September 2022 a glazed door, a blind bay with a small pierced window, and the wall's joint (NOTES P29-56). The brown lozenges in all long walls came from a photo too small to tell navy from brown.
 - **Changed:**
