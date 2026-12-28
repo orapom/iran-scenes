@@ -4,6 +4,20 @@ One entry per round of work, newest first. Add the entry in the same commit as t
 Commit hashes are on `origin/main` (git log of `src/scenes/bishapur.js` and `src/scenes/bishapur/`). Times are local
 (+03:30), from the build logs.
 
+## 2026-12-28: What the great search found, in the lists (part "sources", pass 2)
+Lists only: nothing in the scene has changed. Sixteen searchers, one a part or field, had looked for sources; what they found is entered here.
+- **SOURCES.md** ends with a section by part; **LIBRARY.md** has 23 works that are only linked, among them the corpus of 1978 we had called unseen. **NOTES.md** begins the table "Claims": hall, SW wing, court and iwan, Valerian's palace, rampart, postern, moat, gates, bridges, weir, reliefs IV to VI, fortress, each with grade, source and what speaks against it.
+- **Known now to be wrong in the scene, worst first** (README.md, "Known gaps", 7 to 15): the great hall's niches, stucco and vault springing in 270; the rampart's towers, height and thickness, and the postern's size; the bare SW wing; Valerian's palace with its bosses that never were; today's boards in the hall, the bridge's piers and the weir; relief IV's height and tassel. Relief VI's height was given a source that does not say it: corrected.
+- **Contradictions left open:** whether a dome stood over the hall at all; the town wall 7 m or at least 10 m high; towers round the whole town or only in the N; the iwan's walls of 270 or later; the date of relief V.
+- **Different this time:** the searchers wrote down claims with grades themselves; the writer opened about thirty of the finds a second time (all agreed) and says so in the row.
+- **Sources:** 108 new rows, SOURCES.md and LIBRARY.md together; searched in Persian, English, German and French, in digs' reports, archives, libraries, Commons, films and news. Reliefs I, II and III, maps and visitors' pictures were still being searched and are not in it.
+- **Reviewed by:** nobody (lists only).
+- **Left:** the finds still to come; claims for columns, temple, mosque, madrasa, arch, land and people; our letters beside the edition of 1978. Closed sources are named in the pass's report.
+
+## 2026-12-28: The rock round the statue in the cave (part "cave-hall", pass 1)
+- The front hall of Shapur Cave is measured from visitors' photos now, in both states. The whole entry with scores, checks and gaps: `places/shapur-cave/CHANGELOG.md`; the city and the gorge are unchanged.
+- **Sources:** none new here, not searched (the cave's row is in its own list).
+
 ## 2026-12-27, evening: landing from the air, the valley's ground after a switch, rain (part "phone-light", pass 7)
 A short pass on the four things pass 6 left or made worse. "Live" is the version of pass 6 on the same shared code (490c37f7).
 - **Flying and landing between the parts:** nobody can walk out of the town, the gorge, the bank or the valley onto the land between them, but one can fly there and come down. No floor answered there, so the eye's height became no number: the picture went blank for the rest of the flight or until the next jump,

@@ -25,7 +25,7 @@ Nothing of the sky is seen from here by design: turn round, or walk out to the m
 | the address; the cave's side | `src/scenes/shapur-cave.js`; `side.js` | what joins it to the city: `src/scenes/bishapur/world/` (see `places/bishapur/README.md`) |
 | what one walks on and what stops one | `walk.js` | worked out from the parts, in the cave's own frame |
 | mountain closed round the cliff; bank up to the mouth (270) | `collar.js`; `ramp.js` | smooth fill, assumed |
-| mouth, front hall, passage | `shell.js` | `gen/shell.py`: one skin of rock fitted through 6 564 points measured from twelve photos (NOTES.md "survey"), beds and stains by rule (`gen/dress.py`) |
+| mouth, front hall, passage | `shell.js` | measured by comparing twenty photos with solved cameras through the surface (`gen/survey/`, NOTES.md "survey"); `gen/skin.py` makes the mesh, one picture of its relief and one of its colour, the latter by rule; smoothed fields and recesses `gen/dress.py`. The dome hall's rock: `gen/shell.py` |
 | light in the cave | `light.js` | worked out once in Blender (`gen/bake.py`): daylight through the mouth with its bounces, and the floodlights; per point for rock and floor, from a grid of six-sided probes for all that stands inside; the sun's own beam live |
 | rock, gravel, rubble surfaces | `rock.js` | three seamless textures made by rule (`gen/textures.py`) |
 | four terraces, older floor | `floor.js`, `terraces.js` | `gen/floors.py`; walls and flights in code |
@@ -34,7 +34,7 @@ Nothing of the sky is seen from here by design: turn round, or walk out to the m
 | statue | `statue.js`; stone near by `statue-skin.js`; its light `light.js` (`statueLit`) | shape measured from 14 photos (`blender/survey/`), its fine folds read from the tones of six (`blender/relief.py`), completed in Blender (`blender/build.py`) |
 | feet and six broken pieces | `fragments.js` | Blender (`blender/fragments.py`) |
 | rock bed with the sunken floor | `statue-bed.js` | code, outlines from plan pictures of solved photos |
-| cut stump on the vault | `pedestal.js` | code |
+| the vault's rock down to the crown | `pedestal.js` | code |
 | posts and chain | `ring.js` | code |
 | written panels | `panels.js`, `panel-recess.js` (dressed rock), `panel-stone.js`, `crown.js`, `letters/` (drawings and packed text, `gen/panels.py`) | code |
 | outer wall, mast, cabin, floodlights | `mouth.js` | code |
@@ -49,15 +49,17 @@ terraces, as it does. By night two yellow-green floodlights stand at the statue'
 
 ## Eras
 `today`: broken, on concrete legs, among the terraces, posts and panels of 1958. `complete` (about 270): whole, with the lost metal globe, standing on its first feet in the sunken floor of its rock bed, 0.27 m to his right of today's legs;
-nothing of 1958. **Assumed there:** the floor (no record of it before 1958), the statue's trousers, sword and globe (only the globe's size and the hole that held it
+nothing of 1958. **Assumed there:** the floor (an even slope; the excavator's plate from before 1958 shows uneven rock and rubble), the statue's trousers, sword and globe (only the globe's size and the hole that held it
 are measured), and that the west wall was already smoothed. Whether the globe touched the cut stump on the vault is open.
 
 ## Known gaps
 - **Inferred, not measured:** the dome hall's form, the bays of the cisterns and of the way north, where the flowstone stands, the ground between the stair's head and the
-  terrace, the place of the second panel. No survey plan of the cave was found.
+  terrace, the place of the second panel. Two survey plans (1997, 2020) were found on 28 Dec 2026; nothing is built after them yet.
+- **Known to be wrong** (sources in NOTES.md, "Claims"): the cisterns stand 1.6 m apart instead of about 0.5; the third basin is a horseshoe of masonry over 20 m round, ours a square tank; the dome hall is 40 to 52 m across with a slope of 45 degrees, ours smaller and shallower; the second mouth higher up is missing.
+- **Not known:** whether the scaffold and clear screen announced for the statue in September 2026 stand yet.
 - **Not built** (grey on the map): north passage, stalactite hall, horseshoe pool, pit hall with its flat place, the long cliff band W and E, the villages in detail.
 - The mouth's outline rests on two pictures that differ by some metres; the statue's bearing is good to about 10 degrees.
-- **The rock's surface** is the weakest thing in every view: right shapes and colour zones, but no sharp ledges, strata or drip runs; the texture smears on slanting rock (reviews of 23 Dec 2026).
+- **The rock's surface:** in the front hall measured since 28 Dec 2026; the east side near the mouth, the walls' feet and the patch behind the crown follow the pattern of the measured rock, not a photo. The dome hall's rock and dripstone are still by rule.
 - The rock round the written panels is soft, their small words are only partly readable; the terrace walls look drawn; the mouth is too even an arch; from below the mouth is a grey disc without depth; the hall's dripstone looks turned.
 - The statue: what is measured, compared and guessed stands in NOTES.md, "the statue measured". Its back is modelled after one night photo and one dark one; folds under the arms and behind the hair are uncertain; the broken pieces are modelled by eye.
 - Species of the shrubs not confirmed. No bats.

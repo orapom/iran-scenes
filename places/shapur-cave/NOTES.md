@@ -103,14 +103,14 @@ Read off plan pictures made from st-hadi6, st-hk1, st-hk3 and cave-pan-gh with t
 | Drop from mouth to the statue's terrace | 3.4 m (25 steps of 13.6 cm: agrees) | A | Kojaro |
 | Mouth to statue | 29.84 m (Hamshahri), about 35 m (Wikipedia) → 32 m | A | as named |
 | Great dome hall | begins ~46 m in, ~36 m across, ~30 m high, floor black mud, ~12 m below | A | Johnson pp. 43-44; Curzon |
-| Two cisterns, joined by a channel, larger with two steps, smaller with one | 81.4 m from the mouth; about 4 x 3 m and 2 x 1.5 m (sources differ), ~1 m deep; daylight ends here | A/D | Hamshahri, Kojaro |
+| Two cisterns, joined by a channel, larger with two steps, smaller with one | 81.4 m from the mouth; 4.05 x 2 m and 2.68 x 1.5 m (restorers' page of 2014; others 4 x 3 and 2 x 1.5), ~1 m deep, about 0.5 m apart, no raised rims; daylight ends here | A/D | Hamshahri, Kojaro |
 | Dry stone tank at the north passage | 20 x 10 ft, 6 ft deep = 6.1 x 3 x 1.8 m, 15 ft up from the hall's north-east side | A | Johnson p. 44 |
 | Horseshoe pool further in | more than 20 m round | A | Hamshahri |
-| Pit beyond the cisterns | ~100 m across, ~30 m deep, a flat, partly made place at its far left end, roof ~40 m | A? | Kojaro |
+| Pit beyond the cisterns | ~100 m across, ~30 m deep, a flat, partly made place at its far left end, roof ~40 m. **Likely the dome hall told a second time, see "Claims"** | A? | Kojaro |
 | Stalactite hall | ~30 m east of the north passage; columns 0.15 to 9 m thick | A | Johnson p. 44 |
 | Length | ~450 m to the end; 736 m of passages on a plan | A? | Kojaro; Hamshahri |
 
-No survey **plan** was found on the open web (tried again 24 Dec 2026: UNESCO's file, the heritage base's site, the excavator's reports have none; Garosi's book has plans, not open). A measured **section** was: see "The measured section" at the end. Plan shapes inside are therefore graded D and drawn from Johnson's bearings and paces.
+Two survey **plans** are known since 28 Dec 2026: that of 1997 with a scale bar (Raeisi and Kowsar, fig. 3, SOURCES.md) and that of 2020, seen on a film's screen only. A measured **section** is under "The measured section". The scene is not built after them yet: its plan shapes inside are still graded D, drawn from Johnson's bearings and paces.
 
 ## survey
 How the front hall was measured (23 Dec 2026). Twelve photos (mouth-looking-in, statue-pan40, statue-2005, st-hadi2, st-hadi6, st-hadi7, st-hk1, st-hk8, st-hk9,
@@ -118,6 +118,16 @@ mouth-2016-a, cave-pan-gh, old-vault-1970s) were matched with each other and the
 (`blender/photo-cams.json`): some 6 800 points of vault and walls, median error 0.24 px. 6 564 are kept as positions in `gen/survey.csv`; no picture is. They cover x -14..13,
 z -57..-19 (graded C, about 0.1-0.2 m). The mouth and the vault outside that come from pano-360 and night-startrail, which agree with each other
 only to some metres: grade D, to check.
+
+**Measured anew, by surface instead of points (28 Dec 2026, `gen/survey/`; it replaces the points of the 23rd in the front hall).** Twenty photos with solved cameras (the 23 of the statue's solve, and mouth-2016-a, old-vault-1970s and
+statue-2006 posed anew at a median error of 0.9 to 1.5 pixels) were compared through the shell itself. Result: `gen/shell-measured.npz`, positions some 8 cm apart, no picture.
+- **Measured** (C, about 0.1 m where photos agree): the vault over and before the statue with its crease, the overhanging beds on his right, the alcove in the west wall, the upper edges of the smoothed fields, the mouth of the passage, the hanging
+  edge behind him, the east side down to some 3 m above the floor. The old shell stood on average half a metre off where it has moved; the west wall is where it was.
+- **Read from light and dark**: ledges, pits and beds between some 3 and 50 cm. Their place is the photos', their depth is our choice (high is light, deep is dark, in the cave's soft light).
+- **After the pattern of the measured rock beside it** (not measured): the east side near the mouth, the foot of the walls, the passage deeper than some 20 m behind him, and a patch behind and over the crown that the statue hides in every photo.
+- **Colour, by rule:** warm brown-ochre above, grey-white with dark runs below some 2 to 3 m, white and black runs of water traced as 33 lines, pale places as five fields; tints (red to green, blue to green, brightness) read at 71 points. No photo is in the scene.
+- **Vault over the crown:** the rock beside it carries on to 7.3 m over his feet, the crown ends at 6.8 m. St-hk8 and st-hk9 show a pale mass there, wide above and narrow below, that comes down to the crown: `pedestal.js`. The travellers' "stump" is
+  taken for it (our reading).
 
 | Fact | Value | Grade | Source |
 |---|---|---|---|
@@ -154,7 +164,7 @@ of about 14-15 cm = 33 m, which agrees with the mouth at ~1320 m. The "800 m abo
 
 ## inner halls
 Known in words only: sizes, distances and bearings under "cave". The dome hall's form, the place of the flowstone (its photos do not say where they were taken) and the bays of the cisterns and
-the way north are ours. The floor before 1958 is not recorded either: `complete` shows an even slope.
+the way north are ours. The floor before 1958 is recorded in one plate of the excavator (XXVIII,1) and by Johnson (it falls 2 1/2 feet in 10, some 14 degrees): uneven rock and rubble. `complete` still shows an even slope: wrong.
 
 ## inscriptions
 Panels on the west wall: a crown in relief, the army's account of 1336, a Persian account of Shapur I.
@@ -193,3 +203,55 @@ Read 24 Dec 2026; addresses in SOURCES.md, "Official sources". The scene was not
 - **Crown globe:** Garosi finds the hole for it and argues for bronze: Muqaddasi in the 10th c. saw green at the crown. Against the excavator's stone globe.
 - The mouth of the two cisterns in our scene, 81 m in, and the dome hall, 46 m in, do not fit this section (63-65 m and 73 m).
 
+
+## Claims
+One line for each thing the scene claims, part by part, for the page about the place. Begun 28 Dec 2026 with the front hall's rock, the same day with cisterns, inner halls, floor and statue; way up, outside and panels follow as they are worked on.
+Grades: **documented**; **measured** (by us, from photos); **inferred** (by comparison); **guess**.
+
+### The front hall's rock (`shell`), today
+| Claim | Grade | Source opened | What speaks against it |
+|---|---|---|---|
+| The vault over and before the statue, its slanting crease, the overhanging beds on his right and the alcove in the west wall have their true form, to about 0.1 m | measured | `st-hk1` to `st-hk9`, `st-hadi2`, `-6`, `-7`, `statue-pan40`, `cave-pan-gh`, `mouth-looking-in`, `mouth-2016-a`, `old-vault-1970s`, `statue-2006` (rows in SOURCES.md) | the size of all rests on the statue's own marks; no measured section of this hall has been laid beside it yet |
+| Ledges, pits and beds of 3 to 50 cm stand where they are | measured (place), guess (depth) | the same photos | depth is read from light and dark; a dark stain can be taken for a hollow |
+| The feet of the walls, the east side near the mouth, the passage deeper than some 20 m behind the statue, the patch behind the crown | guess, after the pattern of the rock beside | none shows them | - |
+| Brown-ochre above, grey-white with dark runs below 2 to 3 m | inferred | tints read at 71 points on the same photos; 33 runs of water traced | photos differ in white balance; the lower wall may be warmer than ours (`mouth-2016-a`) |
+| Three fields of the west wall are cut smooth, with stepped upper edges | documented, edges measured | `mouth-2016-a`, `st-hk8`; excavator's report of 1971 ("Official sources") | the section gives them as 24 to 60 m in and 3 m high at their beginning |
+| A pale mass of rock comes down from the vault to right over the crown | inferred | `st-hk8`, `st-hk9`; Flandin p. 277 and de Bode p. 214 speak of a chiselled stump | that this mass is their stump is our reading |
+| The hall is as long and wide as shown | inferred | photos; Garosi's section | the survey of 1997 (Raeisi and Kowsar, pp. 29-30, fig. 3) has 100 m of length, 20 to 50 m of width and a roof of 6 to 30 m; not yet laid over the scene |
+
+### The front hall's rock, AD 270
+| Claim | Grade | Source opened | What speaks against it |
+|---|---|---|---|
+| The rock was as it is today | guess | no source on change in 1750 years | runs of water and soot are younger in part |
+| The wall was already cut smooth, without writing | documented (cut), inferred (date) | report of 1971; the panels are of 1958 | the date of the cutting is written nowhere |
+| Rock where the two panels of 1958 hang today | guess, after the rock round them | none: every photo shows the panels | - |
+
+### Cisterns and the third basin, today
+| Claim | Grade | Source opened | What speaks against it |
+|---|---|---|---|
+| Two cisterns cut into the floor, 4.05 x 2 m and 2.68 x 1.5 m, two steps and one | documented | restorers' page of 2014 (SOURCES.md) | other pages: 4 x 3 and 2 x 1.5 m |
+| They lie about 1.6 m apart | **WRONG** | popular text of 2015; film of 2019 with a man on the strip between | about 0.5 m |
+| Raised rims | none in the films of 2016, 2019 and 2020 | the same films | - |
+| 81 to 86 m in from the mouth | documented | restorers' page: 81.4 m | Garosi's section has basins at 63 and 65 m; not reconciled |
+| Water all year | **WRONG** | full in one film, low and brown in two | it changes with the season |
+| The "dry tank" is a third, horseshoe-shaped basin of stones in thick mortar, over 20 m round, 1 to 1.4 m deep, with one gap | inferred: Johnson's dry tank, the films' basin and the one at 145 m in the section are likely the same (our reading) | films of 2018 (dry) and 2023 (full); restorers' page; Johnson 1818, p. 44 | Johnson gives 6.1 x 3 x 1.8 m, which does not fit 20 m round; the scene follows Johnson and has no horseshoe basin |
+| In 270 | cut or built then: inferred from Sasanian sherds | restorers' page | no dig, no date |
+
+### The halls behind, today
+| Claim | Grade | Source opened | What speaks against it |
+|---|---|---|---|
+| No survey plan exists | **WRONG** | plan of 1997 with a scale bar (Raeisi and Kowsar, fig. 3); plan of 2020 on the film's screen | the second cannot be read in its small print |
+| The dome hall is about 36 m across, its floor some 12 m below the statue's | documented by a traveller of 1817, too small | Johnson 1818, pp. 43-44 | 1997: 40 m across; 2020: 52 m, 39 m from roof to bottom, a slope of 45 degrees. The two differ by 12 m |
+| Beyond the cisterns lies a pit about 100 m across | **WRONG** | travel page only | likely the same dome hall told twice: no plan has a second one |
+| Beyond it a gallery of dripstone about 80 m long, passages, a pool passage of 65 m with up to 0.70 m of water in season, a chamber of bats | documented | Raeisi and Kowsar | not built, grey on the map |
+| A second mouth higher in the mountain | documented | the same: 40 m higher; film of 2020: 64 m higher, 159 m away | the two heights differ; not in the scene |
+| Whole length | disputed | 1997: 736 m in plan, 1229 m in all; 2017: 1856 m; 2020 and 2024: 1815 m | - |
+| Behind the front hall there are no lamps | documented | the films: visitors carry their own light | - |
+
+### The front hall's floor and the statue, before 1958 and today
+| Claim | Grade | Source opened | What speaks against it |
+|---|---|---|---|
+| Nothing is known of the floor before 1958 | **WRONG** | excavator's plate XXVIII,1 (row `g1-pl28` at Bishapur); Johnson 1818, p. 43: falls 2 1/2 feet in 10 | uneven rock and rubble, the statue's block standing free: not the even slope of our `complete` state |
+| Behind the statue stood water, about 985 | documented by a writer of that time | al-Muqaddasi, p. 444 of the edition | which water is not said |
+| The statue lying: chest, belt, right hand | documented | `basham-statue-lying`, `statue-lying-1907` | the older one is small and grainy |
+| A scaffold and a clear screen stand round the statue | not known | announced 26 Sept 2026 | no picture seen; the scene shows the statue without them |

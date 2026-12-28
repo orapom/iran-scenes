@@ -23,10 +23,13 @@ function tooled() {      // rows of small dents, as a toothed chisel leaves them
 }
 // the skin near a panel whose middle stands at y, z (cave metres), looked at from the cave: u to the right, v up -> depth x, colour, light
 function near(skin, y, z, w, h) {
-  if (!skin) return { at: () => ({ x: -13.7, c: [150, 142, 132], b: [150, 60, 128] }), push() {} };
-  const p = skin.attributes.position, c = skin.attributes.color, b = skin.attributes.aBake, L = []; for (let i = 0; i < p.count; i++) { const u = z - p.getZ(i), v = p.getY(i) - y; if (p.getX(i) < -8 && Math.abs(u) < w && Math.abs(v) < h) L.push([u, v, p.getX(i), i]); }
+  if (!skin) return { at: () => ({ x: -13.7, c: [150, 142, 132], b: [150, 60, 128] }), pic: () => [0, 0], push() {} };
+  const p = skin.attributes.position, c = skin.attributes.color, b = skin.attributes.aBake, m = skin.attributes.aSkin.array, L = []; for (let i = 0; i < p.count; i++) { const u = z - p.getZ(i), v = p.getY(i) - y; if (p.getX(i) < -8 && Math.abs(u) < w && Math.abs(v) < h) L.push([u, v, p.getX(i), i]); }
   return {
     at(u, v) { let s = 0, x = 0; const C = [0, 0, 0], B = [0, 0, 0]; for (const [a, d, X, i] of L) { const q = (a - u) ** 2 + (d - v) ** 2, k = 1 / (q * q * q + 1e-5); s += k; x += X * k; for (let j = 0; j < 3; j++) { C[j] += c.array[i * 3 + j] * k; B[j] += b.array[i * 4 + j] * k; } } return { x: x / s, c: C.map((q) => q / s), b: B.map((q) => q / s) }; },
+    // its place on the skin's two pictures: the plane that fits the points round it, so that the rock's pattern runs on unbroken
+    pic(u, v) { let s = 0, su = 0, sv = 0, uu = 0, uv = 0, vv = 0; const T = [[0, 0, 0], [0, 0, 0]]; for (const [a, d, , i] of L) { const x = a - u, y = d - v, q = x * x + y * y; if (q > 0.7) continue; const k = Math.exp(-q / 0.08); s += k; su += k * x; sv += k * y; uu += k * x * x; uv += k * x * y; vv += k * y * y; for (let j = 0; j < 2; j++) { const t = m[i * 2 + j] * k; T[j][0] += t; T[j][1] += t * x; T[j][2] += t * y; } }
+      const c0 = uu * vv - uv * uv, c1 = sv * uv - su * vv, c2 = su * uv - sv * uu, D = s * c0 + su * c1 + sv * c2 || 1; return T.map((t) => Math.max(0, Math.min(65535, (t[0] * c0 + t[1] * c1 + t[2] * c2) / D))); },
     push(l, r, t, o, d) { for (const [u, v, , i] of L) if (u > -l && u < r && v < t && v > -o) p.setX(i, p.getX(i) - d); p.needsUpdate = true; },
   };
 }
@@ -45,10 +48,10 @@ export function build(ctx, { y = 0, z = 0, w = 1.32, h = 2.18, band = [0.17, 0.2
   mesh([e0.map(([u, v]) => [u, v, -0.004]), e0.map(([u, v], i) => [(u * 0.5 + e1[i][0] * 0.5), (v * 0.5 + e1[i][1] * 0.5), DEEP / 2 + wob(u, v) * 0.5]), e1.map(([u, v]) => [u, v, DEEP + wob(u, v) - DEEP * 1.02 * inNiche(u, v)])], 1 / 0.42, stone, tone);
   const F = []; for (let j = 0; j <= 16; j++) { const t = j / 16; F.push(e1.map(([u, v], i) => { const a = u + (edge[i][0] - u) * t, b = v + (edge[i][1] - v) * t; return [a, b, DEEP + wob(a, b) - DEEP * 1.02 * inNiche(a, b)]; })); } mesh(F, 1 / 0.42, stone, tone);
   // the broken rim: up over the field's edge, more above than below, then out into the skin
-  const out = ring(BEV + bl + rim, BEV + br + rim, BEV + bt + rim, BEV + bb + rim), J = S.phone ? 9 : 18, C = [], B = [], H = []; for (let j = 0; j <= J; j++) { const t = j / J, row = []; edge.forEach(([a, b], i) => {
+  const out = ring(BEV + bl + rim, BEV + br + rim, BEV + bt + rim, BEV + bb + rim), J = S.phone ? 9 : 18, C = [], B = [], K = [], H = []; for (let j = 0; j <= J; j++) { const t = j / J, row = []; edge.forEach(([a, b], i) => {
     const e = t * t * 0.6 + t * 0.4, u = a + (out[i][0] - a) * e, v = b + (out[i][1] - b) * e, q = Q.at(u, v), W = q.x - X0, up = 0.5 + 0.5 * Math.max(-1, Math.min(1, v / (h / 2 + 0.2))), lip = DEEP + (0.05 + 0.24 * up * up + 0.035 * nz(u * 5 + 2, v * 5 + seed)) * Math.min(1, t * 14), s = Math.min(1, t * 1.15), k = s * s * (3 - 2 * s), rough = (nz(u * 6, v * 7) * 0.035 + nz(u * 15 + 4, v * 17) * 0.018 + Math.abs(nz(u * 31, v * 29)) * 0.012) * Math.min(1, t * 6) * (1 - k * 0.8); let d = lip * (1 - k) + Math.max(W, W * k) * k + rough + 0.012 * (1 - t); if (j === 0) d = DEEP - 0.012; if (j === J) d = W - 0.05; row.push([u, v, d]);
-    const sh = 0.72 + 0.28 * Math.min(1, t * 3.5) - 0.12 * (nz(u * 8, v * 8) > 0.35); C.push(...q.c.map((x) => x * sh)); B.push(...q.b, 0); }); H.push(row); }
-  mesh(H, 1, rock(ctx, { kind: 'shell' }), (g) => { g.setAttribute('color', new BufferAttribute(new Uint8Array(C), 3, true)); g.setAttribute('aBake', new BufferAttribute(new Uint8Array(B), 4, true)); });
+    const sh = 0.72 + 0.28 * Math.min(1, t * 3.5) - 0.12 * (nz(u * 8, v * 8) > 0.35); C.push(...q.c.map((x) => x * sh)); B.push(...q.b, 0); K.push(...Q.pic(u, v)); }); H.push(row); }
+  mesh(H, 1, rock(ctx, { kind: ctx.skin ? 'skin' : 'shell', bump: 0.45, tone: 0.5 }), (g) => { g.setAttribute('color', new BufferAttribute(new Uint8Array(C), 3, true)); g.setAttribute('aBake', new BufferAttribute(new Uint8Array(B), 4, true)); g.setAttribute('aSkin', new BufferAttribute(new Uint16Array(K), 2, true)); });
   const m = 0.36; Q.push(w / 2 + BEV + bl + rim - m, w / 2 + BEV + br + rim - m, h / 2 + BEV + bt + rim - m, h / 2 + BEV + bb + rim - m, 0.7);
   G.rotation.y = Math.PI / 2; G.position.set(X0, y, z); return G;
 }

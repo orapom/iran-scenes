@@ -52,6 +52,11 @@ surroundings), roughness in every step from block to block, and stains and crack
 **8. Mud and clay coats.** Colour of top against side first: old caps bleach to pale straw, upright faces stay redder and darker (measured; 4.5/4.5 to 5.5/6.5). Clay plaster laid by hand: cells of about 1.1 x 0.7 m, each a little tilted and stroked in its own direction, grit and straw uneven, wash worn through in
 patches; no lap lines, no brick courses showing through, no hatching (4.0/4.5 to 5.8/6.3, three blind judges each, 25 Dec; `src/scenes/persepolis-site/plaster-skin.js`).
 
+**A cave hall from visitors' photos** (Shapur Cave, 28 Dec 2026, about 3 hours): cameras of 26 photos solved, then all compared through a first smooth shell, moved out and in along its normal; ledges under some 15 cm from light and dark
+(in a cave's soft light high is light and deep is dark: the place is the photos', the depth a choice). One relief and one colour picture laid along the skin by true length, colour by rule from traced runs and tints read at points;
+what no photo sees gets pieces of the measured relief. Six pairs, two blind judges: 4.9/4.8 live to 5.4/5.9, better in all 12; fewer triangles than before (155 000 for 219 000). It gives accuracy first; from 2 to 5 m it is still "waxy".
+Steps and traps: `src/scenes/shapur-cave/gen/survey/README.md`. Mask whatever hangs on or stands before the wall (panels, statue), or its print stays in every other state.
+
 ## What did not work, and why
 - **Measured rock left smooth:** "wet clay", from three judges, though its heights came from photos. In cells of about 19 and then 7.5 cm the plane that fits the measured heights best (least squares, cell borders bent by noise) made
   it broken limestone (`facets()` in `src/scenes/bishapur/reliefs/measured/rock3.py`; relief III, 25 Dec 2026). Join such a piece to the cliff by the cliff's own depth along the same lines of sight, and look at the join from afar too.

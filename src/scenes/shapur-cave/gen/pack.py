@@ -25,6 +25,7 @@ def pack(name, mesh, bk, era):
                             else: E_[r, q_] = lastv * .8
                 e = E_.ravel()
             o[k] = b64(enc(e))
+    if 'rows' in d: o['rv'] = b64((d['rows'] * 65535).round().astype('<u2')); o['cv'] = b64((d['cols'] * 65535).round().astype('<u2'))      # where its rows and columns lie on the pictures of the skin
     if 'stain' in d: o['stain'] = b64((np.clip(d['stain'], -1, 1) * 127 + 128).round().astype(np.uint8))
     if len(f) != 2 * (sh[0] - 1) * (sh[1] - 1):      # which squares are left (the hall has its doorway cut out)
         ids = np.zeros((sh[0] - 1) * (sh[1] - 1), np.uint8); r, cc = np.divmod(f.min(1), sh[1]); ids[r * (sh[1] - 1) + cc] = 1; o['keep'] = b64(np.packbits(ids, bitorder='little'))
@@ -48,6 +49,7 @@ def probes(era):
         out[k] = np.clip((l - LO) / (HI - LO) * 255, 0, 255).round().astype(np.uint8)       # order: +x -x +y -y +z -z
     s = ',\n'.join(f"  {k}{n}: '{b64(np.concatenate([a[..., p], a[..., :1] * 0 + 255], -1))}'" for k, a in out.items() for n, p in (('P', [0, 2, 4]), ('N', [1, 3, 5])))
     open(f'{D}/probes-{era}.js', 'w').write(f'// made by gen/pack.py: light from six sides on a grid inside the cave\nexport default {{ n: [{len(X)}, {len(yy)}, {len(zz)}], lo: [{X[0]}, {yy[0]}, {zz[0]}], step: [{X[1] - X[0]}, 1.2, 2],\n{s} }};\n'); print('probes', era, [round(float(x), 3) for x in np.exp(l.max(-1)).max((1, 2))][::8])
+if sys.argv[2:] == ['front']: pack('front', 'front', 'front', 'today'); pack('face', 'face', None, 'today'); sys.exit()
 for t in sys.argv[2:] or ['today', 'complete']:
     if t == 'today': pack('front', 'front', 'front', t); pack('hall', 'hall', 'hall', t); pack('face', 'face', None, t); pack('slope', 'slope', None, t)
     pack('floor-' + t, 'floor-' + t, 'floor', t); probes(t)

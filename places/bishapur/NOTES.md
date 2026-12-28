@@ -192,9 +192,9 @@ State of ~270 AD. Grades as for the palace: A published, B plan or satellite pic
 | Pedestal | a slab ~2 x 1.6 m in the middle of the platform's SE side, on it a block ~1.1 x 1.0 x 0.55 m, split today | b070, b041, C |
 | City wall | half-round towers 10 m wide on all sides; perimeter ~5 km (the scene's 4.55 km, without the fortress hill), 230 ha | Iran Gazetteer, A |
 | Wall height | ten metres | Livius, A |
-| N rampart | its line and thickness from the map outline; towers side by side ~11 m apart | OpenStreetMap ways 1346191142, 1346191143; b061, B |
+| N rampart | its line and thickness from the map outline; towers side by side ~11 m apart. **Wrong, 28 Dec 2026: every 7.8 m, see "Claims"** | OpenStreetMap ways 1346191142, 1346191143; b061, B |
 | Towers elsewhere | every ~36 m | D |
-| Moat | on the sides away from the river; SW and SE of the wall, some 40 m wide, 4 m deep in the scene | Wikipedia, UNESCO file (search summary), A; P1 fig. 9 and satellite, B; depth D |
+| Moat | on the sides away from the river; SW and SE of the wall, some 40 m wide, 4 m deep in the scene (**should be about 7.5 m deep, with water, see "Claims"**) | Wikipedia, UNESCO file (search summary), A; P1 fig. 9 and satellite, B; depth D |
 | Gates | four are named; NW at the head of the ancient bridge on the columns' axis (P1, B), SW at the track (B), SE assumed (P1: nothing is known there), the opening in the N rampart is a postern (Livius), not one of the four; every gate's form D | Wikipedia, A; P1; OpenStreetMap |
 | Ground round the columns | beside the crossing of the two main streets (encyclopaedia, cgie.org.ir 229280, A). No source read gives its size or says what stood there in 270 (looked again 23 Dec 2026 in P1, P2 and by web search in Persian and English): a bay S of the cross street and W of the main one, 48 x 18.5 m, as deep as the monument and a way round it need; well, animals, ruts and foot ways made up | size and everything on it D |
 | Houses | scattered in the middle of gardens (medieval account) | Iran Gazetteer (Istakhri), A |
@@ -391,14 +391,14 @@ Places are metres on the panel unrolled from its hollow: u along the curve from 
 Places are millimetres on the drawn sheet: x from its left edge as one looks at it, y down (8450 x 4800); the carved field in it goes from x ~640-840 to ~7930 (above ~8030), its ledge lies at y ~4420.
 
 - **How it was measured (C):** 21 photos matched onto one another (rel4-*, b068, b108, f149, f155, f165, g1-pl16, 1877), the wall's plane solved with the lens lengths written in ten of them, the ledge taken as level and the sides of the frame as upright. As the carving is up to 20 cm deep and the photos come from many sides, twelve of them were then bent onto a thirteenth, rel4-pan7: 5-44 mm apart in the middle, mostly 12-20. g1-pl16 could not be bent (print dots) and served the eye.
-- **Size:** the published breadth 7.45 m (A) sets the scale. From the ledge to the frame's upper edge we get 3.55-3.65 m, the published height is 3.40 (A): 4-7 % apart, cause not found (the frame's top runs uneven, and the figure may be taken elsewhere). The scene keeps the published 3.40 m: the drawing is laid 5.6 % lower than the photos gave. By the photos, to the top of the ball over the crown 4.0 m; the channel's lower lip 1.55 m over the ledge.
+- **Size:** the published breadth 7.45 m (A) sets the scale. From the ledge to the frame's upper edge we get 3.55-3.65 m, the published height is 3.40 (A): 4-7 % apart. **Settled 28 Dec 2026:** M. Vandaei measured 7.5 x 3.52 m on the rock (his article, SOURCES.md, `h28-rel4-vandaei`), which agrees with ours; the 3.40 m is to be dropped. The scene keeps the published 3.40 m: the drawing is laid 5.6 % lower than the photos gave. By the photos, to the top of the ball over the crown 4.0 m; the channel's lower lip 1.55 m over the ledge.
 - **Outline (C, rel4-wide, rel4-f2):** not a rectangle. Over the king the slab's edge slants down to the left from about 4.5 to 3.4 m; over the envoys a rough brow; at the left below a pier stands out more than a metre, its side cut with picks; the lower field's left side leans, its right side is roughly dressed.
-- **Depth (A, first excavator, report I p. 73):** up to 20 cm. Ours: figures 10-22 cm, the king's head 14-18, tassel 28, quiver, sword and arms 23-26 (D, by their shadows: deeper than reported, as they looked too flat otherwise).
+- **Depth (A, first excavator, report I p. 73):** up to 20 cm; Vandaei measured 6 to 31 cm (28 Dec 2026). Ours: figures 10-22 cm, the king's head 14-18, tassel 28, quiver, sword and arms 23-26 (D, by their shadows: deeper than reported, as they looked too flat otherwise).
 - **Who is who (A, report I pp. 73-75; Livius, relief page IV; Sarfaraz, guide pp. 18-19):** left Bahram II on horseback, bow and three arrows in his left hand, winged crown with the ball of hair over it, diadem ribbons, mantle, beard drawn through a ring, pearls; before him an officer in a cap, hair bunched behind, both hands on a long sword that touches the ground; then three men in front with moustaches, a cloth on the head held by a flat band, long robes; behind them two horses with tufts on their heads, three more men and two dromedaries. The count agrees with the photos (C). Whether they are Arabs is not certain: the excavator writes "perhaps", Livius and Sarfaraz say so because of the dromedaries and headcloths. Embassy (Livius) or submission after a victory (report I, Sarfaraz) is disputed.
 - **On foot, bare?** Sarfaraz (p. 19) sees the envoys barefoot, as a sign of humiliation. On rel4-f4 no toes or shoe edges can be made out; ours are smooth.
 - **Date (A):** Bahram II, 274/276-293. So **in the year 270 nothing is carved here.** The scene shows the uncut rock; its shape is ours (D), after the pier and the slab left standing beside the field. The relief as it was cut can be seen alone in the part viewer (`/parts/?part=bishapur/relief-4-cut`): what the channel took (the king's lap and thigh, the horses' backs, the officer's chest, the envoys' chests: a band of some 0.5 m) is guessed after reliefs I and V (D), noses and faces likewise.
 - **The water channel (A, report I p. 73; C):** it ran in a bed cut 0.4-0.5 m high through the middle of the figures. In 1877 F. C. Andreas and F. Stolze had it taken down to photograph the relief and built again a little farther off; rel4-1877 is one of those pictures, with the bed as rotted then as today. The channel was removed in the 1970s (Livius).
-- **The tassel:** it was broken off in 2011 and put together again; it fell once more and was restored a second time, finished by February 2025 ([Tehran Times, 2 Feb 2025](https://www.tehrantimes.com/news/509331/Emergency-restoration-of-Sasanian-rock-relief-depicting-King), A for the restoration; search results of Persian news name December 2011 and a sledgehammer, not opened by us). rel4-f3 shows it whole in September 2011. Ours is whole with fine cracks.
+- **The tassel:** it was broken off in 2011 and put together again; it fell once more and was restored a second time, finished by February 2025 ([Tehran Times, 2 Feb 2025](https://www.tehrantimes.com/news/509331/Emergency-restoration-of-Sasanian-rock-relief-depicting-King), A for the restoration; search results of Persian news name December 2011 and a sledgehammer, not opened by us). rel4-f3 shows it whole in September 2011. Ours is whole with fine cracks: **wrong for today**, its face is broken and pasted (`h28-rel4-d15`).
 - **Other damage (C):** the king's right hand and sword hilt, the horse's muzzle, all the noses, the faces of the back row; holes in the first envoy's robe and the horse's leg; long cracks from (6300, 3620) to (6590, 3900) and (6960, 3720) to (7560, 3710); at the far right a last figure or block only roughed out.
 - **Colours (C):** middle of seven photos in different light, one colour measured for each drawn patch, mixed half and half with one read by eye. White, grey-violet and orange runs from the brow; grey dromedaries with lichen; brown-black bed of the channel; pale lower field.
 - **Standard, banner, inscription:** none seen.
@@ -410,7 +410,7 @@ Places are millimetres on the drawn sheet: x from its left edge as one looks at 
 - **How it was measured (C):** the wall's plane solved on c63 (a phone's lens length assumed, 0.74 of the long side): the water's edge, the two horses' rumps and the ledge taken as level, the frame's sides as leaning evenly inwards. The breadth 9.40 m (A) then gives 4.8-4.9 m from ledge to frame; published are 4.90 and 5.04 (A). Nine more photos were bent onto it; median left between them 5-26 mm. g1-pl18 no. 2 sits on 24 points only.
 - **How well the drawing sits:** outlines were read off a 10 cm grid. The library's edge check says little here: 27 % of our lines lie within 64 mm of an edge in the photos, 24 % when the same lines are laid 23 cm aside, as stains and shadows give edges everywhere. No single largest deviation was measured; by eye the outer edges of mantles and arms are off by up to some 5 cm.
 - **Depth (A, first excavator, report I p. 76):** 30 cm. Ours: horses 29-32 cm, heads 30, thighs 35, arms 33-35, far cloth 6-12 (D, by their shadows and the side views rel5-side-king, rel5-depth-horse).
-- **Who is who (A, report I pp. 76-79; Livius, relief page V; Callieri 2020):** left Ahura Mazda on horseback, crenellated crown with curls inside it, flat diadem, long beard, mantle; he holds out the ribboned ring. Right Bahram I, crown of rays under the great ball of hair, diadem, beard drawn through a ring, pearls, one hand to the ring, the other on his sword. (The report's text says the god is on the right and the king on the left: it speaks from the figures' side.) Both horses raise one foreleg; three locks of the mane stand for a grip; round discs, bells, a plaited tail.
+- **Who is who (A, report I pp. 76-79; Livius, relief page V; Callieri 2020):** left Ahura Mazda on horseback, crenellated crown with curls inside it, flat diadem, long beard, mantle; he holds out the ribboned ring. Right Bahram I, crown of rays under the great ball of hair, diadem, beard drawn through a ring, pearls, one hand to the ring's ribbon (not to the ring itself: seen on two near photos, 28 Dec 2026), the other on his sword. (The report's text says the god is on the right and the king on the left: it speaks from the figures' side.) Both horses raise one foreleg; three locks of the mane stand for a grip; round discs, bells, a plaited tail.
 - **The dead man** on the ledge under the king's horse was added later (A, Livius). He lies on his cheek, a banded cap at the left, one arm bent under him (C, rel5-fallen-head, rel5-fallen-whole).
 - **The king's face** looks like a stump from the front and is whole from the side: closed eye, large nose, mouth (C, rel5-side-king, rel5-king-crown). The god's face is broken off, only temple and beard stand.
 - **Frame (C):** a soffit more than a metre deep, stepping up in an arch round the ball; a deep pier at the left, almost none at the right; a block left uncarved at the right; a great crack farther right, 11.6 m from the sheet's left edge at the height of the brow's top.
@@ -423,14 +423,14 @@ Places are millimetres on the drawn sheet: x from its left edge as one looks at 
 ## Relief VI (relief-6 pass 1)
 Places are millimetres on the drawn sheet, which is the carved field itself (11000 x 4600): x from its left end as one looks at it, y down; the band between the rows lies at y 2290-2560, the lower ledge at 4390.
 
-- **How it was measured (C):** b110, the squarest photo at hand, laid flat by the four corners of the field, the published 11.00 m broad and 4.40-4.60 m high (A, report I and the drawing of 1841). Plate XIX of report I shows what b110 hides at the right end, and b110 what the plate hides at the left; the plate was bent on by 43 pairs read by eye, some 30 mm apart (middle), the rest by machine: 1.6-19 mm. **The right end beyond x ~9700 rests on the plate alone** and may be stretched: the later photos put the men there up to some 10 cm farther left.
+- **How it was measured (C):** b110, the squarest photo at hand, laid flat by the four corners of the field, the published 11.00 m broad and 4.40-4.60 m high (an encyclopaedia's table; **corrected 28 Dec 2026:** report I gives no breadth or height, and the plate of 1841 prints 11 x 4.20 m; the site's board has 10.5 x 5; by the photos 4.4 to 4.7 fits best). Plate XIX of report I shows what b110 hides at the right end, and b110 what the plate hides at the left; the plate was bent on by 43 pairs read by eye, some 30 mm apart (middle), the rest by machine: 1.6-19 mm. **The right end beyond x ~9700 rests on the plate alone** (near photos are known since 28 Dec 2026: `h28-rel6-d31`, `-d32`) and may be stretched: the later photos put the men there up to some 10 cm farther left.
 - **How well the drawing sits (C):** our render compared piece by piece with four photos: only 5-19 pieces of 114 agree well enough to say anything; there the middle distance is 31-65 mm, the largest 17 cm (rel6-front-square, x 1360, y 1520, where the stone is most worn; that match is weak).
 - **Depth (A, report I p. 79):** 5-6 cm at most. Ours (D): bodies 5-6 cm; heads and arms 6-9, **more than published**, as they cast clear shadows on the photos and vanished at 6 cm.
 - **How it is cut (A, report I pp. 79, 85-86; Callieri 2020, pp. 90-91):** never finished. The ground is sunk round flat silhouettes; crown, ball of hair and hair of the king only roughed out; two men at the far left hardly begun, beside them a block with a round boss where a third was meant; Callieri thinks a stucco finish was planned, as traces of plaster are reported.
 - **Who is who (A, report I pp. 79-85).** Upper row: the king from the front, square beard, cloak with a clasp of two discs, left hand on a long sword between his knees, right hand to a long lance. Its upper end meets an axe-shaped block, drawn as an axe in 1841 (u-map-79). At the left nobles with a bent forefinger raised in respect; at the right the commander with a hand on his sword, the standard bearer, an officer with folded arms, a bound captive and his guard, a head behind them, a second captive looking back and his guard, a man in a pointed cap; three heads of the second rank, one with a raised sword with a cross guard. Lower row: at the left five guards with folded arms and long swords, the king's horse (one foreleg raised, tassel, chest strap with discs), its groom; at the right a man holding out a severed head and its ribboned cap, a child clinging to him, the head of a beardless young man in a cap that ends in an animal's head, a captive in the same cap with his guard, a man of the second rank standing on a slab in the air, a man with a severed head, one with what may be a book, one with an unknown thing, the elephant with its rider, a dagger held up behind it, a man with a tall jar, a man with a bundle of rods (barsom).
 - **Counted in our drawing:** 49 people, three severed heads, a horse, an elephant. Two heads are in the photos and not in the report's list: a third behind the guards (x ~540, rel6-lower-left) and one over the captive (x ~7220, rel6-front-square).
 - **Which king (A):** commonly Shapur II (309-379): Ghirshman, and Vanden Berghe after the two heads in princes' caps, which he ties to the martyr Pir Gushnasp (in Callieri 2020, p. 91). Others thought of Khosrow II or Shapur I (Herzfeld) or of Bahram II and his brother's revolt (Lukonin), all named in report I p. 86. The board on the spot calls it Bahram II (rel4-board).
-- **Date:** in every one of the common readings after 270, so **in the year 270 nothing is carved here**: the scene shows uncut rock, its form ours (D). As it was left it stands alone in the part viewer (`/parts/?part=bishapur/relief-6-cut`): the same drawing without cracks, pits and stains. Nothing was filled in there but the lower legs at the right, which the photos hide behind boulders (from plate XIX and rel6-front-square), and the lower half of the elephant's trunk, from the report's words "in zigzags" (D).
+- **Date:** in every one of the common readings after 270 (Herzfeld's later one, Shapur I, would allow it; not followed today), so **in the year 270 nothing is carved here**: the scene shows uncut rock, its form ours (D). As it was left it stands alone in the part viewer (`/parts/?part=bishapur/relief-6-cut`): the same drawing without cracks, pits and stains. Nothing was filled in there but the lower legs at the right, which the photos hide behind boulders (from plate XIX and rel6-front-square), and the lower half of the elephant's trunk, from the report's words "in zigzags" (D).
 - **Frame (C):** the niche is about 1 m deep at the left, 2 m at the right, with a rough soffit (rel6-right-brow, f162); three long cracks slant over it, one of them the crack that runs down beside the king and through both rows; a hole of about 30 x 60 cm over the nobles; below a sloping shelf and great boulders, at the right so high that they hide feet from below. The level line in the boulders at 3 m under the field is where the old channel ran past, too low to touch the relief.
 - **Colours (C):** middle of four photos in sun and shade, one colour for each drawn patch, half measured and half set by eye. Orange at both ends, white where water ran at x 1300-2300 and down the middle (4850-5300), grey-brown over the nobles and the horse (2300-4000), at the right a white spike with black under it. The band at the right was r/g 1.28, b/g 0.72 in rel6-front-24mp.
 - **Not shown:** the green shrubs rooted in the great crack and in the hole at the right; the plaster.
@@ -445,7 +445,7 @@ Palace-neighbours pass 1, 23 Dec 2026 (`neighbours/plan.js`). A measured on a pl
 - **Madrasa:** measured anew on 24 Dec 2026, see "The madrasa" below. What stood here before (walls 0.9 m, bases 0.88 m, ground heaped over the SE wall's foot) was read off one photo and is superseded.
 - **The madrasa's age:** the board on the site calls it a mosque or school of the Islamic period, its plan compared with Buyid buildings. So it is not shown in 270. The board's words (f033) are repeated as they stand, without the agency's mark.
 - **Block building:** built anew on 24 Dec 2026 as the triumphal arch, see "The triumphal arch".
-- **Postern (C, f006; A, sat-postern):** in the first round tower E of the rampart's bend, middle (594.5, -290.1), tower ~9.4 m wide and ~3.8 m high today; door ~1.6 m wide (first read as 1.86, too wide beside the photo), springing at 2.33 m, crown ~2.95 m. The arch stands in the front ~1.7 m only; behind it the passage is open (satellite). In 270: tower as high as the rampart (8.7 m), vaulted all through (D); no door leaf, as none is known.
+- **Postern. Too large by 1.3 to 1.45 times: UNESCO sheet 61 gives a tower 7.0 m wide and a door of 1.11 x 2.15 m, see "Claims" (28 Dec 2026).** As built (C, f006; A, sat-postern): in the first round tower E of the rampart's bend, middle (594.5, -290.1), tower ~9.4 m wide and ~3.8 m high today; door ~1.6 m wide (first read as 1.86, too wide beside the photo), springing at 2.33 m, crown ~2.95 m. The arch stands in the front ~1.7 m only; behind it the passage is open (satellite). In 270: tower as high as the rampart (8.7 m), vaulted all through (D); no door leaf, as none is known.
 - **Laid-out blocks:** the group N of the temple shows on the satellite picture at x 480-489, z -223 to -216, on a shelf ~1 m under the path (f278); a row NE of the mosaic iwan (f249) and a double row on the gravel W of the block building (b087), good to 1-2 m. Clamp holes: straight slots (f027), on four blocks; which blocks had them is a guess.
 - **Not built:** the long double wall NE of the temple (f266) is on one plan only and nothing of it is seen today, its height unknown; no photo of the museum's outside was used.
 
@@ -544,7 +544,7 @@ The whole study with sources and grades is [ISLAMIC-ERA.md](ISLAMIC-ERA.md). Res
 **Reading of the 16 lines (c54, our English after its Persian):** 1 month Farvardin, year 58 of the fire of / 2 Ardashir, year 40 of the fire of Shapur, / 3 year 24 of the king of fires: this image / 4 of the Mazda-worshipping lord Shapur, king / 5 of kings of Iran and non-Iran, whose seed is from / 6 the gods, son of the Mazda-worshipping lord Ardashir, / 7 king of kings of Iran, whose seed is from / 8 the gods, grandson of the lord Papak the king; and it was made / 9 by Apasay the scribe, from Harran / 10 the city, from his own means; and he / 11 to the Mazda-worshipping lord Shapur, / 12 king of kings of Iran and non-Iran, / 13 whose seed is from the gods, gave this image. / 14 And when the king of kings saw this image, he / 15 gave Apasay the scribe gold / 16 and silver, slaves and maids, garden and goods.
 
 **How the column is drawn (pass 2, 24 Dec 2026).** The shaft on c51 is unrolled as before (camera solved from its two outlines). Laid beside the edition's drawing of 1936 the photo agrees with it word by word, in lines 1 to 13, 15 and 16 and in the Parthian lines 1 to 8. So the text is now composed: the signs and their order are the edition's, each word stands between the two ends it has on the photo, and a script moves first the word, then each letter onto its cuts (9 px at most) and notes how clearly the photo shows it. The letters' forms are ours, 24 Middle Persian and 17 Parthian ones drawn after the shaft, each time a little different; the edition's drawing was read, not traced. 1105 strokes; 107 of them are gone today (mortar, broken edge). The 768 strokes of pass 1, noted by eye, had left out or misread many letters, above all in Parthian.
-**What is not certain there.** The corpus of 1978 was not seen; where it reads otherwise it wins. In the edition's brackets (parts of the Parthian lines 4, 5, 8, 11, 12) the letters are restored after the upper text, by the editor, not by us. A reviewer finds our Parthian too upright and too loosely set beside c51.
+**What is not certain there.** The corpus of 1978 was found on 28 Dec 2026 (LIBRARY.md, `back-1978-staatsinschriften.pdf`, pp. 378-383 and 490-491) and is not yet compared with our letters; where it reads otherwise it wins. Narseh's line 1 begins there "ptkly znH mzdysn". In the edition's brackets (parts of the Parthian lines 4, 5, 8, 11, 12) the letters are restored after the upper text, by the editor, not by us. A reviewer finds our Parthian too upright and too loosely set beside c51.
 **How the cave's panels are drawn.** c56 and c57 were laid flat at 3000 px a panel; true proportions from the lens (24 and 22 mm): 1.32 x 2.18 m and 1.30 x 1.65 m if the breadth of about 1.3 m holds (D). A script proposed strokes from the dark side of the cuts, each was looked over by eye on enlarged pictures, false ones taken out, missing ones drawn by hand; then the words a blind reader could not read were drawn anew. 1538 and 1186 strokes, dots and rings (`src/scenes/shapur-cave/letters/*.txt`), packed by `gen/panels.py`, shown by the shared `inscription()`.
 **Blind readings (24 Dec 2026), of the drawings alone.** First reader: panel 1 some 15-20 %, panel 2 some 60-65 %. After mending, a second one: some 40 % and 70 %. So many small words, above all in rows 5, 6 and 11-14 of panel 1 and 10, 11, 13 of panel 2, are still not cleanly drawn.
 
@@ -773,7 +773,7 @@ Tries for a photo of today, none found: image search in Persian, English and Fre
 
 **Great bridge at the gorge's mouth.** Large dressed blocks, joined by dovetail clamps, "resembling the piers of a huge bridge", came out of the river bed during bridge works in 1381 (2002-03) (P1 p. 118, note 12) (A). Place: 742 m from the columns, as far as the SW ditch on the other side, which gives (608, -426); P1 fig. 13 draws it about (577, -436); taken at (598, -440), ±10 m (C). Its form is unknown: in 270 the ancient bridge's sister on piers of dressed blocks, four arches, all D.
 
-**Today's road bridge.** Steel plate girders with upright stiffeners between sloping wings (P1 fig. 12, inset) (C). Deck 65 x 12.2 m, from (590.5, -478) to (613.5, -417) (B). Girder 2 m deep, two piers, rails: D. It had stood here as a plain concrete bridge, 2.5 m too far E; the Kazerun road was up to 3 m off as well.
+**Today's road bridge.** Steel plate girders with upright stiffeners between sloping wings (P1 fig. 12, inset) (C). Deck 65 x 12.2 m, from (590.5, -478) to (613.5, -417) (B). Girder 2 m deep, two piers, rails: D (a photo of 2012 shows one pier, near the N bank: `h28-road-bridge`). It had stood here as a plain concrete bridge, 2.5 m too far E; the Kazerun road was up to 3 m off as well.
 
 **River at the gorge's mouth.** Between x 480 and 640 the bed was drowned in a slope of earth, because neither the city's nor the gorge's shape counted in full; it runs through now.
 
@@ -821,3 +821,133 @@ Plain: konar (Ziziphus spina-christi), wild fig, mulberry, Euphrates poplar, wil
 
 ### Reliefs (report I)
 Depth: I 62 cm for the two lying men, 33 for Philip, 28 for the riders; II 13 cm; III 7-8 cm; IV 20 cm; V 30 cm; VI 5-6 cm (pp. 50, 55, 65, 73, 76, 79). Every figure of IV, V and VI is described there one by one, and all six were drawn in 1841 (u-map-75 to 80). VI may have been only the ground for painted stucco (Iranica). Under the king's horse on V lies a man, found when the water channel was cleared away (published 1976).
+
+## Claims
+One line for each thing the scene claims, part by part, for the page about the place. Begun 28 Dec 2026 from the search of that day, from this file, README.md and about.js; the parts not listed yet (columns, temple, mosque, madrasa, arch, mountains, plants, people) follow when they are worked on.
+Grades: **documented**; **measured** (by us, from photos or plans); **inferred** (by comparison); **guess**. **WRONG** marks what the scene shows against its sources today. Works by their row in LIBRARY.md, pictures by their row in SOURCES.md; UNESCO sheets by number.
+
+### The great hall, AD 270
+| Claim | Grade | Source opened | What speaks against it |
+|---|---|---|---|
+| Cross-shaped, middle square 22 to 22.8 m, about 37 m from door to door, passage all round | documented | second report 1938, p. 16 and pl. X; study of the dome 2020, p. 44 | the site's board: 781 m2 |
+| It stood finished in 270 | guess | none | report II, p. 28: perhaps finished only "sous l'un de ses premiers successeurs" |
+| The arms were vaulted, the vaults painted with acanthus | documented | 1938, p. 16, pl. XIII | the pattern was put together by the excavator |
+| A dome covered the middle | inferred | study of 2020; Huff ("Cahartaq"); model of 1962, fig. 177 | Keall (Iranica) finds the vault improbable and thinks of an open court; so does Livius |
+| The dome's crown at 23 m, on four squinches | guess | none | given are over 20, 24, 25 and 28 to 30 m; the excavators' model has no squinches |
+| The arms' vaults spring at 5.4 m | **WRONG** | 1938, p. 16: the cornice just over 3.80 m "soutenait la naissance de la voute" | should be about 4.1 to 4.2 m |
+| 64 half-round niches, sill 1.10 m over the floor | documented | 1938, p. 16; study of 2020, p. 44 | - |
+| Plain meander band over the niches, white, yellow and red frames | **WRONG** | 1938, p. 16, pl. XII; Louvre cast; 1962, fig. 179 | black niches, red ornament; beside each niche pilasters, an upright meander, a sunk frame with one half-column; scroll frieze at 3.80 m, dentils, all ending at about 4.2 m |
+| Order and heights of one bay (niche 0.80 m wide, crown about 3.05 m) | measured, +-5 % | 1962, fig. 179, scaled by the published width | - |
+| Statues or lamps in the niches | guess | none found in a niche: 1962, p. 193; study of 2020, p. 44 | - |
+| Plain floor of gypsum | documented | 1938, p. 16: "sol cimente" | - |
+| Audience hall of a palace | disputed | report II, p. 12 | Huff and the site's board: a fire temple |
+
+### The great hall, today
+| Claim | Grade | Source opened | What speaks against it |
+|---|---|---|---|
+| Niches with flat backs | **WRONG** | study of 2020, fig. 4; `h28-hall-2015-106` | curved, 44 to 45 cm deep, plaster on the back |
+| Bare floor all over | **WRONG** since autumn 2024 | `h28-path-boards`, `h28-hall-2025-1` | a cross-shaped path of dark grey ribbed boards, dark soil with white chips beside it |
+| Small shelter in the NW arm | documented | `h28-hall-2025-3` | closed at the side with green tarpaulin in 2025 |
+| Pipe scaffold in the NE door | documented, 2011 to 2025 | photos of 2011, 2024, 2025 seen by the searcher | - |
+
+### SW wing, court and iwan
+| Claim | Grade | Source opened | What speaks against it |
+|---|---|---|---|
+| The rooms of the SW wing were bare and clean in 270 | **WRONG** as far as a date can be given | Amiri 2020, pp. 175-178 | niches 0.5 m over the floor (ours 1.0), a red and black chessboard of 20 cm squares, reeded bands, shell corners. That they are of the first building is not proved |
+| The "yard" at the wing's SE end was open | **WRONG** | the same: room D-4a, 5.90 x 4.30 m, probably domed | - |
+| Court 19.75 x 34.40 m, half-columns in pairs | documented | Hoffmann, pp. 60-65; report II, pp. 78-79 | 1936: about 33 x 20 m |
+| The court's floor is level with the hall's | **WRONG** | section A-A (0.35 m lower); report II, p. 78 (0.50 m) | - |
+| The court had an iwan of its own, 11.25 x 10.60 m, with corridors, painted niches and a mosaic border of 22 cm | documented | Hoffmann, pp. 60-65, after the second excavator's article of 1974 (not seen) | whether the scene's court shows it is to be checked by the part that builds there |
+| The iwan of the 18 panels was vaulted in 270 | documented as the excavators' view | Salles 1941; letter of 1940 | Bier 1993, Keall: those walls are later; the room was perhaps an open court (Hoffmann) |
+| Its wall stucco with vines, the pierced discs, the wall with five openings, pointed merlons | documented as later than 270 | Salles 1941; report II, p. 149 | report II, p. 149: no piece of the iwan's first wall decoration was found |
+| Mosaic colours and drawing | documented where a panel is kept | `h28-mosaic-dancer`, `-harpist`, `-satyr`, `-tehran-4`, `-tehran-10`; Bahreman 2014 | cubes about 5 mm; the date of the mosaics is disputed (Narseh, after the study of 2020) |
+
+### Valerian's palace and the laid-out blocks
+| Claim | Grade | Source opened | What speaks against it |
+|---|---|---|---|
+| It lies about 150 m E of the hall | documented | site guide by the second excavator, p. 15; Salles, p. 521 | **ours stands about 100 m NE: WRONG or measured from another point**; to be settled on the satellite picture. The nomination, p. 61: 150 m SE of the temple |
+| The hollows in the stones are worn bosses | **WRONG** | the same guide, p. 16; `h28-valerian-2011`, `h28-valerian-seeiran` | they are bites at the joints, made when the iron clamps were robbed; when is disputed (late Sasanian; the site's board: Islamic) |
+| Front coated white, edges and door frames of bare stone, joints bevelled | documented, for 270 | the guide, p. 15 | not in the scene |
+| N door over 5.30 m high, 1.70 m wide | documented | the guide, p. 15 | the scene's wall is 5 m high and has no door: **WRONG** |
+| Square stone niches inside, friezes of riders and standing men | documented; their place is unknown | Salles, pp. 521-522; report I, figs 16-17 | not in the scene |
+| Valerian lived here; Roman prisoners built it | guess | a text of the 10th century about a prison | the guide: "cannot be said for certain"; the site's board: use not clear |
+| Built by Shapur I | inferred | report II, p. 27: "on peut presumer" | Bier (after Overlaet's review): between Shapur I and Hormizd II, so as late as 309 |
+| Plan, height and roof | guess | none | - |
+| The blocks laid out by the path come from this palace | guess | photos show the rows, no text names the building | the carved ones known are at the museum |
+
+### Rampart, postern and moat
+| Claim | Grade | Source opened | What speaks against it |
+|---|---|---|---|
+| N of the palace 22 round towers and a stump stand, fronts 7.3 m wide, every 7.8 m | documented, counted by us | sheet 61; Karimian; Iranica "Bisapur" | the scene has one every 11.2 m: **WRONG** |
+| Lost towers are laid out in stones on the ground | documented | sheet 61; Athar article P2, pp. 99-101 | not in the scene |
+| The wall stands up to 5.6 m high today | **WRONG** | sheet 61: 1.1 to 3.7 m | - |
+| It is 6.8 m thick | **WRONG** | sheet 61: 8 to 9.3 m; Sarfaraz and Teymouri 2007, p. 97: over 9 m | - |
+| Height in 270: 8.7 m | guess, between two official figures | nomination, p. 58: 7 m; the base's page: at least 10 m | the two contradict each other |
+| Arrow slits | documented: eight found | the base's page | height over the ground and size are read by us from `h28-slits` |
+| Stepped merlons | guess | none for this wall | - |
+| Round towers also on SE, SW and NW | guess | proved on the N only | report I, p. 29: "n'avait pas de tours" |
+| SW and SE today: wall with towers | **WRONG** | nomination, photo 2-50; contours of sheet 48 | a bare ridge of earth; perhaps of mud brick (survey of 1931, p. 178) |
+| The postern's tower is 9.4 m wide, 3.8 m high, its door 1.6 m wide | **WRONG**, 1.3 to 1.45 times too large | sheet 61, plan and elevation | tower 7.0 m, about 2.9 m high today; door 1.11 x 2.15 m; middle at (598.5, -295) |
+| Behind the postern's door a chamber with stairs up both ways, rebates for a door, 12.8 m through | documented as drawn in 2017 | sheet 61, plan and section A-A | not in the scene |
+| Moat 34 m wide on average, some 7.5 m deep, fed by the river | documented | nomination, p. 58; the base's page | ours is 4 m deep and dry: **WRONG**. Water stands in its SE part today |
+| River's scarp 6 to 13 m high | measured, contours of 0.5 m | sheet 48; `h28-bank-1991` | report I, p. 29: 15 m |
+
+### Gates
+| Claim | Grade | Source opened | What speaks against it |
+|---|---|---|---|
+| Four gates, called Hormuz, Mihr, Bahram and Shahr | documented, text of the 10th century at second hand | report I, p. 16; nomination | another early writer names a Sasan gate |
+| Their places | inferred | P1, fig. 13 and note 17; survey of 1931 | none dug; report I, p. 29: still to be found |
+| E gate at the mound under the fortress | inferred, +-25 m | the same; `h28-aerial-1936` | two mounds, 26 m apart, on the plan of 1931 |
+| Vaulted passage between two round towers | guess | none at Bishapur | Kleiss ("Darvaza"): square towers were the rule; Whitcomb 1985: two of 7 x 7 m near Shiraz |
+
+### Bridges and weir
+| Claim | Grade | Source opened | What speaks against it |
+|---|---|---|---|
+| The city's ancient bridge and the "pol-e Gabri" are one; two rubble abutments stand, nothing between them | documented | newspaper article of July 2026; report I, pl. IX | no photo after 1971 found |
+| Two arches on one pier in 270 | documented as an opinion only | Huff; survey of 1931 | - |
+| Arches' curve, height, parapets, paving | guess | none | - |
+| Great bridge at the gorge's mouth: dressed, clamped blocks came out of the bed in 1381 | documented by one author | P1, p. 118, note 12 | they may be of a weir or quay; no photo; in 1927, 1931 and 1936 there was a ford |
+| Its form, date and four arches | guess | none | - |
+| Today's road bridge has two piers | **WRONG** as far as seen | `h28-road-bridge` | one, near the N bank; a second behind the S bank's bushes cannot be ruled out |
+| Today's weir is a low sill to walk on | **WRONG** as far as seen | `h28-weir` | a row of upright concrete posts with slots, a sluice frame at one end |
+
+### Relief IV
+| Claim | Grade | Source opened | What speaks against it |
+|---|---|---|---|
+| 7.45 to 7.5 m broad, about 3.5 m high | documented and measured | Vandaei: 7.5 x 3.52 m; ours 3.55 to 3.65 | the 3.40 m the scene is set to: to be dropped |
+| Depth 6 to 31 cm | documented | Vandaei | report I, p. 73: up to 20 cm |
+| The king is Bahram II | documented | Sarre 1910, p. 217; report I, p. 73; site's board | reign from 274, 275 or 276 |
+| The men are Arabs | inferred from dress and dromedaries | Sarre; board; Overlaet's abstract | report I: "peut-etre" |
+| They come from Himyar | one scholar's proposal | abstract of Overlaet 2009 | the article itself not read |
+| The envoys are barefoot | not settled | `h28-rel4-d10`: neither toes nor straps | Sarre: leather boots |
+| The horse's tassel is whole | **WRONG** since Dec 2011 | `h28-rel4-d15`, `h28-rel4-tassel-2011` | broken, pasted together, mended again in Feb 2025 |
+| The channel wore the relief away; taken down here in 1877, gone in the 1970s | documented | `h28-coste-51`; Sarre, p. 217; report I, p. 73 | its age ("300 years") is a press word |
+
+### Relief V
+| Claim | Grade | Source opened | What speaks against it |
+|---|---|---|---|
+| Bahram I receives the ring from Ahura Mazda | documented | site's board; Iranica "Bisapur"; Livius | Sarre took him for Narseh, after the text |
+| Date | disputed | board and Iranica: 271 to 274 | Livius: 273 to 276 |
+| The king grasps the ring | **WRONG** as we worded it | `h28-rel5-hk26`, `h28-rel5-d3`; plate of 1841 | his hand goes to its ribbon |
+| 9.40 x 4.90 m | documented at second hand | encyclopaedia page | 9.50 x 4.80 m on the plate of 1841 (`h28-coste-52`) |
+| The dead man was added by Narseh | inferred | article after the second excavator; Livius | who he is stays open: Bahram III or Wahnam |
+| He was under the mud until the channel was cleared about 1975 | documented | the same; plates of 1841 and 1910 do not show him | - |
+| Narseh's text | documented | Back 1978, pp. 490-491 | our letters not yet compared with this edition |
+
+### Relief VI
+| Claim | Grade | Source opened | What speaks against it |
+|---|---|---|---|
+| The king is Shapur II | the common opinion, not certain | Livius; Iranica; Callieri 2020, p. 91; report I, pp. 79-86 | both boards on the site: Bahram II; Sarre: Khosrow II; Herzfeld: Shapur I. No inscription |
+| In 270 nothing is carved here | inferred, true for all of these but Shapur I | the same | the bare rock's form is a guess |
+| A victory over rebels | interpretation | Livius, both boards | Sarre: a beaten people of the East |
+| 11 m broad, 4.40 to 4.60 m high | documented at second hand, height checked by us | encyclopaedia's table; `h28-rel6-drawing` | 11 x 4.20 (`h28-coste-50`); 10.5 x 5 (board) |
+| Never finished | documented | report I, p. 85; Callieri 2020, p. 90 | Herrmann (in Iranica): perhaps meant as the ground for painted plaster |
+| The king's right hand holds a lance | documented; the hand itself cannot be seen | report I, p. 79; drawing in Hasani 2014 | board: a flag; Sarre: lance or axe |
+| The last men carry a book and a bundle of twigs | guess of the excavator | report I, pp. 83-84 | `h28-rel6-d31`: a funnel shape and a thick post |
+| Even thighs, narrow face, thin banner pole, trunk in zigzags | **WRONG** | `h28-rel6-d27`, `-d31` | thighs unlike, face long and broad, pole a thick round post, the trunk's end lies level to the left |
+
+### Fortress and altars
+| Claim | Grade | Source opened | What speaks against it |
+|---|---|---|---|
+| Entrance, stairs, reservoirs | not known; a way up on the town's side is named | the site's manager, 29 Sept 2025 | no dig or field survey has been made: that is why no plan of them exists |
+| Two fire altars stood in the town | documented, 1816 | Buckingham, pp. 331-342 | nobody saw them since; not in the scene |

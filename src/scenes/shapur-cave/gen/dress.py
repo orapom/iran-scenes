@@ -2,12 +2,10 @@
 # g: points relative to the statue (x east, y up from its feet, z south). All by rule and noise; nothing is taken from a picture.
 import numpy as np
 from noise import _h, fbm, ridge, vnoise, worley, smooth
-# smoothed panels on the west wall: z from, z to, y from, y to, depth (m), measured in mouth-2016-a (camera solved)
-PANELS = [(12.2, 16.6, 1.9, 5.05, .55), (6.95, 11.9, 1.2, 5.45, .24), (1.2, 6.85, 1.0, 4.75, .34), (-6.5, -1.2, .6, 3.3, .3)]
+# smoothed panels on the west wall: z from, z to, y from, y to, depth (m), measured in mouth-2016-a (camera solved). They touch: no rib of rock stands between them
+PANELS = [(11.9, 16.6, 1.9, 5.05, .55), (6.85, 11.9, 1.2, 5.45, .24), (1.2, 6.85, 1.0, 4.75, .34), (-6.5, -1.2, .6, 3.3, .3)]
 def _box(g, p, e): return smooth(p[0] - e, p[0] + e, g[..., 2]) * (1 - smooth(p[1] - e, p[1] + e, g[..., 2])) * smooth(p[2] - e, p[2] + e, g[..., 1]) * (1 - smooth(p[3] - .06, p[3] + .06, g[..., 1])) * (g[..., 0] < -8)
-FRAMES = [(5.2, 6.9, 2.2, 4.75), (-4.15, -2.45, .9, 3.2), (-5.95, -4.05, 1.35, 3.05)]      # where panels.js sets its panels: quite flat
-def panels_mask(g): return np.maximum(np.clip(sum(_box(g, p, .3) for p in PANELS), 0, 1) * .9, np.clip(sum(_box(g, p, .12) for p in FRAMES), 0, 1))
-def panel_depth(g): return -sum(_box(g, p, .12) * p[4] for p in PANELS)
+def panel_depth(g): return -sum(_box(g, p, .05) * (p[4] if i else np.interp(g[..., 2], [11.9, 15.5], [.24, p[4]])) * smooth(p[2] - .2, p[3], g[..., 1]) ** .7 for i, p in enumerate(PANELS))      # deep under their upper edge, running out below; the first runs out into the second
 def alcove(g):      # the arched hollow high on the west wall, a sharp brow over it
     e = np.hypot((g[..., 2] - 2.3) / 2.7, np.maximum(0, g[..., 1] - 5.2) / 2.2); return .95 * (1 - smooth(.86, 1., e)) * smooth(3.2, 5.4, g[..., 1]) * (g[..., 0] < -7)
 def bed(g): return g[..., 1] * .93 + g[..., 0] * .24 - g[..., 2] * .20    # height across the beds, dipping as in mouth-looking-in

@@ -12,6 +12,8 @@ Never changed later (new ones may be added under a new name). Each spot is an ad
 | shell | from the east, st-hk8 | 13.77,-1.13,-23.37,1.065,0.022,37.5 | both, day | st-hk8, st-hk9 |
 | shell | west wall close | -8.0,-1.0,-22,1.45,0.06,55 | today, day | mouth-2016-a |
 | shell | up into the vault | 2.5,-2.7,-27,-0.25,0.62,60 | both, day | st-hk8, statue-pan40 |
+| shell | the east side from beside the ring (from 28 Dec 2026) | 4.5,-2.6,-33,-1.9,0.12,60 | today, day | st-hk9, statue-pan40 |
+| shell | the edge over the dark passage (from 28 Dec 2026) | -3,-2.6,-35,0.2,0.25,60 | both, day | st-hk9, statue-pan40 |
 | terraces | from beside the statue, south-east | 6.2,-2.6,-29.3,2.75,-0.02,65 | today, day and night | pano-360 |
 | terraces | the west flight | -6.3,-2.5,-25,1.845,-0.12,60 | today, day | mouth-2016-a |
 | statue-in-place | before the ring | 1.44,-0.94,-22.6,0.08,0.03,58 | both, day; today, night | st-hadi6, st-hadi7, cave-2011 |

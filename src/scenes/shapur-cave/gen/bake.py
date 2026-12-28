@@ -1,4 +1,4 @@
-# Daylight and lamplight inside the cave, computed once: Blender -b -P bake.py -- <work dir> today|complete [look <out.png> <cam>]
+# Daylight and lamplight inside the cave, computed once: Blender -b -P bake.py -- <work dir> today|complete [front,hall: only these | look <out.png> <cam>]
 # Cycles bakes into the points of every mesh: `day` = open sky plus one or more bounces of sunlight from the land and the terraces outside,
 # `lamp` = the floodlights at the statue's feet (pano-360, night-startrail). Then a grid of little six-sided probes for all that stands inside.
 import bpy, sys, os, math, json, numpy as np
@@ -72,7 +72,7 @@ def bake(o, day, spp):
         bpy.ops.object.bake(type='DIFFUSE', pass_filter={'DIRECT', 'INDIRECT'} if lamp_direct else {'INDIRECT'}, use_clear=True); q = np.zeros(len(me.vertices) * 4, np.float32); me.color_attributes[nm].data.foreach_get('color', q); r = r + q.reshape(-1, 4)[:, :3]
     me.color_attributes.remove(me.color_attributes[nm]); return r
 import time
-names = ['front', 'hall', 'floor-' + era, 'probes'] if era == 'today' else ['floor-' + era, 'probes']
+names = a[2].split(',') if len(a) > 2 else ['front', 'hall', 'floor-' + era, 'probes'] if era == 'today' else ['floor-' + era, 'probes']
 for k in names:
     o = pr if k == 'probes' else O[k]; t = time.time(); d = bake(o, True, 72 if k != 'probes' else 160); l = bake(o, False, 64); out[k + '.day'] = d; out[k + '.lamp'] = l; print('BAKED', k, len(d), d.mean(0), d.max(), l.max(), round(time.time() - t), 's', flush=True)
 np.savez(f'{W}/bake-{era}.npz', PX=PX, PY=PY, PZ=PZ, **{k.replace('floor-' + era, 'floor'): v for k, v in out.items()})

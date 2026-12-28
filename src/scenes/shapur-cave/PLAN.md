@@ -14,10 +14,10 @@ group's own matrix), so the group can be set, turned by 20 degrees, into Bishapu
 | Stair, 230 steps with pipe rails; landings | stair.js | OSM line; foot y -34.5 at (28.6, 48.2), head y -2.5 at (15.6, 9.4) | today |
 | From the stair's head to the terrace, 8 m of ground and 17 low steps | stair.js | (15.6, 9.4) to (13.2, 1.7): no source draws it, assumed | today |
 | Outer retaining wall, flag mast, cabin, floodlights | mouth.js | wall 6.4 m outside the mouth's line; mast (15.4, -0.6); cabin (-8, -1.6) | today |
-| Mouth and front vault, passage | shell.js (gen/shell.py, dress.py) | mouth x -10.6..27.6, top y 11.5, line z = -5 - 0.16 (x - 9); passage ends z -58 | both |
+| Mouth and front vault, passage | shell.js (gen/survey/, gen/skin.py, dress.py) | mouth x -10.6..27.6, top y 11.5, line z = -5 - 0.16 (x - 9); passage ends z -58 | both |
 | Terraces 1-4, rubble walls, steps 10 / 8 / 7, then 12 | floor.js, terraces.js | y 0, -1.25, -2.65, -4.25; rims z -3.1, -12, -22.2, -44.4 | today |
 | Older sloping floor | floor.js | even slope, y -0.4 to -5.3 at the statue: assumed | complete |
-| Rock bed of the statue; cut stump on the vault | statue-bed.js; pedestal.js | outcrop x -1.6..3, z -35..-27.4 with a sunk floor at y -3.9; stump over the crown, y 3.9-4.9 | both |
+| Rock bed of the statue; the vault's rock down to the crown | statue-bed.js; pedestal.js | outcrop x -1.6..3, z -35..-27.4 with a sunk floor at y -3.9; rock over the crown, y 3.2-4.9 | both |
 | Statue, feet, fragments, plinths | statue.js, fragments.js | (0, -3.9, -32) | as named |
 | Posts and chain | ring.js | 25 posts read from cave-pan-gh | today |
 | Smoothed west wall; framed panels, crown | gen/dress.py; panels.js | x -13.7; first panel z -26 | smoothing both, panels today |
