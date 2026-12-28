@@ -29,6 +29,7 @@ export const dim = (st, s, len) => st.lit * (st.deep ? 0.15 + 1.45 * Math.exp(-M
 export function vaultLane(B, lane, roof, { r = rng(5), wires = true } = {}) {
   const st = STYLE[roof], q = lane.path, hw = lane.w / 2, { n, p } = bays(lane), web = B.of(st.web), W = B.of(st.wall), col = st.col, L = q.len;
   const P = (s, t, y) => { const a = q.at(Math.min(L, Math.max(0, s)), t); return [a[0], y, a[1]]; }, lampAt = (y) => 0.34 + 0.07 * y;
+  const aged = (i) => { if (!/Old|Hz/.test(roof)) return col; const a = Math.sin(i * 12.9 + 4.1) * 43758.5, h = a - Math.floor(a), b = h * 7.3 % 1, m = 0.8 + 0.3 * h; return [col[0] * m, col[1] * m * (0.96 + 0.04 * b), col[2] * m * (0.88 + 0.12 * b)]; };   // each bay mended, whitewashed and sooted at another time
   const wob = (s, k) => Math.sin(s * 1.7 + k * 2.1) * 0.025;   // nothing is quite straight
   for (let i = 0; i < n; i++) {   // webs, each half apart so that the crown keeps its edge
     const s0 = i * p, sm = s0 + p / 2, bulge = 0.3;
@@ -37,7 +38,7 @@ export function vaultLane(B, lane, roof, { r = rng(5), wires = true } = {}) {
         const x = XS[Math.round(u * NX)], s = s0 + v * p, y = st.spring + st.rise * soft(x, v, st.k) + (bulge * Math.sin(v * Math.PI) * (1 - x * x * 0.7)) + wob(s, side * x) + up, t = side * (hw * x + (up ? 0.22 * x : 0));
         return { p: P(s, t, y), uv: [x * hw * 1.4 + (side > 0 ? 9 : 0), s], sky: up ? 1 : st.dark * dim(st, s, L) * (0.5 + 0.34 * Math.sqrt(Math.sin(v * Math.PI)) + 0.3 * Math.exp(-(((s - sm) / 0.8) ** 2) - (x * 2.2) ** 2)) * (1 - 0.18 * x * x), lamp: up ? 0 : lampAt(y) * 0.8, o: [s - sm, x * hw * 1.02] };
       };
-      web.sheet(NX, 8, f(0), { col, flip: side < 0 });
+      web.sheet(NX, 8, f(0), { col: aged(i), flip: side < 0 });
       web.sheet(NX, 4, f(0.24), { col: [0.9, 0.87, 0.8], flip: side > 0 });
     }
     // the short plastered tube of the light hole
@@ -58,7 +59,7 @@ export function vaultLane(B, lane, roof, { r = rng(5), wires = true } = {}) {
       const k = Math.round(u * NU), x = XS[Math.min(NX, k)], [s, w] = pf[Math.round(v * M)], yi = y(x, true), yo = y(x, false), h = k > NX ? DOWN[k - NX - 1] : 1, bump = k > NX ? 0.012 * Math.sin(k * 5 + i * 3 + side) : 0;
       const Y = (yi + (yo - yi) * w) * h, t = side * (hj + bump + (hw + 0.02 - hj) * w) * x, run = k > NX ? 3 + (1 - h) * st.spring : x * 3;
       return { p: P(s, t, Y), uv: [run + a * 1.7, s + w * 0.3], sky: sk * (w > 0.99 ? 0.6 : 0.74 + 0.4 * w) * (0.72 + 0.28 * h), lamp: (0.3 + 0.32 * h * x + 0.32 * (1 - x)) * (1 - 0.18 * w) };
-    }, { col, flip: side > 0 });
+    }, { col: aged(i), flip: side > 0 });
   }
   // the loose wires along the piers and under the crown, a bulb now and then (every photo)
   if (wires) {

@@ -2,6 +2,12 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-28: forty-ninth pass, people and vaults about 1927
+- **Changed (1920s):** the white face veil falls in folds round the body and is off-white, the round felt cap is lower and fits the head (shared `fars.js`); each bay of the old vaults has its own age of whitewash and soot (ours, not from a photo).
+- **Sources:** none new, not searched; after `naser-divan-fighters` and the plates named in NOTES.md.
+- **Reviewed by:** the builder only; the independent review follows.
+- **Left:** two visitors in the court wear the same blue; a thin line of light in a corner of the old shrine's room; the read bands of tomb and hall.
+
 ## 2026-12-28: forty-eighth pass, the maleki shop of 2009, the lane's roof, people in the prayer hall
 - **Rebuilt (today):** the Kazerun maleki shop after eight photos of 2009: grey plaster, a case of six boxes stuffed with pairs, planks on blue-green brackets with paper tags, black scissors and coils of cord on nails, dark bench with soles, leather, whetstone and pestle, a low plank with shoes still on the wedge, a shoe in the maker's hands. A shoe of its own: low, ribbed, blunt toe, red-brown leather sole.
 - **Shah Hamzeh lane (today):** the ceiling is of round peeled poles, no longer flat boards; a low gable on timber trusses lies over it (film of 2017); the plaster lost its pink tint.
