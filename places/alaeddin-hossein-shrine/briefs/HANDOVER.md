@@ -1,3 +1,18 @@
+# In pass 29, handover of 29 Dec 2026, 02:58 (the builder; the pass goes on)
+**Live since 01:18:** 6f73e03a west wing's broad bay, suras 114 and 109; 01539fe9 west long wall, first band piece (basmala, 109); 6c7d55aa the bays under it, navy brickwork; phones' sheets cooked for all of it (4dd8b881). The working tree equals the live page but for the unread drawings (south-112, -113, name-rahim, west-rahim: pub.sh leaves them out).
+**The method that made texts fast (use it for every other piece):** lay each photo flat, align, take back its OWN blur (Richardson-Lucy) BEFORE adding them up, then trace (`west-band-trace.py`), mends by hand in notes and redraw files, one reader without photo, one with the photo beside. Scripts: `.work/p29/lw/` (mos.py matches, ink.py, prep.py, go.sh, exp.py with `redraw`, rd2.py for the reader, zz.py enlarges a place, wall.py lays a whole wall flat with a metre grid). About 40 minutes a piece.
+**Next, item 16 and 19 together, west long wall going south to north:**
+1. The entrance's jambs (W2): a broad panel of flowers with written medallions instead of our strip of hexagons; its green band 59:23-24 and plate (`../dig/hunt/p-long-walls/FINDINGS.md`: 52451529059, 52451256711, 52451706765, 52450738252). See `.work/p29/lw/wall.jpg`, left edge.
+2. North of W2: door bay too (A for the door, order after it not looked at); ours has windows in threes there and the north hall's inside shows them: look at both sides. Then W2 to W3: suras 91 and 99 in one piece.
+3. South of the joint: band 9:72-73 (52451768688 beginning, 52450763537 end; the middle may be on no photo: then plain there), 9:71 from the corner to W1; tile of the older make (violet blue, pale ends, yellow belt).
+4. East wall: sura 95 (39408438431, sharpest of all), 24:35, 91, 99, 109; then star tile of two kinds, upright lattice (NOTES P29-63).
+5. Narrow bay of the west wing, 112 (read in part): only with a nearer photo.
+**Then plan items** 2, 21, 22, 10, and the small ready ones of the handover below.
+**Traps:** `drop` and `dot` in the notes work on small loose pieces only, redraw lines go in the redraw file; file names b1/B1 are the same on this disk; `stage.sh` must not leave out a drawing that is wired in (cook failed); cook takes 2 minutes, not 25: do it after each step that changes a sheet; the guard refuses at random for "readings from the card" (shared encoder; PROGRESS.md 02:28, reported as SHARED).
+**Left running:** two small local servers of tonight on ports 8236 and 8237 (stopping one was refused by the permission rules); harmless, end them when allowed.
+**Not done tonight:** treasury pictures; frame time apart; the whole score of all parts.
+
+---
 # In pass 29, handover of 29 Dec 2026, 01:15 (the builder; the pass goes on)
 **Live tonight:** 89321902 side faces, twelve shields, upper vaults; fd2142c6 finial, flag with its whole line, drum's 28 panels; 9979e0ec ready-made sheets for phones; 3fcaaed9 picture wall beside the clock tower; after it the hidden-mesh lists. The working tree equals the live page but for the unread drawings (pub.sh leaves them out).
 **Done of TASK.md, "Order tonight":** 1 (about-reader), 2 (cooked), 3 only its first half (a judge of the west face), 4 (finial and flag), 5 (tower's stone, source rows, tomb's arms: measured again and LEFT at 4.0, NOTES P29-39; setts: LEFT, P29-43 and 44).

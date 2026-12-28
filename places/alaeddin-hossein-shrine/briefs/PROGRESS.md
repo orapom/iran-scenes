@@ -845,3 +845,5 @@ SHARED: tools/guard: the three one-pixel readings of src/fit/astc.js speed() (it
 02:29 SHARED: tools/guard/page.js counts getBufferSubData in apart() of src/fit/astc.js:171 as a reading, though it is asked only after the fence has signalled (nobody waits): one for each sheet whose twin happens to be compared during the walk. Same code measured with measure(): new 1, 0, 3, 3, 10, live (6f73e03a) 3, 1, 0, 1; in the guard 7 and 9, publish refused twice. Suggestion: leave out a getBufferSubData that follows a signalled fence, or count time instead. Published with WHY.
 02:34 P29 LIVE 01539fe9: west long wall, first band piece (basmala, 109). Next: the piece south of it (9:72-73), then cook once
 02:38 P29 LIVE: phones' sheets cooked again (2 min: ship.sh cook; mark published as shared change). Next: the bays under the new band, after .work/p29/lw/wall.jpg (the wall laid flat, 90 px a metre)
+02:52 P29 LIVE 6c7d55aa: west long wall's bays beside the middle entrance, navy brickwork; judge accuracy 2.5 -> 6. Now cooking
+02:58 P29 handover written (HANDOVER.md, first section): next the west long wall's middle entrance and the bays north of it; the pass is not closed
