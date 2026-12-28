@@ -117,7 +117,7 @@ It holds (see [places/README.md](../places/README.md) for the standard):
 | `SOURCES.md` | One row per reference image, written when the image is saved; "Other sources" for plans, elevation data, papers, reconstructions |
 | `LIBRARY.md` | The books, papers, reports, plans and films, one row each: a link, or a file in `refs/library/` when hard to get (chapter 3.2) |
 | `NOTES.md` | Measured facts and proportions, each with its source; inscriptions with their confirmed text |
-| `CHANGELOG.md` | One entry per round of work, newest first: date, what changed, reviewed by, what is left; in the same commit as the code |
+| `CHANGELOG.md` | One entry per round of work, newest first: exactly why, what changed (before → after), what was tried and dropped, sources, checks with figures, what is left; in the same commit as the code. Shared work: `docs/CHANGELOG.md` |
 | `refs/` | The photos, git-ignored except `refs/README.md` |
 | `reviews/` | `YYYY-MM-DD-<who>[-<what>].md`: Codex and orchestrator reviews |
 | `briefs/` | `YYYY-MM-DD-<what>.md`; a running worker's brief is `briefs/TASK.md`, its log `briefs/PROGRESS.md` |
@@ -788,7 +788,7 @@ Several sessions and workers edit the same clone at once, each on its own scene.
 - [ ] None of the typical rejections left.
 - [ ] More accurate, more detailed and more complete than the last pass.
 - [ ] Something worked better, or failed in a telling way: its craft's page in docs/methods/ changed (METHODS.md, "How this book stays alive").
-- [ ] CHANGELOG entry (what was added, reviewed by, what is still missing) and README sections updated.
+- [ ] CHANGELOG entry (why, before → after, tried and dropped, checks, what is still missing; `node tools/check-changelog.mjs <id>`) and README sections updated.
 - [ ] PROGRESS log with real clock times; last line DONE.
 
 ### Before publishing

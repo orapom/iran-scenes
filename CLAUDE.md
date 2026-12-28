@@ -38,7 +38,7 @@ One repo holds everything; no work folders outside it. Every place, built or bei
   address, author, date tested, what it gave), not kept. Only what is hard to get (fetched by the owner, closed, paid, only in the web archive or a channel, or one that has failed
   before) is kept as a file in the main clone's `places/<id>/refs/`, named in `refs/keep.txt`, and goes to the owner's private backup. How: docs/METHODS.md.
 - `NOTES.md`: measured facts and proportions, each with its source.
-- `CHANGELOG.md`: one entry per round of work, newest first: date, what changed, who reviewed it, what is left.
+- `CHANGELOG.md`: one entry per round of work, newest first: why, what changed, what was tried, sources, checks, what is left ("The change log says why", below).
   Add the entry in the same commit as the code change.
 - `reviews/` (Codex and orchestrator reviews, dated) and `briefs/` (the task briefs and build logs, dated).
 Copy `places/_template/`. `tools/check-places.mjs` checks this. See CONTRIBUTING.md for adding or refining a place
@@ -185,6 +185,14 @@ The owner: "make sure sources are always automatically and honestly updated with
 - Honest means: a row says what you saw in the opened picture, not what its title promises; what is inferred is called inferred; an address nobody can name is "unknown: <how it came here>"; a picture not opened is not called seen; what contradicts the scene is written down too.
 - Every scene looks for new sources by itself in each building pass, for the parts it is about to build and its weakest ones; where it searched and found nothing goes into NOTES.md with the date.
 - `tools/check-sources.mjs <id>` checks this; `publish-part.sh` refuses a publish whose new addresses, rows or changelog line are missing. It cannot see whether a row is true: that is yours.
+
+### The change log says why, in detail (owner, 28 Dec 2026, binding on every session)
+The owner: "in the change log of every scene, and of the shared work too, you must say exactly why you do what you do. The change log must have detail."
+- Each scene: `places/<id>/CHANGELOG.md`. Everything shared (libraries, engine, explore mode, map, pages, tools, rules): `docs/CHANGELOG.md`. Same form, `places/_template/CHANGELOG.md`, in the same commit as the change.
+- **Why** is a real reason: what was wrong, missing or asked, where it was seen (the owner's words, a review's finding, a named photo, a measured figure), and why this way and not another. "To make it better" is no reason.
+- **Changed** goes part by part, before → after, with sizes, counts and files; then what was tried and dropped, the sources, how it was checked with figures, and what is left and why.
+- Honest: a reason nobody noted is not made up afterwards; what was not checked is said.
+- `tools/check-changelog.mjs <id|shared>` checks that it is there; `publish-part.sh` refuses a publish without it. Whoever pushes shared work without that script runs `node tools/check-changelog.mjs shared --range origin/main..HEAD` first.
 
 ### The About page is an exact text that can be checked (owner, 28 Dec 2026, binding on every session)
 The owner: "every part, everything you pointed to, must be both very honest and very complete: what we built, what we guessed ... every claim must have a reference, something that when clicked goes to

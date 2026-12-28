@@ -1,0 +1,99 @@
+# Changelog of the shared work
+
+Everything that is not one scene's own: libraries (`src/lib/`), engine, explore mode, site map, loading, the pages, tools, rules. One entry per change, newest first, in the same commit.
+Form: `places/_template/CHANGELOG.md`, with a line **Touches** (which scenes or pages). Rule: CLAUDE.md, "The change log says why, in detail". Check: `node tools/check-changelog.mjs shared --range origin/main..HEAD`.
+The log begins on 28 Dec 2026. The entries before that day's 13:00 were written afterwards from the workers' own notes and the commits; where a reason or a figure was not noted, it is not given. Older shared work: `git log -- src/lib src/pages src/explore.js src/engine.js tools`.
+
+## 2026-12-28 14:34: change logs that say why, in detail
+- **Why:** the owner, 28 Dec: "in the change log of every scene, and of the shared work too, you must say exactly why you do what you do; it must have detail". Until now the form asked only for what changed, the sources, the reviewer and what was left; and shared work had no log at all, only commit titles, so nobody could look up why, for example, a phone has no blur behind its buttons.
+- **Changed:** the form `places/_template/CHANGELOG.md` asks for Why, before → after, what was tried and dropped, checks with figures, and what is left with its reason. This file is new. New check `tools/check-changelog.mjs`: a change without an entry, an entry without Why, Changed, Checked or Left, and a Why of a few empty words are faults. `publish-part.sh` stops a publish on them. The rule stands in CLAUDE.md and docs/GUIDE.md.
+- **Tried and dropped:** filling in the reasons of all older scene entries: dropped, since a reason nobody noted would have to be made up.
+- **Touches:** every scene, from its next publish on.
+- **Checked:** the check on this commit, on commits with and without an entry, and on an empty reason. It cannot see whether a reason is true.
+- **Left:** a push made without `publish-part.sh` is not stopped by a machine; the rule asks for the check by hand, and the orchestrator looks at its regular rounds.
+
+## 2026-12-28 13:52: the two About pages are checked at every publish (069a337a)
+- **Why:** the new pages exist twice, in Persian and English, and the map leads into the text; a later change of one language or of a map could leave the other half behind unnoticed. The worker who built them pointed out that their check was not part of publishing.
+- **Changed:** `publish-part.sh` runs `tools/check-about-page.mjs <id>` (0.2 s) and stops on a page that is not whole in both languages or has a link or map area that leads nowhere.
+- **Touches:** the publishing of every scene.
+- **Checked:** all 44 scenes pass today. The refusal itself was not tried on a broken page.
+- **Left:** nothing known.
+
+## 2026-12-28 13:47: About pages in one language at a time, with the map as contents (593c4908)
+- **Why:** the owner, 28 Dec: English and Persian "separated and not inside one page"; the page "more beautiful"; a button from a reference back "to where we were in the text", gone once scrolled away; the scene's full map as table of contents, clickable and following the reading.
+- **Changed:** `/<id>/about/` is Persian, `/<id>/about/en/` English, with a selector that keeps the place. A round button appears beside a reference after a click and returns to that very number. The marks of certainty are small signs explained once at the top (before: a label after nearly every sentence); the numbers back to the text are folded up (before: 207 of them per language under Persepolis' first reference). The map stands beside the text, on phones in a sheet; it goes to the part being read, its floor and state, and back to the whole. The map library gains `embed`; without it nothing changes.
+- **Touches:** the About pages of all 44 scenes; `src/lib/sitemap/`.
+- **Checked:** real clicks on five scenes in both languages; the maps of three scene pages by day and night; `check-about-page.mjs` on all; once more on the live site by the orchestrator (button, map following). Two independent looks: beauty 8 and 8, reading 7.5 and 7.5, map 5.5 and 6, phone 7 and 7. The mends after the second look have not been scored; no real phone.
+- **Left:** crowded names on the whole maps, long citations that break over two lines, Persepolis' gate as a roofed block in "today", Bishapur's dark night picture; 37 scenes still have their short text and no opening picture, because each needs its own cited text first.
+
+## 2026-12-28 12:25: clearer words on the About pages, no frame on a target (474c8b5d)
+- **Why:** the owner found «قیاس» not to mean "measured by us" (it stood for "inferred" beside «سنجش ما», and neither word was clear), and the green box with a red outline round a chosen reference ugly.
+- **Changed:** «سنجش ما» → «اندازه‌گیری ما», «قیاس» → «نتیجه‌گیری» in the marks; the framed box → a tint that fades in 2.4 s (a steady faint tint where motion is not wanted).
+- **Touches:** all About pages.
+- **Checked:** Persepolis' page in the browser: no outline, the tint gone after the time.
+- **Left:** «قیاس» in the running text of the Kazerun bazaar, for its own session.
+
+## 2026-12-28 07:22: which drawn sheets should come ready made (0d67faf2)
+- **Why:** on phones the drawing of the textures is a large part of the wait before a scene, but ready-made files must be downloaded; the owner asked for one criterion instead of trying every texture of every scene both ways.
+- **Changed:** one rule by the drawing time of a sheet (50 ms) and the size of all ready-made files of a scene (30 MB), two tools that measure them, first weights of six scenes; `docs/PERFORMANCE.md`.
+- **Tried and dropped:** a first way of timing the sheets was wrong for a third of them; now the drawing itself is timed (sum 4.6 s against the shrine's own 4.5 s, 23 of 181 sheets decided otherwise).
+- **Touches:** no picture; scenes that choose to use the rule.
+- **Checked:** two reviews; a third found single sheets still timed wrong, and the docs say so.
+- **Left:** not checked on a real phone, so the rule is not the default.
+
+## 2026-12-28 07:09 and 06:52: the publish lock knows its process; text alone is not weighed (03d042ed, bf8f113f)
+- **Why:** a lock left behind by an ended publish made another session wait its whole ten minutes and then go on without a lock, which could have let two publishes run at once. A change of the About text alone was measured like a change of the scene, a minute or more with two generated files in the commit, and the check of the text could not read the scene's map because a folder was taken away too early.
+- **Changed:** the lock holds its process number; one whose process is gone is taken over; who waits 15 minutes in vain stops. A publish that changes only `places/` or `docs/` skips the weighing.
+- **Touches:** publishing of every scene.
+- **Checked:** four cases with a lock of its own: free, dead owner, living owner, old lock without a number.
+- **Left:** nothing known.
+
+## 2026-12-28 06:36: a guard against heavy scenes at every publish (5fd8131e)
+- **Why:** the owner wants new and changed scenes to be light from the start, so that they need not be made light again each time. `docs/PERFORMANCE.md` only advised; nothing stopped a scene that had grown heavy.
+- **Changed:** `tools/guard.mjs` weighs a scene before it goes live; over a limit and heavier than the scene's own best is refused, with the file that did it; `WHY="..."` lets it pass and is kept in `places/<id>/weight.csv`. `tools/new-scene.mjs` starts a scene that is light from its first line.
+- **Touches:** publishing of every scene.
+- **Checked:** ten findings of a review mended; 20 made-up cases decided right; a whole trial publish of Masuleh.
+- **Left:** first figures only for the scenes being built, because the measuring had to wait for a free browser; the others get theirs at their next publish.
+
+## 2026-12-28 06:10: zoom and speed in the air go by the distance (2770b07f)
+- **Why:** the owner looks at large scenes from high above and then goes in; with one speed for all heights that took very long.
+- **Changed:** in the air, zoom and movement grow with the distance to what one looks at: from the ceiling to 5 m above the ground in 1.6 to 3.6 s of wheel, or a few pinches.
+- **Tried and dropped:** nothing noted. Two faults were found on the way and mended: a pinch taken for the movement stick, and a zoom that went under the ground over Persepolis' mountain.
+- **Touches:** explore mode in every scene.
+- **Checked:** Bishapur, Persepolis, Alaeddin and Sabalan on the computer and an emulated phone, never under the ground; Persepolis on the live site 2.1 s down, 2.4 s back.
+- **Left:** not tried on a real phone.
+
+## 2026-12-28 02:40: a loading number that is true (c2adb13f)
+- **Why:** the owner: the bar had almost reached its end while the number still said 50 %. A longer loading is fine if the scene is smoother afterwards, but the number should be real.
+- **Changed:** bar and number come from one source; the number is the share of the time, learnt from measured openings and the device's own.
+- **Touches:** the opening of every scene.
+- **Checked:** openings of all scenes measured in the browser: the number is off by 8 to 10 points on average, by 47 at most.
+- **Left:** the aim (7 points on average, 15 at most) is not reached, so the remaining seconds are not shown (`?seconds=1` shows them). A trial that builds more behind the loading page (opening 62 % longer, longest stop 61 % shorter in Kazerun) waits for a real phone.
+
+## 2026-12-28 02:26: shapes of near people made beside the page (17b9d148)
+- **Why:** among people a phone stopped again and again for 200 to 540 ms, because the page itself worked out the shape of each person who came near.
+- **Changed:** a worker does it, and the clouds' billows come in small steps; the shapes are the same, number for number.
+- **Touches:** every scene with people or clouds.
+- **Checked:** emulated phone: stops over 150 ms from 30-45 to 0-8 at Imam Ali's shrine, from 43 to 5 at Imam Reza's.
+- **Left:** not measured on a real phone.
+
+## 2026-12-28 01:51: no veil while exploring (2933ac5e)
+- **Why:** the owner: the screen "this part is being prepared" came up in the middle of a walk and left one waiting; "can we not have it?"
+- **Changed:** a jump starts at once and nothing covers the picture; one flies, looks and steers while the place is fetched, and comes down when it is whole; a small sign at the edge; places likely to be chosen on the map are fetched early.
+- **Touches:** explore mode in every scene.
+- **Checked:** live, Alaeddin and Bishapur: from tap to movement 0.01 to 0.36 s; jumps to the same places in five scenes; an independent judge: far better.
+- **Left:** Persepolis is whole up to 4 s later than before at equal load; stops of 0.2 to 1 s remain; not measured on a real phone.
+
+## 2026-12-28 01:47: sources kept up by themselves (934b7962)
+- **Why:** the owner: "make sure sources are always automatically and honestly updated without me asking". Bishapur, Persepolis and Bagh-e Nazar had listed no new source since 24 and 25 Dec.
+- **Changed:** a rule, a `Sources` line in every entry, `tools/check-sources.mjs`, and a stop in `publish-part.sh` when an address used is in no list.
+- **Touches:** every scene.
+- **Checked:** on the last six publishes of five scenes; a gap was refused, a whole entry passed.
+- **Left:** a machine cannot see whether a row is true; the orchestrator opens a few by hand.
+
+## 2026-12-28 01:36, 01:06 and 00:31: phones, three causes of waiting (ad8ace24, f8877c48, 62b38b7f)
+- **Why:** three things that made a phone slow or wait: the blur behind the buttons had to be worked out again for every picture; lamps that give no light at that hour made every shader larger; and changing between today and complete stopped the page for 7 to 9 s.
+- **Changed:** on phones the buttons stand on a slightly more solid ground without blur (the owner said yes; computers keep it); lamps that give no light are left out in 29 scenes; the change of state no longer stops the page; the map needs 11 shaders instead of 17.
+- **Touches:** all scenes on phones; 29 scenes for the lamps; scenes with two states.
+- **Checked:** blur: Bishapur's gate 30.5 → 41.8 pictures a second, and lamps: first picture 3 s sooner at Imam Ali's shrine, both on the real phone; each of the 29 scenes looked at through a whole day; change of state on an emulated phone: Bishapur 23.0 → 16.5 s, Persepolis 11.5 → 5.8 s.
+- **Left:** the change of state on a real phone.
