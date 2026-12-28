@@ -8,8 +8,8 @@ export const urlsIn = (s) => [...new Set((String(s).match(/https?:\/\/[^\s<>|`"]
 
 export const GRADES = {
   doc: { fa: 'مدرک', en: 'documented', mean: { fa: 'در نوشته، نقشه یا کتیبه‌ای که خود آن را دیده‌ایم آمده است.', en: 'Stated by a text, plan or inscription that we have opened ourselves.' } },
-  photo: { fa: 'سنجش ما', en: 'measured by us', mean: { fa: 'خودمان از روی عکس، فیلم، عکس ماهواره‌ای یا نقشه دیده، خوانده یا اندازه گرفته‌ایم.', en: 'Seen, read or measured by us on photos, films, satellite pictures or maps.' } },
-  inferred: { fa: 'قیاس', en: 'inferred', mean: { fa: 'دیده نشده؛ از چیزی همانند یا از کنار هم گذاشتن مدرک‌ها نتیجه گرفته‌ایم.', en: 'Not seen: concluded from something comparable, or by putting evidence together.' } },
+  photo: { fa: 'اندازه‌گیری ما', en: 'measured by us', mean: { fa: 'خودمان از روی عکس، فیلم، عکس ماهواره‌ای یا نقشه دیده، خوانده یا اندازه گرفته‌ایم.', en: 'Seen, read or measured by us on photos, films, satellite pictures or maps.' } },
+  inferred: { fa: 'نتیجه‌گیری', en: 'inferred', mean: { fa: 'دیده نشده؛ از چیزی همانند یا از کنار هم گذاشتن مدرک‌ها نتیجه گرفته‌ایم.', en: 'Not seen: concluded from something comparable, or by putting evidence together.' } },
   guess: { fa: 'حدس', en: 'guess', mean: { fa: 'هیچ مدرکی نداریم؛ برای خالی نماندن جای آن چیزی ساده گذاشته‌ایم.', en: 'No evidence: something plain put there so that the place is not empty.' } },
 };
 export const KINDS = {
