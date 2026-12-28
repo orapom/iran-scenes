@@ -550,5 +550,26 @@ Addresses in SOURCES.md, "Search of 28 Dec 2026". Grade: documented / measured b
 | The ridge's top stands 8.2 degrees up at bearing 228, 7.7 km off | measured (searcher) | Copernicus DEM 30 m, tile N29 E051 | SRTM gives 8.1: agrees |
 | The eye of the 1891 print was 2.4 m above the ground | measured by us (round 17) | KITLV 81838: hooves, a palm's foot and the wall's foot under the horizon | on what the photographer stood is not known |
 | Related houses in Bushehr: long rooms 8.2 x 3.6 and 8.5 x 4.4 m lie along the front, storeys 4.2-4.3 m | measured from a plan scaled by the plot area (searcher) | Buildings 2018, Tabib and Nozari houses | another town; our upper great room runs in depth: a guess to test |
+| 1820, inside of the larger house at the far end of the governor's garden: an open room in the middle, a passage on its right and left, beyond each neat rooms of about 24 x 16 ft (7.3 x 4.9 m), pointed painted-glass windows, recesses in the walls, an arched roof | documented for that house (passage read by the session); that it is this garden: very likely; that it is the building of the 1891 print: open | Lumsden, A Journey from Merut in India to London (1822), p. 81, 4 May 1820 | the garden is not named; an earthquake struck the district in June 1824. Bears out our middle hall with two passages and side rooms (a guess until now); our side rooms are 2.6-2.9 m wide, not 4.9, and upstairs our ceilings are flat poles, not vaults |
+| 1820: the room over the garden's gateway had painted-glass windows on both faces | documented for the same garden (read by the session) | Lumsden, p. 81: "north and south"; that this means street and garden is our reading | - |
+| Vaulted roofs are the rule in the district, for want of timber | documented (read by the session) | Lumsden, p. 81 | the Owlia house has wood and matting |
+| May 1884: the walk runs from the gate between orange trees, past a raised stone platform, to a "very substantial" summer house | documented for a garden of Kazerun, likely this one (searcher) | Pyne, 1884: SOURCES.md | garden not named |
+| 1836: a separate kiosk in the garden nearly in ruins; the walk raised, of pebbles in mortar | documented, very likely this garden (searcher) | Ainsworth: SOURCES.md | the 1891 print shows an earth path before the house |
+| The deep pool was made by the governor who built the cistern, 1892-93 | disputed (searcher) | Mazlumzadeh, 1381 SH | Behruzi (1354 SH) calls it ancient, cause unknown. In our state of 1891 it is therefore a guess |
+| The cistern lay to the right of the old wooden gate, with rooms for pilgrims' families on top | documented (searcher) | Mazlumzadeh 1381 SH; the governor's memoir p. 172, as cited elsewhere | no picture; the poem slab's place is unknown |
 
-**Sought in vain, 28 Dec 2026** (Persian and Western web, archives, journals, map collections): a picture, plan or description of the old mansion's rooms, sides or back; the cistern and its poem slab; an old town map; an endowment deed; a sharper copy of the later photo; an old aerial picture of the garden; the library building and tree counts of today. So the old mansion's inside, sides and back stay **guesses**.
+**Sought in vain, 28 Dec 2026** (Persian and Western web, archives, journals, map collections): a picture or plan of the old mansion's rooms, sides or back (a description of 1820 was found, above); the cistern and its poem slab; an old town map; an endowment deed; a sharper copy of the later photo; an old aerial picture of the garden; the library building and tree counts of today. So the old mansion's sides and back stay **guesses**, and its inside rests on one description of 1820 and on related houses.
+
+### Parts searched on 28 Dec 2026
+| Part or field | State | Best find | Still missing |
+|---|---|---|---|
+| Persian web | done | other old houses of the town; when the garden became a park | cistern, inside |
+| Scholarly and official | done | measured houses of Bushehr | any plan of the mansion |
+| Old pictures, travellers | done | the avenue print named by hand; 1808, 1811, 1932 | Leiden's Hotz albums (closed to programs) |
+| Visitors' pictures | done | the long building of today, the pool's rim | library building, far corners |
+| Maps, elevation | done | satellite pictures of 2011 and 2016; the ridge confirmed | old aerial picture |
+| Mansion outside | done | KITLV 81840, perhaps this garden | sides, back |
+| Mansion inside | done (archive's full-text search failed: to be repeated) | 1884, 1836 | picture, plan |
+| Entrance house | done | Lumsden 1820, both houses | garden side, sizes |
+| Water, cistern | done | where the cistern lay; the deep pool's date disputed | picture, the poem's slab |
+| Planting; walls, gate, avenue; town and mountains; plaza of today; service buildings and playground; statue pool and today's texts | not started | - | - |

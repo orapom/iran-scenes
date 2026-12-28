@@ -2,6 +2,11 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-28: sources only, nothing built
+- **Found:** a description of 1820 of both garden houses, the mansion's inside included (Lumsden, p. 81); notes on the water and the cistern. Claims with grade and source in NOTES.md, with a table of what was searched and what was not.
+- **Sources:** 23 new rows (three searchers: mansion inside, entrance house, water); the passage of 1820 was read by the session, the rest is the searchers' reading and marked so.
+- **Left:** round 18 (upper windows, wings' plaster, animals' coats) is built but neither checked nor reviewed, so it is not published; round 19: the mansion's inside after the description of 1820.
+
 ## 2026-12-28 (17): the print's own height, loaded animals, old shrubs, ribs to the floor
 Only the state of 1891; today's garden was not touched. From the findings of the pass 16 review.
 - **Animals:** all three dark and as in the print: the left one under its saddle, looking away; the middle one under a heap of blankets, a dark cloth at its haunch, neck level towards the third; the right one a step farther back, head low, under two striped bags. Closer together; the chest narrower and behind the middle one's forefeet. Loads and heads are the library's; places measured again (NOTES.md).
