@@ -5,6 +5,14 @@ One entry per round of work, newest first. Add the entry in the same commit as t
 Commits are on `origin/main`; brief and log files are in `briefs/`, reviews in `reviews/`. Times are local, from the
 build logs.
 
+## 2026-12-28: the account of the scene, every claim with its source (text only, the picture is unchanged)
+- **What:** the About page is written anew in Persian and English: opening, method, the two states, what is disputed, and 21 parts, each with what stands, how it was built, its measures, and what is inferred, guessed and missing. Every claim leads to its source with the page and carries a mark: written, seen, inferred or guessed.
+- **Sources:** 124 references, listed at the bottom of the page; 118 rows added to SOURCES.md for the pictures looked at (looked at only, not in the repo). Four addresses did not answer the checker (their servers' certificate or protocol); three of them opened by another way the same day.
+- **Mended while writing:** NOTES.md, the terrace: its greatest extent as built added; the 34 m at the south-western corner marked as measured before the southern edge was redrawn.
+- **Review:** an independent reader (Opus 5.6), ten statements drawn by lot and all 81 numbers: 72 held, 18 weak, 1 wrong; all 19 mended, not read a second time (`reviews/2026-12-28-about.md`). Codex: not asked.
+- **Left, known to be wrong in the picture:** the walled-up room of the clay tablets, the shallow moat and the southern arm of the mountain fort are not as the diggers describe them; our drain falls 1.47 per cent where the report found 10 cm in about 20 m, and the Treasury's own second mouth is missing; the plots on the plain are 60 to 80 m where 50 to 70 was measured.
+  The capitals of the Hundred Columns, the kinds of fruit trees and the texts still plain on the Hadish and Palace H also wait; the page names each under "missing". The southern edge has not been compared with the open map again.
+
 ## 2026-12-28: new sources from the hunt (lists only, the picture is unchanged)
 - **What:** finds of the first four searchers, opened again and checked before they were written down; the last two wait. NOTES.md marks what the builders must change: kinds of fruit trees, the shallow moat, the mountain wall's southern turn, iron on the doors, two greens of the glazed bricks, the drain by the Unfinished Gate, the southern quarter's walls.
 - **Sources:** 26 new rows: papers, a thesis, three old books, news and pictures, each with what was seen in it.

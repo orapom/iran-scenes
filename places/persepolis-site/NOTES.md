@@ -21,6 +21,7 @@ and adds the facts logged in the build logs (`briefs/*progress*`). Grades: **A**
 | Fact | Value | Source |
 |---|---|---|
 | Sides | W ≈ 455 m, N ≈ 300, E ≈ 430, S ≈ 290; central N-S axis 428 m, E-W 300 m | the report (A) |
+| Greatest extent as built | 468.5 m along the terrace (tz −106.5 … 362), 319.6 m across it (tx −23.6 … 296); the sides run in steps, so not to be set side by side with the report's four figures | `OUTLINE` in `src/scenes/persepolis-site/frame.js`, read 28 Dec 2026 |
 | Main part of the west facade | ≈ 375 m straight; the ends and the N and S faces run irregularly | the report (A) |
 | West front outline (terrace frame, outer wall face) | listed point by point in `PLAN.md` "The terrace" (NW tip (9.4, −106.5) … stair niche at tx −7.6 … bastion west of the Apadana at tx −23.6 … SW corner (−10, 345)) | satellite (B) |
 | North, south and east faces | massing lines only; east edge against the mountain at tx ≈ 275-285 | estimate (D) |
@@ -324,7 +325,7 @@ origin is at 1634 m (B).
 | *not in the fit:* wall return north of the stair | (−7.6, −66.5) | 0.2, −1.4 | 1.4 |
 | *not in the fit:* west front's step in the south | (−19.6, 274.5) | −3.4, 4.6 | 5.7 |
 | *not in the fit:* NW tip | (9.4, −106.5) | 8.8, 22.1 | 23.8 |
-| *not in the fit:* SW corner | (−10, 345) | 2.2, −34.4 | 34.4 |
+| *not in the fit:* SW corner as it was before the southern edge was redrawn (24 Dec 2026); not compared again since | (−10, 345) | 2.2, −34.4 | 34.4 |
 
 Signs checked: on the map the Great Stairway is in the north-west of the terrace, the mountain in the east. The last two
 rows compare different things as much as they measure an error: the scene's outline is massing at the NW tip and
