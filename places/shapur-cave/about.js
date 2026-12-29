@@ -2,7 +2,7 @@
 // Every statement has its citation and its mark; the list of references is at the end. Both states are told for themselves.
 export const about = {
   cited: true,
-  text: { date: '2026-12-28', commit: 'c3ccbb3d' },
+  text: { date: '2026-12-29', commit: '4c3c25e8' },
   what: {
     fa: [
       'غار شاپور غاری طبیعی در سنگ آهک آسماری است [@raeisi, ص ۲۸-۳۱] [=doc]، بر فراز درهٔ تنگ چوگان و حدود شش کیلومتری شهر باستانی بیشاپور [@garosi] [=doc]. نزدیک دهانهٔ آن تندیس بزرگ شاپور یکم ایستاده است، شاه ساسانی که از ۲۴۰ تا ۲۷۲ میلادی فرمان راند [@garosi] [=doc].',
@@ -225,9 +225,9 @@ export const about = {
             { what: { fa: 'آغاز تالار، از دهانه', en: 'Beginning of the hall, from the mouth' }, value: { fa: 'در صحنه حدود ۴۶ متر', en: 'about 46 m in the scene' }, sure: { fa: 'از جانسون؛ برش گروسی حدود ۷۳ متر می‌دهد و پروندهٔ یونسکو حدود ۶۵ متر تا گودی ژرف', en: 'after Johnson; Garosi\'s section gives about 73 m, and the UNESCO nomination about 65 m to the deep cavity' }, grade: 'inferred', cite: '[@johnson, p. 43; @cave-section; @n-section; @unesco, p. 71]' },
           ],
           colours: { fa: 'رنگ سنگ این تالار از ماست و با رنگ تالار جلو هماهنگ شده است [=guess].', en: 'The colour of the rock in this hall is ours, matched to that of the front hall [=guess].' },
-          missing: { fa: ['تالار با نقشهٔ ۱۹۹۷ و برش گروسی نمی‌خواند: کوچک‌تر و به دهانه نزدیک‌تر است [@raeisi, ص ۲۹-۳۰; @cave-section] [=doc]. چکیده‌ای به بلندی حدود ۴ متر که گروسی با نشان پرسش «محراب» نامیده در صحنه نیست [@cave-section; @n-section] [=doc].',
+          missing: { fa: ['تالار با نقشهٔ ۱۹۹۷ و برش گروسی نمی‌خواند: کوچک‌تر و به دهانه نزدیک‌تر است [@raeisi, ص ۲۹-۳۰; @cave-section] [=doc]. چکیده‌ای به بلندی حدود ۴ متر که گروسی با نشان پرسش «محراب» نامیده در صحنه هست، ولی جای آن تنها به تقریب درست است [@cave-section; @n-section] [=inferred].',
             'فراتر از آن هم ساخته نشده است: تالار چکنده‌ها به درازای حدود ۸۰ متر، گذرگاه حوض‌دار ۶۵ متری، تالار خفاش‌ها و دهانهٔ دوم غار [@raeisi, ص ۲۹-۳۰] [=doc].'],
-          en: ['The hall does not agree with the plan of 1997 and with Garosi\'s section: it is smaller and nearer to the mouth [@raeisi, pp. 29-30; @cave-section] [=doc]. A stalagmite about 4 m high, which Garosi marks "Altar" with a question mark, is not in the scene [@cave-section; @n-section] [=doc].',
+          en: ['The hall does not agree with the plan of 1997 and with Garosi\'s section: it is smaller and nearer to the mouth [@raeisi, pp. 29-30; @cave-section] [=doc]. A stalagmite about 4 m high, which Garosi marks "Altar" with a question mark, is in the scene, but its place is right only roughly [@cave-section; @n-section] [=inferred].',
             'What lies beyond is not built either: the gallery of dripstone about 80 m long, the pool passage of 65 m, the chamber of bats and the second mouth of the cave [@raeisi, pp. 29-30] [=doc].'] },
         },
         complete: {
@@ -237,7 +237,7 @@ export const about = {
       },
     },
     {
-      id: 'cisterns', areas: ['cisterns', 'tank'], name: { fa: 'آب‌انبارها و حوض خشک', en: 'The cisterns and the dry tank' },
+      id: 'cisterns', areas: ['cisterns', 'tank'], name: { fa: 'آب‌انبارها و حوض نعل‌اسبی', en: 'The cisterns and the horseshoe basin' },
       states: {
         today: {
           stands: {
@@ -246,19 +246,24 @@ export const about = {
             en: ['Two cisterns are cut side by side into the rock of the floor, with a channel between them; the larger has two steps and the smaller one [@payam] [=doc]. Water drips into them from the roof [@entekhab] [=doc]. On one film water stands in them [@film-full] [=photo].',
               'A third basin, further in, has the form of a horseshoe and is more than 20 m round [@payam; @hamshahri] [=doc]; a film shows its curved wall of stone and mortar with one gap [@film-horseshoe] [=photo].'],
           },
-          built: { fa: 'صحنه دو آب‌انبار با آب آرام و سیاه و آبراهه‌ای میانشان دارد [@payam] [=inferred]. حوض خشک پس از نوشتهٔ جانسون، چهارگوش و سنگی ساخته شده است [@johnson, ص ۴۴] [=inferred]. به گمان ما همان حوض نعل‌اسبی است، هرچند اندازه‌ها با هم نمی‌خوانند [@johnson, ص ۴۴; @payam; @n-claims] [=inferred].', en: 'The scene has two cisterns with still, black water and a channel between them [@payam] [=inferred]. The dry tank is made after Johnson\'s words, rectangular and of stone [@johnson, p. 44] [=inferred]. We think that it is the same as the horseshoe basin, though the sizes do not agree [@johnson, p. 44; @payam; @n-claims] [=inferred].' },
+          built: {
+            fa: ['دو آب‌انبار صحنه از ۸ دی ۱۴۰۵ در اندازهٔ منتشرشده‌اند [@payam] [=doc]، با حدود نیم متر سنگ میانشان [@entekhab] [=doc] و بی لبهٔ برجسته، چنان‌که فیلم‌ها نشان می‌دهند [@film-full; @film-dadgar] [=photo]. اندود روشن، جلبک سبز و شیار دیوارهٔ آب‌انبار بزرگ‌تر از روی فیلم‌هاست [@film-dadgar; @irib] [=photo]. جای پله‌ها و آبراهه حدس ماست [=guess].',
+              'حوض نعل‌اسبی از روی فیلم و اندازه‌های منتشرشده ساخته شده است [@film-horseshoe; @payam] [=inferred]. به گمان ما همان حوض خشکی است که جانسون دم راه شمالی دید، هرچند اندازه‌ها با هم نمی‌خوانند [@johnson, ص ۴۴; @payam; @n-claims] [=inferred].'],
+            en: ['Since 29 December 2026 the two cisterns of the scene have the published size [@payam] [=doc], about half a metre of rock between them [@entekhab] [=doc] and no raised rim, as the films show [@film-full; @film-dadgar] [=photo]. The pale plaster, the green algae and the groove in the larger one\'s wall are after the films [@film-dadgar; @irib] [=photo]. The place of the steps and of the channel is our guess [=guess].',
+              'The horseshoe basin is made after a film and the published measures [@film-horseshoe; @payam] [=inferred]. We think that it is the dry tank which Johnson saw at the way north, though the sizes do not agree [@johnson, p. 44; @payam; @n-claims] [=inferred].'],
+          },
           measures: [
-            { what: { fa: 'آب‌انبار بزرگ‌تر', en: 'Larger cistern' }, value: { fa: 'در صحنه ۴ × ۳ متر', en: '4 × 3 m in the scene' }, sure: { fa: 'صفحهٔ مرمتگران ۴٫۰۵ × ۲ متر می‌نویسد', en: 'the restorers\' page gives 4.05 × 2 m' }, grade: 'doc', cite: '[@entekhab; @payam]' },
-            { what: { fa: 'آب‌انبار کوچک‌تر', en: 'Smaller cistern' }, value: { fa: 'در صحنه ۲ × ۱٫۵ متر', en: '2 × 1.5 m in the scene' }, sure: { fa: 'صفحهٔ مرمتگران ۲٫۶۸ × ۱٫۵ متر می‌نویسد و کجارو ۲ × ۵ متر', en: 'the restorers\' page gives 2.68 × 1.5 m and Kojaro 2 × 5 m' }, grade: 'doc', cite: '[@entekhab; @payam; @kojaro]' },
+            { what: { fa: 'آب‌انبار بزرگ‌تر', en: 'Larger cistern' }, value: { fa: '۴٫۰۵ × ۲ متر', en: '4.05 × 2 m' }, sure: { fa: 'صفحه‌های دیگر ۴ × ۳ متر می‌نویسند', en: 'other pages give 4 × 3 m' }, grade: 'doc', cite: '[@payam; @entekhab]' },
+            { what: { fa: 'آب‌انبار کوچک‌تر', en: 'Smaller cistern' }, value: { fa: '۲٫۶۸ × ۱٫۵ متر', en: '2.68 × 1.5 m' }, sure: { fa: 'صفحه‌های دیگر ۲ × ۱٫۵ متر و کجارو ۲ × ۵ متر می‌نویسند', en: 'other pages give 2 × 1.5 m and Kojaro 2 × 5 m' }, grade: 'doc', cite: '[@payam; @entekhab; @kojaro]' },
             { what: { fa: 'فاصله از دهانه', en: 'Distance from the mouth' }, value: { fa: 'حدود ۸۱ متر', en: 'about 81 m' }, sure: { fa: 'برش گروسی آن‌ها را در حدود ۶۳ و ۶۵ متر دارد؛ دو صفحهٔ دیگر در جای دیگری از خود حدود ۸۰ متر پشت تندیس هم می‌نویسند', en: 'Garosi\'s section has them at about 63 and 65 m; the two pages elsewhere also say some 80 m behind the statue' }, grade: 'doc', cite: '[@payam; @hamshahri; @cave-section]' },
-            { what: { fa: 'حوض خشک', en: 'Dry tank' }, value: { fa: '۶٫۱ × ۳ × ۱٫۸ متر', en: '6.1 × 3 × 1.8 m' }, sure: { fa: 'از ۲۰ × ۱۰ × ۶ فوت جانسون', en: 'from Johnson\'s 20 × 10 × 6 feet' }, grade: 'doc', cite: '[@johnson, p. 44]' },
+            { what: { fa: 'گرداگرد حوض نعل‌اسبی', en: 'Round the horseshoe basin' }, value: { fa: 'در صحنه ۲۱٫۶ متر', en: '21.6 m in the scene' }, sure: { fa: 'منتشرشده: بیش از ۲۰ متر، ژرفا ۱ تا ۱٫۴ متر؛ نقشه‌ای از آن در دست نیست', en: 'published: over 20 m, 1 to 1.4 m deep; no plan of it is known' }, grade: 'inferred', cite: '[@payam; @hamshahri]' },
           ],
-          missing: { fa: 'فاصلهٔ دو آب‌انبار در صحنه حدود ۱٫۶ متر است و باید حدود نیم متر باشد [@entekhab] [=doc]؛ کجارو همین فاصله را پنج متر می‌نویسد [@kojaro] [=doc]، و ما نیم متر را پذیرفته‌ایم، چون در فیلمی مردی روی نوار باریک میان آن دو ایستاده است [@n-claims] [=inferred]. لبهٔ برجستهٔ آن‌ها در صحنه نادرست است؛ فیلم لبه‌ای نشان نمی‌دهد [@film-full] [=photo]. آب در فیلم‌ها گاه بلند و گاه پایین است [@film-dadgar; @n-claims] [=inferred]؛ صحنه آن را همیشه پر نشان می‌دهد [@n-claims] [=photo]. ترتیب هم وارونه است: در صحنه آب‌انبارها پس از آغاز تالار گنبدی‌اند و در برش گروسی پیش از آن [@cave-section] [=doc]. حوض نعل‌اسبی به شکل درست خود ساخته نشده است [@film-horseshoe] [=photo].', en: 'In the scene the two cisterns lie about 1.6 m apart, and it should be about half a metre [@entekhab] [=doc]; Kojaro gives five metres for the same distance [@kojaro] [=doc], and we hold to half a metre, as on a film a man stands on the narrow strip between them [@n-claims] [=inferred]. Their raised rims in the scene are wrong; the film shows none [@film-full] [=photo]. On the films the water is now high, now low [@film-dadgar; @n-claims] [=inferred]; the scene shows it always full [@n-claims] [=photo]. The order is reversed too: in the scene the cisterns lie beyond the beginning of the domed hall, in Garosi\'s section before it [@cave-section] [=doc]. The horseshoe basin is not built in its true form [@film-horseshoe] [=photo].' },
+          missing: { fa: 'کجارو فاصلهٔ دو آب‌انبار را پنج متر می‌نویسد [@kojaro] [=doc]؛ ما نیم متر را پذیرفته‌ایم، چون در فیلمی مردی روی نوار باریک میان آن دو ایستاده است [@n-claims] [=inferred]. بلندی آب با فصل عوض می‌شود و صحنه تنها یک حالت آن را نشان می‌دهد [@film-dadgar; @n-claims] [=inferred]. ترتیب وارونه است: در صحنه آب‌انبارها پس از آغاز تالار گنبدی‌اند و در برش گروسی پیش از آن [@cave-section] [=doc]. دیوار سنگی و طاق نزدیک حوض نعل‌اسبی به شکل درست ساخته نشده‌اند [@film-horseshoe] [=photo].', en: 'Kojaro gives five metres between the two cisterns [@kojaro] [=doc]; we hold to half a metre, as on a film a man stands on the narrow strip between them [@n-claims] [=inferred]. The height of the water changes with the season, and the scene shows only one state of it [@film-dadgar; @n-claims] [=inferred]. The order is reversed: in the scene the cisterns lie beyond the beginning of the domed hall, in Garosi\'s section before it [@cave-section] [=doc]. The rock wall and the arch close to the horseshoe basin are not built in their true form [@film-horseshoe] [=photo].' },
         },
         complete: {
           stands: { fa: 'مرمتگران می‌نویسند در بررسی غار تکه‌های سفال ساسانی یافته شده است، ولی نه اینکه کجای غار [@payam] [=doc]؛ پس ممکن است آب‌انبارها از همان روزگار باشند، ولی کاوشی تاریخ آن‌ها را نشان نداده است [@payam] [=inferred].', en: 'The restorers write that Sasanian sherds were found in the survey of the cave, but not where in it [@payam] [=doc]; so they may be of that time, but no dig has shown their date [@payam] [=inferred].' },
-          built: { fa: 'همان دو آب‌انبار و همان حوض امروز، با همان خطاهای اندازه و لبه [@payam] [=inferred].', en: 'The same two cisterns and the same tank as today, with the same faults of size and rim [@payam] [=inferred].' },
-          guess: { fa: 'وجود حوض دیگر در آن زمان، پر بودن آب‌انبارها و کاربردشان.', en: 'Whether the other tank existed then, that the cisterns were full, and what they were for.' },
+          built: { fa: 'همان دو آب‌انبار و همان حوض امروز [@payam] [=inferred]، با اندود پاک، آب تا نزدیک لبه و شکافی بسته [=guess].', en: 'The same two cisterns and the same basin as today [@payam] [=inferred], with clean plaster, water nearly to the edge and the gap closed [=guess].' },
+          guess: { fa: 'وجود حوض نعل‌اسبی در آن زمان، پر بودن آب‌انبارها و کاربردشان.', en: 'Whether the horseshoe basin existed then, that the cisterns were full, and what they were for.' },
         },
       },
     },
@@ -350,14 +355,13 @@ export const about = {
   ],
   assumed: [
     { fa: 'راه و خاکریز تا دهانه، کف غار، خالی بودن آن و گیاهان در ۲۷۰ میلادی.', en: 'The way and the bank up to the mouth, the floor of the cave, its emptiness and the plants in AD 270.' },
-    { fa: 'شکل تالار گنبدی، جای سنگ‌آبشار و جای لوح دوم.', en: 'The form of the domed hall, the place of the flowstone and of the second panel.' },
+    { fa: 'شکل تالار گنبدی، جای سنگ‌آبشار و حوض نعل‌اسبی در آن، و جای لوح دوم.', en: 'The form of the domed hall, the place of the flowstone and of the horseshoe basin in it, and the place of the second panel.' },
     { fa: 'شمشیر، بازوی چپ، بینی، لبهٔ جامه و گوی تاج تندیس درست.', en: 'The sword, the left arm, the nose, the hem and the crown\'s globe of the whole statue.' },
     { fa: 'ژرفای چین‌های ریز تندیس و پستی‌وبلندی ریز سنگ.', en: 'The depth of the statue\'s fine folds and of the small relief of the rock.' },
   ],
   missing: [
     { fa: 'کف ناهموار پیش از ۱۳۳۶ در حالت کامل، که صحنه به‌جای آن شیبی هموار دارد [@g1-pl28].', en: 'The uneven floor of before 1958 in the complete state, where the scene has an even slope [@g1-pl28].' },
     { fa: 'تالار گنبدی در جا و اندازهٔ درست [@raeisi, ص ۲۹-۳۰; @cave-section].', en: 'The domed hall in its true place and size [@raeisi, pp. 29-30; @cave-section].' },
-    { fa: 'آب‌انبارها در اندازه و فاصلهٔ درست و بی لبه، و حوض نعل‌اسبی [@payam; @entekhab; @film-horseshoe].', en: 'The cisterns in their true size and distance and without rims, and the horseshoe basin [@payam; @entekhab; @film-horseshoe].' },
     { fa: 'ژرفای غار پس از تالار گنبدی و دهانهٔ دوم؛ این‌ها روی نقشهٔ صحنه خاکستری‌اند یا نیامده‌اند [@raeisi, ص ۲۹-۳۰].', en: 'The depths of the cave beyond the domed hall and the second mouth; they are grey on the scene\'s map or not on it [@raeisi, pp. 29-30].' },
     { fa: 'دیوار و سکوهای باستانی زیر دهانه [@unesco, ص ۷۱].', en: 'The ancient wall and terraces beneath the mouth [@unesco, p. 71].' },
   ],

@@ -30,7 +30,9 @@ Nothing of the sky is seen from here by design: turn round, or walk out to the m
 | rock, gravel, rubble surfaces | `rock.js` | three seamless textures made by rule (`gen/textures.py`) |
 | four terraces, older floor | `floor.js`, `terraces.js` | `gen/floors.py`; walls and flights in code |
 | dome hall | `hall.js` | travellers' sizes, our form |
-| cisterns, dry tank; flowstone | `cisterns.js`; `flowstone.js` | code |
+| two cisterns; horseshoe basin | `cisterns.js`; `horseshoe.js` | code, after film stills and the published sizes (NOTES.md, "cisterns built") |
+| the ground round them; their water | `pool-ground.js`; `cave-water.js` | a finer sheet laid into the floor; water that shows the walls below and mirrors those above |
+| flowstone, columns, fallen stones | `flowstone.js`, `dripstone.js` | code; places partly guessed |
 | statue | `statue.js`; stone near by `statue-skin.js`; its light `light.js` (`statueLit`) | shape measured from 14 photos (`blender/survey/`), its fine folds read from the tones of six (`blender/relief.py`), completed in Blender (`blender/build.py`) |
 | feet and six broken pieces | `fragments.js` | Blender (`blender/fragments.py`) |
 | rock bed with the sunken floor | `statue-bed.js` | code, outlines from plan pictures of solved photos |
@@ -53,11 +55,11 @@ nothing of 1958. **Assumed there:** the floor (an even slope; the excavator's pl
 are measured), and that the west wall was already smoothed. Whether the globe touched the cut stump on the vault is open.
 
 ## Known gaps
-- **Inferred, not measured:** the dome hall's form, the bays of the cisterns and of the way north, where the flowstone stands, the ground between the stair's head and the
+- **Inferred, not measured:** the dome hall's form, the bays of the cisterns and of the way north, where the horseshoe basin and the flowstone stand in it, the ground between the stair's head and the
   terrace, the place of the second panel. Two survey plans (1997, 2020) were found on 28 Dec 2026; nothing is built after them yet.
-- **Known to be wrong** (sources in NOTES.md, "Claims"): the cisterns stand 1.6 m apart instead of about 0.5; the third basin is a horseshoe of masonry over 20 m round, ours a square tank; the dome hall is 40 to 52 m across with a slope of 45 degrees, ours smaller and shallower; the second mouth higher up is missing.
+- **Known to be wrong** (sources in NOTES.md, "Claims"): the dome hall is 40 to 52 m across with a slope of 45 degrees, ours smaller and shallower; the second mouth higher up is missing.
 - **Not known:** whether the scaffold and clear screen announced for the statue in September 2026 stand yet.
-- **Not built** (grey on the map): north passage, stalactite hall, horseshoe pool, pit hall with its flat place, the long cliff band W and E, the villages in detail.
+- **Not built** (grey on the map): north passage, stalactite hall, pit hall with its flat place, the long cliff band W and E, the villages in detail.
 - The mouth's outline rests on two pictures that differ by some metres; the statue's bearing is good to about 10 degrees.
 - **The rock's surface:** in the front hall measured since 28 Dec 2026; the east side near the mouth, the walls' feet and the patch behind the crown follow the pattern of the measured rock, not a photo. The dome hall's rock and dripstone are still by rule.
 - The rock round the written panels is soft, their small words are only partly readable; the terrace walls look drawn; the mouth is too even an arch; from below the mouth is a grey disc without depth; the hall's dripstone looks turned.

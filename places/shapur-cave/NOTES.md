@@ -166,6 +166,19 @@ of about 14-15 cm = 33 m, which agrees with the mouth at ~1320 m. The "800 m abo
 Known in words only: sizes, distances and bearings under "cave". The dome hall's form, the place of the flowstone (its photos do not say where they were taken) and the bays of the cisterns and
 the way north are ours. The floor before 1958 is recorded in one plate of the excavator (XXVIII,1) and by Johnson (it falls 2 1/2 feet in 10, some 14 degrees): uneven rock and rubble. `complete` still shows an even slope: wrong.
 
+## cisterns built
+The water places as they stand in the scene since 29 Dec 2026 (`cisterns.js`, `horseshoe.js`, `pool-ground.js`, `dripstone.js`, `cave-water.js`). Read again on the stills for it, picture by picture.
+- **Cisterns:** 4.05 x 2 and 2.68 x 1.5 m, 1.02 m deep, 0.5 m of rough rock between, long sides beside each other, the smaller one's far end 0.65 m further back (survey film 1:12). No rim. Pale plaster, green algae in the upper 0.4 m. An upright dark groove
+  0.34 m wide right of the middle of the larger one's end wall (same still; Dadgar 5:52). The smaller one's end wall is lower in its middle: on `chenar-basin-cut` and in Dadgar's film the "steps" at its foot are the mirror image of the wall's
+  own top in still water (our reading; the hunt of 28 Dec had taken them for a stepped notch).
+- **Ours there:** where the steps are (put at the near end), the channel's place and size (0.25 m wide through the strip), the bearing (47 degrees left of the cave's axis, towards the wall), the bank's height (some 1.2 m) and the columns' sizes.
+- **Horseshoe basin:** plan 5.4 x 6.4 m in the wall's middle, 21.6 m round outside (published: over 20), wall 0.33 m, 1.19 m deep, some 0.45 m high outside to the north and 1.4 m to the south. The straight side with the gap (0.22 m) looks into the mountain, the round one to the mouth (`chenar-basin-round`, horseshoe film).
+- **Ours there:** its place in our hall, whose form is ours too (Johnson: 15 feet above the floor at the north way); the ledge; the fluted rock at its west side stands where the films show a rock wall, but as a shoulder of our own; the stones' pattern.
+- **Water:** today 0.36 m under the edge in the cisterns and a shallow rest in the horseshoe basin, one of several states on the films; in 270 nearly full (guess).
+- **Flowstone:** banks in steps and stumps in place of cones (Raeisi and Kowsar fig. 6 draws flowstone and hanging stalactites in the dome, columns further on); the "altar" of Garosi's section, 4 m high, stands at z -76, some 71 m in from the mouth's line. The place of the bank is a guess.
+- Left out: names and words sprayed in red on the basin's outside (Dadgar 7:41): damage of today, not drawn.
+- **Searched again 29 Dec 2026** (Persian and English, one web search each, results' summaries only): no measured drawing, no dated dig, no nearer photo of the basins; only the pages known already.
+
 ## inscriptions
 Panels on the west wall: a crown in relief, the army's account of 1336, a Persian account of Shapur I.
 Both texts are drawn whole after the photos since 24 Dec 2026, officers' names included; reading, method and doubts: `places/bishapur/NOTES.md`, "Inscriptions".
@@ -231,12 +244,19 @@ Grades: **documented**; **measured** (by us, from photos); **inferred** (by comp
 | Claim | Grade | Source opened | What speaks against it |
 |---|---|---|---|
 | Two cisterns cut into the floor, 4.05 x 2 m and 2.68 x 1.5 m, two steps and one | documented | restorers' page of 2014 (SOURCES.md) | other pages: 4 x 3 and 2 x 1.5 m |
-| They lie about 1.6 m apart | **WRONG** | popular text of 2015 («0.5 m»); film of 2019 with a man on the strip between | about 0.5 m; Kojaro prints five metres for the same distance (opened 28 Dec) |
-| Raised rims | none in the films of 2016, 2019 and 2020 | the same films | - |
+| They lie about 0.5 m apart | documented | popular text of 2015 («0.5 m»); film of 2019 with a man on the strip between | Kojaro prints five metres for the same distance (opened 28 Dec) |
+| No raised rims; pale plaster, algae, a groove in the larger one's end wall | from photos | films of 2016, 2019 and 2020; `chenar-basin-cut` | - |
 | 81 to 86 m in from the mouth | documented | restorers' page: 81.4 m | Garosi's section has basins at 63 and 65 m; not reconciled |
-| Water all year | **WRONG** | full in one film, low and brown in two | it changes with the season |
-| The "dry tank" is a third, horseshoe-shaped basin of stones in thick mortar, over 20 m round, 1 to 1.4 m deep, with one gap | inferred: Johnson's dry tank, the films' basin and the one at 145 m in the section are likely the same (our reading) | films of 2018 (dry) and 2023 (full); restorers' page; Johnson 1818, p. 44 | Johnson gives 6.1 x 3 x 1.8 m, which does not fit 20 m round; the scene follows Johnson and has no horseshoe basin |
-| In 270 | cut or built then: inferred from Sasanian sherds | restorers' page | no dig, no date |
+| Water changes with the season; the scene shows it low today | from photos | full in one film, low and brown in two | - |
+| Steps at the near end; the channel's place | guess | the page names both without a place | - |
+| The third basin is a horseshoe of stones in thick mortar, 21.6 m round in the scene, 1.19 m deep, with one gap | documented (form, over 20 m, 1 to 1.4 m deep), inferred (plan) | films of 2018 (dry) and 2023 (full); `chenar-basin-round`; restorers' page | no plan of it is known |
+| It is Johnson's "dry tank" at the north way | inferred | Johnson 1818, p. 44; the films' line of sight to the mouth | Johnson gives 6.1 x 3 x 1.8 m, which does not fit 20 m round |
+
+### Cisterns and the third basin, AD 270
+| Claim | Grade | Source opened | What speaks against it |
+|---|---|---|---|
+| They were cut or built then | inferred from Sasanian sherds | restorers' page | no dig, no date |
+| Clean plaster, water nearly to the edge, the gap closed by a sill | guess | none; standing water behind the statue about 985 (al-Muqaddasi) | - |
 
 ### The halls behind, today
 | Claim | Grade | Source opened | What speaks against it |

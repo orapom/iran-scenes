@@ -12,7 +12,7 @@ export const meta = {
   size: { w: 51, d: 92, h: 13 }, sources: ['places/shapur-cave/NOTES.md#terraces'], budget: { tris: 104000 },
 };
 export function build(ctx) {
-  const s = shared(ctx), g = new Group(), q = sheet(s.era === 'complete' ? complete : today), m = new Mesh(q, rock(ctx, { kind: 'floor', color: 0xf0f0f2 })); m.name = 'floor'; g.add(m);
+  const s = shared(ctx), g = new Group(), d = s.era === 'complete' ? complete : today, q = sheet(d), m = new Mesh(q, rock(ctx, { kind: 'floor', color: 0xf0f0f2 })); m.name = 'floor'; g.add(m); g.userData.sheet = q; g.userData.grid = { rows: d.rows, cols: d.cols };
   // under the statue's rock (statue-bed.js) the sheet is let down; in 270 the ground round it, not recorded, lies a little lower than the rock on the
   // three inner sides and falls away before it, where Johnson and Curzon counted 4 to 5 feet
   { const P = q.attributes.position, whole = s.era === 'complete', far = (d) => { const t = Math.min(1, Math.max(0, (d - 1.5) / 5)); return 1 - t * t * (3 - 2 * t); };

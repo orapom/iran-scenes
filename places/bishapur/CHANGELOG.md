@@ -4,6 +4,14 @@ One entry per round of work, newest first. Add the entry in the same commit as t
 Commit hashes are on `origin/main` (git log of `src/scenes/bishapur.js` and `src/scenes/bishapur/`). Times are local
 (+03:30), from the build logs.
 
+## 2026-12-29 06:44: Shapur Cave: the cisterns and the horseshoe basin rebuilt (part "cave-hall", pass 2)
+- **Why:** they were the lowest scored part of the cave and wrong by our own notes (rims, 1.6 m apart, a square tank); films with all three were found on 28 Dec.
+- **Changed:** only the cave's side of the world (`src/scenes/shapur-cave/`): both cisterns, the third basin, the ground, water and dripstone round them, and the map's entries. In the town and the gorge nothing. All figures: `places/shapur-cave/CHANGELOG.md`, same date.
+- **Sources:** none new; searched the web in Persian and English for the basins, found nothing beyond the pages known.
+- **Checked:** `check-switch.mjs` on this page at the great hall, the columns, dome hall, cisterns and basin, plain and with the floor 90 s late: all right; plain once more on the evening of 29 Dec on the newest shared code.
+- **Reviewed by:** four blind Opus 5.6 judges, new better in 32 of 32 pairs (`places/shapur-cave/reviews/2026-12-29-0644-opus-after.md`).
+- **Left:** the caps and belts of the townsfolk (small fix owed) were not looked at in this pass; the dome hall itself is pass 3.
+
 ## 2026-12-29 05:17: The change between today and 270 in two fifths to two thirds of the time, and no dark waiting screen any more (part "phone-light", pass 8)
 The picture itself is not meant to change. "Live" is 1daeb83d. All figures come from a computer that plays a phone (processor slowed 2 or 4 times); no real phone has seen this version.
 - **Why:** on the owner's phone (27 Dec, build 2a9d3ef4) the change of state took 33 s with one stop of 7.7 s. The shared part of that was mended on 28 Dec (ad8ace24); what was left was our own building. And the owner on the dark screen "... is being prepared": "Can we not have it? Suddenly we are in a loading and stand idle."

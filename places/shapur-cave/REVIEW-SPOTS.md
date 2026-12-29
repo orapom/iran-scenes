@@ -21,6 +21,9 @@ Never changed later (new ones may be added under a new name). Each spot is an ad
 | hall | in from the passage | 0,-6.2,-59,0.05,0.0,65 | both, day | cave-2016-a (words of the travellers: NOTES.md "cave") |
 | hall | the flowstone | 3.2,-10.4,-69.5,-1.05,0.0,60 | today, day | cave-2016-a, cave-2016-b |
 | cisterns | at the edge | -9.5,-9.4,-78.5,0.75,-0.28,60 | today, day | none found |
+| cisterns | nearer, over both (from 29 Dec 2026) | -9.2,-9.35,-80.2,0.86,-0.42,62 | both, day | chenar-basin-cut; films: Dadgar 5:52, survey 1:12, cisterns full 26:30 |
+| horseshoe | from deeper in, out to the mouth (from 29 Dec 2026) | 3.7,-5.6,-95.3,3.2,-0.22,66 | both, day | chenar-basin-round; film: horseshoe basin 2:20 |
+| horseshoe | up from the hall (from 29 Dec 2026) | 6.6,-8.6,-80.5,0.45,0.0,62 | today, day | film: Dadgar 7:41 |
 | climb-and-land | from the stair's head to the valley | 14.8,0.2,6.4,2.75,-0.26,60 | today, day | stairs-up, view-out-plain |
 | climb-and-land | up from the slope | 30,-29,57,0.35,0.42,60 | today, day | mountain-from-below, stairs-up |
 

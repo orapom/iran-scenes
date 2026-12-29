@@ -12,6 +12,7 @@ import { build as buildFragments, PLINTHS } from './fragments.js';
 import { skin } from './statue-skin.js';
 import { build as buildBed } from './statue-bed.js';
 import { build as buildHall } from './hall.js';
+import { build as buildHorseshoe } from './horseshoe.js';
 import { steps as landSteps } from './land.js';
 import { build as buildMouth } from './mouth.js';
 import { build as buildPanels } from './panels.js';
@@ -55,7 +56,11 @@ export function* build(ctx, stage) {
   inner.add(buildPedestal(env)); const bed = at(buildBed(env)); yield;
   const walk = [floor, bed, cliff.userData.slope], solids = [shell.userData.solid], posts = [], live = [];
   const hall = buildHall(ctx); cave.add(hall); solids.push(hall); yield;
-  const pools = buildCisterns(env); inner.add(pools); solids.push(pools); const drip = buildFlowstone(env); inner.add(drip); solids.push(drip); yield;
+  const deep = new Group(); deep.name = 'deep'; inner.add(deep); env.floor = floor; env.phoneSheets = S.phone;      // what stands in the dark, 45 m and more behind the statue: not seen from before him
+  // made once the first picture stands, one part at a time; at once when one is there already, or asks for the floor deep inside
+  const todo = [buildCisterns, buildHorseshoe, buildFlowstone];
+  const dig = () => { const make = todo.shift(), o = make(env); deep.add(o); solids.push(o); walk.push(...o.userData.walk || []); return o; }, digAll = () => { while (todo.length) dig(); };
+  const inside = CAM.pos.z < -36; if (inside) while (todo.length) { dig(); yield; }
   if (today) {
     const ter = buildTerraces(env); inner.add(ter); walk.push(...ter.userData.walk); solids.push(ter.children[0]); yield;
     const ring = buildRing(env); inner.add(ring); posts.push(...ring.userData.posts); yield;
@@ -75,7 +80,8 @@ export function* build(ctx, stage) {
   S.ready.then(() => { if (ctx.STILL) document.dispatchEvent(new Event('visibilitychange')); });
   const setEye = CAM.pos.clone(); let far = 0, under = 6, exposure = 0, grid = null, gridWork = null, gridAt = -1;
   // the walking grid: made in slices, again when the hall and the statue have come
-  let parts = 0; for (const o of [hall, statue, pieces]) o?.userData.ready?.then(() => { parts++; });
+  let parts = 0; if (!inside) (async () => { await ctx.shown; while (todo.length) { await new Promise((r) => setTimeout(r, 120)); if (!todo.length) break; const o = dig(); if (ctx.warm) { o.visible = false; ctx.warm(o).then(() => { o.visible = true; }); } } parts++; })();
+  for (const o of [hall, statue, pieces]) o?.userData.ready?.then(() => { parts++; });
   const gridSteps = () => walkSteps({ root: cave, walk, solids, posts }), local = new PerspectiveCamera();
   if (dbg) window.__cave = { scene, cave, light, S, sun, slopeY, CAM, renderer: ctx.renderer, grid: () => grid };
   const sees = { out: true, in: true }, outer = [cliff, plants, land, ...cave.children.filter((o) => o.name === 'stair')], rooms = [shell, floor, hall], view = new Frustum(), m4 = new Matrix4(), gate = new Sphere(new Vector3(...toWorld(8.5, -6), 0), 26); gate.center.set(gate.center.x, UP + 5, gate.center.y);
@@ -96,7 +102,7 @@ export function* build(ctx, stage) {
       local.copy(camera, false); local.matrixWorld.multiplyMatrices(U.cToCave.value, camera.matrixWorld); local.matrixWorld.decompose(local.position, local.quaternion, local.scale); local.matrixWorldInverse.copy(local.matrixWorld).invert();
       // the mouth is the one opening: with it out of the picture, nothing outside is seen from within, and nothing within from outside
       const within = eye.z < lipZ(eye.x) - 3 && under < 6, door = view.setFromProjectionMatrix(m4.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)).intersectsSphere(gate);
-      sees.out = !within || door; sees.in = within || door || eye.z < 4; for (const o of outer) o.visible = sees.out; for (const o of rooms) o.visible = sees.in; inner.visible = sees.in && off < REACH.near;
+      sees.out = !within || door; sees.in = within || door || eye.z < 4; for (const o of outer) o.visible = sees.out; for (const o of rooms) o.visible = sees.in; inner.visible = sees.in && off < REACH.near; deep.visible = eye.z < -36 && under < 6; if (deep.visible && todo.length) digAll();
       if (inner.visible) for (const o of live) o.userData.update?.(t, dt, local);
     },
     applyColors(col, night, sky) {
