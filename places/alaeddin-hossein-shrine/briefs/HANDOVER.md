@@ -1,3 +1,20 @@
+# After pass 29: what the next pass finds (30 Dec 2026, about 03:05)
+**Live since 29 Dec, 23:42:** cef8a959 speed while standing, no sky in the tomb's and the mosque's door, the mosque's inside; c183cb55 the zarih's gold and cornice, the tomb darker; 2a313f14 phones' sheets cooked for both. The working tree equals the live page but for the unread drawings (south-112, -113, name-rahim, west-rahim: pub.sh leaves them out).
+**The owner's phone picture:** all five points and the "not checked" of 29 Dec are done but one: the owner's phone itself was not measured since. Ask nothing; look whether a new file stands in ~/p/iran-scenes-work/phone-real-2/.
+**First next, by what one sees:**
+1. **Mirror walls** (plan item 9, the judge's first point, `reviews/2026-12-30-pass29-tomb-gold.md`): they read as flat patterned sheets; the side passages lack the light of their white chandeliers (int2015-1); the great hall has no daylight falling in (int2015-2).
+2. Zarih: the grille's balls bigger and with depth behind (bl17), grave cloth dark green with light green letters (bl17, 295-1: the words are legible in part), the padlock.
+3. Mosque: the band's words (NOTES P25-8, P29-135), loudspeakers, books, the great green banner (3023-1).
+4. Walking outdoors is still over 6 ms: court 438 draws, square 457. People near by cost most triangles (shared library: each of 10,000, drawn twice).
+5. Left from the iwans and long walls: the two sections below.
+**Speed, how it works now:** lists of hidden things for cells (`unseen.js` set view, `unseen-ground.js` the rest, loaded after the first picture), then boxes outside the picture (`frame-cull.js`, `sub-boxes.js`), then what stands behind others while one stands (`ask-cull.js`; `?noask` turns it off). `unseen-ground.js` was made in two rounds (30 minutes each), spread to neighbour cells, then met with the older lists by `.work/p29/nr/meet.mjs`: a new full run of make-unseen.mjs loses that last step, so run meet.mjs after it with the file that was live.
+**Tools new tonight, `.work/p29/nr/`:** `waste.mjs`, `why.mjs` (what is drawn in vain and why), `same7.mjs` (same picture with and without the asking), `cull7.mjs` (lists, all cells), `ab.mjs` (milliseconds in turn on one page), `holes.mjs` (13 openings with every late part held back), `two.py` (pictures side by side).
+**Traps:** a machine without memory gives black pictures (01:48, another project's work): look at the file before believing it. A picture made while an old run still goes is the old one: look at its time. Chance eyes stand inside walls too; such a miss is none.
+**Contradictions left open:** P29-113 and P29-116 (arches and depth of the side iwans against the porticos and the tomb's plan).
+**Not done:** treasury pictures (nothing of tonight has the 6/6 the rules ask for); a rest of the pass: all parts' scores come from the runner after this pass.
+**Left running:** servers on 8236, 8237, 8238 of earlier runs.
+
+---
 # DONE 29 Dec, 23:42 (see the next section): what the owner saw on their phone (orchestrator, 29 Dec 2026, 17:20)
 The owner's words, 29 Dec 17:00: "very slow and somethings are low quality". Their picture: ~/p/iran-scenes-work/phone-real-2/owner-29dec-shrine.webp, the bay beside a side iwan, looking up; plain shields, so the east face.
 Side by side with the real place at dusk: ../shots/west-iwan-dusk-photo-left-ours-right-29dec.jpg (os1183, the shrine's own site, 5187 px).

@@ -137,6 +137,8 @@ white); they belong to the building, so they stay. Inside, the lamps burn day an
 - No plan of the building was found; no source tells of a basement.
 
 ## Frame time
+Pass 29, 30 Dec 2026, 02:00 to 02:20, load 3 to 12, 2560x1600, standing, quarter value of 40 pictures, by day / by night, milliseconds: opening view 10.7 / 10.4 (294 draws, 848k triangles; the live page in the same half hour 10.4 / 9.5), beside the east iwan 7.5 / 9.2, east court 10.6 / 10.6 (before 16.8 / 13.0), square 14.2 / 13.2, court 14.0 / 14.9, west lane 6.7 by day, mosque 8.1 by night. Another clock than the older rows (whole picture with a reading, not the chip's least), so not to be compared with them. Over the budget of 6 nearly everywhere outdoors.
+
 Pass 26, closed 25 Dec 2026, 20:22 to 20:30, a busy machine (load 12 to 40, so only the chip's least counts), 2560x1600, milliseconds: opening view 5.1 by day, 5.8 by night, phone 2.4 and 2.6, gallery 4.9, roof 5.5, court 6.1. The rooms were taken at a load of 17 to 40 and are not settled (tomb 7.5, great hall 8.5, north hall 9.9, mosque 8.3, library 8.2, seminary 8.7): to be measured again when calm.
 On a phone (`tools/phone-weight.mjs`, slowed processor; before the pass's third step and after it): script a frame walking 18.4 to 10.7, standing 28.6 to 22.2; shapes on the card 266.6 to 187.7 MB; programs 390 before the pass, 254 after; textures 838 MB, unchanged. The page still stops once for about 8 s while it opens on that slowed processor.
 Pass 25, fourth step, 25 Dec 2026, load 7 to 12, in turn with the live version, the chip's least: opening view 5.3 by day (5.4) and 5.8 by night (5.8), before the west face by night 7.7 (7.8).

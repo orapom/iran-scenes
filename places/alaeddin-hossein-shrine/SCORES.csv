@@ -725,3 +725,7 @@ time,commit,pass,when,part,era,realism,accuracy,built_pct,reviewer,method,tool,m
 2026-12-29T03:38,next,29,after,west-long-wall-by-entrance,today,4.5,6.5,,claude-opus-5-6,scale corrected by three signs,,0,door shut without steps; flat light; shields without words
 2026-12-29T06:02,0eb5cba3,29,before,halls-middle-entrance-vault,today,2.5,2,,claude-opus-5-6,star net and loose blades,,0,no muqarnas at all
 2026-12-29T06:02,next,29,after,halls-middle-entrance-vault,today,4.5,6,,claude-opus-5-6,traced on three photos with solved cameras,,0,navy fields under the vault far too tall
+2026-12-30T00:52,39d7c37d,29,before,mosque-inside,today,3,4.5,,claude-opus-5-6,none,,0,flat light and one scroll for all tile
+2026-12-30T00:52,cef8a959,29,after,mosque-inside,today,4,6,,claude-opus-5-6,tile and glass drawn after near photos; arch mended after it,,0,flat even light
+2026-12-30T02:37,39d7c37d,29,before,tomb-and-zarih,today,4.5,5.5,,claude-opus-5-6,none,,0,mirror walls read as patterned sheets
+2026-12-30T02:37,c183cb55,29,after,tomb-and-zarih,today,5,6,,claude-opus-5-6,less light and deeper gold; cornice and plaques drawn anew after it,,0,mirror walls read as patterned sheets

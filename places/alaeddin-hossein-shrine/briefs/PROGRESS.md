@@ -894,3 +894,5 @@ SHARED: tools like v-live that keep the last picture when a page fails: the call
 01:21 P29 in src, checks running: speed (sub-boxes, the card asked while one stands, finer lists of hidden things, no hole at the tomb's and the mosque's door), mosque inside anew after near photos (judge 3/4.5 -> 4/6); publishing next, then cook
 02:28 P29 LIVE cef8a959: speed while standing (sub-boxes, asked card, finer lists), no sky in the tomb's and mosque's doors, mosque inside (judge 3/4.5 -> 4/6). Cooking
 SHARED: src/scenes/alaeddin-hossein-shrine/{ask-cull,frame-cull,sub-boxes}.js know nothing of the shrine: a merged wall asks by the boxes it really fills, and what stands behind others is left out while one stands (occlusion queries, a tree of boxes). Beside a building half the draws; milliseconds on the Mac only 0 to 2. Could move to src/lib for other scenes; a phone's gain is not measured
+02:47 P29 LIVE c183cb55: zarih's gold and cornice after 295-1, tomb darker (judge +0.5/+0.5 before the cornice). Pushing cooked sheets
+02:51 P29 LIVE 2a313f14: phones' sheets cooked for it

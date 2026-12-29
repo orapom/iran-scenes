@@ -2,6 +2,15 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-30 03:05: pass 29, closing records
+- **Why:** the pass ends here: the owner's phone complaint (points 1 to 5 of the handover of 29 Dec) is worked off and plan items 10, 21 and 25 went a step on; what is known now has to stand where the next pass reads it.
+- **Changed:** text only: HANDOVER, plan ticks, frame times in the README, four score rows, the judges' two reviews; `score-spots.json` names three photos for the mosque's inside, which was judged without any until now, so its next marks do not compare with the older ones.
+- **Tried and dropped:** nothing else tried.
+- **Sources:** none new, not searched (records only)
+- **Checked:** the live page by day at a phone's size after its sheets had come, the zarih and the mosque
+- **Reviewed by:** none; the scores of all parts follow this pass.
+- **Left:** see the first section of `briefs/HANDOVER.md`.
+
 ## 2026-12-30 02:55: pass 29, the zarih's gold and its cornice after a near photo, the tomb as dark as it is
 - **Why:** plan items 9 and 10: the zarih's gold "pale and flat", the tomb far brighter than on int2015-1 from its own spot (handover of 29 Dec, 01:15). Measured: gilt cornice 150, 108, 66 on 295-1, ours a pale lemon; middle grey tone of the tomb's picture 48 against our 83. A near photo of the crest (295-1) had been used for its words only.
 - **Changed:**
