@@ -6,10 +6,10 @@
 // people and cars go by the ground their group keeps to; nor do plants count that change their mesh with the distance
 // (`userData.grades`): the one shown from near was not there when the list was made.
 import { BoxGeometry, InstancedMesh, Matrix4, MeshBasicMaterial } from 'three';
-import { CELLS, NAMES } from './unseen.js';
+import * as OPENING from './unseen.js';   // the cells of the set view; all the others (unseen-ground.js) come after the first picture
 
 // thin things that show through gaps a hand wide, now here, now there (cullcheck: up to 844 pixels missed): always drawn
-const THIN = /\/(pierced|tent-planks|in-pane)(#|$)|^arcade\/arcade-trees\/|\/hall-south-side\/room#12$|^pier-hall\/pier-hall-west\/in-dark$|^minarets\/(qadr|sharh)-foot\/|^side-iwans\/\/(gold|iron|gateIron|greenGlobe|plainAll)(#|$)/, TENT = /^east-court\/tent-/;   // the tent only from its own side of the shrine
+const THIN = /\/(pierced|tent-planks|in-pane)(#|$)|^arcade\/arcade-trees\/|^east-court\/inscription\/|\/hall-south-side\/room#12$|^pier-hall\/pier-hall-west\/in-dark$|^minarets\/(qadr|sharh)-foot\/|^side-iwans\/\/(gold|iron|gateIron|greenGlobe|plainAll)(#|$)/, TENT = /^east-court\/tent-/;   // the tent only from its own side of the shrine
 export const SKIP = ['visitors', 'pigeons', 'pilgrims', 'traffic', 'yard-trees'];
 // every mesh of the parts, by a name that is the same each time: part/group/material, and a number where that repeats;
 // letters by their text, for some of them stand only once they are fetched, in any order
@@ -39,15 +39,16 @@ export function reach(cam) {
     const a = Math.atan2(X, Z); for (let k = 0; k < 8; k++) if (!(b & 1 << k)) { let d = k * Math.PI / 4 - a; d -= Math.PI * 2 * Math.round(d / (Math.PI * 2)); if (Math.abs(d) <= SIDE8) b |= 1 << k; } }
   return b;
 }
-const AT = new Map(NAMES.map((n, i) => [n, i]));   // name -> its place in the lists
+const listsOf = ({ CELLS, NAMES }) => { const at = new Map(NAMES.map((n, i) => [n, i])); return CELLS.map(({ box, look, tall, seen }) => ({ box, look, tall: !!tall, seen, at, T: [] })); };   // at: name -> its place in the list
 export function culler(P) {
-  let lists = null, now = null, way = 0; const off = [];
+  let files = [OPENING], lists = null, now = null, way = 0; const off = [];
   const all = () => { for (const o of off) { o.visible = true; o.userData.unseen = false; } off.length = 0; now = null; };
-  return {
+  const api = {
     all, off,   // (off: for the checks)
     // the lists of one part, as it comes; `ready`: all anew once everything stands (letters fetched meanwhile are in it)
-    add(id, part) { lists ||= CELLS.map(({ box, look, tall, seen }) => ({ box, look, tall: !!tall, seen, T: [] })); const L = named({ [id]: part }); for (const [n, o] of L) { const i = AT.get(n); if (i === undefined || o.userData.grades || THIN.test(n)) continue; for (const c of lists) { const m = parseInt(c.seen.substr(i * 2, 2), 16); if (m !== 255 && !(c.box[1] > 10 && TENT.test(n))) c.T.push([o, m]); } } all(); },
-    ready() { all(); lists = null; for (const [id, part] of Object.entries(P)) this.add(id, part); },
+    more: () => import('./unseen-ground.js').then((f) => { files = [OPENING, f]; api.ready(); }),
+    add(id, part) { lists ||= files.flatMap(listsOf); const L = named({ [id]: part }); for (const [n, o] of L) { if (o.userData.grades || THIN.test(n)) continue; for (const c of lists) { const i = c.at.get(n); if (i === undefined) continue; const m = parseInt(c.seen.substr(i * 2, 2), 16); if (m !== 255 && !(c.box[1] > 10 && TENT.test(n))) c.T.push([o, m]); } } all(); },
+    ready() { all(); lists = null; for (const [id, part] of Object.entries(P)) api.add(id, part); },
     // `tall`: a phone's set view, taken from further back with the street gate left out: a cell of its own
     // after the parts' own rules, right before the picture is drawn: `whole`, this one draws the shadow map too, which needs all of them
     see(e, whole, dir, cam, tall = false) {
@@ -56,4 +57,5 @@ export function culler(P) {
       all(); now = c; way = w; if (c) for (const [o, m] of c.T) if (!(m & w) && o.visible) { o.visible = false; o.userData.unseen = true; off.push(o); }
     },
   };
+  return api;
 }

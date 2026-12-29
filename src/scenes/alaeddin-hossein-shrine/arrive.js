@@ -8,6 +8,7 @@ import { BufferGeometry, Float32BufferAttribute, Mesh, MeshBasicMaterial } from 
 // inside it, waited for on a jump as well (a chamber without its dome would show the sky). Ground no box holds is true from the start.
 export const ZONES = [
   { at: [[-34, 27, -9.5, 78.5]], parts: ['court-things'] },
+  { at: [[-34, 27, -9.5, 46]], parts: [], soon: ['tomb', 'rooms', 'seminary', 'gate'] },   // before the front: its doors, the mosque's, the seminary's wall and the street gate stand before the eye (soon: only their turn, nobody waits for them)
   { at: [[13.9, 40, -20, 24], [-40, -13.9, -20, 24]], parts: [], see: ['side-iwans', 'porticos'] },   // the ground beside the side faces: one looks straight into their iwans (the owner's phone, 29 Dec 2026: 20 s of sky through them)
   { at: [[-28.5, 40.5, 77.5, 83.6]], parts: ['gate'] },
   { at: [[-128, 154, 83.6, 138.2], [-128, -28.5, 24.8, 83.6], [27, 154, 19, 83.6], [62, 154, -135.2, 19]], parts: ['streets'], see: ['city'] },
@@ -51,7 +52,7 @@ export function arrivals({ late, make, ready, told, all, patience = 6000 }) {
   const settle = () => { for (let i = wants.length; i--;) if (wants[i].ids.every((id) => stand.has(id))) { publish(); wants.splice(i, 1)[0].done(true); } };
   function next(e, way) {
     for (const w of wants) for (const id of w.ids) if (left.has(id)) return left.get(id);
-    if (on && left.has(on.id)) return on; let best = null, d0 = Infinity; const V = new Set(e.y > AIR ? [] : ZONES.filter((z) => z.see && z.at.some((b) => off(b, e.x, e.z) === 0)).flatMap((z) => z.see)); for (const q of left.values()) { const d = far(q.id, e) + (LAST[q.id] || 0) + q.i * 0.01 + (V.has(q.id) ? -60 : way && behind(q.id, e, way) ? 14 : 0); if (d < d0) { d0 = d; best = q; } } return best;
+    if (on && left.has(on.id)) return on; let best = null, d0 = Infinity; const N = new Set(e.y > AIR ? [] : ZONES.filter((z) => z.soon && z.at.some((b) => off(b, e.x, e.z) === 0)).flatMap((z) => z.soon)), V = new Set(e.y > AIR ? [] : ZONES.filter((z) => z.see && z.at.some((b) => off(b, e.x, e.z) === 0)).flatMap((z) => z.see)); for (const q of left.values()) { const d = far(q.id, e) + (LAST[q.id] || 0) + q.i * 0.01 + (V.has(q.id) ? -60 : N.has(q.id) && !(way && behind(q.id, e, way)) ? -20 : way && behind(q.id, e, way) ? 14 : 0); if (d < d0) { d0 = d; best = q; } } return best;
   }
   function built(id, soon) { left.delete(id); warming++; note('made', id); Promise.race([ready(id, soon), new Promise((f) => setTimeout(f, patience))]).then(() => { warming--; stand.add(id); note('shown', id); settle(); if (!left.size && !warming) { publish(); all(); } }); }
   return {

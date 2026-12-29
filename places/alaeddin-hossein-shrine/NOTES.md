@@ -1097,3 +1097,33 @@ Solved on hel-52451535189 (28 mm by its page): east side face, the halls' south 
 | P29-129 | Heights in the middle entrance, at 0.8 m | plate 10.8 to 11.86, jamb panels' top 10.7, navy fields' foot 7.9, posts 8.7, panel's foot 6.4, green band 5.5 to 6.15; built: 10.85 to 11.8, 10.64, 7.8, 8.26, 6.13, 5.52 to 6.08 | B, hangs on P29-128 | the same |
 | P29-130 | Where P29-103 to 105 come from, and what stays open | they took the opening as 2.72 m; heights by the corner are about a fifth larger, so that opening is probably broader than 2.72 m. Not settled, breadths and the vault's size left | open | P29-104, P29-126 |
 | P29-131 | Uprights of hel-52450736187 | set straight afterwards: with its lens fixed the picture's middle lies some 93 pixels off; residuals up to 10 pixels. So its heights are B at best | B | w3.py |
+
+<a id="the-mosque-inside-pass-29"></a>
+## The mosque, inside, pass 29
+The same photos as in pass 21, read again at full size: eitaa-3023-1 (straight on), dh-mosque-mihrab and dh-mosque-wall (near), eitaa-2543-1, ms2. The niche's breadth of 1.86 m (P21-2) gives 350 pixels a metre on the threefold enlargement of 3023-1.
+
+| # | What | Value | Grade | From |
+|---|---|---|---|---|
+| P29-132 | The niche's arch, corrected | much rounder and taller than P21-2 and P21-3 say: from the ledge of the tile (2.97 m) to the tip 1.50 m, so the tip stands at 4.47 m, not 4.1; half breadths 0.85 m at 3.83 m and 0.53 m at 4.17 m. Band: inner tip 4.58, outer tip about 5.17 m. Built: 4.42, 4.58 and 5.05 m, for our recess ends at 5.12 m (P21-6 to 7: the vaults' height was never measured by itself) | B shape, C heights | 3023-1 |
+| P29-133 | The niche's tile | three panels, each the same above and below and left and right: tall cusped lozenge (pale blue in the middle one, white with brown vine in the outer two), small lozenges over and under it (white; dark turquoise), one white vine rising along the edge and rolled in to a split leaf, pairs of golden flowers, red buds, pale green leaves; border of white crosses with brown corner leaves, one about every 9.5 cm | A | dh-mosque-mihrab, 3023-1 |
+| P29-134 | Its half dome | three faces between cords twisted of navy and white, a cord along the ledge; near the tip eight-leaved round flowers; in both outer faces a shield with a basmala in white on dark | A (that it is a basmala: read by the builder, C) | 3023-1 |
+| P29-135 | The shields' basmala | too small to draw stroke by stroke (field some 70 x 100 pixels in 3023-1); other pictures looked at: 3023-2, dh-mosque-mihrab (cut off above), ms2 (out of the picture). Their ground stands plain | open | the same |
+| P29-136 | Glass of the windows | two casements; in each a net of stars 14.8 cm apart, eight blunt panes round a dark hub: white and flesh tones inside, golden along the frame; between every four stars four round red panes. Over them a fan of round flowers, red hearts in sixteen white panes, golden bits between | A (casements), B (fan) | dh-mosque-wall (446 pixels a metre), 2543-1 |
+| P29-137 | Stone of the dado | large quiet slabs of olive green onyx, cloudy, few veins; a low stone bench across the foot of the niche, its height (0.3 m) by eye | B, bench C | dh-mosque-mihrab |
+| P29-138 | Light | the bare bulbs burn by day too; wall between lamps 206, 209, 209 near one and 155, 165, 165 far from any (3023-1, 2543-1): it falls off fast, corners of the vaults dark | B | 3023-1, 2543-1, ms2 |
+| P29-139 | Brick outside, in the shade | 153, 145, 126 on a pier (ours 81, 72, 58: too brown); now 89, 81, 67, nearly the same tone; that ours is darker is the exposure: the photo is exposed for the shade | B | ap-mosque-1 |
+
+<a id="speed-pass-29"></a>
+## What is drawn in vain, pass 29
+Counted with occlusion queries over the finished picture, 2560 x 1600, by day, 30 Dec 2026: meshes drawn that left no point.
+
+| Place | Drawn / triangles | Of them in vain | 
+|---|---|---|
+| beside the east iwan | 261 / 616k | 172 / 475k |
+| beside the west iwan | 253 / 654k | 158 / 503k |
+| east court before the long wall | 382 / 1.37 M | 228 / 711k |
+| before the porch, x 0, z 40 | 718 / 1.78 M | 601 / 1.25 M: no cell of the lists lay there (x -6.5 to 0.5, z 38 to 55) |
+| square, north part | 420 / 1.40 M | 172 / 408k |
+
+Three causes: one box round a wall that is merged over the whole building; cells of the lists of 10 to 18 m; the missing strip. Asking the card while one WALKS was tried: its boxes must then be larger by what eight steps uncover, and 25 of 527 draws were saved for 70 questions a picture.
+

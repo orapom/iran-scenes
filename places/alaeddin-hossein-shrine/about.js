@@ -531,7 +531,7 @@ export const about = {
         { what: { fa: 'درازا و پهنا', en: 'Length and breadth' }, value: { fa: '۱۸٫۵ در ۱۴٫۵ متر', en: '18.5 by 14.5 m' }, grade: 'doc', cite: '[@osm; @n-round, row 24]' },
         { what: { fa: 'هر طاق رو به صحن', en: 'Each arch towards the court' }, value: { fa: 'پهنا ۳٫۴۵ متر، نوک ۴٫۷۵ متر بالای کف مسجد', en: '3.45 m wide, tip 4.75 m over the mosque\'s floor' }, sure: { fa: 'با پهنای ساختمان در نقشه سنجیده شده', en: 'measured against the building\'s breadth on the map' }, grade: 'photo', cite: '[@mh-05; @ap-mosque-1; @n-mosque, row 39]' },
         { what: { fa: 'کف مسجد', en: 'Floor of the mosque' }, value: { fa: '۰٫۸۵ متر بالای صحن، با پنج پله', en: '0.85 m over the court, with five steps' }, grade: 'photo', cite: '[@ap-mosque-2; @n-mosque, row 40]' },
-        { what: { fa: 'محراب', en: 'The prayer niche' }, value: { fa: 'پهنا ۱٫۸۶ متر، نوک در ۴٫۱ متر', en: '1.86 m wide, tip at 4.1 m' }, sure: { fa: 'وابسته به اندازهٔ قفسهٔ کتاب', en: 'depends on the size of the bookcase' }, grade: 'photo', cite: '[@eitaa-3023-1; @n-mosque21, row P21-2]' },
+        { what: { fa: 'محراب', en: 'The prayer niche' }, value: { fa: 'پهنا ۱٫۸۶ متر، نوک در ۴٫۴۲ متر', en: '1.86 m wide, tip at 4.42 m' }, sure: { fa: 'وابسته به اندازهٔ قفسهٔ کتاب', en: 'depends on the size of the bookcase' }, grade: 'photo', cite: '[@eitaa-3023-1; @n-mosque29, row P29-132]' },
       ],
       writing: {
         fa: 'نوار سرمه‌ای دور محراب بسم‌الله، آیه‌های ۲۵۵ تا ۲۵۷ سورهٔ بقره و «صدق الله العلي العظيم وصدق رسوله النبي الكريم» را دارد. پایان نوار حرف‌به‌حرف خوانده و در صحنه کشیده شده است [@eitaa-3023-1; @n-25, ردیف P25-8، P25-9] [=photo]. باقی نوار از دوازده حرف رنگ‌شده و درازای متن شناخته شده [@n-25, ردیف P25-8] [=inferred] و چون در عکس‌ها ریز است، در صحنه بی‌نوشته مانده [@n-25, ردیف P25-9] [=photo].',
@@ -546,8 +546,8 @@ export const about = {
         en: 'The east wall of the mosque is on no photo and is kept plain; the number of windows in the north wall is ours.',
       },
       missing: {
-        fa: 'ترنج‌های لچکی‌ها خوانا نبودند [@ap-mosque-1; @n-mosque, ردیف 42a] [=photo]. در سنجش کنار عکس‌ها آجر بیرون قهوه‌ای‌تر و کدرتر از اصل و نور درون یکنواخت دیده شد [@r-28] [=photo].',
-        en: 'The medallions of the spandrels were not legible [@ap-mosque-1; @n-mosque, row 42a] [=photo]. Compared with photos, the brick outside was found browner and duller than the real one and the light inside too even [@r-28] [=photo].',
+        fa: 'ترنج‌های لچکی‌ها خوانا نبودند [@ap-mosque-1; @n-mosque, ردیف 42a] [=photo]. در نیم‌گنبد محراب دو ترنج با بسم‌الله هست که در عکس‌های ما برای کشیدن حرف به حرف کوچک است؛ زمینه‌شان ساده مانده [@eitaa-3023-1; @n-mosque29, ردیف P29-135] [=photo]. یک داور درون مسجد را هنوز یکنواخت‌تر از عکس دیده است [@r-29m] [=photo].',
+        en: 'The medallions of the spandrels were not legible [@ap-mosque-1; @n-mosque, row 42a] [=photo]. In the half dome of the niche two shields bear a basmala that is too small on our photos to be drawn letter by letter; their ground is left plain [@eitaa-3023-1; @n-mosque29, row P29-135] [=photo]. A judge still found the light inside more even than on the photos [@r-29m] [=photo].',
       },
     },
     {
@@ -867,6 +867,7 @@ export const about = {
     'n-front': { kind: 'own', notes: 'NOTES.md#front', title: { fa: 'یادداشت‌های اندازه‌گیری: نما', en: 'Measuring notes: the front' } },
     'n-porch11': { kind: 'own', notes: 'NOTES.md#the-porch-and-the-porticos-pass-11', title: { fa: 'یادداشت‌های اندازه‌گیری: رواق جلو و رواق‌ها', en: 'Measuring notes: porch and porticos' } },
     'n-gal': { kind: 'own', notes: 'NOTES.md#upper-galleries-pass-23', title: { fa: 'یادداشت‌های اندازه‌گیری: غرفه‌های بالا', en: 'Measuring notes: upper galleries' } },
+    'r-29m': { kind: 'own', notes: 'reviews/2026-12-30-pass29-mosque-inside.md', title: { fa: 'داوری درون مسجد، ۳۰ دسامبر ۲۰۲۶', en: 'Review of the mosque inside, 30 Dec 2026' } },
     'r-28': { kind: 'own', notes: 'reviews/2026-12-26-scores-after-pass28.md', title: { fa: 'سنجش مستقل همهٔ بخش‌ها کنار عکس‌ها، ۵ دی ۱۴۰۵', en: 'Independent comparison of all parts with photos, 26 December 2026' } },
     'n-sides': { kind: 'own', notes: 'NOTES.md#sides', title: { fa: 'یادداشت‌های اندازه‌گیری: نماهای شرقی و غربی', en: 'Measuring notes: the side faces' } },
     'n-porticos': { kind: 'own', notes: 'NOTES.md#porticos', title: { fa: 'یادداشت‌های اندازه‌گیری: رواق‌های کاشی', en: 'Measuring notes: the tiled porticos' } },
@@ -880,6 +881,7 @@ export const about = {
     'n-assumed': { kind: 'own', notes: 'NOTES.md#assumed-without-a-picture', title: { fa: 'یادداشت‌ها: آنچه بی‌عکس فرض شده', en: 'Notes: assumed without a picture' } },
     'n-round': { kind: 'own', notes: 'NOTES.md#round-the-court', title: { fa: 'یادداشت‌های اندازه‌گیری: گرد صحن', en: 'Measuring notes: round the court' } },
     'n-mosque': { kind: 'own', notes: 'NOTES.md#the-mosque', title: { fa: 'یادداشت‌های اندازه‌گیری: مسجد', en: 'Measuring notes: the mosque' } },
+    'n-mosque29': { kind: 'own', notes: 'NOTES.md#the-mosque-inside-pass-29', title: { fa: 'یادداشت‌های اندازه‌گیری: درون مسجد، بار دوم', en: 'Measuring notes: the mosque, inside, second reading' } },
     'n-mosque21': { kind: 'own', notes: 'NOTES.md#the-mosque-inside-pass-21', title: { fa: 'یادداشت‌های اندازه‌گیری: درون مسجد', en: 'Measuring notes: the mosque, inside' } },
     'n-sem': { kind: 'own', notes: 'NOTES.md#the-seminary', title: { fa: 'یادداشت‌های اندازه‌گیری: مدرسه', en: 'Measuring notes: the seminary' } },
     'n-cells': { kind: 'own', notes: 'NOTES.md#the-seminarys-cells-pass-21', title: { fa: 'یادداشت‌های اندازه‌گیری: حجره‌های مدرسه', en: 'Measuring notes: the seminary\'s cells' } },

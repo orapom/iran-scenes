@@ -1,5 +1,6 @@
 // Small geometry tools the shrine's parts are built with: a bag that merges everything by material, boxes with uvs in
 // metres, a wall face with arched openings cut in it, the reveals of those openings, raised brick mouldings.
+import { ofShape } from './sub-boxes.js';
 import { BoxGeometry, BufferAttribute, BufferGeometry, Float32BufferAttribute, Group, Matrix4, Mesh, Shape, ShapeGeometry, Vector3 } from 'three';
 import { archPts } from '../../lib/shrine/arch.js';
 
@@ -21,7 +22,7 @@ function knit(L, paint) {
     }
   });
   const G = new BufferGeometry(), put = (name, A, size, unit) => G.setAttribute(name, new BufferAttribute(A.slice(0, v * size), size, unit)); put('position', P, 3); put('normal', N, 4, true); put('uv', U, 2); if (paint) { put('color', C, 3); put('aRM', R, 2); }
-  G.setIndex(new BufferAttribute(v < 65536 ? new Uint16Array(I) : I, 1)); return G;
+  G.setIndex(new BufferAttribute(v < 65536 ? new Uint16Array(I) : I, 1)); G.userData.boxes = ofShape(P, I); return G;   // (the boxes it really fills: frame-cull.js)
 }
 // the same for a shape made corner by corner with attributes of its own (houses, mirror facets): a corner equal in all of them to one of the last five is drawn once
 export function tight(g) {
@@ -48,6 +49,10 @@ export class Bag {
       const k = `${f.name}${c}`, how = [[mat.color.r, mat.color.g, mat.color.b], [mat.roughness, mat.metalness]]; if (!one.has(k)) one.set(k, [f, c, [], []]); const o = one.get(k); for (const g of L) { o[2].push(g); o[3].push(how); } }
     for (const [f, c, L, how] of one.values()) put(L, how, f, c);   // all plain colours of a part are one mesh (context.js, `plainAll`)
     return G;
+  }
+  // what stands west and what stands east of the shrine, each a group of its own: whoever is on one side is not sent the other's
+  halves(cast = true) {
+    const G = new Group(), H = [new Bag(`${this.name}-west`), new Bag(`${this.name}-east`)]; G.name = this.name; for (const [m, L] of this.m) for (const g of L) H[g.attributes.position.getX(0) < 0 ? 0 : 1].add(m, g); for (const h of H) G.add(h.group(cast)); return G;
   }
 }
 // uvs in metres from the position, by the face's main direction
