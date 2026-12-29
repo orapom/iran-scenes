@@ -9,11 +9,11 @@ import { canvas, tex } from './sheets.js';
 
 export const meta = {
   id: 'alaeddin-hossein-shrine/hall-portal-vault', name: { fa: 'مقرنس درگاه‌های میانی شبستان‌ها', en: "The muqarnas of the halls' middle entrances" },
-  kind: 'building-part', place: 'alaeddin-hossein-shrine', made: 'code', size: { w: 2.72, d: 1.05, h: 1.98 },
+  kind: 'building-part', place: 'alaeddin-hossein-shrine', made: 'code', size: { w: 2.72, d: 0.9, h: 1.98 },
   sources: ['places/alaeddin-hossein-shrine/NOTES.md#the-middle-entrances-vault-measured-on-three-photos-at-once-pass-29', 'reference photos 52451710190, 52451256711, 52451529059 (SOURCES.md)'], budget: { tris: 5000, textures: 1 },
 };
 export const RISE = 1.98, POST = 0.46, GABLE = 0.69;   // from the foot of the navy fields: the arch's tip, the posts between the fields, the outer fields' gable
-const D = 1.05;
+const D = 0.9;
 // n navy cell, N the same on the axis (half of it), k cream kite, K on the axis, C the star at the tip; e...: east entrance only, w...: west only
 const CELLS = {
   c1: ['n', [-1.229,0.969,0.383], [-1.262,0.687,0.141], [-1.32,0.646,0.244], [-1.335,0.658,0.379], [-1.318,0.744,0.457]],

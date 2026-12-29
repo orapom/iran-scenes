@@ -4,7 +4,7 @@
 import { leaf } from './gate-leaf.js';
 import { CylinderGeometry, SphereGeometry } from 'three';
 import { nicheGeometry } from '../../lib/shrine/arch.js';
-import { arch, box, face, moulding, post, quads, reveal } from './kit.js';
+import { Bag, arch, box, face, moulding, post, quads, reveal } from './kit.js';
 import { sideVault } from './side-vault.js';
 
 const B = 0.085, D = 0.06;   // the brick edge: 8.5 cm wide standing 6 cm proud
@@ -68,3 +68,9 @@ export function eave(bag, M, a, b, y, out = 0.95, back = 0.6, rise = 0.5, ma = f
     for (let x = w0 + 0.2; x < w1; x += 0.42) { bag.add(M.rib, box(x - 0.04, x + 0.04, ys - 0.11, ys, 0, out - 0.1)); bag.add(M.rib, box(x - 0.05, x + 0.05, ys - 0.2, ys - 0.11, 0, out * 0.32)); bag.add(M.rib, box(x - 0.05, x + 0.05, ys - 0.15, ys - 0.11, out - 0.24, out - 0.1)); } bag.add(M.rib, box(x0, x1, ys - 0.06, ys + 0.02, out - 0.07, out - 0.01)); return; }
   for (let x = w0 + 0.3; x < w1; x += 0.62) bag.add(M.soffit, box(x - 0.04, x + 0.04, y - 0.02, ys, 0, out - 0.12));
 }
+// the eave of an entrance that stands d before a wall: at the wall's own height it runs round the entrance's two corners and back into the wall's eave (52450736187, 52451529059, 52451535189)
+export function eaveRound(bag, M, w, d, y, out = 0.85) {
+  const F = new Bag(), S = new Bag(); eave(F, M, -w, w, y, out, 0.6, 0.5, true, true); eave(S, M, -d, 0, y, out, 0.6, 0.5, true, false); eaveOther(bag, F, (g) => g.translate(0, 0, d)); eaveOther(bag, S, (g) => g.rotateY(Math.PI / 2).translate(w, 0, 0));
+  const L = new Bag(); eave(L, M, 0, d, y, out, 0.6, 0.5, false, true); eaveOther(bag, L, (g) => g.rotateY(-Math.PI / 2).translate(-w, 0, 0));
+}
+const eaveOther = (bag, B, f) => { for (const [m, L] of B.m) for (const g of L) bag.add(m, f(g)); };

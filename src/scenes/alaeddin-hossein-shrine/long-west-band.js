@@ -46,6 +46,6 @@ const PRIM = '410,10 330,60 275,135 190,165 150,240 158,305 95,370 45,440 20,500
 export const plateSheet = (g) => pieceSheet(g, { w: 5.44, h: 0.95, F: PF, rim: PRIM, bx: 0.146, navy: VIOLET, sky: '#4fa9c6' });
 export function buyut(ctx) {
   const m = inscription(ctx, { from: () => import('./letters/portal-buyut.js'), far: FARP, id: 'portal-buyut', look: 'tile', ink: '#f0f0f4', ground: VIOLET, edge: ['#0d1050', 0.0015], width: PF.w, height: PF.h, frame: [], near: 40, calm: 0.12, rough: 0.3, env: 0.4, lit: LANE });
-  shaped(m, PRIM.map(([x, y]) => [x - PF.w / 2, PF.h / 2 - y]), PF.w, PF.h); m.position.set(HALL.butt[0] - HALL.z0, 11.3 + PF.y + PF.h / 2, HALL.buttD + 0.027); return m;
+  shaped(m, PRIM.map(([x, y]) => [x - PF.w / 2, PF.h / 2 - y]), PF.w, PF.h); m.position.set(HALL.butt[0] - HALL.z0, 10.85 + PF.y + PF.h / 2, HALL.buttD + 0.027); return m;
 }
 export function build(ctx) { const G = new Group(); const m = kafirun(ctx); m.position.set(0, 0, 0); G.add(m); return G; }

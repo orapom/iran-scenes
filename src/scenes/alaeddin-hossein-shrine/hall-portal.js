@@ -6,7 +6,7 @@
 import { Group, Mesh, MeshStandardMaterial, PlaneGeometry } from 'three';
 import { inscription } from '../../lib/script/inscription.js';
 import { shared } from './context.js';
-import { eave, hline } from './facade.js';
+import { eaveRound, hline } from './facade.js';
 import { Bag, arch, box, face, moulding, post, quads } from './kit.js';
 import { HP, SHIELDS } from './hall-portal-jamb.js';
 import { BAND_Y, FOOT, HEART_Y, PW, PY, TOPS } from './hall-portal-sheets.js';
@@ -21,14 +21,14 @@ import FARS from './letters/portal-shields.far.js';
 
 export const meta = {
   id: 'alaeddin-hossein-shrine/hall-portal', name: { fa: 'درگاه بلند شبستان امام رضا', en: 'Tall entrance of the great hall' },
-  kind: 'building-part', place: 'alaeddin-hossein-shrine', made: 'code', size: { w: 5.68, d: 1.5, h: 13.1 },
+  kind: 'building-part', place: 'alaeddin-hossein-shrine', made: 'code', size: { w: 5.68, d: 0.8, h: 12.6 },
   sources: ['reference photos irantarh-3, irantarh-4, irantarh-5 (SOURCES.md)', 'Quran 33:35, Tanzil'], budget: { tris: 9000, textures: 1 },
 };
-const DEEP = 1.05, rect = (x0, x1, y0, y1) => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
-const NICHE = { x: 0, w: PW, y0: 0.001, spring: 8.3, apex: FOOT + RISE }, DOOR = { x: 0, w: 2.44, y0: 0.36, spring: 3.24, apex: 4.3 };
+const DEEP = 0.9, rect = (x0, x1, y0, y1) => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
+const NICHE = { x: 0, w: PW, y0: 0.001, spring: 7.98, apex: FOOT + RISE }, DOOR = { x: 0, w: 2.44, y0: 0.36, spring: 3.5, apex: 5.1 };
 export function portal(M, east) {
-  const S = new Bag(), w = HP.half, d = HALL.buttD, h = HALL.h2 - 0.5, b = d - DEEP, at = (m, g) => S.add(m, g.translate(0, 0, d));
-  at(M.lwBrick, face(rect(-w, w, 0, h), [arch(NICHE)])); { const q = new Bag(); q.add(M.lwEdge, moulding(arch({ ...NICHE, y0: 1.6 }, 16), 0.12, 0.07)); for (const [x0, x1] of [[HP.slim[1], HP.broad[0]], [HP.broad[1], w]]) for (const [a, c] of [[x0, x1], [-x1, -x0]]) q.add(M.lwEdge, post(a, c, 1.6, 11.15, 0.07)); hline(q, M, -w, w, 11.16, 11.28, 0.08); hline(q, M, -w, w, 12.27, 12.4, 0.08); for (const [m, L] of q.m) for (const g of L) at(m, g); }
+  const S = new Bag(), w = HP.half, d = HALL.buttD, h = 12.5, b = d - DEEP, at = (m, g) => S.add(m, g.translate(0, 0, d));
+  at(M.lwBrick, face(rect(-w, w, 0, h), [arch(NICHE)])); { const q = new Bag(); q.add(M.lwEdge, moulding(arch({ ...NICHE, y0: 1.6 }, 16), 0.12, 0.07)); for (const [x0, x1] of [[HP.slim[1], HP.broad[0]], [HP.broad[1], w]]) for (const [a, c] of [[x0, x1], [-x1, -x0]]) q.add(M.lwEdge, post(a, c, 1.6, 10.7, 0.07)); hline(q, M, -w, w, 10.71, 10.83, 0.08); hline(q, M, -w, w, 11.82, 11.95, 0.08); for (const [m, L] of q.m) for (const g of L) at(m, g); }
   for (const e of [-1, 1]) { const f = (a, c) => (e > 0 ? [a, c] : [-c, -a]); { const [p, q] = f(...HP.slim); at(M.lwJambS, face(rect(p, q, ...HP.y), [], { u0: p, v0: HP.y[0] }).translate(0, 0, 0.012)); const [s, t] = f(...HP.broad); at(M.lwJambP, face(rect(s, t, ...HP.y), [], { u0: s, su: t - s, v0: HP.y[0], sv: HP.y[1] - HP.y[0] }).translate(0, 0, 0.012)); at(M.lwEdge, box(Math.min(p, s), Math.max(q, t), 1.6, HP.y[0], 0, 0.05)); }
     const x = e * PW / 2, y1 = FOOT + POST, y2 = NICHE.spring + 0.01, v = (y2 - 1.6) / (y1 - 1.6); S.add(M.lwNiche, quads([[[x, 1.6, d], [x, 1.6, b], [x, y1, b], [x, y2, d], [-e, 0, 0], [[0, 0], [1, 0], [1, 1], [0, v]]]]));
     S.add(M.plinth, box(Math.min(e * PW / 2, e * w), Math.max(e * PW / 2, e * w), 0, 1.6, d, d + 0.09)); S.add(M.plinth, box(Math.min(x, x - e * 0.01), Math.max(x, x - e * 0.01), 0, 1.6, b, d + 0.09));
@@ -42,7 +42,7 @@ export function portal(M, east) {
   S.add(M.plinth, box(-PW / 2, PW / 2, 0, 0.12, b, d + 0.3)); S.add(M.plinth, box(-PW / 2, PW / 2, 0.12, 0.24, b, d)); S.add(M.plinth, box(-PW / 2, PW / 2, 0.24, 0.36, b - 0.3, d - 0.3));
   // the door: the one of the bays beside it (52451529059: the same fan of glass, side lights and barred leaves), drawn to this opening; the east entrance has a curtain behind one leaf (irantarh-4)
   { const q = new Bag(), z = b - 0.14; sideDoor(q, M); for (const [m, L] of q.m) for (const g of L) S.add(m, g.translate(-SIDE.x, 0, 0.42).scale(DOOR.w / SIDE.w, (DOOR.apex - DOOR.y0) / SIDE.apex, 1).translate(0, DOOR.y0, z)); if (east) for (let i = 0; i < 9; i++) { const x = -0.86 + i * 0.075; S.add(M.curtainBlue, box(x, x + 0.07, 1.0, 2.86, z - 0.03, z - 0.02 + (i % 2) * 0.012)); } }
-  at(M.lwPlate, face(rect(-w + 0.12, w - 0.12, 11.3, 12.25), [], { u0: -w + 0.12, su: 2 * w - 0.24, v0: 11.3, sv: 0.95 }).translate(0, 0, 0.02)); eave(S, M, -w, w, h, d + 0.6, 2.0, 0.6); return S;
+  at(M.lwPlate, face(rect(-w + 0.12, w - 0.12, 10.85, 11.8), [], { u0: -w + 0.12, su: 2 * w - 0.24, v0: 10.85, sv: 0.95 }).translate(0, 0, 0.02)); eaveRound(S, M, w, d, 12.1); return S;
 }
 // the words, in the wall's own frame (x along the wall, z outward): 33:35 on the east entrance (`verse`), 59:22-24 and the shields on the west one, the basmala on both
 export function portalWords(ctx, x, verse) {

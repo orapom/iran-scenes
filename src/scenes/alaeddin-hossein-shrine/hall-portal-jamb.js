@@ -12,7 +12,7 @@ export const meta = {
   sources: ['places/alaeddin-hossein-shrine/NOTES.md#the-middle-entrances-true-breadth-pass-29', 'reference photos hel2022 (SOURCES.md)'], budget: { tris: 0, textures: 4 },
 };
 // metres from the entrance's axis: half its breadth, the slim strip, the broad panel
-export const HP = { half: 2.84, slim: [1.5, 1.75], broad: [1.86, 2.66], y: [1.72, 11.08] };
+export const HP = { half: 2.84, slim: [1.5, 1.75], broad: [1.86, 2.66], y: [1.72, 10.64] };
 export const SHIELDS = [0.17, 0.467, 0.782];   // the written shields' middles, from the panel's head down
 const CLAY = '#d3c7a4', NAVY = '#1c2b6c', TURQ = '#2aa0ad', TEAL = '#2c8a86', RUST = '#a4643c', WHITE = '#eceff0';
 // the shields' outline, a quarter of it, thousandths of the shield's breadth from its middle: the mean of five shields and their mirror images on the photos (NOTES.md, P29-97)
