@@ -1,7 +1,7 @@
 // The east and west faces (20 m deep, photos c2017-4, bl18, ts01): beside the minaret a blind panel with a flower
 // medallion in each storey, then a two-storey bay, the side iwan in dark blue tile with its pierced window, another
 // bay (the iwan and the galleries from inside: side-iwan.js, made a moment later). The west face has the same bays the other way round (dh-west-dusk, dh-west-day); its long band is sura 62 (side-band.js, westBand).
-import { CylinderGeometry, Group } from 'three';
+import { DoubleSide, Group } from 'three';
 import { SIDE } from './plan.js';
 import { shared } from './context.js';
 import { Bag, arch, box, face, mirrorX, moulding, reveal } from './kit.js';
@@ -11,6 +11,8 @@ import { longBand, sideBand, westBand } from './side-band.js';
 import { build as panels } from './side-panels.js';
 import { build as shields } from './side-shields.js';
 import { bayPanel, bayWords } from './bay-panels.js';
+import { backLine, vault } from './iwan-vault.js';
+import { sideVault } from './side-vault.js';
 
 export const meta = {
   id: 'alaeddin-hossein-shrine/sides', name: { fa: 'نماهای شرقی و غربی', en: 'The east and west faces' },
@@ -37,9 +39,16 @@ function wall(M, west = false) {   // local x = 11.5 - z along the wall, the fac
   eave(B, M, 0.2, W + 0.6, 12.1, 0.85);
   return B;
 }
+// until the part side-iwans stands, a plain closed hollow in its colours behind each opening, so that nobody sees the sky through the wall (the owner's phone, 29 Dec 2026); the scene takes it away then
+function shell(M) {
+  const S = SIDE, u = 11.5 - S.iwan.z, hw = S.iwan.hw, d = S.iwan.d - 0.05, B = new Bag('side-shell'), W = new Bag(), o = { x: u, w: hw * 2, y0: 0.02, spring: S.iwan.spring, apex: S.iwan.apex }, two = (m) => { m.side = DoubleSide; return m; };
+  W.add(two(M.shellIwan), vault(o, 0.12, d, 12, 8).translate(u, 0, 0)); W.add(two(M.shellBack), face([[u - hw, 0], ...backLine(hw, 16).map(([x, y]) => [u + x, y]), [u + hw, 0]]).translate(0, 0, -d)); for (const s of [-1, 1]) W.add(M.shellIwan, face([[0.12, 0], [d, 0], [d, 8.1], [d * 0.5, 9.6], [0.12, 7.6]]).rotateY(Math.PI / 2).translate(u + s * hw, 0, 0));
+  for (const z of S.bays) sideVault(W, { galBack: two(M.shellBay) }, { x: 11.5 - z, w: S.bw, ...S.up });
+  for (const [m, L] of W.m) for (const g of L) for (const s of [-1, 1]) B.add(m, (s < 0 ? mirrorX(g) : g.clone()).rotateY(s * Math.PI / 2).translate(s * S.x, 0, 11.5)); const G = B.group(false); G.traverse((q) => { q.userData.noCollide = true; }); return G;
+}
 export function build(ctx) {
   const { M } = shared(ctx), S = SIDE, B = new Bag('sides'), t = (g, s) => g.rotateY(s * Math.PI / 2).translate(s * S.x, 0, 11.5);
   for (const [m, L] of wall(M, true).m) for (const g of L) B.add(m, t(mirrorX(g), -1)); for (const [m, L] of wall(M).m) for (const g of L) B.add(m, t(g, 1));
   { const E = new Bag('side-band'); sideBand(E, M.sideBand); for (const [m, L] of E.m) for (const g of L) { B.add(m, t(mirrorX(g), -1)); B.add(m, t(g, 1)); } }   // the bands' ground, the same on both faces; the words stand before it
-  const G = new Group(); G.name = 'sides'; G.add(B.group((m) => ![M.globe, M.strands, M.sideBand].includes(m)), longBand(ctx), westBand(ctx), panels(ctx), shields(ctx), bayWords(ctx)); return G;
+  const G = new Group(); G.name = 'sides'; G.add(B.group((m) => ![M.globe, M.strands, M.sideBand].includes(m)), longBand(ctx), westBand(ctx), panels(ctx), shields(ctx), bayWords(ctx)); const H = shell(M); G.add(H); G.userData.shell = H; return G;
 }

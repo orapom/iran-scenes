@@ -9,7 +9,7 @@ import { BoxGeometry, InstancedMesh, Matrix4, MeshBasicMaterial } from 'three';
 import { CELLS, NAMES } from './unseen.js';
 
 // thin things that show through gaps a hand wide, now here, now there (cullcheck: up to 844 pixels missed): always drawn
-const THIN = /\/(pierced|tent-planks|in-pane)(#|$)|^arcade\/arcade-trees\/|\/hall-south-side\/room#12$|^pier-hall\/pier-hall-west\/in-dark$|^minarets\/(qadr|sharh)-foot\//, TENT = /^east-court\/tent-/;   // the tent only from its own side of the shrine
+const THIN = /\/(pierced|tent-planks|in-pane)(#|$)|^arcade\/arcade-trees\/|\/hall-south-side\/room#12$|^pier-hall\/pier-hall-west\/in-dark$|^minarets\/(qadr|sharh)-foot\/|^side-iwans\/\/(gold|iron|gateIron|greenGlobe|plainAll)(#|$)/, TENT = /^east-court\/tent-/;   // the tent only from its own side of the shrine
 export const SKIP = ['visitors', 'pigeons', 'pilgrims', 'traffic', 'yard-trees'];
 // every mesh of the parts, by a name that is the same each time: part/group/material, and a number where that repeats;
 // letters by their text, for some of them stand only once they are fetched, in any order
@@ -29,13 +29,15 @@ export function takes(group, o, y = 0) {
     for (let x = Math.min(...X); x <= Math.max(...X) + 0.99; x++) for (let z = Math.min(...Z); z <= Math.max(...Z) + 0.99; z++) if (near(x, z)) at.push([x, z]); }
   group.userData.stands = at; group.userData.takes = { w: 2.4, h: 2.2, y: y - 0.05 }; return group;
 }
-// the directions a picture reaches, one bit for each eighth of the round (bit k: 45 k degrees from +z toward +x); all when it takes in what is overhead or underfoot
+// the directions a picture reaches, one bit for each eighth of the round (bit k: 45 k degrees from +z toward +x). A net of rays is laid over the picture; one that goes steeper than 48 degrees up or down asks for
+// no direction: what showed overhead or underfoot (the pictures straight up and down reach 46 degrees from there) counts for all eight in the list. (Until 29 Dec 2026 a picture with the zenith near its edge
+// asked for all eight: who looked up at an iwan had the streets behind the shrine drawn too.)
+const NET = 8, STEEP = Math.sin(48 * Math.PI / 180), SIDE8 = Math.PI / 8 + 0.12;
 export function reach(cam) {
-  const e = cam.matrixWorld.elements, p = cam.projectionMatrix.elements, x0 = (p[8] - 1) / p[0], x1 = (p[8] + 1) / p[0], y0 = (p[9] - 1) / p[5], y1 = (p[9] + 1) / p[5];
-  for (const s of [1, -1]) { const d = -e[9] * s, x = e[1] * s, y = e[5] * s; if (d > 0 && x > x0 * d * 1.3 && x < x1 * d * 1.3 && y > y0 * d * 1.3 && y < y1 * d * 1.3) return 255; }
-  const a = Math.atan2(-e[8], -e[10]); let lo = 0, hi = 0;
-  for (const x of [x0, x1]) for (const y of [y0, 0, y1]) { let d = Math.atan2(e[0] * x + e[4] * y - e[8], e[2] * x + e[6] * y - e[10]) - a; d -= Math.PI * 2 * Math.round(d / (Math.PI * 2)); lo = Math.min(lo, d); hi = Math.max(hi, d); }
-  const m = a + (lo + hi) / 2, h = (hi - lo) / 2 + 0.04 + Math.PI / 8; let b = 0; for (let k = 0; k < 8; k++) { let d = k * Math.PI / 4 - m; d -= Math.PI * 2 * Math.round(d / (Math.PI * 2)); if (Math.abs(d) <= h) b |= 1 << k; } return b;
+  const e = cam.matrixWorld.elements, p = cam.projectionMatrix.elements, x0 = (p[8] - 1) / p[0], x1 = (p[8] + 1) / p[0], y0 = (p[9] - 1) / p[5], y1 = (p[9] + 1) / p[5]; let b = 0;
+  for (let i = 0; i <= NET; i++) for (let j = 0; j <= NET; j++) { const x = x0 + (x1 - x0) * i / NET, y = y0 + (y1 - y0) * j / NET, X = e[0] * x + e[4] * y - e[8], Y = e[1] * x + e[5] * y - e[9], Z = e[2] * x + e[6] * y - e[10]; if (Math.abs(Y) > STEEP * Math.sqrt(X * X + Y * Y + Z * Z)) continue;
+    const a = Math.atan2(X, Z); for (let k = 0; k < 8; k++) if (!(b & 1 << k)) { let d = k * Math.PI / 4 - a; d -= Math.PI * 2 * Math.round(d / (Math.PI * 2)); if (Math.abs(d) <= SIDE8) b |= 1 << k; } }
+  return b;
 }
 const AT = new Map(NAMES.map((n, i) => [n, i]));   // name -> its place in the lists
 export function culler(P) {

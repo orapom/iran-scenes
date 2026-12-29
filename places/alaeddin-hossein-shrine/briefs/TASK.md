@@ -7,6 +7,12 @@ PLAN.md, PARTS.md, CHANGELOG.md, briefs/PROGRESS.md here and the review named in
 Patterns: src/scenes/imam-ali-shrine* (a whole shrine from src/lib/shrine, with its site map), nasir-al-mulk*
 (a Shiraz building), persepolis-site (parts registry).
 
+## 29 DEC 2026, FROM 21:15: GO ON PROPERLY, THE OWNER'S PHONE COMPLAINT FIRST (read this before the section below; where they differ, this one counts)
+The owner's word (from Persian): "tell the Imamzadeh session to go on with its work properly, up to that same 40 %". The cap is now 40 % of claude-work's week, everything together: CW-ROOM says SOON at 37 % and is gone at 39 %. Same switch, same rules, claude-work only.
+**First:** the first section of HANDOVER.md, points 1 to 5: no iwan ever without its inside, no long stops while loading, speed by the iwans, the upper bays' green and lamp, the iwan's own light by night, the east face's shields. Judge each on a slowed phone as well as on this Mac, before and after, with figures in the CHANGELOG. Publish each point when it is proved, do not gather them.
+**Then:** the long walls' true height (HANDOVER.md, second section), and on by the plan. At the end of the pass the independent review and the scores of all parts.
+The worktree has the shared files of origin/main 1e1034d5 since 21:20 (texts, checked.json, docs); your own scene's files equal the live ones but for the unread drawings.
+
 ## 28 DEC 2026, FROM 22:30: PASS 29 GOES ON, WITH A SMALL SHARED ALLOWANCE (read this first)
 The owner has named this scene again: "start kazerun bazar and seyed alladin and and bishapour when claude-work reset, up to 20 percent of claude work". Three scenes and two searches share these 20 %.
 **The switch:** `~/p/iran-scenes-work/CW-ROOM`. Look at it and at the end of PROGRESS.md before every step. SOON in it: publish what is proved, HANDOVER.md, nothing new, end. Gone: you have 5 minutes to save, then you are ended. Never write or remove that file. Never use the main account.

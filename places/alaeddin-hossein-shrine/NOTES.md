@@ -1059,3 +1059,13 @@ Tried for the sixth shield: 52451529059, 52450736187 (the shield is cut off ther
 | P29-107 | What is built | the vault in its measured shape, its depth drawn in to our 1.05 m, hung from our arch's tip; so the navy fields under it are about 1.3 m taller than they are | ours, wrong in height | hall-portal-vault.js, FOOT in hall-portal-sheets.js |
 
 A second way to the wall's height was not tried yet: the other photos of the series have their lenses on their pages too, so the wall beside the entrance (52450736187, 52451528619) can be solved the same way.
+
+### The side iwans on the owner's phone, their gates, their green bays (pass 29, 29 Dec 2026)
+| No. | What | Found | Grade | From |
+|---|---|---|---|---|
+| P29-108 | Gates of the west iwan | not scrolls: plain leaves of white bars, a flat bow over seven uprights, two square posts with turned knobs; a leaf about 1.42 m broad, posts 1.3 m, bow 1.45 m high; two leaves folded together on each side, the middle open. The scrolled gates of c2017-4 (three leaves right across) are the EAST iwan's of 2017; no newer picture of that side is known | A west 2025, B east 2017 | 2777348, os1183, c2017-4 |
+| P29-109 | Upper bays' lamp | a white glass globe about 0.25 m across on a short brass rod right under the arch's tip | A | hel-52451237926, hel-52450716077 |
+| P29-110 | Upper bays' pattern, corrected | the star under the tip is full of cream vines that curl into hearts, 45 degrees apart, with ochre blossoms where they meet; the navy fields bear two broad ochre arabesques with a darker heart under a palmette, white flowers and turquoise tendrils between; the turquoise fields fine navy vines with long cream leaves, brown tendrils, white flowers | A | the same |
+| P29-111 | Upper bays by night | an even green, brightest over the rail and darker up to the tip, the vines dark on it; no lamp and no hot spot to be seen | B, one picture | os1183 |
+| P29-112 | What stands in the west iwan's foot today | a stand with a tablet before the door's left leaf, a framed prayer on BOTH strips, a step about 0.2 m high with a small ramp; not built yet | A | 2777348 |
+| P29-113 | Side arches of the iwans' yellow walls | on the solved photo their tip stands at about 5.4 m, right under the ledge at 5.64 m; ours 4.12 and 5.05 m. Not changed yet: the porticos behind must be looked at first | B | hel-52450721102 |

@@ -8,6 +8,7 @@ import { BufferGeometry, Float32BufferAttribute, Mesh, MeshBasicMaterial } from 
 // inside it, waited for on a jump as well (a chamber without its dome would show the sky). Ground no box holds is true from the start.
 export const ZONES = [
   { at: [[-34, 27, -9.5, 78.5]], parts: ['court-things'] },
+  { at: [[13.9, 40, -20, 24], [-40, -13.9, -20, 24]], parts: [], see: ['side-iwans', 'porticos'] },   // the ground beside the side faces: one looks straight into their iwans (the owner's phone, 29 Dec 2026: 20 s of sky through them)
   { at: [[-28.5, 40.5, 77.5, 83.6]], parts: ['gate'] },
   { at: [[-128, 154, 83.6, 138.2], [-128, -28.5, 24.8, 83.6], [27, 154, 19, 83.6], [62, 154, -135.2, 19]], parts: ['streets'], see: ['city'] },
   { at: [[-61, -29.4, 48, 110]], parts: ['arcade'] },
@@ -43,21 +44,23 @@ export function arrivals({ late, make, ready, told, all, patience = 6000 }) {
     const [x, y, z] = pos; if (level && UPPER[level]) return UPPER[level]; if (y != null && y > AIR) return [];
     return [...new Set(ZONES.filter((q) => q.at.some((b) => off(b, x, z) <= m)).flatMap((q) => (see ? [...q.parts, ...(q.at.some((b) => off(b, x, z) === 0) && q.see || [])] : q.parts)))];
   };
+  // what lies wholly behind the eye may wait: what it looks at goes first
+  const behind = (id, e, w) => BOX.get(id).every(([x0, x1, z0, z1]) => Math.max((x0 - e.x) * w.x, (x1 - e.x) * w.x) + Math.max((z0 - e.z) * w.z, (z1 - e.z) * w.z) < 0);
   // a floor is told only of what stands: at once for whoever waits, else when all of the ground near by is there, or at the end
   const publish = () => { const ids = [...stand].filter((id) => !known.has(id)); if (!ids.length) return; for (const id of ids) known.add(id); when = performance.now(); note('told', ids.join()); told(ids); };
   const settle = () => { for (let i = wants.length; i--;) if (wants[i].ids.every((id) => stand.has(id))) { publish(); wants.splice(i, 1)[0].done(true); } };
-  function next(e) {
+  function next(e, way) {
     for (const w of wants) for (const id of w.ids) if (left.has(id)) return left.get(id);
-    if (on && left.has(on.id)) return on; let best = null, d0 = Infinity; for (const q of left.values()) { const d = far(q.id, e) + (LAST[q.id] || 0) + q.i * 0.01; if (d < d0) { d0 = d; best = q; } } return best;
+    if (on && left.has(on.id)) return on; let best = null, d0 = Infinity; const V = new Set(e.y > AIR ? [] : ZONES.filter((z) => z.see && z.at.some((b) => off(b, e.x, e.z) === 0)).flatMap((z) => z.see)); for (const q of left.values()) { const d = far(q.id, e) + (LAST[q.id] || 0) + q.i * 0.01 + (V.has(q.id) ? -60 : way && behind(q.id, e, way) ? 14 : 0); if (d < d0) { d0 = d; best = q; } } return best;
   }
   function built(id, soon) { left.delete(id); warming++; note('made', id); Promise.race([ready(id, soon), new Promise((f) => setTimeout(f, patience))]).then(() => { warming--; stand.add(id); note('shown', id); settle(); if (!left.size && !warming) { publish(); all(); } }); }
   return {
     need, known, stand, publish, log: LOG, zones: ZONES, get left() { return left.size + warming; }, get waited() { return wants.some((w) => w.ids.some((id) => left.has(id))); },
     // null when one may be there now, else a promise (kept at once when a floor was told of something lately: explore then sees to it that the floor is read anew before one lands)
     at(pos, level) { const ids = need(pos, level).filter((id) => !known.has(id)); if (!ids.length) return performance.now() - when < 60000 ? Promise.resolve(true) : null; note('wait', ids.join()); return new Promise((done) => { wants.push({ ids, done }); settle(); }); },
-    // `ms` of building, nearest to e first
-    work(ms, e) {
-      const t = performance.now(); do { const q = next(e); if (!q) break; on = q; q.it ||= make(q.id); if (q.it.next().done) { on = null; built(q.id, wants.some((w) => w.ids.includes(q.id))); } } while (performance.now() - t < ms);
+    // `ms` of building: first what one sees into from where one stands (`see`), then the nearest to e, what lies behind it (way: where it looks) later
+    work(ms, e, way) {
+      const t = performance.now(); do { const q = next(e, way); if (!q) break; on = q; q.it ||= make(q.id); if (q.it.next().done) { on = null; built(q.id, wants.some((w) => w.ids.includes(q.id))); } } while (performance.now() - t < ms);
       if (stand.size > known.size && !wants.length && t - when > 4000 && ZONES.some((z) => z.parts.some((id) => !known.has(id)) && z.parts.every((id) => stand.has(id)) && z.at.some((b) => off(b, e.x, e.z) < 40))) publish();
     },
     // now, in one stop: these, or all of them

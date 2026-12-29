@@ -4,7 +4,7 @@
 import { LUNETTE, backLine, lunetteLine, vault } from './iwan-vault.js';
 import { shared } from './context.js';
 import { iwanChandelier } from './chandelier.js';
-import { gate, sideGallery } from './facade.js';
+import { barLeaf, gate, sideGallery } from './facade.js';
 import { Bag, arch, box, face, mirrorX, moulding } from './kit.js';
 import { JAMB, feet, jamb, words } from './iwan-jamb.js';
 import { SIDE } from './plan.js';
@@ -32,7 +32,7 @@ export function sideIwan(B, M, I, T = JAMB.deep) {
     for (const e of [-1, 1]) { const c = sd.x + e * 1.2, q = face([[c - 0.24, 4.24], [c - 0.24, 4.72], [c + 0.24, 4.72], [c + 0.24, 4.24]], [], { u0: c - 0.24, su: 0.48, v0: 4.24, sv: 0.48 }).translate(0, 0, 0.012); B.add(M.roundelOut, s < 0 ? q.rotateY(Math.PI / 2).translate(I.x - hw, 0, 0) : q.translate(-d, 0, 0).rotateY(-Math.PI / 2).translate(I.x + hw, 0, 0)); }
     // over it the tall green panel with its oval sun, up to the vault (v-jKi5c-126.4)
     { const L = d - T, P = lunetteLine(L).map(([z, y]) => [s < 0 ? T + z : L - z, y]), q = face(s < 0 ? P : P.reverse(), [], { u0: s < 0 ? T : 0, su: LUNETTE.w, v0: LUNETTE.y0, sv: LUNETTE.h }); B.add(M.iwanLunette, s < 0 ? q.rotateY(Math.PI / 2).translate(I.x - hw, 0, 0) : q.translate(-d, 0, 0).rotateY(-Math.PI / 2).translate(I.x + hw, 0, 0)); } }
-  iwanChandelier(B, M, I.x, 3.9, -(T + d) / 2, 10.1); gate(B, M, I.x - hw, I.x + hw, 1.8, -0.4, 3); B.add(M.paving, box(I.x - hw, I.x + hw, -0.06, 0.023, -d, 0.015));
+  iwanChandelier(B, M, I.x, 3.9, -(T + d) / 2, 10.1); B.add(M.paving, box(I.x - hw, I.x + hw, -0.06, 0.023, -d, 0.015));
 }
 // the back wall, its door, dado, window and what hangs on it; east: true, else the west one; `I.x` its middle in the face's own frame
 function backWall(M, N, I, east, phone) {
@@ -50,6 +50,9 @@ function backWall(M, N, I, east, phone) {
 // both faces' iwans and galleries, a part of its own: nothing of it is seen from the opening view, so it is made after the first frames
 export function build(ctx) {
   const { M } = shared(ctx), S = SIDE, W = new Bag(), B = new Bag('side-iwans'), u = (z) => 11.5 - z; sideIwan(W, M, { x: u(S.iwan.z), w: S.iwan.hw * 2, y0: 0.02, spring: S.iwan.spring, apex: S.iwan.apex }); for (const z of S.bays) sideGallery(W, M, { x: u(z), w: S.bw, ...S.up, rail: S.rail }, 0.9);
+  // the gates: west four plain leaves of white bars, two folded together on each side, the way in open (2777348, Aug 2025); east the three scrolled leaves of c2017-4 (2017, no newer picture of that side)
+  { const hw = S.iwan.hw, put = (s, f) => { const g = new Bag(); f(g, s * u(S.iwan.z)); for (const [m, L] of g.m) for (const q of L) B.add(m, q.rotateY(s * Math.PI / 2).translate(s * S.x, 0, 11.5)); };
+    put(1, (g, x) => gate(g, M, x - hw, x + hw, 1.8, -0.4, 3)); put(-1, (g, x) => { for (const s of [-1, 1]) for (const [z, e] of [[-0.16, 0.05], [-0.27, 0.1]]) barLeaf(g, M, s < 0 ? x - hw + e : x + hw - 1.42 - e, 1.42, z); }); }
   // the back walls, each its own (iwan-wall.js); the greeting over the door is the east one's drawing: the west one's panel has the same words in another hand, seen only in part: empty
   const N = inside(ctx).M; for (const s of [-1, 1]) for (const [m, L] of backWall(M, N, { x: s * u(S.iwan.z), w: S.iwan.hw * 2 }, s > 0, M.phone).m) for (const g of L) B.add(m, g.rotateY(s * Math.PI / 2).translate(s * S.x, 0, 11.5));
   { const [w, h] = WORDS, x0 = u(S.iwan.z) - w / 2, y0 = 4.78 - h / 2, z = -S.iwan.d + 0.02; B.add(M.iwanWords, face([[x0, y0], [x0 + w, y0], [x0 + w, y0 + h], [x0, y0 + h]], [], { u0: x0, su: w, v0: y0, sv: h }).translate(0, 0, z).rotateY(Math.PI / 2).translate(S.x, 0, 11.5)); }
