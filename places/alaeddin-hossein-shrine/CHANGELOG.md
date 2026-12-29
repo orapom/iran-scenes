@@ -2,6 +2,19 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-29 05:46: pass 29, lists of hidden things for all the ground where one can stand, the west lane first
+- **Why:** the orchestrator measured the west lane at 14.9 ms by day and 14.6 by night after the lists had been made anew (05:14), as if they did nothing. They did nothing: the spot measured, x -37, lies outside the lane's cell, which ended at x -36.5, while the lane's floor reaches x -37.4; outside a cell everything is drawn. A net of 1 m over the whole place then showed that 10,657 of 28,585 spots where one can stand on the ground (37 %) lay in no cell: the ground west of the lane, the streets west and east, the car park, the quarter east of the shrine.
+- **Changed:**
+  - `make-unseen.mjs`: 14 new cells (west ground, round and behind the seminary, north corner and gallery, west street in two, east quarter in two, far side of the east street, car park, crossing, far side of the south street in two), most of them cut into smaller ones; the west lane from x -37.6 to -26.1 (before -36.5 to -26.5) in 12 parts (3), eyes 1.5 m apart (4.4); the lane east of the halls from x 25.5 (27) in 8 parts (3), eyes 2.2 m apart (4.4).
+  - `make-unseen.mjs <address> <names> [half] into`: makes single cells and puts them into the list that stands; before, one cell more meant all of them anew, 22 minutes.
+  - `unseen.js`: 684 KB (501), packed 66 KB (51).
+  - `cull.js`: the dark pane of the western pillared hall and the minarets' feet are always drawn: seen through gaps that no net of eyes finds surely.
+- **Tried and dropped:** cells that reach to the wall's face and 0.9 m into it: eyes inside the brick look through it, and 12,652 pixels differed there; the edges stand 0.3 m before the walls now. Eyes 3.2 m apart in the lane: two sights through gaps were missed (422 and 2,479 pixels).
+- **Sources:** none new, not searched (speed only)
+- **Checked:** west lane at x -37, 2560 x 1600: 456 -> 194 draws, 1.31 -> 0.63 million triangles; a picture by `shot.mjs` 11.2 -> 7.1 ms by day, 11.1 -> 8.2 by night (single runs; the orchestrator's 14.9 and 14.6 were taken on a busier machine), the card alone 4.7 -> 3.6. Still over the 6 ms of the budget by that clock. West ground 777 -> 293 draws, car park 859 -> 388, east street 862 -> 367, west street 801 -> 450, east quarter 842 -> 500. Same picture with and without the lists: 24 random eyes in each part of the new cells, 80 in the two lanes; at worst 42 pixels, but for one eye inside the solid jamb of an eastern entrance, where nobody can stand. Phone size opened. The other cells were not made anew.
+- **Reviewed by:** none (the picture stays the same)
+- **Left:** upper floors, the roof and the raised garden ways have no cells, as before. The same net should be run after each new piece of ground.
+
 ## 2026-12-29 05:03: pass 29, the words of the west long wall's middle and first entrances, and fresh lists of hidden things
 - **Why:** over the west middle entrance's door the band was plain green, the jambs' six shields plain hexagons, and the plate over the first entrance bore scrolls, while near photos of September 2022 show writing there (NOTES P29-83, P29-92, P29-93; plan items 15 and 16). The lists of what is hidden from where dated from before tonight's new walls, so walls nobody sees were drawn (the orchestrator measured 445 draws in the west lane).
 - **Changed:**
