@@ -9,7 +9,7 @@ import { BoxGeometry, InstancedMesh, Matrix4, MeshBasicMaterial } from 'three';
 import { CELLS, NAMES } from './unseen.js';
 
 // thin things that show through gaps a hand wide, now here, now there (cullcheck: up to 844 pixels missed): always drawn
-const THIN = /\/(pierced|tent-planks|in-pane)(#|$)|^arcade\/arcade-trees\/|\/hall-south-side\/room#12$|^pier-hall\/pier-hall-west\/in-dark$|^minarets\/qadr-foot\//, TENT = /^east-court\/tent-/;   // the tent only from its own side of the shrine
+const THIN = /\/(pierced|tent-planks|in-pane)(#|$)|^arcade\/arcade-trees\/|\/hall-south-side\/room#12$|^pier-hall\/pier-hall-west\/in-dark$|^minarets\/(qadr|sharh)-foot\//, TENT = /^east-court\/tent-/;   // the tent only from its own side of the shrine
 export const SKIP = ['visitors', 'pigeons', 'pilgrims', 'traffic', 'yard-trees'];
 // every mesh of the parts, by a name that is the same each time: part/group/material, and a number where that repeats;
 // letters by their text, for some of them stand only once they are fetched, in any order

@@ -2,6 +2,20 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-29 06:16: pass 29, the muqarnas of the halls' middle entrances, measured, and their true door
+- **Why:** the orchestrator named it (05:14) the largest thing still wrong on the long walls: over the door hung a smooth shell with a net of small stars and two bunches of loose blades, while the photos show a muqarnas of three tiers with two stars. The door's fan had seven loose lozenges in the place of the fitted panes (NOTES P29-106). It was measured, not drawn by eye, because three sharp photos show the same corners from different sides.
+- **Changed:**
+  - new `hall-portal-vault.js`: per entrance 38 to 40 shapes traced on the photos for each half and laid into space: hollow navy cells with a cream and a rust line, cream kites, two eight-pointed stars, half a dark star at the tip, turquoise ribs and double lips; west with a cell on the axis of the second tier, east with a rib. One new sheet (1024 px). Before: `hood()` of the outer entrances.
+  - `hall-portal-sheets.js`: the three navy fields under it with gables, cut corners, cream lines, palmettes; the sheet 5.82 m high (4.7).
+  - `hall-portal.js`: the door of the neighbouring bays drawn to this opening (fan of glass, side lights, barred leaves); before: bars, seven lozenges and a curtain before the glass, which now hangs behind it and only in the east.
+  - `unseen.js` made anew for the 13 cells from which these walls are seen; `cull.js`: the west minaret's foot always drawn, as the east one's.
+  - About text: the vault, and that our niche is too tall.
+- **Tried and dropped:** widening the traced cells together with the holes left for them in the rib surface: neighbours overlapped and the surface broke; now the holes stay as traced and the glaze lies 5 mm before them. Solving the cameras without the lenses: photo 52451710190 came out standing on the ground; the lenses' millimetres on the photos' own pages settled it.
+- **Sources:** 1 new row: 52451710190, named before only in the row of another picture; 52451529059, whose address stood in a row for several, has a row of its own now; the lenses read on the three photos' pages. No search for new photos.
+- **Checked:** beside the photos from the west and the east, by day, the west one by night, at phone size; no console errors. Points of the vault against the photos: most within 1 to 6 pixels of 1024, a few up to 21. West lane by `shot.mjs` 7.1 ms by day, 7.6 by night (single runs; before this change 7.1 and 8.2). Same picture with and without the lists, 12 eyes in each part: at worst 173 pixels (two far houses of the quarter), after one fault of 6,863 pixels, the minaret's foot, was mended.
+- **Reviewed by:** one bare judge, not told which was new (`reviews/2026-12-29-pass29-entrance-vault.md`), niche and vault only: realism 2.5 -> 4.5, accuracy 2 -> 6; it saw the vault before the door was changed.
+- **Left:** our long wall is some 1.6 m too tall above the green band's panel (NOTES P29-104): its height was taken from the front's eave and never measured. So the navy fields under the vault are far too tall, the judge's first point, and the vault hangs too high. To be mended for the whole wall at once: bands, windows, eave, hall roof. Then: ribs thinner and rounder, the niche's lamps by night (the photos show three), the arch's shoulders flatter.
+
 ## 2026-12-29 05:46: pass 29, lists of hidden things for all the ground where one can stand, the west lane first
 - **Why:** the orchestrator measured the west lane at 14.9 ms by day and 14.6 by night after the lists had been made anew (05:14), as if they did nothing. They did nothing: the spot measured, x -37, lies outside the lane's cell, which ended at x -36.5, while the lane's floor reaches x -37.4; outside a cell everything is drawn. A net of 1 m over the whole place then showed that 10,657 of 28,585 spots where one can stand on the ground (37 %) lay in no cell: the ground west of the lane, the streets west and east, the car park, the quarter east of the shrine.
 - **Changed:**

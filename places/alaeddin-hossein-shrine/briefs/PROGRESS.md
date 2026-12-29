@@ -872,3 +872,5 @@ METHOD: texts from sharp photos: the edge of the ink instead of a pen along its 
 29 05:24 ORCHESTRATOR: SOON (17 % of 20). Publish what is proved, write HANDOVER.md, start nothing new, then end your turn without the line that says the pass is complete.
 05:46 P29 west lane: the lists did not hold at x -37, the cell ended at -36.5; 37 % of the walkable ground had no cell: 14 new ones; lane 456 -> 194 draws, 11.2 -> 7.1 ms by day. Publishing. SOON seen at 05:29, OPEN again at 05:30
 METHOD: before blaming the lists of hidden things, print `__alaeddin.cull.off.length` at the spot: 0 means no cell holds there
+06:16 P29 muqarnas and door of the halls' middle entrances measured and built, judge 2.5/2 -> 4.5/6; publishing. FOUND: the long wall is about 1.6 m too tall (NOTES P29-104)
+METHOD: Flickr's /meta/ page gives each photo's focal length: with it two or three photos solve cameras and corners to a few pixels (.work/p29/va/ba4.py, lift.py); all of hel2022 has it

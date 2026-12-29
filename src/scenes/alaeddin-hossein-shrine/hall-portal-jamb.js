@@ -3,6 +3,7 @@
 // sheet: five of the west entrance's six are hung over it (hall-portal.js), the sixth and the east entrance's stay plain navy.
 import { tilePainter } from '../../lib/shrine/tiles.js';
 import { khatai, lotus, rosette } from './khatai.js';
+import { vaultSheet } from './hall-portal-vault.js';
 import { canvas, tex } from './sheets.js';
 
 export const meta = {
@@ -61,4 +62,4 @@ export function nicheSide(k = 1) {
   khatai(P, P.rect(0, 0, w, h), { ground: '#22357c', stem: '#8fb6d8', stem2: '#c98a3e', leaves: ['#5f7fc4', TEAL], flowers: F, line: '#141c44', rad: [0.03, 0.05], f: 0.024, w: 0.007, gap: 0.07, seed: 9, sym: 'xy', grid: false }); khatai(P, P.rect(0.12, 0.12, w - 0.12, h - 0.12), { ground: '#3a8f99', stem: '#e2dcc0', stem2: '#23407a', leaves: ['#23407a', '#cfe0c8'], flowers: F, line: '#1c3550', rad: [0.06, 0.2], f: 0.03, w: 0.009, gap: 0.1, seed: 14, sym: 'xy' });
   const { g } = P; g.strokeStyle = WHITE; g.lineWidth = P.X(0.012); g.strokeRect(P.X(0.12), P.X(0.12), P.X(w - 0.24), P.X(h - 0.24)); return tex(P.cv, false);
 }
-export const JAMB_SHEETS = { lwPlate: [plate], lwNiche: [nicheSide], lwJambP: [jambPanel], lwJambS: [slimStrip] };
+export const JAMB_SHEETS = { lwPlate: [plate], lwNiche: [nicheSide], lwJambP: [jambPanel], lwJambS: [slimStrip], lwVault: [vaultSheet] };

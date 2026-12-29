@@ -76,7 +76,7 @@ export function longWall(M0, z0, z1, west = false) {
   const M = Object.create(M0, { rib: { get: () => M0.eaveRib }, mold: { get: () => M0.lwEdge } });
   // the eave's sheet is blue on the west wall from the joint northward (satellite pictures, NOTES.md, P29-72)
   const MB = west ? Object.create(M, { tin: { get: () => M.tinBlue } }) : M, B = new Bag(), W = z0 - z1, put = (S, x, s) => { for (const [m, L] of S.m) for (const g of L) B.add(m, s < 0 ? mirror(g).translate(x, 0, 0) : g.clone().translate(x, 0, 0)); }, X = HALL.butt.map((b) => z0 - b);
-  X.forEach((x, i) => { put(i === 1 ? portal(MB) : buttress(i ? MB : M, west && !i), x, 1);   /* the middle one: the great hall's tall entrance (hall-portal.js) */
+  X.forEach((x, i) => { put(i === 1 ? portal(MB, !west) : buttress(i ? MB : M, west && !i), x, 1);   /* the middle one: the great hall's tall entrance (hall-portal.js) */
     put(i === 1 ? westBays(M, { joint: !west }) : wing(M, i < X.length - 1 ? 14 : W - x, i === 0, !i), x, 1); put(i === 1 ? westBays(M, { piece: west }) : wing(M, i ? 14 : x, false, i === 2 && !west), x, -1); });
   const E = [0, ...X.flatMap((x, i) => [x - (i === 1 ? HP.half : LW.half), x + (i === 1 ? HP.half : LW.half)]), W]; for (let i = 0; i < E.length; i += 2) if (E[i + 1] - E[i] > 0.1) { const J = X[1] - 12.11, e = [E[i], ...(west && E[i] < J && E[i + 1] > J ? [J] : []), E[i + 1]]; for (let k = 0; k < e.length - 1; k++) eave(B, e[k] >= J ? MB : M, e[k], e[k + 1], 12.1, 0.85, 0.6, 0.5, i === 0, i === E.length - 2 && k === e.length - 2); } return B;
 }
