@@ -26,11 +26,13 @@ function serve(core) {                                          // (needs nothin
 let one = null;
 export function penThread() {
   if (one) return one; const wait = new Map(); let n = 0, w = null, here = null, line = Promise.resolve(); const sent = new Map();
+  // two jobs at a time go over, the one with the highest rank() first (asked when its turn may come: what one looks at changes), the rest wait here; without a rank: 0, in the order they came
+  const todo = [], next = () => { while (w && wait.size < 2 && todo.length) { let at = 0, r = -Infinity; todo.forEach((t, i) => { const v = t[2]?.() ?? 0; if (v > r) { r = v; at = i; } }); const [m, ok] = todo.splice(at, 1)[0]; wait.set(m.job, [m, ok]); w.postMessage(m); } };
   const local = (m) => (line = line.then(() => new Promise((ok, no) => setTimeout(() => { try { here ||= serve(core); ok(here(m)); } catch (e) { no(e); } }, 0)).catch((e) => ({ error: String(e) }))));
-  const lost = () => { w = null; for (const m of sent.values()) local(m); const L = [...wait]; wait.clear(); for (const [, [m, ok]] of L) local(m).then(ok); };   // the worker is gone: what was open is opened again here
+  const lost = () => { w = null; for (const m of sent.values()) local(m); const L = [...wait.values(), ...todo]; wait.clear(); todo.length = 0; for (const [m, ok] of L) local(m).then(ok); };   // the worker is gone: what was open is opened again here
   try {
     const url = URL.createObjectURL(new Blob([`const run = (${serve.toString()})(${core.toString()}); onmessage = (e) => { let r; try { r = run(e.data); } catch (x) { r = { error: String(x) }; } postMessage({ job: e.data.job, r }, r.out ? r.out.filter(Boolean).map((a) => a.buffer) : []); };`], { type: 'text/javascript' }));
-    w = new Worker(url); URL.revokeObjectURL(url); w.onmessage = (e) => { const q = wait.get(e.data.job); wait.delete(e.data.job); q?.[1](e.data.r); }; w.onerror = lost;
+    w = new Worker(url); URL.revokeObjectURL(url); w.onmessage = (e) => { const q = wait.get(e.data.job); wait.delete(e.data.job); next(); q?.[1](e.data.r); }; w.onerror = lost;
   } catch { w = null; }
-  return (one = (m) => { if (m.op === 'open') sent.set(m.key, m); if (m.op === 'close') sent.delete(m.key); if (!w) return local(m); return new Promise((ok) => { m = { ...m, job: ++n }; wait.set(n, [m, ok]); w.postMessage(m); }); });
+  return (one = (m, rank) => { if (m.op === 'open') sent.set(m.key, m); if (m.op === 'close') sent.delete(m.key); if (!w) return local(m); return new Promise((ok) => { todo.push([{ ...m, job: ++n }, ok, rank]); next(); }); });
 }

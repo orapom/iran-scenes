@@ -33,12 +33,12 @@ export function store(renderer) {
   }
   function ask() {
     wants.sort((a, b) => b.p - a.p);
-    for (const w of wants) { if (busy >= limit.wait) break; const { b, lev, i, j } = w, k = `${lev},${i},${j}`; if (b.asked.has(k) || b.gone) continue; b.asked.add(k); busy++; const c = b.cell * (lev ? 2 : 1), step = c / IN; pen({ op: 'tile', key: b.key, list: b.pens, half: b.half, x: b.x0 + i * c - PAD * step, y: j * c - PAD * step, step, n: SIDE, R: b.R }).then((r) => { busy--; arrived.push({ b, lev, i, j, r }); b.wake?.(); }); }
+    for (const w of wants) { if (busy >= limit.wait) break; const { b, lev, i, j } = w, k = `${lev},${i},${j}`; if (b.asked.has(k) || b.gone) continue; b.asked.add(k); busy++; const c = b.cell * (lev ? 2 : 1), step = c / IN; pen({ op: 'tile', key: b.key, list: b.pens, half: b.half, x: b.x0 + i * c - PAD * step, y: j * c - PAD * step, step, n: SIDE, R: b.R }, () => (tick - b.seen > 30 ? 2 : 500)).then((r) => { busy--; arrived.push({ b, lev, i, j, r }); b.wake?.(); }); }
     wants = [];
   }
   function farPicture(b, px) {
     if (b.farAsked || b.gone) return; b.farAsked = true; px = Math.min(px, 4096 / b.w, 4096 / b.h); const nx = Math.max(4, Math.round(b.w * px)), n = b.prof ? 4 : b.far.length > 2 ? 4 * Math.ceil(b.far.length / 4) : b.far.length, bytes = nx * Math.max(4, Math.round(b.h / (b.w / nx))) * n * 4 / 3; farBytes += bytes - (b.farBytes || 0); b.farBytes = bytes;
-    pen({ op: 'far', key: b.key, x: b.x0, y: 0, step: b.w / nx, nx, ny: Math.max(4, Math.round(b.h / (b.w / nx))), list: b.far, prof: b.prof }).then((r) => {
+    pen({ op: 'far', key: b.key, x: b.x0, y: 0, step: b.w / nx, nx, ny: Math.max(4, Math.round(b.h / (b.w / nx))), list: b.far, prof: b.prof }, () => (b.farTex ? 400 : b.rank?.() ?? 0)).then((r) => {
       const make = () => {
         b.farAsked = false; if (b.gone || r.error) { if (r.error) console.error(r.error); b.come?.(); return; } const h = Math.max(4, Math.round(b.h / (b.w / nx))), t = new DataArrayTexture(r.out[0], nx, h, r.depth ?? 1); t.format = r.ch === 1 ? RedFormat : r.ch === 2 ? RGFormat : RGBAFormat; t.type = UnsignedByteType; t.unpackAlignment = 1; t.minFilter = LinearMipmapLinearFilter; t.magFilter = LinearFilter; t.generateMipmaps = true; t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy()); t.needsUpdate = true;
         t.onUpdate = () => { t.image.data = null; t.source.dataReady = false; t.onUpdate = null; }; stat.farMB = farBytes / 1e6; b.farTex?.dispose(); b.farTex = t; b.px = px; b.setFar(t, b.w / nx); renderer.initTexture(t); b.come?.();
@@ -62,6 +62,6 @@ export function store(renderer) {
   }
   function drop(b) { b.gone = true; bands.delete(b); for (const K of Object.values(stacks)) K.cells.forEach((c, i) => { if (c.band === b) give(K, c, i); }); b.farTex?.dispose(); b.dirTex?.dispose(); farBytes -= b.farBytes || 0; stat.farMB = farBytes / 1e6; }
   const texts = new Map();
-  const open = (text) => { let q = texts.get(text); if (!q) { const key = `t${texts.size}-${text.d.slice(0, 8)}`; texts.set(text, q = pen({ op: 'open', key, text }).then((r) => { if (r.error) throw new Error(r.error); return { key, pens: r.pens }; })); } return q; };
+  const open = (text, rank) => { let q = texts.get(text); if (!q) { const key = `t${texts.size}-${text.d.slice(0, 8)}`; texts.set(text, q = pen({ op: 'open', key, text }, rank).then((r) => { if (r.error) throw new Error(r.error); return { key, pens: r.pens }; })); } return q; };
   S = { add, drop, seen, want, open, stat, bands, get idle() { return !busy && !arrived.length && !pending.length; } }; STORES.set(renderer, S); if (typeof window !== 'undefined') window.__script = S; return S;
 }
