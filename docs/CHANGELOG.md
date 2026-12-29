@@ -4,6 +4,14 @@ Everything that is not one scene's own: libraries (`src/lib/`), engine, explore 
 Form: `places/_template/CHANGELOG.md`, with a line **Touches** (which scenes or pages). Rule: CLAUDE.md, "The change log says why, in detail". Check: `node tools/check-changelog.mjs shared --range origin/main..HEAD`.
 The log begins on 28 Dec 2026. The entries before that day's 13:00 were written afterwards from the workers' own notes and the commits; where a reason or a figure was not noted, it is not given. Older shared work: `git log -- src/lib src/pages src/explore.js src/engine.js tools`.
 
+## 2026-12-29 06:23: the shrine of Sayyid Ala al-Din Husayn's ready-made sheets made again (`src/cooked/checked.json`)
+- **Why:** the shrine's drawn sheets changed with 8b512604 (one new sheet, the vault of the halls' middle entrances; the wall under it drawn anew), so phones drew the scene's sheets themselves until they were cooked again
+- **Changed:** `src/cooked/checked.json`: the scene's mark, code af2e06ebe0b2 → eab230fea5cb, file rest-1bb7741c08 → rest-b9517ac7dc; the sheets are on the branch `cooked`.
+- **Tried and dropped:** nothing else tried.
+- **Touches:** this one scene on phones.
+- **Checked:** file on the branch `cooked` (addb5d63), seen once at phone size in the emulated browser: vault and wall in place
+- **Left:** nothing until a drawn sheet of the scene changes again.
+
 ## 2026-12-29 05:11: the shrine of Sayyid Ala al-Din Husayn's ready-made sheets made again (`src/cooked/checked.json`)
 - **Why:** ee722e37 changed two of the scene's drawn sheets (the jambs' flower panels got the shields' true outline; a new plate over the west wall's first entrance), so phones drew all changed ones themselves; and the last cooking had left out the plain levels to stay under 100 MB, which the shared cook no longer needs.
 - **Changed:** `src/cooked/checked.json`: the scene's mark, code 1a7f887af13a → af2e06ebe0b2, file rest-88bd4d5c2f → rest-1bb7741c08; the sheets are on the branch `cooked`.
