@@ -1,15 +1,17 @@
 // The door to the plain's better plants: the bushes (shrubs.js) are made once the opening view stands, a few milliseconds at a time, and take the place of
 // landscape.js's plain crowns; the grass, weeds and stones underfoot (meadow.js) come when the visitor sets out from the set view.
+import { shaders } from '../share.js';
 import { CAM, groundY } from '../site.js';
 import { grows } from './where.js';
 
-export function plain({ era, trees, list, camera, land, far }, { scene, real, renderer }) {
+export function plain({ era, trees, list, camera, land, far }, { scene, real, renderer, shown }) {
   let S = null, M = null, asked = 0; const whole = era === 'complete', wait = () => new Promise((r) => setTimeout(r, 4));
   const run = async (g) => { let t = performance.now(); for (;;) { const q = g.next(); if (q.done) return q.value; if (performance.now() - t > 6) { await wait(); t = performance.now(); } } };
   async function load() {
+    await shown;   // (the bushes are photographed on a canvas of their own (gorge/impostor.js), and opening one waits for every shader still in the card's queue: 3.1 s in one go after a change of state in the air over the gorge, when the first picture needs 27, 29 Dec 2026)
     const [a, b] = await Promise.all([import('./shrubs.js'), import('./meadow.js')]), g = await run(a.steps(list, land.lift)); await wait();
-    try { await renderer.compileAsync(g, camera, real); } catch {} scene.add(g); for (const m of trees) m.visible = false; S = g;
-    if (!whole) { await wait(); const w = grows(land); M = b.build({ ...w, far }); M.visible = false; try { await renderer.compileAsync(M, camera, real); } catch {} scene.add(M); }
+    await shaders(renderer, g); scene.add(g); for (const m of trees) m.visible = false; S = g;
+    if (!whole) { await wait(); const w = grows(land); M = b.build({ ...w, far }); M.visible = false; await shaders(renderer, M); scene.add(M); }
     asked = 3;
   }
   return {

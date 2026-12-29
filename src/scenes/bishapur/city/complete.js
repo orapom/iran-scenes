@@ -67,10 +67,12 @@ export function* completeCity(mat, leaf, bounds, still = false) {
   const inB = (b) => { const m = [[0, 1], [2, 1], [2, 3], [0, 3]].map(([i, j]) => xz(b[i], b[j])), xs = bounds.map((p) => p[0]), zs = bounds.map((p) => p[1]); return Math.max(...m.map((p) => p[0])) > Math.min(...xs) && Math.min(...m.map((p) => p[0])) < Math.max(...xs) && Math.max(...m.map((p) => p[1])) > Math.min(...zs) && Math.min(...m.map((p) => p[1])) < Math.max(...zs); };
   // (explore mode skips what is hidden, and a block out of sight is: its walls are handed over as a mesh of their own, never drawn)
   const solidOf = (q) => { if (!q.solid) { const m = wake(q).children[0]; m.updateWorldMatrix(true, false); q.solid = new Mesh(m.geometry, mat); q.solid.matrixAutoUpdate = q.solid.matrixWorldAutoUpdate = false; q.solid.matrixWorld.copy(m.matrixWorld); } return q.solid; };
-  // for explore mode: what stands so far (the blocks round the visitor do). For the floor squares (world/walk-tiles.js): all, each block made as it is come to, house by house with a rest after each (null).
-  // Asked for in one go, all the blocks' rooms were built without a break: 4.8 s on a slowed computer, 7.5 s on the owner's phone, at each change to this state (27 Dec 2026)
+  // for explore mode: what stands so far (the blocks round the visitor do). For the floor's squares (world/walk-tiles.js): what always stands, and the blocks one by one, `box` in the town's own frame, built house by house (steps()).
+  // Asked for in one go, all the blocks' rooms were built without a break: 4.8 s on a slowed computer, 7.5 s on the owner's phone, at each change to this state (27 Dec 2026); and whoever opened in the palace waited 4 s for the rooms of
+  // houses 300 m off (28 Dec 2026): now a block is built when the floor beside it is wanted
   root.userData.solids = () => [goods, gates, wall, door, ...list.filter((q) => q.near && inB(q.c.box)).map(solidOf)];
-  root.userData.allSolids = function* () { yield* [goods, gates, wall, door]; for (const q of list) { if (!inB(q.c.box)) continue; if (!q.near) { const it = making(q.c, true); let r; while (!(r = it.next()).done) { yield null; if (q.near) break; } if (r.done) put(q, r.value); } yield solidOf(q); } };
+  root.userData.fixed = () => [goods, gates, wall, door];
+  root.userData.blocks = () => list.filter((q) => inB(q.c.box)).map((q) => ({ box: q.c.box, *steps() { if (!q.near) { const it = making(q.c, true); let r; while (!(r = it.next()).done) { yield; if (q.near) break; } if (r.done) put(q, r.value); } return solidOf(q); } }));
   root.userData.posts = [...DONKEYS.map((a) => [a, 0.35, [-0.35, 0.35]]), ...CAMELS.map((a) => [a, 0.5, [-0.6, 0.1, 0.8]])].flatMap(([[x, z, b], r, L]) => L.map((q) => [x + Math.sin(b * Math.PI / 180) * q, z - Math.cos(b * Math.PI / 180) * q, r]));   // the animals, as discs
   root.userData.lamps = lamps.map(([u, y, v]) => { const [x, z] = xz(u, v); return [x, y, z]; });
   // what they light the walls from: a point a little out from the wall (its strength last), and the lamps inside the rooms

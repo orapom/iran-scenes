@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-29 05:17: No dark waiting screen between the cave and the town (Bishapur's part "phone-light", pass 8)
+- **Why:** the owner, 27 Dec 2026: "Can we not have it? Suddenly we are in a loading and stand idle." On a jump from the cave to the town, the gorge or back, a dark screen lay over the picture until the other side was built.
+- **Changed:** nothing in the cave itself. The world it shares with Bishapur (`src/scenes/bishapur/world/world.js`) now lets one fly there at once, look about and come down when the place is whole, with a small sign at the edge. How, with all figures: `places/bishapur/CHANGELOG.md`, same date.
+- **Sources:** none new, not searched (speed only).
+- **Checked:** from this page, phone size, slowed twice: to the columns 12 s, to relief II 34 s, back to the dome hall 2.6 s; first movement after 0.05 to 0.07 s, no input lost, longest stop 0.51 s. The page opens without errors. From the town one stands in the cave after 15 s instead of 8, of which 6 were dark. Not checked: a real phone.
+- **Reviewed by:** nobody (nothing to see has changed).
+- **Left:** a run on a real phone.
+
 ## 2026-12-28 22:43: The account of the cave, every claim with its source (Bishapur's part "about-cave", pass 1)
 - **Why:** the owner, 28 Dec 2026: "very honest and very complete: what we built, what we guessed ... every claim must have a reference". The old About page had 35 lines without numbers: one could not see which source carried a sentence, nor tell AD 270 (mostly guessed) from what is measured today. The search of 28 Dec had also shown faults of the scene that no visitor was told of.
 - **Changed** (text only; nothing in the scene):

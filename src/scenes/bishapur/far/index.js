@@ -17,11 +17,11 @@ import { resting } from './rest.js';
 import { cones } from './cone.js';
 export { phone };
 
-const MANY = 8, LOOK = 650, LANES = 4, FIRST = 1500, FEW = 4, SOLE = 60000, WIDE = 60;   // copies; ms between two looks for new parts; how many are worked on at a time; ms the opening may wait for its levels; sets of one shape that are gathered; what has cells of its own anyway: triangles, metres
+const MANY = 8, LOOK = 650, LANES = 4, FIRST = 1500, FEW = 4, SOLE = 60000, WIDE = 60, QUIET = 6000;   // copies; ms between two looks for new parts; how many are worked on at a time; ms the opening may wait for its levels; sets of one shape that are gathered; what has cells of its own anyway: triangles, metres; ms after the last look from straight above
 
 export function farLevels(scene, renderer, sun) {
   const q = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('far') : null, root = new Group(), known = new Map(), wish = [], changed = []; root.name = 'far'; root.userData.noWarm = true; scene.add(root); join();
-  const S = { eye: new Vector3(), dir: new Vector3(), sight: new Frustum(), wide: new Frustum(), shade: null, px: 0, tiny: 1, free: 1, turns: 0, cone: null, rest: null }, rest = resting(renderer), cone = cones(), P = new Matrix4(), size = new Vector2(), own = [], kin = new Map(); let looked = -1e9, jobs = 0, dead = false, depth = 0, held = false, high = 0;
+  const S = { eye: new Vector3(), dir: new Vector3(), sight: new Frustum(), wide: new Frustum(), shade: null, px: 0, tiny: 1, free: 1, turns: 0, cone: null, rest: null }, rest = resting(renderer), cone = cones(), P = new Matrix4(), size = new Vector2(), own = [], kin = new Map(); let looked = -1e9, jobs = 0, dead = false, depth = 0, held = false, high = 0, flat = 0;
   const state = { on: q !== '0', give: phone() ? 2.2 : 0.9, soft: 1, known, own, kin, made: 0, get busy() { if (jobs || wish.length) return true; for (const k of kin.values()) if (k.wait) return true; return false; } };
 
   S.rest = rest; if (typeof location !== 'undefined' && new URLSearchParams(location.search).get('rest') === '0') rest.off = true;
@@ -60,7 +60,7 @@ export function farLevels(scene, renderer, sun) {
   const before = scene.onBeforeRender, after = scene.onAfterRender;
   scene.onBeforeRender = function (r, sc, camera, rt) {
     before.call(this, r, sc, camera, rt); if (!camera.isPerspectiveCamera || depth++ || dead) return; if (held) back();   // (explore mode looks straight down with a flat camera, and calls this by itself)
-    if (state.on) { if (performance.now() - looked > LOOK) look(); work(); }
+    if (state.on) { if (performance.now() - looked > LOOK) look(); work(); if (flat && performance.now() - flat > QUIET) flat = off() ? 0 : performance.now(); }
     swap(camera);
   };
   function swap(camera, now = false) {   // each thing in the shape this picture needs
@@ -77,11 +77,20 @@ export function farLevels(scene, renderer, sun) {
     parents.clear(); if (state.on) for (const q of kin.values()) for (const o of q.ones) { if (!o.look(shown, parents)) { for (const m of part(q, o)) { const e = known.get(m); if (e) { e.turns += 2; e.g = null; } } continue; } if (o.any) { o.view.settle(S); o.view.show(true); shownSets.push(o.view); } }
     for (const view of own) if (view.like.visible && shown(view.like)) { view.like.visible = false; changed.push(view.like, null, null, true); view.settle(S); view.show(true); shownSets.push(view); }
   }
+  // Explore mode reads floors and walls from straight above with every shape whole (src/explore-near.js): all that had left the graphics card for its levels was on it again, and stayed: 80 MB more by relief I, 150 by the
+  // cave's village (29 Dec 2026). So it leaves once more, some seconds after the last such look. -> false: something is just being cut anew and still lends its list of triangles; asked again later
+  function off() {
+    let all = true; for (const e of known.values()) {
+      const { m, view } = e; if (e.one) { m.dispose(); continue; } if (!view || m.geometry !== e.g) continue; if (m.isInstancedMesh) { m.dispose(); continue; }
+      if (view.stale || view.whole || e.kept?.some((k) => k.whole)) { all = false; continue; } e.g.dispose(); view.lean();
+    } state.offs = (state.offs || 0) + 1; return all;
+  }
   const shownSets = [], parents = new Map();
   function back() {   // and all as it was made
     held = false; for (let i = 0; i < changed.length; i += 4) { const m = changed[i]; if (changed[i + 1]) { m.geometry = changed[i + 1]; m.material = changed[i + 2]; } m.visible = changed[i + 3]; } changed.length = 0; for (const s of shownSets) s.show(false); shownSets.length = 0;
   }
   scene.onAfterRender = function (...a) {
+    if (a[2]?.isOrthographicCamera) { state.flats = (state.flats || 0) + 1; flat = state.on && !dead && !off() ? performance.now() : 0; }   // (at once, batch by batch: together they were 200 MB on the card for a moment)
     if (a[2]?.isPerspectiveCamera && !--depth) { back(); if (state.on && !dead) rest.ask(a[2], known, sets()); }
     after.apply(this, a);
   };
@@ -89,7 +98,7 @@ export function farLevels(scene, renderer, sun) {
   // and shapes handed to the graphics card ahead (src/first-shaders.js) are those that are drawn: the full shapes never go there. Put back by the first picture, or by the scene's first step (`free`)
   state.first = function* (camera, tall) {
     if (!state.on) return; const t = performance.now(); let rest = false; setTimeout(() => { rest = true; }, 0); scene.updateMatrixWorld(true); look(true); yield;
-    while (!dead && (jobs || wish.length) && performance.now() - t < FIRST && (rest || performance.now() - t < 60)) { work(); yield; }   // (run through in one go, without a rest for the workers' answers, it gives up at once)
+    while (!dead && (jobs || wish.length) && performance.now() - t < FIRST && (rest || performance.now() - t < 60)) { work(); yield rest ? new Promise((f) => setTimeout(f, 4)) : undefined; }   // (run through in one go, without a rest for the workers' answers, it gives up at once)
     if (dead) return; state.took = Math.round(performance.now() - t); camera.updateMatrixWorld(); held = true; high = tall; swap(camera, true); high = 0;
   };
   state.free = () => { if (held) back(); };

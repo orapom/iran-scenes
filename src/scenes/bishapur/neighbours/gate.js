@@ -6,7 +6,7 @@ import { groundSheets } from './madrasa-floor.js';
 import { proxies } from './masses.js';
 import { PLACES } from './plan.js';
 import { turfMat } from '../palace/turf.js';
-import { turn } from '../share.js';
+import { shaders, turn } from '../share.js';
 
 // the bank's finer ground (bank/ground.js) has no turf of its own: round the arch it gets the same coat, with the bare gravel (b087)
 const dim = new Color(), APRON = [402, 640, -374, -296];
@@ -21,7 +21,7 @@ export function neighbours({ whole, detail, turf, ground, camera }, { scene, rea
   const land = () => { if (!sheets) { sheets = groundSheets().map((g, i) => { const m = new Mesh(g, earth); m.receiveShadow = true; m.name = 'madrasa-land-' + i; root.add(m); return m; }); const t = new Mesh(sheets[1].geometry, turf); t.receiveShadow = true; t.renderOrder = 2; t.userData.noCollide = true; root.add(t); } return sheets; };
   async function load() {
     const m = await import('./index.js'); land(); await pause(); G = await m.build({ detail }, pause); if (last) colours(...last);
-    G.userData.near(camera); try { await renderer.compileAsync(G, camera, real); } catch {} scene.add(G); onshow(); }
+    G.userData.near(camera); await shaders(renderer, G); scene.add(G); onshow(); }
   const colours = (night, day, dark) => { last = [night, day, dark]; if (skin) skin.userData.night.value = night; for (const m of [earth, ...(G?.userData.mats || [])]) m.userData.bounce.value.copy(day).multiplyScalar(m === earth || m === G?.userData.mats[1] ? 0.85 : 0.62).lerp(dim.copy(dark).multiplyScalar(0.5), night); };
   return {
     get on() { return on; }, get busy() { return asked && !G?.parent; }, ground: () => land(), solids: () => [solid ||= proxies(false)],

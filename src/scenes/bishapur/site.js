@@ -74,7 +74,9 @@ function coarseAt(x, z) {
 }
 
 // a small seeded value noise for the ground's own bumps
-function hash(x, z) { const s = Math.sin(x * 127.1 + z * 311.7) * 43758.5453; return s - Math.floor(s); }
+// (the same corners are asked for over and over, wall by wall and point by point: a sine each was 1.7 of 11 s of an opening on a slowed processor, 28 Dec 2026; the last answers are kept, the numbers are the same to the bit)
+const HI = new Float64Array(4096).fill(NaN), HJ = new Float64Array(4096), HV = new Float64Array(4096);
+function hash(x, z) { const k = (Math.imul(x, 73856093) ^ Math.imul(z, 19349663)) >>> 7 & 4095; if (HI[k] === x && HJ[k] === z) return HV[k]; const s = Math.sin(x * 127.1 + z * 311.7) * 43758.5453; HI[k] = x; HJ[k] = z; return HV[k] = s - Math.floor(s); }
 function vnoise(x, z) {
   const i = Math.floor(x), j = Math.floor(z), u = x - i, v = z - j, su = u * u * (3 - 2 * u), sv = v * v * (3 - 2 * v);
   return (hash(i, j) * (1 - su) + hash(i + 1, j) * su) * (1 - sv) + (hash(i, j + 1) * (1 - su) + hash(i + 1, j + 1) * su) * sv;

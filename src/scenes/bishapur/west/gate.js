@@ -3,7 +3,7 @@
 import { Color } from 'three';
 import { STATE } from '../outline.js';
 import { PLACES, FIRE } from './plan.js';
-import { turn } from '../share.js';
+import { shaders, turn } from '../share.js';
 
 const D = new Color(), PATCH = [0, 2, 1];   // (plan.js lists the bath before the fire temple, the pieces of ground the other way round)
 export function west(ctx, { scene, real = scene, renderer, onshow }) {
@@ -16,11 +16,11 @@ export function west(ctx, { scene, real = scene, renderer, onshow }) {
   let flame = null, wallLight = null, wood = null, sown = null;
   async function load(q) {
     const m = await import('./index.js'), { rest, end } = hold(); let ground, G; try { kit ||= m.kit(ctx.detail); wallLight = m.BOUNCE; const g = m.patch(PATCH[q.i], ctx.land, whole); for (;;) { const s = g.next(); if (s.done) { ground = s.value; break; } await rest(); } G = await m.make[q.i](kit, whole, rest); } finally { end(); }
-    paint(); G.userData.near?.(ctx.camera); try { await renderer.compileAsync(G, ctx.camera, real); } catch {} scene.add(ground, G); m.cut(ctx.mid, lists, PATCH[q.i]); q.G = G; G.userData.onready = onshow; if (whole) { const { flames } = await import('../city/lamplight.js'); flame = flames([[FIRE.A[0], FIRE.floor + 1.46, FIRE.A[1], 0.16]]); scene.add(flame); paint(); } await sow(); q.busy = false; onshow();
+    paint(); G.userData.near?.(ctx.camera); await shaders(renderer, G); scene.add(ground, G); m.cut(ctx.mid, lists, PATCH[q.i]); q.G = G; G.userData.onready = onshow; if (whole) { const { flames } = await import('../city/lamplight.js'); flame = flames([[FIRE.A[0], FIRE.floor + 1.46, FIRE.A[1], 0.16]]); scene.add(flame); paint(); } await sow(); q.busy = false; onshow();
   }
   // the trees and the field's shrubs (today): with the first building here, or with the river's bank, whose own shrubs go on where these end
   const sow = () => (whole ? null : (sown ||= (async () => {
-    const m = await import('./index.js'), { rest, end } = hold(); let g; try { g = await m.trees(rest); } finally { end(); } ctx.bank.stand(g.userData.posts); try { await renderer.compileAsync(g, ctx.camera, real); } catch {} scene.add(g); wood = g;
+    const m = await import('./index.js'), { rest, end } = hold(); let g; try { g = await m.trees(rest); } finally { end(); } ctx.bank.stand(g.userData.posts); await shaders(renderer, g); scene.add(g); wood = g;
   })().catch((e) => { console.error(e); wood = { userData: { near() {} } }; })));
   return {
     get busy() { return (!!sown && !wood) || L.some((q) => q.busy || (q.G?.visible && q.G.userData.busy)); }, get on() { return L.some((q) => q.G && q.d < 95); }, get parts() { return L.map((q) => q.G); },

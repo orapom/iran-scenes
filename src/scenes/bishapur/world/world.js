@@ -8,10 +8,11 @@ import { VALLEY } from './bounds.js';
 import { MOUTH, toCave, toWorld, UP } from './frame.js';
 import { EAST, REACH } from './seam.js';
 import { roughFloor } from './rough-floor.js';
-import { veil } from './veil.js';
+import { sign } from '../../../explore-wait.js';
 import { openLand } from './open-land.js';
 import { farLevels } from '../far/index.js';
-import { fresh, hurry } from '../share.js';
+import { fresh, hurry, warmBy } from '../share.js';
+const WORDS = { cave: ['غار شاپور آماده می‌شود…', 'Shapur Cave is being prepared…'], city: ['بیشاپور آماده می‌شود…', 'Bishapur is being prepared…'], valley: ['دره آماده می‌شود…', 'The valley is being prepared…'], gorge: ['تنگ چوگان آماده می‌شود…', 'Tang-e Chogan is being prepared…'] };
 
 const smooth = MathUtils.smoothstep, STEP = 40, GRID = 35 * Math.PI / 180, CITY = [[-70, -70], [-70, 60], [250, 60], [700, -110], [700, -325], [640, -345], [470, -350], [330, -335], [140, -230]];
 // kept between the views of a page: the modules that have come, and where the last visitor was (a switch of era builds the new state round them)
@@ -19,7 +20,7 @@ const HAVE = {}, LAST = { t: -1e9, p: new Vector3(), q: new Quaternion(), away: 
 const box = (a, b, c, d) => [[a, c], [b, c], [b, d], [a, d]];
 
 export function* buildWorld(ctx, { home, side, load, shared }) {
-  const { scene, renderer, camera, lights } = ctx, whole = ctx.era === 'complete', fromCity = home === 'city'; HAVE[home] = side;
+  const { scene, renderer, camera, lights } = ctx, whole = ctx.era === 'complete', fromCity = home === 'city'; HAVE[home] = side; if (ctx.warm) warmBy(renderer, ctx.warm);
   // ---- the one sun and its shadow map
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = PCFShadowMap; renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = true;
   const sun = new DirectionalLight(0xffffff, 3), want = () => ({ sun: { color: new Color(), intensity: 0 }, hemi: { color: new Color(), groundColor: new Color(), intensity: 0 }, fog: new Color(), density: 0.00016, exposure: 1 });
@@ -50,9 +51,10 @@ export function* buildWorld(ctx, { home, side, load, shared }) {
   const ask = () => {
     if (asked) return; asked = true;
     ctx.later?.(new Promise((done) => { made = done; }), fromCity ? 'shapur-cave' : 'bishapur');
-    Promise.all([HAVE[other] || load[other](), HAVE.valley || load.valley()]).then(([a, b]) => { HAVE[other] = a; HAVE.valley = b; truth?.(); gen = rest(); }, (e) => { console.warn('the other side:', e); made(); asked = ++failed > 3; });
+    Promise.all([HAVE[other] || load[other](), HAVE.valley || load.valley()]).then(([a, b]) => { HAVE[other] = a; HAVE.valley = b; truth?.(); gen = rest(); }, (e) => { console.warn('the other side:', e); made(); asked = ++failed > 3; const c = coming; coming = null; c?.no(e); });
   };
-  const ready = () => { stage.land.visible = true; joined = true; made?.(); lens.near = 0; hold = east.position.y = 0; partsRoot.userData.ready = true; show(near.cave); };
+  let coming = null; const there = () => { if (!coming) { coming = {}; coming.p = new Promise((yes, no) => { coming.yes = yes; coming.no = no; }); coming.p.catch(() => {}); } ask(); return coming.p; };   // kept when both sides stand in one world
+  const ready = () => { stage.land.visible = true; joined = true; made?.(); coming?.yes(); coming = null; lens.near = 0; hold = east.position.y = 0; partsRoot.userData.ready = true; show(near.cave); };
   const feed = (ms) => {
     if (first) return early(ms); if (!gen) return; const t = performance.now(); let r; do r = gen.next(); while (!r.done && performance.now() - t < ms); if (!r.done) return; gen = null;
     const g = roots[other], all = [g, valleyRoot, partsRoot, ...(other === 'city' ? [stage.land] : [])], w = slow ? [ctx.warm(inView(all), true)] : all.map((o) => ctx.warm(o, true));
@@ -104,7 +106,18 @@ export function* buildWorld(ctx, { home, side, load, shared }) {
   // one stood on that and dropped later. Now it is moved up or down as a whole, so that it lies under the feet where one stood: their height is known, nobody waits for anything. Who was flying low is put
   // right when the valley's module is there; the map's jumps carry no height and are left alone)
   let truth = null; const level0 = (x, y, z) => { const g = S.city.groundY(x, z), d = y - body.eye - g, set = (h) => { hold = east.position.y = h; }; if (d < -50 || d > 36) return; set(d); truth = () => { const h = HAVE.valley.bare(x, z) - g; if (!joined && Math.abs(h - d) > 8) set(h); }; if (HAVE.valley) truth(); };
-  const arriving = ([x, y, z], level) => (fromCity && level === 'valley' && Number.isFinite(y) && !near.moved && !joined && x > EAST[0] ? level0(x, y, z) || null : level === 'court' ? S.city?.walk.court.need(x, z) || null : level && level !== 'g' ? null : S.city?.walk.tiles.need(x, z) || null);
+  const floorOf = ([x, y, z], level) => (fromCity && level === 'valley' && Number.isFinite(y) && !near.moved && !joined && x > EAST[0] ? level0(x, y, z) || null : level === 'court' ? S.city?.walk.court.need(x, z) || null : level && level !== 'g' ? null : S.city?.walk.tiles.need(x, z) || null);
+  // what a jump, a landing or a change of state has to wait for (src/explore-way.js: one flies and looks about meanwhile, and comes down when it is kept): the other side, the gorge, the squares of the town's floor
+  const covered = () => !!document.getElementById('ld');   // the loading page's cover still lies over it
+  let due = 0; const until = async (p) => { due++; try { return await p; } finally { due--; } }, soon = (k, p) => ({ ready: until(p), fa: WORDS[k][0], en: WORDS[k][1] });
+  const gorgeThere = async () => { const g = S.city.gorge; g.fetch(); for (let t = performance.now(); !g.model?.parent && performance.now() - t < 60000;) await new Promise((f) => setTimeout(f, 60)); };
+  // (a page opened anew with the visitor in the valley waits for nothing: floorOf)
+  const arriving = (pos, level) => {
+    const far = level === 'cave' ? !S.cave || (fromCity && !joined) : level === 'valley' ? !joined && !(fromCity && !near.moved && Number.isFinite(pos[1])) : level !== 'open' && !fromCity && !joined;
+    if (far) return soon(level === 'cave' ? 'cave' : level === 'valley' ? 'valley' : level === 'gorge' ? 'gorge' : 'city', there().then(() => (level === 'gorge' ? gorgeThere() : floorOf(pos, level))));
+    if (level === 'gorge' && S.city && !S.city.gorge.model?.parent) { if (!covered()) return soon('gorge', gorgeThere()); S.city.gorge.fetch(); }   // (a page opened anew in the gorge does not keep its cover for it: 38 s instead of 10 on a slowed processor; its floor is worked out, one stands before the land as seen from afar until it comes)
+    return floorOf(pos, level);
+  };
   // (the square one stood on is read at last: explore mode looks again whether one can stand there; world/walk-tiles.js)
   const listen = () => { S.city.walk.tiles.came = () => townFloor?.stale?.(); };
   if (fromCity) { explore = townFloor = { ...body, ...H.walk, arriving, levels: [...H.walk.levels, WAY, CAVE, LAND([H.walk.bounds, ...H.walk.levels.filter((l) => l.id !== 'court').map((l) => l.bounds)])] }; listen(); }
@@ -117,12 +130,14 @@ export function* buildWorld(ctx, { home, side, load, shared }) {
     townFloor = G; explore = { ...body, arriving, startLevel: 'cave', levelId: 'cave', bounds: CAVE.bounds, terrain: caveFloor, levels: [WAY, ...others, G, LAND([CITY, ...others.map((l) => l.bounds)])] };
   }
 
-  const V = veil(renderer); let t0 = 0; const waits = () => {      // is what the visitor stands before still on its way?
+  // Is what the visitor stands before still on its way? Until 28 Dec 2026 a dark veil lay over the picture meanwhile (owner: "Suddenly we are in a loading and stand idle"); now a small sign at the edge says so, and one goes on
+  // walking, looking and flying before what stands there from afar. The building behind it keeps to PACE ms a picture then (90 behind the veil)
+  const PACE = 13; let sg = null; const waits = () => {
     if (!near.moved) return null; const c = S.city;
-    if (near.mouth < 900 && !(S.cave && (!fromCity || joined))) return ['غار شاپور آماده می‌شود…', 'Shapur Cave is being prepared…'];
-    if (!fromCity && p.x < 1900 && !joined) return ['بیشاپور آماده می‌شود…', 'Bishapur is being prepared…'];
-    if (c && p.x > 560 && p.x < 1412 && c.gorge.waits) return ['تنگ چوگان آماده می‌شود…', 'Tang-e Chogan is being prepared…']; return null;
-  };
+    if (near.mouth < 900 && !(S.cave && (!fromCity || joined))) return WORDS.cave;
+    if (!fromCity && p.x < 1900 && !joined) return WORDS.city;
+    if (c && p.x > 560 && p.x < 1412 && c.gorge.waits) return WORDS.gorge; return null;
+  }, say = (w) => { const host = renderer.domElement.parentElement; if (!host) return; if (w && host.querySelectorAll('.xp-soon').length > (sg?.on ? 1 : 0)) w = null; if (w) (sg ||= sign(host)).show(w); else if (sg?.on) sg.hide(); };   // (explore mode's own sign goes first)
 
   // a switch of era with the visitor away from the opening view: what stands round them is made now, before the new state is shown
   const away = performance.now() - LAST.t < 5000 && LAST.away;
@@ -131,7 +146,8 @@ export function* buildWorld(ctx, { home, side, load, shared }) {
     if (HAVE[other] && HAVE.valley && (fromCity ? p.x > 1100 : m > 700)) { asked = true; yield* rest(); joined = true; stage.land.visible = true; near.cave = true; lens.near = 0; partsRoot.userData.ready = true; show(true); if (p.x > 1300) parts.update(0, { position: p }, true, !S.city); }
     if (S.city && p.x > 500 && p.x < 1450) {      // (the gorge builds itself between frames: waited for while there are frames, not when the page wants everything at once)
       let turned = false; requestAnimationFrame(() => { turned = true; }); const e = camera.position.clone(), t = performance.now(); camera.position.copy(p); S.city.update(0, 0, camera, false); camera.position.copy(e);
-      hurry(1); try { while (S.city.gorge.busy && performance.now() - t < 20000 && (turned || performance.now() - t < 60)) yield; } finally { hurry(-1); }
+      hurry(1); try { while (S.city.gorge.busy && performance.now() - t < 20000 && (turned || performance.now() - t < 60)) yield turned ? new Promise((f) => setTimeout(f, 4)) : undefined; }   // (a promise: the page is left alone meanwhile, instead of being asked without a rest)
+      finally { hurry(-1); }
     }
   }
   if (body.debug) window.__world = { FAR, S, stage, near, roots, ask, height: (x, z) => way.height(x, z), floor: caveFloor, get busy() { return (asked && !joined) || !!first || (partsRoot.visible && !!parts?.busy) || !!S.city?.busy; }, get joined() { return joined; }, get k() { return k; }, get leads() { return leads; }, toWorld, toCave, get valley() { return valley; } };
@@ -140,14 +156,15 @@ export function* buildWorld(ctx, { home, side, load, shared }) {
   { const W = innerWidth, h = innerHeight, c = new PerspectiveCamera(CAM.fov * (W / h < 0.8 ? 1.3 : 1), W / h, lens.near, lens.far); c.position.copy(away ? LAST.p : CAM.pos); if (away) c.quaternion.copy(LAST.q); else c.lookAt(CAM.look); H.look?.(c); yield* FAR.first(c, h * Math.min(devicePixelRatio || 1, 2)); }
 
   return {
-    camera: CAM, sky: H.sky, flock: H.flock, explore, gone() { V.gone(); FAR.gone(); S.city?.gone(); },
+    camera: CAM, sky: H.sky, flock: H.flock, explore, gone() { sg?.hide(); FAR.gone(); S.city?.gone(); },
     update(t, dt, cam) {
       eye = cam; p.copy(cam.position); near.mouth = Math.hypot(p.x - MOUTH[0], p.y - UP, p.z - MOUTH[1]); near.moved = p.distanceTo(base) > 4 || base.distanceTo(CAM.pos) > 4;
       land.look(); LAST.p.copy(p); LAST.q.copy(cam.quaternion); LAST.away = near.moved; LAST.t = performance.now();
       if (!asked && (fromCity ? p.x > 1150 || (p.y > 160 && p.x > 600) || near.mouth < 1500 : near.mouth > 900)) ask();
-      if (slow) spare(); const w = waits(); fresh(w || !near.moved || document.querySelector('.xp-veil') ? Infinity : 8); feed(w ? 90 : 6); if (w) V.show(true, ...w); else V.show(false);
+      if (slow) spare(); const w = waits(), some = !!w || due > 0, cover = some && covered(); fresh(cover || !near.moved ? Infinity : S.city?.gorge.wanted ? 4 : some ? PACE : 8, some, !!S.city?.gorge.wanted); feed(cover ? 90 : some ? PACE : 6);   // (under the loading page's cover nobody walks yet)
+      if (dt > 0 || !w) say(w);
       const far = p.x > (near.cave ? 1050 : 1150); if (fromCity && far !== near.cave) { near.cave = far; show(far); }
-      if (S.city) { const on = (joined || fromCity) && Math.hypot(p.x - 500, p.z + 200) < 3000; roots.city.visible = on; if (on) S.city.update(t, dt, cam, leads === 'city'); }
+      if (S.city) { const on = (joined || fromCity) && Math.hypot(p.x - 500, p.z + 200) < 3000; roots.city.visible = on; if (on) S.city.update(t, dt, cam, leads === 'city', due > 0 && dt > 0); }
       if (S.cave && (roots.cave.visible || !fromCity)) { S.cave.update(t, dt, cam); if (near.mouth < 900 && (joined || !fromCity)) S.cave.walk.work(3); }
       const out = !S.cave || !roots.cave.visible || S.cave.sees.out; stage.land.visible = out && (fromCity || joined); valleyRoot.visible = joined && near.cave && out; east.visible = !(joined && near.cave);
       partsRoot.visible = !!parts && !!partsRoot.userData.ready && out && (fromCity ? joined && near.cave : true); if (partsRoot.visible) { parts.update(t, cam, false, !S.city); } else if (parts && near.moved && (near.cave || !fromCity)) parts.update(t, cam, false, !S.city); { const b = !!parts?.busy; if (laying && !b) fx = NaN; laying = b; }      // (laid out in slices while the rest is still coming)

@@ -34,13 +34,13 @@ export class Mass {
     // the top: long dips, breaks down to half, stones gone; lower where the wall ends free
     const topAt = (u, w = 0) => { const h = top - low, a = fbm(u * 0.24 + sd, sd * 0.7, 3), b = fbm(u * 0.5 + sd * 3.1, 9.1, 2), q = fbm(u * 2.3 + sd, w * 2.2 + 4, 2), e = Math.min(on & 1 ? 9 : u, on & 2 ? 9 : L - u); let y = h * (1 - broken * cl((a - 0.4) * 2.6)); if (b > 0.6) y *= 1 - broken * cl((b - 0.6) * 5, 0, 0.8); y *= 0.26 + 0.74 * cl(e / 1.7 + (fbm(e * 1.7 + sd, 2, 2) - 0.5) * 0.3); return low + Math.max(0.12, Math.floor(y / 0.17) * 0.17 * 0.5 + y * 0.5 + (q - 0.5) * 0.32); };
     // where the laid face has come away and the core lies bare: towards the top, at free ends, in patches
-    const bare = (u, y, s) => { const T = topAt(u, s), e = Math.min(on & 1 ? 9 : u, on & 2 ? 9 : L - u); return cl((fbm(u * 0.42 + sd * 5 + s * 13, y * 0.5 + 2, 3) - 0.53 + broken * 0.12) * 6 + cl(1 - (T - y) / 0.4) * 0.45 + cl(1 - e / 0.6) * 0.7); };
+    const bare = (u, y, s, T = topAt(u, s)) => { const e = Math.min(on & 1 ? 9 : u, on & 2 ? 9 : L - u); return cl((fbm(u * 0.42 + sd * 5 + s * 13, y * 0.5 + 2, 3) - 0.53 + broken * 0.12) * 6 + cl(1 - (T - y) / 0.4) * 0.45 + cl(1 - e / 0.6) * 0.7); };
     const skew = r() * TILE, swell = (u, y, s) => (fbm(u * 0.4 + sd + s * 9, y * 0.55, 2) - 0.5) * 0.2;
     for (const s of [-1, 1]) {
       const g = G[(s + 1) / 2]; let nv = 2; for (let i = 0; i <= n; i++) nv = Math.max(nv, Math.ceil((topAt(L * i / n) - g[i] + 0.2) / st)); nv = Math.min(nv, 30);
-      const y0 = g.map((v) => v - 0.2), Y = (i, j) => { const u = L * i / n, T = topAt(u, s); return Math.min(T, y0[i] + (T - y0[i]) * j / nv); }, buried = (i) => topAt(L * i / n, s) < g[i] + 0.02;
+      const y0 = g.map((v) => v - 0.2), tops = y0.map((_, i) => topAt(L * i / n, s)), Y = (i, j) => { const T = tops[i]; return Math.min(T, y0[i] + (T - y0[i]) * j / nv); }, buried = (i) => tops[i] < g[i] + 0.02;   // (the top once for each column of points, not for each point)
       this.sheet(n, nv, (i, j) => {
-        const u = L * i / n, y = Y(i, j), uu = u + skew + (s > 0 ? 1.3 : 0), c = bare(u, y, s), h = this.T.relief(uu / TILE, y / TILE, c), k = j / nv, foot = cl((g[i] + 0.35 - y) / 0.35), w = s * (t / 2 + swell(u, y, s) + (h - 0.5) * 0.15 - c * (0.07 + 0.16 * cl(fbm(u * 1.3 + sd, y * 1.2 + s, 2) - 0.35)) + lean * s * k - 0.07 * cl((j - nv + 1)) + foot * 0.05);
+        const u = L * i / n, y = Y(i, j), uu = u + skew + (s > 0 ? 1.3 : 0), c = bare(u, y, s, tops[i]), h = this.T.relief(uu / TILE, y / TILE, c), k = j / nv, foot = cl((g[i] + 0.35 - y) / 0.35), w = s * (t / 2 + swell(u, y, s) + (h - 0.5) * 0.15 - c * (0.07 + 0.16 * cl(fbm(u * 1.3 + sd, y * 1.2 + s, 2) - 0.35)) + lean * s * k - 0.07 * cl((j - nv + 1)) + foot * 0.05);
         return [ax + dx * u + nx * w, y, az + dz * u + nz * w, uu, y, tone * (0.94 + (fbm(u * 0.9 + sd, y * 0.8, 2) - 0.5) * 0.44), cl(foot * 0.6 + cl((fbm(u * 0.5 + sd * 2, y * 0.9 + 3, 3) - 0.56) * 5) * 0.3), c];
       }, s > 0 ? false : true, (i) => buried(i) && buried(i + 1));
     }

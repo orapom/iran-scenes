@@ -32,8 +32,10 @@ function packed(g, r) {
 }
 // on a phone the page keeps the packed numbers alone; who asks for the first ones (nobody does, as a rule) has them made again
 function spare(at, { q: { data, wide }, o, s, short }) {
-  if (!floats(at) || at.usage !== 35044) return; const n = at.count, own = (v) => Object.defineProperty(at, 'array', { value: v, writable: true, configurable: true, enumerable: true });
-  Object.defineProperty(at, 'array', { configurable: true, enumerable: true, set: own, get() { const v = new Float32Array(n * s); for (let i = 0; i < n; i++) for (let c = 0; c < s; c++) { const x = data[i * wide + o + c]; v[i * s + c] = short ? DataUtils.fromHalfFloat(x) : x / 32767; } own(v); return v; } });
+  if (!floats(at) || at.usage !== 35044) return; const n = at.count, { version } = at, own = (v) => { Object.defineProperty(at, 'array', { value: v, writable: true, configurable: true, enumerable: true }); };
+  // (lean: what was made again for a look from above is let go once more, if nobody has put other numbers there: 30 MB for relief I)
+  let made = null; const lean = () => Object.defineProperty(at, 'array', { configurable: true, enumerable: true, set: own, get() { const v = new Float32Array(n * s); for (let i = 0; i < n; i++) for (let c = 0; c < s; c++) { const x = data[i * wide + o + c]; v[i * s + c] = short ? DataUtils.fromHalfFloat(x) : x / 32767; } made = v; own(v); return v; } }); lean();
+  at.__lean = () => { if (made && at.version === version && Object.getOwnPropertyDescriptor(at, 'array').value === made) { made = null; lean(); } };
 }
 function cut(m, g, a) {
   if (!a || m.geometry !== g || (g.index && g.index.array !== a.I) || versions(g) !== a.seen[0] || g.index?.version !== a.seen[1]) return null; const { r } = a, p = packed(g, r); p.users++;
@@ -81,6 +83,7 @@ class MeshCells {
     changed.push(m, this.g, m.material, true); m.geometry = w;
   }
   unwhole() { const w = this.whole; if (!w) return; this.whole = null; for (const k of Object.keys(w.attributes)) w.deleteAttribute(k); w.dispose(); }   // (its list of triangles leaves the card, the corners stay)
+  lean() { for (const a of Object.values(this.g.attributes)) a.__lean?.(); }
   // kept for its turn (land with and without a hole in it), not drawn now: its lists leave the card, the corners stay for the other one
   sleep() { this.unwhole(); const { light } = this, A = { ...light.attributes }; for (const k in A) light.deleteAttribute(k); light.dispose(); for (const k in A) light.setAttribute(k, A[k]); }
   gone() {

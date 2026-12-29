@@ -2,7 +2,6 @@
 // the SE between two wide jambs, all of it rebuilt after Shapur I, partly at the end of the Sasanian time; 2.5-4 m high (b105). In 270 (plan.js IWAN_270): the first hall, a deep vaulted iwan with stepped
 // niches along both sides, closed at the back, whose outline the edges of the mosaics give; its floor is in mosaic-floor.js. What is assumed of it is said in plan.js.
 import { Group } from 'three';
-import { IWAN, IWAN_270 } from './plan.js';
 import { walls } from './part.js';
 import * as mosaicFloor from './mosaic-floor.js';
 import * as stucco from './iwan-stucco.js';
@@ -16,6 +15,6 @@ export const meta = {
 };
 
 export function build(ctx = {}) {
-  if (ctx.era !== 'complete') return walls(ctx, IWAN(), 'iwan', 'palace-mosaic-iwan');
-  const G = new Group(); G.name = 'palace-mosaic-iwan'; G.add(walls(ctx, IWAN(true), 'iwan', 'palace-mosaic-iwan-rooms'), walls(ctx, IWAN_270(), 'iwan270', 'palace-mosaic-iwan-hall', { step: 0.5, round: true }), mosaicFloor.build(ctx), stucco.build(ctx)); return G;
+  if (ctx.era !== 'complete') return walls(ctx, 'palace-mosaic-iwan');
+  const G = new Group(); G.name = 'palace-mosaic-iwan'; G.add(walls(ctx, 'palace-mosaic-iwan-rooms'), walls(ctx, 'palace-mosaic-iwan-hall'), mosaicFloor.build(ctx), stucco.build(ctx)); return G;
 }

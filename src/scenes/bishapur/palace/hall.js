@@ -3,7 +3,6 @@
 // the square). Today the NE arm's end wall stands 7 m with its arched door (f110, f029), the rubble N of it 6 m, the
 // rest 2.7-4 m (b014, b052, f219); complete, the arms are vaulted, the square domed (dome.js), the niches framed in
 // painted stucco (stucco.js).
-import { HALL } from './plan.js';
 import { walls } from './part.js';
 
 export const meta = {
@@ -14,4 +13,4 @@ export const meta = {
   budget: { tris: 80000 },
 };
 
-export function build(ctx = {}) { return walls(ctx, HALL(), 'hall', 'palace-hall'); }
+export function build(ctx = {}) { return walls(ctx, 'palace-hall'); }

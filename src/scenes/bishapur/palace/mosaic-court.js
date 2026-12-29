@@ -2,9 +2,7 @@
 // it; at the SE a portico of piers with stepped inner corners round three sides, a wall with three bays and a long passage behind. (The first excavator stopped at a later cross wall and gave 34.40 x 19.75 m: report II p. 78.)
 // Half-columns: court-columns.js; the mosaic, in 270 only: court-mosaic.js. Today the walls stand 1.5 to 3.3 m, the piers under the modern shed 3.3 m with their plaster (f190, section B-B).
 import { Group } from 'three';
-import { COURT } from './plan.js';
 import { walls } from './part.js';
-import { ruinColour } from './masonry.js';
 import * as columns from './court-columns.js';
 import * as mosaic from './court-mosaic.js';
 
@@ -17,11 +15,7 @@ export const meta = {
 };
 
 export function build(ctx = {}) {
-  const c = COURT(), G = new Group(); G.name = 'palace-mosaic-court';
-  // the piers keep their gypsum coat: they go to the plaster material, without face stones
-  G.add(walls(ctx, c.walls, 'court', 'palace-court'), ...(ctx.era === 'complete' ? [walls({ ...ctx, walls: ctx.plaster, faces: null }, c.piers, 'piers', 'palace-court-piers', { step: 0.35, row: 0.35 })] : [
-    // today the SE row stands high in its old coat under the shed, the four at the sides about 1 m, of squared stones laid anew (section B-B: +1.65 over a floor at +0.7; f190)
-    walls({ ...ctx, walls: ctx.plaster, faces: null, tops: ctx.tops }, c.piers.filter((q) => q.r[1] >= 13), 'piers', 'palace-court-piers', { step: 0.35, row: 0.35, colour: (p, n, d, kind) => ruinColour(p, n, d, kind === 'top' ? 'top' : 'coat') }),
-    walls(ctx, c.piers.filter((q) => q.r[1] < 13).map((q) => (q.s ? { ...q, neat: true } : q)), 'piers', 'palace-court-side-piers')]));
+  const G = new Group(); G.name = 'palace-mosaic-court';
+  for (const k of ['palace-court', 'palace-court-piers', ...(ctx.era === 'complete' ? [] : ['palace-court-side-piers'])]) G.add(walls(ctx, k));   // (wall-list.js)
   G.add(columns.build(ctx)); if (ctx.era === 'complete') G.add(mosaic.build(ctx)); return G;
 }

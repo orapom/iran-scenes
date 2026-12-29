@@ -6,7 +6,7 @@ import { stoneMat } from '../mats.js';
 import { STATE } from '../outline.js';
 import { DATUM, FLOOR, PIERS, TOPS, WHOLE, COLUMNS, BOULDER, at, inside } from './plan.js';
 import { covers, groundAt, sheet, scatter } from './ground.js';
-import { turn } from '../share.js';
+import { shaders, turn } from '../share.js';
 
 const MID = at(10.5, -4), dim = new Color();
 // the piers as upright prisms; in 270 their straightened outlines
@@ -34,7 +34,7 @@ export function arch(ctx, { scene, real = scene, renderer, onshow }) {
       if (whole) { const m = await import('./whole.js'); g = await drain(m.whole(ctx.town)); } else { const m = await import('./ruin.js'); g = await drain(m.parts({ cut, lime, bounce: lime.userData.bounce })); for (const w of g.userData.walls) w.userData.update(0, 0, far); const f = await import('./feet.js'); g.add(f.feet(), (await import('./pavement.js')).pavement(cut, night)); }
       near = await drain(scatter(whole, cut)); g.add(near); g.userData.small = near;
     } finally { STATE.complete = was; }
-    paint(); try { await renderer.compileAsync(g, ctx.camera, real); } catch {} scene.add(g); G = g; onshow();
+    paint(); await shaders(renderer, g); scene.add(g); G = g; onshow();
   }
   return {
     get on() { return !!G && d < 60; }, get busy() { return asked && (!G || (!whole && d < 200 && G.userData.busy)); }, get model() { return G; },

@@ -1,6 +1,5 @@
 // The wing SE of the ambulatory (b061): a long narrow passage between thick walls and the broken rooms beside it. Today
 // ~1.5-2.3 m, half in the slope (b105 far left). What stood over it is not known: complete, its walls are level.
-import { SEWING } from './plan.js';
 import { walls } from './part.js';
 
 export const meta = {
@@ -11,4 +10,4 @@ export const meta = {
   budget: { tris: 8000 },
 };
 
-export function build(ctx = {}) { return walls(ctx, SEWING(), 'sewing', 'palace-se-wing'); }
+export function build(ctx = {}) { return walls(ctx, 'palace-se-wing'); }

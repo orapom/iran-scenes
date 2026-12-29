@@ -1,6 +1,5 @@
 // The wing SW of the mosaic court (west-plan.js): the hall with half-round niches, the pillared yard and room, the long room, the rooms on the court. Today rubble walls of 1 to 2.5 m (sections of 2017, b111, f190 right); in 270
 // whole, under vaults that are assumed.
-import { WROOMS } from './plan.js';
 import { walls } from './part.js';
 
 export const meta = {
@@ -11,4 +10,4 @@ export const meta = {
   budget: { tris: 40000 },
 };
 
-export function build(ctx = {}) { return walls(ctx, WROOMS(), 'wrooms', 'palace-west-rooms', ctx.era === 'complete' ? { round: false } : {}); }
+export function build(ctx = {}) { return walls(ctx, 'palace-west-rooms'); }

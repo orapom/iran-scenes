@@ -31,6 +31,8 @@ import * as shells from './palace/niche-shells.js';
 import { palaceStones } from './palace/stones.js';
 import { visitors } from './palace/visitors.js';
 import { slice, spent } from './share.js';
+import { wallNames } from './palace/wall-list.js';
+import { forget } from './ahead/made.js';
 
 export const meta = {
   id: 'bishapur/palace', name: { fa: 'کاخ شاپور', en: 'The palace of Shapur I' },
@@ -42,7 +44,8 @@ export const meta = {
 
 // mats: { detail (the stone textures), stone (face stones), plaster (vertex colours), coat (today's old plaster), ashlar, paint }
 // in steps, a rest after each part
-export function* palace(mats, era = 'today') {
+// A: the workers' answers (ahead/index.js), if there are any: the walls' numbers come from them, a mass at a time
+export function* palace(mats, era = 'today', A = null) {
   const root = new Group(), Q = new Group(), complete = era === 'complete'; root.name = 'palace-quarter';
   Q.name = 'palace'; Q.position.set(PALACE.x, PALACE.y, PALACE.z); Q.rotation.y = GRID; root.add(Q);
   const rubble = complete ? mats.plaster : mats.detail ? rubbleMat(mats.detail) : undefined;
@@ -51,7 +54,11 @@ export function* palace(mats, era = 'today') {
   for (const m of [rubble, mats.plaster, mats.coat, mats.stone]) if (m) m.shadowSide = FrontSide;
   const ctx = { era, defer: true, walls: rubble, plaster: (!complete && mats.coat) || mats.plaster, stone: mats.stone, floor: mats.floor || mats.plaster, ashlar: mats.ashlar, faces: [], tops: [], arches: [] };
   const solid = new Group(); solid.name = 'palace-walls'; Q.add(solid);
-  for (const p of [hall, ambulatory, northRooms, mosaicIwan, mosaicCourt, westRooms, seWing]) { solid.add(p.build(ctx)); yield; }
+  const names = wallNames(era);
+  for (const [p, k] of [[hall, 'palace-hall'], [ambulatory, 'palace-ambulatory'], [northRooms, 'palace-north'], [mosaicIwan, 'palace-mosaic'], [mosaicCourt, 'palace-court'], [westRooms, 'palace-west'], [seWing, 'palace-se']]) {
+    if (A) for (const n of names) if (n.startsWith(k)) yield* A.wait(`wall/${era}/${n}`); solid.add(p.build(ctx)); yield;
+  }
+  forget(`wall/${era}/`);
   const F = floors.build(ctx), S = upperStair.build(ctx), V = valerian.build(ctx), Mu = museum.build(ctx); Q.add(F); root.add(S, V, Mu);
   yield;
   // today's banks and mounds wear the turf, which fades them out from afar; never hidden, or explore's ground would miss them (none when complete: they are the ruin's own earth)

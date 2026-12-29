@@ -3,7 +3,7 @@
 import { Color } from 'three';
 import { STATE } from '../outline.js';
 import { ANC, GOR, ROADB, TOWER, EGATE } from './plan.js';
-import { turn } from '../share.js';
+import { shaders, turn } from '../share.js';
 
 const mid = (B) => B.at((B.s0 + B.s1) / 2, 0), D = new Color();
 export function bridges(ctx, { scene, real = scene, renderer, onshow }) {
@@ -16,7 +16,7 @@ export function bridges(ctx, { scene, real = scene, renderer, onshow }) {
   if (!whole) L.push({ at: [TOWER.at, EGATE], fetch: 230, see: 420, make: (m) => m.eastToday(kit) });
   const far = (q, p) => Math.min(...q.at.map(([x, z]) => Math.hypot(p.x - x, p.z - z, Math.max(0, p.y - 12))));
   const paint = () => { if (!last || !kit) return; const [night, bounce] = last; for (const [m, k] of [[kit.core, 0.5], [kit.stone, 0.5], ...L.flatMap((q) => (q.G?.userData.mats || []).map((c) => [c, 0.4]))]) m.userData.bounce.value.copy(bounce).multiplyScalar(k * (1 - 0.35 * night)); };
-  async function load(q) { const m = await import('./index.js'); kit ||= m.kit(ctx.detail); await pause(); const G = await own(() => q.make(m)); q.G = G; paint(); G.userData.near?.(ctx.camera); try { await renderer.compileAsync(G, ctx.camera, real); } catch {} scene.add(G); q.busy = false; onshow(); }
+  async function load(q) { const m = await import('./index.js'); kit ||= m.kit(ctx.detail); await pause(); const G = await own(() => q.make(m)); q.G = G; paint(); G.userData.near?.(ctx.camera); await shaders(renderer, G); scene.add(G); q.busy = false; onshow(); }
   return {
     get busy() { return L.some((q) => q.busy); }, get on() { return L.some((q) => q.G?.parent && q.d < 90); }, get parts() { return L.map((q) => q.G); },
     update(cam) { for (const q of L) { const d = q.d = far(q, cam.position); if (d < q.fetch && !q.asked) { q.asked = q.busy = true; load(q); } if (q.G?.parent) { q.G.visible = d < q.see; if (q.G.visible) q.G.userData.near?.(cam); } } },

@@ -27,8 +27,10 @@ export function skyAt(x, y, z, nx, nz) {
   return 0.24 + 0.76 * Math.pow(s, 0.9);
 }
 // the complete state's rooms: 0 in a tight corner .. 1 out in the open square, by how far one sees along the same directions
-let R = null;
-export function roomAt(x, z, nx, nz) {
+// (it does not depend on the height: the points of one upright strip of wall ask the same again and again, a third of the walls' whole time in 270; the last four answers are kept)
+let R = null, at = 0; const LAST = Array.from({ length: 4 }, () => [NaN, 0, 0, 0, 0]);
+export function roomAt(x, z, nx, nz) { for (const l of LAST) if (l[0] === x && l[1] === z && l[2] === nx && l[3] === nz) return l[4]; const v = seen(x, z, nx, nz); LAST[at = (at + 1) & 3] = [x, z, nx, nz, v]; return v; }
+function seen(x, z, nx, nz) {
   if (!R) { R = new Uint8Array(NX * NZ); for (const ops of [HALL(), RING(), NROOMS(), IWAN(true), IWAN_270(), WROOMS()]) for (const p of ops) { if (p.niche) continue; const [x0, z0, x1, z1] = p.r; for (let j = Math.max(0, Math.round((z0 - Z0) / C)); j < Math.min(NZ, Math.round((z1 - Z0) / C)); j++) R.fill(p.s ? 1 : 0, j * NX + Math.max(0, Math.round((x0 - X0) / C)), j * NX + Math.min(NX, Math.round((x1 - X0) / C))); } }
   let s = 0;
   for (const [c, q] of [[1, 0], [0.7, 0.71], [0.7, -0.71], [0.26, 0.966], [0.26, -0.966]]) {

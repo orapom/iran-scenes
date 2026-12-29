@@ -3,14 +3,20 @@
 // (doors, niches, vaulted rooms) keep a sill and an arched head with the masonry over it where it still stands. Gives
 // the wall mesh (rubble with UVs in metres, or plaster when complete) and the list of its faces, which stones.js
 // clothes stone by stone when a visitor comes near.
-import { Mesh, BufferGeometry, Float32BufferAttribute } from 'three';
+import { Mesh, BufferGeometry, BufferAttribute } from 'three';
 import { RUBBLE_TILE } from '../city-tex.js';
 import { fbm, groundY } from '../site.js';
 import { FLOORS, PF, toWorld } from './plan.js';
 import { hallLight } from './west-plan.js';
 import { skyAt, roomAt } from './shade.js';
 
-export function buffer() {
+export const meshOf = ({ P, N, U, C }, mat, name) => {
+  const g = new BufferGeometry(); g.setAttribute('position', new BufferAttribute(P, 3)); g.setAttribute('normal', new BufferAttribute(N, 3)); g.setAttribute('uv', new BufferAttribute(U, 2)); g.setAttribute('color', new BufferAttribute(C, 3));
+  const m = new Mesh(g, mat); m.name = name || ''; m.castShadow = m.receiveShadow = true; return m;
+};
+// buffer(): quads and boxes gathered, mesh() makes one of them; numbers(): the same, their bare numbers (for a worker)
+export const buffer = () => numbers();
+export function numbers() {
   const P = [], N = [], U = [], C = [];
   const v = (p, n, u, c) => { P.push(p[0], p[1], p[2]); N.push(n[0], n[1], n[2]); U.push(u[0], u[1]); C.push(c[0], c[1], c[2]); };
   // a quad a b c d, turned to face n; uv from the axis the face runs along
@@ -23,7 +29,8 @@ export function buffer() {
     const flip = cx * n[0] + cy * n[1] + cz * n[2] < 0, ax = Math.abs(n[0]), ay = Math.abs(n[1]), az = Math.abs(n[2]);
     const uv = (p) => (ay > 0.72 ? [p[0] / RUBBLE_TILE, p[2] / RUBBLE_TILE] : ax > az ? [p[2] / RUBBLE_TILE, p[1] / RUBBLE_TILE] : [p[0] / RUBBLE_TILE, p[1] / RUBBLE_TILE]);
     const q = flip ? [a, d, c, a, c, b] : [a, b, c, a, c, d], k = flip ? [0, 3, 2, 0, 2, 1] : [0, 1, 2, 0, 2, 3];
-    q.forEach((p, i) => v(p, ns ? ns[k[i]] : n, uv(p), typeof col === 'function' ? col(p, n) : col));
+    const seen = [];   // (four corners, six points: a corner's colour is worked out once)
+    q.forEach((p, i) => v(p, ns ? ns[k[i]] : n, uv(p), typeof col === 'function' ? (seen[k[i]] ??= col(p, n)) : col));
   }
   const box = (x0, y0, z0, x1, y1, z1, col, skip = '') => {
     if (!skip.includes('t')) quad([x0, y1, z0], [x1, y1, z0], [x1, y1, z1], [x0, y1, z1], [0, 1, 0], col);
@@ -31,13 +38,8 @@ export function buffer() {
     quad([x0, y0, z0], [x1, y0, z0], [x1, y1, z0], [x0, y1, z0], [0, 0, -1], col); quad([x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1], [0, 0, 1], col);
     quad([x0, y0, z0], [x0, y0, z1], [x0, y1, z1], [x0, y1, z0], [-1, 0, 0], col); quad([x1, y0, z0], [x1, y0, z1], [x1, y1, z1], [x1, y1, z0], [1, 0, 0], col);
   };
-  function mesh(mat, name) {
-    const g = new BufferGeometry();
-    g.setAttribute('position', new Float32BufferAttribute(P, 3)); g.setAttribute('normal', new Float32BufferAttribute(N, 3));
-    g.setAttribute('uv', new Float32BufferAttribute(U, 2)); g.setAttribute('color', new Float32BufferAttribute(C, 3));
-    const m = new Mesh(g, mat); m.name = name || ''; m.castShadow = m.receiveShadow = true; return m;
-  }
-  return { quad, box, mesh, get tris() { return P.length / 9; } };
+  const arrays = () => ({ P: new Float32Array(P), N: new Float32Array(N), U: new Float32Array(U), C: new Float32Array(C) }), mesh = (mat, name) => meshOf(arrays(), mat, name);
+  return { quad, box, mesh, arrays, get tris() { return P.length / 9; } };
 }
 
 // the arch's underside at distance t (-1..1) from its axis

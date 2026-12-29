@@ -91,7 +91,7 @@ function* parts(era, STILL, A, V) {
   const L = yield* land(groundT, noise, A ? function* (k) { return (yield* A.get(k)) || (yield* landWork[k]()); } : undefined), FG = L.fine, RIVER = river(); mark('land'); V.add(...L.meshes, L.east, ...FG, RIVER); yield;
   const SCARP = southScarp({ detail: stone, noise }); mark('scarp'); V.add(SCARP); yield;
   const TURF = turf(FG, groundT, [L.near, L.mid], era === 'today'); yield;
-  const P = yield* palace({ turf: TURF.userData.mat, detail: stone, stone: palStone, floor: floorM, plaster, coat, ashlar, paint }, era); mark('palace'); V.add(P); yield;
+  const P = yield* palace({ turf: TURF.userData.mat, detail: stone, stone: palStone, floor: floorM, plaster, coat, ashlar, paint }, era, A); mark('palace'); V.add(P); yield;
   if (A) for (const k of ['ne', 'se']) yield* A.wait(k);   // (laid by build(), on the graphics card)
 
   return { TM, stone, groundT, noise, leaf, TREES, first, colStone, colBase, ashlar, palStone, floorM, plaster, coat, paint, COL, kingStone, rubbleStone, townM, archM, CITY, T, L, FG, RIVER, SCARP, TURF, P };
@@ -101,7 +101,7 @@ function* parts(era, STILL, A, V) {
 const OPENS = {};   // the state made ahead, taken by the first build() that wants it
 export async function opening(era) {
   const whole = era === 'complete', A = ahead(whole, landNames(whole)), V = levelsAhead();
-  try { OPENS[era] = await inSlices(parts(era, matchMedia('(prefers-reduced-motion: reduce)').matches, A, V)); } finally { A.end(); await V.done(); }
+  try { OPENS[era] = await inSlices(parts(era, matchMedia('(prefers-reduced-motion: reduce)').matches, A, V)); } finally { A.end(); V.done(); }   // (nobody waits here for the far levels: the page builds on while the workers are at them, and far/index.js, first(), waits for what is still missing: 1.2 s of idling on a slowed processor, 28 Dec 2026)
 }
 export function* build(ctx, stage) {
   const t0 = performance.now();
@@ -181,16 +181,16 @@ export function* build(ctx, stage) {
   const WE = west({ era, detail: stone, camera: ctx.camera, mid: L.mid, land: L.mat, bank: RB }, { scene, real, renderer, onshow: () => { sunAt = -1; } });
 
   // the bushes of the field and what grows and lies at the visitor's feet (bishapur/plain/)
-  const PLAIN = plain({ era, trees: TREES.filter((m) => m.name === 'field-crowns'), list: TREES.list, camera: ctx.camera, land: L, far: stage.far }, { scene, real, renderer });
+  const PLAIN = plain({ era, trees: TREES.filter((m) => m.name === 'field-crowns'), list: TREES.list, camera: ctx.camera, land: L, far: stage.far }, { scene, real, renderer, shown: ctx.shown });
 
   if (/[?&]debug=1/.test(location.search)) window.__bsp = { groundY, GORGE, RB, NB, AR, BR, WE, PLAIN, scene, P, CITY, CAM, TM, buildMs: Math.round(performance.now() - t0), sun, tris: () => renderer.info.render.triangles };
 
   TIN.userData.walk = true;   // (counts for the walk though it is hidden from afar)
   const SOLIDS = (town = whole ? CITY.userData.solids() : [CITY]) => (stage.far.free(), [COL, ...NB.solids(), ...AR.solids(), ...town, ...P.userData.solids(), T.getObjectByName('temple-walls'), TIN, T.getObjectByName('temple-carved')].filter(Boolean));
-  const FLOORED = whole ? function* () { yield* SOLIDS([]); yield* CITY.userData.allSolids(); } : () => SOLIDS();   // (for the floor's squares)
+  const FLOORED = whole ? () => SOLIDS(CITY.userData.fixed()) : () => SOLIDS();   // (for the floor's squares; the houses of 270: `blocks`)
   // the rough ground, off the land's own points (where a square is not read yet): the finest sheet that lies there, for under it the coarser ones are sunk by 4 to 9 m
   const roughOf = (m, [x0, x1, z0, z1], s) => { const p = m.geometry.attributes.position, nx = Math.round((x1 - x0) / s) + 1; return (x, z) => (x < x0 || x >= x1 || z < z0 || z >= z1 ? NaN : p.getY(Math.floor((z - z0) / s) * nx + Math.floor((x - x0) / s))); }, rFine = L.grids.map((g) => roughOf(...g)), rMid = roughOf(L.mid, L.MR, 10);
-  const WALK = walkTiles({ turn: GRID, bounds: BOUNDS, posts: whole ? CITY.userData.posts : [], open: [[TPOS.x, TPOS.z, 32]], rough: (x, z) => { for (const f of rFine) { const y = f(x, z); if (y === y) return y; } return rMid(x, z) + 0.3; }, solids: FLOORED,
+  const WALK = walkTiles({ turn: GRID, bounds: BOUNDS, posts: whole ? CITY.userData.posts : [], open: [[TPOS.x, TPOS.z, 32]], rough: (x, z) => { for (const f of rFine) { const y = f(x, z); if (y === y) return y; } return rMid(x, z) + 0.3; }, solids: FLOORED, blocks: whole ? CITY.userData.blocks : null,
     ground: () => [() => (stage.far.free(), [...L.meshes, ...FG]), () => GORGE.ground(), () => RB.ground(), () => NB.ground(), () => AR.ground(), () => T.getObjectByName('temple-ground'), () => P.userData.ground()] });
 
   // the temple's passages under the ground, a floor of their own, read by a worker too: explore mode's own way draws it on the graphics card and fetches it back, and on the owner's phone that one fetch
@@ -226,13 +226,13 @@ export function* build(ctx, stage) {
     },
     flock: { yMin: 40, yMax: 90, zMin: -120, zMax: -20 },
     gone() { WALK.gone(); COURT.gone(); },
-    update(t, dt, camera, on = true) {
+    update(t, dt, camera, on = true, beyond = false) {   // (beyond: on the way to a place that is still being made: what one only flies over is not begun, 50 MB of shapes and 70 of pictures of the palace and the bank on the way to the gorge)
       WALK.update(camera.position); COURT.update(camera.position);
       WIND.value = t;
-      { const { x, z } = camera.position, v = Math.hypot(x - ex, z - ez) / Math.max(dt, 0.004); ex = x; ez = z; passing = v > 90 && v < 1e5; }   // (90 m a second: twice the fastest flight)
+      { const { x, z } = camera.position, v = Math.hypot(x - ex, z - ez) / Math.max(dt, 0.004); ex = x; ez = z; passing = beyond || (v > 90 && v < 1e5); }   // (90 m a second: twice the fastest flight)
       const dp = camera.position.distanceTo(MIDS[1]), go = (g, ...a) => { if (!passing || g.on) g.update(...a); }; if (!passing) { P.userData.near(camera); TURF.userData.near(camera); } P.userData.update(t, dt, camera);
       if (whole) { if (!ctx.STILL) uMove.value = t; if (!passing) CITY.userData.near(camera); CITY.userData.people?.update(t, dt, camera); pickLamps(camera); }
-      go(GORGE, t, dt, camera); go(RB, camera); go(NB, camera); go(AR, camera, t, dt); go(BR, camera); go(WE, camera, t, dt); PLAIN.update(camera);
+      if (beyond && GORGE.wanted) GORGE.update(t, dt, camera); else go(GORGE, t, dt, camera); go(RB, camera); go(NB, camera); go(AR, camera, t, dt); go(BR, camera); go(WE, camera, t, dt); PLAIN.update(camera);
       if (!lead || !on) ; else if (NB.on || AR.on || BR.on || WE.on) follow(camera.position); else if (dp < 150) aimSun(1); else if (GORGE.on || RB.on) follow(camera.position); else if (whole && camera.position.distanceTo(MIDS[0]) > 62) follow(camera.position); else aimSun(0);
       if ((camera.aspect < 1) !== tall) { turn(camera.aspect < 1); dispatchEvent(new Event('resize')); }   // the phone was turned over
     },

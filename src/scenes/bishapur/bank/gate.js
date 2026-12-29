@@ -10,7 +10,7 @@ import { towers } from '../city/wall.js';
 import { chunks } from '../city/plan.js';
 import { bridgeFloor, bridgeStop } from '../bridges/plan.js';
 import { patchAt, westStop, westFloor } from '../west/plan.js';
-import { turn } from '../share.js';
+import { shaders, turn } from '../share.js';
 
 const MUSEUM = [[378, -340], [413, -346], [418, -320], [383, -314]];
 export function bank(ctx, { scene, real = scene, renderer, city, low = [] }) {
@@ -18,7 +18,7 @@ export function bank(ctx, { scene, real = scene, renderer, city, low = [] }) {
   const { mid, near: fineRing, NR } = ctx.land, midIndex = mid.geometry.index, water = []; scene.traverse((m) => { if (m.name === 'river-city' || m.name === 'river-trees-city') water.push(m); });
   async function load() {
     const m = await import('./index.js'); G = await m.build({ ...ctx, band: ctx.land.band, mid, midIndex }, pause); if (last) G.userData.applyColors(...last); G.userData.posts.forEach(put);
-    try { await renderer.compileAsync(G, ctx.camera, real); } catch {} scene.add(G); G.userData.cut(); for (const w of water) w.visible = false;
+    await shaders(renderer, G); scene.add(G); G.userData.cut(); for (const w of water) w.visible = false;
   }
   // ---- the ground under foot, as it is drawn: the fine sheet, or the land's 10 m triangles, or the ring round the columns
   const N = (i, j) => { const k = i * 1000 + j; let v = node.get(k); if (v === undefined) node.set(k, v = groundY(i * 10, j * 10) - 0.3); return v; };

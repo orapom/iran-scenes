@@ -2,6 +2,7 @@
 // of work in slices of 10 ms, 107 s in all (25 Dec 2026). Here the same reading (ground: the highest face over each cell; solids: src/explore-solids.js, triangle by triangle) is done in a worker, in
 // squares of 25.6 m (128 cells): those round the visitor first, a ring further ahead as one walks. Given to explore mode as a floor that is a function (`terrain`).
 //   const W = walkTiles({ turn, bounds, ground: () => [thunks], solids: () => [...], posts, rough(x, z), open: [[x, z, r]] });
+//   blocks: () => [{ box: [x0, z0, x1, z1] in the turned frame, *steps() -> mesh }]: solids built only when a square beside them is wanted; no square is read before those that reach into it are there
 //   W.terrain, W.update(eye) each frame, W.need(p) -> null (there) or a promise, W.gone()
 // Until a square is there: the rough height, and no way in for one who walks up to it. Who stands in it already (a switch of state, a jump or a landing on a slow phone) stands on the rough height and may go
 // on; `came()` is called when it is read at last, so that explore mode finds them a place if a wall or a step is there.
@@ -54,7 +55,7 @@ function reader(solidsOnGrid, { CELL, N, STEP, HEAD, C, S, box, posts, open }) {
 const floats = (a) => { if (a.array instanceof Float32Array && !a.isInterleavedBufferAttribute) return a.array.length === a.count * 3 ? a.array : a.array.subarray(0, a.count * 3); const r = new Float32Array(a.count * 3); for (let i = 0; i < a.count; i++) { r[i * 3] = a.getX(i); r[i * 3 + 1] = a.getY(i); r[i * 3 + 2] = a.getZ(i); } return r; };
 const seen = (o) => { for (let p = o; p; p = p.parent) if (!p.visible && !p.userData.walk) return false; return true; };
 
-export function walkTiles({ turn, bounds, ground, solids, posts = [], rough, open = [], cell = 0.2 }) {
+export function walkTiles({ turn, bounds, ground, solids, posts = [], rough, open = [], cell = 0.2, blocks = null }) {
   const CELL = cell, SIDE = CELL * N, ROUND = 1.6 * SIDE, STAY = 9 * SIDE;   // metres; how far ahead squares are asked for, and how far off they are let go
   const C = Math.cos(turn), S = Math.sin(turn), F = bounds.map(([x, z]) => [x * C - z * S, x * S + z * C]), box = [Math.min(...F.map((p) => p[0])) - 1, Math.max(...F.map((p) => p[0])) + 1, Math.min(...F.map((p) => p[1])) - 1, Math.max(...F.map((p) => p[1])) + 1];
   const tiles = new Map(), given = new WeakSet(), waits = [], key = (i, j) => i + ',' + j; let worker = null, making = null, told = false, t0 = 0, turnNo = 0, checked = 0, dead = false, rush = 0, eye = null, goal = null, bare = false;   // eye: where the visitor was last, goal: where they are about to stand, bare: on a square not read yet
@@ -72,7 +73,17 @@ export function walkTiles({ turn, bounds, ground, solids, posts = [], rough, ope
     made(); if (!worker) return;
     for (const f of ground()) { yield; const o = f(); for (const q of [].concat(o || [])) { const L = []; q.traverse((m) => { if (isMesh(m) && [].concat(m.material).some((e) => e?.visible) && seen(m)) L.push(m); }); for (const m of L) { yield; m.updateWorldMatrix(true, false); if (hits(inside(m))) give(m, false); } } }
     for (const o of solids()) { yield; if (!o) continue; for (const m of found(o)) { m.updateWorldMatrix(true, false); if (hits(inside(m))) give(m, true); else given.add(m); yield; } }
-    told = true;
+    late = blocks ? blocks() : []; told = true;
+  }
+  // the solids that are built on demand: the nearest to `p` first, those farther than AHEAD not at all
+  const AHEAD = 90, EDGE = 3; let late = [], doing = null; const gap = ({ box: b }, x, z) => Math.hypot(Math.max(b[0] - x, 0, x - b[2]), Math.max(b[1] - z, 0, z - b[3]));
+  const clear = (i, j) => !late.some(({ box: b }) => b[2] + EDGE >= i * SIDE && b[0] - EDGE <= (i + 1) * SIDE && b[3] + EDGE >= j * SIDE && b[1] - EDGE <= (j + 1) * SIDE);
+  function build(p, ms) {
+    if (!late.length || !worker) return; const x = p.x * C - p.z * S, z = p.x * S + p.z * C, t = performance.now();
+    do {
+      if (!doing) { let q = null, d = AHEAD; for (const b of late) { const e = gap(b, x, z); if (e < d) { d = e; q = b; } } if (!q) return; doing = { q, it: q.steps() }; }
+      const r = doing.it.next(); if (r.done) { late.splice(late.indexOf(doing.q), 1); doing = null; if (r.value) { give(r.value, true); } }
+    } while (performance.now() - t < ms);
   }
   const ask = (i, j) => { const k = key(i, j); if (tiles.has(k)) return; if ((i + 1) * SIDE < box[0] || i * SIDE > box[1] || (j + 1) * SIDE < box[2] || j * SIDE > box[3]) return; tiles.set(k, { i, j, turn: ++turnNo, H: null, blk: null }); worker.postMessage({ i, j, turn: turnNo }); };
   const round = (x, z, r) => { const gx = x * C - z * S, gz = x * S + z * C, L = []; for (let i = Math.floor((gx - r) / SIDE); i <= Math.floor((gx + r) / SIDE); i++) for (let j = Math.floor((gz - r) / SIDE); j <= Math.floor((gz + r) / SIDE); j++) L.push([i, j, Math.hypot((i + 0.5) * SIDE - gx, (j + 0.5) * SIDE - gz)]); return L.sort((a, b) => a[2] - b[2]); };
@@ -92,12 +103,12 @@ export function walkTiles({ turn, bounds, ground, solids, posts = [], rough, ope
     // p: the eye. Some seconds after the opening the meshes are handed over, a little at a time; then the squares round the eye are made
     update(p) {
       const was = bare; (eye ||= new Vector3()).copy(p); bare = near(p.x, p.z) && !at(p.x, p.z)?.H; if (was && !bare && near(p.x, p.z)) this.came?.();
-      const now = performance.now(); t0 ||= now; if (dead) return; if (rush || now - t0 > 3000) work(rush ? 10 : 2); if (!told || !worker || !near(p.x, p.z)) return; for (const [i, j] of round(p.x, p.z, ROUND)) ask(i, j);
+      const now = performance.now(); t0 ||= now; if (dead) return; if (rush || now - t0 > 3000) work(rush ? 10 : 2); if (!told || !worker || !near(p.x, p.z)) return; if (late.length && !rush && now - t0 > 3000) build(p, 2); for (const [i, j] of round(p.x, p.z, ROUND)) if (clear(i, j)) ask(i, j);
       if (performance.now() - checked > 1500) { checked = performance.now(); later(); const gx = p.x * C - p.z * S, gz = p.x * S + p.z * C; for (const [k, t] of tiles) if (t.H && Math.hypot((t.i + 0.5) * SIDE - gx, (t.j + 0.5) * SIDE - gz) > STAY) tiles.delete(k); }
     },
     need(x, z) {   // the squares round a place one is about to stand on
       if (dead || !near(x, z)) return null; goal = { x, z }; const L = round(x, z, 14).filter(([i, j]) => !((i + 1) * SIDE < box[0] || i * SIDE > box[1] || (j + 1) * SIDE < box[2] || j * SIDE > box[3])); if (!L.length || (told && L.every(([i, j]) => tiles.get(key(i, j))?.H))) return null;
-      rush++; return new Promise((done) => { const end = () => { rush--; done(); }, go = () => { if (dead) { end(); return; } work(12); if (!told) { setTimeout(go, 0); return; } if (!worker) { end(); return; } for (const [i, j] of L) ask(i, j); if (L.every(([i, j]) => tiles.get(key(i, j))?.H)) end(); else waits.push({ left: L, done: end }); }; go(); });
+      rush++; return new Promise((done) => { const end = () => { rush--; done(); }, go = () => { if (dead) { end(); return; } work(12); if (!told) { setTimeout(go, 0); return; } if (!worker) { end(); return; } if (!L.every(([i, j]) => clear(i, j))) { build({ x, z }, 12); setTimeout(go, 0); return; } for (const [i, j] of L) ask(i, j); if (L.every(([i, j]) => tiles.get(key(i, j))?.H)) end(); else waits.push({ left: L, done: end }); }; go(); });
     },
     get told() { return told; }, tiles, gone() { dead = true; worker?.terminate(); worker = null; for (const w of waits.splice(0)) w.done(); },
   };

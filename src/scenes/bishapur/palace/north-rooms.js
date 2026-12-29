@@ -1,6 +1,5 @@
 // The rooms at the palace's N corner (f266): two linked rooms with recesses, the small cross-shaped chamber up its own
 // narrow stair, and the vestibule between the ambulatory and the mosaic iwan. Today 3.5-4 m high (b105).
-import { NROOMS } from './plan.js';
 import { walls } from './part.js';
 
 export const meta = {
@@ -11,4 +10,4 @@ export const meta = {
   budget: { tris: 25000 },
 };
 
-export function build(ctx = {}) { return walls(ctx, NROOMS(), 'nrooms', 'palace-north-rooms'); }
+export function build(ctx = {}) { return walls(ctx, 'palace-north-rooms'); }

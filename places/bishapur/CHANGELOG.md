@@ -4,6 +4,58 @@ One entry per round of work, newest first. Add the entry in the same commit as t
 Commit hashes are on `origin/main` (git log of `src/scenes/bishapur.js` and `src/scenes/bishapur/`). Times are local
 (+03:30), from the build logs.
 
+## 2026-12-29 05:17: The change between today and 270 in two fifths to two thirds of the time, and no dark waiting screen any more (part "phone-light", pass 8)
+The picture itself is not meant to change. "Live" is 1daeb83d. All figures come from a computer that plays a phone (processor slowed 2 or 4 times); no real phone has seen this version.
+- **Why:** on the owner's phone (27 Dec, build 2a9d3ef4) the change of state took 33 s with one stop of 7.7 s. The shared part of that was mended on 28 Dec (ad8ace24); what was left was our own building. And the owner on the dark screen "... is being prepared": "Can we not have it? Suddenly we are in a loading and stand idle."
+- **Worse than live, told first:**
+  - After a change of state in the gorge its near model comes 6 to 10 s later than live, for the same reason as the next point.
+  - One stands in the cave 15 s after the jump from the town instead of 8 (two runs each, slowed twice): live built 90 ms a picture behind the dark screen, now it is 13, so that one can go on. Live was dark for 6 of its 8 s; now nothing is.
+  - More is sent to the graphics card on a jump into the gorge: 1004 to 1037 MB in all by relief I instead of 772 (see "Changed, the card's memory").
+  - During the 4 s that `phone-weight.mjs` calls "standing" after two quick jumps one is still in the air here: 16 to 19 pictures a second (two runs) against 40 (one run) in live's dark; "jumps" 27 to 28 against 40. The 30 aimed at are not reached there. The state changed at that moment moves one 1 to 7 m, because one was flying.
+  - The same tool then changes the state at once, and there this version is slower in all six runs: 9.5 to 11.9 s with a stop of 2.4 to 4.0 s, live 7.7 to 8.6 s with 1.1 s. The last mend (the plain's bushes, below) did not better it: the one run after it gave 11.9 s and 4.0 s. It compares two places: live had already set one down in the cave's village, in the dark; here one is still in the air over the gorge's edge, where 27 shaders are in the first picture instead of 7. From the same place in the air this version is the faster one (table), but a stop of 2.3 s under the loading bar stays there. So who changes the state while still flying to a far place waits longer than live; mending that is left.
+  - `tools/guard.mjs` counts 156 shaders instead of 145 (limit 120) and stops on it. The new ones it names are the gorge's and two of the engine's: on the guard's card live never shows the gorge. With the gorge shown in both there are fewer here: 112 against 131 before relief I, 179 to 191 against 207 to 216 at the cave's village.
+- **Changed, the change of state** (a phone opens the page anew for it):
+  - The palace's walls: their numbers come from the workers that make the land's (`palace/wall-list.js`, new; `ahead/`), not from the page: in 270 3.0 -> 0.25 s of the page's time, today 1.7 -> 0.5 s.
+  - Work done again and again: the ground's noise keeps its last values (`site.js`), a wall face's colour is worked out once a corner, not once a triangle's point, a ruin wall's top once a column of points (`rooms/walls.js`).
+  - The page no longer idles up to 2 s for the far levels before it mounts the scene (`side.js`), and rests while it waits instead of asking without a pause (`far/index.js`, `world/world.js`).
+  - For the floor under one's feet in 270 the rooms of all houses of the town were built first, 4 s in the great hall, 300 m from the next house. Now a block is built when a square of the floor beside it is wanted, and no square is read before the blocks that reach into it stand (`world/walk-tiles.js`, `city/complete.js`).
+- **Changed, the waiting screen:** `world/veil.js` is gone. The cave, the valley, the gorge and, from the cave, the town tell explore mode that they are on their way (`arriving` in `world/world.js`): one lifts off at once, flies there, looks about and steers, and comes down when the place is whole. A small sign at the edge says so. One who walks there sees the land as from afar until the near one comes.
+  - Whoever waits is served first: `share.js` gives the gorge every turn and the others each fourth; where pictures come quickly the parts build in each picture, not in every second.
+  - A fault found on the way: on a card that cannot say when a shader is ready, the gorge was built after 21 s and still not shown 64 s after the jump, live too, dark all the while. three.js's `compileAsync()` did not come back. All our doors now wait by `ctx.warm` and 12 s at most (`shaders()` in `share.js`).
+  - One who flies over the gorge to the valley or the cave no longer sets it building.
+- **Changed, the plain's bushes** (`plain/gate.js`, `side.js`): they are photographed on a small canvas of their own, and opening one waits for every shader still in the card's queue. After a change of state over the gorge that stood 3.1 s in one go. They now begin after the first picture (`ctx.shown`); that wait is gone, but the first picture's own shaders then stand 2.5 s at the same moment (one profile each).
+- **Changed, the card's memory** (`far/index.js`, `off()`; `far/mesh-cells.js`, `lean()`): the guard (`tools/guard.mjs`) said 297 -> 323 MB of shapes. The first guess, that live only counts less because it never shows the gorge on the guard's card, was wrong: with the gorge shown in both it was 222 -> 301 MB standing before relief I and 296 -> 463 at the cave's village.
+  The cause: explore mode reads the floor from straight above with every shape whole. All that had left the card for its lighter levels (the fortress's masonry 14 MB, the north-east mountain 9, the city's land 12) was on it again, and stayed; live too, but less, because there the floor was read before the gorge stood. Now each batch of such a reading leaves the card as soon as it is drawn, and the numbers unpacked for it are let go in the page's own memory.
+
+| shapes on the card, twice slowed, 1 to 2 runs each | live | now |
+|---|---|---|
+| standing before relief I | 222 MB | 176 MB |
+| in the passage SW | 264 MB | 224 MB |
+| at the cave's village | 295 MB | 253 MB |
+| the most on the way there | 284 to 296 MB | 277 to 286 MB |
+
+- **Measured** (by turns; live -> now):
+
+| | live | now |
+|---|---|---|
+| today to 270 in the valley's orchards, 4 times slowed, 2 runs each | 10.0 s, longest stop 1.1 s | 6.3 s, 0.7 s |
+| the same in the great hall, 2 runs each | 21.0 s, 1.2 s | 8.4 s, 0.7 s (once more on the last build: 9.7 s) |
+| the same before relief II, 1 run live, 2 now, with another tool | page open 9.8 s, then dark; the gorge there 35 s after the tap | 8.6 and 9.4 s, then one stands before the far land; the gorge there after 41 and 45 s |
+| the same in the air over the gorge's edge (600, 97, -210), twice slowed, each shader about 100 ms, 2 runs each | 14.7 and 14.8 s, longest stop 3.5 and 2.5 s | 9.3 and 6.3 s, 2.4 and 2.3 s |
+| jump to relief II, twice slowed, each shader 75 ms | not shown within 64 s | there after 33 s |
+| first picture, `phone-weight.mjs`, 1 run each | 9.8 s | 7.9 s |
+
+  The jumps' first movement 0.03 to 0.13 s after the tap, no input lost for more than 0.3 s, longest stop 0.51 s at phone size (to the cave, the gorge, the valley and back, from both pages); on the desktop 0.84 s once, on the way to the cave.
+- **Tried and dropped:** sending the whole shapes off the card 6 s after the last reading: standing it weighed the same, but the most on the way was 372 to 479 MB. 22 ms of building a picture while somebody waits: 16 pictures a second in the air; with 13 it is 19, and the place comes no later (the cave 11 to 12 s, the gorge 33 instead of 36). The change of state keeping its cover until the gorge stands: 38 s, taken back.
+- **The map's stop** (1.9 s on the owner's phone on 27 Dec): 0.75 s here now after the shared mend of 28 Dec. What is left is the shared model made anew at each opening; nothing of it is ours, a proposal has gone to the shared work.
+- **Sources:** none new, not searched (speed only).
+- **Checked:** every shape and set of both states against live by checksum (231 and 940; only birds, people and donkeys, which move, differ). The town's floor at four places in 270: 80 to 85 squares, all the same. 32 pictures beside live, both states, phone and desktop, day, and four by night: at most 1.7 of 255 on average (grass before relief III; looked at), median 0.06; in some of them other parts were still being built out of sight.
+  `check-switch.mjs`: all places right; after later mends five places on the phone and three on the desktop again, on the last build four on the phone: right. With the floor 90 s late the mosque's hall, back to today, stands 1.93 m over it instead of 1.9, as live. In one such run, with the great hall before it, the columns in 270 gave 1.37 m; alone it gave 1.58, live and now; not followed up. A change of state in the gorge was looked at in six pictures. No console errors on either page.
+  Not checked: a real phone, the full run over ten places, rain, frame times at 2560 x 1600.
+  On the last build, on origin/main 23168ab2 (after the bushes' mend): 11 pictures beside live, at most 0.53 of 255; the change of state at three places on the phone and two on the desktop, all right; the cave's page opened and looked at, no errors. The floor's squares and the checksums are from the builds before that mend, which changes only when the bushes begin.
+- **Reviewed by:** nobody blind; numbers and pictures beside live only (a pass for speed). `SCORES.csv` has no new rows.
+- **Left:** (0) the change of state in the air on the way to a far place: 2.3 to 4.0 s in one go for the 27 shaders of its first picture; ask for them one by one, or show the land as from afar first; (1) a run on the owner's phone; (2) the gorge needs about half a minute to come: 10 s of it its own arithmetic, which workers could do as they do the palace's walls; (3) in the valley after a change of state the fine land comes some 14 s after the page is open, as live; (4) the view from high above (pass 9); (5) standing in the temple's SW corridor (left by pass 7) was not looked at.
+
 ## 2026-12-28 23:45: The account of the city written, not yet published; what writing it found, in the lists (part "about-city", pass 1)
 Nothing in the scene has changed, and the About page is still the older one.
 - **Why:** the owner, 28 Dec 2026: "very honest and very complete ... every claim must have a reference". The present page has some 40 passages without numbers, and nobody can see which source carries which sentence. A new text goes live only when an independent reader finds its claims to hold (the rule for this part), and they did not hold well enough: so only the lists, corrected by this work, are published.
