@@ -36,7 +36,7 @@ const lozenges = (line, a, b, thick, spare = false) => sheet(PIN.w, PIN.h, 330, 
 // a pilaster's chain, 0.85 x 9.1, after hel2022 (52451703025, 52451525574): buff bricks laid as herringbone on their points between thin turquoise edges; in it glazed heads 4.7 cm square, step by step: navy, a small lozenge, a large one
 // with two turquoise crosses, a small one; then the same length in turquoise, an open lozenge between two points
 const steps = (g, P, col, u = 0.047) => { for (let i = 0; i < P.length - 1; i++) { const [a, b] = P[i], [c, d] = P[i + 1], n = Math.max(1, Math.round(Math.max(Math.abs(c - a), Math.abs(d - b)) / u)); g.fillStyle = col; for (let k = 0; k <= n; k++) g.fillRect(a + (c - a) * k / n - u / 2, b + (d - b) * k / n - u / 2, u, u); } };
-const chain = () => sheet(0.85, 9.1, 250, '#e6d6b6', (g) => { const u = 0.047, R = rng(31);
+const chain = () => sheet(0.85, 9.1, 285, '#e6d6b6', (g) => { const u = 0.047, R = rng(31);
   for (let j = -4; j < 200; j++) for (let i = -5; i < 24; i++) { const m = ((i - j) % 8 + 8) % 8; if (m !== 0 && m !== 7) continue; const v = R(), x = i * u, y = j * u, [w, h] = m ? [u, u * 4] : [u * 4, u]; g.fillStyle = v < 0.5 ? `rgba(255,246,222,${0.3 * v})` : `rgba(134,100,62,${0.24 * (v - 0.4)})`; g.fillRect(x, y, w, h); g.strokeStyle = 'rgba(96,76,50,0.4)'; g.lineWidth = 0.006; g.strokeRect(x, y, w, h); }
   const x = 0.425; let y = 0.1; for (let k = 0; y < 8.8; k++) { if (k % 2) { steps(g, [[x - 0.376, y], [x, y + 0.376]], TQ); steps(g, [[x, y + 0.376], [x + 0.376, y]], TQ); steps(g, loz(x, y + 0.62, 0.188), TQ); steps(g, [[x - 0.376, y + 1.24], [x, y + 0.864]], TQ); steps(g, [[x, y + 0.864], [x + 0.376, y + 1.24]], TQ); y += 1.24; } else { for (const [m, a] of [[0.235, 0.235], [0.86, 0.376], [1.485, 0.235]]) steps(g, loz(x, y + m, a), NV); for (const e of [-0.094, 0.094]) for (const [p, q] of [[0, 1], [1, 0], [0, -1], [-1, 0]]) { g.fillStyle = TQ; g.fillRect(x + p * u - u / 2, y + 0.86 + e + q * u - u / 2, u, u); } y += 1.72; } } g.fillStyle = TQ; g.fillRect(0, 0, 0.012, 9.1); g.fillRect(0.838, 0, 0.012, 9.1); });
 // nested squares on their points: `rings` from outside in, each a colour; 0.27 m apart
@@ -67,7 +67,7 @@ export const BAND = { long: [11.7, 1.02], head: [4.24, 0.95] };
 const BLUE = ['#557a9c', '#b0573f', '#efe9da'], AQUA = ['#7fa6ae', '#2f4a78', '#d9b24e'], NIGHT = ['#274a63', '#c08a34', '#efe9da'], GREEN = ['#3c6a62', '#d0983a', '#5a2526'];
 // name: [sheet, metres a repeat]
 export const LONG_SHEETS = {
-  lwCream: [() => field('white'), FIELDS.per], ...WEST_SHEETS, ...JAMB_SHEETS, lwHeadW: [() => panel(5.44, 0.95, 1.1, 4.34, 200)],
+  lwCream: [() => field('white'), FIELDS.per], ...WEST_SHEETS, ...JAMB_SHEETS, lwHeadW: [() => panel(5.44, 0.95, 1.1, 4.34, 170)],
   lwPortal: [portalSheet],
   lwBrick: [() => sheet(1.0, 0.95, 480, BUFF, (g) => bricks(g, 1.0, 0.95, 0.24)), 1], lwLoz: [() => pin(lozenges(TQ, [NV, NV, TQ], [TQ, TQ], 0.66))], lwLozR: [() => pin(lozenges(NV, [TQ, TQ, NV], [TQ, NV], 0.62, true))], lwChain: [chain],
   lwMaze: [key, 0.42], lwNestD: [() => nest([CREAM, TURQ, CREAM, INK], 0.34, 0.036, '#7a3a30'), 0.34], lwNest: [() => nest(['#a3875f', '#e2d6b6', '#dccda6', '#a3875f', '#e2d6b6'], 0.4, 0.03, '#ead9a8'), 0.4], lwRows: [rows, 0.52],
@@ -78,7 +78,7 @@ export const LONG_SHEETS = {
     for (const [x, y] of [[0, 0.3], [w, 0.3], [w / 2, 0.09], [w / 2, 0.51]]) { st(x, y, 0.108, 0.78, 8, '#ece6d2'); st(x, y, 0.094, 0.76, 8, '#4a93b8'); st(x, y, 0.05, 0.7, 8, '#ece6d2'); st(x, y, 0.036, 0.7, 8, '#2f5f94'); } for (const [x, y] of [[w / 2, 0.3], [0, 0.09], [w, 0.09], [0, 0.51], [w, 0.51]]) { st(x, y, 0.062, 0.6, 6, '#8a4a3a'); st(x, y, 0.044, 0.6, 6, '#d3b25c'); st(x, y, 0.018, 0.8, 6, '#3a75a4'); }
     for (const y of [0.012, 0.588]) for (let i = 0; i < 14; i++) sq(g, (i + 0.5) * w / 14, y, 0.013, i % 2 ? '#2f5f94' : '#ece6d2'); })],
   lwHood: [() => mosaic(0.19, '#37565a', NIGHT, GREEN, ['#b98a3a', '#efe9da', '#5a2526']), 0.38], lwSill: [() => mosaic(0.15, '#d8cfb6', ['#8a6b50', '#d8b45a', '#efe9da'], ['#5d7f8c', '#d8cfb6', '#5a2526'], ['#b9a67c', '#5a2526', '#5d7f8c']), 0.3],
-  lwHex: [hexes], lwNavy: [navy, 0.26], lwPiece: [() => sheet(10.15, PIECE.h, 200, '#eceaf0', pieceSheet)], lwBand: [() => panel(...BAND.long, 1.25, 10.45, 175)], lwHead: [() => panel(...BAND.head, 1.1, 3.14, 240)],
+  lwHex: [hexes], lwNavy: [navy, 0.26], lwPiece: [() => sheet(10.15, PIECE.h, 200, '#eceaf0', pieceSheet)], lwBand: [() => panel(...BAND.long, 1.25, 10.45, 150)], lwHead: [() => panel(...BAND.head, 1.1, 3.14, 240)],
 };
 LONG_SHEETS.lwHex[0] = () => { const t = hexes(); t.repeat.set(1 / 0.12, 1 / 0.2078); return t; };
 LONG_SHEETS.lwBelt = [((f) => () => { const t = f(); t.repeat.set(1 / 0.42, 1 / 0.6); return t; })(LONG_SHEETS.lwBelt[0])];

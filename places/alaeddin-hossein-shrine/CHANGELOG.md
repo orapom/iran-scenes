@@ -2,6 +2,15 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-29 03:59: pass 29, lighter sheets for phones, and the band's length in the About text
+- **Why:** the file of ready-made sheets had grown to 101.6 MB; GitHub takes no file over 100 MB, so its push at 03:49 was refused while the mark that names it went live: for about ten minutes (03:51 to 04:00) phones drew all sheets themselves. The About text still gave the old length of sura 109's panel.
+- **Changed:** sheets of the jambs 340 and 480 points a metre (before 430 and 640), the pierced window 440 (560), plain bands 150 and 170 (175 and 200), pilasters' chain 285 (250), brick lattices 26 points a head (24). About text: 9.06 by 1.02 m (10.15 by 1.02).
+- **Tried and dropped:** lowering only the points: 0.4 MB; what weighs are the levels packed plain, so their bound was lowered for this scene's cooking from 600,000 to 420,000 points.
+- **Sources:** none new, not searched (weight only).
+- **Checked:** file 98.9 MB, on the branch `cooked`; the pictures were not judged again.
+- **Reviewed by:** none
+- **Left:** the file stands 1 MB under the limit: before the next large sheet it has to be split (src/cooked/README.md, "Known gaps"; told to the orchestrator).
+
 ## 2026-12-29 03:38: pass 29, the halls' two middle entrances get their true breadth and their flowered jambs, and the bays on their other sides
 - **Why:** both judges of tonight named the entrance's jamb first: ours was a narrow strip of small hexagons, the photos of 2022 show a broad panel of flowers with medallions, for which our entrance, 4.48 m broad, had no room. While measuring it, three signs showed that our flattened wall was a tenth too wide (NOTES P29-79), so the bays beside it stood wrong by up to 0.7 m as well.
 - **Changed:**
