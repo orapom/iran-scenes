@@ -120,7 +120,7 @@ from these two prints. Everything else is carried over from another year and say
 | Old town and palms far off | none | - | guess (D) |
 | Fields, banks, cart track and scrub behind the mansion | none | - | guess (D) |
 | Mud, straw, cracks and roller's lanes of the roof | none; the print shows only its edge | - | custom of the province (D) |
-| Boards, hinges and nails of the shutters | kitlv-81838: dark board shutters; no iron can be made out | published 1891 | the boards of the year, joints, hinges and nails: guess (D) |
+| Leaves of the upper windows | kitlv-81838: an even, finely mottled face, a seam in the middle, no board, hinge or pane (round 18; rows in "Search of 28 Dec 2026") | published 1891 | that they are plaited mat on light frames: guess (D). Boards, hinges and nails of the shutters below and at the sides: guess (D) |
 
 **In only one state, and why**
 | Thing | State | Reason |
@@ -170,7 +170,7 @@ gives less (0.0149): it sags. Built turned by 0.14 rad. Metres from the door's m
 | Front | x 938..2828 | -8.7..8.4, eave at 8.0 | C |
 | Great blind arch | half width 201, point at y 2192 | 3.64 m wide, point at 3.69 m, nearly upright to 1.2 m, in a flat frame up to a ledge at 3.9; its field lies only 5 to 6 cm back (a thin line of shade, evenly lit) | C; depth D |
 | Door | 1862..1970 | 0.95 m wide, 0.3 to 2.2 m, open and dark, a pale frame, a sill | C |
-| Upper windows | (1053,1175) (1230,1348) (1495,1620) (1722,1832) (1871,1977) (2015,2123) (2220,2330) (2490,2608) | 0.95 to 1.1 m wide, 4.4 to 6.3 m high up; six closed by dark boarded shutters or blinds, the last two open with a leaf folded back; the second, seventh and eighth partly behind palms | C; hidden edges D |
+| Upper windows | (1053,1175) (1230,1348) (1495,1620) (1722,1832) (1871,1977) (2015,2123) (2220,2330) (2490,2608) | 0.95 to 1.1 m wide, 4.4 to 6.3 m high up; six closed by dark leaves without visible boards (round 18: mat on frames, D), the last two open with a leaf folded back; the second, seventh and eighth partly behind palms | C; hidden edges D |
 | Bays | from 0.15 m under the eave to the sills | shallow, a sunk blank panel over each window, 1 m high; the middle three stand over one common ledge | C; depths (6 and 14 cm) D |
 | Stacked openings | 1505..1622 and 2222..2330 | upper 2.8 to 4.0, lower 0.3 to 2.4 m, a pale beam between | C |
 | Arched bay at the right | 2555 to beyond a palm, point at x 2635, y 2205 | 1.5 m wide, point at 3.5 m | C; its right half D |
@@ -541,6 +541,14 @@ Addresses in SOURCES.md, "Search of 28 Dec 2026". Grade: documented / measured b
 | The avenue print (KITLV 81839) shows this garden, 1891 | documented (seen; small copy) | A. P. H. Hotz's album, NYU Akkasah AD.MC.061, image dfn2zdxc: garden's name by hand under the same picture | the library's own title says "vineyard" |
 | Hotz took the prints of 1891, John Thomson developed them in London | documented for 81839 and 81840; inferred for the mansion's print 81838 (searcher) | NYU finding aid of the album; Leiden, HOTZ-ALBUM 1/65 | Commons names "Thomson, J."; a local poster Sevruguin and "Thomson John" |
 | KITLV 81840 (buffaloes before a tall plastered wall, an upper window of small panes, a low door and pointed niches in rubble masonry) shows a wall of this garden, perhaps the road side of the entrance house | inferred, weak (picture seen; place by its number next to 81838 and 81839 and by likeness) | Commons, KITLV 81840 | nothing on the picture names the building; not built from it yet |
+| The closed upper windows have an even, finely mottled face in two leaves that meet in a seam: no boards, no hinges, no panes to be seen | measured by us (round 18, seen): over 80 px of the sixth window no repeat between 5 and 25 px (4 to 18 cm); seam at the middle of the sixth, a faint level line at about 60 % of the height in the fourth and fifth | KITLV 81838 at 3840 px (about 110 px a metre) | finer than about 4 cm nothing can be told; twigs lie over the first four windows |
+| Their tone: about two thirds of the plaster's grey value beside them (103 to 150 of 255), 82 to 99 in the top fifth, 108 to 113 at the foot | measured by us (round 18) | the same, windows 3 to 6 | an old print's greys are not reflectances; "pale" only beside the black openings |
+| They are stiff leaves, not hung mats | inferred (round 18) | the same: in the seventh window one half is shut by such a face, a pale upright edge beside it, the other half black | a mat drawn aside over a pole might look alike |
+| They are plaited date-palm mat on light wooden frames; strips of 9 mm; laths behind, day through the pores | guess (D) | mats are what the town made of its palms; no picture of such a window at hand | fine lattice, reed or weathered smooth boards would look the same in the print |
+| The relative KITLV 81840 has another kind of window: small upright panes between thin bars, six rows and more, over a plain foot board | seen (round 18); not built | KITLV 81840 | panes of that size would show in 81838 and do not |
+| The upper windows' leaves at the mansion's sides and back are left as boards | guess (D) | none | the front's kind may have gone all round |
+| The wing's white coat ends at about 2.1 m; that its edge strays by 10 to 20 cm and flakes | height C (kitlv-81838); the ragged edge guess (D), as old plaster ends | KITLV 81838 | twigs hide the line in the print |
+| The animals' pale belly and dusty legs | guess (D); the middle one's pale muzzle is seen | KITLV 81838 | in the print all three are dark, their legs too |
 | 1808: a square garden, one straight walk of cypress and orange, a kiosk in the middle of the walk, a room over one of the gateways | documented for the "Governor's garden", very likely this one (searcher) | Brydges, An Account of the Transactions (1834), p. 79, Sheridan's journal | the garden is not named; the size is his guess |
 | 1811: a high blank wall, about eight cypresses behind it | inferred (searcher) | Ouseley, Travels, vol. 1, plate XVI; text pp. 271-272 | the plate does not name the block |
 | April 1932: Tagore slept a night here in a small carpeted room whose door opened on the trees | documented (searcher, own translation) | Tagore, In Persia, end of ch. 3 and start of ch. 4; Visva-Bharati News 1/1 (1932), pp. 3-4 | which house is not said |

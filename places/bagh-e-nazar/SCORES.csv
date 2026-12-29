@@ -398,3 +398,21 @@ time,commit,pass,when,part,era,realism,accuracy,built_pct,reviewer,method,tool,m
 2026-12-28T02:25,pass 17,17,after,inside,complete,6,5.5,70,claude-opus-5-6,rebuild,code,,soot is an even cloud pattern without the cracks and worn rib edges of the related hall
 2026-12-28T02:25,pass 17,17,after,roof,complete,6,5.5,75,claude-opus-5-6,rebuild,code,,palm fronds are sparse with separate bead-like leaflets
 2026-12-28T02:25,pass 17,17,after,whole-1891,complete,5.5,6,80,claude-opus-5-6,rebuild,code,,the print's own view is closed by leaves by day though open at night
+2026-12-29T21:45,9fdf0ce2,18,before,mansion-front,complete,6,6.5,88,claude-opus-5-6,,code,,upper windows are plank shutters with black strap hinges; the print shows plain dark panels without ironwork
+2026-12-29T21:45,9fdf0ce2,18,before,animals,complete,5.5,6.5,85,claude-opus-5-6,,code,,smooth dark brown bodies without coat; legs almost black
+2026-12-29T21:45,9fdf0ce2,18,before,thicket,complete,5.5,5.5,75,claude-opus-5-6,,code,,twigs are straight sticks with sharp kinks; the print has fine curved twigs
+2026-12-29T21:45,9fdf0ce2,18,before,mansion-sides-back,complete,5.5,5,75,claude-opus-5-6,,code,,ruler-straight line between white plaster and mud on the low wing
+2026-12-29T21:45,9fdf0ce2,18,before,inside,complete,5.5,5,75,claude-opus-5-6,,code,,flat grey light and black plank shutters; blotchy repeated plaster
+2026-12-29T21:45,9fdf0ce2,18,before,roof,complete,6,5.5,80,claude-opus-5-6,,code,,stair box and hatch are clean simple blocks on a smooth roof
+2026-12-29T21:45,9fdf0ce2,18,before,whole-1891,complete,5.5,6,80,claude-opus-5-6,,code,,mansion fills about a fifth of the frame width; half in the print
+2026-12-29T21:45,9fdf0ce2,18,before,whole-today,today,6.5,6,80,claude-opus-5-6,,code,,bench is a plain saturated orange block; paving too clean and regular
+2026-12-29T21:45,9fdf0ce2,18,before,whole,today,6.5,6,80,claude-opus-5-6,,code,,bench is a plain saturated orange block; paving too clean and regular
+2026-12-29T21:45,pass 18,18,after,mansion-front,complete,6.5,7,90,claude-opus-5-6,rebuild,code,,eave and roof edge are a thick smooth roll; the print has a thin sharp lip
+2026-12-29T21:45,pass 18,18,after,animals,complete,6,6.5,85,claude-opus-5-6,rebuild,code,,smooth plastic bodies without coat; loads look like inflated cushions
+2026-12-29T21:45,pass 18,18,after,thicket,complete,5.5,5.5,75,claude-opus-5-6,rebuild,code,,twigs are straight sticks with sharp kinks; the print has fine curved twigs
+2026-12-29T21:45,pass 18,18,after,mansion-sides-back,complete,6,5.5,75,claude-opus-5-6,rebuild,code,,large side wall nearly blank with a knife-sharp corner
+2026-12-29T21:45,pass 18,18,after,inside,complete,5.5,5,75,claude-opus-5-6,rebuild,code,,flat grey light; window cloths do not glow by day
+2026-12-29T21:45,pass 18,18,after,roof,complete,6,5.5,80,claude-opus-5-6,rebuild,code,,stair box and hatch are clean simple blocks on a smooth roof
+2026-12-29T21:45,pass 18,18,after,whole-1891,complete,6,6,82,claude-opus-5-6,rebuild,code,,mansion fills about a fifth of the frame width; half in the print
+2026-12-29T21:45,pass 18,18,after,whole-today,today,6.5,6,80,claude-opus-5-6,rebuild,code,,bench is a plain saturated orange block; paving too clean and regular
+2026-12-29T21:45,pass 18,18,after,whole,today,6.5,6,80,claude-opus-5-6,rebuild,code,60,bench is a plain saturated orange block; paving too clean and regular
