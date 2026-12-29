@@ -1,7 +1,7 @@
 // One scene's cooked sheets: <site>/cooked/<id>/low.bin holds the table and every sheet's levels up to 64 points; the larger levels lie in one file beside it,
 // rest-<hash>.bin, fetched level by level (a byte range each) and kept by the page itself (CacheStorage), because the site's own store lasts ten minutes.
 //   low.bin: deflated: [length of the table, 4 bytes][table, JSON][levels]
-//   table: { rest, sheets: { name: { as: 'other name' } | { of: 'other name', repeat, offset }: a texture of its own over the same picture | { near, t: { map: { w, h, s: 1 when sRGB, wrap, repeat, offset, filter, an, base: the first level of the pack, low: [at, length],
+//   table: { rest, cuts: [where the second and the later files of the large one begin: rest-<hash>-2.bin, ...; all places are counted through], sheets: { name: { as: 'other name' } | { of: 'other name', repeat, offset }: a texture of its own over the same picture | { near, t: { map: { w, h, s: 1 when sRGB, wrap, repeat, offset, filter, an, base: the first level of the pack, low: [at, length],
 //            hi: [[at, length in the rest file], ...] for levels 0 .. base - 1 } } } } }   (a sheet of one texture has the one key '')
 // A level the blocks carry badly (many colours on few points) is there plain as well: `plain: { level: [at, length] }`, all levels from that one down in one piece.
 import { RGBA_ASTC_4x4_Format, RGBAFormat, SRGBColorSpace, NoColorSpace, Texture } from 'three';

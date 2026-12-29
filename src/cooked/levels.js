@@ -79,7 +79,13 @@ export function follow(view, pack) {
   pack.sent = (o) => { if (o?.__fit) fit.pics?.all.delete(o.__fit); };   // (these have their own budget: the light layer, src/fit/pictures.js, does not make blocks of them again)
   const store = globalThis.caches?.open(`iran-scenes-cooked-${pack.id}-${pack.table.rest}`).catch(() => null), url = pack.dir + pack.table.rest;
   if (store) caches.keys().then((K) => { for (const k of K) if (k.startsWith(`iran-scenes-cooked-${pack.id}-`) && !k.endsWith(pack.table.rest)) caches.delete(k); }).catch(() => {});
+  // the large file may lie in several (`cuts`: where the second and the later ones begin; one file in the repo may have 100 MB)
+  const cuts = [0, ...(pack.table.cuts || []), Infinity];
   async function part(a, e) {
+    const i = cuts.findLastIndex((c) => c <= a), m = Math.min(e, cuts[i + 1]), one = await piece(i ? url.replace(/\.bin$/, `-${i + 1}.bin`) : url, a - cuts[i], m - cuts[i]); if (m === e) return one;
+    const two = await part(m, e), all = new Uint8Array(e - a); all.set(new Uint8Array(one)); all.set(new Uint8Array(two), m - a); return all.buffer;
+  }
+  async function piece(url, a, e) {
     const x = await fetch(url, { headers: { range: `bytes=${a}-${e - 1}` } }); if (x.status !== 206) { x.body?.cancel(); throw new Error(`cooked: ${x.status}`); }
     const b = await x.arrayBuffer(); if (b.byteLength !== e - a) throw new Error('cooked: cut off'); stat.bytes += b.byteLength; stat.fetched++; return b;
   }

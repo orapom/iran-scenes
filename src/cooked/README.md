@@ -12,7 +12,7 @@ When the drawing code was touched, `publish-part.sh` draws everything once and c
 - `../cooked.js`: `sheet(name, draw)`, the one call. It gives what `draw` gives: a texture, or an object of textures. Without a cooked file `draw` runs, as ever.
 - `pack.js`: the little pack (`low.bin`: the table and all levels up to 64 points) and the textures made from it. Not there 12 s after the scene's scripts, or broken: the code draws.
 - `levels.js`: which levels are on the card. The next one when a point of the picture covers more than one of the screen; middle of the view and nearest first; at most 64 MB, then what
-  was not seen longest goes back to its small levels. Levels come by byte range out of `rest-<hash>.bin` and stay in the browser's CacheStorage.
+  was not seen longest goes back to its small levels. Levels come by byte range out of `rest-<hash>.bin` and stay in the browser's CacheStorage. Over 90 MB it lies in several files (`rest-<hash>-2.bin`, ...; `PART=<MB>`), since one file in the repo may have 100.
   Blocks tint fine lines on many-coloured tile and give beaten gold green fringes. So a level they carry worse than 36 dB (up to 600,000 points) is in the pack plain too, and is taken
   as long as all that is seen fits in 70 % of the budget; beyond that, blocks again where plain costs most.
 - `near.js`, `../pages/cooked-worker.js`: within 1.5 m (3.5 m where the full-size level is below 36 dB), standing, the code's own drawing takes the blocks' place. Drawn in a worker by the scene's own module.
@@ -35,5 +35,4 @@ One rule for all scenes, no trial (docs/PERFORMANCE.md, "Ready made or drawn"): 
 On the branch `cooked`, one commit that is replaced each time, so no old pictures pile up; never on `main`. The site's build copies the branch to `/cooked/`. Only our own drawings, nothing from photos.
 
 ## Known gaps
-- The large file of the shrine is 97 MB and one file in the repo may have 100: split it (or keep fewer plain levels) before a scene needs more.
 - Sheets finished later than they are made (words that load, a second wash) are cooked finished but never drawn again near by; `tools/cook.mjs` finds them by itself.
