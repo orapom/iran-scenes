@@ -1,4 +1,4 @@
-# DONE 29 Dec, 22:40 (see the next section): what the owner saw on their phone (orchestrator, 29 Dec 2026, 17:20)
+# DONE 29 Dec, 23:42 (see the next section): what the owner saw on their phone (orchestrator, 29 Dec 2026, 17:20)
 The owner's words, 29 Dec 17:00: "very slow and somethings are low quality". Their picture: ~/p/iran-scenes-work/phone-real-2/owner-29dec-shrine.webp, the bay beside a side iwan, looking up; plain shields, so the east face.
 Side by side with the real place at dusk: ../shots/west-iwan-dusk-photo-left-ours-right-29dec.jpg (os1183, the shrine's own site, 5187 px).
 0. Take origin/main first (1e1034d5: the band before the eye gets its sharp letters first; the blurred band was shared).
@@ -9,10 +9,10 @@ Side by side with the real place at dusk: ../shots/west-iwan-dusk-photo-left-our
 5. **Shields of the east face**: plain because not read (P29-30). Try again in three new ways (c2017-4 at 8320 px, the hel2022 set with the ink-edge method, new pictures) before leaving them plain; if they stay so, at least the rim and the glaze as in the photo.
 Then the walls' height and the rest, as below.
 
-# In pass 29, handover of 29 Dec 2026, 22:40 (the builder; the pass goes on, it is not closed)
-**Live since 21:00:** 5ae79616 no hole in the side iwans, frame-cull, green bays, west gates; 5e564c76 both side iwans' inside; e7df471e phones' sheets cooked for it. After it: @E@
+# In pass 29, handover of 29 Dec 2026, 23:42 (the builder; the pass goes on, it is not closed)
+**Live since 21:00:** 5ae79616 no hole in the side iwans, frame-cull, green bays, west gates; 5e564c76 both side iwans' inside; e7df471e phones' sheets cooked for it. 463e0a6e the entrances of the long walls at the wall's height; 39d7c37d sheets cooked for that. The working tree equals the live page but for the unread drawings (south-112, -113, name-rahim, west-rahim) and these briefs.
 **The owner's phone picture (orchestrator's section of 17:20): done.** 1 no hole: `arrive.js` (`see` for the ground beside the side faces), a plain hollow in `sides.js`; 2 speed: `frame-cull.js` asks the box of each mesh, whole scene; 3 green bays: only after sunset, even, pattern anew; 4 night light: white, after os1183 and 1733 (os2213 of 2026 is greenish: NOTES P29-122); 5 east shields: two of twelve pass the gate, ten stay plain (P29-125).
-**Not checked there:** every other opening one can look into with `?hold=<part>` (great iwan, halls' doors, gate, seminary, galleries); the owner's phone itself; frame time on a calm machine beside the iwans (last figures 9.7 and 12.2 ms by day under load 20 to 35, budget 6).
+**Not checked there:** every other opening one can look into with `?hold=<part>` (great iwan, halls' doors, gate, seminary, galleries); the owner's phone itself; frame time on a calm machine beside the iwans (on a calm machine 7.7 and 7.8 ms by day, 8.2 and 7.9 by night, budget 6).
 **First next, left over from the iwans** (NOTES P29-112, 113, 116):
 1. The arches from the iwans into the porticos stand 1.3 m too low (tip 4.12, on the solved photo about 5.4): `sd` in side-iwan.js, but look at the porticos' vaults behind first (their middle is only 4.8 m high by our own measure: one of the two is wrong).
 2. West door: the step 0.2 m high with a ramp (2777348, 5472 px); the second frame's lines.
@@ -22,7 +22,10 @@ Then the walls' height and the rest, as below.
 **Then:** muqarnas of the middle entrances deeper, outer entrances' vault (52450730127) and darker strips, steps and ramp (52450736187), bands 9:72-73, 91, 99, 95. Plan items 2, 21, 22, 10.
 **Tools, `.work/p29/nr/`:** `b.sh` build into mix2 (served on 8236), `v.sh name "query"` pictures, `near.mjs` draws, triangles, milliseconds and what each part costs, `boxsame.mjs` same picture with and without the boxes, `sheet.mjs <file> <export> [px] [args]` one drawn sheet alone in 3 seconds, `late.mjs` slow phone; `.work/p29/iv/`: `cam.py`, `net.py` (one photo, known opening, known lens: camera; then a vault's rule by trying 20, 22, 24 ribs). The Python with shapely is `~/.pyenv/versions/3.12.13/bin/python3`.
 **Traps:** `v-live.mjs` leaves the old picture standing when the live page does not answer (503): look at the picture's time before giving it to a judge. The server on 8237 was started with mix2's own serve.mjs and shows mix2, not `old`: any "old against new" through it compared the same thing twice. 8238 serves `old` truly. `&cam=` makes every part at once, so `?hold=` does nothing there.
-**Left running:** servers on 8236, 8237 (stopping them was refused earlier) and 8238.
+**Speed, next:** the east court before the long wall costs 13.4 ms by day and 13.8 by night (382 draws, 1.37 M triangles; cam=41,1.65,-22,25,6,-20,70): the heaviest place outdoors that was measured tonight.
+**Not proved, said plainly:** the improvements after the two verdicts (muqarnas sheet and flowers of the iwans, door of the entrance) were not judged again; nothing was opened on a real phone; the great band's letters (sura 85) stayed blurred for more than 15 s on a busy machine and were sharp after 25 s on a calm one: whether something holds them up was not found out.
+**Tools lie when:** pictures and numbers in `.work/p29/s` are only as new as their time: look at it, twice tonight an old picture was looked at as if it were new.
+**Left running:** servers on 8236, 8237 and 8238 (8238 started tonight; ending processes was refused by the permission rules).
 
 ---
 # In pass 29, handover of 29 Dec 2026, 06:26 (the builder; the pass goes on, it is not closed)
