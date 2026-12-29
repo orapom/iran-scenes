@@ -2,6 +2,19 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-29 04:14: pass 29, the halls' outer entrances and window bays in their own tile and breadth
+- **Why:** beside the middle entrances, now drawn after the photos, the outer ones still had one small grey-blue mosaic everywhere and strips of hexagons read from a photo of 720 pixels; and from above their eaves step out as broad as the middle one's (NOTES P29-87), while ours were 1.2 m narrower.
+- **Changed:**
+  - `long-wall.js`: outer entrances 5.68 m broad (4.48), niches 2.5 m (2.15), round windows 2.1 m (1.75); the slim panel and first pilaster beside them moved outward by 0.2 to 0.6 m; brick in the gaps beside doors and windows, through which one saw daylight aslant.
+  - `long-west-tiles.js`: six sheets more: broad strip, corner fields, slim strip, rows of stepped lozenges in two sizes, yellow belt. `long-wall-sheets.js`: the five old sheets they replace are gone.
+  - `hall-portal-jamb.js`, `hall-portal.js`: over both middle entrances the turquoise plate with its lobed ends (before a violet band), without the hall's name; the niches' sides with flowers on turquoise (before star tile).
+  - All edges of the long walls in cream brick with turquoise joints.
+- **Tried and dropped:** making the lists of hidden things anew in the same step: broken off twice when the wall changed again; they stay as they were.
+- **Sources:** none new; the photos were listed on 28 Dec (series hel2022), the satellite basemaps on 24 Dec.
+- **Checked:** west and east wall by day, east by night, the first entrance at phone size; no console errors. Frame time not measured apart.
+- **Reviewed by:** none; looked at beside the photos by the builder alone.
+- **Left:** the niches' vaults and corner clusters, the zigzag borders, the lattice of the blind bays, the plates with their words, the west band 59:23-24 (NOTES P29-92 to 94); the lists of hidden things (`unseen.js`): the new tile stands in none, so it is drawn from rooms that cannot see it (some 30 draws); the phones' sheets have to be cooked again.
+
 ## 2026-12-29 03:59: pass 29, lighter sheets for phones, and the band's length in the About text
 - **Why:** the file of ready-made sheets had grown to 101.6 MB; GitHub takes no file over 100 MB, so its push at 03:49 was refused while the mark that names it went live: for about ten minutes (03:51 to 04:00) phones drew all sheets themselves. The About text still gave the old length of sura 109's panel.
 - **Changed:** sheets of the jambs 340 and 480 points a metre (before 430 and 640), the pierced window 440 (560), plain bands 150 and 170 (175 and 200), pilasters' chain 285 (250), brick lattices 26 points a head (24). About text: 9.06 by 1.02 m (10.15 by 1.02).

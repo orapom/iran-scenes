@@ -1021,3 +1021,15 @@ Two photos (52450736187, 52451525574) laid flat over the solved panel (P29-54), 
 | P29-84 | The other sides of both middle entrances | door bay and blind bay lie there too; the joint stands on both sides on the east wall, on the west wall only to the south | A (east), B (west, north side: said by the searcher, not laid flat) | 52451261436, 52451783083, irantarh-4; ../dig p-long-walls |
 | P29-85 | The east entrance's jambs | taken to be like the west ones | guess | no near photo looked at |
 | P29-86 | Eave of the long walls | brown boards, lighter carved brackets about 0.4 m apart | A (form), C (distance) | 52450736187, 52451769358 |
+
+### The halls' outer entrances and window bays, tile and breadth (pass 29)
+| No. | What | Measured or read | Sure | Source |
+|---|---|---|---|---|
+| P29-87 | Breadth of the outer entrances | taken as 5.68 m like the middle ones: in the eave seen from above all steps out are alike, some 7 m with the overhang; ours was 4.48 m. On W1 the parts across, in shares of the whole: broad strip 0.11, brick, slim strip 0.04, brick, corner field 0.50 | B (alike), C (metres) | satellite; 52450730127, 52451769358 |
+| P29-88 | Their broad strip | ten-fold net: white flowers with blue hearts, yellow straps, turquoise five-sided pieces, wine hexagons, yellow edge; a repeat about 0.31 m (by its share of the strip) | A (form), C (size) | 52450730127 |
+| P29-89 | Corner fields over their arches | turquoise rosettes, wine hearts, navy petals, yellow; a zigzag border of wine on yellow. Ours is the ten-fold net in these colours; the real net is richer, the zigzag is missing | A (colours), ours simplified | 52450730127 |
+| P29-90 | Slim strip | navy, rosettes of white and wine, turquoise edges | A | the same |
+| P29-91 | Head of the bays with three windows | rows of stepped lozenges, turquoise and navy by turns, below; smaller ones in wine red and turquoise above; corners of star tile; belt yellow with blue stars | A (below), B (above) | 52451773153, 52450763537 |
+| P29-93 | Which middle entrance bears which verse | 33:35 the east one: golden palmette over the basmala's panel on irantarh-3 and on 52451710190, which was taken on the east wall; the west one has a turquoise palmette (52451256711) and, by the searcher's reading (dig p-long-walls), 59:23-24. The east jambs have the same flowered panel and strip as the west ones (52451710190): P29-85 is no guess any more | A (palmettes, jambs), B (59:23-24, one reader) | the pictures named, opened 29 Dec 2026 |
+| P29-94 | Plate over the middle entrances; sides of their niches | a turquoise field with white tendrils and the hall's name in brown nastaliq between navy lobes and golden corners; sides of flowers on turquoise in a navy border | A (form), names not drawn | 52451529059, 52451710190 |
+| P29-92 | Still guessed there | the niches' vaults (the photo: a star of ribs with yellow points, corner clusters of loose blades), the blind bays' lattice, the west plate's words 24:36, W3's own colours | open | 52450730127 |

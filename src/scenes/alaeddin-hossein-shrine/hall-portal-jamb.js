@@ -8,7 +8,7 @@ import { canvas, tex } from './sheets.js';
 export const meta = {
   id: 'alaeddin-hossein-shrine/hall-portal-jamb', name: { fa: 'کاشی جرزهای درگاه‌های میانی شبستان‌ها', en: 'Tile of the jambs of the middle entrances' },
   kind: 'material', place: 'alaeddin-hossein-shrine', made: 'code', size: { w: 0.8, d: 0, h: 9.4 },
-  sources: ['places/alaeddin-hossein-shrine/NOTES.md#the-middle-entrances-true-breadth-pass-29', 'reference photos hel2022 (SOURCES.md)'], budget: { tris: 0, textures: 2 },
+  sources: ['places/alaeddin-hossein-shrine/NOTES.md#the-middle-entrances-true-breadth-pass-29', 'reference photos hel2022 (SOURCES.md)'], budget: { tris: 0, textures: 4 },
 };
 // metres from the entrance's axis: half its breadth, the slim strip, the broad panel
 export const HP = { half: 2.84, slim: [1.5, 1.75], broad: [1.86, 2.66], y: [1.72, 11.08] };
@@ -41,4 +41,21 @@ export function slimStrip(k = 1) {
     if (white) { g.fillStyle = '#7fb4dc'; g.beginPath(); g.ellipse(x, y, 0.07 * u, 0.1 * u, 0, 0, 7); g.fill(); lotus(g, x, y - 0.012 * u, 0.082 * u, 0, [WHITE, '#d7e6f0', '#e3b03c'], '#5f8fc0'); lotus(g, x, y + 0.03 * u, 0.055 * u, Math.PI, [WHITE, '#d7e6f0', '#e3b03c'], null); } else { g.fillStyle = '#9a7646'; g.beginPath(); g.arc(x, y, 0.08 * u, 0, 7); g.fill(); rosette(g, x, y, 0.066 * u, 9, ['#b98c50', '#e8cf8e', WHITE], '#6d4a2a'); } }
   const t = tex(c); t.repeat.set(1 / w, 1 / h); return t;
 }
-export const JAMB_SHEETS = { lwJambP: [jambPanel], lwJambS: [slimStrip] };
+// the plate over the entrance, 5.44 x 0.95 m (52451529059, 52451710190): a turquoise field of white tendrils with lobed ends on navy, clay corners with golden scrolls, a border of small flowers. The hall's name that stands in
+// brown nastaliq on the turquoise is not drawn yet: tendrils alone
+export function plate(k = 1) {
+  const w = 5.44, h = 0.95, px = 190 * k, P = tilePainter({ W: Math.round(w * px), H: Math.round(h * px), w, h, seed: 3 }), { g } = P, u = P.X(1), b = 0.09, F = [['#e8dcc0', '#c98a3e', RUST], [WHITE, '#8fb6d8', '#c98a3e']];
+  khatai(P, P.rect(0, 0, w, h), { ground: '#cfc09a', stem: RUST, stem2: '#6a7f8c', leaves: [TEAL, '#7f93cc'], flowers: F, line: '#4a4452', rad: [0.02, 0.04], f: 0.02, w: 0.006, gap: 0.06, seed: 4, sym: 'xy', grid: false }); khatai(P, P.rect(b, b, w - b, h - b), { ground: '#c9ac5c', stem: '#4a4452', stem2: RUST, leaves: [TEAL, NAVY], flowers: F, line: '#4a4452', rad: [0.04, 0.12], f: 0.026, w: 0.007, gap: 0.08, seed: 6, sym: 'xy', grid: false });
+  const ends = (d, up) => { const L = [[0, 0.5], [0.12, 0.44], [0.2, 0.33], [0.34, 0.3], [0.42, 0.16], [0.62, 0.12], [0.78, up]], H = h - 2 * b, a = L.map(([x, y]) => [d + x, b + H * y]), z = [...a, ...a.map(([x, y]) => [w - x, y]).reverse()]; return [...z, ...z.map(([x, y]) => [x, h - y]).reverse()]; };
+  const A = ends(b + 0.05, 0.0), B = ends(b + 0.62, 0.02), line = (L, c, q) => { g.beginPath(); L.forEach(([x, y]) => g.lineTo(P.X(x), P.Y(y))); g.closePath(); g.strokeStyle = c; g.lineWidth = q * u; g.stroke(); };
+  khatai(P, P.rect(b, b, w - b, h - b), { pts: A, ground: NAVY, stem: '#8fb6d8', stem2: '#c98a3e', leaves: ['#5f7fc4', TEAL], flowers: F, line: '#141c44', rad: [0.04, 0.12], f: 0.028, w: 0.007, gap: 0.08, seed: 8, sym: 'xy', grid: false }); line(A, '#c98a3e', 0.014);
+  khatai(P, P.rect(b, b, w - b, h - b), { pts: B, ground: TURQ, stem: '#e2efec', stem2: '#bfe0dc', leaves: ['#e2efec', '#17707c'], flowers: [[WHITE, '#d9ece8', '#c98a3e']], line: '#17707c', rad: [0.06, 0.2], f: 0.016, w: 0.011, gap: 0.12, seed: 10, sym: 'xy', tile: 0.24 }); line(B, WHITE, 0.012); line([[b, b], [w - b, b], [w - b, h - b], [b, h - b]], WHITE, 0.012); line([[0.008, 0.008], [w - 0.008, 0.008], [w - 0.008, h - 0.008], [0.008, h - 0.008]], NAVY, 0.016);
+  return tex(P.cv, false);
+}
+// the niche's two sides, 1.05 x 6.7 m: flowers on pale turquoise in a navy border (52451710190, both edges; 52451256711)
+export function nicheSide(k = 1) {
+  const w = 1.05, h = 6.72, P = tilePainter({ W: Math.round(w * 230 * k), H: Math.round(h * 230 * k), w, h, seed: 5 }), F = [['#e8dcc0', NAVY, '#c98a3e'], [WHITE, '#8fb6d8', RUST]];
+  khatai(P, P.rect(0, 0, w, h), { ground: '#22357c', stem: '#8fb6d8', stem2: '#c98a3e', leaves: ['#5f7fc4', TEAL], flowers: F, line: '#141c44', rad: [0.03, 0.05], f: 0.024, w: 0.007, gap: 0.07, seed: 9, sym: 'xy', grid: false }); khatai(P, P.rect(0.12, 0.12, w - 0.12, h - 0.12), { ground: '#3a8f99', stem: '#e2dcc0', stem2: '#23407a', leaves: ['#23407a', '#cfe0c8'], flowers: F, line: '#1c3550', rad: [0.06, 0.2], f: 0.03, w: 0.009, gap: 0.1, seed: 14, sym: 'xy' });
+  const { g } = P; g.strokeStyle = WHITE; g.lineWidth = P.X(0.012); g.strokeRect(P.X(0.12), P.X(0.12), P.X(w - 0.24), P.X(h - 0.24)); return tex(P.cv, false);
+}
+export const JAMB_SHEETS = { lwPlate: [plate], lwNiche: [nicheSide], lwJambP: [jambPanel], lwJambS: [slimStrip] };

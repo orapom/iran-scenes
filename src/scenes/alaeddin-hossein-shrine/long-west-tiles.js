@@ -25,11 +25,12 @@ function star(g, x, y, n, a, q, C) {
 }
 // the ten-fold net: d from star to star; the repeat is 1.618 d by 1.176 d, a second star in its middle; between two stars of a row a bow-tie
 const C36 = Math.cos(TAU / 10), S36 = Math.sin(TAU / 10);
-export function net10(g, d, C, strap = 0.042) {
-  const W = 2 * C36 * d, H = 2 * S36 * d; g.strokeStyle = STRAP; g.lineWidth = strap * d; g.lineCap = 'round';
+export function net10(g, d, C, strap = 0.042) {   // C.tie: the long hexagon between four stars, C.strap: the straps' colour
+  const W = 2 * C36 * d, H = 2 * S36 * d; g.strokeStyle = C.strap || STRAP; g.lineWidth = strap * d; g.lineCap = 'round';
   const P = []; for (let i = -1; i < 3; i++) for (let j = -1; j < 3; j++) P.push([i * W, j * H], [(i + 0.5) * W, (j + 0.5) * H]);
   const tie = P.flatMap(([x, y]) => [[x + W / 2, y]]), m = [0.1545 * d, 0.1123 * d], e = 0.309 * d, c = 0.118 * d;
   for (const [x, y] of tie) for (const s of [-1, 1]) poly(g, x, y, [[s * e, 0], [s * m[0], m[1]], [s * c, 0], [s * m[0], -m[1]]], C.kite);
+  if (C.tie) for (const [x, y] of tie) poly(g, x, y, [[c, 0], m, [0, 0.224 * d], [-m[0], m[1]], [-c, 0], [-m[0], -m[1]], [0, -0.224 * d], [m[0], -m[1]]], C.tie);
   for (const [x, y] of P) star(g, x, y, 10, d / 2, 3, C);
   g.beginPath(); for (const [x, y] of tie) for (const s of [-1, 1]) for (const t of [-1, 1]) { seg(g, x, y, [s * m[0], t * m[1]], [s * e, 0]); seg(g, x, y, [s * m[0], t * m[1]], [s * c, 0]); } g.stroke();
 }
@@ -58,7 +59,7 @@ const check = () => sheet(0.07, 0.07, 1400, WHITE, (g) => { for (let j = -1; j <
 const rim = () => sheet(0.05, 0.1, 1400, '#c9762a', (g) => { for (let j = 0; j < 4; j++) { g.fillStyle = j % 2 ? '#5b2a22' : NAVY; g.fillRect(0.015, j * 0.025 + 0.005, 0.02, 0.014); } g.fillStyle = '#4a2a1e'; g.fillRect(0, 0, 0.007, 0.1); g.fillRect(0.043, 0, 0.007, 0.1); });
 // the belt between the storeys: the ten-fold net standing, amber, half stars above and below, a border of turquoise diamonds
 export const BELTH = 0.65;
-const belt = () => sheet(0.382, BELTH, 1100, WHITE, (g) => { const b = 0.062, h = BELTH - 2 * b, d = 0.382 / (2 * S36); g.save(); g.beginPath(); g.rect(0, b, 0.382, h); g.clip(); g.fillStyle = '#d98f22'; g.fillRect(0, b, 0.382, h); g.translate(0, b); g.scale(1, h / (2 * C36 * d)); g.transform(0, 1, 1, 0, 0, 0); net10(g, d, { kite: WHITE, petal: TURQ, heart: WINE, dot: ORANGE }, 0.05); g.restore();
+const belt = (ground = '#d98f22', petal = TURQ) => sheet(0.382, BELTH, 1100, WHITE, (g) => { const b = 0.062, h = BELTH - 2 * b, d = 0.382 / (2 * S36); g.save(); g.beginPath(); g.rect(0, b, 0.382, h); g.clip(); g.fillStyle = ground; g.fillRect(0, b, 0.382, h); g.translate(0, b); g.scale(1, h / (2 * C36 * d)); g.transform(0, 1, 1, 0, 0, 0); net10(g, d, { kite: WHITE, petal, heart: WINE, dot: ORANGE }, 0.05); g.restore();
   g.fillStyle = NAVY; for (const y of [0, b - 0.009, BELTH - b, BELTH - 0.009]) g.fillRect(0, y, 0.382, 0.009); for (let i = 0; i <= 8; i++) for (const y of [b / 2, BELTH - b / 2]) dia(g, i * 0.382 / 8, y, 0.024, 0.02, TURQ); });
 // the slim strip beside the joint: chains of small heads, navy and turquoise, 0.4 m a repeat
 const slim = () => sheet(0.4, 0.4, 900, '#dcc7a2', (g) => { const u = 0.4 / 18; for (let i = -9; i <= 9; i++) for (let j = -9; j <= 9; j++) { const m = Math.abs(i) + Math.abs(j), k = 18 - m, c = m <= 9 ? { 2: NAVY, 5: TURQ, 8: TURQ }[m] : { 0: TURQ, 2: TURQ, 5: NAVY, 8: TURQ }[k]; if (c) { g.fillStyle = c; g.fillRect(0.2 + i * u - u * 0.48, 0.2 + j * u - u * 0.48, u * 0.96, u * 0.96); } } });
@@ -86,9 +87,15 @@ const window_ = () => { const k = 440, [c, g] = canvas(Math.round(WIN.w * k), Ma
   for (let i = 0; i < 12; i++) put(131 + i * 755 / 11, 1034, 0, i); for (let i = 1; i < 10; i++) for (const s of [0, 1]) put(s ? 886 : 131, 1034 - i * 70, s ? -TAU / 4 : TAU / 4, i); for (const [x, y, a, i] of [[157, 322, 0.95, 0], [213, 250, 0.75, 1], [284, 200, 0.55, 0], [350, 162, 0.5, 1], [425, 128, 0.42, 0]]) { put(x, y, -a, i); put(1017 - x, y, a, i); } put(508, 104, 0, 1);
   g.restore(); const t = tex(c); return t; };
 
+// rows of stepped lozenges in heads of brick, one colour and the other by turns: the heads of the recesses with three windows (52450763537, 52451773153); u: a head
+const zig = (u, a, b) => sheet(8 * u, 14 * u, 16 / u, '#5f4b36', (g) => { const R = rng(19); for (let i = 0; i < 8; i++) for (let j = 0; j < 14; j++) { const q = (x, y) => Math.abs(((i - x + 12) % 8) - 4) + Math.abs(((j - y + 21) % 14) - 7), d = q(0, 0), e = q(4, 7), c = d === 3 ? a : d === 0 ? b : e === 3 ? b : e === 0 ? a : d === 1 || e === 1 ? null : null, k = 0.94 + R() * 0.08; g.fillStyle = c || `rgb(${231 * k | 0},${214 * k | 0},${182 * k | 0})`; g.fillRect(i * u + u * 0.06, j * u + u * 0.06, u * 0.88, u * 0.88); } });
 const TILE = { kite: BUFF, petal: TURQ, heart: '#c96a24', dot: ORANGE }, W10 = 0.482, H10 = W10 * S36 / C36;
 export const WEST_SHEETS = {
   lwStarA: [() => sheet(W10, H10, 1000, BUFF, (g) => net10(g, W10 / (2 * C36), TILE))], lwStarB: [() => sheet(W10, H10, 1000, BUFF, (g) => net10(g, W10 / (2 * C36), { ...TILE, kite: WHITE, heart: WINE }))],
   lwStarC: [() => sheet(0.322, 0.322, 1300, BUFF, (g) => net12(g, 0.322, { kite: WHITE, petal: TURQ, heart: WINE, dot: ORANGE }))], lwStarD: [() => sheet(0.291, 0.291, 1300, '#d9b988', (g) => net12(g, 0.291, { kite: '#e6e2dc', petal: '#1f4a44', heart: '#8a2c48', dot: '#c98a5a' }))],
-  lwBeltW: [belt], lwLatU: [() => lattice(NAVY, TURQ, NAVY, 41)], lwLatL: [() => lattice(TURQ, NAVY, TURQ, 43)], lwCheck: [check], lwRim: [rim], lwSlim: [slim], lwEdge: [edgeSheet], lwWin: [window_],
+  // the outer entrances (52450730127, 52451769358): white flowers with blue hearts between yellow straps; turquoise rosettes and navy petals; the slim strip, navy with rosettes of white and wine
+  lwOutP: [() => sheet(0.31, 0.31 * S36 / C36, 1200, TURQ, (g) => net10(g, 0.31 / (2 * C36), { kite: WHITE, petal: WHITE, heart: '#1f3f9c', dot: '#e2b43c', tie: WINE, strap: '#e2b43c' }, 0.05))], lwOutT: [() => sheet(0.42, 0.42 * S36 / C36, 1000, '#26398a', (g) => net10(g, 0.42 / (2 * C36), { kite: '#e2b43c', petal: TURQ, heart: WINE, dot: WHITE, tie: WINE, strap: '#e9e6d6' }, 0.035))],
+  lwOutS: [() => sheet(0.23, 0.32, 1100, '#1b2a78', (g) => { g.save(); g.scale(1, 1); g.translate(0.115, 0); net10(g, 0.32 / (2 * S36), { kite: '#e2b43c', petal: TURQ, heart: WINE, dot: WHITE, tie: '#3d86b8', strap: '#e4e3dc' }, 0.04); g.restore(); g.fillStyle = TURQ; for (const x of [0, 0.218]) g.fillRect(x, 0, 0.012, 0.32); })],
+  lwNest: [() => zig(0.051, TURQ, NAVY)], lwRows: [() => zig(0.038, '#2f8d8c', '#7a3a34')],
+  lwBeltW: [() => belt()], lwBelt: [() => belt('#dcb23c', '#3f8dbd')], lwLatU: [() => lattice(NAVY, TURQ, NAVY, 41)], lwLatL: [() => lattice(TURQ, NAVY, TURQ, 43)], lwCheck: [check], lwRim: [rim], lwSlim: [slim], lwEdge: [edgeSheet], lwWin: [window_],
 };

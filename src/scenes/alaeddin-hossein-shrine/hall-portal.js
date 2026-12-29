@@ -1,7 +1,7 @@
 // The tall entrance of the great hall in the middle of the halls' long face, after irantarh-3 (its upper wall, straight on), irantarh-4 (whole) and irantarh-5: a recess 2.72 m wide between ribs of brick and strips of tile; in it a
 // glazed door under a pointed fan of coloured glass, over that a turquoise field, a green band with Quran 33:35 (4.80 to 5.30 m over the ground), a panel with the basmala in a green heart, and the vault. The three doors 4.36 m apart
 // of the picture are those of the mirrored hall's end wall: so this is the middle buttress (C). The side doors: long-west-door.js. Its breadth, 5.68 m, and its jambs: hall-portal-jamb.js.
-// Two such entrances were photographed: this band ends with 33:35 «والذاكرين», the one of irantarh-5 with other words («... المصور»); which is east and which west is not known: ours has 33:35 in the east, the western band stays plain.
+// Two such entrances: the band of the east one ends with 33:35 «والذاكرين» (the golden palmette over the basmala is the same on irantarh-3 and 52451710190), that of the west one bears 59:23-24 (52451256711) and stays plain until it is drawn.
 import { Group } from 'three';
 import { inscription } from '../../lib/script/inscription.js';
 import { shared } from './context.js';
@@ -25,7 +25,7 @@ export function portal(M) {
   const S = new Bag(), w = HP.half, d = HALL.buttD, h = HALL.h2 - 0.5, b = d - DEEP, at = (m, g) => S.add(m, g.translate(0, 0, d));
   at(M.lwBrick, face(rect(-w, w, 0, h), [arch(NICHE)])); { const q = new Bag(); q.add(M.lwEdge, moulding(arch({ ...NICHE, y0: 1.6 }, 16), 0.12, 0.07)); for (const [x0, x1] of [[HP.slim[1], HP.broad[0]], [HP.broad[1], w]]) for (const [a, c] of [[x0, x1], [-x1, -x0]]) q.add(M.lwEdge, post(a, c, 1.6, 11.15, 0.07)); hline(q, M, -w, w, 11.16, 11.28, 0.08); hline(q, M, -w, w, 12.27, 12.4, 0.08); for (const [m, L] of q.m) for (const g of L) at(m, g); }
   for (const e of [-1, 1]) { const f = (a, c) => (e > 0 ? [a, c] : [-c, -a]); { const [p, q] = f(...HP.slim); at(M.lwJambS, face(rect(p, q, ...HP.y), [], { u0: p, v0: HP.y[0] }).translate(0, 0, 0.012)); const [s, t] = f(...HP.broad); at(M.lwJambP, face(rect(s, t, ...HP.y), [], { u0: s, su: t - s, v0: HP.y[0], sv: HP.y[1] - HP.y[0] }).translate(0, 0, 0.012)); at(M.lwEdge, box(Math.min(p, s), Math.max(q, t), 1.6, HP.y[0], 0, 0.05)); }
-    const x = e * PW / 2, y1 = NICHE.spring + 0.02; S.add(M.lwStars, quads([[[x, 1.6, d], [x, 1.6, b], [x, y1, b], [x, y1, d], [-e, 0, 0], [[0, 0], [DEEP, 0], [DEEP, y1 - 1.6], [0, y1 - 1.6]]]]));
+    const x = e * PW / 2, y1 = NICHE.spring + 0.02; S.add(M.lwNiche, quads([[[x, 1.6, d], [x, 1.6, b], [x, y1, b], [x, y1, d], [-e, 0, 0], [[0, 0], [1, 0], [1, 1], [0, 1]]]]));
     S.add(M.plinth, box(Math.min(e * PW / 2, e * w), Math.max(e * PW / 2, e * w), 0, 1.6, d, d + 0.09)); S.add(M.plinth, box(Math.min(x, x - e * 0.01), Math.max(x, x - e * 0.01), 0, 1.6, b, d + 0.09));
     const X = e * w; S.add(M.lwBrick, quads([[[X, 0, 0], [X, 0, d], [X, h, d], [X, h, 0], [e, 0, 0], [[0, 0], [d, 0], [d, h], [0, h]]]])); S.add(M.plinth, box(Math.min(X, X + e * 0.09), Math.max(X, X + e * 0.09), 0, 1.6, 0.02, d + 0.09)); }
   // the corners over the arch: cream tile with flowers (52450736187)
@@ -41,7 +41,7 @@ export function portal(M) {
   const cols = [M.cellPale, M.cellTurq, M.cellOchre, M.cellNavy], y0 = 3.12, A = arch({ ...DOOR, w: DOOR.w - 0.16, apex: DOOR.apex - 0.1 }, 14).filter(([, y]) => y > DOOR.spring), half = (y) => { let m = 0; for (let i = 1; i < A.length; i++) { const [p, q] = [A[i - 1], A[i]]; if ((p[1] - y) * (q[1] - y) <= 0 && p[1] !== q[1]) m = Math.max(m, Math.abs(p[0] + (q[0] - p[0]) * (y - p[1]) / (q[1] - p[1]))); } return m; };
   for (let j = 0; j < 6; j++) for (let i = -5; i < 6; i++) { const s = 0.2, c = i * s, y = y0 + 0.02 + j * s; if ((i + j) & 1) continue; const L = [[c, y - s + 0.03], [c + s - 0.03, y], [c, y + s - 0.03], [c - s + 0.03, y]].map(([a, q]) => [a, Math.max(q, y0)]); if (L[2][1] <= y0 + 0.02 || L.some(([a, q]) => q > DOOR.spring && Math.abs(a) > half(q))) continue; const F = L[0][1] === L[1][1] ? L.slice(1) : L; S.add(cols[(Math.abs(i) + j * 3) % 4], face(F).translate(0, 0, z + 0.03)); }
   for (let i = 0; i < 9; i++) { const x = -W + 0.12 + i * 0.075; S.add(M.curtainBlue, box(x, x + 0.07, 0.45, 2.96, z + 0.13 + (i % 2) * 0.03, z + 0.17 + (i % 2) * 0.03)); }
-  at(M.lwHeadW, face(rect(-w + 0.12, w - 0.12, 11.3, 12.25), [], { u0: -w + 0.12, su: 2 * w - 0.24, v0: 11.3, sv: 0.95 }).translate(0, 0, 0.02)); eave(S, M, -w, w, h, d + 0.6, 2.0, 0.6); return S;
+  at(M.lwPlate, face(rect(-w + 0.12, w - 0.12, 11.3, 12.25), [], { u0: -w + 0.12, su: 2 * w - 0.24, v0: 11.3, sv: 0.95 }).translate(0, 0, 0.02)); eave(S, M, -w, w, h, d + 0.6, 2.0, 0.6); return S;
 }
 // the words, in the wall's own frame (x along the wall, z outward): the band only where `verse` says so, the basmala on both
 export function portalWords(ctx, x, verse) {

@@ -50,6 +50,7 @@ left. The eye is 3.2 m up so that the entrance cabins hide less of the lower arc
 | side faces' lower bays today | `bay-panels.js` | bl18, west-face-commons-2026 |
 | halls' short south faces | `hall-wing.js`, `wing-chains.js` (pilasters, square Kufic), `wing-sheets.js` | c2017-4 (east), os2282 and os2095 (west); the west one's broad bay with suras 114 and 109 (52451501054, os0133, os0127) |
 | west long wall beside the middle entrance | `long-west-bays.js`, `long-west-door.js`, `long-west-tiles.js` | hel2022: 52450736187, 52451525574, 52451528619, 52451702445 |
+| outer entrances and window bays of the long walls | `long-wall.js`, `long-west-tiles.js` | hel2022: 52450730127, 52451769358, 52451773153, 52450763537 |
 | middle entrances of the halls | `hall-portal.js`, `hall-portal-jamb.js` | irantarh-3, -4, hel2022: 52451528619, 52450736187 |
 | long walls' band | `long-west-band.js` (west, joint to the middle entrance: sura 109), `long-wall-sheets.js` (the others, plain) | hel2022, irantarh-2 |
 | side iwans' arch from below | `iwan-jamb.js` | film site-2025-10-20 |
