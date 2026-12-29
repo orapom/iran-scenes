@@ -1127,3 +1127,12 @@ Counted with occlusion queries over the finished picture, 2560 x 1600, by day, 3
 
 Three causes: one box round a wall that is merged over the whole building; cells of the lists of 10 to 18 m; the missing strip. Asking the card while one WALKS was tried: its boxes must then be larger by what eight steps uncover, and 25 of 527 draws were saved for 70 questions a picture.
 
+<a id="the-zarihs-gold-pass-29"></a>
+## The zarih's gold and the light in the rooms, pass 29
+| # | What | Value | Grade | From |
+|---|---|---|---|---|
+| P29-140 | Colour of the gilt cornice | on the average 150, 108, 66 (a phone's picture, white balance unknown); ours was a pale lemon, now 147, 113, 63 from a like spot. bl17 gives 137, 105, 72 (P26-9), the same tone a little less red | A | eitaa-295-1, bl17 |
+| P29-141 | Its pattern | on some 1100 px a metre: palmettes of long leaves falling to both sides, one about every 0.5 m, a sunflower between, garlands of small leaves upright between them, a scroll above, a fringe of scalloped leaves at the foot. The metre from the plaques' distance, 310 px, taken as 0.26 m as built; bl17 shows the same: a palmette after every second plaque. **P26-8's 0.31 m from one to the next was wrong** | A pattern, C size | eitaa-295-1, bl17 |
+| P29-142 | Outline of the crest's plaques | lobes in groups, the uppermost tallest; feathered leaves from the oval outward | A | eitaa-295-1 |
+| P29-143 | Brightness of the rooms | middle grey tone of the whole picture: tomb 48, ours from the same camera 83, now about 61; halls 59, ours 96, not measured again. One camera and one day; phones' pictures of the same rooms are brighter. So only a part of the way was gone | B | int2015-1, int2015-2 |
+

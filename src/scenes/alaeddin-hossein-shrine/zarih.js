@@ -36,7 +36,7 @@ function sideOf(M, w, n, door, red, plates) {   // one side, x -w/2 .. w/2, its 
   // (bl17, rf00: one full round swelling, widest a little above its middle, drawn in under the band; its light runs smoothly over it)
   { const H = Y.corn - Y.plate, N = 12, r = H * 0.56, cy = Y.plate + H * 0.54, cz = 0.055, a0 = -1.3, a1 = 1.0, at = (i) => { const a = a0 + (a1 - a0) * i / N; return [cz + r * Math.cos(a), cy + r * 0.5 * (Math.sin(a) / Math.sin(1.3)) * 1.72, a]; }, L = [];
     for (let i = 0; i < N; i++) { const [z0, y0, a] = at(i), [z1, y1, b] = at(i + 1), m = (a + b) / 2; L.push([[-w / 2 - z0, y0, z0], [w / 2 + z0, y0, z0], [w / 2 + z1, y1, z1], [-w / 2 - z1, y1, z1], [0, Math.sin(m), Math.cos(m)], [[0, i / N], [1, i / N], [1, (i + 1) / N], [0, (i + 1) / N]]]); }
-    const g = quads(L), q = g.attributes.uv, p = g.attributes.position, nn = g.attributes.normal, n = Math.round(w / 0.31); for (let i = 0; i < q.count; i++) { const v = q.getY(i), a = a0 + (a1 - a0) * v; q.setXY(i, (p.getX(i) / w + 0.5) * n * 0.31, v * 0.5); nn.setXYZ(i, 0, Math.sin(a), Math.cos(a)); }
+    const g = quads(L), q = g.attributes.uv, p = g.attributes.position, nn = g.attributes.normal, n = Math.round(w / 0.5); for (let i = 0; i < q.count; i++) { const v = q.getY(i), a = a0 + (a1 - a0) * v; q.setXY(i, (p.getX(i) / w + 0.5) * n * 0.5, v * 0.5); nn.setXYZ(i, 0, Math.sin(a), Math.cos(a)); }
     S.add(M.zcorn, g); S.add(M.gold, box(-w / 2 - 0.06, w / 2 + 0.06, Y.plate - 0.012, Y.plate + 0.012, 0, 0.06)); }
   return S;
 }

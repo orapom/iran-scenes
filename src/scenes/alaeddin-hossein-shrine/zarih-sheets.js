@@ -28,7 +28,7 @@ export function heights(W, H, w, h, base = 58) {
     for (let i = 0; i < 4500; i++) { const x = R() * w, y = R() * h, r = r0 * 0.5; if ((m != null && x > m) || !inside(x, y, r) || S.some(([a, b, q]) => Math.hypot(a - x, b - y) < q * 0.95 + r * 0.6)) continue; S.push([x, y, r * 0.55]); const a = R() * 6.28; for (const s of m != null ? [1, -1] : [1]) spray(s > 0 ? x : 2 * m - x, y, s > 0 ? a : Math.PI - a, r * 1.5, 4); } };
   return { c, g, u, X, Y, W, H, w, h, petal, boss, peony, stem, spray, ridge, stipple, garden };
 }
-const SIN = Float32Array.from({ length: 8192 }, (_, i) => Math.sin(i / 8192 * Math.PI * 2)), TURN = 8192 / (Math.PI * 2), QUARTER = Math.PI / 2;
+const T2 = Math.PI * 2, SIN = Float32Array.from({ length: 8192 }, (_, i) => Math.sin(i / 8192 * Math.PI * 2)), TURN = 8192 / (Math.PI * 2), QUARTER = Math.PI / 2;
 // height to normals and to colour; paint(g): enamel and the like over the metal, cut(g): what is cut out
 export const metal = (...a) => run(metalSteps(...a));
 export function* metalSteps(P, dark, mid, light, o = {}) {   // a slice each 48 rows
@@ -43,7 +43,7 @@ export function* metalSteps(P, dark, mid, light, o = {}) {   // a slice each 48 
   const [nc, ng] = canvas(W, H), [kc, kg] = canvas(W, H); ng.putImageData(N, 0, 0); kg.putImageData(K, 0, 0); o.paint?.(kg, ng); if (o.cut) { kg.globalCompositeOperation = 'destination-out'; o.cut(kg); kg.globalCompositeOperation = 'source-over'; }
   const map = tex(kc, !!o.wrap), normalMap = tex(nc, !!o.wrap); normalMap.colorSpace = ''; return { map, normalMap };
 }
-export const GOLD = ['#6e5a33', '#c8a96a', '#fff1cf'], SILVER = ['#6a6a6e', '#94959a', '#c9cbd0'];
+export const GOLD = ['#64461f', '#b68443', '#e8bc84'], /* (the gold redder and deeper than till 30 Dec 2026: on 295-1 the cornice is 150, 108, 66 on the average, ours was a pale lemon) */ SILVER = ['#6a6a6e', '#94959a', '#c9cbd0'];
 
 // a post (bl17 at 4000 px): out of a fluted vase on a shell a stem climbs in close scrolls, round each a flower of pointed petals, one every
 // 0.105 m to and fro, curled leaves in every gap, so that the dark ground shows only in the seams; warm old silver; small beads up both edges
@@ -71,12 +71,26 @@ export function spandrelSheet(k = 1) {
   for (const [v, b] of [[30, 0.026], [150, 0.02], [250, 0.011]]) { P.g.strokeStyle = `rgb(${v},${v},${v})`; P.g.lineWidth = b * P.u; P.g.lineJoin = 'round'; path(P.g); P.g.stroke(); }
   return metal(P, ...GOLD, { k: 3.4, cut: (g) => { path(g); g.fill(); } });
 }
-// the swelling cornice: heart-shaped palmettes, one every 0.31 m, leaves and a lotus between (bl17, rf00); 0.31 x 0.5 (its girth)
+// the swelling cornice after 295-1 (straight on, some 1100 px a metre): every half metre a palmette of long leaves that spring from a crown and fall to both sides, between two of them a sunflower on a cluster of small
+// leaves; upright garlands of little leaves part them, a scroll runs over them in the shade of the upper edge, a fringe of scalloped leaves along the foot. 0.5 x 0.5 m (its girth)
 export function corniceSheet(k = 1) {
-  const P = heights(Math.round(372 * k), Math.round(600 * k), 0.31, 0.5, 60), { petal, peony, spray } = P; P.stipple(7000 * k);
-  for (const x of [0, 0.31]) { for (let i = 0; i < 7; i++) petal(x, 0.1, Math.PI / 2 + (i - 3) * 0.36, 0.27 - Math.abs(i - 3) * 0.03, 0.038, 215, 74); peony(x, 0.16, 0.055, 0.3); }
-  for (const s of [-1, 1]) { P.stem(Array.from({ length: 30 }, (_, i) => { const t = i / 29 * 2.9; return [0.155 + s * Math.sin(t) * 0.088, 0.07 + 0.3 * t / 2.9 + 0.03 * Math.sin(t)]; }), 0.011, 230); spray(0.155 + s * 0.05, 0.16, Math.PI / 2 - s * 0.4, 0.1, 5); } for (let i = 0; i < 5; i++) petal(0.155, 0.12, Math.PI / 2 + (i - 2) * 0.34, 0.2 - Math.abs(i - 2) * 0.03, 0.03, 245, 84); peony(0.155, 0.17, 0.042, 0);
-  for (const y of [0.012, 0.44, 0.488]) for (let i = 0; i < 16; i++) P.boss((i + 0.5) * 0.31 / 16, y, 0.0088, 235, 60); return metal(P, ...GOLD, { k: 3.2, wrap: true });
+  const P = heights(Math.round(620 * k), Math.round(620 * k), 0.5, 0.5, 74), { petal, spray, stem, boss } = P, R = rng(77); P.stipple(9000 * k);
+  const wrap = (x, f) => { for (const q of [x - 0.5, x, x + 0.5]) if (q > -0.16 && q < 0.66) f(q); };
+  // the fringe at the foot, two rows, one behind the other
+  for (const [y, n, l, o] of [[0.078, 14, 0.05, 0.5], [0.062, 14, 0.055, 0]]) for (let i = -1; i <= n; i++) { const x = (i + o) * 0.5 / n; for (const t of [-0.32, 0.32, 0]) petal(x, y, -Math.PI / 2 + t, l * (t ? 0.86 : 1), 0.0125, t ? 205 : 246, 70); }
+  // the scroll in the upper shade
+  stem(Array.from({ length: 90 }, (_, i) => [i / 89 * 0.5, 0.424 + Math.sin(i / 89 * T2 * 4) * 0.017]), 0.0034, 190); for (let i = 0; i < 16; i++) wrap((i + 0.5) * 0.5 / 16, (x) => spray(x, 0.424 + (i % 2 ? 0.008 : -0.008), (i % 2 ? 1 : -1) * 1.1 + 0.4, 0.034, 5));
+  // garlands
+  for (const x0 of [0.125, 0.375]) for (let i = 0; i < 9; i++) for (const s of [-1, 1]) { const y = 0.115 + i * 0.029; petal(x0, y, Math.PI / 2 + s * 0.75, 0.034, 0.0085, 226, 82); petal(x0 + s * 0.012, y + 0.012, Math.PI / 2 + s * 1.25, 0.026, 0.007, 196, 74); if (i % 3 === 1) boss(x0 + s * 0.026, y + 0.01, 0.005, 235, 90); }
+  // small leaves wherever the ground is bare, close round both ornaments
+  for (let i = 0; i < 260; i++) { const x = R() * 0.5, y = 0.11 + R() * 0.28, dx = Math.min(x, 0.5 - x), far = Math.hypot(dx, (y - 0.24) * 0.9) > 0.1 && Math.hypot(x - 0.25, (y - 0.24)) > 0.092 && Math.abs(x - 0.125) > 0.03 && Math.abs(x - 0.375) > 0.03; if (far) wrap(x, (q) => spray(q, y, R() * T2, 0.021, 3)); }
+  // the palmette: eight long leaves on each side, the outer ones rising before they fall, small ones in the heart
+  wrap(0, (x) => { for (const s of [-1, 1]) for (let i = 0; i < 9; i++) { const e = 0.014 + i * 0.0098, up = 0.004 + i * 0.0042, down = 0.165 - i * 0.0075, L = []; for (let q = 0; q <= 14; q++) { const t = q / 14; L.push([x + s * (e * Math.sin(Math.min(1.57, t * 2.6)) * 0.86 + e * t * 0.3 + 0.006), 0.318 + up * Math.sin(Math.min(1, t * 2.4) * Math.PI) * 1.6 - down * t * t * (0.75 + 0.25 * t)]); } stem(L, 0.0047, 236); const [a, b] = L[14]; petal(a, b, -Math.PI / 2 + s * 0.3, 0.018, 0.005, 246, 110); }
+    for (let i = -2; i <= 2; i++) petal(x, 0.318, Math.PI / 2 + i * 0.5, 0.04 - Math.abs(i) * 0.006, 0.0095, 248, 92); for (let i = -2; i <= 2; i++) petal(x, 0.29, -Math.PI / 2 + i * 0.34, 0.052 - Math.abs(i) * 0.008, 0.009, 250, 96); boss(x, 0.304, 0.0085, 255, 120); for (const s of [-1, 0, 1]) spray(x + s * 0.03, 0.142, -Math.PI / 2 + s * 0.5, 0.032, 5); });
+  // the sunflower: three rings of pointed leaves, the upper ones longest, a cluster under it
+  for (const [n, r, l, w, hi] of [[17, 0.034, 0.062, 0.0092, 214], [15, 0.022, 0.05, 0.0085, 236], [11, 0.01, 0.034, 0.0072, 250]]) for (let i = 0; i < n; i++) { const a = (i + r * 20) / n * T2, q = 1 + 0.28 * Math.max(0, Math.sin(a)); petal(0.25 + Math.cos(a) * r, 0.246 + Math.sin(a) * r * 0.9, a + 0.12 * Math.sin(i * 7), l * q, w, hi, 84); } for (let i = 0; i < 9; i++) boss(0.25 + Math.cos(i * 0.7) * 0.0085, 0.246 + Math.sin(i * 0.7) * 0.0085, 0.0042, 255, 130);
+  for (let i = -3; i <= 3; i++) petal(0.25 + i * 0.017, 0.166 - Math.abs(i) * 0.002, -Math.PI / 2 + i * 0.28, 0.04, 0.009, 232, 82);
+  P.ridge(0, 0.482, 0.5, 0.482, 0.012); P.ridge(0, 0.012, 0.5, 0.012, 0.01); return metal(P, ...GOLD, { k: 3.2, wrap: true });
 }
 // the frieze over the grilles: long cartouches with raised rims, a round flower between them, small blossoms in the corners. On the
 // real one lines of a poem run in the cartouches; one hemistich is legible on bl00, so the plates stay without letters. 0.62 x 0.13

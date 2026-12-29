@@ -2,6 +2,21 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-30 02:55: pass 29, the zarih's gold and its cornice after a near photo, the tomb as dark as it is
+- **Why:** plan items 9 and 10: the zarih's gold "pale and flat", the tomb far brighter than on int2015-1 from its own spot (handover of 29 Dec, 01:15). Measured: gilt cornice 150, 108, 66 on 295-1, ours a pale lemon; middle grey tone of the tomb's picture 48 against our 83. A near photo of the crest (295-1) had been used for its words only.
+- **Changed:**
+  - `zarih-sheets.js`: gold deeper and redder at its source (three tones), so that blue enamel keeps its blue; the cornice drawn anew: falling palmettes and sunflowers every half metre, garlands, a fringe (before: hearts and a lotus every 0.31 m); `zarih.js`: its repeat.
+  - `zarih-words.js`: the plaques' outline in seven groups of three lobes (before nine equal shells).
+  - `inside.js`: plain gilt strips darker (#c9ab6c → #a57d46).
+  - `alaeddin-hossein-shrine.js`: in the tomb the picture is taken with a third less light, in the halls a sixth, coming and going within a second as one walks in and out; lamps keep their strength.
+  - `room-kit.js`: the glow and gloss of the plain rooms are numbers, not text: three shaders fewer, the same picture (4 points of a million differ).
+  - NOTES P29-140 to 143.
+- **Tried and dropped:** colouring the gilt sheets as a whole: the blue enamel turned black violet, a judge saw it. The full way to the photo's darkness: other pictures of the same rooms are brighter.
+- **Sources:** none new; eitaa-295-1, int2015-1, int2015-2, bl17 stood in the lists already, not searched for more
+- **Checked:** beside the four photos from their spots, day; zarih by night from the other side; the cornice's average colour 147, 113, 63 (photo 150, 108, 66) in a trial with the same tones; library, museum and mosque unchanged by the shader's change. Not checked: frame time (nothing drawn was added)
+- **Reviewed by:** one bare judge, not told which was new, before cornice, plaques and enamel were mended after its words: tomb 4.5 → 5 for realism, 5.5 → 6 for accuracy, great hall 4.5 and 5.5 both times.
+- **Left:** its first point stays: the mirror walls read as flat patterned sheets, the side passages lack their white chandeliers' light; the hall has no daylight falling in. The grave cloth is brighter green than on the photo, its writing another season's.
+
 ## 2026-12-30 02:20: pass 29, half the triangles where one stands and looks, no sky in the tomb's door, the mosque's inside anew
 - **Why:** the owner, 29 Dec, from their phone: "very slow and somethings are low quality". After the side iwans two things of that list were open (HANDOVER of 29 Dec, 23:42): the other openings had not been looked at for holes while loading, and the frame stayed over its budget outdoors, worst in the east court (13.4 ms). Counted on the card, 172 of 261 meshes beside the east iwan and 601 of 718 before the porch left no point in the picture (NOTES, "What is drawn in vain"). The mosque's inside came next because it had the lowest marks of all rooms with photos (5.5 and 5.5) and the judge of 26 Dec had been given none of them.
 - **Changed, speed:**
