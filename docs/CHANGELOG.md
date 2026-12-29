@@ -4,6 +4,14 @@ Everything that is not one scene's own: libraries (`src/lib/`), engine, explore 
 Form: `places/_template/CHANGELOG.md`, with a line **Touches** (which scenes or pages). Rule: CLAUDE.md, "The change log says why, in detail". Check: `node tools/check-changelog.mjs shared --range origin/main..HEAD`.
 The log begins on 28 Dec 2026. The entries before that day's 13:00 were written afterwards from the workers' own notes and the commits; where a reason or a figure was not noted, it is not given. Older shared work: `git log -- src/lib src/pages src/explore.js src/engine.js tools`.
 
+## 2026-12-29 04:22: the shrine of Sayyid Ala al-Din Husayn's ready-made sheets made again (`src/cooked/checked.json`)
+- **Why:** 94b5d95a drew the long walls' tile anew, so phones had gone back to drawing every sheet of the scene themselves.
+- **Changed:** `src/cooked/checked.json`: the scene's mark, code 2a4bcd1cbe10 → 1a7f887af13a, file rest-510d2bd9de → rest-88bd4d5c2f; the sheets are on the branch `cooked`.
+- **Tried and dropped:** nothing else tried.
+- **Touches:** this one scene on phones.
+- **Checked:** the file named by the mark is on the branch cooked (looked at before this publish). No new phone pictures from these sheets; the rule and the encoder are those of 8a9963cd, the bound for plain levels 360,000 points.
+- **Left:** nothing until a drawn sheet of the scene changes again.
+
 ## 2026-12-29 04:05: the shrine of Sayyid Ala al-Din Husayn's ready-made sheets made again (`src/cooked/checked.json`)
 - **Why:** their file was refused at 03:49 for its size (101.6 MB); now 98.9 MB, cooked with a lower bound for the levels packed plain (420,000 points instead of 600,000).
 - **Changed:** `src/cooked/checked.json`: the scene's mark, code 000000000000 → 2a4bcd1cbe10, file rest-0743e4504c → rest-510d2bd9de; the sheets are on the branch `cooked`.
