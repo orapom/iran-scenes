@@ -1,0 +1,34 @@
+# crumbs the blind readers named, looked up on the flattened photo: tile joints and glints, no letters
+cut 50,590 105,625   # joint of the tiles left of the last upright
+cut 4785,300 4803,322   # glint beside the sign over «الرحيم»
+cut 3219,338 3236,353   # torn thread between the lam of «العزيز» and the sign under it
+cut 2116,464 2126,481   # thread between the kaf of «يشركون» and the sign
+cut 2733,438 2745,446   # crumb in the ra of «الجبار»
+# after the reader who had the photo beside it
+line 706,836 690,852 668,866 650,882 12   # the small ha under «الحسنى» is one stroke
+line 2419,400 2421,410 2426,422 13   # the ra of «الجبار» runs on
+slit 1906,582 1906,632 7   # small alif and damma over «يشركون» are two signs
+line 4632,808 4636,820 4626,832 11   # ring of the damma by the second «هو»
+cut 1108,866 1152,908   # the hook under «المصور», drawn again
+line 1115,887 1124,877 1137,875 1138,888 1133,907 11
+slit 2958,312 2992,305 7   # two dots of «العزيز»
+slit 4808,309 4836,309 7   # damma and «الله»
+
+# the shields (units of their frame 1040 x 1440):
+# # R1 «يا وليي في نعمتي»: the heads of mim and waw and the eye of ayn, open on the picture, closed by its blur
+# u=S['R1'];u=u.union(Point(437,578).buffer(37));u=u.difference(H(437,578,14));u=u.union(H(622,506,44));u=u.difference(H(620,506,21,.75));u=u.difference(H(737,868,16));S['R1']=u
+# # R3 «يا نجاحي في حاجتي»: weakest picture (a shield 52 pixels broad): the three heads of jim and ha laid down again along the light lines of the picture
+# v=S['R3'];v=v.difference(box(235,665,455,800)).difference(box(388,560,452,800)).difference(box(500,555,540,800))
+# v=unary_union([v,L(30,(240,712),(300,690),(380,694),(448,700)),L(28,(448,700),(380,735),(290,765),(228,810),(196,850)),L(34,(362,560),(362,880)),L(34,(477,560),(477,880))])
+# v=v.difference(box(560,600,800,775)).union(unary_union([L(34,(574,540),(576,690),(590,728)),L(28,(596,672),(640,640),(700,640),(790,694)),L(28,(790,694),(720,706),(640,742),(590,728)),Point(735,598).buffer(20)]))
+# v=v.difference(H(584,425,60,.7)).union(unary_union([L(30,(500,470),(560,452),(640,440),(728,428)),L(28,(728,428),(660,405),(610,392),(560,402)),L(34,(574,250),(574,560))]))
+# v=unary_union([v,L(32,(300,556),(700,546))]);S['R3']=v.buffer(2).buffer(-4).buffer(2);S={k:unary_union([q for q in q0.geoms if q.area>420]) if hasattr(q0,'geoms') else q0 for k,q0 in S.items()}
+# no=lambda k,*c:S.__setitem__(k,unary_union([q for q in S[k].geoms if not any(q.distance(Point(p))<12 for p in c)]));sl=lambda w,*p:LineString(p).buffer(w/2,cap_style=2)
+# S['L1']=S['L1'].difference(unary_union([sl(11,(500,194),(556,178)),H(380,262,9,1.6),H(156,590,10,1.2)]));no('L2',(318,1155));S['L2']=S['L2'].difference(sl(9,(506,166),(552,150)))
+# S['L3']=S['L3'].union(unary_union([L(9,(98,640),(76,672),(67,700)),L(16,(67,700),(66,722),(80,733),(95,722))]));no('R1',(84,650),(955,588));S['R1']=S['R1'].union(L(11,(414,708),(388,726),(373,752)));S['R2']=S['R2'].union(L(9,(124,843),(104,858),(97,884)))
+# pickle.dump(S,open('shp2.pkl','wb'));F=np.load('shflat.npy',allow_pickle=True).item();V=[]
+# for s in('L1','L2','L3','R1','R2'):
+#     d=np.full((1440,1040),255,np.uint8)
+#     for q in getattr(S[s],'geoms',[S[s]]):cv2.fillPoly(d,[np.round(np.array(r.coords)*16).astype(np.int32) for r in [q.exterior,*q.interiors]],0,cv2.LINE_AA,4)
+#     V+=[F[s].astype(np.uint8),cv2.cvtColor(d,8)]
+# cv2.imwrite('mm.jpg',cv2.resize(np.hstack(V),None,fx=.2,fy=.2,interpolation=cv2.INTER_AREA))

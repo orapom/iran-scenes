@@ -1,6 +1,6 @@
 // The tile and brick of the halls' long outer walls, every field after irantarh-2 (straight on; 35.5 pixels a metre, enlarged), sizes in metres. Glazed bricks 4.5 cm thick set on their points make the lines: rust,
 // turquoise and white on buff. The band under the eave carries white writing on violet that the photo's 720 pixels do not give: its field stays plain (NOTES.md, "The halls' long walls").
-import { PIECE, pieceSheet } from './long-west-band.js';
+import { PIECE, pieceSheet, plateSheet } from './long-west-band.js';
 import { JAMB_SHEETS } from './hall-portal-jamb.js';
 import { WEST_SHEETS } from './long-west-tiles.js';
 import { rng } from '../../tex.js';
@@ -67,5 +67,5 @@ export const LONG_SHEETS = {
   lwBrick: [() => sheet(1.0, 0.95, 480, BUFF, (g) => bricks(g, 1.0, 0.95, 0.24)), 1], lwLoz: [() => pin(lozenges(TQ, [NV, NV, TQ], [TQ, TQ], 0.66))], lwLozR: [() => pin(lozenges(NV, [TQ, TQ, NV], [TQ, NV], 0.62, true))], lwChain: [chain],
   lwMaze: [key, 0.42], lwNestD: [() => nest([CREAM, TURQ, CREAM, INK], 0.34, 0.036, '#7a3a30'), 0.34],
   lwHood: [() => mosaic(0.19, '#37565a', NIGHT, GREEN, ['#b98a3a', '#efe9da', '#5a2526']), 0.38], lwSill: [() => mosaic(0.15, '#d8cfb6', ['#8a6b50', '#d8b45a', '#efe9da'], ['#5d7f8c', '#d8cfb6', '#5a2526'], ['#b9a67c', '#5a2526', '#5d7f8c']), 0.3],
-  lwPiece: [() => sheet(10.15, PIECE.h, 200, '#eceaf0', pieceSheet)], lwBand: [() => panel(...BAND.long, 1.25, 10.45, 150)],
+  lwPlateB: [() => sheet(5.44, 0.95, 220, '#eceaf0', plateSheet)], lwPiece: [() => sheet(10.15, PIECE.h, 200, '#eceaf0', pieceSheet)], lwBand: [() => panel(...BAND.long, 1.25, 10.45, 150)],
 };

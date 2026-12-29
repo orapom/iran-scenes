@@ -2,6 +2,21 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-29 05:03: pass 29, the words of the west long wall's middle and first entrances, and fresh lists of hidden things
+- **Why:** over the west middle entrance's door the band was plain green, the jambs' six shields plain hexagons, and the plate over the first entrance bore scrolls, while near photos of September 2022 show writing there (NOTES P29-83, P29-92, P29-93; plan items 15 and 16). The lists of what is hidden from where dated from before tonight's new walls, so walls nobody sees were drawn (the orchestrator measured 445 draws in the west lane).
+- **Changed:**
+  - `letters/portal-hashr.draw`, `hall-portal.js`: the green band, 2.66 x 0.49 m, from «هو الرحمن الرحيم» (end of 59:22) to «يسبح له ما في» (59:24); before: plain. The notes had said 59:23-24. The band turns the niche's corners: plain green strips with cream lines on both sides, before: flowers.
+  - `letters/portal-shields.draw`: five of the jambs' six shields, «يا ... في ...», from the prayer of the day of the Mission; the sixth stays plain.
+  - `hall-portal-jamb.js`: all five shields of each jamb panel in the outline measured on five shields of the photos, four notches, orange rim and green line; before: a rounded hexagon with a rust rim.
+  - `letters/portal-buyut.draw`, `long-west-band.js`, `long-wall.js`: over the first entrance the plate with 24:36, violet field with lobed ends in the band's flowered tile; before: scrolls on navy. The maker's two small lines are left out.
+  - `side-band.js`: `LANE`, a weak warm light for the letters of the long walls by night; before, they were darker than the tile round them.
+  - `unseen.js` made anew, two rounds.
+- **Tried and dropped:** the way of the earlier bands (a pen laid along the middle of the ink): on this sharp photo it closed the eyes and rounded the points; following the edge of the ink, tile joints closed, keeps them. The letters lit as on the west face by night: far too bright in the lane. The sixth shield: drawn twice, two readers could not read it.
+- **Sources:** 5 new rows, and one photo whose address stood in an older table already has a row of its own now: photos of the series of 17 Sept 2022 (52451706765, 52451256711, 52450738252, 52451257501, 52450730127), and the Razavi shrine's post with the prayer. Searched for an edition of the prayer in three web searches: no page opened that prints it whole.
+- **Checked:** words of 59:22-24 and 24:36 taken from Tanzil by the script that writes the drawing files; seen by day, by night, west and east, and at phone size; no console errors. Hidden things: 20 places with ten looks each, at worst 12 pixels of a picture differ. Frame time not measured apart.
+- **Reviewed by:** eight bare readers (`reviews/2026-12-29-pass29-west-entrance-words.md`): the final drawings of band, five shields and plate were read rightly word by word by readers who were not told the texts; one more reader compared band and shields with the photos and named eleven places, all looked up and mended.
+- **Left:** the band's two ends on the niche's sides and the hall's name on the turquoise plate; the sixth shield; the east entrance's shields (no near photo looked at); the niche's vault, which is a muqarnas of three tiers and here a net of stars. Whether the maker's year is 1408 lunar, and so whether the southern part of the halls is older than the plan of 1375, is open (NOTES P29-99, P29-100).
+
 ## 2026-12-29 04:14: pass 29, the halls' outer entrances and window bays in their own tile and breadth
 - **Why:** beside the middle entrances, now drawn after the photos, the outer ones still had one small grey-blue mosaic everywhere and strips of hexagons read from a photo of 720 pixels; and from above their eaves step out as broad as the middle one's (NOTES P29-87), while ours were 1.2 m narrower.
 - **Changed:**

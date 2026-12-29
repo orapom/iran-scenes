@@ -15,6 +15,7 @@ import WING from './letters/insan-wing.far.js';
 
 // by night the court's white lamps reach the bands from below (os1183)
 export const NIGHT = { from: 'below', color: '#dbe5ff', strength: 1, out: 1.6, off: 1.4 };
+export const LANE = { ...NIGHT, color: '#ffe0ae', strength: 0.3 };   // the halls' long walls: only the lane's own weak, warm lamps
 export const meta = {
   id: 'alaeddin-hossein-shrine/side-band', name: { fa: 'کتیبهٔ نمای شرقی', en: 'The inscriptions of the east face' },
   kind: 'inscription', place: 'alaeddin-hossein-shrine', made: 'code',

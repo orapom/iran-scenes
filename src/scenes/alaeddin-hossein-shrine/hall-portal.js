@@ -1,18 +1,22 @@
 // The tall entrance of the great hall in the middle of the halls' long face, after irantarh-3 (its upper wall, straight on), irantarh-4 (whole) and irantarh-5: a recess 2.72 m wide between ribs of brick and strips of tile; in it a
 // glazed door under a pointed fan of coloured glass, over that a turquoise field, a green band with Quran 33:35 (4.80 to 5.30 m over the ground), a panel with the basmala in a green heart, and the vault. The three doors 4.36 m apart
 // of the picture are those of the mirrored hall's end wall: so this is the middle buttress (C). The side doors: long-west-door.js. Its breadth, 5.68 m, and its jambs: hall-portal-jamb.js.
-// Two such entrances: the band of the east one ends with 33:35 «والذاكرين» (the golden palmette over the basmala is the same on irantarh-3 and 52451710190), that of the west one bears 59:23-24 (52451256711) and stays plain until it is drawn.
-import { Group } from 'three';
+// Two such entrances: the band of the east one ends with 33:35 «والذاكرين» (the golden palmette over the basmala is the same on irantarh-3 and 52451710190), that of the west one bears the end of 59:22, 59:23 and 59:24 as far as «ما في»
+// (52451706765) and turns round the niche's corners: there it stands plain, no photo shows those two ends from the front. In the west entrance's jambs five of the six shields bear a petition of the prayer of the Mission's day (portal-shields.draw).
+import { Group, Mesh, MeshStandardMaterial, PlaneGeometry } from 'three';
 import { inscription } from '../../lib/script/inscription.js';
 import { shared } from './context.js';
 import { eave, hline } from './facade.js';
 import { Bag, arch, box, face, moulding, post, quads } from './kit.js';
 import { hood } from './long-wall.js';
-import { HP } from './hall-portal-jamb.js';
+import { HP, SHIELDS } from './hall-portal-jamb.js';
 import { BAND_Y, HEART_Y, PW, PY } from './hall-portal-sheets.js';
 import { HALL } from './plan.js';
+import { LANE } from './side-band.js';
 import FAR33 from './letters/portal33.far.js';
 import FARB from './letters/portal-basmala.far.js';
+import FARH from './letters/portal-hashr.far.js';
+import FARS from './letters/portal-shields.far.js';
 
 export const meta = {
   id: 'alaeddin-hossein-shrine/hall-portal', name: { fa: 'درگاه بلند شبستان امام رضا', en: 'Tall entrance of the great hall' },
@@ -43,11 +47,18 @@ export function portal(M) {
   for (let i = 0; i < 9; i++) { const x = -W + 0.12 + i * 0.075; S.add(M.curtainBlue, box(x, x + 0.07, 0.45, 2.96, z + 0.13 + (i % 2) * 0.03, z + 0.17 + (i % 2) * 0.03)); }
   at(M.lwPlate, face(rect(-w + 0.12, w - 0.12, 11.3, 12.25), [], { u0: -w + 0.12, su: 2 * w - 0.24, v0: 11.3, sv: 0.95 }).translate(0, 0, 0.02)); eave(S, M, -w, w, h, d + 0.6, 2.0, 0.6); return S;
 }
-// the words, in the wall's own frame (x along the wall, z outward): the band only where `verse` says so, the basmala on both
+// the words, in the wall's own frame (x along the wall, z outward): 33:35 on the east entrance (`verse`), 59:22-24 and the shields on the west one, the basmala on both
 export function portalWords(ctx, x, verse) {
   const G = new Group(), z = HALL.buttD - DEEP, INK = '#e3ddcc', GROUND = '#31503f'; G.name = 'portal-words';
-  const m = inscription(ctx, { from: () => import('./letters/portal-basmala.js'), far: FARB, id: 'portal-basmala', look: 'tile', tile: 0, ink: INK, ground: null, edge: ['#1f3a30', 0.001], width: 0.753, height: 0.635, frame: [], near: 40, rough: 0.3, env: 0.4 }); m.position.set(x, HEART_Y, z + 0.004); G.add(m);
-  if (verse) { const b = inscription(ctx, { from: () => import('./letters/portal33.js'), far: FAR33, id: 'portal33', look: 'tile', ink: INK, ground: GROUND, edge: ['#1f3a30', 0.001], width: 2.655, height: 0.5, frame: [[0.012, '#ddd8c0'], [0.018, '#141a1c']], near: 40, rough: 0.3, env: 0.4 }); b.position.set(x, BAND_Y, z + 0.004); G.add(b); }
+  const m = inscription(ctx, { from: () => import('./letters/portal-basmala.js'), far: FARB, id: 'portal-basmala', look: 'tile', tile: 0, ink: INK, ground: null, edge: ['#1f3a30', 0.001], width: 0.753, height: 0.635, frame: [], near: 40, rough: 0.3, env: 0.4, lit: LANE }); m.position.set(x, HEART_Y, z + 0.004); G.add(m);
+  if (verse) { const b = inscription(ctx, { from: () => import('./letters/portal33.js'), far: FAR33, id: 'portal33', look: 'tile', ink: INK, ground: GROUND, edge: ['#1f3a30', 0.001], width: 2.655, height: 0.5, frame: [[0.012, '#ddd8c0'], [0.018, '#141a1c']], near: 40, rough: 0.3, env: 0.4, lit: LANE }); b.position.set(x, BAND_Y, z + 0.004); G.add(b); }
+  else {
+    const green = '#2f5f4b', b = inscription(ctx, { from: () => import('./letters/portal-hashr.js'), far: FARH, id: 'portal-hashr', look: 'tile', ink: '#ead9c6', ground: green, edge: ['#1f3a30', 0.001], width: 2.655, height: 0.488, frame: [[0.016, '#efe3b4'], [0.012, '#2b7f92']], near: 40, rough: 0.3, env: 0.4, lit: LANE }); b.position.set(x, BAND_Y, z + 0.004); G.add(b);
+    const mat = new MeshStandardMaterial({ color: green, roughness: 0.32, envMapIntensity: 0.4 }), cream = new MeshStandardMaterial({ color: '#efe3b4', roughness: 0.4, envMapIntensity: 0.4 });
+    for (const e of [-1, 1]) for (const [m, h, y] of [[mat, 0.488, 0], [cream, 0.016, 0.252], [cream, 0.016, -0.252]]) { const q = new Mesh(new PlaneGeometry(DEEP, h), m); q.rotation.y = -e * Math.PI / 2; q.position.set(x + e * (PW / 2 - 0.004), BAND_Y + y, z + DEEP / 2); q.receiveShadow = true; q.name = 'portal-band-side'; G.add(q); }
+    for (const [i, f] of SHIELDS.entries()) for (const e of [-1, 1]) { const id = `jamb-${e < 0 ? 'L' : 'R'}${i + 1}`; if (!FARS[id]) continue;
+      const m = inscription(ctx, { from: () => import('./letters/portal-shields.js'), far: FARS, id, look: 'tile', tile: 0, ink: '#f0e2cf', ground: null, edge: ['#141c4c', 0.001], width: 0.4264, height: 0.5966, frame: [], near: 25, calm: 0.16, rough: 0.32, env: 0.4, lit: LANE }); m.position.set(x + e * (HP.broad[0] + HP.broad[1]) / 2, HP.y[1] - f * (HP.y[1] - HP.y[0]), HALL.buttD + 0.016); G.add(m); }
+  }
   return G;
 }
 export function build(ctx) { const g = portal(shared(ctx).M).group((m) => m !== shared(ctx).M.render); g.add(portalWords(ctx, 0, true)); return g; }
