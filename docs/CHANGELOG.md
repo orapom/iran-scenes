@@ -4,6 +4,14 @@ Everything that is not one scene's own: libraries (`src/lib/`), engine, explore 
 Form: `places/_template/CHANGELOG.md`, with a line **Touches** (which scenes or pages). Rule: CLAUDE.md, "The change log says why, in detail". Check: `node tools/check-changelog.mjs shared --range origin/main..HEAD`.
 The log begins on 28 Dec 2026. The entries before that day's 13:00 were written afterwards from the workers' own notes and the commits; where a reason or a figure was not noted, it is not given. Older shared work: `git log -- src/lib src/pages src/explore.js src/engine.js tools`.
 
+## 2026-12-29 05:11: the shrine of Sayyid Ala al-Din Husayn's ready-made sheets made again (`src/cooked/checked.json`)
+- **Why:** ee722e37 changed two of the scene's drawn sheets (the jambs' flower panels got the shields' true outline; a new plate over the west wall's first entrance), so phones drew all changed ones themselves; and the last cooking had left out the plain levels to stay under 100 MB, which the shared cook no longer needs.
+- **Changed:** `src/cooked/checked.json`: the scene's mark, code 1a7f887af13a → af2e06ebe0b2, file rest-88bd4d5c2f → rest-1bb7741c08; the sheets are on the branch `cooked`.
+- **Tried and dropped:** nothing else tried.
+- **Touches:** this one scene on phones.
+- **Checked:** 296 of 384 sheets cooked, 617 plain levels back, 103.8 MB in two files, both on origin/cooked before this mark; front and west middle entrance looked at in a phone-sized window on the Mac with these files, by day; not on a real phone.
+- **Left:** nothing until a drawn sheet of the scene changes again.
+
 ## 2026-12-29 04:22: the shrine of Sayyid Ala al-Din Husayn's ready-made sheets made again (`src/cooked/checked.json`)
 - **Why:** 94b5d95a drew the long walls' tile anew, so phones had gone back to drawing every sheet of the scene themselves.
 - **Changed:** `src/cooked/checked.json`: the scene's mark, code 2a4bcd1cbe10 → 1a7f887af13a, file rest-510d2bd9de → rest-88bd4d5c2f; the sheets are on the branch `cooked`.
