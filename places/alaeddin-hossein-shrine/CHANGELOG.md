@@ -2,6 +2,20 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-29 03:38: pass 29, the halls' two middle entrances get their true breadth and their flowered jambs, and the bays on their other sides
+- **Why:** both judges of tonight named the entrance's jamb first: ours was a narrow strip of small hexagons, the photos of 2022 show a broad panel of flowers with medallions, for which our entrance, 4.48 m broad, had no room. While measuring it, three signs showed that our flattened wall was a tenth too wide (NOTES P29-79), so the bays beside it stood wrong by up to 0.7 m as well.
+- **Changed:**
+  - `hall-portal.js`: 5.68 m broad (before 4.48), west and east; cream flower tile in the corners over the arch, brick edges with turquoise joints; new `hall-portal-jamb.js`: the panel of flowers (0.80 x 9.36 m) and the slim strip of blossoms.
+  - `long-west-bays.js`: all sizes along the wall divided by 1.105 and set from the new edge: door 2.9 m (3.2), blind bay 2.99 (3.3), joint 12.0 to 12.2 m from the axis; the doors now stand 4.36 m apart, as inside the hall. The same two bays also on the west entrance's north side and on both sides of the east one; before: a narrow strip, a blind bay and windows in threes there.
+  - `long-west-band.js`: sura 109's panel 9.06 m long (10.15), the letters as much narrower.
+  - `long-west-tiles.js`: star nets 0.482, 0.322 and 0.291 m a repeat, brick heads 5.1 cm.
+  - `facade.js`, `long-wall.js`: lighter carved brackets 0.42 m apart under the long walls' eave (before: dark ones 0.62 m apart).
+- **Tried and dropped:** writing the shields' words: they are not read for certain, so the shields stay plain.
+- **Sources:** none new; the photos were listed on 28 Dec (series hel2022).
+- **Checked:** west and east entrance by day, the west one by night (a corner that glowed white was mended), at phone size; the wall is shut and the lane walkable (squares of 0.25 m along 16 m); no console errors. Frame time not measured apart.
+- **Reviewed by:** one judge with the photos, not told which was new, before the eave's brackets were made: realism 4 → 4.5, accuracy 5 → 6.5, the new one «clearly» nearer. (The same judge's form gave the now older state 5 and 7 an hour before: the marks wander by a point or two.)
+- **Left:** the shields' words, the plates over both entrances with the halls' names, the open door with its steps and ramp, finer tile on the bays of the outer entrances; whether the east jambs are alike (NOTES P29-85); the phones' sheets have to be cooked again.
+
 ## 2026-12-29 03:27: pass 29, the dome's crown and glazes, its flag by night, shade in the side iwans
 - **Why:** the orchestrator set the live page beside os1801 and the straight picture of the west face (01:22): long white tongues ran from the dome's tip where the photo has short white points under a zigzag, the flag was nearly black by night, and the west iwan shone light turquoise inside where the photo is dark teal. The searcher of 28 Dec had also found that the dome's dark glaze is navy; ours looked brown.
 - **Changed:**

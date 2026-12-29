@@ -11,15 +11,15 @@ import FAR from './letters/long-west-kafirun.far.js';
 
 export const meta = {
   id: 'alaeddin-hossein-shrine/long-west-band', name: { fa: 'کتیبهٔ سورهٔ کافرون بر دیوار بلند غربی', en: 'Band with sura al-Kafirun on the long west wall' },
-  kind: 'inscription', place: 'alaeddin-hossein-shrine', made: 'code', size: { w: 10.15, d: 0, h: 1.02 },
+  kind: 'inscription', place: 'alaeddin-hossein-shrine', made: 'code', size: { w: 9.06, d: 0, h: 1.02 },
   sources: ['places/alaeddin-hossein-shrine/NOTES.md#the-west-long-walls-band-between-the-joint-and-the-middle-entrance-pass-29', 'reference photos hel2022 (SOURCES.md)'], budget: { tris: 200, textures: 2 },
 };
-export const PIECE = { w: 10.15, h: 1.02, from: 2.3, y0: 10.78 };   // from: metres from the middle of the entrance to the panel's edge
+export const PIECE = { w: 9.06, h: 1.02, from: 2.9, y0: 10.78, x: 9.06 / 10.15 };   // from: metres from the middle of the entrance to the panel's edge
 const TAU = Math.PI * 2, F = { x: 1.084, y: 0.187, w: 7.92, h: 0.647 }, NAVY = '#101c5e';
 // the field's lobed outline: thousandths of its height, from its upper left
 const RIM = '330,0 282,82 264,140 192,194 136,254 106,336 42,422 20,482 28,562 64,626 102,670 130,760 190,826 252,870 266,926 302,1000 11628,1000 11640,984 11714,982 11742,964 11782,902 11802,842 11864,802 11924,742 11974,640 12040,552 12062,494 12050,414 12018,360 11974,310 11938,212 11872,144 11806,96 11792,44 11764,0'.split(' ').map((q) => { const [x, y] = q.split(',').map(Number); return [x / 12100 * F.w, y / 1000 * F.h]; });
 export function pieceSheet(g) {   // metres, y up
-  const { w, h } = PIECE, R = rng(109), bx = 0.198, by = F.y - 0.006, c = (x, y, r, col) => { g.fillStyle = col; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); }, leaf = (x, y, a, l, b, col) => { g.save(); g.translate(x, y); g.rotate(a); g.fillStyle = col; g.beginPath(); g.moveTo(-l, 0); g.quadraticCurveTo(0, b * 2, l, 0); g.quadraticCurveTo(0, -b * 2, -l, 0); g.fill(); g.restore(); };
+  const w = 10.15, { h } = PIECE, R = rng(109), bx = 0.198, by = F.y - 0.006, c = (x, y, r, col) => { g.fillStyle = col; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); }, leaf = (x, y, a, l, b, col) => { g.save(); g.translate(x, y); g.rotate(a); g.fillStyle = col; g.beginPath(); g.moveTo(-l, 0); g.quadraticCurveTo(0, b * 2, l, 0); g.quadraticCurveTo(0, -b * 2, -l, 0); g.fill(); g.restore(); };
   g.fillStyle = '#eceaf0'; g.fillRect(0, 0, w, h); g.lineCap = 'round';
   // the border: a wine rosette, a blue leaf curled about a small red heart with ochre at its edges, 0.25 m a pair
   const unit = (x, y, a, i) => { g.save(); g.translate(x, y); g.rotate(a); if (i % 2) { rosette(g, 0, 0, 0.045, 8, ['#8a4a5c', '#d9cfd8', '#6f8fc0'], null); for (const s of [-1, 1]) { leaf(s * 0.066, 0.045, s * 0.7, 0.026, 0.006, '#2f4a3a'); leaf(s * 0.066, -0.045, -s * 0.7, 0.026, 0.006, '#2f4a3a'); } } else { for (const [s, col] of [[1, '#1678b0'], [-1, '#1b8cc4']]) { g.fillStyle = col; g.beginPath(); g.ellipse(s * 0.024, s * 0.012, 0.05, 0.034, 0.55, 0, TAU); g.fill(); g.strokeStyle = '#1c2a58'; g.lineWidth = 0.005; g.stroke(); leaf(s * 0.05, -s * 0.028, 0.9, 0.024, 0.006, '#d29a2e'); } c(0, 0, 0.017, '#a3503f'); } g.restore(); };
@@ -35,6 +35,6 @@ export function pieceSheet(g) {   // metres, y up
 // the words, in the west wall's own frame (x southward from the halls' southern corner), never mirrored
 export function kafirun(ctx) {
   const m = inscription(ctx, { from: () => import('./letters/long-west-kafirun.js'), far: FAR, id: 'long-west-kafirun', look: 'tile', ink: '#eceef4', signs: '#dfe2ee', ground: NAVY, edge: ['#0b1240', 0.0015], width: F.w, height: F.h, frame: [], near: 45, calm: 0.12, rough: 0.32, env: 0.4 });
-  shaped(m, RIM.map(([x, y]) => [x - F.w / 2, F.h / 2 - y]), F.w, F.h); m.position.set(HALL.butt[1] + PIECE.from + PIECE.w / 2 - HALL.z0, PIECE.y0 + F.y + F.h / 2, 0.022); return m;
+  shaped(m, RIM.map(([x, y]) => [x - F.w / 2, F.h / 2 - y]), F.w, F.h); m.scale.x = PIECE.x; m.position.set(HALL.butt[1] + PIECE.from + PIECE.w / 2 - HALL.z0, PIECE.y0 + F.y + F.h / 2, 0.022); return m;
 }
 export function build(ctx) { const G = new Group(); const m = kafirun(ctx); m.position.set(0, 0, 0); G.add(m); return G; }

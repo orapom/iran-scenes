@@ -720,4 +720,6 @@ time,commit,pass,when,part,era,realism,accuracy,built_pct,reviewer,method,tool,m
 2026-12-29T02:45,8face508,29,before,west-long-wall-by-entrance,today,3,2.5,,claude-opus-5-6,none,,0,no door bay; bays in the wrong order and no writing
 2026-12-29T02:45,6c7d55aa,29,after,west-long-wall-by-entrance,today,4,6,,claude-opus-5-6,photo laid flat,,0,entrance jamb narrow and star tile too small
 2026-12-29T03:14,6c7d55aa,29,before,west-long-wall-by-entrance,today,2.5,3,,claude-opus-5-6,none,,0,blue roof hides the wall; star tile and brick patterns wrong
-2026-12-29T03:14,next,29,after,west-long-wall-by-entrance,today,5,7,,claude-opus-5-6,traced and constructed,,0,entrance jamb without its flower panel; door shut without steps
+2026-12-29T03:14,ad40a756,29,after,west-long-wall-by-entrance,today,5,7,,claude-opus-5-6,traced and constructed,,0,entrance jamb without its flower panel; door shut without steps
+2026-12-29T03:38,d2ffb7cf,29,before,west-long-wall-by-entrance,today,4,5,,claude-opus-5-6,none,,0,entrance jamb of plain small tile
+2026-12-29T03:38,next,29,after,west-long-wall-by-entrance,today,4.5,6.5,,claude-opus-5-6,scale corrected by three signs,,0,door shut without steps; flat light; shields without words

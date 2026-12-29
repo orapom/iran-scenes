@@ -6,6 +6,7 @@ import { HALL } from './plan.js';
 import { Bag, arch, box, face, moulding, quads, reveal } from './kit.js';
 import { edge, eave, hline, line } from './facade.js';
 import { BAND } from './long-wall-sheets.js';
+import { HP } from './hall-portal-jamb.js';
 import { portal } from './hall-portal.js';
 import { PIECE } from './long-west-band.js';
 import { westBays } from './long-west-bays.js';
@@ -30,7 +31,7 @@ export function windowIn(S, M, o, z, door) {   // brown frame, dark glass, a gri
 }
 const edge2 = (S, M, o, z) => { S.add(M.lwBrick, moulding(arch({ ...o, y0: o.y0 + 0.001 }, 14), 0.19, 0.03).translate(0, 0, z)); S.add(M.mold, moulding(arch(o, 14), 0.07, 0.055).translate(0, 0, z)); };
 // the wall from the buttress outward to `len`; s: +1 to the right, -1 mirrored; door: the open doorway in its recess
-// longer: on the west wall the joint stands nearer to the middle entrance than half way (long-west-bays.js), so the written panel south of it is as much longer
+// longer: the joint stands nearer to the middle entrance than half way (long-west-bays.js), so the written panel south of it is as much longer
 function wing(M, len, door, longer = false) {
   const S = new Bag(), W = Math.min(len, 14), fits = (b) => b <= W + 0.01, B = { x: LW.blind, w: LW.bw }, C = { x: LW.trio, w: LW.tw - 0.06 }, holes = []; const blind = fits(LW.blind + LW.bw / 2 + 0.1), rec = fits(LW.trio + LW.tw / 2 + 0.1);
   if (blind) for (const o of [Y.up, Y.lo]) holes.push({ ...B, ...o }); if (rec) for (const o of [YR.up, YR.lo]) holes.push({ ...C, ...o });
@@ -45,7 +46,7 @@ function wing(M, len, door, longer = false) {
   for (const o of holes) { const up = o.y0 > 5, isB = o.x === LW.blind; edge(S, M, o); S.add(M.lwBrick, reveal(arch(o), 0, isB ? -0.14 : -REC)); span(o, isB ? 1.55 : 2.14); if (isB) { S.add(up ? M.lwLozR : M.lwLoz, face(arch(o), [], { u0: o.x - 1.55, v0: o.y0 }).translate(0, 0, -0.14)); if (up) belt(o.x - 1.5, o.x + 1.5); }
     else { const L = trio(o.x, up).map((q) => (D && !up && q.w > 1 ? { ...q, y0: 0.02 } : q)); const holeL = L.map((q) => arch({ ...q, y0: Math.max(q.y0, o.y0 + (D && !up && q.w > 1 ? 0.001 : 0.02)) })); S.add(up ? M.lwRows : M.lwNest, face(arch(o), holeL, { u0: o.x, v0: o.y0 + (up ? 1.87 : 0) }).translate(0, 0, -REC)); { const top = (up ? 8.15 : 3.15) + 0.02, X = o.w / 2; S.add(M.lwBrick, face(rect(o.x - X, o.x + X, o.y0, top), L.map((q) => rect(q.x - q.w / 2, q.x + q.w / 2, Math.max(q.y0, o.y0 + (D && !up && q.w > 1 ? 0.001 : 0.02)), top - 0.001))).translate(0, 0, -REC + 0.02)); for (const [a, b] of D && !up ? [[o.x - X, D.x - D.w / 2], [D.x + D.w / 2, o.x + X]] : [[o.x - X, o.x + X]]) S.add(M.plinth, box(a, b, o.y0, o.y0 + 0.07, -REC, 0.03)); } L.forEach((q) => windowIn(S, M, q, -REC, D && !up && q.w > 1)); if (up) belt(o.x - 2.1, o.x + 2.1); if (D && !up) for (const e of [-1, 1]) S.add(M.plinth, quads([[[D.x + e * D.w / 2, 0, 0.09], [D.x + e * D.w / 2, 0, -REC - T], [D.x + e * D.w / 2, 1.7, -REC - T], [D.x + e * D.w / 2, 1.7, 0.09], [-e, 0, 0], [[0, 0], [1, 0], [1, 1.7], [0, 1.7]]]])); } }
   for (const [a, b] of D ? [[LW.half, D.x - D.w / 2], [D.x + D.w / 2, W]] : [[LW.half, W]]) S.add(M.plinth, box(a, b, 0, 1.6, 0, 0.09)); for (const [a, b] of D ? [[LW.half, D.x - D.w / 2], [D.x + D.w / 2, W]] : [[LW.half, W]]) S.add(M.plinth, box(a, b, 1.52, 1.6, 0.0, 0.12));
-  const a = LW.half + 0.06, e = longer ? a + 27.88 - 2 * LW.half - PIECE.w - 0.12 : W - 0.06, y0 = PIECE.y0, y1 = y0 + PIECE.h; void BAND;
+  const a = LW.half + 0.06, e = longer ? 28 - 12.2 - 0.18 : W - 0.06, y0 = PIECE.y0, y1 = y0 + PIECE.h; void BAND;
   S.add(M.lwBand, face(rect(a, e, y0, y1), [], { u0: a, su: e - a, v0: y0, sv: PIECE.h }).translate(0, 0, 0.014)); for (const x of [e, LW.half]) line(S, M, x, x + 0.06, y0, y1); hline(S, M, LW.half, W, y0 - 0.12, y0, 0.09); hline(S, M, LW.half, W, y1, 11.92, 0.09); return S;
 }
 // the head of a buttress's niche (irantarh-2): a net of stars that comes forward from the back wall to the arch, in both corners a cluster of small hollows in four rising tiers, turquoise, navy and ochre by turns
@@ -70,12 +71,13 @@ function buttress(M) {
   for (const [a, b] of [[-w - 0.0, -1.1], [1.1, w]]) S.add(M.plinth, box(a, b, 0, 1.6, d, d + 0.09)); for (const e of [-1, 1]) S.add(M.plinth, box(Math.min(e * 1.1, e * 1.09), Math.max(e * 1.1, e * 1.09), 0, 1.6, d - 1.05, d + 0.09)); eave(S, M, -w, w, h, d + 0.6, 2.0, 0.6); return S;
 }
 // a long wall in its own frame, x = z0 - z from the southern corner; west: turned round by the caller, and with that wall's own piece of the band
-export function longWall(M, z0, z1, west = false) {
+export function longWall(M0, z0, z1, west = false) {
+  const M = Object.create(M0, { rib: { get: () => M0.eaveRib } });
   // the eave's sheet is blue on the west wall from the joint northward (satellite pictures, NOTES.md, P29-72)
   const MB = west ? Object.create(M, { tin: { get: () => M.tinBlue } }) : M, B = new Bag(), W = z0 - z1, put = (S, x, s) => { for (const [m, L] of S.m) for (const g of L) B.add(m, s < 0 ? mirror(g).translate(x, 0, 0) : g.clone().translate(x, 0, 0)); }, X = HALL.butt.map((b) => z0 - b);
   X.forEach((x, i) => { put(i === 1 ? portal(MB) : buttress(i ? MB : M), x, 1);   /* the middle one: the great hall's tall entrance (hall-portal.js) */
-    put(wing(M, i < X.length - 1 ? 14 : W - x, i === 0, west && !i), x, 1); put(west && i === 1 ? westBays(M) : wing(M, i ? 14 : x, false), x, -1); });
-  const E = [0, ...X.flatMap((x) => [x - LW.half, x + LW.half]), W]; for (let i = 0; i < E.length; i += 2) if (E[i + 1] - E[i] > 0.1) { const J = X[1] - 12.59, e = [E[i], ...(west && E[i] < J && E[i + 1] > J ? [J] : []), E[i + 1]]; for (let k = 0; k < e.length - 1; k++) eave(B, e[k] >= J ? MB : M, e[k], e[k + 1], 12.1, 0.85, 0.6, 0.5, i === 0, i === E.length - 2 && k === e.length - 2); } return B;
+    put(i === 1 ? westBays(M, { joint: !west }) : wing(M, i < X.length - 1 ? 14 : W - x, i === 0, !i), x, 1); put(i === 1 ? westBays(M, { piece: west }) : wing(M, i ? 14 : x, false, i === 2 && !west), x, -1); });
+  const E = [0, ...X.flatMap((x, i) => [x - (i === 1 ? HP.half : LW.half), x + (i === 1 ? HP.half : LW.half)]), W]; for (let i = 0; i < E.length; i += 2) if (E[i + 1] - E[i] > 0.1) { const J = X[1] - 12.11, e = [E[i], ...(west && E[i] < J && E[i + 1] > J ? [J] : []), E[i + 1]]; for (let k = 0; k < e.length - 1; k++) eave(B, e[k] >= J ? MB : M, e[k], e[k + 1], 12.1, 0.85, 0.6, 0.5, i === 0, i === E.length - 2 && k === e.length - 2); } return B;
 }
 function mirror(g0) { const g = g0.clone(), p = g.attributes.position, n = g.attributes.normal, u = g.attributes.uv; for (let i = 0; i < p.count; i++) { p.setX(i, -p.getX(i)); n.setX(i, -n.getX(i)); } for (const [a, k] of [[p, 3], [n, 3], [u, 2]]) for (let i = 0; i < p.count; i += 3) for (let c = 0; c < k; c++) { const t = a.array[(i + 1) * k + c]; a.array[(i + 1) * k + c] = a.array[(i + 2) * k + c]; a.array[(i + 2) * k + c] = t; } return g; }
 // where the long walls have windows, in the scene's z (z1: where the wall ends); rooms.js sets them inside

@@ -999,7 +999,7 @@ Two photos (52450736187, 52451525574) laid flat over the solved panel (P29-54), 
 | P29-70 | Door's head | traced: two dark panes along the arch, inside them a second frame with green, white, blue and brown panes in crossing bars, pointed ones at the foot; four small panes at either side | A | 52450736187 |
 | P29-71 | Joint | no black slot: a recess with brick on both sides, in shadow | A | 52451525574 |
 | P29-72 | No lean-to at the west wall | corrects row 81: the blue strip on the satellite pictures (z -32 to the north end) steps out by about 1 m exactly where the wall's entrances stand and ends where the wall's joint is: it is the sheet of the hall's own eave, seen from above. The photos of 17 Sept 2022 show the wall's foot open all along, without roof, posts or coolers | A (no roof in 2022), B (eave) | zoom 20 picture marked 2026 and two other basemaps, seen 29 Dec 2026; hel2022: 52450736187, 52451525574, 52451773153 |
-| P29-73 | The entrance is too narrow | jamb alone is about 2 m broad on the flat wall (edge -0.1 to -2.1), so the whole some 6.5 to 7 m, as the step in the eave from above; ours is 4.48 m, so its broad flower panel has no room | B, open | 52451528619, satellite |
+| P29-73 | The entrance is too narrow (its figure corrected in P29-81) | jamb alone is about 2 m broad on the flat wall (edge -0.1 to -2.1), so the whole some 6.5 to 7 m, as the step in the eave from above; ours is 4.48 m, so its broad flower panel has no room | B, open | 52451528619, satellite |
 
 ### The dome's crown, its glazes and its flag by night (pass 29)
 | No. | What | Measured or read | Sure | Source |
@@ -1009,3 +1009,15 @@ Two photos (52450736187, 52451525574) laid flat over the solved panel (P29-54), 
 | P29-76 | Flag by night | stands out dimly against the black sky, lit from the dome below | B | bl01 |
 | P29-77 | The flag's words on our cloth | read by one reader who was not told them, on a near picture of the scene: «السّلام علیک یا سیّد علاء الدّین حسین ابن موسی الکاظم», every word sure; the sign read as «آستانه», not sure (it is «آستان» with its flourish) | A | picture of the scene, 29 Dec 2026 |
 | P29-78 | Side iwans by day | the tile at the back is about half as bright as on the face | B (by eye) | west-face-flat-rep05 |
+
+### The middle entrances' true breadth (pass 29)
+| No. | What | Measured or read | Sure | Source |
+|---|---|---|---|---|
+| P29-79 | The flat wall was a tenth too wide | three signs agree on a factor of 1.105: heads of brick come out 5.1 cm square instead of 5.6 x 5.1; both star nets get the shape their construction asks (0.482 x 0.350 m, measured 0.356 upright; 0.322 x 0.322 m); the middles of the door bay and of the blind bay fall on 4.36 and 8.72 m, the distances of the doors and small windows inside (BAY in hall-ends.js, from inside photos) | A (three independent signs) | the flat wall of P29-58; dh-hall-end |
+| P29-80 | So the figures of P29-54, 58, 64 to 67 change | x = (x of P29-58) / 1.105 + 2.84 m from the entrance's axis; panel of sura 109 9.06 x 1.02 m; door 2.9 m; pilasters 0.98 m; joint at 12.0 to 12.2 m, z -34.4 (the roof's sheets change at about -33); heights of P29-59 stand, and P29-68 is settled | A, B | reckoned |
+| P29-81 | Breadth of the middle entrance | 5.68 m: niche 2.72 m, on either side edge 0.14, slim strip 0.25, edge 0.11, flower panel 0.80, edge 0.18. P29-73 (6.5 to 7 m) had not taken into account that the entrance stands 1.5 m nearer to the camera; the step in the eave from above, about 7 m with 0.6 m of overhang at either side, gives 5.8 m | B | 52451528619; satellite; NOTES' earlier "about 6 m" |
+| P29-82 | The flower panel | pale clay ground; from the top a turquoise arch, small palmette, written shield, boat-shaped palmette, four-petalled flower, boat, shield, boat, flower, boat, shield, boat, vase on a white cloud, all on one stem | A | 52451528619, 52450736187 |
+| P29-83 | The three shields' words | white on navy, about 50 pixels high, in two storeys; not read by us: plain on the scene | open | the same |
+| P29-84 | The other sides of both middle entrances | door bay and blind bay lie there too; the joint stands on both sides on the east wall, on the west wall only to the south | A (east), B (west, north side: said by the searcher, not laid flat) | 52451261436, 52451783083, irantarh-4; ../dig p-long-walls |
+| P29-85 | The east entrance's jambs | taken to be like the west ones | guess | no near photo looked at |
+| P29-86 | Eave of the long walls | brown boards, lighter carved brackets about 0.4 m apart | A (form), C (distance) | 52450736187, 52451769358 |

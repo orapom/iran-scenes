@@ -56,5 +56,7 @@ export function eave(bag, M, a, b, y, out = 0.95, back = 0.6, rise = 0.5, ma = f
     for (const [p, q, u, v] of [[p0, m, 0, e], [m, p1, e, 0]]) { const s = u < v ? -1 : 1, bp = zb(p), bq = zb(q); L.push([[p, yo + u, out], [q, yo + v, out], [q, h(bq) + v, bq], [p, h(bp) + u, bp], [s * 0.45, 0.8, 0.4], uv], [[p, yo - 0.05, out], [q, yo - 0.05, out], [q, yo + v, out], [p, yo + u, out], [0, 0, 1], uv]); } }
   bag.add(M.tin, quads(L)); const w0 = ma ? a : x0, w1 = mb ? b : x1, ys = yo - 0.05;
   bag.add(M.soffit, quads([[[w0, ys, 0], [w1, ys, 0], [x1, ys, out], [x0, ys, out], [0, -1, 0], uv]])); bag.add(M.soffit, box(w0, w1, y - 0.03, y + 0.03, 0, 0.07));
+  if (M.rib) {   // the halls' long walls (52450736187, 52451769358): carved brackets 0.42 m apart, lighter than the boards, each with a stepped foot at the wall and a cap at its tip, a lath along the front
+    for (let x = w0 + 0.2; x < w1; x += 0.42) { bag.add(M.rib, box(x - 0.04, x + 0.04, ys - 0.11, ys, 0, out - 0.1)); bag.add(M.rib, box(x - 0.05, x + 0.05, ys - 0.2, ys - 0.11, 0, out * 0.32)); bag.add(M.rib, box(x - 0.05, x + 0.05, ys - 0.15, ys - 0.11, out - 0.24, out - 0.1)); } bag.add(M.rib, box(x0, x1, ys - 0.06, ys + 0.02, out - 0.07, out - 0.01)); return; }
   for (let x = w0 + 0.3; x < w1; x += 0.62) bag.add(M.soffit, box(x - 0.04, x + 0.04, y - 0.02, ys, 0, out - 0.12));
 }

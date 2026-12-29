@@ -41,8 +41,8 @@ export function net12(g, s, C, strap = 0.04) {
   for (let j = -1; j < 2; j++) star(g, s, j * s, 12, s / 2, 4, C); for (let i = -1; i < 2; i++) star(g, i * s, s, 12, s / 2, 4, C);
   g.beginPath(); for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) for (const [p, q] of E) seg(g, (i + 0.5) * s, (j + 0.5) * s, p.map((v) => v * s), q.map((v) => v * s)); g.stroke();
 }
-// brickwork of 32 x 32 heads, 5.6 cm each: long lozenges standing and lying by turns, in each two medallions of heads, small lozenges of three heads at their corners; bricks stand in the standing ones and lie in the others
-export const U = 0.0563, LATT = 32 * U;
+// brickwork of 32 x 32 heads, 5.1 cm each: long lozenges standing and lying by turns, in each two medallions of heads, small lozenges of three heads at their corners; bricks stand in the standing ones and lie in the others
+export const U = 0.0509, LATT = 32 * U;
 const lattice = (rim, outer, inner, seed) => sheet(LATT, LATT, 24 / U, '#5f4b36', (g) => {
   const R = rng(seed), at = (i, j) => { let best = null; for (const [a, b, up] of [[0, 0, 1], [16, 16, 1], [0, 16, 0], [16, 0, 0]]) { const dx = ((i - a + 48) % 32) - 16, dy = ((j - b + 48) % 32) - 16, p = Math.abs(up ? dx : dy), q = Math.abs(up ? dy : dx); if (p + q <= 13 && p - q <= 3) best = { p, q, dx, dy, up }; } return best; };
   const tone = () => { const v = R(), k = v < 0.12 ? 0.9 + R() * 0.05 : 0.97 + R() * 0.06; return `rgb(${Math.min(255, 231 * k) | 0},${Math.min(255, 214 * k) | 0},${(182 * k - (v < 0.12 ? 8 : 0)) | 0})`; }, G = [];
@@ -58,15 +58,15 @@ const check = () => sheet(0.07, 0.07, 1400, WHITE, (g) => { for (let j = -1; j <
 const rim = () => sheet(0.05, 0.1, 1400, '#c9762a', (g) => { for (let j = 0; j < 4; j++) { g.fillStyle = j % 2 ? '#5b2a22' : NAVY; g.fillRect(0.015, j * 0.025 + 0.005, 0.02, 0.014); } g.fillStyle = '#4a2a1e'; g.fillRect(0, 0, 0.007, 0.1); g.fillRect(0.043, 0, 0.007, 0.1); });
 // the belt between the storeys: the ten-fold net standing, amber, half stars above and below, a border of turquoise diamonds
 export const BELTH = 0.65;
-const belt = () => sheet(0.422, BELTH, 1100, WHITE, (g) => { const b = 0.062, h = BELTH - 2 * b, d = 0.422 / (2 * S36); g.save(); g.beginPath(); g.rect(0, b, 0.422, h); g.clip(); g.fillStyle = '#d98f22'; g.fillRect(0, b, 0.422, h); g.translate(0, b); g.scale(1, h / (2 * C36 * d)); g.transform(0, 1, 1, 0, 0, 0); net10(g, d, { kite: WHITE, petal: TURQ, heart: WINE, dot: ORANGE }, 0.05); g.restore();
-  g.fillStyle = NAVY; for (const y of [0, b - 0.009, BELTH - b, BELTH - 0.009]) g.fillRect(0, y, 0.422, 0.009); for (let i = 0; i <= 8; i++) for (const y of [b / 2, BELTH - b / 2]) dia(g, i * 0.422 / 8, y, 0.024, 0.02, TURQ); });
+const belt = () => sheet(0.382, BELTH, 1100, WHITE, (g) => { const b = 0.062, h = BELTH - 2 * b, d = 0.382 / (2 * S36); g.save(); g.beginPath(); g.rect(0, b, 0.382, h); g.clip(); g.fillStyle = '#d98f22'; g.fillRect(0, b, 0.382, h); g.translate(0, b); g.scale(1, h / (2 * C36 * d)); g.transform(0, 1, 1, 0, 0, 0); net10(g, d, { kite: WHITE, petal: TURQ, heart: WINE, dot: ORANGE }, 0.05); g.restore();
+  g.fillStyle = NAVY; for (const y of [0, b - 0.009, BELTH - b, BELTH - 0.009]) g.fillRect(0, y, 0.382, 0.009); for (let i = 0; i <= 8; i++) for (const y of [b / 2, BELTH - b / 2]) dia(g, i * 0.382 / 8, y, 0.024, 0.02, TURQ); });
 // the slim strip beside the joint: chains of small heads, navy and turquoise, 0.4 m a repeat
 const slim = () => sheet(0.4, 0.4, 900, '#dcc7a2', (g) => { const u = 0.4 / 18; for (let i = -9; i <= 9; i++) for (let j = -9; j <= 9; j++) { const m = Math.abs(i) + Math.abs(j), k = 18 - m, c = m <= 9 ? { 2: NAVY, 5: TURQ, 8: TURQ }[m] : { 0: TURQ, 2: TURQ, 5: NAVY, 8: TURQ }[k]; if (c) { g.fillStyle = c; g.fillRect(0.2 + i * u - u * 0.48, 0.2 + j * u - u * 0.48, u * 0.96, u * 0.96); } } });
 // cream edge bricks 5.2 cm with turquoise joints and a paler, glazed face
 const edgeSheet = () => sheet(0.26, 1.04, 500, CREAM, (g) => { const R = rng(71); for (let j = 0; j < 20; j++) { const y = j * 0.052, v = R(); g.fillStyle = v < 0.25 ? 'rgba(168,128,78,0.22)' : `rgba(255,250,236,${0.35 * v})`; g.fillRect(0, y, 0.26, 0.052); for (let i = 0; i < 40; i++) { g.fillStyle = `rgba(120,92,58,${R() * 0.12})`; g.fillRect(R() * 0.26, y + R() * 0.05, 0.006 + R() * 0.02, 0.002); } g.fillStyle = 'rgba(80,60,40,0.3)'; g.fillRect(0, y + 0.0085, 0.26, 0.0022); g.fillStyle = '#2c8d99'; g.fillRect(0, y, 0.26, 0.0085); } });
 
-// the pierced window, 1.21 x 1.49 m, traced on 52451702445 (points in the pixels of its fourfold copy, left half; the right one is its mirror image): buff vines outlined in navy before the dark, two great cream palmettes, a border
-export const WIN = { w: 1.21, h: 1.49, spring: 1.0 };
+// the pierced window, 1.1 x 1.4 m, traced on 52451702445 (points in the pixels of its fourfold copy, left half; the right one is its mirror image): buff vines outlined in navy before the dark, two great cream palmettes, a border
+export const WIN = { w: 1.1, h: 1.4, spring: 0.94 };
 const VINES = [[[492, 306], [470, 272], [415, 268], [350, 268], [312, 294]], [[415, 330], [350, 318], [295, 335], [272, 368], [312, 432], [362, 474]], [[362, 440], [315, 432], [250, 416], [205, 445], [188, 500], [206, 543], [246, 556], [284, 535], [292, 498], [276, 468]], [[246, 556], [318, 604], [352, 652], [398, 716]], [[400, 540], [400, 582], [380, 626], [340, 664], [295, 692], [240, 704], [198, 690]], [[340, 676], [368, 740], [370, 800], [335, 858], [290, 868], [262, 835], [244, 780], [222, 745], [182, 702]], [[212, 888], [240, 925], [280, 945], [340, 950], [388, 938], [416, 912]], [[384, 640], [415, 622], [446, 634], [460, 662], [456, 690]], [[325, 550], [285, 535]], [[262, 835], [312, 800], [335, 790]], [[415, 225], [430, 262], [470, 285]]];
 const MEDALS = [[[497, 312], [455, 325], [425, 342], [396, 384], [384, 425], [398, 448], [368, 466], [358, 506], [366, 536], [410, 546], [450, 556], [464, 602], [486, 640], [497, 662]], [[497, 680], [465, 700], [430, 740], [424, 775], [395, 794], [352, 812], [384, 838], [386, 870], [420, 890], [434, 925], [465, 942], [497, 972]], [[497, 165], [468, 172], [440, 200], [446, 232], [474, 250], [497, 262]]];
 const BUDS = [[[170, 540], [202, 568], [240, 625], [268, 650], [210, 656], [170, 682]], [[170, 778], [216, 824], [222, 862], [170, 892]], [[172, 392], [222, 380], [214, 330], [190, 316]], [[250, 285], [318, 240], [308, 282]], [[170, 978], [204, 976], [170, 930]]];
@@ -86,9 +86,9 @@ const window_ = () => { const k = 560, [c, g] = canvas(Math.round(WIN.w * k), Ma
   for (let i = 0; i < 12; i++) put(131 + i * 755 / 11, 1034, 0, i); for (let i = 1; i < 10; i++) for (const s of [0, 1]) put(s ? 886 : 131, 1034 - i * 70, s ? -TAU / 4 : TAU / 4, i); for (const [x, y, a, i] of [[157, 322, 0.95, 0], [213, 250, 0.75, 1], [284, 200, 0.55, 0], [350, 162, 0.5, 1], [425, 128, 0.42, 0]]) { put(x, y, -a, i); put(1017 - x, y, a, i); } put(508, 104, 0, 1);
   g.restore(); const t = tex(c); return t; };
 
-const TILE = { kite: BUFF, petal: TURQ, heart: '#c96a24', dot: ORANGE }, W10 = 0.533, H10 = W10 * S36 / C36;
+const TILE = { kite: BUFF, petal: TURQ, heart: '#c96a24', dot: ORANGE }, W10 = 0.482, H10 = W10 * S36 / C36;
 export const WEST_SHEETS = {
   lwStarA: [() => sheet(W10, H10, 1000, BUFF, (g) => net10(g, W10 / (2 * C36), TILE))], lwStarB: [() => sheet(W10, H10, 1000, BUFF, (g) => net10(g, W10 / (2 * C36), { ...TILE, kite: WHITE, heart: WINE }))],
-  lwStarC: [() => sheet(0.356, 0.356, 1300, BUFF, (g) => net12(g, 0.356, { kite: WHITE, petal: TURQ, heart: WINE, dot: ORANGE }))], lwStarD: [() => sheet(0.322, 0.322, 1300, '#d9b988', (g) => net12(g, 0.322, { kite: '#e6e2dc', petal: '#1f4a44', heart: '#8a2c48', dot: '#c98a5a' }))],
+  lwStarC: [() => sheet(0.322, 0.322, 1300, BUFF, (g) => net12(g, 0.322, { kite: WHITE, petal: TURQ, heart: WINE, dot: ORANGE }))], lwStarD: [() => sheet(0.291, 0.291, 1300, '#d9b988', (g) => net12(g, 0.291, { kite: '#e6e2dc', petal: '#1f4a44', heart: '#8a2c48', dot: '#c98a5a' }))],
   lwBeltW: [belt], lwLatU: [() => lattice(NAVY, TURQ, NAVY, 41)], lwLatL: [() => lattice(TURQ, NAVY, TURQ, 43)], lwCheck: [check], lwRim: [rim], lwSlim: [slim], lwEdge: [edgeSheet], lwWin: [window_],
 };
