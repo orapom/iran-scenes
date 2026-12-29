@@ -5,6 +5,16 @@ One entry per round of work, newest first. Add the entry in the same commit as t
 Commits are on `origin/main`; brief and log files are in `briefs/`, reviews in `reviews/`. Times are local, from the
 build logs.
 
+## 2026-12-29: sheets and wall cuts in smaller pieces, measured again and left out (text only, the scene is unchanged)
+- **What:** the build held back on 28 Dec (stone, gravel and glazed-brick sheets, the halls' wall cuts and the Treasury's ground made in pieces, so that a phone stands still for less long during a change of state) was put on the newest version and measured against live. It is not published; README, "On a phone", says so in short.
+- **Why left out:** it had to be clearly better in both directions, and is so in one at most. At the plaza, emulated phone, processor at a quarter, by turns, six pairs each way, new against live:
+  - today to as built: longest stop shorter in 5 of 6 (median 873 against 1,751 ms); stops over 250 ms 71 against 74 on average; 58.9 against 63.4 s on average.
+  - as built to today: longest stop shorter in 3 of 6 (median 1,163 against 1,468 ms); stops 30.3 against 30.5; 41.3 against 44.0 s.
+  - the general phone run (`tools/phone-weight.mjs`), once each: longest stop 731 against 967 ms, but most memory of the page 1,946 against 1,677 MB, and its own change of state 50.2 s with a stop of 4.6 s against 41.6 s with one of 2.2 s.
+- **How sure:** other work ran on the computer all the time (load 7 to 123), and single runs of one build differ by up to three times. A small gain may be there; these figures do not show it. Not measured on a real phone.
+- **Review:** measured by a session that had not built it; pictures and jumps were not compared again, as no code goes out. Codex: not asked. **Left:** the long stops with the first picture after a change of state.
+- **Sources:** none new, not searched (speed only).
+
 ## 2026-12-29: new sources from the hunt, tenth join (lists only, the picture is unchanged)
 - **What:** the field searchers' finds that earlier joins had left unchecked: bronze ornaments, nails and cloth of the 1957 report, cedar, the Treasury's roof and painted bits, the mountain's joints and a newer height grid, three survey maps, pictures of 1912, 1963, 2020 and 2025, words of the site's directors.
 - **Why:** they had waited in a work folder, where nobody else could use them.
