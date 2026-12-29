@@ -4,6 +4,14 @@ Everything that is not one scene's own: libraries (`src/lib/`), engine, explore 
 Form: `places/_template/CHANGELOG.md`, with a line **Touches** (which scenes or pages). Rule: CLAUDE.md, "The change log says why, in detail". Check: `node tools/check-changelog.mjs shared --range origin/main..HEAD`.
 The log begins on 28 Dec 2026. The entries before that day's 13:00 were written afterwards from the workers' own notes and the commits; where a reason or a figure was not noted, it is not given. Older shared work: `git log -- src/lib src/pages src/explore.js src/engine.js tools`.
 
+## 2026-12-29 23:39: the shrine of Sayyid Ala al-Din Husayn's ready-made sheets made again (`src/cooked/checked.json`)
+- **Why:** the scene's 463e0a6e draws the sheet of the middle entrances' back wall and the jamb panels otherwise; until the mark is renewed every phone draws all its sheets itself
+- **Changed:** `src/cooked/checked.json`: the scene's mark, code 493b19645a6c → bc11219d4823, file rest-f64dd50b0a → rest-cbe1f87d88; the sheets are on the branch `cooked`.
+- **Tried and dropped:** nothing else tried.
+- **Touches:** this one scene on phones.
+- **Checked:** cooked from the published state of the scene; the branch cooked holds the files (94.3 and 17.4 MB), listed after the push; not opened on a real phone
+- **Left:** nothing until a drawn sheet of the scene changes again.
+
 ## 2026-12-29 22:55: the shrine of Sayyid Ala al-Din Husayn's ready-made sheets made again (`src/cooked/checked.json`)
 - **Why:** the scene's 5ae79616 and 5e564c76 draw the side iwans' sheets otherwise (upper bays, back walls, yellow field) and four new ones (net vaults east and west, muqarnas, shields); until the mark is renewed every phone draws all its sheets itself
 - **Changed:** `src/cooked/checked.json`: the scene's mark, code 3c79a5e2a117 → 493b19645a6c, file rest-b9517ac7dc → rest-f64dd50b0a; the sheets are on the branch `cooked`.
