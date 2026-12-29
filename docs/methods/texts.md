@@ -29,6 +29,11 @@ kinder than the list: 16 of 157 right at the first look, 57 of 163 later while t
 - Ink share like the original's: set the pen AND the small filling signs to match (`bake/share.py`; blind density 3.5 to 6.5 and 4.5 to 6 of 10; 0.31 to 0.32 on two sharp originals; a blurred photo gives too much, blur both alike).
 - The ground of a tile band is a dense web: map it from two photos of different days, `bake/ground.py grow` lays our own stems and leaves (14 m in 2 minutes; ground 4 to 5-6 of 10). With one photo
   the map is less sure: draw the stems you can see (`stem`, `leaf`) and say so.
+- **Sharp photo (letters over about 100 pixels high): follow the EDGE of the ink, no pen.** On such a photo the pen along the middle closed the eyes and rounded the points of a tile band. Lay flat, take the
+  photo's own blur back, map the ink, take its level line as the outline, close tile joints only along the stroke's own direction, calm the line but not its corners, then mend by hand from a list. One session's
+  figures (shrine in Shiraz, 29 Dec 2026, green band 59:22-24 and two smaller texts): about 15 minutes a text with its readers, about 40 before; the final drawings read right word by word by bare readers, eleven
+  places mended after a comparison with the photo. Its scripts, written for that one band, to copy and adapt: `src/scenes/alaeddin-hossein-shrine/letters/portal-hashr-ink.py`, `portal-hashr-edge.py`. Not yet
+  scored beside a pen drawing of the same text; below 100 pixels the edge is blur, stay with the pen.
 - Letters no photo shows: from letters already drawn in the same hand (`bake/take.py`), named in NOTES.md as our own arrangement.
 
 **4. Show the FIRST band beside the photo at the same size before making the others.** Ten bands and 36 names set in a font had the right words and were still refused by the owner: "wrong hand" (about two hours).

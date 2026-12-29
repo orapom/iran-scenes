@@ -68,6 +68,14 @@ The log begins on 28 Dec 2026. The entries before that day's 13:00 were written 
 - **Checked:** two phone views by day from the new sheets (opening, west wing). Not measured on a real phone.
 - **Left:** every later change of a drawn sheet of this scene asks for the same step again.
 
+## 2026-12-29 05:20: the book of methods: letters after the edge of the ink on sharp photos (`docs/methods/texts.md`)
+- **Why:** the shrine of Sayyid Ala al-Din Husayn found at the hall's west entrance (pass 29) that the book's one way, a pen along the middle of the ink, closes the eyes and rounds the points of letters where the photo is sharp, and that following the ink's edge keeps them and takes less time. Other scenes with sharp photos of texts would go on the slower way.
+- **Changed:** one point in section 3, with the steps, the session's figures, its two scripts and where the way ends (below about 100 pixels of letter height).
+- **Tried and dropped:** making the scripts a shared tool now: they are written for one band and one photo size; that waits for a second text in another scene.
+- **Touches:** text only.
+- **Checked:** the two scripts are on `main` and the shrine's change log says the same of the pen and the readers; the minutes are the session's own, not measured again.
+- **Left:** a blind comparison of both ways on the same text.
+
 ## 2026-12-29 04:30: ready-made sheets may lie in several files, and a mark whose file was never pushed is not published
 - **Why:** the large file of the shrine of Sayyid Ala al-Din Husayn stands at 97.8 MB and GitHub refuses files over 100 MB. On 29 Dec at 03:49 it refused one of 101.6 MB, but the mark in `src/cooked/checked.json` went live all the same: for about ten minutes phones found no fitting pack and drew every sheet themselves, the slow way (reported by the shrine's session). It had helped itself by keeping fewer plain levels, which costs fine lines; its next large sheet would have met the limit again.
 - **Changed:** `tools/cook.mjs` begins a new file (`rest-<hash>-2.bin`, ...) before one passes 90 MB, never inside a piece, and notes the places in the pack's table (`cuts`); `PART=<MB>` and `FEW=<points>` can be set from outside. `src/cooked/levels.js` asks the right file, and joins two answers where neighbouring levels lie on both sides of a cut. `tools/cook/push.sh` refuses a file over 100 MB by name and ends with code 4 when the push is refused. New `tools/cook/there.mjs`: `publish-part.sh` stops when `checked.json` newly names a file that is not on the branch `cooked`.
