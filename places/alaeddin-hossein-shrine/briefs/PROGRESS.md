@@ -874,3 +874,5 @@ METHOD: texts from sharp photos: the edge of the ink instead of a pen along its 
 METHOD: before blaming the lists of hidden things, print `__alaeddin.cull.off.length` at the spot: 0 means no cell holds there
 06:16 P29 muqarnas and door of the halls' middle entrances measured and built, judge 2.5/2 -> 4.5/6; publishing. FOUND: the long wall is about 1.6 m too tall (NOTES P29-104)
 METHOD: Flickr's /meta/ page gives each photo's focal length: with it two or three photos solve cameras and corners to a few pixels (.work/p29/va/ba4.py, lift.py); all of hel2022 has it
+06:20 P29 LIVE 8b512604: muqarnas and door of the middle entrances; sheets cooked and pushed (addb5d63)
+06:26 P29 handover written (HANDOVER.md, first section); SOON was seen at 06:18, nothing new begun; the pass is not closed. Next: the long walls' true height
