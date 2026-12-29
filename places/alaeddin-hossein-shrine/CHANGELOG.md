@@ -2,6 +2,27 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-29 22:49: pass 29, the inside of both side iwans: the net vault solved on a photo, muqarnas corners, shields, the west greeting, white lamps by night
+- **Why:** after the owner's phone picture ("somethings are low quality") the iwans' inside was laid beside five near photos of 2022 nobody had used for it: ours had a smooth vault with a few bent ribs, flat niches with vases in the corners, a small sun, a golden lamp. One bare judge gave it 3 for realism and 2.5 for accuracy. The orchestrator's night photo (os1183) shows cool white lamps where ours had a yellow chandelier. The vault was solved, not drawn by eye, because one of the photos has its lens on its page and the opening's size is known.
+- **Changed:**
+  - new `iwan-net.js`: the vault as a net of ribs by one rule, west 20 lines round a circle of 1.49 m, east 16 round 1.96 m; crossings, cells, the flower's rim, the fields over the window and the side walls all follow from it.
+  - new `iwan-net-sheet.js`: its glaze: flower of 20 petals in four rings, five kinds of cells, scrolls.
+  - new `iwan-niche.js`: the muqarnas in the corners, four tiers of hollow cells over tall panels.
+  - new `iwan-shield.js`: the shields on the side walls (their ovals' writing is unread and left plain) and the yellow field under them.
+  - `iwan-wall.js`: the back wall's heights as measured (greeting's panel 0.3 m lower, window from 4.97 m), ochre vines round the west window, the old rows of small vases gone.
+  - `letters/salam-west.*`: the west greeting, before an empty panel.
+  - `side-shields.js`, `letters/east-shields.*`: two of the east face's twelve shields, «يا حنان» and «يا خبير», after c2017-4; before all plain.
+  - `chandelier.js`: a chandelier of clear glass with fourteen cups; by night a white bulb under it and a white globe before it, before one great yellow lamp.
+  - `iwan-jamb.js`: the lowest words of the great band lay in one plane with the tile of its foot and flickered through it in steps; 4 mm before it now.
+  - `side-iwan.js`: in the west the second framed sheet (blank, its lines are not legible) and the stand with a tablet before the door (2777348).
+  - `iwan-vault.js`: only the plain hollow that stands while the inside loads. `context.js`: daylight thrown back from the court into the iwans.
+  - `unseen.js`: lists of hidden things made anew. About text: vaults, corners, west greeting.
+- **Tried and dropped:** three more east shields were traced; a blind reader read other words from the drawings, so they stay out (NOTES P29-125). 24 and 22 ribs: off by up to 30 pixels. The real depth of 4.2 m: the tomb's wall stands in the way (NOTES P29-116). The first muqarnas sheet ran up the height instead of along the surface, its cream corners smeared; the judge named it, it was drawn anew.
+- **Sources:** @N@ new rows: a row of its own for hel-52450721102, -52451514619, -52451513314, -52451515444, named before only in rows for several pictures and not used for the iwans till now
+- **Checked:** beside hel-52450721102 from its own spot, west and east, day and night, phone; no console errors. The solution of the vault: 45 cell middles at most 1.8 pixels off. Same picture with and without the lists, 10 chance eyes in each cell: at worst 18 pixels (portico). Beside the iwans on a calm machine (load 3 to 8), 2560 x 1600: 252 and 261 draws, 613k and 651k triangles, 7.7 and 7.8 ms by day, 8.2 and 7.9 by night (the orchestrator had measured 11.6 and 12.8, 9.8 and 9.6; another clock, so only roughly comparable); still over the 6 ms of the budget. `check-texts`: no fault in the new lines. Walking and jumps not run again: nothing one walks on changed but the stand
+- **Reviewed by:** one bare judge, not told which was new (`reviews/2026-12-29-pass29-side-iwans.md`): realism 3 -> 4.5, accuracy 2.5 -> 6; its five remarks were worked on after that and not judged again. One blind reader of the west greeting: every word right.
+- **Left:** the arches from the iwans into the porticos stand about 1.3 m too low (NOTES P29-113); the depth (P29-116); the ovals' writing; the step before the west door (P29-112).
+
 ## 2026-12-29 21:54: pass 29, the side iwans on a phone: never a hole, half the triangles, their bays' true pattern and quiet green
 - **Why:** the owner, 29 Dec 17:00, from their phone: "very slow and somethings are low quality", with a picture of a bay beside a side iwan. Four faults behind it. (1) On a slowed phone both side iwans had no inside for about 20 s, the sky seen through the wall: `arrive.js` asked for them only when one stood in the portico, not in the court outside, from where one looks straight into them. (2) Beside the iwans 326 to 348 draws and 0.80 to 0.93 million triangles were sent. (3) The green lamps of the upper bays burnt at full strength at 17:00 under a blue sky, round a glaring white disc. (4) The bays' pattern was coarse, long loose lines, though two near photos of 2022 show it plainly.
 - **Changed:**

@@ -1,4 +1,4 @@
-# FIRST OF ALL, before the walls' height: what the owner saw on their phone (orchestrator, 29 Dec 2026, 17:20)
+# DONE 29 Dec, 22:40 (see the next section): what the owner saw on their phone (orchestrator, 29 Dec 2026, 17:20)
 The owner's words, 29 Dec 17:00: "very slow and somethings are low quality". Their picture: ~/p/iran-scenes-work/phone-real-2/owner-29dec-shrine.webp, the bay beside a side iwan, looking up; plain shields, so the east face.
 Side by side with the real place at dusk: ../shots/west-iwan-dusk-photo-left-ours-right-29dec.jpg (os1183, the shrine's own site, 5187 px).
 0. Take origin/main first (1e1034d5: the band before the eye gets its sharp letters first; the blurred band was shared).
@@ -8,6 +8,20 @@ Side by side with the real place at dusk: ../shots/west-iwan-dusk-photo-left-our
 4. **Night light of the iwan itself** on the same photo: bright cool white from two lamps low inside, the band's letters white on navy, the tile blue. Ours is dim with a yellow chandelier. One photo of one year: look at others (P25-21) before choosing, and write down which.
 5. **Shields of the east face**: plain because not read (P29-30). Try again in three new ways (c2017-4 at 8320 px, the hel2022 set with the ink-edge method, new pictures) before leaving them plain; if they stay so, at least the rim and the glaze as in the photo.
 Then the walls' height and the rest, as below.
+
+# In pass 29, handover of 29 Dec 2026, 22:40 (the builder; the pass goes on, it is not closed)
+**Live since 21:00:** @L@
+**The owner's phone picture (orchestrator's section of 17:20): done.** 1 no hole: `arrive.js` (`see` for the ground beside the side faces), a plain hollow in `sides.js`; 2 speed: `frame-cull.js` asks the box of each mesh, whole scene; 3 green bays: only after sunset, even, pattern anew; 4 night light: white, after os1183 and 1733 (os2213 of 2026 is greenish: NOTES P29-122); 5 east shields: two of twelve pass the gate, ten stay plain (P29-125).
+**Not checked there:** every other opening one can look into with `?hold=<part>` (great iwan, halls' doors, gate, seminary, galleries); the owner's phone itself; frame time on a calm machine beside the iwans (last figures 9.7 and 12.2 ms by day under load 20 to 35, budget 6).
+**First next, left over from the iwans** (NOTES P29-112, 113, 116):
+1. The arches from the iwans into the porticos stand 1.3 m too low (tip 4.12, on the solved photo about 5.4): `sd` in side-iwan.js, but look at the porticos' vaults behind first (their middle is only 4.8 m high by our own measure: one of the two is wrong).
+2. West door: the step 0.2 m high with a ramp (2777348, 5472 px); the second frame's lines.
+3. The iwans are 1 m too shallow: the tomb's wall. Measure the tomb's plan again with the same method before anything is moved.
+4. Muqarnas: the tiers read a little like a shell from straight below; upright stems and lips could stand out more.
+**Then the long walls' height** as in the section below (NOTES P29-104, 105, 107). Think of this first: os1183, 1733 and os2213 show the halls' south wing and the shrine's side face under ONE eave, at the same height; so either the long wall is lower than that corner, or the entrance's scale (opening 2.72 m) is too small. Find a photo with the corner and the long wall together before moving 12.55 and 13.6.
+**Tools, `.work/p29/nr/`:** `b.sh` build into mix2 (served on 8236), `v.sh name "query"` pictures, `near.mjs` draws, triangles, milliseconds and what each part costs, `boxsame.mjs` same picture with and without the boxes, `sheet.mjs <file> <export> [px] [args]` one drawn sheet alone in 3 seconds, `late.mjs` slow phone; `.work/p29/iv/`: `cam.py`, `net.py` (one photo, known opening, known lens: camera; then a vault's rule by trying 20, 22, 24 ribs). The Python with shapely is `~/.pyenv/versions/3.12.13/bin/python3`.
+**Traps:** the server on 8237 was started with mix2's own serve.mjs and shows mix2, not `old`: any "old against new" through it compared the same thing twice. 8238 serves `old` truly. `&cam=` makes every part at once, so `?hold=` does nothing there.
+**Left running:** servers on 8236, 8237 (stopping them was refused earlier) and 8238.
 
 ---
 # In pass 29, handover of 29 Dec 2026, 06:26 (the builder; the pass goes on, it is not closed)

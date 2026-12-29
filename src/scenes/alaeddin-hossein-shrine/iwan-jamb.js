@@ -58,7 +58,7 @@ export function words(ctx, o, n = 10) {
   const G = new Group(), L = arch(o, n), [f0, f1] = JAMB.field, h = f1 - f0, S = [0], Y = SIDE.tile0 + CROSS + LOBE.y - LOBE.d; G.name = 'iwan-band'; for (let i = 1; i < L.length; i++) S.push(S[i - 1] + Math.hypot(L[i][0] - L[i - 1][0], L[i][1] - L[i - 1][1])); const mid = S[S.length - 1] / 2, w = 2 * (mid - (Y - (o.y0 ?? 0))) * TEXT.ends / TEXT.tip, a = -w / 2;
   for (let i = 1; i < L.length; i++) { const s0 = Math.max(S[i - 1] - mid, a), s1 = Math.min(S[i] - mid, a + w); if (s1 - s0 < 0.01) continue; const l = S[i] - S[i - 1], d = [(L[i][0] - L[i - 1][0]) / l, (L[i][1] - L[i - 1][1]) / l], q = (s0 + s1) / 2 + mid - S[i - 1], N = new Vector3(d[1], -d[0], 0);
     const m = inscription(ctx, { from: () => import('./letters/buruj2.js'), far: FAR, id: 'buruj', look: 'tile', part: [(s0 - a) / w, (s1 - a) / w], width: s1 - s0, height: h, ink: '#eceae4', under: { red: '#a8322c' }, ground: '#1c1c3c', edge: ['#141430', 0.0012], frame: [], near: 26, calm: 0.16, rough: 0.34, env: 0.6, lit: { from: 'below', color: '#ffe6bc', strength: 0.75 } });
-    m.applyMatrix4(new Matrix4().makeBasis(new Vector3(d[0], d[1], 0), new Vector3(0, 0, 1), N).setPosition(L[i - 1][0] + d[0] * q + N.x * 0.006, L[i - 1][1] + d[1] * q + N.y * 0.006, -(f0 + f1) / 2)); G.add(m); }
+    m.applyMatrix4(new Matrix4().makeBasis(new Vector3(d[0], d[1], 0), new Vector3(0, 0, 1), N).setPosition(L[i - 1][0] + d[0] * q + N.x * 0.0098, L[i - 1][1] + d[1] * q + N.y * 0.0098, -(f0 + f1) / 2)); G.add(m); }
   return G;
 }
 export function build(ctx) { return new Mesh(jamb({ x: 0, w: SIDE.iwan.hw * 2, y0: 0.02, spring: SIDE.iwan.spring, apex: SIDE.iwan.apex }, JAMB.deep).g, shared(ctx).M.jamb); }
