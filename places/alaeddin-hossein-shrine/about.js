@@ -635,10 +635,41 @@ export const about = {
       },
     },
     {
-      id: 'square-things', areas: ['street-front', 'portal-w', 'portal-e', 'fountain', 'great-bed', 'kiosk-6'], name: { fa: 'سردرهای سنگی و چیزهای میدان', en: 'The stone portals and the things of the square' },
+      id: 'tea-house', areas: ['tea-house'], name: { fa: 'چای‌خانهٔ حضرت رضا (ع)', en: 'The tea house' },
       stands: {
-        fa: 'در لبهٔ جنوبی میدان دو سردر سنگی است، هر یک تیری پهن بر دو ستون با شیارهای مارپیچ، و میان آن‌ها طاقی کوتاه با دو دست گشودهٔ آبی و کاسه‌ای زیر آن‌ها [@bl10; @bl01; @v-209IE-102] [=photo]. نردهٔ سفید پشت آن‌هاست [@bl10; @bl01] [=photo]. نخل‌های گلدانی، کیوسکی شش‌گوش و باغچه‌ای بزرگ نیز در میدان ساخته شده‌اند [@bl07; @bl08; @v-jKi5c-285; @sat] [=photo].',
-        en: 'At the southern edge of the square stand two stone portals, each a broad beam on two columns with spiral flutes, and between them a low arch with two open blue hands and a bowl under them [@bl10; @bl01; @v-209IE-102] [=photo]. A white railing runs behind them [@bl10; @bl01] [=photo]. Palms in tubs, a six-sided kiosk and a large bed are built on the square as well [@bl07; @bl08; @v-jKi5c-285; @sat] [=photo].',
+        fa: 'در میدان، سمت راست راه ورود، خیمه‌ای شش‌گوش است که خادمان آستان در آن به زائران چای می‌دهند [@os2214; @eitaa-2708-1] [=photo]. اینکه چای‌خانه همین خیمهٔ شش‌گوش میدان است گفتهٔ کسی است که اینجا را می‌شناسد [@n-tea] [=doc]. کانال آستان در آبان ۱۴۰۴ نوشت که «فعلاً در شب‌های زیارتی» باز است [@eitaa-2708-1] [=doc].',
+        en: 'On the square, right of the way in, stands a six-sided tent where servants of the shrine give tea to pilgrims [@os2214; @eitaa-2708-1] [=photo]. That the tea house is this six-sided tent of the square was told by one who knows the place [@n-tea] [=doc]. The channel of the shrine wrote in November 2025 that it was open "for now on pilgrimage nights" [@eitaa-2708-1] [=doc].',
+      },
+      built: {
+        fa: 'جا و شش ضلع خیمه از عکس ماهواره‌ای است [@sat2; @v-jKi5c-285; @n-tea, ردیف T1] [=photo]. اسکلت خرپایی، سقف پارچه‌ای تک‌نوک، پیش‌پردهٔ چاپی با شرابه، دیوارهای پلاستیکی شفاف، پیشخوان، سماورهای بزرگ، سینی‌ها و استکان‌ها از شش عکس شب ساخته شده‌اند [@os2214; @eitaa-2899-1; @eitaa-2899-2; @eitaa-2899-3; @eitaa-2899-4; @eitaa-2708-1; @n-tea, ردیف T4 تا T8] [=photo].',
+        en: 'The place and the six sides of the tent come from the satellite picture [@sat2; @v-jKi5c-285; @n-tea, row T1] [=photo]. The lattice frame, the cloth roof with one peak, the printed valance with its fringe, the clear plastic walls, the counter, the great urns, the trays and glasses are built after six photos taken by night [@os2214; @eitaa-2899-1; @eitaa-2899-2; @eitaa-2899-3; @eitaa-2899-4; @eitaa-2708-1; @n-tea, rows T4 to T8] [=photo].',
+      },
+      measures: [
+        { what: { fa: 'درازای هر ضلع', en: 'Length of a side' }, value: { fa: '۲٫۷۵ متر', en: '2.75 m' }, sure: { fa: 'تا حدود ۵ درصد؛ عکس روبه‌رو ۲٫۷ متر می‌دهد', en: 'to about 5 per cent; the photo of the front gives 2.7 m' }, grade: 'photo', cite: '[@sat2; @os2214; @n-tea, row T1, T2]' },
+        { what: { fa: 'بلندی لبه و نوک سقف', en: 'Height of the eave and of the peak' }, value: { fa: 'حدود ۲٫۶ و ۴٫۳ متر', en: 'about 2.6 and 4.3 m' }, sure: { fa: 'از روی قد آدم‌ها؛ نوک نامطمئن', en: 'by the height of the men; the peak is unsure' }, grade: 'photo', cite: '[@os2214; @n-tea, row T3]' },
+      ],
+      writing: {
+        fa: '**بر پیش‌پردهٔ جلو** «چایخانهٔ حضرت رضا» به نستعلیق سفید بر زمینهٔ تیره آمده و کنار آن به خطی بسیار ریز «علیه السلام»؛ سه واژهٔ بزرگ خط به خط از روی عکس کشیده شده‌اند [@os2214; @n-tea, ردیف T6] [=photo]. نوشتهٔ ریز درون ستاره‌ها خوانا نیست [@os2214; @eitaa-2899-4; @n-tea, ردیف T7] [=photo].',
+        en: '**On the front of the valance** stands "Tea house of Hazrat Reza" in white nastaliq on a dark ground, and beside it in a very small hand "peace be upon him"; the great words are drawn stroke by stroke after the photo [@os2214; @n-tea, row T6] [=photo]. The small writing inside the stars is not legible [@os2214; @eitaa-2899-4; @n-tea, row T7] [=photo].',
+      },
+      inferred: {
+        fa: 'هیچ عکسی چای‌خانه را از نزدیک در روز نشان نمی‌دهد؛ اینکه روزها با پردهٔ شفاف بسته و آرام است نتیجه‌گیری ماست [@n-tea, ردیف T10] [=inferred]. اینکه پیشخوان رو به راه ورود است از درختان و نردهٔ پشت خیمه در عکس‌ها برمی‌آید [@eitaa-2899-1; @n-tea, ردیف T11] [=inferred].',
+        en: 'No photo shows the tea house from near by day; that it then stands quiet behind a clear curtain is our conclusion [@n-tea, row T10] [=inferred]. That the counter looks to the way in follows from the trees and the railing behind the tent on the photos [@eitaa-2899-1; @n-tea, row T11] [=inferred].',
+      },
+      guess: {
+        fa: 'جای هر سماور، میز و صندلی و شمار ستاره‌های ضلع‌های دیگر از ماست.',
+        en: 'The place of each urn, table and chair, and the number of stars on the other sides, are ours.',
+      },
+      missing: {
+        fa: 'خادمان در عکس‌ها جلیقهٔ بژ بی‌آستین دارند و در صحنه کت بژ [@os2214; @eitaa-2708-1] [=photo]. بنرهای مهمان، نشان شرکت‌ها، دو پرچم عزا و کاغذهای «برادران» و «خواهران» آن شب‌ها نشان داده نمی‌شوند [@os2214; @eitaa-2899-1] [=photo].',
+        en: 'On the photos the servants wear sleeveless beige waistcoats, in the scene beige jackets [@os2214; @eitaa-2708-1] [=photo]. The banners of guests, the marks of firms, the two mourning pennants and the paper signs "brothers" and "sisters" of those evenings are not shown [@os2214; @eitaa-2899-1] [=photo].',
+      },
+    },
+    {
+      id: 'square-things', areas: ['street-front', 'portal-w', 'portal-e', 'fountain', 'great-bed'], name: { fa: 'سردرهای سنگی و چیزهای میدان', en: 'The stone portals and the things of the square' },
+      stands: {
+        fa: 'در لبهٔ جنوبی میدان دو سردر سنگی است، هر یک تیری پهن بر دو ستون با شیارهای مارپیچ، و میان آن‌ها طاقی کوتاه با دو دست گشودهٔ آبی و کاسه‌ای زیر آن‌ها [@bl10; @bl01; @v-209IE-102] [=photo]. نردهٔ سفید پشت آن‌هاست [@bl10; @bl01] [=photo]. نخل‌های گلدانی و باغچه‌ای بزرگ نیز در میدان ساخته شده‌اند [@bl07; @bl08; @sat] [=photo].',
+        en: 'At the southern edge of the square stand two stone portals, each a broad beam on two columns with spiral flutes, and between them a low arch with two open blue hands and a bowl under them [@bl10; @bl01; @v-209IE-102] [=photo]. A white railing runs behind them [@bl10; @bl01] [=photo]. Palms in tubs and a large bed are built on the square as well [@bl07; @bl08; @sat] [=photo].',
       },
       built: {
         fa: 'شکل سردرها از یک عکس روز و یک عکس شب است [@bl10; @bl01; @n-square, ردیف 62، 64] [=photo] و جایشان از عکس ماهواره‌ای [@sat; @n-square, ردیف 61] [=photo].',
@@ -867,6 +898,7 @@ export const about = {
     'n-front': { kind: 'own', notes: 'NOTES.md#front', title: { fa: 'یادداشت‌های اندازه‌گیری: نما', en: 'Measuring notes: the front' } },
     'n-porch11': { kind: 'own', notes: 'NOTES.md#the-porch-and-the-porticos-pass-11', title: { fa: 'یادداشت‌های اندازه‌گیری: رواق جلو و رواق‌ها', en: 'Measuring notes: porch and porticos' } },
     'n-gal': { kind: 'own', notes: 'NOTES.md#upper-galleries-pass-23', title: { fa: 'یادداشت‌های اندازه‌گیری: غرفه‌های بالا', en: 'Measuring notes: upper galleries' } },
+    'n-tea': { kind: 'own', notes: 'NOTES.md#the-tea-house-pass-31-30-dec-2026', title: { fa: 'یادداشت‌های اندازه‌گیری: چای‌خانه', en: 'Measuring notes: the tea house' } },
     'r-31in': { kind: 'own', notes: 'reviews/2026-12-30-pass31-inside.md', title: { fa: 'داوری شبستان، تالارهای ستون‌دار و رواق‌ها، ۳۰ دسامبر ۲۰۲۶', en: 'Review of the great hall, the halls of piers and the porticos, 30 Dec 2026' } },
     'r-29m': { kind: 'own', notes: 'reviews/2026-12-30-pass29-mosque-inside.md', title: { fa: 'داوری درون مسجد، ۳۰ دسامبر ۲۰۲۶', en: 'Review of the mosque inside, 30 Dec 2026' } },
     'r-28': { kind: 'own', notes: 'reviews/2026-12-26-scores-after-pass28.md', title: { fa: 'سنجش مستقل همهٔ بخش‌ها کنار عکس‌ها، ۵ دی ۱۴۰۵', en: 'Independent comparison of all parts with photos, 26 December 2026' } },

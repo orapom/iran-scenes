@@ -1,13 +1,13 @@
 // Small things of the front court and the square, each where a picture shows it: two glazed offering boxes beside the east minaret, steel ladder
 // rails, boards on stands, a wheelchair by the porch (bl18, mhr-39), the pale stone face of the court wall (mhr-37, v-f808m1q-184), the manhole
-// covers; on the square the six-sided kiosk, the great bed in its stepped stone edge, the round step, white parasols (satellite; v-jKi5c-285).
+// covers; on the square the great bed in its stepped stone edge, the round step, white parasols (satellite; v-jKi5c-285).
 import { BoxGeometry, ConeGeometry, CylinderGeometry, Group, TorusGeometry } from 'three';
 import { shared } from './context.js';
 import { Bag, box } from './kit.js';
 import { field, wall } from './yard-kit.js';
 
 export const meta = {
-  id: 'alaeddin-hossein-shrine/court-things', name: { fa: 'اسباب صحن و میدان: صندوق نذر، تابلوها، کیوسک، باغچه', en: 'Things of the court and square: offering boxes, boards, kiosk, bed' },
+  id: 'alaeddin-hossein-shrine/court-things', name: { fa: 'اسباب صحن و میدان: صندوق نذر، تابلوها، باغچه', en: 'Things of the court and square: offering boxes, boards, bed' },
   kind: 'prop', place: 'alaeddin-hossein-shrine', made: 'code',
   size: { w: 50, d: 70, h: 4 },
   sources: ['reference photos bl18, mhr-37, mhr-39, v-f808m1q-184, v-jKi5c-285 (SOURCES.md)', 'src/scenes/alaeddin-hossein-shrine/precinct-plan.js'],
@@ -29,8 +29,6 @@ export function build(ctx) {
   // the court's side of the wall by the mosque: coursed pale stone to 1.2 m under the pierced panels
   { B.add(M.gateStone, box(2.6, 10.5, 0, 1.16, 34.3, 34.4)); B.add(M.render, box(2.6, 10.5, 1.16, 1.24, 34.24, 34.42)); }
   for (const [x, z] of [[-6, 19.5], [8.4, 26], [-19, 21]]) { F.add(M.iron, box(x - 0.42, x + 0.42, 0.001, 0.008, z - 0.42, z + 0.42)); for (let i = 0; i < 6; i++) F.add(M.dark, box(x - 0.34, x + 0.34, 0.008, 0.011, z - 0.34 + i * 0.13, z - 0.3 + i * 0.13)); }
-  // the square's six-sided kiosk with its white tent roof, open to the south, a counter all round
-  { const x = 18.4, z = 50.4, r = 2.15, h = 2.5, P = (i) => [x + Math.cos(i * Math.PI / 3 + 0.5) * r, z + Math.sin(i * Math.PI / 3 + 0.5) * r]; for (let i = 0; i < 6; i++) { const a = P(i), b = P(i + 1); B.add(M.iron, new CylinderGeometry(0.05, 0.05, h, 8).translate(a[0], h / 2, a[1])); if (i !== 1) { wall(B, M.cabin, [a, b], 0, 1.0, 0.06, M.oak); if (i > 2) wall(B, M.sail, [a, b], 1.05, h, 0.03); } } B.add(M.sail, new ConeGeometry(r + 0.35, 1.0, 6, 1, true).rotateY(-0.5 + Math.PI / 6 + Math.PI / 3).translate(x, h + 0.5, z)); B.add(M.iron, new CylinderGeometry(0.03, 0.03, 0.4, 6).translate(x, h + 1.1, z)); F.add(M.render, new CylinderGeometry(r + 0.2, r + 0.3, 0.08, 6).rotateY(-0.5 + Math.PI / 6).translate(x, 0.02, z)); }
   // the great bed east of the axis: a stone edge that goes round in steps, dry soil under its trees
   wall(B, M.render, [...GREAT_BED, GREAT_BED[0]], 0, 0.42, 0.34, M.strip); F.add(M.sand, field(GREAT_BED, 0.3));
   // the round step round the west lamp mast, two white parasols beside the portals

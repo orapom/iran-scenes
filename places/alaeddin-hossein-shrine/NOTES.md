@@ -1179,6 +1179,24 @@ Three causes: one box round a wall that is merged over the whole building; cells
 | P31-16 | Mosque inside, light and tone | by the lamps' light the far wall is half as bright as the brick over the near arches, the columns some 0.8 of it and brown (102, 86, 69 beside brick 125, 127, 117); the kites' lines darker than the plaster; bulbs small | B, one picture | ms2 |
 | P31-17 | Observatory's drum and wall | drum: straw, rose, brown bricks and one in ten violet or dark, joints sunk; wall: each course leans out over the one below and throws a line of shade; boards under the roof's edge pale | B | ap-observatory at 1920 px |
 
+## The tea house (pass 31, 30 Dec 2026)
+«چای‌خانهٔ حضرت رضا (ع)», a tent of the shrine on the square, right of the way in. That the six-sided kiosk of the scene is this tent is told by one who knows the place (30 Dec 2026).
+| # | What | Measured | Grade | From |
+|---|---|---|---|---|
+| T1 | Place and outline | a regular hexagon, white, 5.3 to 6.1 m from corner to corner (mean 5.65), middle at (18.55, 50.9), first corner 17 degrees off the east (until now r 2.2 m at (18.4, 50.4), 29 degrees). Corners read off at 0.13 m a point; the peak's own shadow lies on it. Not there on the two other satellite pictures: on one a white rectangle stands some 5 m west | B | the zoom-20 satellite picture marked 2026; v-jKi5c-285 shows the same white six-sided roof with one peak |
+| T2 | Side | 2.75 m; the front of os2214 gives 2.7 m with a man's head as measure (23 cm = 135 of 2000 points) | B | os2214, T1 |
+| T3 | Heights | counter 1.0 m, hem of the valance 2.1, eave 2.6, peak some 4.3 m | C, peak D | os2214, by the men; the picture is tilted upward |
+| T4 | Frame | lattice girders of thin steel pipe: ring under the eave, ribs to the peak, posts at the corners, a girder all round as counter | A | os2214, eitaa-2899-1, -2, -4 |
+| T5 | Valance | 0.5 m high, white cloth printed black: a dark stepped field with the name on the front, right of the middle, two eight-pointed stars left of it; stars on the other sides; double line of beads, bows of beads, lozenges; pale fringe 0.11 m | A, sizes C; how many stars on the other sides D | os2214, eitaa-2899-3, -4 |
+| T6 | Text of the front | «چایخانهٔ حضرت رضا» in white nastaliq, by its right order from right to left; the short upright over the chim's bowl and the one over رضا stand as on the cloth; under رضا tiny «علیه السلام» | A; the tiny line B (its shape 60 points high, the letters' edges ours) | os2214 laid flat, 5 points a thousandth |
+| T7 | Text of the stars | not legible | - | os2214, eitaa-2899-4 |
+| T8 | Things | four urns (the greatest about 0.47 m broad, its lid at 1.55 m), tables, basins, pale trays with five or six glasses, chairs, taps and trough, red cloth behind | A kinds, C places | the same six pictures |
+| T9 | When | «for now on pilgrimage nights» (post 2708), Sunday pilgrimage nights in the court before the shrine (post 5228), Ramadan evenings | documented | the shrine's channel |
+| T10 | By day | no near picture; that the frame, cloth, tables and urns stay and the front is hung with plastic is inferred from the satellite picture and the film, where the tent stands by day | inferred | T1 |
+| T11 | Which side is open | not settled. The pictures of the inside show a railing and trees close behind the back corner; trees stand north-east and east of the place, so the counter is taken to look west to the way in | inferred | eitaa-2899-1, satellite |
+
+Left out on purpose: the police office's banner, the firm's banner and label, the two mourning pennants and the paper signs «برادران», «خواهران» of that evening.
+
 ## Shaders on a phone, pass 31
 The owner's phone makes one shader after another, about 0.13 s each (30 Dec 2026, 20:16: 31.2 s for some 245, one stop of 7.9 s for 149). All of ours, with their users, kind, length and time: `programs.csv` (read out of the running scene on an emulated phone; the length of the text stands for the price, which nobody could measure one by one).
 | | before | after |

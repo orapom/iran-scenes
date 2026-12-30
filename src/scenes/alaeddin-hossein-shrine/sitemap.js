@@ -1,6 +1,7 @@
 // The site map of the shrine of Sayyid Ala al-Din Husayn (src/lib/sitemap/README.md), north up, in the scene's metres;
 // set on the earth by the shrine's outline in OpenStreetMap (NOTES.md "Site map"). Rooms of which only the envelope is known say so
 // in their names («تنها پوسته» / "envelope only"); what is not built is on the map with `built: false`. Update the flags every pass, in the same commit.
+import { TEA } from './tea-house-plan.js';
 import { ANNEX } from './west-annex.js';
 import { COOLERS, SIZE } from './water-coolers.js';
 import { ALLEY, NAVE, PIERS, ROOMS, SOUTH, TOMB, ZARIH } from './inner-plan.js';
@@ -32,7 +33,7 @@ export const sitemap = {
     a('street-front', 'پیاده‌رو و سنگ‌فرش خیابان', 'The street side: pavement and setts', 'court', 'g', true, [[-27.8, 77.9], [44, 77.9], [44, 97], [-14, 97], [-24, 83]], { part: P + 'court', nolabel: true, goto: go(-12, 90, 0, 0.15) }),
     ...GATE.frames.map(([x0, x1], i) => a(i ? 'portal-e' : 'portal-w', i ? 'سردر سنگی شرقی' : 'سردر سنگی غربی', i ? 'The east stone portal' : 'The west stone portal', 'gate', 'g', true, box(x0, x1, GATE.z - 0.45, GATE.z + 0.45), { h: 6.9, part: P + 'gate', nolabel: true, goto: go((x0 + x1) / 2, 87, 0, 0.3) })),
     a('great-bed', 'باغچهٔ بزرگ میدان', 'The great bed of the square', 'garden', 'g', true, GREAT_BED, { part: P + 'court-things', nolabel: true, goto: go(4.4, 62, -1.5, 0.05) }),
-    a('kiosk-6', 'کیوسک شش‌گوش', 'The six-sided kiosk', 'building', 'g', true, round(18.4, 50.4, 2.2, 6), { h: 3, part: P + 'court-things', nolabel: true, goto: go(17, 54.4, -0.3, 0.05) }),
+    a('tea-house', 'چای‌خانهٔ حضرت رضا (ع)', 'The tea house', 'building', 'g', true, Array.from({ length: 6 }, (_, i) => [TEA.x + Math.cos(TEA.a0 + i * Math.PI / 3) * TEA.r, TEA.z + Math.sin(TEA.a0 + i * Math.PI / 3) * TEA.r]), { h: 3.4, part: P + 'tea-house', goto: go(12.9, 52.2, E + 0.22, 0.08) }),
     a('fountain', 'سقاخانهٔ دو دست', 'The drinking fountain with two hands', 'water', 'g', true, box(-11.8, -8.2, GATE.z - 0.4, GATE.z + 0.4), { h: 3.1, part: P + 'gate', nolabel: true, goto: go(-10, 83.4, 0, 0) }),
     a('shrine', 'بنای حرم', 'The shrine', 'building', 'g', true, box(-s, s, H.z0, F.z), { h: 12.1, part: P + 'front', nolabel: true, goto: go(0, 27, 0, 0.25), solids: [{ kind: 'dome', at: [0, 0], r: 6.1, h: 19 }, { kind: 'minaret', at: [-MINARET.x, MINARET.z], r: 1.3, h: 30 }, { kind: 'minaret', at: [MINARET.x, MINARET.z], r: 1.3, h: 30 }] }),
     a('iwan', 'ایوان بزرگ', 'The great iwan', 'iwan', 'g', true, box(-F.iwan.hw, F.iwan.hw, F.iwan.back, F.z), { part: P + 'front', goto: go(0, 16, 0, 0.2) }),

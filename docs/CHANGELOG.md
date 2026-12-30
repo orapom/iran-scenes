@@ -4,6 +4,14 @@ Everything that is not one scene's own: libraries (`src/lib/`), engine, explore 
 Form: `places/_template/CHANGELOG.md`, with a line **Touches** (which scenes or pages). Rule: CLAUDE.md, "The change log says why, in detail". Check: `node tools/check-changelog.mjs shared --range origin/main..HEAD`.
 The log begins on 28 Dec 2026. The entries before that day's 13:00 were written afterwards from the workers' own notes and the commits; where a reason or a figure was not noted, it is not given. Older shared work: `git log -- src/lib src/pages src/explore.js src/engine.js tools`.
 
+## 2026-12-30 22:27: a wall's drawn mirror work can be reckoned beside the page (`src/lib/shrine/mirror-bake.js`)
+- **Why:** the shrine of Sayyid Ala al-Din Husayn drew its mirror panel (1024 points on phones) on the page's thread, 0.4 to 1.6 s of arithmetic, while the owner's phone needs 38.7 s of script to open it (30 Dec, 20:16).
+- **Changed:** `mirror-draw.js` split: its arithmetic, without three.js, is `mirror-bake.js` (`baking(pattern, px)`); `mirror-draw.js` hands on all its old names and has two new ones, `given()` (numbers made elsewhere are kept as the sheet) and `made()`; `mirror-drawn.js` leaves out the coarse first sheet when the fine one is there. README of the library, dated line.
+- **Tried and dropped:** nothing else tried.
+- **Touches:** only this shrine uses the drawn mirror work; `/parts/` shows it through the old names.
+- **Checked:** sheets of 384, 1024 and 2048 points: checksums of both pictures the same, old code against new and against the worker's; the tomb seen before and after.
+- **Left:** nothing.
+
 ## 2026-12-30 23:00: sixteen more scenes make their first minute behind the loading page, and a table of all 44 (`src/view.js`, `tools/guard/`, `docs/PERFORMANCE.md`)
 - **Why:** the owner, 30 Dec, of a shrine: "really laggy and slow from start to end", and on 27 Dec: a longer loading is fine if the scene is smooth afterwards. Nobody knew how the first minute stood in the other scenes. Measured now (loading, then thirty seconds on foot, phone emulated four times slower): 20 of 44 are smooth, 24 stop for longer than 250 ms or work on for more than 2 s, mostly because the walking floor is read as one steps in and shaders are made as things are first seen.
 - **Changed:** `src/view.js`, table `FIRST`: floor, parts and shaders made behind the bar, at most 10 s, on phones in Golestan, Nasir al-Mulk, Masjid al-Haram, Falak-ol-Aflak, Sabalan, the Prophet's Mosque, the tomb of Ferdowsi, Hormuz, Damavand, Lut, Kazerun, the shrines of Imam Reza and Imam Ali, Bayn al-Haramayn, Akbarieh and Baqi; the first six on computers too. `site/load-times.json`: their rows measured anew.

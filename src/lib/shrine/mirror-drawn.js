@@ -7,7 +7,7 @@
 //   the drawing is coarse at first and fine after a second or so (P.ready, a promise); now: true draws it at once
 //   options: px (2048; 1024 for phones), room (a mirrorRoom, or its options), loose (1): how far out of true, joint: [r, g, b], gain (1.4), flash (3.5): the small lights, seed
 import { Mesh, PlaneGeometry, ShaderMaterial, UniformsLib, UniformsUtils, Vector2, Vector3 } from 'three';
-import { D_MM, LEAN, drawSheet, drawSheetLater } from './mirror-draw.js';
+import { D_MM, LEAN, drawSheet, drawSheetLater, made } from './mirror-draw.js';
 import { later } from '../ready.js';
 import { mirrorRoom, rmHead } from './mirror-room.js';
 
@@ -82,7 +82,7 @@ void main() {
   #include <fog_fragment>
 }`;
 export function drawnMirror(ctx, S, o = {}) {
-  const P = o.pattern, px = o.px ?? 2048, first = o.now ? px : Math.min(px, 384), T = drawSheet(P, { px: first }), room = o.room?.U ? o.room : mirrorRoom(ctx, o.room), w = P.hw / 500, h = P.hh / 500;
+  const P = o.pattern, px = o.px ?? 2048, first = o.now || made(P, px) ? px : Math.min(px, 384), T = drawSheet(P, { px: first }), room = o.room?.U ? o.room : mirrorRoom(ctx, o.room), w = P.hw / 500, h = P.hh / 500;
   const cols = Array.from({ length: 16 }, (_, i) => new Vector3(...(T.colours[i] ?? [0, 0, 0])));
   const m = new ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, fog: true, defines: { LAMPS: Math.max(1, room.lamps.length) }, uniforms: { ...UniformsUtils.clone(UniformsLib.fog), ...room.U, uSheet: { value: T.map }, uMean: { value: T.mean }, uHalf: { value: new Vector2(P.hw, P.hh) }, uS: { value: T.s }, uLoose: { value: (o.loose ?? 1) * 0.6 }, uGain: { value: o.gain ?? 1.4 }, uSeed: { value: o.seed ?? 0 }, uCols: { value: cols }, uJoint: { value: new Vector3(...(o.joint ?? [0.8, 0.75, 0.64])) }, uFlash: { value: o.flash ?? 3.5 }, uBar: { value: T.names.indexOf('bar') } } });
   // the fine sheet follows a moment later, drawn in slices

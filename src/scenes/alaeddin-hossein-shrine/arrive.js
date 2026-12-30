@@ -7,7 +7,7 @@ import { BufferGeometry, Float32BufferAttribute, Mesh, MeshBasicMaterial } from 
 // at: boxes on the ground (x0, x1, z0, z1; PLAN.md, measured on the built parts); parts: what makes it true; see: what one looks at from
 // inside it, waited for on a jump as well (a chamber without its dome would show the sky). Ground no box holds is true from the start.
 export const ZONES = [
-  { at: [[-34, 27, -9.5, 78.5]], parts: ['court-things'] },
+  { at: [[-34, 27, -9.5, 78.5]], parts: ['court-things', 'tea-house'] },
   { at: [[-34, 27, -9.5, 46]], parts: [], soon: ['tomb', 'rooms', 'seminary', 'gate'] },   // before the front: its doors, the mosque's, the seminary's wall and the street gate stand before the eye (soon: only their turn, nobody waits for them)
   { at: [[13.9, 40, -20, 24], [-40, -13.9, -20, 24]], parts: [], see: ['side-iwans', 'porticos'] },   // the ground beside the side faces: one looks straight into their iwans (the owner's phone, 29 Dec 2026: 20 s of sky through them)
   { at: [[-28.5, 40.5, 77.5, 83.6]], parts: ['gate'] },

@@ -44,6 +44,7 @@ import * as arcade from './arcade.js';
 import * as lanes from './lanes.js';
 import * as shops from './shops.js';
 import * as courtThings from './court-things.js';
+import * as teaHouse from './tea-house.js';
 
 const PLAN = 'src/scenes/alaeddin-hossein-shrine/PLAN.md';
 const cost = (ms) => ({ ms, how: "in the whole scene's set view, shown minus hidden, day, 1280x800 dpr 2, a shared machine under load", date: '2026-12-22' });
@@ -91,9 +92,10 @@ export const PARTS = [
   part(backGrounds, 'back-grounds', { fa: 'زمین خاکی شمال شبستان‌ها و باریکهٔ غربی.', en: 'The bare ground north of the halls and the west strip.' }, { centre: [-10, 2.8, -72], size: [112, 6, 110] }, ['hall'], ['the-precinct'], 0.1),
   part(yardTrees, 'yard-trees', { fa: 'درختان صحن شرقی، خیابان‌ها و پارکینگ‌ها.', en: 'Trees of the east court, the streets and the car parks.' }, { centre: [30, 5, 0], size: [200, 11, 260] }, ['streets'], ['the-precinct'], 0.4),
   part(traffic, 'traffic', { fa: 'خودروهای پارک‌شده و گذری.', en: 'Parked and passing cars.' }, { centre: [30, 0.8, 0], size: [240, 1.6, 280] }, ['streets'], ['the-precinct'], 0.3),
-  part(courtThings, 'court-things', { fa: 'صندوق‌های نذر، تابلوها، کیوسک شش‌گوش و باغچهٔ بزرگ میدان.', en: "Offering boxes, boards, the square's six-sided kiosk and its great bed." }, { centre: [0, 2, 42], size: [56, 4, 72] }, ['court'], ['the-square'], 0.1),
+  part(courtThings, 'court-things', { fa: 'صندوق‌های نذر، تابلوها و باغچهٔ بزرگ میدان.', en: "Offering boxes, boards and the square's great bed." }, { centre: [0, 2, 42], size: [56, 4, 72] }, ['court'], ['the-square'], 0.1),
+  part(teaHouse, 'tea-house', { fa: 'چای‌خانهٔ حضرت رضا (ع): خیمهٔ شش‌گوش میدان با پیشخوان، سماورها و سینی‌های چای؛ شب روشن و باز، روز آرام.', en: 'The tea house: the six-sided tent on the square with its counter, urns and trays of tea; lit and open by night, quiet by day.' }, { centre: [18.55, 2.2, 50.9], size: [7.5, 4.4, 7.5] }, ['court'], ['the-square'], 0.1),
   part(arcade, 'arcade', { fa: 'نمای آجری مجتمع خرید روبه‌روی میدان، با کاج‌ها و پرچین.', en: 'The brick front of the shopping building facing the square, its pines and hedge.' }, { centre: [-52, 4.7, 79], size: [18, 11, 64] }, ['streets'], ['the-precinct'], 0.2),
   part(shops, 'shops', { fa: 'ردیف مغازه‌های دوطبقه در آن سوی خیابان آستانه.', en: 'The two-storey shop rows on the far side of Astaneh street.' }, { centre: [46, 4, 126], size: [205, 9, 30] }, ['streets'], ['the-precinct'], 0.2),
   part(lanes, 'lanes', { fa: 'خیابان حسینی به سوی جنوب با دو ردیف مغازه، و کوچهٔ علمدار کنار مجتمع خرید.', en: 'Hosseini street going south between shops, and Alamdar lane along the shopping building.' }, { centre: [-65, 5, 150], size: [125, 11, 125] }, ['streets'], ['the-precinct'], 0.2),
 ];
-export const LATER = ['city', 'arcade', 'shops', 'lanes', 'court-things', 'streets', 'traffic', 'east-court', 'east-yard', 'car-parks', 'back-grounds', 'yard-trees', 'side-iwans', 'gate', 'kilim', 'porticos', 'tomb', 'inner-dome', 'zarih', 'crystal', 'furnish', 'south-hall', 'pier-hall', 'nave', 'pilgrims', 'stairs', 'rooms', 'seminary', 'library', 'observatory', 'roof-plant'];
+export const LATER = ['city', 'arcade', 'shops', 'lanes', 'court-things', 'tea-house', 'streets', 'traffic', 'east-court', 'east-yard', 'car-parks', 'back-grounds', 'yard-trees', 'side-iwans', 'gate', 'kilim', 'porticos', 'tomb', 'inner-dome', 'zarih', 'crystal', 'furnish', 'south-hall', 'pier-hall', 'nave', 'pilgrims', 'stairs', 'rooms', 'seminary', 'library', 'observatory', 'roof-plant'];

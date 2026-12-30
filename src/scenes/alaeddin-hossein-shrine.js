@@ -10,6 +10,7 @@ import { inside } from './alaeddin-hossein-shrine/inside.js';
 import { shared, SUN_DIR } from './alaeddin-hossein-shrine/context.js';
 import { LIDS, LID_H, skipDark } from './alaeddin-hossein-shrine/light-skip.js';
 import { LOG as WARM, USED, steps } from './alaeddin-hossein-shrine/warm.js';
+import { begin, ready } from './alaeddin-hossein-shrine/early.js';
 import { EVEN, LOG, even, lean } from './alaeddin-hossein-shrine/lean.js';
 import { boxes, culler, named } from './alaeddin-hossein-shrine/cull.js';
 import { framer } from './alaeddin-hossein-shrine/frame-cull.js';
@@ -30,7 +31,8 @@ function* build(ctx) {   // (a pause after each sheet and part: the engine opens
   // the inside is built a moment after the first frames (or at once when one looks or walks in), so the opening view is quick
   // and the first step inside does not stall (built only on entry, it stopped the page for 4-10 s)
   const first = PARTS.map((p) => p.meta.id).filter((id) => !LATER.includes(id)), B = { out: {}, times: {} }, P = B.out, sheets = { S: C.M, I: () => inside(ctx).M }; yield;
-  yield* steps(ALONE ? sel.want : first, sheets, (id) => { const L = buildParts(PARTS, { ctx }, [id]); Object.assign(P, L.out); Object.assign(B.times, L.times); }); const calm = stiller(); for (const o of Object.values(P)) { root.add(o); calm.keep(o); } skipDark(root); lean(root);
+  const put = (id) => { const L = buildParts(PARTS, { ctx }, [id]); Object.assign(P, L.out); Object.assign(B.times, L.times); }; if (!ALONE) begin(ctx, C.phone ? 1024 : 2048); yield* steps(ALONE ? sel.want : first.filter((id) => id !== 'palms'), sheets, put); if (!ALONE) { yield* ready(); yield* steps(['palms'], sheets, put); }
+  const calm = stiller(); for (const o of Object.values(P)) { root.add(o); calm.keep(o); } skipDark(root); lean(root);
   let hooks = hooksOf(root), done = false, within = false; const moved = changed(), empty = emptyOut(), night = (col, n, sky) => { C.S.setNight(n, sky); hooks.applyColors(col, n, sky); C.S.dress(root, n); C.setLamps(C.U.uLamp.value); if (within || ALONE) inside(ctx).light(C.U.uLamp.value); };
   if (ALONE) {
     const metas = sel.main.map((id) => PARTS.find((p) => p.meta.id === id).meta), st = stage(ctx, { metas, groundY: -0.05, view: [0.5, 0.25], night: (col, n) => night(col, n) });
@@ -59,7 +61,7 @@ function* build(ctx) {   // (a pause after each sheet and part: the engine opens
   // the inside is drawn only for an eye near enough to see it; the real eye is read from a speck drawn every frame (explore mode moves the camera after update)
   const eye = new Vector3(...VIEW.pos), gaze = new Vector3(), speck = new Mesh(new BufferGeometry().setAttribute('position', new Float32BufferAttribute(new Float32Array(9), 3)), new MeshBasicMaterial({ colorWrite: false, depthWrite: false }));
   speck.frustumCulled = false; speck.userData.noCollide = true; speck.onBeforeRender = (r, s, c) => { if (c.isPerspectiveCamera) { eye.setFromMatrixPosition(c.matrixWorld); c.getWorldDirection(gaze); } }; scene.add(speck); if (P.visitors) P.visitors.userData.eye = eye;
-  const AROUND = ['arcade', 'shops', 'lanes', 'court-things', 'streets', 'traffic', 'east-court', 'east-yard', 'car-parks', 'back-grounds', 'yard-trees']; const POSTS = []; let frames = 0;
+  const AROUND = ['arcade', 'shops', 'lanes', 'court-things', 'tea-house', 'streets', 'traffic', 'east-court', 'east-yard', 'car-parks', 'back-grounds', 'yard-trees']; const POSTS = []; let frames = 0;
   // the rest comes in small steps (arrive.js, warm.js), some milliseconds a frame, so the page never stands still: what the eye is at first, then the nearest.
   // A part is hidden until its shaders are there, and the walking floors are told of it with its floors, walls and posts together
   const OUT = [...AROUND, 'city', 'gate'], wrap = { S: C.M, I: () => { within = true; return inside(ctx).M; } }, coming = new Set(), told = {}, EYES = { traffic: (o) => o, pilgrims: (o) => o, seminary: (o) => o.userData.garden };
@@ -74,7 +76,7 @@ function* build(ctx) {   // (a pause after each sheet and part: the engine opens
   // A phone's card makes one shader after another, some 0.13 s each, and the loading page waits for them (30 Dec 2026: 31 s of 77 on the owner's phone). Those of rooms far from the way in are asked for
   // only when one comes within NEAR metres of them, wants to go there by the map, or stands still for a while; until then such a part is built, but hidden, and no other list of shaders takes it (noWarm)
   const REST = new Set(C.phone && !HOLD && !cam0 ? ['south-hall', 'pier-hall', 'nave', 'pilgrims', 'library', 'observatory', 'roof-plant'] : []), HELD = new Map(), NEAR = 26, STILL = 8; const HASTE = new Set(); let stood = 0, busy = null, rest = null; const lastEye = new Vector3();
-  const shades = async (id, soon) => { even(P[id]);
+  const shades = async (id, soon) => { even(P[id], C.S.env.day);
     if (!REST.has(id)) { if (veiled()) { const w = ctx.warm(P[id], true); if (await Promise.race([w.then(() => true), new Promise((f) => HASTE.add(f))])) return; w.drop?.(); } return ctx.warm(P[id], soon); }
     P[id].userData.noWarm = true; soon = await new Promise((f) => { HELD.set(id, f); arrived(); }); P[id].userData.noWarm = false; busy = id; await Promise.race([ctx.warm(P[id], soon), new Promise((f) => setTimeout(f, 8000))]); if (busy === id) busy = null; };
   // everything but those held back is there: the loading page need not wait longer
@@ -119,7 +121,7 @@ function* build(ctx) {   // (a pause after each sheet and part: the engine opens
       { id: 'r', ready: () => UPPER.r.every((k) => T[k]), bounds: [[-13.2, 11.2], [13.2, 11.2], [13.2, -8.6], [24.4, -8.6], [24.4, -82.5], [16.5, -88], [-25, -87.2], [-25, -8.6], [-13.2, -8.6]], ground: () => { reveal(); return [...T.hall.userData.roof, ...T.stairs.userData.roof, T.observatory.userData.floor].filter(Boolean); }, solids: () => { reveal(); return [T.dome, T.hall, T.roofline, ...walls('observatory'), T['roof-plant'], ...walls('stairs')]; } }],
     posts: POSTS, eye: 1.6, step: 0.5, head: 2.0, fly: { maxY: 75, up: 18 }, debug: DEBUG,
   };
-  even(scene);
+  even(scene, C.S.env.day);
   return {
     camera: { pos: new Vector3(...VIEW.pos), look: new Vector3(...VIEW.look), fov: VIEW.fov },
     sky: { heading: NORTH, lim: 3.4, clouds: 'cirrus' }, flock: { yMin: 30, yMax: 44, zMin: -60, zMax: -20 },
