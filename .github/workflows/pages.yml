@@ -35,3 +35,27 @@ jobs:
     steps:
       - id: d
         uses: actions/deploy-pages@v4
+  # The same build on Cloudflare too (cloudflare/README.md). Left out without a word while the two secrets are not there (cloudflare/OWNER.md); whatever happens here, GitHub Pages goes its own way.
+  cloudflare:
+    needs: build
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    timeout-minutes: 15
+    permissions: { contents: read }
+    steps:
+      - id: key
+        env: { TOKEN: '${{ secrets.CLOUDFLARE_API_TOKEN }}', ACCOUNT: '${{ secrets.CLOUDFLARE_ACCOUNT_ID }}' }
+        run: if [ -n "$TOKEN" ] && [ -n "$ACCOUNT" ]; then echo "there=1" >> "$GITHUB_OUTPUT"; fi
+      - if: steps.key.outputs.there
+        uses: actions/checkout@v4
+      - if: steps.key.outputs.there
+        uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - if: steps.key.outputs.there
+        uses: actions/download-artifact@v4
+        with: { name: github-pages, path: .pages }   # what the job above made for GitHub Pages, not a second build
+      - if: steps.key.outputs.there
+        run: mkdir dist && tar -xf .pages/artifact.tar -C dist && rm -r .pages && node cloudflare/ready.mjs dist
+      - if: steps.key.outputs.there
+        env: { CLOUDFLARE_API_TOKEN: '${{ secrets.CLOUDFLARE_API_TOKEN }}', CLOUDFLARE_ACCOUNT_ID: '${{ secrets.CLOUDFLARE_ACCOUNT_ID }}', WRANGLER_SEND_METRICS: 'false', WRANGLER_HIDE_BANNER: 'true' }
+        run: npx --yes wrangler@4.173.1 deploy -c cloudflare/wrangler.jsonc

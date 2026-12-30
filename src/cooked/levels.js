@@ -81,12 +81,18 @@ export function follow(view, pack) {
   if (store) caches.keys().then((K) => { for (const k of K) if (k.startsWith(`iran-scenes-cooked-${pack.id}-`) && !k.endsWith(pack.table.rest)) caches.delete(k); }).catch(() => {});
   // the large file may lie in several (`cuts`: where the second and the later ones begin; one file in the repo may have 100 MB)
   const cuts = [0, ...(pack.table.cuts || []), Infinity];
-  async function part(a, e) {
+  // a server without byte ranges (Cloudflare's files) has every level as a file of its own, named by its place: rest-<hash>/<place>.bin (cloudflare/ready.mjs). It says so with low.bin (pack.js); L: the levels wanted, [place, length] each
+  async function part(a, e, L) {
+    if (pack.pieces) { const all = new Uint8Array(e - a), B = await Promise.all(L.map(([at, n]) => whole(at, n))); B.forEach((b, i) => all.set(new Uint8Array(b), L[i][0] - a)); return all.buffer; }
+    return ranged(a, e).catch((x) => { if (!x.none) throw x; pack.pieces = true; return part(a, e, L); });
+  }
+  async function whole(at, n) { const x = await fetch(url.replace(/\.bin$/, `/${at}.bin`)); if (!x.ok) { x.body?.cancel(); throw new Error(`cooked: ${x.status}`); } const b = await x.arrayBuffer(); if (b.byteLength !== n) throw new Error('cooked: cut off'); stat.bytes += n; stat.fetched++; return b; }
+  async function ranged(a, e) {
     const i = cuts.findLastIndex((c) => c <= a), m = Math.min(e, cuts[i + 1]), one = await piece(i ? url.replace(/\.bin$/, `-${i + 1}.bin`) : url, a - cuts[i], m - cuts[i]); if (m === e) return one;
-    const two = await part(m, e), all = new Uint8Array(e - a); all.set(new Uint8Array(one)); all.set(new Uint8Array(two), m - a); return all.buffer;
+    const two = await ranged(m, e), all = new Uint8Array(e - a); all.set(new Uint8Array(one)); all.set(new Uint8Array(two), m - a); return all.buffer;
   }
   async function piece(url, a, e) {
-    const x = await fetch(url, { headers: { range: `bytes=${a}-${e - 1}` } }); if (x.status !== 206) { x.body?.cancel(); throw new Error(`cooked: ${x.status}`); }
+    const x = await fetch(url, { headers: { range: `bytes=${a}-${e - 1}` } }); if (x.status !== 206) { x.body?.cancel(); throw Object.assign(new Error(`cooked: ${x.status}`), { none: x.status === 200 || x.status === 404 }); }
     const b = await x.arrayBuffer(); if (b.byteLength !== e - a) throw new Error('cooked: cut off'); stat.bytes += b.byteLength; stat.fetched++; return b;
   }
   async function get(r, l) {
@@ -94,11 +100,11 @@ export function follow(view, pack) {
     try {
       if (one) {   // the plain ones, in one piece
         const k = `${url}?${one[0]}`, x = await C?.match(k); let b = x ? await x.arrayBuffer() : null;
-        if (!b) { b = await part(one[0], one[0] + one[1]); C?.put(k, new Response(b)).catch(() => {}); } const d = await inflate(b); if (d.length !== plainBytes(r.e, l)) throw new Error('cooked: not a level'); put.push([r, l, d]); return;
+        if (!b) { b = await part(one[0], one[0] + one[1], [one]); C?.put(k, new Response(b)).catch(() => {}); } const d = await inflate(b); if (d.length !== plainBytes(r.e, l)) throw new Error('cooked: not a level'); put.push([r, l, d]); return;
       }
       const key = (q) => `${url}?${hi[q][0]}`; for (let q = l; q < B; q++) { const x = await C?.match(key(q)); got[q] = x ? await x.arrayBuffer() : null; }
       for (let q = l; q < B; q++) if (!got[q]) {   // neighbours missing too: one request
-        let z = q; while (z + 1 < B && !got[z + 1]) z++; const a = hi[q][0], e = hi[z][0] + hi[z][1]; const b = await part(a, e);
+        let z = q; while (z + 1 < B && !got[z + 1]) z++; const a = hi[q][0], e = hi[z][0] + hi[z][1]; const b = await part(a, e, hi.slice(q, z + 1));
         for (; q <= z; q++) { got[q] = b.slice(hi[q][0] - a, hi[q][0] - a + hi[q][1]); C?.put(key(q), new Response(got[q])).catch(() => {}); } q--;
       }
       const big = []; for (let q = l; q < B; q++) { const d = await inflate(got[q]); if (d.length !== bytes(at(r.e.w, q), at(r.e.h, q))) throw new Error('cooked: not a level'); big.push(d); } put.push([r, l, big]);

@@ -1,0 +1,19 @@
+// The site on Cloudflare: plain files and one small receiver (README.md). Sent up by .github/workflows/pages.yml:  npx wrangler@<fixed version> deploy -c cloudflare/wrangler.jsonc
+{
+  "name": "iran-scenes",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  // no logs of any kind: a log line would hold the visitor's address
+  "observability": { "enabled": false },
+  "assets": {
+    "directory": "../dist",              // made ready by ready.mjs
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page", // a file that is not there is answered without starting the Worker
+    "run_worker_first": ["/visit"]       // everything else never starts the Worker: free and without a limit
+  },
+  "analytics_engine_datasets": [{ "binding": "VISITS", "dataset": "iran_scenes_visits" }],
+  "durable_objects": { "bindings": [{ "name": "DAY", "class_name": "Day" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Day"] }]
+}

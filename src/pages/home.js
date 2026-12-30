@@ -7,9 +7,11 @@ import R from '../map/home-relief.json';
 import { unproject } from '../map/project.js';
 import { initialTheme, applyTheme, SUN, MOON } from './theme.js';
 import { cameFrom } from './from.js';
+import { visitsLine } from './visits-line.js';
 import { readLines, readRings } from '../map/home-read.js';
 
 cameFrom('home');
+{ const l = visitsLine(); if (l) { const f = document.querySelector('footer'), b = document.createElement('button'); b.type = 'button'; b.className = 'v-go'; b.innerHTML = '<span lang="fa" dir="rtl">آمار بازدید</span> <span lang="en" dir="ltr">Visit figures</span>'; b.onclick = () => l.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'end' }); f.append(b, l); } }
 const $ = (id) => document.getElementById(id), root = document.documentElement;
 const home = $('home'), cv = $('map'), was = $('was'), plate = $('name'), ctx = cv.getContext('2d', { alpha: false });
 const still = matchMedia('(prefers-reduced-motion: reduce)');

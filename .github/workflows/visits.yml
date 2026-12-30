@@ -1,0 +1,25 @@
+# The figures of ordinary visits as a table on the run's page (tools/visits.mjs, cloudflare/README.md):  gh workflow run visits.yml -f days=14
+# So nobody has to have the key: it stays among the repository's secrets. The page is public: middles and worst tenths of groups only.
+name: Figures of visits
+on:
+  workflow_dispatch:
+    inputs:
+      days: { description: 'How many days back', default: '14' }
+      scene: { description: 'One scene only (its id)', default: '' }
+permissions: { contents: read }
+jobs:
+  read:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          DAYS: ${{ inputs.days }}
+          SCENE: ${{ inputs.scene }}
+        run: |
+          set -o pipefail
+          node tools/visits.mjs --days "$DAYS" --scene "$SCENE" | tee -a "$GITHUB_STEP_SUMMARY"

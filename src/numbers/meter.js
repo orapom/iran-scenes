@@ -1,6 +1,7 @@
 // What a page asks of the device, counted as it goes: bytes of textures and buffers on the graphics card, shader programs, draws,
 // triangles, frame times, the longest stops, script time and memory. Only for ?numbers=1 (src/pages/numbers.js) and the test tools: it wraps
 // the calls of WebGL and must stand before the first context is made. It draws nothing and changes no picture.
+import { at, lay, pace, up } from './pace.js';
 const BYTES = { 0x8058: 4, 0x8C43: 4, 0x8051: 3, 0x8C41: 3, 0x8229: 1, 0x822B: 2, 0x822D: 2, 0x822F: 4, 0x822E: 4, 0x8230: 8, 0x881A: 8, 0x8814: 16, 0x8C3A: 4, 0x8059: 4, 0x8C3D: 4,
   0x81A5: 2, 0x81A6: 4, 0x8CAC: 4, 0x88F0: 4, 0x8CAD: 8, 0x1908: 4, 0x1907: 3, 0x1909: 1, 0x190A: 2, 0x1906: 1, 0x881B: 6, 0x8815: 12, 0x8D7C: 4, 0x8236: 4, 0x8D70: 16, 0x8D76: 8 };
 const FACE = (t) => t >= 0x8515 && t <= 0x851A;
@@ -66,10 +67,7 @@ export function meter() {
   raf.call(globalThis, function tick(t) {
     raf.call(globalThis, tick);
     if (now && !document.hidden) {
-      // only a DRAWN picture counts: a turn of the clock in which nothing was drawn (one left out on purpose, src/engine.js) goes to the one that still stands on the screen. Till 28 Dec 2026 each counted as a picture of its own, and a trial that left some out looked
-      // 69 % faster than it was. Nothing for a second: no picture is due (a place asleep, a loading page), then they stand for themselves
-      const last = frames[frames.length - 1], d = t - now.t, n = N.draws - now.draws;
-      if (!n && last && last[3] > 0 && last[5] < 1000 && Math.abs(last[0] + last[1] - now.t) < 2) { last[1] += d; last[2] += now.js; last[5] += d; } else frames.push([now.t, d, now.js, n, N.tris - now.tris, 0]);
+      lay(frames, [now.t, t - now.t, now.js, N.draws - now.draws, N.tris - now.tris, 0]);   // (only a drawn picture counts: pace.js)
     }
     now = document.hidden ? null : { t, js: 0, draws: N.draws, tris: N.tris };
     const h = performance.memory?.usedJSHeapSize || 0; N.heap = h; if (h > N.heapMax) N.heapMax = h; if (N.tex > N.texMax) N.texMax = N.tex; if (N.buf > N.bufMax) N.bufMax = N.buf;
@@ -88,11 +86,10 @@ export function meter() {
     };
     return true;
   }
-  const at = (a, q) => (a.length ? a[Math.min(a.length - 1, Math.floor(q * a.length))] : 0), up = (a) => a.sort((x, y) => x - y);
   // the numbers between two moments (performance.now)
   function between(a, b) {
-    const f = frames.filter((x) => x[0] >= a && x[0] < b), ms = up(f.map((x) => x[1])), g = up(gpu.filter((x) => x[0] >= a && x[0] < b).map((x) => x[1])), sum = ms.reduce((s, x) => s + x, 0);
-    return { s: (b - a) / 1000, frames: f.length, fps: sum ? f.length / sum * 1000 : 0, ms: at(ms, 0.5), p95: at(ms, 0.95), worst: at(ms, 1), over50: sum ? ms.filter((x) => x > 50).reduce((s, x) => s + x, 0) / sum : 0,
+    const f = frames.filter((x) => x[0] >= a && x[0] < b), g = up(gpu.filter((x) => x[0] >= a && x[0] < b).map((x) => x[1]));
+    return { s: (b - a) / 1000, frames: f.length, ...pace(f.map((x) => x[1])),
       js: at(up(f.map((x) => x[2])), 0.5), gpu: g.length ? at(g, 0.5) : null, draws: at(up(f.map((x) => x[3])), 0.5), tris: at(up(f.map((x) => x[4])), 0.5) };
   }
   // what came over the line, as the browser tells it (0 bytes: from its own store)

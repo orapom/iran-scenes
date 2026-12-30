@@ -718,6 +718,11 @@ zsh tools/work/publish-part.sh <id> "<Place>: <what this part added>" [shared fi
   request, title `<id>: what changed`, the template's checklist (`.github/pull_request_template.md`), day and night
   frames for desktop and phone attached (scene frames, never reference photos). See [CONTRIBUTING.md](../CONTRIBUTING.md).
 
+**Cloudflare too** (31 Dec 2026). The same push sends the same build to Cloudflare, once the owner has put the two secrets there ([cloudflare/README.md](../cloudflare/README.md)); nobody has to do anything for it. What it asks of a scene:
+no file over 25 MiB, no fixed address in the code (the site stands at `/` there and at `/iran-scenes/` here: `import.meta.url`, `../`), nothing fetched from another site, and no byte ranges but through `src/cooked/levels.js`. Try it with `node tools/serve.mjs <port> <dist> --isolated`.
+
+**Figures from ordinary visits.** `gh workflow run visits.yml -f days=14` puts a table on the run's page: per version, scene and kind of device the opening, the pictures a second, stops, jumps, errors, beside the version before. What is sent and what never: the same README. A new field goes into `src/visits/form.js`, the line in `src/pages/visits-line.js` and the README together, or not at all.
+
 ---
 
 ## 14. Working beside other sessions

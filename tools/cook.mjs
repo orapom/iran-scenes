@@ -10,7 +10,7 @@ import { chromium } from 'playwright'; import { createServer } from 'node:http';
 import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'; import { tmpdir } from 'node:os'; import { extname, join } from 'node:path';
 import { inflateSync } from 'node:zlib'; import { codeOf } from './cook/code.mjs'; import { rule } from './cook/rule.mjs';
 const A = process.argv.slice(2), every = !(A.includes('--rule') && A.splice(A.indexOf('--rule'), 1)), check = A.includes('--check') && !!A.splice(A.indexOf('--check'), 1), [id, dist, dest = 'cooked'] = A; if (!dist) { console.log('node tools/cook.mjs <id> <dist folder> [out folder]'); process.exit(2); }
-const FAIR = 36, FEW = +process.env.FEW || 600000, PART = (+process.env.PART || 90) * 1048576;   // PART: MB in one file (one file in the repo may have 100)
+const FAIR = 36, FEW = +process.env.FEW || 600000, PART = (+process.env.PART || 20) * 1048576;   // PART: MB in one file (one file in the repo may have 100, one at Cloudflare 25; 90 until 31 Dec 2026)
    // decibels: a level whose blocks come less near than that is also packed plain, when it has at most so many points (blocks tint fine lines on tile and gave beaten gold green fringes: judges, 26 Dec); the phone takes it when its 64 MB allow
 const LOW = 64, SLOW = 2, WIDE = 256 * 256;   // points in the little pack; a sheet is worth cooking when it took so many ms (here) or has so many points
 const tmp = mkdtempSync(join(tmpdir(), 'cook-')), types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml' };

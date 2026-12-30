@@ -13,7 +13,7 @@ export const at = (n, l) => Math.max(1, n >> l);
 
 export async function open(id, want = null) {   // want: the large file's name as it was checked; another one there: not to be used
   const dir = site(`cooked/${id}/`);
-  const r = await fetch(`${dir}low.bin`); if (!r.ok) throw new Error(`${id}: no pack (${r.status})`);
+  const r = await fetch(`${dir}low.bin`), pieces = !!r.headers.get('x-pieces'); if (!r.ok) throw new Error(`${id}: no pack (${r.status})`);   // pieces: this server has each level as a file of its own (levels.js)
   const b = await inflate(await r.arrayBuffer());
   const n = new DataView(b.buffer).getUint32(0, true), table = JSON.parse(new TextDecoder().decode(b.subarray(4, 4 + n))), data = b.subarray(4 + n); if (want && table.rest !== want) throw new Error(`${id}: another cooking than the one checked`);
   const made = new Map(), recs = [], stat = { sheets: 0, drawn: 0 };
@@ -35,7 +35,7 @@ export async function open(id, want = null) {   // want: the large file's name a
     [t.wrapS, t.wrapT] = e.wrap; [t.magFilter, t.minFilter] = e.filter; t.anisotropy = e.an; t.repeat.fromArray(e.repeat); t.offset.fromArray(e.offset); t.name = `${name}${key && '.'}${key}`; dress(t, rec); t.needsUpdate = true; recs.push(rec); return t;
   }
   const me = {
-    id, dir, table, recs, levels, stat, has: (name) => name in table.sheets,
+    id, dir, table, pieces, recs, levels, stat, has: (name) => name in table.sheets,
     sheet(name, draw) {
       const s = table.sheets[name]; if (!s) { stat.drawn++; return draw(); } if (s.as) return me.sheet(s.as, draw); if (s.of) { const t = me.sheet(s.of, draw).clone(); t.repeat.fromArray(s.repeat); t.offset.fromArray(s.offset); return t; } if (made.has(name)) return made.get(name).out; stat.sheets++;
       const T = Object.fromEntries(Object.entries(s.t).map(([k, e]) => [k, make(name, k, e)])), out = '' in T ? T[''] : T; made.set(name, { out, T }); return out;

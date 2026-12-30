@@ -68,3 +68,16 @@ footer p{margin:0;direction:rtl;white-space:nowrap}footer p[lang=en]{direction:l
   h1 small{margin-top:.4em}#in,#out{display:none}
 }
 @media (max-height:620px) and (min-width:641px){h1>span{font-size:clamp(40px,14vh,80px)}}
+/* what is sent when one leaves a scene, and its switch (src/pages/visits-line.js): under the map; the word beside the credits leads down to it */
+footer:has(.visits){flex-wrap:wrap}
+footer :is(.v-go,.visits button){pointer-events:auto;font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.v-go{padding:0;text-decoration:underline;text-underline-offset:3px}
+.visits{flex:0 0 100%;display:grid;gap:8px;justify-items:center;padding:22px 0 calc(22px + env(safe-area-inset-bottom))}
+footer .visits p{max-width:62em;white-space:normal;text-align:center;text-wrap:balance}
+.visits button{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:0 6px;direction:rtl}
+.visits i{position:relative;width:38px;height:22px;border-radius:11px;background:color-mix(in srgb,currentColor 34%,transparent);transition:background .2s}
+.visits i::after{content:"";position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.4);transition:translate .2s}
+.visits [aria-checked=true] i{background:#2f8f63}.visits [aria-checked=true] i::after{translate:16px 0}
+@media (prefers-reduced-motion:reduce){.visits i,.visits i::after{transition:none}}
+@media (max-width:1000px){.v-go{display:none}}
+@media (min-width:1001px) and (max-width:1560px){footer .v-go{position:absolute;left:clamp(12px,1.6vw,28px);top:-26px}}

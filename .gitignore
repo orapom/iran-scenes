@@ -14,3 +14,7 @@ places/*/refs/*
 __pycache__/
 *.pyc
 tools/people/out/
+
+# a local try of cloudflare/ (its README)
+cloudflare/wrangler.test.jsonc
+cloudflare/.wrangler/

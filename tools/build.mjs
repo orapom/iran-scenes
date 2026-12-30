@@ -57,7 +57,7 @@ const floors = {}; { const N = JSON.parse(readFileSync('src/cooked/floors.json',
 const out = await build({
   entryPoints: { home: 'src/pages/home.js', map: 'src/pages/map.js', scene: 'src/pages/scene.js', about: 'src/pages/about.js', parts: 'src/pages/parts.js', treasury: 'src/pages/treasury.js', 'treasury-pictures': 'src/pages/treasury-pictures.js', phone: 'src/pages/phone.js', rust: 'src/pages/rust.js', 'rust-view': 'src/pages/rust-view.js', 'rust-place': 'src/pages/rust-place.js', 'rust-place-view': 'src/pages/rust-place-view.js', 'cooked-worker': 'src/pages/cooked-worker.js', 'iran-scenes': 'src/view.js' }, plugins: [partsPlugin, ...(process.env.BORN ? [born] : [])],
   bundle: true, splitting: true, format: 'esm', minify: !process.env.PLAIN, target: 'es2022', outdir: `${D}/assets`,
-  define: { __BUILD__: JSON.stringify(commit), __COOKED__: JSON.stringify(cooked), __FLOORS__: JSON.stringify(floors) }, chunkNames: 'chunks/[name]-[hash]', metafile: true, logLevel: 'error', legalComments: 'none',
+  define: { __BUILD__: JSON.stringify(commit), __COOKED__: JSON.stringify(cooked), __FLOORS__: JSON.stringify(floors), ...(process.env.VISITS ? { __VISITS__: JSON.stringify(process.env.VISITS) } : {}) }, chunkNames: 'chunks/[name]-[hash]', metafile: true, logLevel: 'error', legalComments: 'none',
 }).catch(strays);
 // every lazy import of our own chunks reports a chunk that is gone (the site was updated since the page opened): site/fresh.js
 for (const f of Object.keys(out.metafile.outputs)) {

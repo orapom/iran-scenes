@@ -282,3 +282,8 @@ body.embed .time{display:none}
 :root.noblur[data-theme=night] .sm{--g:color-mix(in srgb,#0c1420 78%,transparent)}
 :root.noblur[data-theme=night] .sm.sm-full{--g:color-mix(in srgb,#0c1420 86%,transparent)}
 .noblur .xp-hint{background:rgba(12,16,22,.66)}.noblur .xp-edge{background:rgba(12,16,22,.7)}
+/* what is sent when one leaves, and its switch (src/pages/visits-line.js), under the sky's and weather's settings */
+.time .wxp .visits{margin-top:4px;padding:8px 10px 6px;border-top:1px solid color-mix(in srgb,var(--ink) 10%,transparent);font-size:11.5px;line-height:1.6;color:var(--mute)}.time .wxp .visits p{margin:0 0 6px}.time .wxp .visits p[lang=en]{font-size:11px;line-height:1.45}
+.time .wxp .visits button{width:100%;align-items:center;gap:8px;padding:7px 0;font-size:12.5px;color:var(--ink);background:none!important;font-weight:400!important}.visits button [lang=en]{margin-inline-end:auto}
+.visits i{flex:none;position:relative;width:34px;height:20px;border-radius:10px;background:color-mix(in srgb,currentColor 28%,transparent);transition:background .2s}.visits i::after{content:"";position:absolute;left:3px;top:3px;width:14px;height:14px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.4);transition:translate .2s}
+.visits [aria-checked=true] i{background:#2f8f63}.visits [aria-checked=true] i::after{translate:14px 0}@media (prefers-reduced-motion:reduce){.visits i,.visits i::after{transition:none}}

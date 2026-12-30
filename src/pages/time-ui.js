@@ -6,6 +6,7 @@
 import { sunDay, phaseName, fmtTime, utcToLocal } from '../lib/sky.js';
 import { WX_PRESETS, offered } from '../lib/weather.js';
 import { presetOf } from '../lib/sky.js';
+import { visitsLine } from './visits-line.js';
 
 const fa = (s) => String(s).replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[d]);
 const PLAY = '<svg viewBox="0 0 24 24" width="16" height="16"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>';
@@ -61,7 +62,7 @@ ${some ? `      <p class="wxh"><span lang="fa" dir="rtl">هوا</span><span clas
       <p class="pn2"><span class="ph2"></span><span class="pfa" lang="fa" dir="rtl"></span><span class="pen"></span></p>
       <div class="row"><button type="button" class="tb now"><span lang="fa">اکنون</span>&nbsp;·&nbsp;Now</button></div>
     </div>`;
-  parent.append(el);
+  parent.append(el); { const l = visitsLine(); if (l) el.querySelector('.wxp').append(l); }
   const $ = (s) => el.querySelector(s);
   const range = $('input[type=range]'), strip = $('.strip'), play = $('.play'), when = $('.when'), cal = $('.cal'), dIn = $('input[type=date]');
   const wxb = $('.wxb'), wxp = $('.wxp'), wxBtns = [...wxp.querySelectorAll('[data-wx]')], setBtns = [...wxp.querySelectorAll('[data-set]')], lvIns = [...wxp.querySelectorAll('[data-lv]')];

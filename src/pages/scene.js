@@ -19,6 +19,7 @@ import { track, fail } from './loading.js';
 import { forPlace, parseTime } from '../lib/sky.js';
 import { weatherFromQuery, weatherToQuery } from '../lib/weather.js';
 import { timeControl } from './time-ui.js';
+import { visit } from '../visits.js';
 
 const id = document.body.dataset.place, p = byId(id);
 const q = new URLSearchParams(location.search);
@@ -116,13 +117,13 @@ async function mountEra(e) {
   if (v) { live.add(v); if (back?.at && v.explore) { if (OLD) v.sleep(false); await returnTo(v, back.at); } v.sleep(false); shown(v); if (v.fit) v.canvas.addEventListener('webglcontextlost', (x) => { x.preventDefault(); if (live.has(v)) lost(); }); }
   return v;
 }
-function shown(v) { view = v; if (debug) { window.__view = v; if (v.explore) window.__explore = v.explore; } }
+function shown(v) { view = v; V?.now(v); if (debug) { window.__view = v; if (v.explore) window.__explore = v.explore; } }
 // A phone (view.fit, src/fit.js) carries one state of a place at a time, and keeps its pictures and shapes on the graphics card alone: there the other
 // state, or a card that has let go of everything (another app wanted the memory), means opening the page again, with the visitor in the same place.
 const PLACE = 'iran-scenes.place';
-function reopen() {
+function reopen(why) {
   keepTime?.(); const a = view?.explore?.state === 'on' ? view.explore.at() : null;
-  try { sessionStorage.setItem(PLACE, JSON.stringify({ id, t: Date.now(), at: a && { p: a.p.toArray(), yaw: a.yaw, pitch: a.pitch, fly: a.fly, level: a.level } })); } catch { /* no storage: it opens at the set view */ }
+  try { sessionStorage.setItem(PLACE, JSON.stringify({ id, why, t: Date.now(), at: a && { p: a.p.toArray(), yaw: a.yaw, pitch: a.pitch, fly: a.fly, level: a.level } })); } catch { /* no storage: it opens at the set view */ }
   // the last picture stays, dimmed, behind the loading bar until the new one is there (site/scene.html)
   try {
     const c = view?.canvas; if (c && !view.renderer.getContext().isContextLost()) {
@@ -134,6 +135,7 @@ function reopen() {
 }
 const back = (() => { try { const b = JSON.parse(sessionStorage.getItem(PLACE)); sessionStorage.removeItem(PLACE); return b?.id === id && Date.now() - b.t < 120000 ? b : null; } catch { return null; } })();
 // the visitor's place is made ready under the loading bar (its floors, its shaders), so that the page opens there and never at the set view first
+const V = visit(id, { era, again: back });   // figures of an ordinary visit, one message when it is left (src/visits.js); null: nothing is measured
 const OLD = q.get('back') === '0';   // (to compare)
 async function returnTo(v, a) {
   const [x, y, z] = a.p, p = { x, y, z }, at = { ...a, p }, t = performance.now();
@@ -141,7 +143,7 @@ async function returnTo(v, a) {
   try { const ok = await v.explore.prepare(() => p, () => performance.now() - t > 150000, () => a.level, !OLD); if (v.explore.stay(at, true) || ok) back.at = null; } catch (e) { console.warn('explore:', e); }   // (else it flies there, below)
 }
 function lost() {
-  if (numbers) return; const go = () => { if (!document.hidden) { document.removeEventListener('visibilitychange', go); if (!back || performance.now() > 60000) reopen(); } };   // (not again and again)
+  if (numbers) return; const go = () => { if (!document.hidden) { document.removeEventListener('visibilitychange', go); if (!back || performance.now() > 60000) reopen('lost'); } };   // (not again and again)
   document.addEventListener('visibilitychange', go); go();
 }
 const drop = (v) => { if (live.delete(v)) v.destroy(); };
@@ -152,7 +154,7 @@ const KEEP = 90000, roomy = () => !matchMedia('(pointer: coarse)').matches && (n
 // (made out here: a view keeps this function, and one made inside change() would keep the view before it as well)
 const offOf = (my) => () => my !== seq;
 async function change() {
-  const off = offOf(++seq), e = era, sw = ui.querySelector('.era');
+  const off = offOf(++seq), e = era, t0 = performance.now(), sw = ui.querySelector('.era');
   if (view.era === e) { sw.classList.remove('era-busy'); return; }   // back before the other was ready
   sw.classList.add('era-busy');
   const frame = () => new Promise((r) => requestAnimationFrame(r)); await frame(); await frame();   // (the button shows it first)
@@ -167,6 +169,7 @@ async function change() {
   const at = mine(), hold = x?.hold;
   if (at && v.explore) { v.explore.stay(at, true); v.explore.hold = hold; } else if (!at) v.takeZoom(old.zoomNow());
   clearTimeout(keptT); kept = null; shown(v); xpButtons?.rebind(); x?.quit(); v.sleep(false); sw.classList.remove('era-busy'); mapOf?.(e);
+  V?.changed(performance.now() - t0, e);
   old.sleep(true, true);   // (its last picture stays under the new one while that fades in)
   setTimeout(() => {
     if (view === old) return;
@@ -179,11 +182,12 @@ function setEra(e) {
   const u = new URL(location.href);
   if (era === first) u.searchParams.delete('era'); else u.searchParams.set('era', era);
   history.replaceState(history.state, '', u);
-  if (view?.fit) { ui.querySelector('.era').classList.add('era-busy'); reopen(); return; }
+  if (view?.fit) { ui.querySelector('.era').classList.add('era-busy'); reopen('state'); return; }
   change().catch((err) => { console.error(err); ui.querySelector('.era').classList.remove('era-busy'); });
 }
 
 const v0 = await track(() => mountEra(era));   // the loading overlay (./loading.js) times the build and first frame
+V?.shown(v0);
 if (!v0) stage.innerHTML = '<p class="nogl">This scene needs WebGL, which this browser does not offer.</p>';
 // explore mode: a button beside the day/night switch for a scene that opts in; ?explore=1 opens in it
 if (v0 && !embed) xpButtons = exploreButtons(ui.querySelector('.tr'), () => view, q.get('explore') === '1');
