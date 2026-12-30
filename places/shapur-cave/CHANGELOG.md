@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-30 18:30: From the cave's page the map's jumps into the temple and into Tang-e Chogan come down again (Bishapur's part "gorge-jump", pass 1)
+The cave itself is not changed.
+- **Why:** on phones a jump from this page into the temple's passages or its court hung over the town and never came down, and one into the gorge hung for a minute and then put the visitor down before the gorge was there (found 30 Dec 2026). The map had been tried on the desktop, and not from this page place by place.
+- **Changed**, all in the world both pages share (`src/scenes/bishapur/`): the temple's sunken floor is known on this page too (it was missing since the two scenes became one world); the gorge is built first when somebody is on the way there, much of it by workers; the east gate lies inside the gorge's outline (the jump ended 19 m off). Causes, files and what was dropped: `places/bishapur/CHANGELOG.md`, same date.
+- **Seconds until one is down**, processor slowed 4 times, one run each, live (956c258a) -> now, today / 270: fortress 63.2 / 63.7, without the gorge -> 45.0 / 43.7; temple's passage never -> 17.4 / 16.5; temple's court never -> 22.4 / 18.6; east gate 63.2 / 63.0, 19 m off -> 44.6 / 46.2; orchards in the valley today 17.2 -> 16.1.
+- **Sources:** none new, not searched (repair only).
+- **Checked:** all 187 places of the map today and 150 in 270 from this page, on the desktop: right, no console errors; on the slowed phone too, before the last two mends (east gate, a gorge that cannot be loaded). The test is `places/bishapur/check-jumps.mjs`. Not checked: a real phone.
+- **Reviewed by:** none (a repair; the gorge's shapes are the same by checksum).
+- **Left:** 45 s in the air before the gorge is still long.
+
 ## 2026-12-29 06:44: The two cisterns and the horseshoe basin as they are (Bishapur's part "cave-hall", pass 2)
 - **Why:** the lowest score of the cave (cisterns 4/3.5 on 23 Dec), and wrong by our own notes: two raised boxes 1.6 m apart with black fill, the third basin a square box on a plinth of rock. The search of 28 Dec had found films of all three and their published sizes. This came before the walls of the dome hall, because the hall is to be rebuilt after the plan of 1997 as a whole (pass 3), while the basins can be moved into it as they are.
 - **Changed**, both states:

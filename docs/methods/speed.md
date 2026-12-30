@@ -293,3 +293,12 @@ The stops of 200 to 540 ms marked "scene update" in the courts of Imam Ali's and
 Emulated phone, slowed 4 times, ten jumps from group to group in Imam Ali's shrine: stops over 150 ms 30-35 to 0-1; the longest 354-505 to 118-206 ms. The billows of clouds are made in small steps after the opening (`puffStep()`).
 A test for the same elsewhere: `__took` with "scene update" over 60 ms while jumping about; what shows up there and is only arithmetic belongs to `beside()`.
 
+### Whoever hovers waits for what is built between two pictures (Bishapur, 30 Dec 2026)
+With the dark waiting screen gone, a jump into Tang-e Chogan flew there at once and then hung in the air for 55 to 63 s on a slowed phone. Four causes, in the order in which they gave time:
+- **The arithmetic was all on the page.** Textures, ground and cliffs went to `beside()` (`bishapur/gorge/jobs.js`; `pack.js` sends a group of meshes and back, materials by name). A buffer the job needs goes along as an `ArrayBuffer`, not
+  a `Float32Array`: `keep.js` makes a text of the arguments, and a buffer's is `{}`. The emulation slows only the page, not its workers: a real phone gains less than it shows.
+- **`x % 1` in an inner loop** is a slow call in V8. `x - Math.floor(x)` gives the same bits for x >= 0: `chunk()` (27 cells of noise) four times faster, 0 of 2 000 000 results different. A test of boxes before the nearest point of a line of 13 to 34 pieces was slower.
+- **10 ms of building a picture** while there is nothing to do but wait: 24 ms now, only for the part somebody hovers before.
+- **A wish that the next picture took back:** the part was marked as wanted by the click, and unmarked by its own distance test while the visitor was still far. A mark set by one hand and cleared by another needs two names.
+And a floor the map names (`level`) must exist on every page that has that map: `where()` finds nothing, and explore mode asks again for three minutes.
+

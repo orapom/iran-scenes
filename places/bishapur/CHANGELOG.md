@@ -4,6 +4,44 @@ One entry per round of work, newest first. Add the entry in the same commit as t
 Commit hashes are on `origin/main` (git log of `src/scenes/bishapur.js` and `src/scenes/bishapur/`). Times are local
 (+03:30), from the build logs.
 
+## 2026-12-30 18:30: A jump on the map into Tang-e Chogan comes down again on phones (part "gorge-jump", pass 1: one repair, nothing else)
+The picture is not changed. "Live" is 956c258a. All figures come from a computer that plays a phone (392x760, processor slowed 4 times, a card that cannot say when a shader is ready, 75 ms a shader); no real phone has seen this version.
+- **Why:** on a real phone a jump into the gorge hung in the air (found 30 Dec 2026, live since 4c3c25e8, part "phone-light", pass 8), and from the cave's page a jump into the temple's passages never came down. The owner: "رفعش کن" (mend it).
+- **Worse than live, told first:** the change of state from today to 270, standing at the columns, slowed twice, was slower than live in 11 of 12 pairs: median 10.2 s against 8.7 on a very busy computer, 0.5 to 0.8 s more in the calmer pairs. The other way: 9.5 and 6.8 s against 7.3 and 6.8. The cause was not found. Both versions fetch the same number of files (250) and nearly the same amount of code. In one profiled pair the page itself worked equally long (4.0 and 4.1 s), so the difference seems to lie in waiting; in the other the new one also worked 1.0 s longer. The jump was held to be worth more.
+- **How it was missed:** pass 8 tried the map's places on the desktop only. On the slowed phone it saw 41 and 45 s for relief II, wrote them down as "worse than live" and published. No test looked at every place from both pages.
+- **Changed**, cause by cause:
+  - *The gorge was built last of all parts.* The click marked it as wanted; the next picture, still over the town, cleared that mark because the gorge was far away, and nobody set it again. Now "somebody is on the way" is a mark of its own, cleared only when the waiting ends (`gorge/gate.js`, `world/world.js`).
+  - *All its arithmetic was done on the page,* some 10 ms in each picture. Pass 8 had taken the dark waiting screen away, and with it the 90 ms a picture that were used behind it. The pictures of rock, gravel and masonry, the ground, the cliffs and the N mountain's face are now worked out by workers (`gorge/jobs.js`, `jobs.job.js`, `pack.js`, through the shared `src/beside.js`); where there are none, the page does it from the same functions. This gave the most.
+  - *One loop of the rock's form* (`gorge/rock-form.js`, `chunk()`) used `x % 1`, which is slow; written another way it is four times faster, 0 of 2 000 000 results different.
+  - *While one only hovers before the gorge* 24 ms a picture go into building it instead of 10 (`share.js`), and no grass is planted under the flight (`plain/gate.js`, `side.js`).
+  - *The cave's page had no floor for the temple's passages,* since the two scenes became one world (f9180d67). The jump found nowhere to stand and asked again for three minutes. The floor is there now (`world/world.js`).
+  - *The east gate from the cave's page* ended 19 m off: a plain box stood in for the gorge's outline there and left the gate out. Both pages now use one outline (`world/bounds.js`).
+  - *A gorge that cannot be loaded* was waited for without end. Now it is tried three times in all, the console says so, and one comes down on the land as seen from afar.
+  - *The error "reading 'copy'"* in every picture from the valley (`valley/index.js`): a mesh drawn from its far level has a list of materials, which has no colour. Nothing after it in the world's update was done. The materials are now held once. It had nothing to do with the hanging.
+- **Seconds until one is down**, a page of its own for each jump, live and new by turns, one run each:
+
+| Jump | Bishapur's page, today | 270 | Shapur Cave's page, today | 270 |
+|---|---|---|---|---|
+| fortress (`fort-t1`) | 46.9 -> 26.1 | 48.2 -> 31.5 | 63.2, without the gorge -> 45.0 | 63.7, without the gorge -> 43.7 |
+| temple's passage (`temple-corridor-sw`) | 4.4 -> 4.1 | | hung in the air -> 17.4 | hung in the air -> 16.5 |
+| temple's court | | | hung in the air -> 22.4 | hung in the air -> 18.6 |
+| east gate | | | 63.2, 19 m off -> 44.6 | 63.0, 19 m off -> 46.2 |
+| orchards in the valley / foot of the climb | 23.5 -> 21.9 | 24.2 -> 23.5 | 17.2 -> 16.1 | |
+
+- **Tried and dropped:** keeping the wish alone (54 s against 57 to 63). A test of boxes before the nearest point of a line: slower (252 against 150 ms). A worker file of our own: the shared one also keeps its results on the device. A shorter wait: it would only put one down where the gorge is not there yet.
+- **Sources:** none new, not searched (repair only).
+- **Checked:**
+  - Shapes, sets and number pictures of the gorge against live by checksum: 5409 meshes today, 3862 in 270, 0 different.
+  - Every place of both maps that one can jump to (187 today, 150 in 270), one after the other. Desktop 1280x800, both pages: all right, no console errors. Slowed phone, both pages: all came down; that run was made before the last two mends, the desktop's before the last one (the east gate; the gorge that cannot be loaded), and the east gate was measured again afterwards (table).
+  - The gorge's file refused: down after 3 s, the next jumps after 2 s, nothing waited for afterwards.
+  - Change of state (`check-switch.mjs`): both ways at 17 places, all right; not run with the town's floor 90 s late.
+  - First picture, live and new by turns, slowed twice: today live 5.8, 6.2, 8.6 s, new 5.7, 5.9, 8.4 s; in 270 live 7.5, 7.5 s, new 8.8, 6.4 s.
+  - Shapes on the card: by relief I live 167 to 182 MB, new 162 to 194 today; 206 and 207 against 201 and 214 in 270; at the cave's village 257 to 283 against 255 to 265, and 280 and 288 against 281 and 271. No clear difference. The workers' own memory was not measured.
+  - `places/bishapur/check-jumps.mjs` (new) makes these jumps; every later pass runs it on the slowed phone before it is published.
+  - Not checked: a real phone. The slowing holds back only the page, not its workers, so a phone will gain less than the table shows.
+- **Reviewed by:** none (a repair; shapes proved the same by checksum).
+- **Left:** why the change of state got slower, to be measured on a calm computer. 26 to 46 s in the air before the gorge is still long. What takes the rest was not measured part by part after the mend. The jump from the town to the valley's orchards takes 22 s, as live: it waits for the cave's side of the world, and was not worked on. While one waits, the visitor hovers at y 26, inside the hill (shared `src/explore.js`, not ours to mend).
+
 ## 2026-12-29 06:44: Shapur Cave: the cisterns and the horseshoe basin rebuilt (part "cave-hall", pass 2)
 - **Why:** they were the lowest scored part of the cave and wrong by our own notes (rims, 1.6 m apart, a square tank); films with all three were found on 28 Dec.
 - **Changed:** only the cave's side of the world (`src/scenes/shapur-cave/`): both cisterns, the third basin, the ground, water and dripstone round them, and the map's entries. In the town and the gorge nothing. All figures: `places/shapur-cave/CHANGELOG.md`, same date.

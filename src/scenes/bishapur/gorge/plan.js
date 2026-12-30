@@ -47,7 +47,7 @@ export const PIPE = [[1131, -211], [1198, -262]];
 export const ORCHARD = [[1007, -337], [1036, -345], [1090, -330], [1122, -325], [1147, -353], [1195, -364], [1262, -378], [1395, -395], [1500, -372], [1490, -345], [1440, -298], [1370, -262], [1290, -247], [1207, -254], [1100, -298], [1050, -319]];
 export const BUND = [[990, -352], [1007, -331], [1050, -312], [1100, -291], [1160, -268], [1196, -256], [1290, -241], [1370, -256], [1414, -276]];   // the wall between gravel and orchard
 // where one may walk or fly here; the city's own ground (its bounds) and this one lie over each other along their shared edge
-export const BOUNDS = [[676, -112], [676, -296], [628, -326], [590, -400], [552, -478], [546, -545], [700, -545], [860, -590], [900, -540], [960, -500], [1100, -470], [1230, -470], [1262, -460], [1330, -488], [1408, -520], [1412, -150], [1236, -132], [1100, -128], [960, -118], [930, -30], [790, 0], [726, -112]];
+export { GORGE as BOUNDS } from '../world/bounds.js';   // where one may walk in the gorge
 export const CHANNEL = 3.45;   // the scar of the old water channel along the N cliff: this far over the path
 
 // nearest point of a polyline: distance (signed: + to the left walking along it, seen with north up), and the place along it

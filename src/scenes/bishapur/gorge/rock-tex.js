@@ -18,8 +18,8 @@ function cells(N, seed) {
     return [h, b - a];
   };
 }
-// in steps, so that index.js can rest between them
-export function* steps(S = 1024) {
+// the picture's numbers, in steps: here, or beside the page (jobs.js)
+export function* work(S = 1024) {
   const px = new Uint8ClampedArray(S * S * 4), H = new Float32Array(S * S), K = new Float32Array(S * S), O = new Float32Array(S * S), n1 = noise2(9501, 8), n2 = noise2(9502, 16), n3 = noise2(9503, 128), A = cells(5, 9504), B = cells(17, 9505), r = rng(9506); let t = performance.now();
   for (let y = 0; y < S; y++) {
     for (let x = 0; x < S; x++) {
@@ -35,7 +35,11 @@ export function* steps(S = 1024) {
   }
   yield; const Z = H.map((h, i) => h - O[i] * 0.25 - K[i] * 0.12), at = (x, y) => Z[((y + S) % S) * S + (x + S) % S];
   yield; for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { if (!x && !(y % 64)) yield; const i = y * S + x, g = (v) => Math.max(0, Math.min(255, 127.5 + v * S / 2 * 127.5 / 40)); px[i * 4] = Z[i] * 255; px[i * 4 + 1] = Math.max(K[i], O[i] * 0.55) * 255; px[i * 4 + 2] = g(at(x + 1, y) - at(x - 1, y)); px[i * 4 + 3] = g(at(x, y + 1) - at(x, y - 1)); }
-  const T = new DataTexture(new Uint8Array(px.buffer), S, S, RGBAFormat); T.wrapS = T.wrapT = RepeatWrapping; T.minFilter = LinearMipmapLinearFilter; T.magFilter = LinearFilter; T.generateMipmaps = true; T.anisotropy = 8; T.needsUpdate = true; return T;
+  return { S, px: new Uint8Array(px.buffer) };
+}
+// in steps, so that index.js can rest between them; done: the numbers, when they have been worked out already
+export function* steps(size, done = null) {
+  const { S, px } = done || (yield* work(size)), T = new DataTexture(px, S, S, RGBAFormat); T.wrapS = T.wrapT = RepeatWrapping; T.minFilter = LinearMipmapLinearFilter; T.magFilter = LinearFilter; T.generateMipmaps = true; T.anisotropy = 8; T.needsUpdate = true; return T;
 }
 let one = null;
 export function rockTex(S) { if (one) return one; const g = steps(S); for (;;) { const q = g.next(); if (q.done) return (one = q.value); } }   // all at once (the part viewer)

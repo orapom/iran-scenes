@@ -16,10 +16,10 @@ export function plain({ era, trees, list, camera, land, far }, { scene, real, re
   }
   return {
     get busy() { return asked < 3 || !!(M?.visible && M.userData.busy); },
-    update(cam) {
+    update(cam, beyond = false) {   // (beyond: on the way to a place that is still being made: no grass is planted under the flight, 3 ms a picture)
       if (!asked) { asked = 1; setTimeout(() => { asked = 2; load().catch((e) => { asked = 3; console.error(e); }); }, 400); }
       S?.userData.near(cam); if (!M) return;
-      const p = cam.position, on = Math.hypot(p.x - CAM.x, p.y - CAM.y, p.z - CAM.z) > 7 && p.y - groundY(p.x, p.z) < 26 && p.x > -900 && p.x < 1100 && p.z > -620 && p.z < 1100; M.visible = on; if (on) M.userData.near(cam);
+      const p = cam.position, on = Math.hypot(p.x - CAM.x, p.y - CAM.y, p.z - CAM.z) > 7 && p.y - groundY(p.x, p.z) < 26 && p.x > -900 && p.x < 1100 && p.z > -620 && p.z < 1100; M.visible = on; if (on && !beyond) M.userData.near(cam);
     },
   };
 }

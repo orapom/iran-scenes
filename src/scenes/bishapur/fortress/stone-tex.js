@@ -8,8 +8,8 @@ export const TILE = 4;
 export const meta = { id: 'bishapur/fortress-stone', name: { fa: 'لاشه‌سنگ چیدهٔ قلعه دختر', en: 'Coursed rubble of Qal\'eh Dokhtar' }, kind: 'material', place: 'bishapur', made: 'code', size: { w: 4, d: 0.1, h: 4 }, sources: ['q02', 'f248', 'f252', 'NOTES.md#the-fortress'], budget: { tris: 13000 } };
 let SET = null, S = 1024;
 export function stoneSet() { const g = stoneSteps(); for (;;) { const q = g.next(); if (q.done) return q.value; } }   // all at once
-export function* stoneSteps() {   // a few rows at a time, for who has the time (./index.js)
-  if (SET) return SET;
+export const stoneMade = () => !!SET;
+export function* stoneWork() {   // the numbers, a few rows at a time: here, or beside the page (../gorge/jobs.js)
   const r = rng(7741), n1 = noise2(7742, 32), n2 = noise2(7743, 128), px = S / TILE, H = new Float32Array(S * S), T = new Float32Array(S * S * 3);
   for (let y = 0; y < S; y++) { if (y % 24 === 23) yield; for (let x = 0; x < S; x++) { const i = y * S + x, m = fbm(n1, x / S * 32, y / S * 32, 3), f = n2(x / S * 128, y / S * 128), g = n2(x / S * 512, y / S * 512), v = 0.5 + (m - 0.5) * 0.4 + (g - 0.5) * 0.12; H[i] = m * 0.2 + f * 0.06; T[i * 3] = v; T[i * 3 + 1] = v * 0.92; T[i * 3 + 2] = v * 0.8; } }
   // courses: 17-29 cm, filling the tile's height exactly; their lines waver
@@ -29,7 +29,10 @@ export function* stoneSteps() {   // a few rows at a time, for who has the time 
   for (let y = 0; y < S; y++) { if (y % 24 === 23) yield; for (let x = 0; x < S; x++) {
     const i = y * S + x, dx = (at(x + 1, y) - at(x - 1, y)) * 3.6, dy = (at(x, y + 1) - at(x, y - 1)) * 3.6, l = Math.hypot(dx, dy, 1), a = Math.min(1.08, Math.max(0.4, 0.84 + (H[i] - (at(x, y - 8) + at(x - 7, y - 3) + at(x + 7, y - 3) + at(x, y + 6)) / 4) * 0.95));
     N[i * 4] = (-dx / l * 0.5 + 0.5) * 255; N[i * 4 + 1] = (dy / l * 0.5 + 0.5) * 255; N[i * 4 + 2] = (1 / l * 0.5 + 0.5) * 255; N[i * 4 + 3] = 255; for (let c = 0; c < 3; c++) R[i * 4 + c] = Math.min(1, Math.max(0, T[i * 3 + c] * a)) * 255; R[i * 4 + 3] = 255;
-  } } yield;
+  } } return { R, N, H };
+}
+export function* stoneSteps(done = null) {   // done: the numbers, when they have been worked out already
+  if (SET) return SET; const { R, N, H } = done || (yield* stoneWork()); yield;
   const tex = (d, srgb) => { const c = document.createElement('canvas'); c.width = c.height = S; c.getContext('2d').putImageData(new ImageData(d, S, S), 0, 0); const t = new CanvasTexture(c); if (srgb) t.colorSpace = SRGBColorSpace; t.wrapS = t.wrapT = RepeatWrapping; t.anisotropy = 8; t.minFilter = LinearMipmapLinearFilter; return t; };
   const rel = (u, v) => { const X = Math.floor(u * S), Y = Math.floor((1 - v) * S), a = (x, y) => H[((y % S) + S) % S * S + ((x % S) + S) % S]; return (a(X, Y) * 2 + a(X + 10, Y) + a(X - 10, Y) + a(X, Y + 10) + a(X, Y - 10)) / 6; };
   return SET || (SET = { map: tex(R, true), normalMap: tex(N, false), rel });

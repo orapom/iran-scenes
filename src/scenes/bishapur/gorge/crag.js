@@ -25,6 +25,8 @@ function bed(b) { const k = Math.floor(b / SUM); let r = b - k * SUM, i = 0; whi
 let TOP = null; const TX = 850, TZ = -345, TW = 170, TH = 180;   // the highest point of the rock over each square metre
 export const cragTop = (x, z) => { if (!TOP) return null; const i = Math.floor(x - TX), j = Math.floor(z - TZ); if (i < 0 || j < 0 || i >= TW || j >= TH) return null; const y = TOP[j * TW + i]; return y > -90 ? y : null; };
 
+export const cragTops = { get: () => TOP, set(t) { TOP = TOP || t; } };   // (worked out beside the page: jobs.js)
+
 // rim: the points of the wall's top edge, W to E: { s, p: [x, y, z], foot: [x, z] }
 export function* steps(ctx, rim) {
   const nc = rim.length, ND = 95, F = new Float32Array(nc * ND), S0 = rim[0].s, S1 = rim[nc - 1].s, dd = (DEPTH - IN) / (ND - 1); let time = performance.now(); const rest = () => performance.now() - time > 7;

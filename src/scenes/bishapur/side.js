@@ -232,7 +232,7 @@ export function* build(ctx, stage) {
       { const { x, z } = camera.position, v = Math.hypot(x - ex, z - ez) / Math.max(dt, 0.004); ex = x; ez = z; passing = beyond || (v > 90 && v < 1e5); }   // (90 m a second: twice the fastest flight)
       const dp = camera.position.distanceTo(MIDS[1]), go = (g, ...a) => { if (!passing || g.on) g.update(...a); }; if (!passing) { P.userData.near(camera); TURF.userData.near(camera); } P.userData.update(t, dt, camera);
       if (whole) { if (!ctx.STILL) uMove.value = t; if (!passing) CITY.userData.near(camera); CITY.userData.people?.update(t, dt, camera); pickLamps(camera); }
-      if (beyond && GORGE.wanted) GORGE.update(t, dt, camera); else go(GORGE, t, dt, camera); go(RB, camera); go(NB, camera); go(AR, camera, t, dt); go(BR, camera); go(WE, camera, t, dt); PLAIN.update(camera);
+      if (beyond && GORGE.wanted) GORGE.update(t, dt, camera); else go(GORGE, t, dt, camera); go(RB, camera); go(NB, camera); go(AR, camera, t, dt); go(BR, camera); go(WE, camera, t, dt); PLAIN.update(camera, beyond);
       if (!lead || !on) ; else if (NB.on || AR.on || BR.on || WE.on) follow(camera.position); else if (dp < 150) aimSun(1); else if (GORGE.on || RB.on) follow(camera.position); else if (whole && camera.position.distanceTo(MIDS[0]) > 62) follow(camera.position); else aimSun(0);
       if ((camera.aspect < 1) !== tall) { turn(camera.aspect < 1); dispatchEvent(new Event('resize')); }   // the phone was turned over
     },

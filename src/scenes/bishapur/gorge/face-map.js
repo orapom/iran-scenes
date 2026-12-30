@@ -76,9 +76,12 @@ export function* steps(small = typeof innerWidth === 'number' && Math.min(innerW
   for (const [m, t, buf] of [[M1, a, F], [M2, b, B]]) { quad.material = m; t.scissorTest = true; for (let x = 0; x < NX; x += T) { t.scissor.set(x, 0, T, NY); R.setRenderTarget(t); R.render(scene, cam); yield; R.readRenderTargetPixels(t, x, 0, T, NY, buf); for (let j = 0; j < NY; j++) if (m === M1) for (let i = 0; i < T; i++) height[j * NX + x + i] = buf[(j * T + i) * 4] + 0.55 * buf[(j * T + i) * 4 + 3]; else map.set(buf.subarray(j * T * 4, (j + 1) * T * 4), (j * NX + x) * 4); yield; } }
   a.dispose(); b.dispose(); M1.dispose(); M2.dispose(); quad.geometry.dispose(); R.dispose(); R.forceContextLoss();
   const tex = new DataTexture(map, NX, NY, RGBAFormat); tex.wrapS = tex.wrapT = ClampToEdgeWrapping; tex.magFilter = LinearFilter; tex.minFilter = LinearMipmapLinearFilter; tex.generateMipmaps = true; tex.anisotropy = 8; tex.needsUpdate = true;
-  // metres out of the mean face at (s, y), averaged over about `e` metres, so that a coarse sheet does not pick single stones
+  return (one = { map: tex, data: { height, NX, NY }, ...reader({ height, NX, NY }) });
+}
+// metres out of the mean face at (s, y), averaged over about `e` metres, so that a coarse sheet does not pick single stones (its numbers alone are enough: jobs.js reads them beside the page)
+export function reader({ height, NX, NY }) {
   const get = (i, j) => height[Math.min(NY - 1, Math.max(0, j)) * NX + Math.min(NX - 1, Math.max(0, i))], at = (s, y) => { const u = (s - FACE.s0) / FACE.w * NX - 0.5, v = (y - FACE.y0) / FACE.h * NY - 0.5, i = Math.floor(u), j = Math.floor(v), p = u - i, q = v - j; return (get(i, j) * (1 - p) + get(i + 1, j) * p) * (1 - q) + (get(i, j + 1) * (1 - p) + get(i + 1, j + 1) * p) * q; };
-  return (one = { map: tex, at, height: (s, y, e = 0) => (e > 0 ? (at(s, y) * 2 + at(s - e, y) + at(s + e, y) + at(s, y - e) + at(s, y + e)) / 6 : at(s, y)) });
+  return { at, height: (s, y, e = 0) => (e > 0 ? (at(s, y) * 2 + at(s - e, y) + at(s + e, y) + at(s, y - e) + at(s, y + e)) / 6 : at(s, y)) };
 }
 export function faceMap() { const g = steps(); for (;;) { const q = g.next(); if (q.done) return q.value; } }
 export function build() { return new MeshStandardMaterial({ map: faceMap().map, roughness: 0.95 }); }

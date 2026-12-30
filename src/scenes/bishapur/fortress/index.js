@@ -66,7 +66,7 @@ export function* far(ctx = {}) {
   const M = new Mesh(B.geometry(), m); M.name = 'fortress-far'; G.add(M); if (whole) { G.add(merlons(B.merl, m)); G.add(roofMesh(B.roofs)); } G.name = 'fortress-far'; G.traverse((o) => { o.userData.noCollide = o.userData.whole = true; });   /* (whole: it is the far level itself, ../far/ takes nothing more from it) */ G.userData.mat = m; return G;
 }
 export function* steps(ctx = {}) {
-  const whole = ctx.era === 'complete', G = new Group(), r = mulberry(91), o = new Object3D(), c = new Color(); G.name = 'fortress'; yield* stoneSteps(); yield;
+  const whole = ctx.era === 'complete', G = new Group(), r = mulberry(91), o = new Object3D(), c = new Color(); G.name = 'fortress'; yield* stoneSteps(ctx.stoneWork); yield;
   const g = masses(whole, 0.32); let q; while (!(q = g.next()).done) yield; const B = q.value; for (const e of B.roofs) if (e.lintel) lint(B, e);
   const mat = stoneMat(whole), M = new Mesh(B.geometry(), mat); M.name = 'fortress-masonry'; M.castShadow = M.receiveShadow = true; G.add(M); yield;
   if (whole) { G.add(merlons(B.merl, mat)); G.add(roofMesh(B.roofs)); }

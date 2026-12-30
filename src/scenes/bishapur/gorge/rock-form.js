@@ -11,10 +11,14 @@ export const f3 = (x, y, z, o = 3) => { let s = 0, a = 0.5, f = 1; for (let i = 
 export { h3 };
 
 // broken rock: chunks some `size` metres across, each with a flat face of its own, tilted its own way, sharp edges between (-1 .. 1)
+// (asked for some 700 000 times by the gorge. x - floor(x) is the same number as x % 1 here, to the last bit, and h3 written out in the loop too; `%` alone took most of the time, 30 Dec 2026)
 export function chunk(x, y, z, size) {
   const px = x / size, py = y / size * 1.35, pz = z / size, i = Math.floor(px), j = Math.floor(py), k = Math.floor(pz); let best = 9, a = 0, b = 0, c = 0, ux = 0, uy = 0, uz = 0;
-  for (let l = i - 1; l < i + 2; l++) for (let m = j - 1; m < j + 2; m++) for (let n = k - 1; n < k + 2; n++) {
-    const h = h3(l, m, n), g = (h * 97.13) % 1, q = (h * 389.7) % 1, dx = px - l - h, dy = py - m - g, dz = pz - n - q, d = dx * dx + dy * dy + dz * dz; if (d < best) { best = d; a = h; b = g; c = q; ux = dx; uy = dy; uz = dz; }
-  }
-  return ((a * 1543.3) % 1) * 1.2 - 0.6 + (b - 0.5) * 1.7 * ux + (c - 0.65) * 1.7 * uy + (a - 0.5) * 1.7 * uz;
+  for (let l = i - 1; l < i + 2; l++) { const L = Math.imul(l, 374761393); for (let m = j - 1; m < j + 2; m++) { const M = (L + Math.imul(m, 668265263)) | 0; for (let n = k - 1; n < k + 2; n++) {
+    let e = (M + Math.imul(n, 1274126177)) | 0; e = Math.imul(e ^ (e >>> 13), 1103515245);
+    const h = ((e ^ (e >>> 16)) >>> 0) / 4294967296, dx = px - l - h; let d = dx * dx; if (d >= best) continue;
+    const g1 = h * 97.13, g = g1 - Math.floor(g1), dy = py - m - g; d += dy * dy; if (d >= best) continue;
+    const q1 = h * 389.7, q = q1 - Math.floor(q1), dz = pz - n - q; d += dz * dz; if (d < best) { best = d; a = h; b = g; c = q; ux = dx; uy = dy; uz = dz; }
+  } } }
+  const t = a * 1543.3; return (t - Math.floor(t)) * 1.2 - 0.6 + (b - 0.5) * 1.7 * ux + (c - 0.65) * 1.7 * uy + (a - 0.5) * 1.7 * uz;
 }
