@@ -1,0 +1,5 @@
+// The walking floor of a place for both sides of /rust/<place>/: out of the file tools/cook/floors.mjs made (explore mode's own reading of the live scene) into floor.raw (for pack.py) and floor.z (for the JavaScript side).
+//   node tools/carry/floor.mjs <file of floors.mjs> <folder of carry.mjs>
+import { readFileSync, writeFileSync } from 'node:fs'; import { inflateSync, deflateSync } from 'node:zlib';
+const [file, dir] = process.argv.slice(2), b = readFileSync(file), n = b.readUInt32LE(0), T = JSON.parse(b.subarray(4, 4 + n)), f = T.floors[0], [a, l] = f.at, body = inflateSync(b.subarray(4 + n + a, 4 + n + a + l)), head = Buffer.alloc(32); if (T.floors.length > 1) console.log('only the first of', T.floors.length, 'floors is taken');
+head.writeUInt32LE(f.nx, 0); head.writeUInt32LE(f.nz, 4); head.writeDoubleLE(f.cell, 8); head.writeDoubleLE(f.gx0, 16); head.writeDoubleLE(f.gz0, 24); const out = Buffer.concat([head, body]); writeFileSync(`${dir}/floor.raw`, out); writeFileSync(`${dir}/floor.z`, deflateSync(out, { level: 9 })); console.log(`${f.nx} x ${f.nz} cells of ${f.cell} m, ${out.length} bytes`);

@@ -41,3 +41,6 @@ After a change of the live hall, dump again and port the change, or the two side
 
 ## Measuring
 On any device: the button on `/rust/` (Rust, JavaScript, JavaScript, Rust). By script here: `tools/rust/measure.mjs`; a phone on the cable: `node tools/phone-run.mjs rust`.
+
+## A whole place
+`place/`: a player for whole scenes, fed by a tool that writes a live scene down (`place/README.md`). It shares `src/math.rs`, `src/paint.rs` and `src/noise.rs` with the hall.

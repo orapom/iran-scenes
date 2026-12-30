@@ -1,0 +1,47 @@
+// Stands between a renderer and WebGL2 and writes down each draw with everything that decides it: program text, every uniform's value, the buffers, the sheets bound, the state (author's tool, runs at home only).
+//   const g = gate(gl);  g.on = true;  ... draw ...  g.draws: [{ tag, into, prog, uni, tex, attrs, index, call, state, port }]
+// `tag` is whatever g.tag holds as a draw comes (tools/carry/page.js puts the three.js object there). Buffers, programs and sheets are numbered; g.bufs, g.progs, g.texs hold them.
+export function gate(gl) {
+  const S = { on: false, tag: null, draws: [], progs: [], bufs: [], texs: [] }, src = new Map(), prog = new Map(), buf = new Map(), vao = new Map([[null, { a: new Map(), index: null }]]), tex = new Map(), loc = new Map(), fbo = new Map();
+  let P = null, V = null, unit = 0, fb = null, port = [0, 0, 0, 0], flip = false, prem = false; const bound = {}, units = {}, cap = {}, st = { blend: null, eq: null, mask: true, cull: gl.BACK, front: gl.CCW, depth: gl.LESS, color: true, poly: [0, 0], sc: null };
+  const wrap = (k, f, o = gl) => { const was = o[k]; if (!was) return; o[k] = function (...a) { const r = was.apply(o, a); f(a, r); return r; }; };
+  wrap('shaderSource', ([s, t]) => src.set(s, t)); wrap('createProgram', (_, r) => { const p = { id: S.progs.length, sh: [], u: new Map(), names: null, gl: r }; prog.set(r, p); S.progs.push(p); });
+  wrap('attachShader', ([p, s]) => prog.get(p).sh.push(src.get(s))); wrap('bindAttribLocation', ([p, i, n]) => ((prog.get(p).bind ||= {})[n] = i)); wrap('useProgram', ([p]) => { P = p; });
+  wrap('getUniformLocation', ([p, n], r) => { if (r) loc.set(r, [prog.get(p), n]); });
+  const set = (l, v) => { const q = loc.get(l); if (q) q[0].u.set(q[1], v); };
+  for (const k of ['1f', '2f', '3f', '4f', '1i', '2i', '3i', '4i', '1ui']) wrap('uniform' + k, ([l, ...v]) => set(l, v)); for (const k of ['1fv', '2fv', '3fv', '4fv', '1iv', '2iv', '3iv', '4iv']) wrap('uniform' + k, ([l, v]) => set(l, Array.from(v))); for (const k of ['Matrix2fv', 'Matrix3fv', 'Matrix4fv']) wrap('uniform' + k, ([l, , v]) => set(l, Array.from(v)));
+  wrap('createBuffer', (_, r) => { const b = { id: S.bufs.length, data: null, n: 0 }; buf.set(r, b); S.bufs.push(b); }); wrap('createVertexArray', (_, r) => vao.set(r, { a: new Map(), index: null })); wrap('bindVertexArray', ([v]) => { V = v; });
+  const A = () => vao.get(V); wrap('bindBuffer', ([t, b]) => { bound[t] = b; if (t === gl.ELEMENT_ARRAY_BUFFER) A().index = b; });
+  const bytes = (d, o = 0, n) => (typeof d === 'number' ? new Uint8Array(d) : ArrayBuffer.isView(d) ? new Uint8Array(d.buffer, d.byteOffset + o * d.BYTES_PER_ELEMENT, n ? n * d.BYTES_PER_ELEMENT : d.byteLength - o * d.BYTES_PER_ELEMENT).slice() : new Uint8Array(d).slice());
+  wrap('bufferData', ([t, d]) => { const b = buf.get(bound[t]); b.data = bytes(d); b.kind = d?.constructor?.name; b.n++; }); wrap('bufferSubData', ([t, o, d, so, n]) => { const b = buf.get(bound[t]); b.data.set(bytes(d, so || 0, n), o); b.n++; });
+  const at = (i) => { const a = A().a; if (!a.has(i)) a.set(i, { on: false, div: 0 }); return a.get(i); };
+  wrap('enableVertexAttribArray', ([i]) => { at(i).on = true; }); wrap('disableVertexAttribArray', ([i]) => { at(i).on = false; }); wrap('vertexAttribDivisor', ([i, d]) => { at(i).div = d; });
+  wrap('vertexAttribPointer', ([i, size, type, norm, stride, off]) => Object.assign(at(i), { size, type, norm, stride, off, int: false, b: bound[gl.ARRAY_BUFFER] })); wrap('vertexAttribIPointer', ([i, size, type, stride, off]) => Object.assign(at(i), { size, type, norm: false, stride, off, int: true, b: bound[gl.ARRAY_BUFFER] }));
+  wrap('activeTexture', ([u]) => { unit = u - gl.TEXTURE0; }); wrap('createTexture', (_, r) => { const t = { id: S.texs.length, up: [], par: {}, mips: false, w: 0, h: 0, gl: r }; tex.set(r, t); S.texs.push(t); }); wrap('bindTexture', ([k, t]) => { units[unit] = t; if (t) tex.get(t).kind = k; });
+  wrap('pixelStorei', ([k, v]) => { if (k === gl.UNPACK_FLIP_Y_WEBGL) flip = !!v; if (k === gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL) prem = !!v; });
+  const T = () => tex.get(units[unit]), keep = (d) => (ArrayBuffer.isView(d) ? d.slice() : d);
+  wrap('texStorage2D', ([, l, f, w, h]) => { Object.assign(T(), { w, h, levels: l, format: f, up: [], stored: true }); }); wrap('texStorage3D', ([, l, f, w, h, d]) => { Object.assign(T(), { w, h, d, levels: l, format: f, up: [], stored: true }); });
+  const up = (level, x, y, w, h, f, ty, d, face) => { const t = T(); (t.lv ||= new Set()).add(level); if (!d) Object.assign(t, { f, ty }); const u = { level, x, y, w, h, f, ty, flip, prem, face, d: keep(d) }; if (x === 0 && y === 0) t.up = t.up.filter((q) => q.level !== level || q.face !== face); if (d) t.up.push(u); };
+  const face = (k) => (k >= gl.TEXTURE_CUBE_MAP_POSITIVE_X && k <= gl.TEXTURE_CUBE_MAP_NEGATIVE_Z ? k - gl.TEXTURE_CUBE_MAP_POSITIVE_X : 0);
+  wrap('texImage2D', (a) => { const t = T(); if (a.length > 6) { if (a[1] === 0) Object.assign(t, { w: a[3], h: a[4], format: a[2] }); up(a[1], 0, 0, a[3], a[4], a[6], a[7], a[8], face(a[0])); } else { if (a[1] === 0) Object.assign(t, { w: a[5].width, h: a[5].height, format: a[2] }); up(a[1], 0, 0, a[5].width, a[5].height, a[3], a[4], a[5], face(a[0])); } });
+  wrap('texSubImage2D', (a) => { a.length > 7 ? up(a[1], a[2], a[3], a[4], a[5], a[6], a[7], a[8], face(a[0])) : up(a[1], a[2], a[3], a[6].width, a[6].height, a[4], a[5], a[6], face(a[0])); });
+  wrap('texSubImage3D', (a) => { const t = T(); t.up.push({ level: a[1], x: a[2], y: a[3], z: a[4], w: a[5], h: a[6], d3: a[7], f: a[8], ty: a[9], flip, prem, face: 0, d: keep(a[10]) }); });
+  for (const k of ['compressedTexImage2D', 'copyTexSubImage2D', 'copyTexImage2D']) wrap(k, () => { (T().odd ||= []).push(k); });
+  for (const k of ['texParameteri', 'texParameterf']) wrap(k, ([, n, v]) => { T().par[n] = v; }); wrap('generateMipmap', () => { T().mips = true; if (S.on && !T().up.length) S.draws.push({ mips: T().id }); });
+  wrap('createFramebuffer', (_, r) => fbo.set(r, { id: fbo.size + 1, tex: null, depth: null })); wrap('bindFramebuffer', ([k, f]) => { if (k !== gl.READ_FRAMEBUFFER) fb = f; });
+  wrap('framebufferTexture2D', ([, k, tt, t, l]) => { const f = fbo.get(fb); if (!f) return; if (k === gl.DEPTH_ATTACHMENT || k === gl.DEPTH_STENCIL_ATTACHMENT) f.depth = t && tex.get(t).id; else { f.tex = t && tex.get(t).id; f.face = face(tt); f.level = l; } });
+  wrap('viewport', (a) => { port = a; }); wrap('enable', ([c]) => { cap[c] = true; }); wrap('disable', ([c]) => { cap[c] = false; }); wrap('depthMask', ([m]) => { st.mask = m; }); wrap('colorMask', ([m]) => { st.color = m; }); wrap('scissor', (a) => { st.sc = a; });
+  wrap('blendFuncSeparate', (a) => { st.blend = a; }); wrap('blendFunc', ([a, b]) => { st.blend = [a, b, a, b]; }); wrap('blendEquation', ([a]) => { st.eq = [a, a]; }); wrap('blendEquationSeparate', (a) => { st.eq = a; }); wrap('cullFace', ([c]) => { st.cull = c; }); wrap('frontFace', ([c]) => { st.front = c; }); wrap('depthFunc', ([c]) => { st.depth = c; }); wrap('polygonOffset', (a) => { st.poly = a; });
+  const names = (p) => { if (p.names) return p.names; const g = p.gl, u = [], a = []; for (let i = 0, n = gl.getProgramParameter(g, gl.ACTIVE_UNIFORMS); i < n; i++) { const f = gl.getActiveUniform(g, i); u.push([f.name, f.type, f.size]); } for (let i = 0, n = gl.getProgramParameter(g, gl.ACTIVE_ATTRIBUTES); i < n; i++) { const f = gl.getActiveAttrib(g, i), l = gl.getAttribLocation(g, f.name); if (l >= 0) a.push([f.name, f.type, l]); } return (p.names = { u, a }); };
+  const SMP = new Set([gl.SAMPLER_2D, gl.SAMPLER_2D_SHADOW, gl.SAMPLER_CUBE, gl.SAMPLER_3D, gl.SAMPLER_2D_ARRAY, gl.INT_SAMPLER_2D, gl.UNSIGNED_INT_SAMPLER_2D]);
+  const draw = (kind) => (a) => {
+    if (!S.on) return; const p = prog.get(P), N = names(p), v = A(), uni = {}, tx = {}, at = {};
+    for (const [n, t] of N.u) { const val = p.u.get(n) ?? p.u.get(n.replace(/\[0\]$/, '')) ?? null; if (SMP.has(t)) tx[n] = (val || [0]).map((k) => { const q = units[k]; return q ? tex.get(q).id : -1; }); else uni[n] = val; }
+    for (const [n, t, l] of N.a) { const w = t === gl.FLOAT_MAT4 ? 4 : t === gl.FLOAT_MAT3 ? 3 : 1; for (let k = 0; k < w; k++) { const q = v.a.get(l + k); if (q?.on) at[n + (k ? '+' + k : '')] = { at: l + k, size: q.size, type: q.type, norm: q.norm, stride: q.stride, off: q.off, div: q.div, int: q.int, b: buf.get(q.b).id }; } }
+    S.draws.push({ tag: S.tag, kind, call: a.map((x) => (ArrayBuffer.isView(x) ? Array.from(x) : x)), into: fb && { ...fbo.get(fb) }, port: port.slice(), prog: p.id, uni, tex: tx, attrs: at, index: v.index ? buf.get(v.index).id : -1,
+      state: { cull: !!cap[gl.CULL_FACE], face: st.cull, front: st.front, blend: !!cap[gl.BLEND], func: st.blend, eq: st.eq, depth: !!cap[gl.DEPTH_TEST], dfunc: st.depth, mask: st.mask, color: st.color, poly: cap[gl.POLYGON_OFFSET_FILL] ? st.poly : null, a2c: !!cap[gl.SAMPLE_ALPHA_TO_COVERAGE], sc: cap[gl.SCISSOR_TEST] ? st.sc : null } });
+  };
+  for (const k of ['drawArrays', 'drawElements', 'drawArraysInstanced', 'drawElementsInstanced']) wrap(k, draw(k));
+  const ext = gl.getExtension; gl.getExtension = function (n) { const e = ext.call(gl, n); if (e && n === 'WEBGL_multi_draw' && !e.__seen) { e.__seen = true; for (const k of ['multiDrawArraysWEBGL', 'multiDrawElementsWEBGL', 'multiDrawArraysInstancedWEBGL', 'multiDrawElementsInstancedWEBGL']) wrap(k, draw(k), e); } return e; };
+  return S;
+}

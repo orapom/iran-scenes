@@ -1,0 +1,16 @@
+# The player of places written down by tools/carry (see README.md): unpacks, paints, walks and draws a whole scene. It shares the painter and the arithmetic with the hall (../src). No outside crates.
+[package]
+name = "place"
+version = "0.1.0"
+edition = "2021"
+license = "CC0-1.0"
+publish = false
+[lib]
+crate-type = ["cdylib"]
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+strip = true
+[workspace]
