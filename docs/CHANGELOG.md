@@ -4,6 +4,14 @@ Everything that is not one scene's own: libraries (`src/lib/`), engine, explore 
 Form: `places/_template/CHANGELOG.md`, with a line **Touches** (which scenes or pages). Rule: CLAUDE.md, "The change log says why, in detail". Check: `node tools/check-changelog.mjs shared --range origin/main..HEAD`.
 The log begins on 28 Dec 2026. The entries before that day's 13:00 were written afterwards from the workers' own notes and the commits; where a reason or a figure was not noted, it is not given. Older shared work: `git log -- src/lib src/pages src/explore.js src/engine.js tools`.
 
+## 2026-12-30 19:47: the shrine of Sayyid Ala al-Din Husayn makes its parts first behind the loading page, then the floor, within 45 s (`src/view.js`)
+- **Why:** on the owner's real phone (30 Dec, 18:06) the walking floor, made first, took 25.8 of the 30 s, the parts were cut off after 4.3 s and came while one walked: 14 pictures a second. Asked for by the coordinator after a trial on the same phone.
+- **Changed:** `src/view.js`, table `FIRST`, this scene's row: floor, parts, shades within 30 s → parts, floor, shades within 45 s, on phones and computers. The scene builds at full pace meanwhile (its own change log).
+- **Tried and dropped:** building all parts before the first picture: the card then stands idle while the page builds (its figures in the scene's change log).
+- **Touches:** this one scene.
+- **Checked:** the real phone, one run each: loading 64.0 → 64.6 s, opening 8 → 23 pictures a second, walking 14 → 22, turning 22 → 33. Slowed phone and computer: the scene's change log.
+- **Left:** the loading is as long as before; the row of `site/load-times.json` is measured anew when the computer is quiet, so the bar may be off by some points more until then.
+
 ## 2026-12-30 19:04: on the way to a place not there yet one hovers above its ground, and does not hang there for minutes (`src/explore.js`)
 - **Why:** a real phone, 30 Dec, Bishapur: a jump to the gorge left the visitor hanging at y 26 where the ground is 48, inside the hill, for up to a minute (SHARED-LIST 152).
 - **Changed:** `explore.js`: the look from above that knows how high things stand was put off during a jump; now it goes on while one only waits for the scene, and where a jump names no height the land under the place gives it. After 20 s the sign says that it takes longer than usual. When the scene's own time (`arriveMax`, 20 s) is over and the place's floor is still not `ready`,

@@ -97,6 +97,8 @@ function* build(ctx) {   // (a pause after each sheet and part: the engine opens
   // away from the front court the eye opens to the shade: there one looks at sides the sun does not reach (daylight pictures of the court and the town: v-v7203t2-155, v-vwb408k-105.2)
   const open = () => { const e = eye; return !indoor && walking() && (e.y > 18 || (e.x > 20 && e.z < 34) || (e.z < -10 && e.x > -36)) ? 1 : 0; }, hemi = () => { const k = C.U.uLamp.value; lights.hemi.intensity = MathUtils.lerp(1.05 + 0.95 * yard, 0.42, k) * (1 - 0.62 * room); };
   // what the walking floors are made of: only what they were told of (`told`), the ground of all else shut by plates (arrive.js)
+  // while the loading page still stands before the scene and waits for what comes later (src/pages/loading.js, `behind`), nobody sees a picture stand still: all the time goes into building
+  const veiled = () => { const L = globalThis.__ld; return !!L?.behind && L.stage !== 'done'; };
   const T = told, walls = (...ids) => ids.flatMap((k) => T[k]?.userData.walls || []), lying = () => [...floors, ...LATER.flatMap((k) => T[k]?.userData.floors || [])];
   const EX = {
     arriving: (pos, level) => A.at(pos, level), arriveMax: 180,
@@ -113,7 +115,7 @@ function* build(ctx) {   // (a pause after each sheet and part: the engine opens
     update(t, dt, cam) {
       if (cam0) { cam.position.set(cam0[0], cam0[1], cam0[2]); cam.lookAt(cam0[3], cam0[4], cam0[5]); if (cam0[6] && cam.fov !== cam0[6]) { cam.fov = cam0[6]; cam.updateProjectionMatrix(); } }
       tall = !cam0 && cam.aspect < 0.8 && !cam.userData.visitor; if (!cam0 && tall) { const d = [cam.position.x - VIEW.pos[0], cam.position.y - VIEW.pos[1], cam.position.z - VIEW.pos[2]]; cam.position.set(-2 + d[0], 3.2 + d[1], 90 + d[2]); cam.lookAt(-0.3, 13.4, 0); }   // a phone's tall frame: from the far side of the square, so that both minarets stand in it
-      if (!done) { if (cam0) ensure(); else if (++frames > 8 && (A.waited || frames % 2 === 0)) A.work(A.waited ? Math.min(100, Math.max(16, dt * 700)) : 6, eye, gaze); if (shadowDue && t - shadowAt > 1.5) { shadowDue = false; shadowAt = t; renderer.shadowMap.needsUpdate = true; } } if (cam0) { eye.copy(cam.position); cam.getWorldDirection(gaze); } follow(); show(); room = cam0 ? indoor : room + (indoor - room) * Math.min(1, dt * 2.5); deepIn = cam0 ? inTomb : Math.abs(inTomb - deepIn) < 0.004 ? inTomb : deepIn + (inTomb - deepIn) * Math.min(1, dt * 1.6); { const o = open(), y0 = yard; yard = cam0 ? o : yard + (o - yard) * Math.min(1, dt * 1.6); if (y0 !== yard) hemi(); }
+      if (!done) { if (cam0) ensure(); else if (veiled()) A.work(120, eye, gaze); else if (++frames > 8 && (A.waited || frames % 2 === 0)) A.work(A.waited ? Math.min(100, Math.max(16, dt * 700)) : 6, eye, gaze); if (shadowDue && t - shadowAt > 1.5) { shadowDue = false; shadowAt = t; renderer.shadowMap.needsUpdate = true; } } if (cam0) { eye.copy(cam.position); cam.getWorldDirection(gaze); } follow(); show(); room = cam0 ? indoor : room + (indoor - room) * Math.min(1, dt * 2.5); deepIn = cam0 ? inTomb : Math.abs(inTomb - deepIn) < 0.004 ? inTomb : deepIn + (inTomb - deepIn) * Math.min(1, dt * 1.6); { const o = open(), y0 = yard; yard = cam0 ? o : yard + (o - yard) * Math.min(1, dt * 1.6); if (y0 !== yard) hemi(); }
       { const u = C.uGal.value; u.x = cam0 ? gal : u.x + (gal - u.x) * Math.min(1, dt * 3); }
       calm.next(); place(dt); hooks.update(t, dt, cam);
     },

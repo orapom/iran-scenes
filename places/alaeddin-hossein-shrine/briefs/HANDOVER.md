@@ -1,3 +1,19 @@
+# After pass 31: what the next pass finds (30 Dec 2026, about 13:00)
+**Live since 07:30:** 2dfd4e51 card's work indoors; dc32af02 tomb's mirror walls, onyx, carpets, green lamp; 664159db Hosseini street going south, Alamdar lane; 53948ad5 mosque's roof edge; 2902570c great hall's capitals, ribs and domes, silver halls of piers, porticos' tile and stone, mosque's light, observatory; 956c258a phones' sheets cooked for it; then the tea house (hash in PROGRESS.md). The working tree equals the live page but for the unread drawings (south-112, -113, name-rahim, west-rahim: pub.sh leaves them out) and what PROGRESS.md says after the last LIVE line.
+**First next:**
+1. **The tea house waits for the owner's photo by day.** When it comes (refs/, a line in TASK.md) it outranks the outside: form of the roof, colour of the valance's print, which side is open (`TEA.front` in `tea-house-plan.js`, 0 to 5), what stands there by day (`quiet` / `served` in `tea-house.js`). Servants need sleeveless waistcoats (SHARED wish, 11:35).
+2. **View north from the roundabout:** 552 draws, 1.65 M triangles, not touched. origin/main has shared culling since fe023e23: read its log entry first.
+3. **Great hall by day** still too dark for both judges (dh-hall-up is strengthened, int2015-2 is not: do not go all the way), its glints strewn evenly instead of gathered round lamps; the same in the halls of piers.
+4. **Pier feet:** all slabs alike, no gloss (dh-pierhall-3). Chandeliers: stiff cones that hardly glare.
+5. Wooden shoe store and desk in the porticos: bare boards, stretched grain (bl14: framed panels, bosses, cornice, glass).
+6. Mosque: the band's words, furniture, green banner; the new light not judged.
+**Findings of the opening review that are no faults:** NOTES P31-11; the great door's marble (raised leaves and breadth as on dh-gold-door); the court's big trees (they stand, outside the score's view); `museum` and `north-hall` as after pass 30.
+**Tools new, `.work/p31/`:** `log.py "<title>" < body` new entry on top of the change log; `notes.py < rows` rows after the last P3x row; `lay.py out height files...` pictures side by side; `pair.mjs` times new against live; `teacost.mjs` what one group costs, piece by piece; `tea/letters.py`, `tea/flat.py`, `tea/show.py` the way a name is read off by its outlines (25 minutes for 1.5 m of nastaliq); `sat6.py` the satellite tiles in the scene's frame.
+**Traps:** a comment `//` put by a script into the middle of one of our long lines swallows the rest: `node --check` before every build, for a failed build leaves 8236 empty (pictures "NOT READY", old files stay). A part's own children are shown again in explore mode: what hides by day must sit two groups deep. People's `lod.close` (4.5 m, 30,000 triangles each) is what a group at a counter costs. Judges may swap A and B in a line: read what they describe. make-lean.mjs takes the address without the scene's name.
+**Not done:** no pictures for the treasury; the owner's phone not measured; lists of hidden things not run anew (the THIN line in `cull.js` still stands).
+**Left running:** servers on 8236, 8237, 8238 of earlier runs.
+
+---
 # After pass 30: what the next pass finds (30 Dec 2026, about 06:00)
 **Live since 04:10:** e5a76017 light of the mirror walls; f4295014 zarih from near, great hall's light; d853b62b city without bare corners, halls' pale roof, middle ceiling of the pier halls; 0e5a894e pier halls: onyx, frosted vines, white light, loudspeakers; e244cfd5 long walls' brick patterns; e2b15132 a hole in the west long wall mended (ours, live from 05:23 to about 05:45), porticos' stone. Phones' sheets cooked for all of it. The working tree equals the live page but for the unread drawings (south-112, -113, name-rahim, west-rahim: pub.sh leaves them out) and these records.
 **First next:**

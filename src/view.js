@@ -19,7 +19,7 @@ const leaner = async (id, def) => { const q = new URLSearchParams(location.searc
 
 // scenes whose first minute is made while the loading page still stands before them (src/pages/loading.js): on phones (`phone`) and computers (`desk`), of floor, parts, shades, `most` seconds in all. For a scene that would go on building under the
 // visitor's feet and stand still for it. Meanwhile `window.__ld.behind` is there and `__ld.stage` is not 'done': the scene's update() may then take 100 ms and more at a time. A scene may say it itself: `behind` beside `build`
-const FIRST = { 'alaeddin-hossein-shrine': { phone: ['floor', 'parts', 'shades'], desk: ['floor', 'parts', 'shades'], most: 30 } };
+const FIRST = { 'alaeddin-hossein-shrine': { phone: ['parts', 'floor', 'shades'], desk: ['parts', 'floor', 'shades'], most: 45 } };
 
 // One line per built scene. Each loads only when asked for, so pages stay small.
 export const LOADERS = {
