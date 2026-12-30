@@ -43,7 +43,7 @@ left. The eye is 3.2 m up so that the entrance cabins hide less of the lower arc
 | way from the porch into them, shoe desks | `porch-mouth.js`, `shoe-desk.js` | tiled bracket, brick arch, star strip; carved desk in the west, boarded store in the east (bl14, mh-04) |
 | cut tile of porch and upper galleries | `ring-stars.js` | rosettes, bands, zigzags, suns read off c2018 at 6000 px and bl14 |
 | fine scrolls of tiles and carpets | `khatai.js`, `portico-sheets.js` | spirals packed into a field, blossoms stamped along them, mirrored (ls27, bl14) |
-| two mirrored halls on square piers, the rooms between them | `pier-hall.js`, `pier-sheets.js`, `pier-ceiling.js`, `pier-things.js`, `nave.js` | dh-pierhall-1 to -10, dh-hall-two, os1972; every cut-glass sheet drawn at its size; NOTES.md, "The two halls of piers" |
+| two mirrored halls on square piers, the rooms between them | `pier-hall.js`, `pier-sheets.js`, `pier-ceiling.js`, `pier-things.js`, `speaker.js` (loudspeakers), `nave.js` | dh-pierhall-1 to -10, dh-hall-two, os1972; every cut-glass sheet drawn at its size; NOTES.md, "The two halls of piers" |
 | halls' long outer walls | `long-wall.js`, `long-wall-sheets.js` | irantarh-2 |
 | pale stone facing | `facing-sheet.js` | bl14, c2017-4, dh-tower-day |
 | seminary's long front, lantern on its roof | `seminary-wall.js`, `seminary-front.js`, `seminary-lantern.js` | os2282 |
@@ -137,6 +137,8 @@ white); they belong to the building, so they stay. Inside, the lamps burn day an
 - No plan of the building was found; no source tells of a basement.
 
 ## Frame time
+Pass 30, 30 Dec 2026, 05:45 to 05:52, load 2 to 5, 2560x1600, standing, quarter value of 40 pictures, by day / by night, milliseconds (draws by day): opening view 10.8 / 10.4 (331), tomb 9.7 / 9.8 (168), before the zarih 10.3 / 10.7 (161), halls of piers 7.8 / 8.0 (142), great hall 10.8 / 11.5 (179), east court 10.2 / 10.6 (307). The same clock as pass 29. Still over the budget of 6.
+
 Pass 29, 30 Dec 2026, 02:00 to 02:20, load 3 to 12, 2560x1600, standing, quarter value of 40 pictures, by day / by night, milliseconds: opening view 10.7 / 10.4 (294 draws, 848k triangles; the live page in the same half hour 10.4 / 9.5), beside the east iwan 7.5 / 9.2, east court 10.6 / 10.6 (before 16.8 / 13.0), square 14.2 / 13.2, court 14.0 / 14.9, west lane 6.7 by day, mosque 8.1 by night. Another clock than the older rows (whole picture with a reading, not the chip's least), so not to be compared with them. Over the budget of 6 nearly everywhere outdoors.
 
 Pass 26, closed 25 Dec 2026, 20:22 to 20:30, a busy machine (load 12 to 40, so only the chip's least counts), 2560x1600, milliseconds: opening view 5.1 by day, 5.8 by night, phone 2.4 and 2.6, gallery 4.9, roof 5.5, court 6.1. The rooms were taken at a load of 17 to 40 and are not settled (tomb 7.5, great hall 8.5, north hall 9.9, mosque 8.3, library 8.2, seminary 8.7): to be measured again when calm.

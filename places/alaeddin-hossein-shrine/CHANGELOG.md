@@ -9,6 +9,16 @@ One entry per round of work, newest first. Add the entry in the same commit as t
 
 
 
+
+## 2026-12-30 05:56: pass 30, closing records
+- **Why:** the pass ends here: points 2 (its tile, not its words), 3, 4, 5 and 10 of the review after pass 29 are worked off as far as this pass went, 1, 7 and 8 are shown to be no faults of the scene; what is known has to stand where the next pass reads it.
+- **Changed:** text only: HANDOVER, plan ticks, frame times and the loudspeaker's file in the README, `work-p30.csv`.
+- **Tried and dropped:** nothing else tried.
+- **Sources:** none new, not searched (records only)
+- **Checked:** the live page at 05:55: opening view by day, night and at a phone's size, tomb, halls of piers at a phone's size, west long wall; no errors
+- **Reviewed by:** none; the scores of all parts follow this pass.
+- **Left:** see the first section of `briefs/HANDOVER.md`; points 6 (streets' portal and shops) and 9 (blank shields and boards) of the review were not touched.
+
 ## 2026-12-30 05:44: pass 30, brick fields missing on the west long wall mended; the porticos' stone
 - **Why:** a fault of our own, live since e244cfd5 of 05:23: from parts of the west lane the upper blind bays of the long wall stood open. The lists of hidden things (`unseen-ground.js`) know the lattice `lwLatU` only from the two bays where it stood before, and hid it from places from which the new ones are seen. Found by 1,082 chance eyes run over all cells after the change (12,961 points at the worst one), which should have been done before that publish. And the porticos' stone foot was a smooth beige sheet beside ls27 and bl14 (handover after pass 28).
 - **Changed:**

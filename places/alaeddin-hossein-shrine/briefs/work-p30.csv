@@ -1,0 +1,9 @@
+part,method,tool,minutes
+tomb-chamber,light,code,30
+zarih,rebuild,code,30
+great-hall,light,code,20
+south-hall,rebuild,code,35
+pier-halls,rebuild,code,35
+precinct-air,rebuild,code,20
+long-walls,rebuild,code,35
+side-porticos,refine,code,5
