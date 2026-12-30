@@ -3,6 +3,36 @@
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
 
+
+
+## 2026-12-30 04:55: pass 30, the great hall's light: dark by day, white by night
+- **Why:** the review after pass 29 (point 3, "wall mirrors are white noise") and the judge of the same night ("evenly lit, no daylight falling in, no deep shadow in the vaults"); measured on int2015-2 our vaults were half as bright again as the photo's (NOTES P30-10). By night a bare judge gave the live hall 4 and 3.5: green vaults over grey walls, where three of four photos are cool white.
+- **Changed:**
+  - `mirror-glass.js` (`strips`): by day the vaults a third darker away from the windows, contrast up, glints dense by the end walls and few in the middle; by night the lamps make the glass round them blaze, a cool white, the green light over the capitals less than half of before.
+  - `alaeddin-hossein-shrine.js`: the hall's picture taken with 32 % less light by day (17 % before), none less by night (17 % before).
+  - `inside.js`: windows and fanlights of the lit side twice as bright by day; `hall-ends.js`: the stone foot a quarter darker by day, white light on it by night; `hall-vaults.js`: wider blooms of the lamps.
+  - `crystal.js`: the new lamps' bulbs and bowls with a third of the triangles, for the guard counted 50,000 more from above.
+  - `lean-table.js`, `warm-table.js` made again; NOTES P30-10, P30-11; About text of the hall.
+- **Tried and dropped:** darker by day through exposure alone: carpet and people sank with it, the vaults stayed even.
+- **Sources:** none new; int2015-2 and the dh-hall pictures stood in the lists already, not searched for more
+- **Checked:** four views by day and two by night, live and new, beside the photos; console clean. Not checked: frame time (some sums a point were added), the hall from a phone
+- **Reviewed by:** two bare judges, sides shuffled: day 5/5 → 5.5/5.5 and 5/5.5 → 5.5/6; night 4.5/5 → 5.5/6 and 5/5.5 → 6/6.5, 4.5/5 → 5.5/6 and 4.5/5 → 6/6.5 (`reviews/2026-12-30-pass30-hall-light.md`).
+- **Left:** by day still too even; capitals coarse fringes instead of crisp prisms; tiled bays and gold niche too warm and dull by night; no patches of sun on the carpet.
+
+## 2026-12-30 04:15: pass 30, the zarih from near: turned balls, satin gold, enamels, padlock
+- **Why:** plan item 10 and the same faults in three reviews ("the grille too thin, a pale grid", "the padlock a blank yellow box", "gold orange and plastic"; `reviews/2026-12-30-pass29-tomb-gold.md`, points 3 and 4). bl17, open at 4000 px, had been used for the grille's pitch, but the thickness of its parts came from bl00, taken from farther off.
+- **Changed:**
+  - `zarih-lattice.js`: balls 0.262 of the pitch in radius (0.178), uprights drawn in between them, level bars with two rings by each ball, metal darker below than above; `zarih.js`, `inside.js`: the grille once more, dim, in the glass 6 cm behind it.
+  - `zarih-sheets.js`: corner sheets with seven soft blossoms a side of up to 11 cm on small leaves (before 26 equal flowers of 7 to 15 cm); posts with dark ground and bright flowers; door: a waving vine on the borders for the pairs of leaves, small enamels as four-pointed medallions with a flower (before plain ovals), greyer blue; gold's three tones less yellow.
+  - `tomb-shade.js`: beaten metal no longer pushed apart into black and white (a tenth of the cornice under 34 and over 175, before 20 and 192; photo 85 and 159); this holds for all metal in the tomb.
+  - `zarih.js`: a padlock with bow and keyhole; `zarih-door.js`: letters pale gold; the glass behind the grilles more turquoise.
+  - `lean-table.js`, `warm-table.js` made again. NOTES P30-6 to P30-9; About text of the zarih.
+- **Tried and dropped:** satin gold without any depth (first round): both judges called it ochre paint; so half of the old contrast is back.
+- **Sources:** none new; bl17, bl00, eitaa-295-1 stood in the lists already, not searched for more
+- **Checked:** four views by day and night beside the three photos, live and new; console clean; the great iwan's gold door outside is not touched by the change of the shade. Not checked: frame time (four faces of two triangles were added), the owner's phone
+- **Reviewed by:** two bare judges, sides shuffled, twice: first 5/5 → 6.5/6.5 and 4.5/5 → 6/6.5, after the second round 4.5/5 → 6/6.5 and 4.5/5 → 6.5/7 straight on, 4.5/4.5 → 6.5/7 for the grille near (`reviews/2026-12-30-pass30-zarih.md`).
+- **Left:** gold still too even on plain mouldings; enamels' letters too thick, the upper pair a speckle from afar; cornice's palmettes shallow; the inside behind the glass is not built.
+
 ## 2026-12-30 03:55: pass 30, the light of the mirror walls: tomb chamber, its side passages, the halls of piers
 - **Why:** the review after pass 29 puts the mirror work third and fourth of its ten worst ("reads as noise", "vaults look like random spikes", "brown tint", pier halls "too dark"), and the orchestrator's note of 02:56 says that the tomb had become too dark and brown-grey beside bl17. Measured on int2015-1 (NOTES P30-1 to 3): our glass over the ledge was a flat green (22, 42, 22 against 37, 41, 36), the stone dado four times too bright, and the passages beside the zarih, the brightest places of the photo, nearly black. So it was the share of the parts that was wrong, not the level of the whole.
 - **Changed:**

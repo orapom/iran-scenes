@@ -31,6 +31,6 @@ const WORDS = [
 // the gilt letters over a door sheet w metres broad whose middle is x = 0, its foot at y0, its face at z
 export function enamels(ctx, w, y0, z) {
   const G = new Group(), k = w / 0.87; G.name = 'zarih-door-words';
-  for (const [l, f, id, from, far, a, b] of WORDS) { const m = inscription(ctx, { from, far, id, look: 'painted', ground: null, shadow: false, ink: { color: '#e3b65a', metal: 0.45, rough: 0.36 }, edge: ['#4a3413', 0.0006], width: a * k, height: b, frame: [], near: 9, lit: { from: 'above', color: '#ffe2b0', strength: 0.8, out: 0.6, off: 0.4 } }); m.position.set((LEAF[l] - 0.435) * k, y0 + FIELD[f], z + 0.0025); G.add(m); }
+  for (const [l, f, id, from, far, a, b] of WORDS) { const m = inscription(ctx, { from, far, id, look: 'painted', ground: null, shadow: false, ink: { color: '#d6c08a', metal: 0.45, rough: 0.36 }, edge: ['#4a3413', 0.0006], width: a * k, height: b, frame: [], near: 9, lit: { from: 'above', color: '#ffe2b0', strength: 0.8, out: 0.6, off: 0.4 } }); m.position.set((LEAF[l] - 0.435) * k, y0 + FIELD[f], z + 0.0025); G.add(m); }
   return G;
 }

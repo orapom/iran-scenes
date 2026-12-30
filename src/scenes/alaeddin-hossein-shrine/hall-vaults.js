@@ -87,6 +87,6 @@ export function build(ctx) {
   { const S = new Bag(), y = 4.35, r = Math.PI * 2 / 3; S.add(M.white, new CylinderGeometry(0.014, 0.014, Q.cap[0] - y - 0.1, 5).translate(0, (Q.cap[0] + y) / 2, 0)); S.add(M.white, new CylinderGeometry(0.1, 0.12, 0.13, 12).translate(0, y, 0)); S.add(M.white, new CylinderGeometry(0.05, 0.02, 0.12, 8).translate(0, Q.cap[0] - 0.1, 0)); for (let i = 0; i < 3; i++) S.add(M.white, new BoxGeometry(0.13, 0.008, 0.56).translate(0, y - 0.016, 0.4).rotateY(i * r)); inst(S, inner.map(([x, z], i) => [x, z, i * 0.7]), G, 'fans'); }
   { const S = new Bag(); S.add(M.bulb, new CylinderGeometry(0.045, 0.045, 0.16, 8).translate(0, 5.0, 0)); S.add(M.white, new CylinderGeometry(0.03, 0.05, 0.07, 8).translate(0, 5.11, 0)); S.add(M.black, new CylinderGeometry(0.004, 0.004, 0.62, 3).translate(0, 5.45, 0)); inst(S, inner.map(([x, z]) => [x + 0.5, z + 0.5]), G, 'bulbs');
     // lit, each stands in a white bloom (the prayers photographed there; dh-hall-bays); by day they are off (int2015-2)
-    for (const [size, night] of [[1.7, '#dfe6ec'], [5.0, '#454c52']]) { const p = flames(inner.flatMap(([x, z]) => [x + 0.5, 4.98, z + 0.5]), '#000000', size); p.material.userData.pair = [new Color('#000000'), new Color(night)]; track(p.material); G.add(p); } }
+    for (const [size, night] of [[1.7, '#dfe6ec'], [5.0, '#6b757e']]) { const p = flames(inner.flatMap(([x, z]) => [x + 0.5, 4.98, z + 0.5]), '#000000', size); p.material.userData.pair = [new Color('#000000'), new Color(night)]; track(p.material); G.add(p); } }
   return G;
 }
