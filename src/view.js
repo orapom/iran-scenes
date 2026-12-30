@@ -17,6 +17,10 @@ const lighter = async (id, def, opts) => { const q = new URLSearchParams(locatio
 const CULL = { 'kazerun-bazaar': true, 'imam-reza-shrine': true, 'imam-ali-shrine': true, 'masjid-al-haram': true, 'prophets-mosque': true, 'bayn-al-haramayn': true, 'nasir-al-mulk': true, masuleh: true, 'akbarieh-garden': true, 'dowlatabad-garden': true, 'arg-karim-khan': true, 'tomb-of-ferdowsi': true };
 const leaner = async (id, def) => { const q = new URLSearchParams(location.search).get('cull'), c = CULL[id] ?? def.cull; return q !== '0' && (c || q) ? (await import('./lib/cull.js')).withCull(def, { ...(typeof c === 'object' ? c : {}), ...(q === 'frame' ? { behind: false } : {}) }) : def; };
 
+// scenes whose first minute is made while the loading page still stands before them (src/pages/loading.js): on phones (`phone`) and computers (`desk`), of floor, parts, shades, `most` seconds in all. For a scene that would go on building under the
+// visitor's feet and stand still for it. Meanwhile `window.__ld.behind` is there and `__ld.stage` is not 'done': the scene's update() may then take 100 ms and more at a time. A scene may say it itself: `behind` beside `build`
+const FIRST = { 'alaeddin-hossein-shrine': { phone: ['floor', 'parts', 'shades'], desk: ['floor', 'parts', 'shades'], most: 30 } };
+
 // One line per built scene. Each loads only when asked for, so pages stay small.
 export const LOADERS = {
   'shapur-cave': () => import('./scenes/shapur-cave.js'),
@@ -76,7 +80,7 @@ export async function show(el, id, opts) {
   if (opts?.fixed) return make(mod.default);
   // explore mode (src/explore.js): `view.explore` is its controller for a scene that opts in, else null; { fixed: true } leaves it out
   const hook = {}, v = await make(withExplore(await leaner(id, await lighter(id, mod.default, opts)), hook)); if (!v) return null;
-  v.explore = hook.ctl || null; cooked?.(v);
+  v.explore = hook.ctl || null; cooked?.(v); v.behind = FIRST[id] ?? mod.default.behind ?? null;
   if (v.explore) { const d = v.destroy; v.explore.zoomReset = () => v.setZoom(1); v.explore.frame = () => v.frame(); v.explore.tick = (p) => v.tick(p); v.destroy = () => { v.explore.dispose(); d(); }; }
   return v;
 }
