@@ -1,0 +1,19 @@
+# The prayer hall of the Nasir al-Mulk Mosque, made and drawn by Rust: the other side of the comparison at /rust/ (see rust/README.md). No outside crates.
+[package]
+name = "hall"
+version = "0.1.0"
+edition = "2021"
+license = "CC0-1.0"
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+strip = true
+
+[workspace]

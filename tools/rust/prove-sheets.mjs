@@ -1,0 +1,16 @@
+// Proves the Rust side's drawn sheets against the browser's canvas: the mean and the largest difference of the points, and how many differ by more than 24 of 255.
+//   node tools/rust/lab.mjs dump js .work/dump/js ; node tools/rust/prove-sheets.mjs .work/dump/js [folder for pictures side by side]
+import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'; import { deflateSync, crc32 } from 'node:zlib';
+const [dir, out] = process.argv.slice(2), J = JSON.parse(readFileSync(`${dir}/draws.json`)), NAMES = ['Light', 'Look', 'Halo', 'Brick', 'Qibla', 'PanelNorth', 'PanelMihrab', 'PanelWest', 'Ground', 'DomeFloral', 'Stone', 'Floor', 'Rug0', 'Rug1', 'Rug2', 'Rug3', 'Rug4', 'Rug5', 'Rug6', 'Runner', 'Band', 'ArchFloral', 'Dots', 'DomeBrick', 'Net', 'Wood'];
+// which picture of the dump each sheet is: by the order the JavaScript side first uses them in the opening view
+const PIC = { Wood: 0, Stone: 1, Light: 2, Floor: 5, Qibla: 6, PanelNorth: 7, PanelMihrab: 8, PanelWest: 9, Brick: 10, DomeFloral: 11, Ground: 12, Rug1: 13, Rug0: 14, Rug2: 15, Rug5: 16, Rug4: 17, Rug6: 18, Rug3: 19, Runner: 20, Look: 21, ArchFloral: 22, Dots: 23, DomeBrick: 24, Net: 25, Band: 26, Halo: 27 };
+const mod = await WebAssembly.compile(readFileSync('site/rust/hall.wasm')), env = {}; for (const i of WebAssembly.Module.imports(mod)) (env[i.module] ||= {})[i.name] = () => 0; const { exports: E } = await WebAssembly.instantiate(mod, env);
+const png = (w, h, px) => { const ch = (t, d) => { const b = Buffer.alloc(12 + d.length); b.writeUInt32BE(d.length); b.write(t, 4); d.copy(b, 8); b.writeUInt32BE(crc32(b.subarray(4, 8 + d.length)), 8 + d.length); return b; }, H = Buffer.alloc(13); H.writeUInt32BE(w); H.writeUInt32BE(h, 4); H[8] = 8; H[9] = 6; const raw = Buffer.alloc((w * 4 + 1) * h); for (let y = 0; y < h; y++) px.copy(raw, y * (w * 4 + 1) + 1, y * w * 4, (y + 1) * w * 4); return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), ch('IHDR', H), ch('IDAT', deflateSync(raw, { level: 3 })), ch('IEND', Buffer.alloc(0))]); };
+if (out) mkdirSync(out, { recursive: true }); let all = 0; console.log('sheet'.padEnd(12), 'points'.padEnd(11), 'mean  most  >24 (%)  bias r g b   ms');
+for (let i = 0; i < NAMES.length; i++) {
+  const t = performance.now(), p = E.paint(i, 0), ms = performance.now() - t, w = E.paint_w(), h = E.paint_h(), b = Buffer.from(E.memory.buffer, p, w * h * 4), k = PIC[NAMES[i]], a = readFileSync(`${dir}/pic-${k}.rgba`); all += ms; if (a.length !== b.length) { console.log(NAMES[i], `${w}x${h} here, ${J.pics[k]} there`); continue; }
+  let s = 0, m = 0, far = 0; const bias = [0, 0, 0, 0]; for (let q = 0; q < a.length; q += 4) { let e = 0; for (let c = 0; c < 4; c++) { const x = b[q + c] - a[q + c], y = Math.abs(x); if ((a[q + 3] || b[q + 3]) || c === 3) { s += y; bias[c] += x; if (y > e) e = y; } } if (e > m) m = e; if (e > 24) far++; }
+  console.log(NAMES[i].padEnd(12), `${w}x${h}`.padEnd(11), (s / a.length).toFixed(2).padStart(4), String(m).padStart(5), (far / a.length * 400).toFixed(2).padStart(8), bias.map((v) => (v / a.length * 4).toFixed(2)).join(' ').padStart(24), ms.toFixed(0).padStart(5));
+  if (out) { writeFileSync(`${out}/${NAMES[i]}-rust.png`, png(w, h, b)); writeFileSync(`${out}/${NAMES[i]}-js.png`, png(w, h, a)); }
+}
+console.log(`all sheets in ${all.toFixed(0)} ms, one after the other`);

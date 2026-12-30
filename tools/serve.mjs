@@ -9,7 +9,7 @@ const GZIP = process.argv.includes('--gzip'), packed = new Map(); if (GZIP) proc
 const CACHE = process.argv.includes('--cache'); if (CACHE) process.argv.splice(process.argv.indexOf('--cache'), 1);   // --cache: the browser may keep files for ten minutes, as the real site says (for second visits)
 const CHECK = process.argv.includes('--check'); if (CHECK) process.argv.splice(process.argv.indexOf('--check'), 1);
 const root = new URL(`../${process.argv[3] || 'dist'}/`, import.meta.url).pathname, port = Number(process.argv[2] || 8102);
-const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.jpg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp' };
+const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.jpg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp', '.wasm': 'application/wasm' };
 // who holds the port: a server of this kind says its folder, any other is named by its process
 const who = async () => { try { const a = await fetch(`http://127.0.0.1:${port}/__who`, { signal: AbortSignal.timeout(3000) }), t = await a.text(); if (a.ok && t.startsWith('/')) return t.trim(); } catch { /* not one of ours */ }
   try { const pid = execFileSync('lsof', ['-nP', `-iTCP:${port}`, '-sTCP:LISTEN', '-t']).toString().split('\n')[0]; return `process ${pid}: ${execFileSync('ps', ['-o', 'command=', '-p', pid]).toString().trim().slice(0, 160)} (in ${execFileSync('lsof', ['-a', '-p', pid, '-d', 'cwd', '-Fn']).toString().split('\nn')[1]?.trim()})`; } catch { return ''; } };
@@ -23,7 +23,7 @@ createServer(async (req, res) => {
   try {
     const b = await read(), head = { 'content-type': types[extname(f)] || 'application/octet-stream', 'cache-control': CACHE ? 'max-age=600' : 'no-store', 'accept-ranges': 'bytes' }, r = /^bytes=(\d+)-(\d*)$/.exec(req.headers.range || '');
     if (r) { const a = +r[1], e = Math.min(b.length - 1, r[2] ? +r[2] : Infinity); if (a > e) { res.writeHead(416, { 'content-range': `bytes */${b.length}` }); res.end(); return; } res.writeHead(206, { ...head, 'content-range': `bytes ${a}-${e}/${b.length}`, 'content-length': e - a + 1 }); res.end(b.subarray(a, e + 1)); return; }
-    if (GZIP && /^\.(html|js|css|json|svg)$/.test(extname(f)) && /gzip/.test(req.headers['accept-encoding'] || '')) { const n = (await stat(f)).mtimeMs; let z = packed.get(f); if (z?.n !== n) packed.set(f, z = { n, b: gzipSync(b, { level: 6 }) }); res.writeHead(200, { ...head, 'content-encoding': 'gzip' }); res.end(z.b); return; }
+    if (GZIP && /^\.(html|js|css|json|svg|wasm)$/.test(extname(f)) && /gzip/.test(req.headers['accept-encoding'] || '')) { const n = (await stat(f)).mtimeMs; let z = packed.get(f); if (z?.n !== n) packed.set(f, z = { n, b: gzipSync(b, { level: 6 }) }); res.writeHead(200, { ...head, 'content-encoding': 'gzip' }); res.end(z.b); return; }
     res.writeHead(200, head); res.end(b);
   }
   catch { res.writeHead(404); res.end('not found'); }

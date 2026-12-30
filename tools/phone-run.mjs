@@ -1,5 +1,6 @@
 // Starts a measuring run (src/numbers.js) on a phone that hangs on the cable, waits, and writes what it found to a file.
 //   node tools/phone-run.mjs <scene id> [--kind short|full|high|high-plain|cook|pace] [--base https://...] [--out file.json] [--serial <adb serial, when more than one hangs there>] [--local <port>: the phone reads the build served on this computer] [--minutes 30] [--query night=1]
+//   node tools/phone-run.mjs rust [--query plan=workers]   the comparison at /rust/: one hall by Rust and by JavaScript, four runs in turn (about five minutes); figures as that page shows them
 //   node tools/phone-run.mjs <scene id> --port 9333        a Chrome on this computer with a remote port and a profile of its own, to test this tool
 // On the phone, once, by hand: USB debugging allowed, Chrome in front, the screen unlocked. Nothing is installed, no setting changed.
 // It touches ONE tab, which it opens itself: /json/new (on Android Target.createTarget) gives its id, and only that id is ever used. It never asks for the list of tabs, so it cannot see the others; it looks at
@@ -37,7 +38,7 @@ async function main() {
     const say = `${s.phase || ''}${s.of ? ` (${s.at + 1} of ${s.of})` : ''}${s.hidden ? ', HIDDEN: unlock the phone and bring the tab to the front' : ''}`; if (say !== had && !s.done) { had = say; console.log(`${Math.round((Date.now() - t0) / 1000)} s ${say}`); }
     if (!s.done) continue;
     const res = await look('window.__numbers'), d = await look('window.__device || null'), file = out || `.work/phone-runs/${id}-${kind}-${new Date().toISOString().slice(0, 16).replace(/:/g, '')}.json`;
-    mkdirSync(dirname(file), { recursive: true }); const text = `${d ? `${deviceText(d)}\n` : ''}${res.what ? pairText(res) : textOf(`${id}${kind === 'full' ? ', full' : kind.startsWith('high') ? `, ${kind}` : ''}`, res)}`; writeFileSync(file, JSON.stringify({ id, kind, crashes: died, device: d, result: res, text }, null, 1)); console.log(`${text}\n\nwritten: ${file}`); return;
+    mkdirSync(dirname(file), { recursive: true }); const text = res.rust ? res.text : `${d ? `${deviceText(d)}\n` : ''}${res.what ? pairText(res) : textOf(`${id}${kind === 'full' ? ', full' : kind.startsWith('high') ? `, ${kind}` : ''}`, res)}`; writeFileSync(file, JSON.stringify({ id, kind, crashes: died, device: d, result: res, text }, null, 1)); console.log(`${text}\n\nwritten: ${file}`); return;
   }
   end(`No end within ${minutes} minutes; the run stays in the phone's browser and goes on when /phone/ is opened there.`);
 }
