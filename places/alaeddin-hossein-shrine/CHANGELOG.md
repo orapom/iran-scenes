@@ -10,7 +10,7 @@ One entry per round of work, newest first. Add the entry in the same commit as t
 
 
 ## 2026-12-30 05:44: pass 30, brick fields missing on the west long wall mended; the porticos' stone
-- **Why:** a fault of our own, live since e244cfd5 of 05:30: from parts of the west lane the upper blind bays of the long wall stood open. The lists of hidden things (`unseen-ground.js`) know the lattice `lwLatU` only from the two bays where it stood before, and hid it from places from which the new ones are seen. Found by 1,082 chance eyes run over all cells after the change (12,961 points at the worst one), which should have been done before that publish. And the porticos' stone foot was a smooth beige sheet beside ls27 and bl14 (handover after pass 28).
+- **Why:** a fault of our own, live since e244cfd5 of 05:23: from parts of the west lane the upper blind bays of the long wall stood open. The lists of hidden things (`unseen-ground.js`) know the lattice `lwLatU` only from the two bays where it stood before, and hid it from places from which the new ones are seen. Found by 1,082 chance eyes run over all cells after the change (12,961 points at the worst one), which should have been done before that publish. And the porticos' stone foot was a smooth beige sheet beside ls27 and bl14 (handover after pass 28).
 - **Changed:**
   - `cull.js`: what pass 30 set in new places is no longer hidden by the lists: the long walls' lattices, chains and brick, the lamps by the zarih, the far city, the loudspeakers.
   - `inside.js`: the porticos' foot has the porch's sawn slabs (`dadoSheet`), a little rosier.
