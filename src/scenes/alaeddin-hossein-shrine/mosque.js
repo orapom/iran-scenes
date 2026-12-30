@@ -6,7 +6,7 @@ import { CylinderGeometry, Group, LatheGeometry, Path, Shape, ShapeGeometry, Vec
 import { MOSQUE } from './plan.js';
 import { MASJED } from './rooms-plan.js';
 import { shared } from './context.js';
-import { Bag, arch, box, face, quads, reveal, metreUV } from './kit.js';
+import { Bag, arch, box, face, quads, reveal, metreUV, moulding } from './kit.js';
 import { edge, eave, hline } from './facade.js';
 import { bays, place } from './buildings.js';
 import { PANEL } from './mosque-sheets.js';
@@ -30,8 +30,9 @@ function court(M) {
   hline(S, M, 0, D, Q.h - 0.5, Q.h - 0.38, 0.08); S.add(M.plinth, box(0, D, 0, J.f - 0.06, 0, 0.05)); S.add(M.plinth, box(0, D, J.f - 0.06, J.f, 0, 0.1)); return S;
 }
 function north(M) {   // local x from the east end: the same pale brick as the court side, tall windows in brown frames, a cooler on its stand, a downpipe (ap-mosque-2)
-  const S = new Bag(), A = J.north.map((x) => ({ x: W - x, w: 0.72, y0: J.y0, spring: 3.75, apex: 4.25 })); S.add(M.mosqueBrick, face([[0, 0], [W, 0], [W, Q.h], [0, Q.h]], A.map((a) => arch(a)))); S.add(M.plinth, box(0, W, 0, 0.6, 0, 0.04)); hline(S, M, 0, W, Q.h - 0.5, Q.h - 0.38, 0.05);
-  for (const a of A) { S.add(M.mosqueBrick, reveal(arch(a), 0, -0.25)); edge(S, M, a); S.add(M.glass, face(arch(a)).translate(0, 0, -0.22)); for (const e of [-1, 0, 1]) S.add(M.soffit, box(a.x + e * 0.33 - 0.028, a.x + e * 0.33 + 0.028, a.y0, a.apex - 0.05 - Math.abs(e) * 0.42, -0.22, -0.15)); for (const y of [a.y0, 3.0, a.spring]) S.add(M.soffit, box(a.x - a.w / 2, a.x + a.w / 2, y, y + 0.06, -0.22, -0.15)); }
+  const S = new Bag(), A = J.north.map((x) => ({ x: W - x, w: 1.0, y0: 1.7, spring: 3.72, apex: 4.55 })); S.add(M.mosqueBrick, face([[0, 0], [W, 0], [W, Q.h], [0, Q.h]], A.map((a) => arch(a))));
+  // sunk a hand deep without any raised edge: a red-brown frame, two casements with a level bar each, a plain head (ap-mosque-2)
+  for (const a of A) { const z = -0.27, l = a.x - a.w / 2, r = a.x + a.w / 2; S.add(M.mosqueBrick, reveal(arch(a), 0, -0.3)); S.add(M.glass, face(arch(a)).translate(0, 0, z)); S.add(M.semDoor, moulding(arch(a, 16), 0.07, 0.07).translate(0, 0, z)); for (const y of [a.y0, a.spring - 0.12]) S.add(M.semDoor, box(l, r, y, y + 0.09, z, z + 0.07)); for (const x of [l + 0.03, a.x - 0.06, a.x + 0.01, r - 0.09]) S.add(M.semDoor, box(x, x + 0.06, a.y0, a.spring, z, z + 0.055)); for (const y of [2.3, 3.0]) S.add(M.semDoor, box(l, r, y, y + 0.035, z, z + 0.045)); }
   { const x = A[0].x - 1.5; S.add(M.cabin, box(x - 0.45, x + 0.45, 1.2, 2.2, 0.2, 1.05)); for (let i = 0; i < 7; i++) S.add(M.louvreGrey, box(x - 0.4, x + 0.4, 1.3 + i * 0.12, 1.36 + i * 0.12, 1.05, 1.062)); for (const e of [-0.4, 0.4]) for (const z of [0.25, 1.0]) S.add(M.iron, box(x + e - 0.018, x + e + 0.018, 0, 1.2, z - 0.018, z + 0.018)); S.add(M.iron, box(x - 0.2, x + 0.2, 1.9, 2.1, 0, 0.2)); }
   S.add(M.iron, new CylinderGeometry(0.05, 0.05, Q.h - 0.6, 8).translate(W - 0.7, Q.h / 2 + 0.1, 0.07)); S.add(M.iron, new CylinderGeometry(0.05, 0.05, 0.4, 8).rotateX(1.1).translate(W - 0.7, 0.32, 0.2)); return S;
 }
@@ -41,7 +42,8 @@ function south(M) {   // to the square: four blind arches over the bays inside, 
   hline(S, M, 0, W, Q.h - 0.5, Q.h - 0.38, 0.08); return S;
 }
 export function mosque(B, M, F) {
-  const roof = (S, w) => { eave(S, M, 0, w, Q.h - 0.12, 0.35, 0.6, 0.25, true, true); return S; };
+  // corrugated grey sheet that stands out by little more than a hand, nothing boarded under it (ap-mosque-1, -2)
+  const E = { tin: M.steel, soffit: M.mosqueBrick, rib: null }, roof = (S, w) => { eave(S, E, 0, w, Q.h - 0.12, 0.13, 0.82, 0.25, true, true); return S; };
   place(B, roof(court(M), D), -Math.PI / 2, Q.x0, Q.z0); place(B, roof(south(M), W), 0, Q.x0, Q.z1); place(B, roof(north(M), W), Math.PI, Q.x1, Q.z0);
   place(B, roof(bays(M, D, Q.h, 3, { only: [0, 1], w: 1.35, y0: 3.3, spring: 4.4, apex: 4.95, tile: M.mosqueBrick, fill: M.glass, dado: 0.9 }), D), Math.PI / 2, Q.x1, Q.z1);
   // the roof and its twelve shallow domes under sheet metal, each over its bay (satellite; v-v7203t2-155)

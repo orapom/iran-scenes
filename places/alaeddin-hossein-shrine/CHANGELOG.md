@@ -2,6 +2,15 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-30 08:48: pass 31, the mosque's thin grey roof edge and its true north windows
+- **Why:** ninth of the ten worst differences of the opening review: "deep brown eave instead of thin edge". Beside ap-mosque-2 enlarged the north wall was wrong too: slits 0.72 m broad with a raised brick edge and a stone foot, where the picture has broad red-framed casements in plain brick down to the ground.
+- **Changed:** `mosque.js`: overhang 0.35 → 0.13 m in grey sheet, no brown boards; north windows 0.72 → 1.0 m broad, 1.7 to 4.55 m up, two casements with a plain head; their raised edges, the ledge and the stone foot of that wall gone. NOTES P31-9 to P31-11.
+- **Tried and dropped:** nothing else tried. Two other findings of the same review were looked into and rejected: the galleries' large rosettes and the seminary's pool rim stand as on the photos (NOTES P31-11).
+- **Sources:** none new; ap-mosque-1, -2, c2018 stood in the lists already, not searched for more
+- **Checked:** three views by day beside the photos, new and live; two chance eyes in every cell of the lists of hidden things; console clean. Not checked: by night (only grey sheet instead of brown, and window frames)
+- **Reviewed by:** none (seen beside the photo by the builder only)
+- **Left:** doors still too even and too orange; the shields in the corners without their writing; nothing of the bins, racks and boards along the north wall.
+
 ## 2026-12-30 08:15: pass 31, Hosseini street going south, the lane by the shopping building
 - **Why:** `streets` has the lowest accuracy of all parts with pictures (5.5; opening review: "lacks the shops, signs, poles, bollards" of v-209IE-102 and -112.5), and PARTS.md had the street running south as "still to do" since pass 6. Laid beside the film, the case was worse than that: the main street itself was closed by a row of grey houses of our own filling, and the lane beside it, filmed twice, was a bare sheet of asphalt.
 - **Changed:**
