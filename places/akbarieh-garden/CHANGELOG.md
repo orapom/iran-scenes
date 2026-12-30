@@ -2,6 +2,15 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-31 00:18: no standstill at the first dusk, the picture the same
+- **Why:** a table of the first minute of all scenes (30 Dec 2026) found one whose first change to night stood still: this one, 2.7 s in one run and 1.3 in the next on a phone emulated four times slower, 1.4 and 1.3 s in a row on a computer. The lamps and the sun's shadow were switched off when not needed, and each light more or less has every shader made anew.
+- **Changed:** `akbarieh-garden.js`: on phones the four lamps stay in the shaders, dark by day, and the sun keeps its shadow map with strength 0 by night. On computers they come and go as before, since the dark lamps would cost about 3 ms a picture there (measured in turn on a busy machine; 0.2 ms on the phone's size), and the shaders of dusk and night are asked for ahead, one surface a picture, six seconds after the opening: new file `akbarieh-garden/dusk-shaders.js`.
+- **Tried and dropped:** the lamps always there on computers too (the 3 ms); asking ahead for the lit surfaces alone (the clouds' shader, which counts the lamps as well, still took a second).
+- **Sources:** none new, not searched: nothing that is seen changed.
+- **Checked:** longest stop at the first dusk: phone 1283 to 50 ms, computer 1400 to 117 ms in one run and 430 in another. Four views by day and night on a computer and by night at phone size (by day there before the last change) against the live version: only the flock of birds differs. No error.
+- **Reviewed by:** none, a change of light switching only.
+- **Left:** a real phone; one stop of 0.3 s in the first seconds on foot on a computer.
+
 ## 2026-12-26: no standstill while it opens, the picture the same
 - **Changed:** the build goes in steps, with stops between its parts and inside the heavy ones (it was one piece), so the page stays alive meanwhile; nothing is built differently.
 - **Measured** (phone emulated, processor slowed four times, one run each): longest stop 3.0 to 0.26 s.

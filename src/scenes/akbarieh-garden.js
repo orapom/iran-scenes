@@ -1,4 +1,5 @@
 // Looking south along the pine avenue at the garden-facing Qajar arcade.
+import { isPhone } from '../fit.js'; import { duskShaders } from './akbarieh-garden/dusk-shaders.js';
 import { BoxGeometry, Color, DirectionalLight, FogExp2, MathUtils, Matrix4, Mesh, PCFShadowMap, PerspectiveCamera, PointLight, Vector3 } from 'three';
 import { peopleSteps } from '../lib/people.js';
 import { mansionColliders } from './akbarieh-garden/colliders.js';
@@ -103,6 +104,10 @@ function* build(ctx) {
     return { lamp, intensity };
   });
 
+  // On phones the lamps (dark by day) and the sun's shadow (none by night) stay in the shaders: one light more or less and every lit shader is made anew, 1.1 and 1.7 s of standstill
+  // at the first dusk. That costs 0.2 ms a picture there; on a large screen 3 ms, so there they come and go, their shaders asked for ahead (dusk-shaders.js).
+  const steady = isPhone(), set = (on, cast) => { const was = [lamps[0].lamp.visible, sun.castShadow]; const put = (a, b) => { for (const { lamp } of lamps) lamp.visible = a; sun.castShadow = b; }; put(on, cast); return () => put(...was); };
+  if (!steady) duskShaders(ctx, [() => set(true, false), () => set(true, true)]);
   // The sun's shadows and the two real lamps go with a visitor who walks down the garden.
   const home = lamps.slice(2).map(({ lamp }) => lamp.position.clone()), spot = { z: -15, x: 0 };
   const follow = (p) => {
@@ -181,7 +186,7 @@ function* build(ctx) {
       const { hemi, key, back } = lights;
       const lampLevel = MathUtils.smoothstep(night, 0.25, 0.97);
       for (const { lamp, intensity } of lamps) {
-        lamp.visible = lampLevel > 0.001;
+        lamp.visible = steady || lampLevel > 0.001;
         lamp.intensity = intensity * lampLevel;
       }
       sun.color.copy(palette.sun).lerp(palette.moon, night);
@@ -189,8 +194,8 @@ function* build(ctx) {
       // The lamps dominate the paving after dark. Restore the static daytime
       // shadow map when the sun returns.
       const castShadows = night < 0.88;
-      if (castShadows && !sun.castShadow) renderer.shadowMap.needsUpdate = true;
-      sun.castShadow = castShadows;
+      if (castShadows && !(sun.castShadow && sun.shadow.intensity)) renderer.shadowMap.needsUpdate = true;
+      sun.shadow.intensity = castShadows ? 1 : 0; sun.castShadow = steady || castShadows;
       hemi.color.copy(palette.sky).lerp(palette.nightSky, night);
       hemi.groundColor.copy(palette.ground).lerp(palette.nightGround, night);
       hemi.intensity = MathUtils.lerp(1.83, 0.28, night) * light.open;
