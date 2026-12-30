@@ -2,6 +2,7 @@
 // yellow brick with glazed lozenge chains, two rows of small arched windows, the short south faces beside the shrine,
 // the long walls (long-wall.js) with three broad buttresses whose tall tiled niches rise over the eave, the flat roofs, the tall slab at
 // the north-east corner. The north face is not on any photo found: plain bays (grade D). Inside: south-hall.js.
+import { shaped } from './shapes.js';
 import { CylinderGeometry, Group } from 'three';
 import { HALL, ROOF, SIDE, FRONT, HALL_RIM } from './plan.js';
 import { field } from './yard-kit.js';
@@ -32,8 +33,9 @@ function wing(M, west = false) {   // a short south face: x from the inner corne
   eave(B, M, -0.6, W, 12.1, 0.85, 0.6, 0.5, false, true); return B;
 }
 export { longWindows } from './long-wall.js';
-export function build(ctx) {
-  const { M } = shared(ctx), H = HALL, B = new Bag('hall'), W = wing(M), Ww = wing(M, true), k = (H.xe - SIDE.x) / WING.W, kw = (-H.xw - SIDE.x) / WING.W;
+// all but the words: numbers alone (shapes.js)
+export function shape(M) {
+  const H = HALL, B = new Bag('hall'), W = wing(M), Ww = wing(M, true), k = (H.xe - SIDE.x) / WING.W, kw = (-H.xw - SIDE.x) / WING.W;
   for (const [m, L] of Ww.m) for (const g of L) B.add(m, mirrorX(g).scale(kw, 1, 1).translate(-SIDE.x, 0, H.z0)); for (const [m, L] of W.m) for (const g of L) B.add(m, g.scale(k, 1, 1).translate(SIDE.x, 0, H.z0));
   // the words of its band, on the east only (side-band.js); a rounded edge of brick ribs at the outer corner, a moulding round the two blind niches
   B.add(M.wingBand, face([[SIDE.x + 0.12, 10.98], [H.xe - 0.1, 10.98], [H.xe - 0.1, 11.64], [SIDE.x + 0.12, 11.64]], [], { u0: SIDE.x + 0.12, su: H.xe - SIDE.x - 0.22, v0: 10.98, sv: 0.66 }).translate(0, 0, H.z0 + 0.014));
@@ -48,7 +50,10 @@ export function build(ctx) {
   O.add(M.roofPale, box(H.xw, H.xe, 12.0, 12.35, H.ze, H.z0)); O.add(M.roofPale, field([[H.xw, H.ze], [H.xe, H.ze], [H.cut, H.zn], [H.xw, H.zw]], 12.35)); O.add(M.roofPale, box(H.xw + 2.5, H.xe - 4, 12.35, 12.6, -81.4, -33));
   // two unfinished shafts of bare brick at the north corners, eight-sided, narrowing upward, broken off at a slant (bl18, v-f808m1q-161, v-r66wz0z-32.6)
   for (const [x, z] of SHAFTS) { const h = 26.3, L = []; for (let i = 0; i < 8; i++) { const P = (k, y) => { const a = (k + 0.5) * Math.PI / 4, r = 1.36 - 0.26 * y / h; return [x + Math.sin(a) * r, y + (y > 1 ? Math.sin(a) * 0.28 : 0), z + Math.cos(a) * r]; }, a = (i + 1) * Math.PI / 4; L.push([P(i, 0), P(i + 1, 0), P(i + 1, h), P(i, h), [Math.sin(a), 0, Math.cos(a)], [[i, 0], [i + 1, 0], [i + 1, h], [i, h]]]); } const top = Array.from({ length: 8 }, (_, k) => { const a = (k + 0.5) * Math.PI / 4; return [x + Math.sin(a) * 1.1, h + Math.sin(a) * 0.28 - 0.02, z + Math.cos(a) * 1.1]; }); for (let i = 1; i < 7; i++) L.push([top[0], top[i], top[i + 1], top[0], [0, 1, 0], [[0, 0], [1, 0], [1, 1], [0, 1]]]); B.add(M.oldBrick, quads(L)); }
-  const G = new Group(); G.name = 'hall'; const rf = O.group((m) => m !== M.render); G.add(B.group((m) => m !== M.render), LW.halves((m) => m !== M.render), rf);   // the long walls apart: from the square they are not seen, so not drawn
+  const rf = O.group((m) => m !== M.render); return [B.group((m) => m !== M.render), LW.halves((m) => m !== M.render), rf];
+}
+export function build(ctx) {
+  const H = HALL, kw = (-H.xw - SIDE.x) / WING.W, G = new Group(), [b, lw, rf] = shaped('hall', shape, shared(ctx).M); G.name = 'hall'; G.add(b, lw, rf);   // the long walls apart: from the square they are not seen, so not drawn
   { const m = westWords(ctx, kw); m.position.x -= SIDE.x; m.position.z += H.z0; const q = westPanels(ctx, kw); q.position.set(-SIDE.x, 0, H.z0); G.add(m, q); } G.userData.roof = [rf];
   for (const s of [1, -1]) { const p = portalWords(ctx, s * (H.z0 - H.butt[1]), s > 0); p.rotation.y = s * Math.PI / 2; p.position.set(s > 0 ? H.xe : H.xw, 0, H.z0); G.add(p); if (s < 0) p.add(kafirun(ctx), buyut(ctx)); }   // the words of the tall entrances, never mirrored
   G.add(wingBand(ctx));

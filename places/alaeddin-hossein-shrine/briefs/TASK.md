@@ -7,6 +7,17 @@ PLAN.md, PARTS.md, CHANGELOG.md, briefs/PROGRESS.md here and the review named in
 Patterns: src/scenes/imam-ali-shrine* (a whole shrine from src/lib/shrine, with its site map), nasir-al-mulk*
 (a Shiraz building), persepolis-site (parts registry).
 
+## PASS 32: THE ORDER (orchestrator, 31 Dec 2026, 00:45; the sections below still hold where this says nothing)
+Pass 31 did well: 243 -> 189 programs behind the bar, tea house live. The owner's order "smooth and short to load first" is NOT met yet: last real-phone figure 76.5 s and 19 pictures a second (4b5ccd8b).
+1. Look in PROGRESS.md and ~/p/iran-scenes-work/ (newest phone-real-*) for the real phone's figures of 21e6be8e or 6423518b. They decide what comes first: shaders or script. Not there yet: go on with 2, do not wait.
+2. Script: do what HANDOVER 2 says was missing: cut the shape of the great hall, then the front, then the rooms into files that import only kit.js and the plans, with names for materials, and make them in the workers of early.js. One part at a time, checksum the same, measured by turns, published.
+3. Programs: whatever still joins without a visible change (whatif.py); the rooms' light is shared code, so send a SHARED line with the patch.
+4. Leave this work when the real phone walks at 30 or more in the first 30 s, or when two proved steps running gain less than about 3 % each and no other large cause is known. Say which in PROGRESS.md.
+5. Then the weakest parts of SCORES.csv after pass 31, worst first, evidence before building: north hall, west face, porticos (the glaze waiting in .work/p31), great hall's light by day, south hall, streets. No new detail may make the loading longer or the first walk slower: count programs before and after.
+0. At the very end of the pass write the line `P32 complete` alone, with no time before it: the runner looks for exactly that line.
+6. The tea house: when the owner's photo is there, it goes in at once (HANDOVER 4). Grave before the main door: still on hold.
+The week's cap for this scene is 50 % of claude-work's meter (where a text says 40, read 50). Disk is short (about 11 GB free): one build at a time, delete your own old ones.
+
 ## 30 DEC 2026, 12:2x: FIRST OF ALL, THE FIRST MINUTE SMOOTH (before the tea house and every new detail)
 The owner opened the live scene about 12:00 (words relayed by the coordinator): "i just checked the site, imamzade was really laggy and slow from start to end!"
 - Measured (~/p/iran-scenes-work/first-minute/README.md, read it; tools beside it, open.mjs and prof.mjs, run from this worktree): slowed phone, live 956c258a, one run each on a busy computer: first picture 23 s, then 8 pictures a second standing, 11 entering explore mode, 12 walking. Real phone: below about 20 for most of the first 100 s, 40 to 59 later. Our own checks looked only at places already loaded, so nobody saw it.

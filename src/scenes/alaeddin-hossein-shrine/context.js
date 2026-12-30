@@ -42,6 +42,7 @@ import { domeSheet, glaze } from './dome-sheet.js';
 import { octSheet } from './octagon-sheet.js';
 import { drumSheet } from './drum-sheet.js';
 import { blueRope, cellTile, roseMarble, starWall } from './iwan-cells.js';
+import { flatOf } from './shapes.js';
 import { enamelRim, inlaid, tympanum } from './portal-sheets.js';
 import { medallionSheet } from './medallions.js';
 import { muqSheet } from './muqarnas.js';
@@ -82,6 +83,7 @@ import { heartSheet } from './yard-kit.js';
 const PORCH_VAULT = { w: 5.2, d: 3.5 };   // the arc over a bay and its depth (front.js)
 export const SUN_DIR = new Vector3(-0.42, 0.62, 0.66).normalize();   // the front looks south-south-west: an afternoon sun
 const CACHE = new WeakMap();
+export const lend = (ctx, C) => CACHE.set(ctx, C);   // names in place of materials, where only shapes are made (shapes.js)
 
 export function shared(ctx) {
   let C = CACHE.get(ctx); if (C) return C;
@@ -156,7 +158,7 @@ export function shared(ctx) {
   // every plain colour of a part is drawn in one go (Bag.group): colour, roughness and metal are read from the points
   const plainAll = (name, side) => lazy(name, () => { const m = new MeshStandardMaterial({ vertexColors: true, side }); m.onBeforeCompile = (sh) => { sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 aRM; varying vec2 vRM; varying vec3 vPw, vPn;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvRM = aRM; vPw = (modelMatrix * vec4(position, 1.0)).xyz; vPn = mat3(modelMatrix) * normal;'); sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec2 vRM; varying vec3 vPw, vPn; ${NOISE}`).replace('#include <color_fragment>', `#include <color_fragment>
     if (vRM.x > 0.84) { /* what is matt has lain in dust, rain and sun: broad stains, finer mottling, on level ground also dark patches where water stood; on walls runs from top to bottom */ float px = length(fwidth(vPw)), up = smoothstep(0.7, 0.95, abs(vPn.y)); vec2 p = mix(abs(vPn.x) > 0.6 ? vPw.zy : vPw.xy, vPw.xz, up); float a = hn(p * 0.23 + 4.0) * 0.5 + hn(p * 0.71) * 0.5, n1 = 1.0 - smoothstep(0.1, 0.5, px), n2 = 1.0 - smoothstep(0.012, 0.06, px); float w = 0.8 + 0.4 * a; w *= mix(1.0, 0.86 + 0.28 * hn(p * 3.7), n1); w *= mix(1.0, 0.88 + 0.24 * hh(floor(p * 40.0)), n2 * 0.7); w *= 1.0 - up * 0.26 * smoothstep(0.6, 0.72, hn(p * 0.37 + 11.0)); w *= 1.0 - (1.0 - up) * 0.14 * hn(vec2(p.x * 3.1, p.y * 0.25)); diffuseColor.rgb *= w; }`).replace('#include <roughnessmap_fragment>', 'float roughnessFactor = vRM.x;').replace('#include <metalnessmap_fragment>', 'float metalnessFactor = vRM.y;'); }; m.customProgramCacheKey = () => 'alaeddin-plain'; return m; }); plainAll('plainAll', 0); plainAll('plainAll2', DoubleSide);
-  const flat = (name, col, rough = 0.6, o = {}) => lazy(name, () => { const m = new MeshStandardMaterial({ color: new Color(col), roughness: rough, ...o }); m.userData.flat = () => (o.side ? M.plainAll2 : M.plainAll); return m; });
+  const flats = {}, flat = (name, col, rough = 0.6, o = {}) => (flats[name] = flatOf(col, rough, o.metalness, o.side ? 'plainAll2' : 'plainAll'), lazy(name, () => { const m = new MeshStandardMaterial({ color: new Color(col), roughness: rough, ...o }); m.userData.flat = () => (o.side ? M.plainAll2 : M.plainAll); return m; }));
   const glowing = (name, col, rough, light, glow) => lazy(name, () => { const m = new MeshStandardMaterial({ color: new Color(col), roughness: rough, emissive: new Color(light), emissiveIntensity: 0 }); m.userData.glow = glow; return m; });   // near a lamp by night
   flat('toothEdge', '#7d8a72', 0.4); flat('tin', '#4a322a', 0.55, { metalness: 0.25, side: DoubleSide }); flat('soffit', '#5a4030', 0.8); flat('roof', '#9b978d', 0.95); flat('roofPale', '#cdcabf', 0.95); flat('wood', '#7c4326', 0.5); flat('railWood', '#6e5a55', 0.55); flat('dark', '#1d1f22', 0.25);
   // panes: they give back the court and the sky, darker by night
@@ -215,7 +217,7 @@ export function shared(ctx) {
   lazy('halo', () => new MeshBasicMaterial({ map: greeting(k, true), color: '#ff2a18', transparent: true, opacity: 0, blending: AdditiveBlending, depthWrite: false, toneMapped: false, side: DoubleSide })); lazy('tipGlow', () => new SpriteMaterial({ map: S.glow, color: '#3cff86', transparent: true, opacity: 0, blending: AdditiveBlending, depthWrite: false }));
   const bulb = (name, day, night) => lazy(name, () => { const m = new MeshBasicMaterial({ color: day, toneMapped: false }); m.userData.basic = [new Color(day), new Color(night)]; return m; });
   bulb('warmLamp', '#d8d0bc', '#ffe2ae'); bulb('globe', '#e9e6de', '#fff6e2'); bulb('shellIwan', '#1d4648', '#17535e'); bulb('shellBack', '#1b3340', '#1d4c5a'); bulb('shellBay', '#24443f', '#1c6a1a'); bulb('hollowGold', '#77603a', '#a8874a'); bulb('hollowRug', '#54231f', '#6a2c22'); bulb('hollowPale', '#948d7e', '#c4b38c'); bulb('hollowStone', '#6c6458', '#80704f'); bulb('greenGlobe', '#e9e6de', '#1c4a1c'); bulb('bulb', '#d9d6c8', '#fff3d0'); bulb('bulbC', '#9b9d97', '#fff3d0');  bulb('led', '#c9c4b4', '#f4f8ff'); bulb('dayPane', '#d5e0e6', '#141a22'); bulb('doorway', '#22272b', '#ffe3b4'); bulb('hoodIn', '#24241f', '#22a55f'); bulb('greenLamp', '#3a5a40', '#5cff9a');
-  C = { S, M, plainOf, U: S.U, uGal, phone, k, get count() { return made.length; },
+  C = { S, M, flats, plainOf, U: S.U, uGal, phone, k, get count() { return made.length; },
     setLamps(l) { uGal.value.y = l; const e = Math.max(0, l * 2 - 1), dusk = e * e * (3 - 2 * e); /* late: only once the sun is down (0 at sunset, full with the sun 4 degrees under) */ for (const m of made) { if (m.userData.glow != null) m.emissiveIntensity = m.userData.glow * (m.userData.late ? dusk : l); const b = m.userData.basic; if (b) m.color.copy(b[0]).lerp(b[1], l); if (m.name === 'halo') m.opacity = 0.16 * l; if (m.name === 'lampGlow') m.opacity = 0.42 * l; if (m.name === 'tipGlow') m.opacity = 0.5 * l; } } };
   CACHE.set(ctx, C); return C;
 }

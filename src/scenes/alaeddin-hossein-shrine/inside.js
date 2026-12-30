@@ -32,6 +32,7 @@ import { indoors } from './indoors.js';
 import { tombShade } from './tomb-shade.js';
 
 const CACHE = new WeakMap();
+export const lend = (ctx, C) => CACHE.set(ctx, C);   // names in place of materials, where only shapes are made (shapes.js)
 export function inside(ctx) {
   let I = CACHE.get(ctx); if (I) return I;
   const C = shared(ctx), S = C.S, M = {}, lit = [], k = C.phone ? 0.5 : 1;

@@ -1,6 +1,7 @@
 // The quarter round the shrine: every house at its true outline (OpenStreetMap, quarter-data.js), built by houses.js with
 // parapets, courts and roof things; the big shopping building in the south-west; the
 // mountains of Shiraz on the horizon. Heights are estimates (grade D); streets and houses in detail come in a later pass.
+import { CAME, shaped } from './shapes.js';
 import { sliced } from './slices.js';
 import { BufferAttribute, BufferGeometry, CircleGeometry, Float32BufferAttribute, Group, Mesh, MeshStandardMaterial } from 'three';
 import { rng } from '../../tex.js';
@@ -27,7 +28,7 @@ let QUARTER = null;
 // The old quarter stands wall to wall (v-vwb408k-105.2): what the map, the picture and the rows left bare is filled with small houses, down to lanes 2 to 3 m wide. The free ground is found on
 // a grid of half metres; no single one of these houses has a source (D).
 function fillGaps(Q, known, clear) {
-  const S = 464, k = 1.5, N = S * k, c = document.createElement('canvas'); c.width = c.height = N; const g = c.getContext('2d', { willReadFrequently: true }), r = rng(61); g.fillStyle = '#fff'; g.fillRect(0, 0, N, N); g.setTransform(k, 0, 0, k, N / 2, N / 2); g.fillStyle = g.strokeStyle = '#000'; g.lineWidth = 2.6;
+  const S = 464, k = 1.5, N = S * k, c = typeof document === 'undefined' ? new OffscreenCanvas(N, N) : document.createElement('canvas'); c.width = c.height = N; const g = c.getContext('2d', { willReadFrequently: true }), r = rng(61); g.fillStyle = '#fff'; g.fillRect(0, 0, N, N); g.setTransform(k, 0, 0, k, N / 2, N / 2); g.fillStyle = g.strokeStyle = '#000'; g.lineWidth = 2.6;
   for (const p of known) { g.beginPath(); p.forEach(([x, z], i) => (i ? g.lineTo(x, z) : g.moveTo(x, z))); g.closePath(); g.fill(); g.stroke(); }
   const D = g.getImageData(0, 0, N, N).data, A = new Int32Array((N + 1) * (N + 1)); for (let j = 0; j < N; j++) for (let i = 0, row = 0; i < N; i++) { row += D[(j * N + i) * 4] < 128 ? 1 : 0; A[(j + 1) * (N + 1) + i + 1] = A[j * (N + 1) + i + 1] + row; }
   const taken = [], sum = (x, z, w, d) => { const a = Math.floor((x + S / 2) * k), b = Math.floor((z + S / 2) * k), e = Math.ceil((x + w + S / 2) * k), f = Math.ceil((z + d + S / 2) * k); return a < 0 || b < 0 || e > N || f > N ? 1 : A[f * (N + 1) + e] - A[b * (N + 1) + e] - A[f * (N + 1) + a] + A[b * (N + 1) + a]; };
@@ -52,8 +53,13 @@ function tiles(g) {
   const p = g.attributes.position.array, T = new Map(), n = p.length / 9; for (let t = 0; t < n; t++) { const q = (c) => Math.max(0, Math.min(3, Math.floor(((p[t * 9 + c] + p[t * 9 + 3 + c] + p[t * 9 + 6 + c]) / 3 + 232) / 116))), k = `${q(0)}${q(2)}`; (T.get(k) || T.set(k, []).get(k)).push(t); }
   return [...T].sort().map(([k, L]) => { const o = new BufferGeometry(); for (const [name, a] of Object.entries(g.attributes)) { const w = a.itemSize * 3, b = new a.array.constructor(L.length * w); L.forEach((t, i) => b.set(a.array.subarray(t * w, t * w + w), i * w)); o.setAttribute(name, new BufferAttribute(b, a.itemSize, a.normalized)); } tight(o); o.computeBoundingSphere(); return [k, o]; });
 }
+// the houses in their squares, and where their trees stand: numbers alone (shapes.js)
+export function shape(_, N, L) {
+  const G = new Group(), Q = quarter(); for (const [k, g] of tiles(Q.geometry())) { const m = new Mesh(g, L.houses); m.castShadow = m.receiveShadow = true; m.name = `houses-${k}`; G.add(m); } G.userData.trees = Q.trees; return [G];
+}
+let TREES = null; export const trees = () => TREES ?? CAME.get('city')?.[0].u?.trees ?? quarter().trees;   // (asked for by yard-trees.js, which waits for the houses' answer)
 export const build = sliced(function* (ctx) {
-  const G = new Group(), q = rng(24), uLamp = { value: 0 }, Q = quarter(), mat = houseMaterial(uLamp); G.name = 'city'; void q; yield; const all = Q.geometry(); yield; for (const [k, g] of tiles(all)) { const m = new Mesh(g, mat); m.castShadow = m.receiveShadow = true; m.name = `houses-${k}`; G.add(m); }
+  const uLamp = { value: 0 }, [G] = shaped('city', shape, null, null, { houses: houseMaterial(uLamp) }); G.name = 'city'; TREES = G.userData.trees; yield;
   // the shopping building's roof lights: white pyramids in two rows (satellite picture)
   { const P = [], N = []; for (const [x, z] of [[-73, 53], [-73, 60.4], [-73, 67.8], [-73, 75.1], [-73, 82.4], [-73, 89.8], [-73, 97.1], [-81.4, 89.8], [-96.8, 89.8]]) { const s = 2.1, y = 9.25, t = [x, y + 1.5, z], c = [[-s, -s], [s, -s], [s, s], [-s, s]].map(([a, b]) => [x + a, y, z + b]); for (let i = 0; i < 4; i++) { const a = c[i], b = c[(i + 1) % 4], n = [[0, 0.8, -0.6], [0.6, 0.8, 0], [0, 0.8, 0.6], [-0.6, 0.8, 0]][i]; P.push(...b, ...a, ...t); N.push(...n, ...n, ...n); } } const g = new BufferGeometry(); g.setAttribute('position', new Float32BufferAttribute(P, 3)); g.setAttribute('normal', new Float32BufferAttribute(N, 3)); const k = new Mesh(g, new MeshStandardMaterial({ color: '#e4e4e0', roughness: 0.5 })); k.material.name = 'roof-lights'; k.name = 'roof-lights'; k.castShadow = true; k.userData.noCollide = true; G.add(k); }
   // beyond the mapped quarter: the flat city as plain blocks on its streets' grid, out to 1.6 km (city-far.js), and the valley floor

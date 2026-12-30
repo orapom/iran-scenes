@@ -2,6 +2,7 @@
 // storeys, the three inscription panels, the wide tin eave, and what stands behind the arches: the great iwan's recess
 // with its marble doorway and gold doors, the porch on the ground floor, the galleries over it. Photos c2017-1 (every
 // field), c2015-masjed, bl09, bl20, nd25 (by night), ts03 (the doors); sizes in PLAN.md#the-front.
+import { shaped } from './shapes.js';
 import { CylinderGeometry, Group } from 'three';
 import { nicheGeometry } from '../../lib/shrine/arch.js';
 import { FRONT, PORTICO } from './plan.js';
@@ -109,8 +110,9 @@ function doorway(B, M, z) {   // bl11, ts03: pale greenish marble with rusty vei
   // the leaves stand open inward (bl11), folded back beside the passage; the woven curtain hangs behind them (kilim.js)
   for (const s of [-1, 1]) { B.add(K, box(s > 0 ? hw + 0.02 : -1.08, s > 0 ? 1.08 : -hw - 0.02, 0, 3.0, z - 0.3, z)); const g = face([[0, 0.05], [0.76, 0.05], [0.76, 2.3], [0, 2.3]], [], { v0: 0.05, su: 0.76, sv: 2.25 }); for (const q0 of [0, 1]) { const q = g.clone(); if (q0) q.rotateY(Math.PI).translate(0.76, 0, -0.05); B.add(M.doorLeaf, q.rotateY(s * (Math.PI / 2 - 0.0)).translate(s * (hw - 0.02) + (s > 0 ? -0.05 : 0.05) * (q0 ? 0 : 1), 0, z - 0.26)); } B.add(M.gold, box(s * (hw - 0.045) - 0.03, s * (hw - 0.045) + 0.03, 0.05, 2.32, z - 1.05, z - 1.02)); }
 }
-export function build(ctx) {
-  const { M, U } = shared(ctx), F = FRONT, I = F.iwan, G = new Group(); G.name = 'front';
+// all but the words and the porch's doors: numbers alone (shapes.js)
+export function shape(M) {
+  const F = FRONT, I = F.iwan;
   const H = half(M), B = new Bag('front');
   for (const [m, L] of H.m) for (const g of L) { B.add(m, mirrorX(g).translate(0, 0, F.z)); B.add(m, g.translate(0, 0, F.z)); }
   for (const e of [false, true]) { const S = new Bag(); mouth(S, M, e); for (const [m, L] of S.m) for (const g of L) B.add(m, (e ? g : mirrorX(g)).translate(0, 0, F.z)); }
@@ -140,7 +142,6 @@ export function build(ctx) {
   { const f = [[-1.26, 0.02], [-1.26, 3.67], [1.26, 3.67], [1.26, 0.02]]; B.add(M.pBrick, moulding(f, 0.11, 0.1).translate(0, 0, back)); const V = (x, y0, y1) => B.add(M.iwanEdge, face([[x, y0], [x + 0.11, y0], [x + 0.11, y1], [x, y1]], [], { u0: x }).translate(0, 0, back + 0.012)), L = (x0, x1, y) => B.add(M.iwanEdge, quads([[[x0, y, back + 0.012], [x1, y, back + 0.012], [x1, y + 0.11, back + 0.012], [x0, y + 0.11, back + 0.012], [0, 0, 1], [[0, x0], [0, x1], [0.11, x1], [0.11, x0]]]]));
     for (const s of [-1, 1]) { V(s > 0 ? 1.38 : -1.49, F.tile0, 3.9); V(s > 0 ? 0.73 : -0.84, 3.79, 5.6); V(s > 0 ? 1.74 : -1.85, F.tile0, 6.3); L(s > 0 ? 0.84 : -1.38, s > 0 ? 1.38 : -0.84, 3.79); } }
   doorway(B, M, back);
-  for (const [m, g] of permissionFrame(3.05, 2.72, PORTICO.z0 + 0.12, { frame: 'brown', w: 0.76, phone: M.phone })) B.add(m, g);   // the framed permission to enter hangs left of the pointed door in the inner bay east of the iwan (os0571)
   iwanChandelier(B, M, 0, 4.35, F.z - 1.15, 9.7);
   // the gates of the iwan and the inner bays; the outer bays stand open, as in c2017-1
   gate(B, M, -I.hw, I.hw, 1.75, F.z - 0.45, 2); for (const s of [-1, 1]) gate(B, M, s * F.bays[0] - 1.3, s * F.bays[0] + 1.3, 1.6, F.z - 0.45, 1);
@@ -150,9 +151,14 @@ export function build(ctx) {
   led([[-13.0, 1.7], [-13.0, 11.27], [13.0, 11.27], [13.0, 1.7]], F.z + 0.1);
   // the floor of the porch and the iwan
   const floor = new Bag('front-floor'); floor.add(M.pFloor, box(-PORTICO.x1, PORTICO.x1, -0.06, PORTICO.y + 0.003, PORTICO.z0 - 0.4, F.z + 0.015)); floor.add(M.pFloor, box(-I.hw, I.hw, -0.06, PORTICO.y, I.back - 0.1, PORTICO.z0));
-  const fl = floor.group(false); G.add(B.group((m) => ![M.led, M.globe, M.strands, M.band, M.names, M.brass].includes(m)), fl); G.userData.floors = [fl]; void U;
+  const W = new Bag('gallery-floor'), ups = F.bays.map((x) => ({ x, w: F.bw, ...F.up })); for (const s of [-1, 1]) galleryFloor(W, M.plinth, ups, F.wall, s, F.z, STAIR.z1);
+  return [B.group((m) => ![M.led, M.globe, M.strands, M.band, M.names, M.brass].includes(m)), floor.group(false), W.group(false)];
+}
+export function build(ctx) {
+  const { M, U } = shared(ctx), F = FRONT, G = new Group(), [b, fl, g] = shaped('front', shape, M); G.name = 'front'; G.add(b, fl); G.userData.floors = [fl];
+  { const Q = new Bag(); for (const [m, g] of permissionFrame(3.05, 2.72, PORTICO.z0 + 0.12, { frame: 'brown', w: 0.76, phone: M.phone })) Q.add(m, g); b.add(...Q.group().children); }   // the framed permission to enter hangs left of the pointed door in the inner bay east of the iwan (os0571)
   G.add(porchDoors(ctx, [-F.bays[0], F.bays[0]], { w: STAIR.door.w, y0: 0.02, spring: 2.05, apex: 2.65 }, PORTICO.z0 - 0.09));
-  { const W = new Bag('gallery-floor'), ups = F.bays.map((x) => ({ x, w: F.bw, ...F.up })); for (const s of [-1, 1]) galleryFloor(W, M.plinth, ups, F.wall, s, F.z, STAIR.z1); const g = W.group(false); G.add(g); G.userData.upper = [g]; }
+  G.add(g); G.userData.upper = [g];
   { const V = verse(ctx); G.add(V); const on = V.userData.applyColors; G.userData.applyColors = (...q) => { shared(ctx).setLamps(U.uLamp.value); on?.(...q); }; }
   return G;
 }

@@ -2,6 +2,7 @@
 // the lamp-lit rooms before the zarih, and a dark carved door under a coloured fan in the east; low aisles with flat mirror ceilings on square piers, one on the south, two on the north; over the aisles a parapet of
 // long mirror panels and, in the middle bay, three round-headed windows. Everything stands on honey-veined onyx, 1.55 m high. The eastern hall is the men's (photos dh-pierhall-1 to -10, dh-hall-two); the
 // western one, seen only through both arches (os1972: the same parapet, windows and flat ceilings), is built as its mirror image without the preacher's place.
+import { shaped } from './shapes.js';
 import { CylinderGeometry, Group, LatheGeometry, SphereGeometry, TorusGeometry, Vector2 } from 'three';
 import { inside } from './inside.js';
 import { ALLEY, FLOOR, PIERS } from './inner-plan.js';
@@ -109,10 +110,14 @@ function hall(M, men) {
   for (const x of Q.doors) { const T = new Bag(); T.add(M.dark, reveal(arch(round({ x, w: 1.5, spring: 2.62 }), 12), -0.16, -0.72, false)); put(T, 0, 0, Q.zn); }
   B.add(M.black, box(Q.x0, Q.x1, Q.top + 0.03, Q.top + 0.08, Q.zn, Q.zs)); return { B, L };
 }
-export function build(ctx) {
-  const { M } = inside(ctx), G = new Group(); G.name = 'pier-hall'; guard.line = null; const E = hall(M, true).B, W0 = hall(M, false).B, W = new Bag('pier-hall-west'); for (const [m, L] of W0.m) for (const g of L) W.add(m, mirrorX(g)); E.name = 'pier-hall-east';
+export function shape(_, M) {   // numbers alone (shapes.js)
+  guard.line = null; const E = hall(M, true).B, W0 = hall(M, false).B, W = new Bag('pier-hall-west'); for (const [m, L] of W0.m) for (const g of L) W.add(m, mirrorX(g)); E.name = 'pier-hall-east';
   const e = E.group(false), w = W.group(false), F = new Bag('pier-floor'); for (const s of [-1, 1]) { const f = (a, b, z0, z1) => F.add(M.floor, box(Math.min(s * a, s * b), Math.max(s * a, s * b), -0.05, FLOOR - 0.0115, z0, z1)); f(Q.x0, Q.x1, Q.zn, Q.zs); f(ALLEY.door.x - 1, ALLEY.door.x + 1, Q.zs, -8.45); f(Q.in0, Q.x0, Q.zn, ZC - HP); for (const x of Q.doors) f(x - 0.75, x + 0.75, Q.zn - 0.72, Q.zn); }
+  return [e, w, F.group(false)];
+}
+export function build(ctx) {
+  const G = new Group(), [e, w, fl] = shaped('pier-hall', shape, null, inside(ctx).M); G.name = 'pier-hall';
   // the bloom of the tulip lamps
   for (const s of [-1, 1]) { const L = [], big = []; for (const x of [11.9, MID[1]]) { big.push(s * x, 6.2, Q.ax, s * x, 5.14, Q.ax); for (const [q, h, n] of [[1, 0.15, 24], [0.71, 0.62, 18], [0.42, 1.1, 11]]) for (let i = 0; i < n; i++) { const a = i / n * 2 * P; L.push(s * x + Math.sin(a) * 0.95 * q, 5.6 + h * 0.95, Q.ax + Math.cos(a) * 0.95 * q); } } (s > 0 ? e : w).add(flames(L, '#dcdad4', 0.36), flames(big, '#66645f', 3.4)); }
-  const fl = F.group(false); fl.add(pierCarpets(ctx)); G.add(e, w, fl); G.userData.floors = [fl]; G.userData.halls = { e, w }; return G;
+  fl.add(pierCarpets(ctx)); G.add(e, w, fl); G.userData.floors = [fl]; G.userData.halls = { e, w }; return G;
 }

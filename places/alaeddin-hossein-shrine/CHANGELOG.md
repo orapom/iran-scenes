@@ -2,6 +2,19 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-31 01:36: pass 32, the walls of nine parts made beside the page
+- **Why:** the owner's phone loads this scene for 76.5 s (30 Dec, 20:16, live 4b5ccd8b), 38.7 of them our script. Pass 31 had moved only the plants and one mirror panel into workers and left the walls, because their files bring all of the scene's materials with them. On this computer, not slowed, building the parts took 3.24 s and merging them 0.30 s
+- **Changed:**
+  - new `shapes.js`, `shape-list.js`, `shape.job.js`: great halls outside, front, sides, dome, court buildings, porticos, nave, halls of piers and the quarter's houses keep their arithmetic in a function `shape(M, N, L)` of their own. A worker calls it with names in place of materials and hands back bare numbers; the page puts them into meshes with the real materials. Up to three workers (`src/beside.js`); without workers, or when one fails, the page makes the part itself as before.
+  - `early.js`, `arrive.js`, `alaeddin-hossein-shrine.js`: whose walls are still being made comes later, another part goes first; after 30 s the page no longer waits. The parts of the opening are put back in their own order.
+  - `front.js`: the framed permission to enter (a drawn sheet) is added on the page. `city.js`: the houses' trees come with the houses.
+  - Page time of these parts, one run each: halls 149 → 32 ms, halls of piers 126 → 8, houses 264 → 36.
+- **Tried and dropped:** a separate small file for each part without the scene's materials (what pass 31 had proposed): not needed, no drawn sheet is made by loading them. Two names a builder only asks after (`rib`, `cream2`) had come back as materials that do not exist: they are listed now, and one forgotten later is found and the part made on the page.
+- **Sources:** none new, not searched (speed only)
+- **Checked:** all 1534 still meshes of the whole scene by checksum (points, normals, colours, boxes, shadow marks, place, material), live against new: the same to the last bit but one car that drives. Ready-made sheets: difference 0.01 of 255; walking floors: the same. Slowed phone, by turns, load 7 to 10: loading 22.8 and 22.2 s live, 20.2 and 19.5 new; walking 26 to 30 and 27 to 29 pictures a second, no stop over 133 ms in either. The slowing does not slow the workers, so a real phone may gain less. Opening view on desktop and phone, day and night, looked at; no error of the scene
+- **Reviewed by:** none (speed only, the same picture)
+- **Left:** rooms, library, seminary, great hall inside, side iwans and lanes are still built on the page; people, birds, cars, trees and flags belong to the shared libraries (told on 30 Dec); a run on the owner's phone.
+
 ## 2026-12-31 00:10: pass 31, what is done once when all is built happens behind the loading page
 - **Why:** since 6d34fd31 the halls' and the library's shaders come late on phones, and with the last of them came the work that is done once when everything stands (hooks gathered, all lights and shadows set, lists of what is seen read again): in the middle of a walk, 0.24 s and 0.38 s in one picture each on a slowed phone (measured at the first jumps, `.work/p31/jump.mjs`)
 - **Changed:** `alaeddin-hossein-shrine.js`: that work is done as soon as all but the held-back halls are there, which is while the loading page still stands; when the last hall comes later nothing is left to do but, from the roofs, one new shadow picture.

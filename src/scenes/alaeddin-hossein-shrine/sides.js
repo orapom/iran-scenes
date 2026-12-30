@@ -1,6 +1,7 @@
 // The east and west faces (20 m deep, photos c2017-4, bl18, ts01): beside the minaret a blind panel with a flower
 // medallion in each storey, then a two-storey bay, the side iwan in dark blue tile with its pierced window, another
 // bay (the iwan and the galleries from inside: side-iwan.js, made a moment later). The west face has the same bays the other way round (dh-west-dusk, dh-west-day); its long band is sura 62 (side-band.js, westBand).
+import { shaped } from './shapes.js';
 import { DoubleSide, Group } from 'three';
 import { SIDE } from './plan.js';
 import { shared } from './context.js';
@@ -46,9 +47,12 @@ function shell(M) {
   for (const z of S.bays) sideVault(W, { galBack: two(M.shellBay) }, { x: 11.5 - z, w: S.bw, ...S.up });
   for (const [m, L] of W.m) for (const g of L) for (const s of [-1, 1]) B.add(m, (s < 0 ? mirrorX(g) : g.clone()).rotateY(s * Math.PI / 2).translate(s * S.x, 0, 11.5)); const G = B.group(false); G.traverse((q) => { q.userData.noCollide = true; }); return G;
 }
-export function build(ctx) {
-  const { M } = shared(ctx), S = SIDE, B = new Bag('sides'), t = (g, s) => g.rotateY(s * Math.PI / 2).translate(s * S.x, 0, 11.5);
+export function shape(M) {   // numbers alone (shapes.js)
+  const S = SIDE, B = new Bag('sides'), t = (g, s) => g.rotateY(s * Math.PI / 2).translate(s * S.x, 0, 11.5);
   for (const [m, L] of wall(M, true).m) for (const g of L) B.add(m, t(mirrorX(g), -1)); for (const [m, L] of wall(M).m) for (const g of L) B.add(m, t(g, 1));
   { const E = new Bag('side-band'); sideBand(E, M.sideBand); for (const [m, L] of E.m) for (const g of L) { B.add(m, t(mirrorX(g), -1)); B.add(m, t(g, 1)); } }   // the bands' ground, the same on both faces; the words stand before it
-  const G = new Group(); G.name = 'sides'; G.add(B.group((m) => ![M.globe, M.strands, M.sideBand].includes(m)), longBand(ctx), westBand(ctx), panels(ctx), shields(ctx), bayWords(ctx)); const H = shell(M); G.add(H); G.userData.shell = H; return G;
+  return [B.group((m) => ![M.globe, M.strands, M.sideBand].includes(m)), shell(M)];
+}
+export function build(ctx) {
+  const G = new Group(), [b, H] = shaped('sides', shape, shared(ctx).M); G.name = 'sides'; G.add(b, longBand(ctx), westBand(ctx), panels(ctx), shields(ctx), bayWords(ctx), H); G.userData.shell = H; return G;
 }

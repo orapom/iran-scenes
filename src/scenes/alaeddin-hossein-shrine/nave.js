@@ -1,6 +1,7 @@
 // The lamp-lit rooms north of the zarih, between the two halls of piers (NOTES.md, "The two halls of piers"): a square bay under a great basket of crystal, its four pointed arms: south to the zarih, north to the
 // amber door of the great hall, east and west to the halls' great arches, the last two vaulted in gold-toned glass (os1972, os1634, mehr-34). A wooden partition with frosted panes and a curtain parts the men's
 // side (east) from the women's (west), as all these pictures and bl03, bl04 show. What lies in the corners beside the arms is on no picture: low rooms with flat ceilings, plain (D).
+import { shaped } from './shapes.js';
 import { CylinderGeometry, Group, LatheGeometry, Mesh, Vector2 } from 'three';
 import { inside } from './inside.js';
 import { FLOOR, NAVE, PIERS, TOMB } from './inner-plan.js';
@@ -40,8 +41,8 @@ function sides(M) {   // the corner between the east arm and the south one or th
 }
 // honey frames round frosted panes with a faint arch, 2 m high; l long along x
 function parting(M, l) { const S = new Bag(), n = Math.max(1, Math.round(l / 0.95)), p = l / n; for (let i = 0; i <= n; i++) S.add(M.honey, box(-l / 2 + i * p - 0.035, -l / 2 + i * p + 0.035, 0, 2.0, -0.03, 0.03)); for (const y of [0.04, 1.93]) S.add(M.honey, box(-l / 2, l / 2, y, y + 0.09, -0.035, 0.035)); S.add(M.frost, box(-l / 2, l / 2, 0.1, 1.95, -0.012, 0.012)); for (let i = 0; i < n; i++) { const c = -l / 2 + (i + 0.5) * p, o = arch({ x: c, w: p * 0.6, y0: 0.35, spring: 1.15, apex: 1.6 }, 10); for (const s of [-1, 1]) { const T = new Bag(); guard(T, M.zledge, o.map(([x, y]) => [s * x, y]), 0.014, 0.004); place(S, T, s > 0 ? 0 : P, 0, s * 0.012); } } return S; }
-export function build(ctx) {
-  const { M: I } = inside(ctx), M = Object.create(I, { edge: { get: () => I.pEdge }, net: { get: () => I.pWall } }), G = new Group(), B = new Bag('nave'); G.name = 'nave'; guard.line = null; const E = sides(M); for (const [m, L] of E.m) for (const g of L) { B.add(m, mirrorX(g)); B.add(m, g); }
+export function shape(_, I) {   // numbers alone (shapes.js)
+  const M = Object.create(I, { edge: { get: () => I.pEdge }, net: { get: () => I.pWall } }), G = new Group(), B = new Bag('nave'); guard.line = null; const E = sides(M); for (const [m, L] of E.m) for (const g of L) { B.add(m, mirrorX(g)); B.add(m, g); }
   // the arms' vaults: east and west in warm, north and south in clear star glass
   const L = arch({ ...BIG, y0: Q.spring, spring: Q.spring + 0.001 }, 22), l = PIERS.x0 - H, put = (g, m, ry, x, z) => { const q = new Mesh(g, m); q.rotation.y = ry; q.position.set(x, 0, z); q.name = 'arm-vaults'; G.add(q); }; void L; for (const [ry, x, z, d, warm] of [[-P / 2, H, C, l, 1], [P / 2, -H, C, l, 1], [P, 0, C + H, -9.2 - C - H], [0, 0, C - H, C - H - Q.z1]]) { const T = new Bag(); put(tombVault(T, M, { ...BIG, y0: Q.spring, spring: Q.spring + 0.001 }, d, 0, { band: M.pGrid, flower: M.pFlower, star: M.pEdge, rope: M.pEdge }), warm ? M.pVaultG : M.pVault, ry, x, z); place(B, T, ry, x, z); }
   for (const [ry, x, z, d] of [[-P / 2, H, C, l], [P / 2, -H, C, l], [P, 0, C + H, -9.2 - C - H], [0, 0, C - H, C - H - Q.z1]]) B.add(M.pWall, vault({ w: BIG.w + 0.16, spring: BIG.spring, apex: BIG.apex + 0.1, d }).rotateY(ry).translate(x, 0, z));   // behind the panes
@@ -54,5 +55,8 @@ export function build(ctx) {
   { const x = Q.part, D = 0.62; for (const [z0, z1] of [[-6.95, C + D], [C - D, Q.z1 + 0.02]]) place(B, parting(M, z0 - z1), P / 2, x, (z0 + z1) / 2); B.add(M.honey, box(x - 0.035, x + 0.035, 1.93, 2.02, C - D, C + D)); const F = []; for (let i = 0; i < 14; i++) { const a = C + D - i * 0.032, b = a - 0.032, f = (k) => x + (k % 2 ? 0.06 : -0.06); F.push([[f(i), 0.06, a], [f(i + 1), 0.06, b], [f(i + 1), 1.93, b], [f(i), 1.93, a], [1, 0, i % 2 ? 0.4 : -0.4], [[0, 0], [1, 0], [1, 1], [0, 1]]]); } B.add(M.taupe, quads(F)); void CylinderGeometry; }
   for (const s of [-1, 1]) for (const e of [-1, 1]) { const bx = (a, b, z0, z1) => B.add(M.black, box(Math.min(s * a, s * b), Math.max(s * a, s * b), 0, Q.top, Math.min(z0, z1), Math.max(z0, z1))), far = e > 0 ? Q.s[1] - 0.05 : Q.n[0] + 0.05; bx(H + 0.04, 8.85, C + e * (A + 0.04), far); bx(A + 0.04, H + 0.04, C + e * (H + 0.04), far); }   // the dark body of the piers: no light through a seam
   B.add(M.black, box(-9.3, 9.3, 10.95, 11.0, Q.z1, -9.2));
-  const g = B.group(false), F = new Bag('nave-floor'); F.add(M.floor, box(-9.3, 9.3, -0.05, FLOOR - 0.0115, Q.z1, -8.4)); F.add(M.floor, box(-6.4, 6.4, -0.05, FLOOR + 0.0, Q.z1 - 0.75, Q.z1)); const fl = F.group(false); G.add(g, fl); G.userData.floors = [fl]; return G;
+  const g = B.group(false), F = new Bag('nave-floor'); F.add(M.floor, box(-9.3, 9.3, -0.05, FLOOR - 0.0115, Q.z1, -8.4)); F.add(M.floor, box(-6.4, 6.4, -0.05, FLOOR + 0.0, Q.z1 - 0.75, Q.z1)); return [G, g, F.group(false)];
+}
+export function build(ctx) {
+  const [G, g, fl] = shaped('nave', shape, null, inside(ctx).M); G.name = 'nave'; G.add(g, fl); G.userData.floors = [fl]; return G;
 }

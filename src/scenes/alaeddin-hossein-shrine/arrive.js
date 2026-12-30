@@ -37,8 +37,8 @@ const LAST = { city: 12, traffic: 25, 'yard-trees': 25 };   // metres added: tru
 const LOG = [], note = (...q) => { if (LOG.length < 400) LOG.push([Math.round(performance.now()), ...q]); };   // when each part was made, shown and told of, and what was waited for (the checks read it)
 const off = ([x0, x1, z0, z1], x, z) => Math.hypot(Math.max(x0 - x, 0, x - x1), Math.max(z0 - z, 0, z - z1));
 
-// make(id): a generator that builds the part in small steps; ready(id): a promise, kept when it may be shown; told(ids): the walking floors read anew; patience: ms a part waits for its shaders at most
-export function arrivals({ late, make, ready, told, all, patience = 6000 }) {
+// held(id): its walls are still being made beside the page, so another goes first. make(id): a generator that builds the part in small steps; ready(id): a promise, kept when it may be shown; told(ids): the walking floors read anew; patience: ms a part waits for its shaders at most
+export function arrivals({ late, make, ready, told, all, patience = 6000, held = () => false }) {
   const left = new Map(late.map((id, i) => [id, { id, i, it: null }])), stand = new Set(), known = new Set(), wants = []; let on = null, warming = 0, when = -Infinity;
   const boxesOf = (id) => LIES[id] ? [LIES[id]] : ZONES.filter((q) => q.parts.includes(id)).flatMap((q) => q.at);
   const BOX = new Map(late.map((id) => [id, boxesOf(id)])), far = (id, e) => Math.min(...BOX.get(id).map((b) => off(b, e.x, e.z)));
@@ -52,8 +52,8 @@ export function arrivals({ late, make, ready, told, all, patience = 6000 }) {
   const publish = () => { const ids = [...stand].filter((id) => !known.has(id)); if (!ids.length) return; for (const id of ids) known.add(id); when = performance.now(); note('told', ids.join()); told(ids); };
   const settle = () => { for (let i = wants.length; i--;) if (wants[i].ids.every((id) => stand.has(id))) { publish(); wants.splice(i, 1)[0].done(true); } };
   function next(e, way) {
-    for (const w of wants) for (const id of w.ids) if (left.has(id)) return left.get(id);
-    if (on && left.has(on.id)) return on; let best = null, d0 = Infinity; const N = new Set(e.y > AIR ? [] : ZONES.filter((z) => z.soon && z.at.some((b) => off(b, e.x, e.z) === 0)).flatMap((z) => z.soon)), V = new Set(e.y > AIR ? [] : ZONES.filter((z) => z.see && z.at.some((b) => off(b, e.x, e.z) === 0)).flatMap((z) => z.see)); for (const q of left.values()) { const d = far(q.id, e) + (LAST[q.id] || 0) + q.i * 0.01 + (V.has(q.id) ? -60 : N.has(q.id) && !(way && behind(q.id, e, way)) ? -20 : way && behind(q.id, e, way) ? 14 : 0); if (d < d0) { d0 = d; best = q; } } return best;
+    for (const w of wants) for (const id of w.ids) if (left.has(id) && !held(id)) return left.get(id);
+    if (on && left.has(on.id)) return on; let best = null, d0 = Infinity; const N = new Set(e.y > AIR ? [] : ZONES.filter((z) => z.soon && z.at.some((b) => off(b, e.x, e.z) === 0)).flatMap((z) => z.soon)), V = new Set(e.y > AIR ? [] : ZONES.filter((z) => z.see && z.at.some((b) => off(b, e.x, e.z) === 0)).flatMap((z) => z.see)); for (const q of left.values()) { if (held(q.id)) continue; const d = far(q.id, e) + (LAST[q.id] || 0) + q.i * 0.01 + (V.has(q.id) ? -60 : N.has(q.id) && !(way && behind(q.id, e, way)) ? -20 : way && behind(q.id, e, way) ? 14 : 0); if (d < d0) { d0 = d; best = q; } } return best;
   }
   function built(id, soon) { left.delete(id); warming++; note('made', id); Promise.race([ready(id, soon), new Promise((f) => setTimeout(f, typeof patience === 'function' ? patience(id) : patience))]).then(() => { warming--; stand.add(id); note('shown', id); settle(); if (!left.size && !warming) { publish(); all(); } }); }
   return {

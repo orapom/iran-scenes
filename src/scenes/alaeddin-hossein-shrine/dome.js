@@ -1,6 +1,7 @@
 // The dome (photos c2015-dome, c2015-minaret, c2017-4, court2007; sizes PLAN.md#the-dome): an eight-sided base with
 // arched panels of yellow star tile and square Kufic, a round drum with a band of lotus flowers and panels of roses, a ring of brick teeth, the
 // full bulb 12.3 m across in rows of glazed-brick lozenges; on its tip finial.js. The light metal frame of 1952 carries it.
+import { shaped } from './shapes.js';
 import { CylinderGeometry, Group, LatheGeometry, Mesh, Vector2 } from 'three';
 import { DOME, ROOF } from './plan.js';
 import { build as finial } from './finial.js';
@@ -22,8 +23,8 @@ export const meta = {
 const PROF = [[4.95, 18.31], [5.55, 19.13], [5.83, 19.91], [5.99, 20.8], [6.03, 21.8], [5.88, 22.8], [5.45, 24.0], [4.77, 25.4], [3.96, 26.8], [3.04, 28.2], [2.04, 29.4], [1.03, 30.4], [0.02, 31.1]];
 function smooth(P, n) { const O = []; for (let i = 0; i < P.length - 1; i++) { const a = P[Math.max(0, i - 1)], b = P[i], c = P[i + 1], d = P[Math.min(P.length - 1, i + 2)]; for (let k = 0; k < n; k++) { const t = k / n, f = (q) => 0.5 * (2 * b[q] + (c[q] - a[q]) * t + (2 * a[q] - 5 * b[q] + 4 * c[q] - d[q]) * t * t + (3 * b[q] - a[q] - 3 * c[q] + d[q]) * t * t * t); O.push([Math.max(0.01, f(0)), f(1)]); } } O.push(P[P.length - 1]); return O; }
 
-export function build(ctx) {
-  const { M } = shared(ctx), D = DOME, B = new Bag('dome'), a = D.oct, f = D.octF, dn = D.octDown, y0 = ROOF - 0.1 + dn, y1 = D.yOct + dn, c = Math.SQRT1_2, side = (a - f) * Math.SQRT2 / 2;
+export function shape(M) {   // numbers alone (shapes.js)
+  const D = DOME, B = new Bag('dome'), a = D.oct, f = D.octF, dn = D.octDown, y0 = ROOF - 0.1 + dn, y1 = D.yOct + dn, c = Math.SQRT1_2, side = (a - f) * Math.SQRT2 / 2;
   // the eight-sided base: four long sides (7 m) with three panels, four short ones (3.4 m) with one
   for (let i = 0; i < 4; i++) for (const long of [true, false]) {
     const w = long ? f : side, r = long ? a : (a + f) * c, ang = i * Math.PI / 2 + (long ? 0 : Math.PI / 4), put = (m, g) => B.add(m, g.rotateY(ang).translate(Math.sin(ang) * r, -dn, Math.cos(ang) * r));
@@ -56,6 +57,9 @@ export function build(ctx) {
   // the bulb, its texture running with the length of the curve
   const S = smooth(PROF, 5), len = [0]; for (let i = 1; i < S.length; i++) len.push(len[i - 1] + Math.hypot(S[i][0] - S[i - 1][0], S[i][1] - S[i - 1][1]));
   const g = lathe(S, 96), uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setY(i, (13 + 405 * len[i % S.length] / len[len.length - 1]) / 418); const bulb = new Mesh(g, M.dome); bulb.castShadow = bulb.receiveShadow = true; bulb.name = 'bulb';
-  const G = new Group(); G.name = 'dome'; G.add(bulb, B.group(), finial(ctx));
+  return [bulb, B.group()];
+}
+export function build(ctx) {
+  const G = new Group(); G.name = 'dome'; G.add(...shaped('dome', shape, shared(ctx).M), finial(ctx));
   return G;
 }
