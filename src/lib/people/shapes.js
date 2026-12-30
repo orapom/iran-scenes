@@ -2,6 +2,7 @@
 // (Imam Ali's and Imam Reza's courts on a real phone, 27 Dec 2026). On phones a worker makes it beside the page (src/beside.js) and the figure stays at its far level until it is there: the same
 // numbers. ?figures=0: on the page, as before.
 import { BufferAttribute, BufferGeometry } from 'three';
+import { sumOf } from './thin.js';
 import { personGeometry } from './figure.js';
 import { news } from './draped/index.js';
 import { beside } from '../../beside.js';
@@ -14,6 +15,22 @@ export function geometryFor(body, outfit, pose, lod, variant = 0, feet = '') {  
   let g = CACHE.get(key);
   if (!g) { g = personGeometry({ body, outfit, pose, lod, seed: variant + 1, ...(feet && { feet }) }); CACHE.set(key, g); }
   return g;
+}
+
+// The near figure with fewer triangles (thin.js): the level `middle`, and what a near figure throws as a shadow. Some 0.1 s of arithmetic, always beside the page, on computers too: null until it is there (then `news` counts
+// up), and for good where there are no workers, for a dress or pose a scene added itself, and for a figure a scene has altered (its sum is another one than the library's): then the near figure is drawn on, as before.
+const THIN = new Map(); let A = null; const others = () => (A ??= beside({ soon: typeof document !== 'undefined' && q?.get('middle') !== '0' }, () => import('./thin.job.js'), () => null));
+export function thinIndex(body, outfit, pose, lod, variant = 0, feet = '') {
+  const key = `${body}|${outfit}|${pose}|${lod}|${variant}${feet && `|${feet}`}`; let t = THIN.get(key); if (t !== undefined) return t; t = null;
+  const h = others(); THIN.set(key, null); if (!h.on) return null;
+  h.get([body, outfit, pose, lod, variant, feet], (r) => { const g = CACHE.get(key); if (r && !r.none && g && r.sum === sumOf(g)) { THIN.set(key, r); news.count++; } }); return null;
+}
+// the level `middle` as a shape of its own: only the points it uses
+export function middleFor(body, outfit, pose, variant = 0, feet = '') {
+  const key = `${body}|${outfit}|${pose}|middle|${variant}${feet && `|${feet}`}`, had = CACHE.get(key); if (had) return had;
+  const r = thinIndex(body, outfit, pose, 'near', variant, feet), g = CACHE.get(key.replace('|middle|', '|near|')); if (!r || !g) return null;
+  const m = new BufferGeometry(); for (const [k, a] of Object.entries(r.own.at)) m.setAttribute(k, new BufferAttribute(a.array, a.size, a.norm)); m.setIndex(new BufferAttribute(r.own.index, 1));
+  m.boundingSphere = g.boundingSphere?.clone() ?? null; m.boundingBox = g.boundingBox?.clone() ?? null; m.userData = { ...g.userData, open: r.own.open, openOf: r.own.index.length }; delete m.userData.layers; r.own = null; CACHE.set(key, m); return m;
 }
 
 let B = null; const hands = () => (B ??= beside({ soon: typeof document !== 'undefined' && isPhone() && q?.get('figures') !== '0' }, () => import('./shapes.job.js'), () => ({ none: true })));

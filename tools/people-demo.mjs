@@ -4,6 +4,6 @@ import { build } from 'esbuild';
 import { mkdirSync, copyFileSync } from 'node:fs';
 const D = process.env.OUT || 'dist-people';
 mkdirSync(D, { recursive: true });
-await build({ entryPoints: { 'people-demo': 'src/lib/people/demo.js' }, bundle: true, format: 'esm', minify: false, target: 'es2022', outdir: D, logLevel: 'error' });
+await build({ entryPoints: { 'people-demo': 'src/lib/people/demo.js' }, bundle: true, splitting: true, format: 'esm', minify: false, target: 'es2022', outdir: D, logLevel: 'error' });
 copyFileSync('tools/people-demo.html', `${D}/index.html`);
 console.log(`${D}: people test bench`);

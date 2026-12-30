@@ -12,7 +12,7 @@ the picture. By hand: `const C = culler(scene, renderer, options)` once the scen
 |---|---|
 | `skip` | never left out |
 | `moves` | moved by its shader, or often: never left out, and nothing counts as hidden behind it |
-| `leaves` | stirs a little or has holes: may be left out, but nothing counts as hidden behind it |
+| `leaves` | stirs a little or has holes: may be left out, but nothing counts as hidden behind it (a thing can say so itself: `userData.stirs = true`, as near people do) |
 | `wide` | `{ name: metres }` more room round it (a flag, a branch in the wind) |
 | `behind: false` | the card is not asked, only what is outside the picture is left out |
 | `mirrors: false` | what is drawn into a texture is left to three.js |

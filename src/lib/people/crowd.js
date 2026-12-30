@@ -2,10 +2,10 @@
 // drawn as instanced meshes (one per body+outfit+pose+variant and level of detail), walkers moving and swinging their
 // limbs, and a soft contact shadow under everyone. See README.md for the API.
 import {
-  Group, InstancedMesh, InstancedBufferAttribute, BatchedMesh, DataTexture, RGBAFormat, FloatType, Matrix4, Quaternion, Vector2, Vector3, Euler, PlaneGeometry, MeshBasicMaterial, CanvasTexture,
+  Group, BufferAttribute, InstancedMesh, InstancedBufferAttribute, BatchedMesh, DataTexture, RGBAFormat, FloatType, Matrix4, Quaternion, Vector2, Vector3, Euler, PlaneGeometry, MeshBasicMaterial, CanvasTexture, Sphere,
 } from 'three';
 import { rng } from '../../tex.js';
-import { geometryFor, shapeReady, shapes as CACHE } from './shapes.js';
+import { geometryFor, middleFor, shapeReady, shapes as CACHE, thinIndex } from './shapes.js';
 import { strideAmp, strideRate } from './gait.js';
 import { OUTFITS, CHILD_OUTFITS } from './outfits.js';
 import { PALETTES, FALLBACK } from './palettes.js';
@@ -213,7 +213,7 @@ export function* peopleSteps(opts = {}) {
   // beyond: one BatchedMesh holding every far and tiny geometry, drawn in a single multi-draw call, each person's
   // colours and walk in a small float texture (4 texels each). A person always has a batch instance, hidden while near.
   const meshes = new Map(), cap = new Map();
-  const fine = (lod) => lod === 'near' || lod === 'close';
+  const fine = (lod) => lod === 'near' || lod === 'close' || lod === 'middle';
   const keyOf = (r, lod) => `${r.body}|${r.outfit}|${lod === 'dot' ? r.pose : r.shown || r.pose}|${fine(lod) || isChador(r.outfit) ? r.variant : 0}|${lod}${r.feet && `|${r.feet}`}`;
   const asKey = (r) => `${r.as.name}|${r.as.mirror ? 1 : 0}|${r.as.veil}`;
   for (const r of recs) for (const k of [keyOf(r, 'near'), r.as && asKey(r)]) if (k) cap.set(k, (cap.get(k) || 0) + 1);
@@ -226,6 +226,21 @@ export function* peopleSteps(opts = {}) {
     const mesh = new InstancedMesh(geo, dm, n); mesh.count = 0; mesh.frustumCulled = false; mesh.name = key; mesh.onBeforeRender = (gl, _s, cam) => { gl.getDrawingBufferSize(size); mat.userData.uniforms.uPx.value = 2 / (cam.projectionMatrix.elements[5] * size.y); };
     group.add(mesh); split(mesh).onBeforeRender = mesh.onBeforeRender; const M = { mesh, list: [], meta: d.g.userData.meta }; meshes.set(key, M); return M;
   }
+  // Who is out of the picture is not sent to the card: a ball round those the mesh holds, as they stand now, so that three.js can tell, for every eye (a mirror's, the sun's) by itself. 0.45 m more all round for limbs, cloth
+  // and faces the shader moves. `stirs`: for shared culling (lib/cull.js), nothing counts as hidden behind somebody who sways
+  const at3 = new Matrix4(), one = new Sphere();
+  function bounded(M) {
+    const ball = new Sphere(), { mesh } = M; M.moved = true; mesh.userData.stirs = true;
+    Object.defineProperty(mesh, 'boundingSphere', { configurable: true, enumerable: true, set() {}, get() {
+      if (M.moved) { M.moved = false; ball.makeEmpty(); const b = mesh.geometry.boundingSphere || (mesh.geometry.computeBoundingSphere(), mesh.geometry.boundingSphere); for (let i = 0; i < mesh.count; i++) { mesh.getMatrixAt(i, at3); one.copy(b); one.radius += 0.45; ball.union(one.applyMatrix4(at3)); } }
+      return ball; } });
+  }
+  // The shadow of a near figure (where a scene lets them cast) is drawn from the thinned index over the same points: 4.5 mm off at most, on a map whose points are centimetres
+  function lightShade(mesh, r, lod) {
+    if (lod === 'middle' || own) return; let I = null, had = null, mine = null; const g0 = mesh.geometry;
+    mesh.onBeforeShadow = () => { const g = mesh.geometry; if (g !== g0) return; I ??= thinIndex(r.body, r.outfit, r.shown || r.pose, lod, r.variant, r.feet || '')?.index ?? null; if (!I || g.userData.openOf !== g.index.count) return; mine ??= new BufferAttribute(I, 1); had = g.index; g.index = mine; };
+    mesh.onAfterShadow = () => { if (had) { g0.index = had; had = null; } };
+  }
   function meshOf(r, lod) {
     const key = keyOf(r, lod);
     if (meshes.has(key)) return meshes.get(key);
@@ -233,9 +248,8 @@ export function* peopleSteps(opts = {}) {
     const n = Math.min(cap.get(keyOf(r, 'near')), lod === 'close' && !lodFixed ? closeMax + 1 : Infinity);
     for (const [name, sz] of ATTRS) geo.setAttribute(name, new InstancedBufferAttribute(new Float32Array(n * sz), sz));
     const mesh = new InstancedMesh(geo, mat, n);
-    mesh.count = 0; mesh.frustumCulled = false; mesh.name = key;
+    mesh.count = 0; mesh.name = key; const M = { mesh, list: [] }; bounded(M); lightShade(mesh, r, lod);
     group.add(mesh); split(mesh);
-    const M = { mesh, list: [] };
     meshes.set(key, M); return M;
   }
   // the batch
@@ -256,7 +270,7 @@ export function* peopleSteps(opts = {}) {
   function writeMatrix(r) {
     q4.setFromAxisAngle(UP, r.rot); if (r.lean) q4.multiply(qL.setFromEuler(eL.set(r.lean[0], 0, r.lean[1]))); v3.set(r.x, r.y, r.z); s3.setScalar(r.scale); if (r.wide) { s3.x *= r.wide; s3.z *= 0.5 + 0.5 * r.wide; } m4.compose(v3, q4, s3);
     if (r.bid !== undefined) batch.setMatrixAt(r.bid, m4);
-    if (fine(r.lod)) { if (r.M.meta && OLD[r.body]) m4.scale(s3.setScalar(OLD[r.body])); r.M.mesh.setMatrixAt(r.idx, m4); r.M.mesh.instanceMatrix.needsUpdate = true; }
+    if (fine(r.lod)) { if (r.M.meta && OLD[r.body]) m4.scale(s3.setScalar(OLD[r.body])); r.M.mesh.setMatrixAt(r.idx, m4); r.M.mesh.instanceMatrix.needsUpdate = true; r.M.moved = true; }
   }
   const legLenOf = (r) => geoOf(keyOf(r, tiers[0] || lodFixed || 'near')).userData.legLen;
   const roofOf = (r) => (roof ? Math.round(15 * Math.min(1, Math.max(0, +(r.indoors ?? (roofAt ? roofAt(r.x, r.y, r.z) : !!inn))))) : 0);
@@ -283,7 +297,7 @@ export function* peopleSteps(opts = {}) {
     if (fine(r.lod)) {   // out of its instanced mesh: the last one takes its place
       const M = r.M, last = M.list.pop();
       if (last !== r) { M.list[r.idx] = last; last.idx = r.idx; writeNear(last); }
-      M.mesh.count = M.list.length;
+      M.mesh.count = M.list.length; M.moved = true;
     }
     r.lod = lod;
     if (fine(lod)) {
@@ -298,6 +312,11 @@ export function* peopleSteps(opts = {}) {
   // (on phones a worker makes them: `made` is false until one has come, and the figure stays as it is so long)
   const made1 = (r, lod) => !!r.as || CACHE.has(`${r.body}|${r.outfit}|${r.shown || r.pose}|${lod}|${r.variant}${r.feet && `|${r.feet}`}`), there = (r, lod) => !!r.as || shapeReady(r.body, r.outfit, r.shown || r.pose, lod, r.variant, r.feet || '');
   let waiting = false;
+  // The level `middle` (thin.js) for whoever is near but not seen large: by the points of the screen a figure is high, not by metres, so a small or coarse screen has it from nearer and a zoomed-in one from farther (a scene that gives only a place, no camera: as at a desk). What it
+  // leaves out is 4.5 mm at most (2 round the head), one point of the screen at this height. Until it has been made (beside the page) the near figure stands there.
+  let MIDDLE = own ? 0 : o.lod?.middle === false ? 0 : +(o.lod?.middle ?? 380); let points = 1500, seenBy = 0, later = false;   // points: how many a metre takes at one metre from the eye
+  function lens(cam) { const f = cam?.isPerspectiveCamera ? cam.projectionMatrix.elements[5] : 1.87; if (typeof innerHeight === 'undefined') return; points = f * innerHeight * Math.min(2, globalThis.devicePixelRatio || 1) / 2; }
+  const middle = (r, d) => MIDDLE > 0 && !r.as && !r.fixed && 1.7 * r.scale * points / Math.max(d, 0.1) < MIDDLE * (r.lod === 'middle' ? 1.06 : 1) && (document.getElementById('ld') ? !(later = true) : true) && !!middleFor(r.body, r.outfit, r.shown || r.pose, r.variant, r.feet || '');
   function assignLod(first) {
     const close = [], coming = [], wait = !first && !document.getElementById('ld'); waiting = false;   // (behind the loading bar they are made at once, so that the opening view has them)
     for (const r of recs) {
@@ -312,7 +331,7 @@ export function* peopleSteps(opts = {}) {
           if (d < lodClose + (r.lod === 'close' ? 0.5 : 0)) close.push([d, r]);
         }
       }
-      r.want = lod;
+      if (lod === 'near' && !lodFixed && !first && middle(r, Math.hypot(r.x - camPos.x, r.y + 1 - camPos.y, r.z - camPos.z))) lod = 'middle'; r.want = lod;
     }
     coming.sort((a, b) => a[0] - b[0]); for (const [, r] of coming.slice(0, closeMax + 1)) there(r, 'close');
     close.sort((a, b) => a[0] - b[0]); let made = first ? -1 : 0;
@@ -374,8 +393,8 @@ export function* peopleSteps(opts = {}) {
   let tNow = 0;
   function update(t, dt = 1 / 60, camera) {
     tNow = t; if (!o.still) mat.userData.uniforms.uTime.value = t;
-    if (camera && !lodFixed) { camPos.copy(camera.position); if (!haveCam || camPos.distanceToSquared(lastCam) > 0.25 || waiting) { haveCam = true; assignLod(); } }
-    if (heard !== news.count) assignLod();
+    if (camera && !lodFixed) { camPos.copy(camera.position); lens(camera); if (!haveCam || camPos.distanceToSquared(lastCam) > 0.25 || waiting || Math.abs(points / seenBy - 1) > 0.05) { seenBy = points; haveCam = true; assignLod(); } }
+    if (heard !== news.count || later && !document.getElementById('ld')) { later = false; assignLod(); }
     if (o.still) return;
     const known = avoid.on(t);
     if (known && !settled) { settled = true; const was = o.onMove && recs.map((r) => [r.x, r.y, r.z]); if (avoid.settle()) { if (area) placeFollowers(); recs.forEach((r, i) => { if (r.follow) r.y = avoid.y(r, o.ground(r.x, r.z), 9); writeMatrix(r); writeShadow(r, i); cast?.write(r, i); if (was && (was[i][0] !== r.x || was[i][1] !== r.y || was[i][2] !== r.z)) o.onMove(r, i, was[i]); }); layTablets(); } }
@@ -408,7 +427,9 @@ export function* peopleSteps(opts = {}) {
     setIndoors,
     // where the sun stands (a direction to it, any length) and how strong its light is, 0..1: for sunShadow
     setSun(dir, strength = 1) { cast?.setSun(dir, strength); },
-    setLOD(cam) { camPos.copy(cam.isVector3 ? cam : cam.position); haveCam = true; assignLod(); },
+    // points of the screen under which somebody is drawn at the level middle (0: nobody), for the checks: tools/check-people.mjs
+    setMiddle(px) { const was = MIDDLE; if (!own) MIDDLE = px; assignLod(); return was; },
+    setLOD(cam) { lens(cam); camPos.copy(cam.isVector3 ? cam : cam.position); haveCam = true; assignLod(); },
     stats() { let tris = 0, draws = 0; for (const m of group.children) if (m.isInstancedMesh && m.count && m !== shadows && m !== tablets && m !== cast?.mesh) { draws++; const g = m.geometry; tris += ((g.index ? g.index.count : g.attributes.position.count) / 3) * m.count; } if (batch) { draws++; for (const r of recs) if (!fine(r.lod) && r.lod !== 'none') tris += geoOf(keyOf(r, r.lod)).index.count / 3; } return { people: recs.length, draws, tris: Math.round(tris), near: recs.filter((r) => fine(r.lod)).length }; },
     dispose() { for (const m of group.children) { if (m.isInstancedMesh || m.isBatchedMesh) m.geometry.dispose(); } ptex.dispose(); mat.dispose(); matFar.dispose(); for (const m of drapedMats.values()) m.dispose(); shadows?.material.dispose(); group.removeFromParent(); },
   };

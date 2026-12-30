@@ -31,7 +31,7 @@ scene.add(crowd.group);
 | `poses` | palette's | poses and their weights, e.g. `{ walk: 0.5, stand: 0.3, sitCross: 0.2 }` |
 | `groups` | palette's | `{ family: 0.1, pair: 0.2, knot: 0.15 }`: share of people in families (a parent holding a child's hand), pairs, and knots of three to five who stand in a ring and talk or sit together |
 | `seed` | 1 | the same seed gives the same people |
-| `lod` | `{ close: 4.5, near: 15, far: 40, dot: 60, max: Infinity }` | metres: in full within `close` (the five nearest, two on a phone, made one at a time as you come near), detailed within `near`, simpler to `far`, simple to `dot`, about 100 triangles beyond, not drawn past `max`; `{ fixed: 'close' \| 'near' \| 'far' \| 'tiny' \| 'dot' }` forces one |
+| `lod` | `{ close: 4.5, near: 15, far: 40, dot: 60, max: Infinity }` | metres: in full within `close` (the five nearest, two on a phone, made one at a time as you come near), detailed within `near`, simpler to `far`, simple to `dot`, about 100 triangles beyond, not drawn past `max`; `middle: 380`: whoever is within `near` but less than so many points of the screen high is drawn from the thinned figure (`false`: never; see "Cost"); `{ fixed: 'close' \| 'near' \| 'far' \| 'tiny' \| 'dot' }` forces one |
 | `camera` | | Vector3 or camera for the first level-of-detail choice |
 | `ground` | `() => 0` | ground height (walkers follow it) |
 | `move` | true | walkers move across the area (turning back at its edge); false: frozen mid-stride |
@@ -107,6 +107,18 @@ simulation; no photograph, no likeness, no model from elsewhere). Everybody else
 - To change them: `tools/people/README.md`. Blind, against the figures made in the page (two judges, ten views from 1.5 to 12 m, day and night): realism 2.65 to 4.42, accuracy 3.17 to 5.40.
 
 ## Cost
+
+**What a near figure sends to the card** (30 Dec 2026). A figure of the level `near` has 8,600 to 11,000 triangles, `close` 27,000 to 31,000, `far` 740 to 960. Clothes are drawn twice, outsides then insides (`sides.js`); in most scenes people throw nothing into the shadow map (only where the scene
+sets `castShadow` on their meshes), so the second drawing is that of the insides, not of a shadow. Four things keep it small, none of which a scene has to ask for:
+- **Out of the picture, not sent.** Each near mesh carries a ball round the people it holds as they stand now, so three.js leaves it out, for the eye, a mirror and the sun each by itself. Before, all near figures were sent, also those behind one: 52 in a court of Imam Reza's shrine, 18 in the picture.
+- **Insides only of what is open.** Head, palm and all else that is closed all round never shows its back (`userData.open`, `openOf` in `thin.js`): a third fewer triangles in the second drawing, the same picture.
+- **The level `middle`** (`thin.js`): the near figure with about half its triangles (3,000 to 6,000), for whoever is under 380 points of the screen high (on a phone from 5.5 m, at a desk of 2 points a pixel from 7 m). Points are taken out one by one where they are missed least, counting place, normal, place on face and
+  cloth, slot and swing together; nothing moves, so eyes, buttons and folds are drawn in the same places. At most 4.5 mm are let go, 1.9 round the head, at the belt and where trousers go under a skirt (more, and skin or cloth came through what lies over it). It is made beside the page (`thin.job.js`), about 0.1 s each;
+  until it is there, without workers, for a dress or pose of a scene's own, for a figure a scene has altered, with `onMove`, `load` or `fixed`, the near figure is drawn. `?middle=0` in the address: without it. `rec.lod` can then be `'middle'`: a scene that asks for `'near'` should mean both.
+- **A light shadow** where a scene lets near people cast: from the same thinned index.
+
+Check: `node tools/check-people.mjs <base url> <scene>` draws one frozen moment with everything, without what cannot be seen, and as it is, counts triangles and differing points, and saves cut-outs in pairs for a blind reader.
+
 
 Near people (within `lod.near`) are instanced meshes per geometry with the detailed material; everyone further away is
 in one `BatchedMesh` (one multi-draw call) with per-person data in a small float texture, at two simpler levels
@@ -271,3 +283,4 @@ Looked at: Persepolis, the Apadana's stairs and the Treasury's relief, and the g
 - 2026-12-26: `peopleSteps(opts)`, the same crowd made in steps (`const people = yield* peopleSteps({ ... })`), with a stop after each new figure's shape. `makePeople` runs it through; nothing else changes.
 - 2026-12-28: "Dress of Fars" (`fars.js`): people of a bazaar town and its tribes about 1919 to 1927, `farsMan`, `farsTownsman`, `farsTurban`, `farsWorker`, `farsKhan`, `farsPeasant`, `farsDriver`, `farsSoldier`, `farsBoy`, `farsGirl`, `farsRuband` (black chador with the white face veil), `farsVillageWoman`, `farsTribeswoman`, and today `qashqaiElder`, `qashqaiWoman`; palette `fars1927`. New parts `roundHat`, `tallHat`, `earHat`, `ruband`; an outfit may give `hem` (how far down its tunic reaches, 0 to 1); a sash over a tunic is a broad roll. After photographs of Kazerun about 1918 and of Bushehr in 1925; colours are estimates (all photographs are black and white). No Pahlavi hat (from August 1927) and no two-eared hat before 1941. All other outfits as before. Later that day: the round cap lower and rounder, the face veil falls in folds round the body.
 - 2026-12-28 (speed, phones): a near figure's shape is made by a worker beside the page (`shapes.js`, `shapes.job.js`, `src/beside.js`), asked for a few metres ahead; until it is there the figure keeps its far level. Behind the loading bar, on computers and for dress or poses a scene added itself, the page makes it at once, as before. The same shapes, number for number (131 compared). `?figures=0`: the old way.
+- 2026-12-30: near people lighter, the same to look at ("Cost"): those out of the picture and backs that cannot be seen are not sent, new level `middle` by size on the screen, light shadows. No call changes; option `lod.middle`, `setMiddle(px)` for checks, `rec.lod` may be `'middle'`. Two blind readers, 40 pairs at the size where the level changes, day and night, made to choose: 23 and 21 right (chance: 20), "equal" in all; 52 pairs cut from two scenes: no difference seen in any.

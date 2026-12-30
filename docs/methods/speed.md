@@ -31,7 +31,8 @@
 - Put what belongs only to an edge behind an `if`: half the cost of the ground shader was arithmetic, not pictures.
 - Draw walls first, leaves last; indoors the house before the trees: a great room 6.6 to 4.0 ms (Nazar Garden).
 - Plain colours of one part in one draw (colour and roughness on the points): 273 to 190 calls.
-- People close to the eye cost most ([people.md](people.md)). Tubes for twigs cost more than leaves ([plants.md](plants.md)).
+- People close to the eye cost most ([people.md](people.md)). Since 30 Dec 2026 the library sends only those in the picture, and whoever is under 380 points high with half the triangles: Imam Reza's court on a phone 4.3 to 2.7 ms of the card, the same picture to blind readers (`tools/check-people.mjs`).
+  Two things it taught: count what goes to the card, not what is in the picture (a set with `frustumCulled = false` is sent also from behind the eye), and choose a level by its size on the screen, with what it lets go under one point. Tubes for twigs cost more than leaves ([plants.md](plants.md)).
 
 **3. No stop at the door.** Build the inside a part at a time a few frames after the opening view (longest frame 0.7 to 0.2-0.3 s); rooms as generators that yield, the room one stands in first
 (`src/scenes/saadabad-palace/slices.js`: 577-2557 to 378-591 ms before the door). Ask for shaders

@@ -34,7 +34,7 @@ export function culler(scene, renderer, { skip, moves, leaves, wide = {}, behind
   }
   function known(o) {
     const q = { o, m: null, g: null, all: null, boxes: null, sets: null, at: new Float64Array(6), n: -1, v: -1, pv: -1, changes: 0, heat: 0, hot: 0, till: 0, shown: -9, job: false, never: false, loose: false, moves: false, leafy: false, front: false, last: false, pad: 0, fixed: null };
-    for (let p = o; p; p = p.parent) { if (isSkip(p)) q.never = true; if (isMoving(p)) q.never = q.loose = q.moves = true; if (isLeaves(p)) q.leafy = true; q.pad = Math.max(q.pad, wide[p.name] || 0); }
+    for (let p = o; p; p = p.parent) { if (isSkip(p)) q.never = true; if (isMoving(p)) q.never = q.loose = q.moves = true; if (isLeaves(p) || p.userData.stirs) q.leafy = true; q.pad = Math.max(q.pad, wide[p.name] || 0); }
     if (!o.frustumCulled || o.isSkinnedMesh || o.isBatchedMesh || Object.keys(o.geometry.morphAttributes).length) q.never = true;
     recs.add(q); kind(q); return (o.__cull = q);
   }

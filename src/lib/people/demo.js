@@ -11,7 +11,7 @@ import { OUTFITS } from './outfits.js';
 
 const q = new URLSearchParams(location.search);
 // &roof=1: everyone under a roof; &roof=half: those left of the middle
-const ROOF = q.get('roof') === 'half' ? (x) => (x < 0 ? 1 : 0) : q.get('roof') ? true : undefined, makePeople = (o) => libPeople({ indoors: ROOF, ...(q.get('feet') ? { feet: q.get('feet') === 'mix' ? { socks: 0.7, bare: 0.3 } : q.get('feet') } : {}), ...(q.get('mohr') ? { tablets: true } : {}), ...o });   // &feet=socks|bare|mix  &mohr=1: clay tablets
+const ROOF = q.get('roof') === 'half' ? (x) => (x < 0 ? 1 : 0) : q.get('roof') ? true : undefined, makePeople = (o) => libPeople({ indoors: ROOF, ...(q.get('feet') ? { feet: q.get('feet') === 'mix' ? { socks: 0.7, bare: 0.3 } : q.get('feet') } : {}), ...(q.get('mohr') ? { tablets: true } : {}), ...o, ...(q.get('mid') ? { lod: { close: 0.1, near: 60, far: 80, middle: +q.get('mid') } } : {}) });   // &feet=socks|bare|mix  &mohr=1: clay tablets   &mid=420: levels by size, the level `middle` for whoever is seen lower than so many points (0: never)
 const view = q.get('view') || 'crowd', pal = q.get('pal') || 'shrine', N = +(q.get('n') ?? 200);
 
 function paving() {

@@ -12,6 +12,7 @@ import { buildHead, ear, faceOf, neckOut, skinAt } from './head.js';
 import { woolHat, kolah, bushyHair, veil, streamers } from './headgear.js';
 import { feltHat, ruband } from './fars.js';
 import { robeFolds, wideSleeves, flutedHat, twistedBand, feltCap, squareBeard, lance, staff, quiver, bowCase, shield } from './achaemenid.js';
+import { openOf } from './thin.js';
 import { shoulderNet, shoulderZone, sink } from './shoulder.js';
 import { trunkField, scarf, chador as chadorCloth, lap, wrapLap, collar, cloak, tent, FRONT } from './cloth.js';
 
@@ -75,7 +76,7 @@ function dotFigure(spec, b, of) {
 }
 
 // the figure, and what its outfit alters in it: OUTFITS[...].shape(geometry, { body, outfit, pose, lod, seed }) is called once for every geometry made, at every level
-export function personGeometry(spec) { const g = figure(spec); OUTFITS[spec.outfit]?.shape?.(g, spec); return g; }
+export function personGeometry(spec) { const g = figure(spec); OUTFITS[spec.outfit]?.shape?.(g, spec); if (LOD[spec.lod || 'near']?.fingers) { g.userData.open = openOf(g); g.userData.openOf = g.index.count; } return g; }   // (open: whose backs can be seen, sides.js)
 function figure(spec) {
   const b = BODIES[spec.body] || BODIES.man, of = OUTFITS[spec.outfit] || OUTFITS.shirt, Q = LOD[spec.lod || 'near'];
   const parts = new Set(of.parts);
