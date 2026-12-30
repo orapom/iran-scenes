@@ -4,6 +4,14 @@ Everything that is not one scene's own: libraries (`src/lib/`), engine, explore 
 Form: `places/_template/CHANGELOG.md`, with a line **Touches** (which scenes or pages). Rule: CLAUDE.md, "The change log says why, in detail". Check: `node tools/check-changelog.mjs shared --range origin/main..HEAD`.
 The log begins on 28 Dec 2026. The entries before that day's 13:00 were written afterwards from the workers' own notes and the commits; where a reason or a figure was not noted, it is not given. Older shared work: `git log -- src/lib src/pages src/explore.js src/engine.js tools`.
 
+## 2026-12-31 01:10: a file of the Rust shrine that is not there is said so (`src/rust/place-side.js`)
+- **Why:** found while measuring by night: a build without the files of the branch `cooked` answered 404, the player unpacked the error page and broke off without a word. The same would meet a visitor whose page is open while the place's files are replaced by newer ones.
+- **Changed:** a table that is not fetched ends in the page's own sentence that the scene could not be made; so does any other file missing before the first picture. Missing later, it is named in the console and what needs it stays away or keeps its plain colour.
+- **Tried and dropped:** nothing else tried.
+- **Touches:** `/rust/imam-reza/` only.
+- **Checked:** the table and one pack of sheets answered 404 by the test browser: the sentence stands there both times. By night, one run a side, laptop, full size, Rust / JavaScript: first picture 8.9 / 12.1 s, own work per picture 0.5 / 6.1 ms, stops of the first minute 0.5 / 1.3 s.
+- **Left:** it is not tried again by itself.
+
 ## 2026-12-31 00:30: where the hall's gain in Rust comes from: the live JavaScript with the Rust painter alone, and Rust with one worker (`/rust/`)
 - **Why:** on the owner's phone the hall's first picture came after 4.7 s in Rust and 18.5 s in JavaScript (30 Dec 20:23), and the page could not say where the 13.8 s come from. If the painter alone brings most of it, every live scene could have it without being written again.
 - **Changed:** `src/rust/painted.js`: `/rust/view/?by=js&paint=rust` is the JavaScript side with its 25 sheets, the window glass among them, painted by `hall.wasm` in its workers and sent to the card as each comes. `?by=rust&hands=1`: one worker. `/rust/?plan=split` runs all four kinds twice in turn; a phone: `node tools/phone-run.mjs rust --query plan=split --minutes 20`. The page says what came out; `/rust/imam-reza/` says more carefully what a painter alone would give on a phone.
