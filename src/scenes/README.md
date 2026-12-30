@@ -192,7 +192,8 @@ return { camera, flock, update, applyColors,
   kept, the floor `ready`, its grid made and, on a phone, the picture *there* lacks no shader any more (`ctx.peek`: your `update()` is called now and then with the camera where one will stand, dt 0, and
   drawn small under the real picture; so what you build as one comes near is begun early). Through a roof it is a dip to dark of half a second. Looking round works all the way; steering takes over at once
   (more than 70 m from the place it ends the trip); Esc, the walk button, another jump or a tap on the sign end it. After a second a small sign stands at the lower edge, no more.
-  After `arriveMax` seconds (20) one goes down with what there is; if the FLOOR is missing one goes on hovering until it comes (3 minutes at most). A promise that fails (or gives `false`) is said on the
+  After 20 s the sign says that it takes longer than usual. After `arriveMax` seconds (20) one goes down with what there is: on the place's own floor, or, when that is not `ready`, on the nearest other floor within 40 m, and the sign says so; where there is none one goes on hovering
+  until 45 s (or `arriveMax`, if longer) have passed, then the trip ends in the air, free, with a word (30 Dec 2026; three minutes before). A promise that fails (or gives `false`) is said on the
   sign and one stays in the air, free. `ahead` is true when somebody only looks at the place on the map (a finger on it, its card open, the map just opened): begin it, but in short slices.
   **People now see your scene while it builds**: slices of 100 ms are pictures 10 a second; 20 to 30 ms are better. Fetch in the hook itself or in `update()`. `view.explore.waiting` is true
   until one stands there. A scene that waits for a part of its own shows the same sign instead of a veil: `import { sign } from '../explore-wait.js'` (`const S = sign(host); S.show([fa, en]); S.hide()`).

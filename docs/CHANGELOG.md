@@ -4,6 +4,16 @@ Everything that is not one scene's own: libraries (`src/lib/`), engine, explore 
 Form: `places/_template/CHANGELOG.md`, with a line **Touches** (which scenes or pages). Rule: CLAUDE.md, "The change log says why, in detail". Check: `node tools/check-changelog.mjs shared --range origin/main..HEAD`.
 The log begins on 28 Dec 2026. The entries before that day's 13:00 were written afterwards from the workers' own notes and the commits; where a reason or a figure was not noted, it is not given. Older shared work: `git log -- src/lib src/pages src/explore.js src/engine.js tools`.
 
+## 2026-12-30 19:04: on the way to a place not there yet one hovers above its ground, and does not hang there for minutes (`src/explore.js`)
+- **Why:** a real phone, 30 Dec, Bishapur: a jump to the gorge left the visitor hanging at y 26 where the ground is 48, inside the hill, for up to a minute (SHARED-LIST 152).
+- **Changed:** `explore.js`: the look from above that knows how high things stand was put off during a jump; now it goes on while one only waits for the scene, and where a jump names no height the land under the place gives it. After 20 s the sign says that it takes longer than usual. When the scene's own time (`arriveMax`, 20 s) is over and the place's floor is still not `ready`,
+  one comes down on the nearest other floor within 40 m and is told so; where there is none the trip ends in the air after 45 s (or `arriveMax`), free, with a word, instead of after 3 minutes. Words in `explore-wait.js`. New `tools/check-hover.mjs`: second by second the eye, the land under it, the sign's words; `--never` for a floor that never comes. `src/scenes/README.md`.
+- **Tried and dropped:** a ray down through the whole scene for the height: a stop of its own on a phone; the look from above is there anyway.
+- **Touches:** jumps in every scene that brings parts late, above all Bishapur, Shapur Cave, Persepolis.
+- **Checked:** Bishapur's gorge, emulated phone four times slower: before, y 25 for 45 s; now y 70 over land of 56, down on foot at the right spot after 42 s. A gorge that never comes: the words after 20 s, free in the air after 57 s (Bishapur asks for 60). Persepolis, three jumps in both versions: arrive as before. By day all 44 scenes open at phone size, step in and make one jump (where one can walk): each arrives at its place, no error.
+  A room in Masuleh whose floor never comes: after 22 s on foot on the ground there is, 0 m off, with the word that says so.
+- **Left:** why Bishapur's gorge needs 40 s is Bishapur's own.
+
 ## 2026-12-30 18:12: the guard watches the first minute too (`tools/guard.mjs`, `tools/guard/first.mjs`)
 - **Why:** the owner, 30 Dec: a shrine was "really laggy and slow from start to end", and no gate had said so: they all measure a place after it has loaded, while the visitor walks through the part that is still being built.
 - **Changed:** new `tools/guard/first.mjs`: opens a scene on a phone emulated four times slower than the computer, steps in, walks thirty seconds with a quarter turn every five, always with the same dice and clock; pictures a second, longest stop, milliseconds of late work, who did it. `tools/guard.mjs` runs it at every publish after its counts: good enough passes;

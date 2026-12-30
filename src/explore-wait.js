@@ -3,6 +3,9 @@
 // more): the visitor is under way at once (explore-way.js), free to look, steer and fly, and comes down by themselves when there is a floor.
 export const COMING = ['در راه است…', 'On its way…'];
 export const FAILED = ['این بخش آماده نشد؛ دوباره امتحان کنید', 'This part could not be prepared; please try again'];
+export const SLOWLY = ['بیش از معمول طول می‌کشد؛ تا آماده شود از بالا ببینید', 'Taking longer than usual; look round from above meanwhile'];
+export const BESIDE = ['این بخش هنوز آماده نشده؛ در نزدیک‌ترین جای آماده فرود آمدید', 'This part is not ready yet; you are on the nearest ground that is'];
+export const ALOFT = ['این بخش هنوز آماده نشده؛ آزادانه پرواز کنید و کمی بعد دوباره امتحان کنید', 'This part is not ready yet; fly as you like and try again in a while'];
 
 // what a scene's hook `arriving(pos, level, ahead)` gave: nothing (null), a promise, or { ready: a promise, fa, en } with words of its own
 export function asked(cfg, pos, level, ahead = false) {

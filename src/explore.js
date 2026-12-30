@@ -37,7 +37,7 @@
 import { Vector3, Quaternion, Euler, Matrix4, MathUtils, OrthographicCamera, WebGLRenderTarget, NearestFilter, Color, Box3, Raycaster, Sphere } from 'three';
 import { solidsOnGrid, levelOf } from './explore-solids.js';
 import { inMass } from './explore-mass.js';
-import { asked, watch, sign, dip, COMING, FAILED } from './explore-wait.js';
+import { asked, watch, sign, dip, COMING, FAILED, SLOWLY, BESIDE, ALOFT } from './explore-wait.js';
 import { hover as hoverAt, onward, roofOver, topAt, toward } from './explore-way.js';
 import { ease, pace, sight, zoomer } from './explore-zoom.js';
 import { skyline, nearAt, shadersOf, heights, heightOf, readBack, resting } from './explore-near.js';
@@ -651,10 +651,10 @@ export function explorer(ctx, cfg) {
     changed(); return true;
   }
   // The trip there, or down to the floor under one (`land`): a bit of the work each picture, until it is done, fails, is given up (the sign, Esc, another jump, flying elsewhere) or WISH is over
-  const WISH = 180000, pill = sign(host), MOST = (cfg.arriveMax ?? 20) * 1000;
+  const WISH = 180000, LONG = 45000, SLOW = 20000, pill = sign(host), MOST = (cfg.arriveMax ?? 20) * 1000;
   let trip = null, hope = null, took = 0;   // took: seconds the last picture took
   function endTrip(why) {
-    const T = trip; if (!T) return false; trip = null; haste(false); api.toPeek = null; pill.hide(); quit1({ it: T.it }); if (why === 'failed') pill.say(FAILED);
+    const T = trip; if (!T) return false; trip = null; haste(false); api.toPeek = null; pill.hide(); quit1({ it: T.it }); if (why === 'failed') pill.say(FAILED); if (why === 'late') pill.say(ALOFT, 8000);
     if (why && !T.land && !T.flew && fly && !glide && pos.distanceTo(T.from) < 4) land(); else if (why && state === 'on' && !fly && !Number.isFinite(hAt(pos.x, pos.z))) noFloor = performance.now();
     if (why) changed(); return true;
   }
@@ -668,15 +668,24 @@ export function explorer(ctx, cfg) {
     const mark = (k) => { if (cfg.debug) T.said = `${T.said || ''} ${k} ${((performance.now() - T.t0) / 1000).toFixed(1)}`; }; mark('fetched'); const since = versions();
     while (L && !isReady(L) && !over()) yield false;
     for (;;) {
+      if (over() && !T.late) { T.late = performance.now(); mark('late'); }
       if (L && isReady(L)) while ((lacks(L, x, z) || old(L)) && !round(L, x, z, share())) yield true;
       for (let l; (l = ask ? unmade(x, z, yy ?? Infinity, () => true) : need());) { while (!round(l, x, z, share())) yield true; yield true; } mark('grid');
       yield* anew(since, () => x, () => z, yy ?? Infinity);
-      if (!(L && !isReady(L)) && !need()) {   // there is a floor: a place to stand on it, and what one will see there
+      if (T.late && L && !isReady(L)) {   // its own floor does not come: down on the nearest there is, if one is near, and said so; else one goes on looking from the air for a while (travel(): LONG), then flies as one likes
+        const q = beside(T); if (q) { T.at = q; T.less = true; while (performance.now() - T.input < 800) yield false; if (down(T)) return true; T.at = null; }
+      } else if (!need()) {   // there is a floor: a place to stand on it, and what one will see there
         mark('floor'); const q = T.at = where(T.p, T.o); if (q) { if (!q.fly) { yield* whole(T, q); q.top = yield* roofOver(scene, q.to.x, q.to.y, q.to.z, share); } mark(`whole (${T.looks} looks, ${T.lacks} lacking)`); if (cfg.debug) console.log('explore: trip:', T.said); while (performance.now() - T.input < 800) yield false; if (down(T)) return true; }
         if (!mayCome(x, z)) return false;
       }
       for (const t = performance.now(); performance.now() - t < 500;) yield false;
     }
+  }
+  // a place to stand near (x, z) on any floor that is there, when the asked one is not: the nearest, within 40 m
+  function beside(T) {
+    const c0 = cur, [x, , z] = T.p; let best = null, bd = Infinity; const was = moving; moving = true;
+    try { for (const l of LV) { if (!isReady(l) || !l.G || lacks(l, x, z)) continue; use(l); const f = nearestFree(x, z), h = f && hAt(...f); if (!f || !Number.isFinite(h)) continue; const d = Math.hypot(f[0] - x, f[1] - z); if (d < bd) { bd = d; best = { to: new Vector3(f[0], h + EYE, f[1]), L: l, fly: false }; } } } finally { cur = c0; G = c0.G; moving = was; }
+    return best;
   }
   const haste = (b) => ctx.renderer.getContext().__waits?.hurry(b, 'jump');   // (shaders without a pause between two: only while one hovers and the picture below is all that is missing)
   function* whole(T, q) {   // nothing half there at eye level: down only when the picture there lacks nothing any more (10 s at most)
@@ -718,8 +727,10 @@ export function explorer(ctx, cfg) {
   }
   function travel() {   // the trip's share of this picture; true when it was used up
     const T = trip, now = performance.now(); if (T.landing) return false; if (now - T.t0 > WISH) { endTrip('failed'); return false; }
-    ctx.press?.(); let r; try { r = T.it.next(); } catch (e) { console.warn('explore:', e); endTrip('failed'); return false; }
-    if (r.done) { if (!r.value) endTrip('failed'); return true; } if (now - T.t0 > 1200 && trip === T) pill.show([T.ask?.fa || COMING[0], T.ask?.en || COMING[1]], giveUp); return r.value;
+    ctx.press?.(); let r; try { r = T.it.next(); T.idle = !r.done && !r.value && !T.at; } catch (e) { console.warn('explore:', e); endTrip('failed'); return false; }
+    if (r.done) { if (!r.value) endTrip('failed'); return true; }
+    if (T.late && T.idle && now - T.t0 > Math.max(MOST + 1000, LONG)) { endTrip('late'); return false; }   // (45 s, or as long as the scene asked to wait, and nothing to stand on: free in the air, and told so)
+    if (now - T.t0 > 1200 && trip === T) pill.show(now - T.t0 > SLOW && !T.at ? SLOWLY : [T.ask?.fa || COMING[0], T.ask?.en || COMING[1]], giveUp); return r.value;
   }
   // Somebody looks at this place on the map and may go there: what it needs is begun now (the scene's `arriving`, told that it is only ahead of need; its floor, when it is another one than underfoot)
   let over = null, overAt = null;   // is there a roof over the visitor now (roofOver), asked when a jump is near
@@ -773,7 +784,7 @@ export function explorer(ctx, cfg) {
     pos.lerpVectors(g.p0, g.p1, e); if (g.swoop) { const h = 1 - (1 - e) ** g.swoop; pos.x = MathUtils.lerp(g.p0.x, g.p1.x, h); pos.z = MathUtils.lerp(g.p0.z, g.p1.z, h); pos.y = MathUtils.lerp(g.p0.y, g.p1.y, e ** g.swoop); }   // (over the place first, then down)
     pos.y += Math.sin(Math.PI * e) * g.arc; if (g.v0) pos.addScaledVector(g.v0, g.dur * g.t * (1 - g.t) ** 2);   // (on from how one was moving)
     yaw = tYaw = g.y0 + (g.y1 - g.y0) * e + g.oy; pitch = tPitch = MathUtils.clamp(g.q0 + (g.q1 - g.q0) * e + g.op, -1.35, 1.35);   // (oy, op: the visitor's own looking round meanwhile)
-    if (g.t >= 1) { glide = null; if (trip) { if (cfg.debug) console.log('explore: trip: there', ((performance.now() - trip.t0) / 1000).toFixed(1)); trip = null; pill.hide(); } fly = g.fly; floor = fly ? floor : floorAt(pos.x, pos.z); landing = false; hover(); changed(); }
+    if (g.t >= 1) { glide = null; if (trip) { if (cfg.debug) console.log('explore: trip: there', ((performance.now() - trip.t0) / 1000).toFixed(1)); const less = trip.less; trip = null; pill.hide(); if (less) pill.say(BESIDE, 6000); } fly = g.fly; floor = fly ? floor : floorAt(pos.x, pos.z); landing = false; hover(); changed(); }
     fovNow += (targetFov() - fovNow) * (1 - Math.exp(-dt * 3));
     pose(cam, pos, q.setFromEuler(eul.set(pitch, yaw, 0, 'YXZ')), fovNow, Math.max(0, pos.y - floor));
   }
@@ -948,7 +959,7 @@ export function explorer(ctx, cfg) {
     put(cam);   // the scene's update() may have moved it
     if (cam.fov !== setFov) baseFov = cam.fov;   // the engine or the scene set its own (a resize, a phone)
     if (state === 'leaving') return flyBack(dt, cam);
-    enterT += dt; if (making && !(trip && !trip.at && !trip.land)) lookOn();   // (the floor one is on the way to goes before the look from above: both read from the card)
+    enterT += dt; if (making && !(trip && !trip.at && !trip.land && !trip.idle)) lookOn();   // (the floor one is on the way to goes before the look from above: both read from the card; but while one only waits for the scene, one has to know what stands under the place: without it one hung at the height one had come from, inside Bishapur's hill)
     if (glide) return glideStep(dt, cam);
     for (const l of LV) isReady(l); if (remade && !trip) { settle(); if (glide) return glideStep(dt, cam); }
     if (noFloor && !trip) awaited();
@@ -983,7 +994,7 @@ export function explorer(ctx, cfg) {
       mv.set(fwd.x * cp * f * v.go, Math.sin(pitch) * f * v.go + u * v.up, fwd.z * cp * f * v.go).addScaledVector(side, s * v.side); }
     else mv.copy(fwd).multiplyScalar(f).addScaledVector(side, s).multiplyScalar(plain * faster);
     if (led) {
-      const T = trip, gx = T.at ? T.at.to.x : T.p[0], gz = T.at ? T.at.to.z : T.p[2], gy = T.at ? T.at.to.y - EYE : T.p[1] != null ? T.p[1] - EYE : T.from.y - (T.flew ? 0 : EYE);
+      const T = trip, gx = T.at ? T.at.to.x : T.p[0], gz = T.at ? T.at.to.z : T.p[2], gy = T.at ? T.at.to.y - EYE : T.p[1] != null ? T.p[1] - EYE : Math.max(...[T.from.y - (T.flew ? 0 : EYE), topAt(line, gx, gz)].filter(Number.isFinite));
       onward(pos, hoverAt(gx, gz, gy, T.y, line, AIR(), FLY_MAX), line, T.fast, FLY_MAX, mv); if (!T.looked) { const a = toward(pos, gx, gy + 1, gz, yaw, pitch, T.y, dt); yaw = tYaw = yaw + a.yaw; pitch = tPitch = pitch + a.pitch; }
       if (T.held) mv.set(0, 1.5, 0);   // (still under the ceiling)
     } else if (trip?.landing) mv.set(0, 0, 0);
