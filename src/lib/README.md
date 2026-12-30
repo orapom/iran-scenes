@@ -66,6 +66,9 @@ that wraps another's `onBeforeCompile`: the shrine's marble, gold, glaze and mir
 `scene.add(cut(group, { cells: 32, pad: 0.5 }))` for every finished InstancedMesh in it, `inCells(mesh, o)` and `meshInCells(mesh, o)` for one; `pad`: metres a copy sways or grows beyond its place in the shader. A tile that repeats round the eye: `roamCells()`.
 Not for sets that are filled anew while one walks (`count` changes). Each cell is a draw: 16 to 64, no more. Used by Damavand, Sabalan, Masuleh, Susa, Hormuz and Soltaniyeh.
 
+## cull.js
+30 Dec 2026. What is outside the picture, or wholly behind something else, is not sent to the graphics card, for a whole scene; the picture stays the same. One entry in `CULL` of `src/view.js`, after `node tools/check-cull.mjs <id> <url> --phone` has shown a gain and no hole. Options, dangers, figures: [cull/README.md](cull/README.md).
+
 ## The part viewer
 
 `/parts/` (`site/parts.html`, `src/pages/parts.js`) lists every part by place and kind with both names, and shows any

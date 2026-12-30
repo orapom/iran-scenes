@@ -18,6 +18,7 @@
 - Do not draw what cannot be seen. Triangles of merged meshes sorted into 15 m cells: street of the Arg 5.7 to 3.4 ms (`src/scenes/arg-karim-khan/view-cull.js`). Lists of hidden meshes a room or
   court, found with occlusion queries (`src/scenes/alaeddin-hossein-shrine/cull.js`, `make-unseen.mjs`,
   4 minutes): 1,008,000 to 572,000 triangles. Look straight up too; make the lists last.
+- **The same for any scene, by shared code** (30 Dec 2026, `src/lib/cull.js`; figures and dangers below, "Culling for every scene"). Try it before writing lists or cells of your own.
 - Light that adds nothing still costs. Dark or far lamps: every scene leaves them out since 25 Dec 2026 (`src/dark-lights.js`: 0.07 to 0.4 ms less by night in six scenes, nothing by day, same picture).
   Faces turned away as well: one `if` round RE_Direct in the scene (`light-skip.js`, alaeddin): -0.7 to -1.4 ms; not where leaves let light through.
 - Many lamps: bake a wash at the start (night 7.2-8.3 to 5.7-6.1 ms), or the nearest ten from a pool ([light.md](light.md)).
@@ -90,6 +91,32 @@ panels too: a strip 1 mm wide left beside a cut-out shuts a way and shows in no 
 **Occlusion lists that know the way one looks (same scene, 25 Dec 2026).** Lists per cell of what can never be seen from it save more when each mesh carries one bit for each eighth of the round: 12 to 32 % fewer draws on a phone's view, walking script about 10 % less, none while standing.
 - Make them from eight upright pictures and one up, one down per eye, then a second round of eyes in between; test with the camera of the very picture drawn (`scene.onBeforeRender`), not with last frame's.
 - Check with random eyes. Gratings and slatted cloths show through gaps a hand wide, now here, now there: leave them out of the lists.
+**Culling for every scene (30 Dec 2026; `src/lib/cull.js`, `src/lib/cull/README.md`, `tools/check-cull.mjs`).** Made from the shrine of Alaeddin's three files. A merged wall is asked about by the few boxes it really fills; what stands behind others is left out while one stands and looks round.
+Phone view (412 × 915 at 2.625, headless browser on an M3 Pro, processor slowed four times), mean of seven places on the ground at noon; desktop 1280 × 800, four places, measured just before the last change to the drawing order. By turns in one page, one run each: a difference under about half a millisecond is noise. Not on a real phone.
+
+| Scene | phone, standing: draws | triangles (thousands) | ms | turning, ms | walking, ms | desktop, standing: ms |
+|---|---|---|---|---|---|---|
+| Masuleh | 121 → 65 | 1081 → 516 | 9.8 → 7.7 | 11.8 → 12.0 | 10.2 → 9.1 | 7.9 → 5.4 |
+| Nasir al-Mulk | 211 → 135 | 581 → 423 | 11.5 → 9.4 | 12.1 → 11.0 | 15.1 → 13.3 | 9.1 → 8.0 |
+| Kazerun bazaar | 285 → 184 | 1081 → 927 | 22.1 → 20.2 | 26.4 → 25.7 | 23.6 → 23.4 | 11.2 → 10.1 |
+| Masjid al-Haram | 200 → 141 | 1191 → 896 | 13.6 → 11.9 | 15.8 → 15.8 | 15.6 → 14.6 | 12.3 → 10.5 |
+| Imam Ali shrine | 145 → 92 | 534 → 417 | 15.7 → 14.1 | 19.9 → 18.7 | 16.0 → 15.4 | 6.3 → 5.9 |
+| Imam Reza shrine | 132 → 91 | 655 → 485 | 12.6 → 11.2 | 11.3 → 11.0 | 13.7 → 13.4 | 8.1 → 7.5 |
+| Bayn al-Haramayn | 222 → 147 | 648 → 453 | 12.6 → 11.4 | 10.2 → 10.1 | 12.7 → 12.8 | 11.1 → 10.3 |
+| Arg of Karim Khan | 113 → 72 | 305 → 167 | 7.2 → 6.1 | 8.2 → 8.0 | 7.3 → 7.3 | 6.4 → 5.7 |
+| Tomb of Ferdowsi | 140 → 97 | 498 → 371 | 8.3 → 7.3 | 6.7 → 6.4 | 8.3 → 8.0 | 6.3 → 6.1 |
+| Dowlatabad | 126 → 85 | 387 → 228 | 6.3 → 5.5 | 7.5 → 6.3 | 8.2 → 8.4 | 7.1 → 6.6 |
+| Prophet's Mosque | 106 → 82 | 1354 → 941 | 14.8 → 14.2 | 14.0 → 13.3 | 13.5 → 12.9 | 10.7 → 9.3 |
+| Akbarieh | 118 → 92 | 510 → 419 | 9.7 → 9.3 | 9.9 → 9.6 | 11.0 → 10.4 | 10.6 → 6.4 |
+
+- **When to put things back:** three.js makes the list of a picture, then draws the shadow map, then the picture (with the mirrors in between). Things left out by their layers in `scene.onBeforeRender` and put back as `renderer.shadowMap.render` begins are missing from that one list and nowhere else: shadows, mirrors, rays and the map see all, and the
+  pictures that draw the shadow map are light too.
+- **Prove it on one moment, not on two builds:** draw the same picture twice in one frame, with and without, and compare point by point; no people or leaves to excuse a difference. Let every mirror be drawn anew in both, draw twice before comparing, and when something differs run it with nothing left out in either (`--control`): the 4800
+  points missing for one picture after a jump in Masjid al-Haram were the scene's own (its arcades choose their level a picture late).
+- **A thing with an `onBeforeRender` of its own may be doing work there** (choosing its level by the eye, laying its copies): left out it stops doing it, and is a picture late when it is seen again. Masjid al-Haram's arcades showed it. The shared code leaves such things alone.
+- `renderer.info` starts again with every mirror: triangles counted after a picture were only those drawn since. `info.autoReset = false` and a `reset()` of your own.
+- What it cannot do: while one walks only what is outside the picture goes (hidden things need an answer for the very spot); a scene that is slow by its shaders or by its own `update` gains nothing.
+
 **A whole landscape by cells (Bishapur, 25 Dec 2026; `src/scenes/bishapur/far/`).** 49 phone views: 5.56 to 1.67 million triangles on average; the gorge 13.2 to 4.2 ms on the graphics card, the opening view only 14.3 to 13.5.
 - A mesh as one index in cells, each with levels made in a worker; the geometry's groups name the cells of this frame. Swap in `scene.onBeforeRender`, back in `onAfterRender`: walk, rays and parts see the mesh whole.
 - Let the first buffers go (`geometry.dispose()`) once the cells have corners of their own: 214 to 136 MB.

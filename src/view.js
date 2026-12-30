@@ -13,6 +13,10 @@ import { isPhone } from './fit.js';
 const FAR = { damavand: true, sabalan: true, masuleh: false, 'apadana-of-susa': true, soltaniyeh: true };
 const lighter = async (id, def, opts) => { const q = new URLSearchParams(location.search).get('far'), F = FAR[id] ?? def.far; return F !== undefined && q !== '0' && (q === '1' || F) && isPhone(opts) ? (await import('./lib/far.js')).withFar(def) : def; };
 
+// scenes that leave out what is not seen (src/lib/cull.js), each with its options; only where it was measured to gain and shown to leave no hole (src/lib/cull/README.md). ?cull=1 turns it on for any scene, ?cull=0 off, ?cull=frame: only what is outside the picture
+const CULL = { 'kazerun-bazaar': true, 'imam-reza-shrine': true, 'imam-ali-shrine': true, 'masjid-al-haram': true, 'prophets-mosque': true, 'bayn-al-haramayn': true, 'nasir-al-mulk': true, masuleh: true, 'akbarieh-garden': true, 'dowlatabad-garden': true, 'arg-karim-khan': true, 'tomb-of-ferdowsi': true };
+const leaner = async (id, def) => { const q = new URLSearchParams(location.search).get('cull'), c = CULL[id] ?? def.cull; return q !== '0' && (c || q) ? (await import('./lib/cull.js')).withCull(def, { ...(typeof c === 'object' ? c : {}), ...(q === 'frame' ? { behind: false } : {}) }) : def; };
+
 // One line per built scene. Each loads only when asked for, so pages stay small.
 export const LOADERS = {
   'shapur-cave': () => import('./scenes/shapur-cave.js'),
@@ -71,7 +75,7 @@ export async function show(el, id, opts) {
   const make = (def) => (opts?.soon ? mountSoon(el, def, { ...opts, asleep: true }, opts.soon.off) : mount(el, def, opts));
   if (opts?.fixed) return make(mod.default);
   // explore mode (src/explore.js): `view.explore` is its controller for a scene that opts in, else null; { fixed: true } leaves it out
-  const hook = {}, v = await make(withExplore(await lighter(id, mod.default, opts), hook)); if (!v) return null;
+  const hook = {}, v = await make(withExplore(await leaner(id, await lighter(id, mod.default, opts)), hook)); if (!v) return null;
   v.explore = hook.ctl || null; cooked?.(v);
   if (v.explore) { const d = v.destroy; v.explore.zoomReset = () => v.setZoom(1); v.explore.frame = () => v.frame(); v.explore.tick = (p) => v.tick(p); v.destroy = () => { v.explore.dispose(); d(); }; }
   return v;
