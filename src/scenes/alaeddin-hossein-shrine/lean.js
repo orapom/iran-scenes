@@ -3,7 +3,7 @@
 // of surface. Here the finished text of a patch is the program's key, and those numbers that differ between materials of one kind
 // go in as uniforms: which ones they are stands in lean-table.js (made by make-lean.mjs from the scene itself; a number missing
 // there only means a program more, never another picture). Each material's patch runs once, its result is kept for the compiler.
-import { DataTexture, DoubleSide, SRGBColorSpace, ShaderChunk, ShaderLib } from 'three';
+import { BackSide, CustomBlending, DataTexture, DoubleSide, FrontSide, NormalBlending, SRGBColorSpace, ShaderChunk, ShaderLib } from 'three';
 import { TABLE } from './lean-table.js';
 
 const ID = { MeshStandardMaterial: 'physical', MeshPhysicalMaterial: 'physical', MeshLambertMaterial: 'lambert', MeshBasicMaterial: 'basic' };
@@ -30,10 +30,17 @@ const point = () => { if (!white) { white = new DataTexture(new Uint8Array([255,
 // The same for what is dull and what shines: the dull one is given the sky's picture at strength 0, and then the shader does not look at it (a line of our own in three.js' text), so it costs nothing at the points.
 const DULL = new Set(['1d5s72h16fn4dx', 't7zcc11q08gj9', '3c359u4dl5gy', '14zy9zd5sjtx1', 'akjyhv15ixo1d', '6qta2r1bm59lb', '1b63h404ea03k']);
 { const k = 'envmap_physical_pars_fragment', t = ShaderChunk[k], a = t.replace(/(vec3 getIBL(?:Irradiance|Radiance)\([^)]*\) \{)/g, '$1 if (envMapIntensity == 0.0) return vec3(0.0);'); if (a !== t) ShaderChunk[k] = a; else DULL.clear(); }
+// Two lines of three.js' own text made two shaders of one: a one-sided material and the same two-sided (the normal turned round on a back), a solid one and the same see-through (`OPAQUE`: alpha set to 1, which nobody
+// reads where nothing is blended). So every material asks for the shader of the two-sided, not solid one, and the renderer is given the true side and way of blending for the moment in which it sets the card for
+// a drawing (`asItIs`, told to it once): backs are thrown away as before, solid things cover as before. The same picture.
+const ONE = new Set(['MeshStandardMaterial', 'MeshPhysicalMaterial', 'MeshLambertMaterial', 'MeshBasicMaterial']);
+export function asItIs(renderer) { const S = renderer.state, set = S.setMaterial; if (S.asItIs) return; S.asItIs = true; S.setMaterial = (m, cw) => { const a = m.userData.oneSide, b = m.userData.solid; if (a) m.side = FrontSide; if (b) m.blending = NormalBlending; set(m, cw); if (a) m.side = DoubleSide; if (b) m.blending = CustomBlending; }; }
+const joined = (m) => { if (!ONE.has(m.type)) return; if (m.side === FrontSide) { m.side = DoubleSide; m.shadowSide ??= BackSide; m.forceSinglePass = true; m.userData.oneSide = true; } if (!m.transparent && m.blending === NormalBlending) { m.blending = CustomBlending; m.userData.solid = true; } };
 export function even(root, env) {
   root.traverse((o) => { for (const m of [].concat(o.material || [])) {
     if (evened.has(m)) continue; evened.add(m);
     if (m.transparent && m.side === DoubleSide && !m.depthWrite) m.forceSinglePass = true;   // (clear sheets, beads, glows: three.js would draw them twice, back and front, with a program for each)
+    joined(m);
     if (m.type !== 'MeshStandardMaterial') continue; const own = Object.hasOwn(m, 'onBeforeCompile');
     if (own && seen.has(m)) m.customProgramCacheKey(); const b = own ? BODY.get(m) : 'plain';
     if (log && b) { if (!EVEN.has(b)) EVEN.set(b, new Map()); const k = `${m.envMap ? 'env ' : ''}${m.map ? 'map ' : ''}${m.emissiveMap ? 'glow ' : ''}`; EVEN.get(b).set(k, [...(EVEN.get(b).get(k) || []), m.name]); }

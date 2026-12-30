@@ -2,6 +2,18 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-31 02:22: pass 32, fourteen shaders fewer behind the loading page; trees and side iwans made beside the page
+- **Why:** on the owner's phone 31.2 of 76.5 s of loading are shaders, made one after another (30 Dec, 20:16). Reckoned from the texts of all of them, one line of three.js' own was the largest cause left: a material seen from both sides turns the normal round on its back, so the same material one-sided is a second shader. And of the script the garden's trees were the dearest part left that is only arithmetic (256 ms of forms, not slowed)
+- **Changed:**
+  - `lean.js` (`oneSide`, `cullBacks`), `alaeddin-hossein-shrine.js`: a one-sided material asks for the two-sided shader, and the renderer goes on throwing its backs away, in the picture and in the shadow. No back is drawn, so the line never does anything. 187 → 173 shaders behind the loading page in one and the same build; 193 → 173 against live together with the shared change below, which is not in this publish.
+  - new `grown.js`, `yard-trees.js`, `shape-list.js`: the forms of broadleaf, pine, orange and cypress come from the workers (page time of the part 340 → 197 ms).
+  - `side-iwan.js`: walls and vaults of both side iwans from the workers (109 → 37 ms); greeting, prayer, medallion and the framed permission are drawn sheets and stay on the page (`drawn`).
+- **Tried and dropped:** joining what has a cut-out edge with what has none (12 more): it would make the card work out points that are hidden. In `src/lib/shrine/room-light.js` the numbers of each room as uniforms: 6 fewer, the same picture; the file is shared, so the patch went to the coordinator.
+- **Sources:** none new, not searched (speed only)
+- **Checked:** the still meshes of the whole scene by checksum, the same as live but one car that drives; the trees' forms number by number, the same. 64 pictures, the first spot of every part by day and night, over the version live before pass 32's second step: middle difference 0.33 of 255; the large ones are people, cars, clouds and the sun's edge, which differ as much between two runs of the live version (first band by day 11.9 live against live, 0.3 live against new). Slowed phone by turns on a busy computer (load 15 to 35), before the shaders were joined: loading 26.8 and 24.5 s live, 26.0 and 24.9 new: no gain that stands above the noise, and none is claimed for the workers of this step
+- **Reviewed by:** none (speed only, the same picture)
+- **Left:** a run on the owner's phone; great hall's vaults, rooms and library are still built on the page, each under 2 % of our script; people, birds, cars and flags belong to the shared libraries.
+
 ## 2026-12-31 01:36: pass 32, the walls of nine parts made beside the page
 - **Why:** the owner's phone loads this scene for 76.5 s (30 Dec, 20:16, live 4b5ccd8b), 38.7 of them our script. Pass 31 had moved only the plants and one mirror panel into workers and left the walls, because their files bring all of the scene's materials with them. On this computer, not slowed, building the parts took 3.24 s and merging them 0.30 s
 - **Changed:**

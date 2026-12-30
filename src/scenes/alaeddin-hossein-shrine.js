@@ -9,18 +9,19 @@ import { LATER, PARTS } from './alaeddin-hossein-shrine/parts.js';
 import { inside } from './alaeddin-hossein-shrine/inside.js';
 import { shared, SUN_DIR } from './alaeddin-hossein-shrine/context.js';
 import { LIDS, LID_H, skipDark } from './alaeddin-hossein-shrine/light-skip.js';
+import { TREES } from './alaeddin-hossein-shrine/grown.js';
 import { OPEN } from './alaeddin-hossein-shrine/shapes.js';
 import { LOG as WARM, USED, steps } from './alaeddin-hossein-shrine/warm.js';
 import { begin, inTurn, ready } from './alaeddin-hossein-shrine/early.js';
-import { EVEN, LOG, even, lean } from './alaeddin-hossein-shrine/lean.js';
+import { EVEN, LOG, asItIs, even, lean } from './alaeddin-hossein-shrine/lean.js';
 import { boxes, culler, named } from './alaeddin-hossein-shrine/cull.js';
 import { framer } from './alaeddin-hossein-shrine/frame-cull.js';
 import { build as hollows } from './alaeddin-hossein-shrine/hollows.js';
 import { asker } from './alaeddin-hossein-shrine/ask-cull.js';
 import { changed, emptyOut, hooksOf, stiller } from './alaeddin-hossein-shrine/idle.js';
 import { UPPER, ZONES, arrivals } from './alaeddin-hossein-shrine/arrive.js';
-import { barkOf } from './bagh-e-nazar/barks.js';
-import { atlas } from './bagh-e-nazar/foliage/atlas.js';
+import { barkOf } from '../lib/plants/barks.js';
+import { atlas } from '../lib/plants/foliage/atlas.js';
 import { NORTH, VIEW, inHall } from './alaeddin-hossein-shrine/plan.js';
 
 function* build(ctx) {   // (a pause after each sheet and part: the engine opens the scene in slices)
@@ -34,7 +35,7 @@ function* build(ctx) {   // (a pause after each sheet and part: the engine opens
   const first = PARTS.map((p) => p.meta.id).filter((id) => !LATER.includes(id)), B = { out: {}, times: {} }, P = B.out, sheets = { S: C.M, I: () => inside(ctx).M }; yield;
   const put = (id) => { const L = buildParts(PARTS, { ctx }, [id]); Object.assign(P, L.out); Object.assign(B.times, L.times); }; if (!ALONE) begin(ctx, C.phone ? 1024 : 2048, C);
   if (ALONE) yield* steps(sel.want, sheets, put); else { yield* inTurn(first.filter((id) => id !== 'palms'), (ids) => steps(ids, sheets, put)); yield* ready(); yield* steps(['palms'], sheets, put); for (const id of first) { const o = P[id]; delete P[id]; P[id] = o; } }   // (put back in their own order, whoever came first)
-  const calm = stiller(); for (const o of Object.values(P)) { root.add(o); calm.keep(o); } skipDark(root); lean(root);
+  const calm = stiller(); asItIs(renderer); for (const o of Object.values(P)) { root.add(o); calm.keep(o); } skipDark(root); lean(root);
   let hooks = hooksOf(root), done = false, within = false; const moved = changed(), empty = emptyOut(), night = (col, n, sky) => { C.S.setNight(n, sky); hooks.applyColors(col, n, sky); C.S.dress(root, n); C.setLamps(C.U.uLamp.value); if (within || ALONE) inside(ctx).light(C.U.uLamp.value); };
   if (ALONE) {
     const metas = sel.main.map((id) => PARTS.find((p) => p.meta.id === id).meta), st = stage(ctx, { metas, groundY: -0.05, view: [0.5, 0.25], night: (col, n) => night(col, n) });
@@ -87,7 +88,7 @@ function* build(ctx) {   // (a pause after each sheet and part: the engine opens
   const arrived = () => { if (rounded || A.due || [...coming].some((id) => !HELD.has(id))) return; round(); come(); }, letGo = (id, soon) => { HELD.get(id)(soon); HELD.delete(id); };
   const release = (dt) => { if (!HELD.size) return; stood = eye.distanceToSquared(lastEye) < 1e-4 ? stood + dt : 0; lastEye.copy(eye); for (const id of [...HELD.keys()]) if (A.asks(id)) letGo(id, true); if (globalThis.__ld && globalThis.__ld.stage !== 'done') return; if (!rest) ctx.later?.(new Promise((f) => { rest = f; }), 'the halls');
     if (busy) return; let id = null, d0 = stood > STILL || document.hidden ? Infinity : NEAR; for (const k of HELD.keys()) { const d = A.far(k, eye); if (d < d0) { d0 = d; id = k; } } if (id) letGo(id, false); };
-  const A = arrivals({ patience: HOLD ? 1e9 : (id) => (REST.has(id) ? 1e9 : 6000), late: LATER, held: (id) => OPEN.has(id) || (id === 'yard-trees' && OPEN.has('city')), make: (id) => steps([id], wrap, more, (k) => { const s = PARTS.find((q) => q.meta.id === k)?.slow; return s && { ahead: () => s.ahead(ctx), drop: s.drop }; }), ready: (id, soon) => ((HOLD && HOLD.includes(id)) ? new Promise(() => {}) : shades(id, soon)).then(() => { shown(id); arrived(); }), told: tell, all: () => { if (done) return; done = true; come(); rest?.(); for (const id of [...coming]) shown(id); round(); } });
+  const A = arrivals({ patience: HOLD ? 1e9 : (id) => (REST.has(id) ? 1e9 : 6000), late: LATER, held: (id) => OPEN.has(id) || (id === 'yard-trees' && ['city', ...TREES].some((k) => OPEN.has(k))), make: (id) => steps([id], wrap, more, (k) => { const s = PARTS.find((q) => q.meta.id === k)?.slow; return s && { ahead: () => s.ahead(ctx), drop: s.drop }; }), ready: (id, soon) => ((HOLD && HOLD.includes(id)) ? new Promise(() => {}) : shades(id, soon)).then(() => { shown(id); arrived(); }), told: tell, all: () => { if (done) return; done = true; come(); rest?.(); for (const id of [...coming]) shown(id); round(); } });
   const ensure = () => { if (!done) { A.must(); for (const id of [...coming]) shown(id); } };
   // a phone's tall opening view is taken from outside the street gate, which would hide the shrine: there it is left out, until one walks
   let tall = false; const walking = () => !tall || eye.distanceTo(PHONE) > 3, PHONE = new Vector3(-2, 3.2, 90);

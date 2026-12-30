@@ -9,6 +9,7 @@ Patterns: src/scenes/imam-ali-shrine* (a whole shrine from src/lib/shrine, with 
 
 ## PASS 32: THE ORDER (orchestrator, 31 Dec 2026, 00:45; the sections below still hold where this says nothing)
 Pass 31 did well: 243 -> 189 programs behind the bar, tea house live. The owner's order "smooth and short to load first" is NOT met yet: last real-phone figure 76.5 s and 19 pictures a second (4b5ccd8b).
+**Real phone, 31 Dec 01:49 and 02:07, 2473edf9 (phone-real-6): walking 41 and 39: reached. Loading 70.5 and 74.5 s (script 30/34, shaders 34/32) and the first seconds after opening (11 to 12 a second, going in 8 to 10; 380 draws against 130 walking, own work 40 to 67 ms a picture) are what is left. So now first: fewer programs behind the bar; what the opening view draws and does in every picture; then script. The emulated phone shows only half of the loading: judge by counts of programs and by script time.**
 1. Look in PROGRESS.md and ~/p/iran-scenes-work/ (newest phone-real-*) for the real phone's figures of 21e6be8e or 6423518b. They decide what comes first: shaders or script. Not there yet: go on with 2, do not wait.
 2. Script: do what HANDOVER 2 says was missing: cut the shape of the great hall, then the front, then the rooms into files that import only kit.js and the plans, with names for materials, and make them in the workers of early.js. One part at a time, checksum the same, measured by turns, published.
 3. Programs: whatever still joins without a visible change (whatif.py); the rooms' light is shared code, so send a SHARED line with the patch.
@@ -16,7 +17,7 @@ Pass 31 did well: 243 -> 189 programs behind the bar, tea house live. The owner'
 5. Then the weakest parts of SCORES.csv after pass 31, worst first, evidence before building: north hall, west face, porticos (the glaze waiting in .work/p31), great hall's light by day, south hall, streets. No new detail may make the loading longer or the first walk slower: count programs before and after.
 0. At the very end of the pass write the line `P32 complete` alone, with no time before it: the runner looks for exactly that line.
 6. The tea house: when the owner's photo is there, it goes in at once (HANDOVER 4). Grave before the main door: still on hold.
-The week's cap for this scene is 50 % of claude-work's meter (where a text says 40, read 50). Disk is short (about 11 GB free): one build at a time, delete your own old ones.
+The week's cap for this scene is 65 % of claude-work's meter since 31 Dec (where a text says 40 or 50, read 65; wind down at 62). Disk is short (about 11 GB free): one build at a time, delete your own old ones.
 
 ## 30 DEC 2026, 12:2x: FIRST OF ALL, THE FIRST MINUTE SMOOTH (before the tea house and every new detail)
 The owner opened the live scene about 12:00 (words relayed by the coordinator): "i just checked the site, imamzade was really laggy and slow from start to end!"

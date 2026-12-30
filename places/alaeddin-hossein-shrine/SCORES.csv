@@ -793,3 +793,26 @@ time,commit,pass,when,part,era,realism,accuracy,built_pct,reviewer,method,tool,m
 2026-12-30T06:19,e2b15132,30,after,great-hall,today,6,6.5,90,claude-opus-5-6,light,code,20,capitals are slats instead of tiered prisms
 2026-12-30T06:19,e2b15132,30,after,north-hall-from-pass-17,today,4.5,4,60,claude-opus-5-6,none,,0,blank untextured walls and no photo
 2026-12-30T06:19,e2b15132,30,after,museum-from-pass-20,today,5.5,7,88,claude-opus-5-6,none,,0,flat light and streaky printed walls
+2026-12-31T02:17,2473edf9,31,after,court,today,6.5,7,90,claude-opus-5-6,none,,0,too few bulb strings and no tower billboard
+2026-12-31T02:17,2473edf9,31,after,square,today,6.5,7,90,claude-opus-5-6,new,code,90,scattered planters and artificial palms
+2026-12-31T02:17,2473edf9,31,after,clock-tower,today,6.5,7,90,claude-opus-5-6,none,,0,blue billboard missing
+2026-12-31T02:17,2473edf9,31,after,tomb-chamber,today,6,6.5,88,claude-opus-5-6,refine,code,30,mirror work reads as noise and green light weak
+2026-12-31T02:17,2473edf9,31,after,zarih,today,6.5,7,90,claude-opus-5-6,none,,0,flat green grille and no spiral corner columns
+2026-12-31T02:17,2473edf9,31,after,side-porticos,today,5.5,6.5,85,claude-opus-5-6,rebuild,code,35,flat oversized tile and crude vases
+2026-12-31T02:17,2473edf9,31,after,mosque-outside,today,6,7,90,claude-opus-5-6,refine,code,10,medallions without text
+2026-12-31T02:17,2473edf9,31,after,mosque-inside,today,5.5,7,85,claude-opus-5-6,light,code,10,brown smooth columns and flat light
+2026-12-31T02:17,2473edf9,31,after,north-hall,today,6,5.5,80,claude-opus-5-6,none,,0,no photo and plain surfaces
+2026-12-31T02:17,2473edf9,31,after,seminary,today,5.5,6.5,80,claude-opus-5-6,none,,0,dark arch filled with brick
+2026-12-31T02:17,2473edf9,31,after,library,today,6,7,80,claude-opus-5-6,none,,0,books too clean and fittings missing
+2026-12-31T02:17,2473edf9,31,after,museum,today,2,1,10,claude-opus-5-6,none,,0,frame shows curtain and parapet only
+2026-12-31T02:17,2473edf9,31,after,observatory-roofs,today,6,6.5,85,claude-opus-5-6,refine,code,8,bare roof and too regular wall slots
+2026-12-31T02:17,2473edf9,31,after,precinct-air,today,6,6.5,85,claude-opus-5-6,none,,0,seminary roof ring missing or too small
+2026-12-31T02:17,2473edf9,31,after,east-court,today,6,6,80,claude-opus-5-6,none,,0,palms and lit boundary wall missing
+2026-12-31T02:17,2473edf9,31,after,streets,today,6,5,65,claude-opus-5-6,new,code,50,gateway colonnade and shopfronts missing
+2026-12-31T02:17,2473edf9,31,after,car-park,today,6,6,80,claude-opus-5-6,none,,0,clean surface and generic surroundings
+2026-12-31T02:17,2473edf9,31,after,pier-halls,today,6,6.5,85,claude-opus-5-6,refine,code,15,wooden panel blocks third view
+2026-12-31T02:17,2473edf9,31,after,long-walls,today,6.5,7,90,claude-opus-5-6,none,,0,frieze inscription missing
+2026-12-31T02:17,2473edf9,31,after,great-hall,today,6,6.5,88,claude-opus-5-6,rebuild,code,40,mirror work is coarse glitter
+2026-12-31T02:17,2473edf9,31,after,north-hall-from-pass-17,today,5,4.5,60,claude-opus-5-6,none,,0,no photo and bare plaster
+2026-12-31T02:17,2473edf9,31,after,museum-from-pass-20,today,5.5,7,85,claude-opus-5-6,none,,0,lattice door only painted on
+2026-12-31T02:17,2473edf9,31,after,tea-house,today,5.5,6.5,80,claude-opus-5-6,none,,0,signs pennants and vests missing

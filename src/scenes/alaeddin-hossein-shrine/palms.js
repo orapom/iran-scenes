@@ -4,6 +4,7 @@
 import { BufferGeometry, Color, CylinderGeometry, DoubleSide, Float32BufferAttribute, Group, InstancedMesh, LatheGeometry, MeshStandardMaterial, Object3D, SphereGeometry, Vector2 } from 'three';
 import { rng } from '../../tex.js';
 import { makeShrubs, makeTrees } from '../../lib/plants.js';
+import { shared as garden } from '../../lib/plants/stage.js';
 import { trees3d } from '../pishkuh/trees.js';
 import './tub-thuja.js';
 import './young-palm.js';
@@ -36,6 +37,9 @@ export function frond(n = 84) {
 export function frondMat() { const m = new MeshStandardMaterial({ vertexColors: true, side: DoubleSide, roughness: 0.62, color: '#6d8a4c' }); m.onBeforeCompile = (sh) => { sh.vertexShader = sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n{ vec3 cr = (modelViewMatrix * vec4(instanceMatrix[3].xyz, 1.0)).xyz; if (projectionMatrix[2][3] < -0.5 && dot(cr, cr) < 3.2) gl_Position = vec4(2.0, 2.0, 2.0, 1.0); }'); }; m.customProgramCacheKey = () => 'alaeddin-frond'; return m; }
 // grown date palms, leaflet by leaflet (the shared low plants): [[x, z, trunk height, scale], ...]; a palm with a shorter trunk stands deeper in the ground, so its lowest fronds lie on it
 const DIM = { value: 1 };
+// by night as dark as the palms beside it; `U` 1: as it is
+export function dim(group, U) { group.traverse((o) => { const m = o.material; if (!m?.isMeshLambertMaterial || m.userData.dim) return; m.userData.dim = true;
+  const f = m.onBeforeCompile, k = m.customProgramCacheKey(); m.onBeforeCompile = (sh, r) => { f.call(m, sh, r); sh.uniforms.uDim = U; sh.fragmentShader = 'uniform float uDim;\n' + sh.fragmentShader.replace('#include <specularmap_fragment>', '#include <specularmap_fragment>\ndiffuseColor.rgb *= uDim;').replace('#include <opaque_fragment>', 'outgoingLight *= uDim;\n#include <opaque_fragment>'); }; m.customProgramCacheKey = () => k + '-dim2'; }); }
 const TRUNKS = [5.6, 3.2, 7.6];
 export const palmPlants = (L) => L.map(([x, z, h, s = 0.82], i) => { const kind = h < 2.9 ? 1 : h < 4.7 ? 0 : 2; return { species: 'date-palm', kind, x, z, s, y: Math.min(0, h - TRUNKS[kind] * s), rot: i * 2.1, straight: true }; });
 export function lowPlants(ctx, plants) {
@@ -66,8 +70,9 @@ export function build(ctx) {
   for (const [x, z, h] of [[10, 60, 5.5], [14, 61, 6.5], [19, 60, 5.5], [15, 63.6, 6], [19, 65.4, 6], [24, 44, 6]]) leaf.push(mk(r() < 0.5 ? 'ash' : 'locust', x, z, h, [R(0.15, 0.2), R(0.2, 0.25), 0.08]));
   leaf.push(mk('bush', 6.6, 44.3, 1.3, [0.2, 0.25, 0.09], 0.5), mk('bush', 9.8, 44.4, 1.5, [0.18, 0.24, 0.08], 0.5), mk('bush', 12.8, 41, 1.3, [0.2, 0.25, 0.09], 0.5));
   // the orange tree inside the gate, a dense dark dome 5.4 m tall (bl08, nd22, mh-01, mh-16): the plant library's
-  const wood = makeTrees(ctx, { date: '2026-05-20', trees: [{ species: 'orange', x: -3.1, z: 32.1, h: 5.4, kind: 1, rot: 0.6 }] }); wood.sunFrom(SUN_DIR); wood.group.traverse((o) => { o.userData.noCollide = o.userData.grades = true; const m = o.material; if (!m?.isMeshLambertMaterial || m.userData.dim) return; m.userData.dim = true;   // by night as dark as the palms beside it
-    const f = m.onBeforeCompile, k = m.customProgramCacheKey(); m.onBeforeCompile = (sh, r) => { f.call(m, sh, r); sh.uniforms.uDim = DIM; sh.fragmentShader = 'uniform float uDim;\n' + sh.fragmentShader.replace('#include <specularmap_fragment>', '#include <specularmap_fragment>\ndiffuseColor.rgb *= uDim;').replace('#include <opaque_fragment>', 'outgoingLight *= uDim;\n#include <opaque_fragment>'); }; m.customProgramCacheKey = () => k + '-dim2'; }); G.add(wood.group);
+  const wood = makeTrees(ctx, { date: '2026-05-20', trees: [{ species: 'orange', x: -3.1, z: 32.1, h: 5.4, kind: 1, rot: 0.6 }] }); wood.sunFrom(SUN_DIR); wood.group.traverse((o) => { o.userData.noCollide = o.userData.grades = true; }); dim(wood.group, DIM); G.add(wood.group);
+  // it shares light, wind and season with the trees round the shrine (yard-trees.js): no fruit on it in any month, its shadow cast once for good
+  const SH = garden(ctx); for (const q of wood.forest.sets) q.when = () => ({}); wood.shadows(-3.1, 32.1); wood.shadows = () => {};
   // shrubs fill the raised bed and hide the palms' trunks (bl07, bl08)
   for (const [x, z, h, y] of [[5.4, 40.6, 2.3, 0.4], [6.9, 43.6, 2.5, 0.4], [7.4, 40.4, 2.1, 0.4], [9.7, 42.9, 2.4, 0.4], [10.2, 40.6, 2.2, 0.4], [12.3, 42.6, 2.5, 0.4], [13.2, 40.3, 2.2, 0.4], [11.6, 44.5, 1.5, 0.4], [5.6, 44.4, 1.7, 0.4]]) leaf.push(mk('bush', x, z, h, [R(0.13, 0.19), R(0.19, 0.25), 0.07], y));
   // the tall pine by the right mast: a bare leaning trunk and a broad open crown (bl07)
@@ -77,5 +82,5 @@ export function build(ctx) {
   N.plant(G, near, sun); T.plant(G, leaf, sun);
   // by night the masts' lamps touch the crowns
   const crowns = new Set(); G.traverse((o) => { if (o.material?.isMeshLambertMaterial) crowns.add(o.material); }); G.userData.applyColors = (col, n, sky) => { low.userData.applyColors(col, n, sky); wood.applyColors(col, n, sky); const l = U.uLamp.value; for (const m of crowns) { m.emissive.set('#6f7a3c'); m.emissiveMap = m.map; m.emissiveIntensity = 0.13 * l; } };
-  G.userData.update = (t, dt, camera) => { low.userData.update(t, dt, camera); wood.update(t, dt, camera); if (!ctx.STILL) N.uniforms.uTime.value = T.uniforms.uTime.value = t; }; void U; void SphereGeometry; return G;
+  G.userData.update = (t, dt, camera) => { low.userData.update(t, dt, camera); SH.sparse = true; wood.update(t, dt, camera); SH.sparse = false; if (!ctx.STILL) N.uniforms.uTime.value = T.uniforms.uTime.value = t; }; void U; void SphereGeometry; return G;
 }
