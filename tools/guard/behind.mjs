@@ -1,0 +1,9 @@
+// Does it pay to make a scene's first minute behind the loading page (FIRST in src/view.js)? Both ways of one build in turn, A B B A, each as tools/guard/first.mjs measures it:
+//   node tools/guard/behind.mjs <folder with a build> <id>[,<id>...] [--what floor,shades,parts] [--most 15] [--desk]
+import { chromium } from 'playwright'; import { FLAGS } from '../as-phone.mjs'; import { first, line } from './first.mjs';
+const A = process.argv.slice(2), val = (k, d) => (A.includes(k) ? A.splice(A.indexOf(k), 2)[1] : d), desk = A.includes('--desk') && !!A.splice(A.indexOf('--desk'), 1), what = val('--what', 'floor,parts,shades'), most = val('--most', '15'), [dist, ids] = A;
+let b = null, n = 0; const mean = (L, k) => (L.reduce((s, o) => s + o[k], 0) / L.length);
+for (const id of ids.split(',')) { if (n++ % 3 === 0) { await b?.close(); b = await chromium.launch(FLAGS); } const R = { a: [], b: [] };
+  for (const w of ['a', 'b', 'b', 'a']) try { const o = await first(dist, id, { desk, more: w === 'b' ? `behind=${what}&most=${most}` : 'behind=0', browser: b }); R[w].push(o); console.log(`   ${id} ${w === 'b' ? 'behind' : 'as it is'}: ${line(o)} | ${o.by.map((q) => q.join(' ')).join(', ')} | busy ${o.busy} ${o.errors.slice(0, 1)}`); } catch (e) { console.log('  ', id, w, String(e.message || e).slice(0, 160)); }
+  if (R.a.length && R.b.length) console.log(`${id}: loading ${mean(R.a, 'load').toFixed(1)} -> ${mean(R.b, 'load').toFixed(1)} s, first step ${mean(R.a, 'step').toFixed(1)} -> ${mean(R.b, 'step').toFixed(1)} s, pictures ${mean(R.a, 'fps').toFixed(0)} -> ${mean(R.b, 'fps').toFixed(0)}, longest stop ${R.a.map((o) => Math.round(o.stop)).join('/')} -> ${R.b.map((o) => Math.round(o.stop)).join('/')} ms, late work ${mean(R.a, 'late').toFixed(0)} -> ${mean(R.b, 'late').toFixed(0)} ms`); }
+await b?.close();

@@ -20,7 +20,11 @@ const leaner = async (id, def) => { const q = new URLSearchParams(location.searc
 
 // scenes whose first minute is made while the loading page still stands before them (src/pages/loading.js): on phones (`phone`) and computers (`desk`), of floor, parts, shades, `most` seconds in all. For a scene that would go on building under the
 // visitor's feet and stand still for it. Meanwhile `window.__ld.behind` is there and `__ld.stage` is not 'done': the scene's update() may then take 100 ms and more at a time. A scene may say it itself: `behind` beside `build`
-const FIRST = { 'alaeddin-hossein-shrine': { phone: ['parts', 'floor', 'shades'], desk: ['parts', 'floor', 'shades'], most: 45 } };
+// (which gain, measured both ways in turn, tools/guard/behind.mjs, 30 Dec 2026: docs/CHANGELOG.md; Persepolis, Saffron fields, Masuleh and Pishkuh do not)
+const ALL = ['floor', 'parts', 'shades'], both = { phone: ALL, desk: ALL, most: 10 }, phones = { phone: ALL, most: 10 };   // (ten seconds: where each shader costs the card 75 ms, all of them would take fifteen and more in the large shrines; the floor goes first)
+const FIRST = { 'alaeddin-hossein-shrine': { phone: ['parts', 'floor', 'shades'], desk: ['parts', 'floor', 'shades'], most: 45 },
+  'golestan-palace': both, 'nasir-al-mulk': both, 'masjid-al-haram': both, 'falak-ol-aflak': both, sabalan: both, 'prophets-mosque': both,
+  'tomb-of-ferdowsi': phones, 'hormuz-island': phones, damavand: phones, 'lut-kaluts': phones, 'kazerun-bazaar': phones, 'imam-reza-shrine': phones, 'imam-ali-shrine': phones, 'bayn-al-haramayn': phones, 'akbarieh-garden': phones, baqi: phones };
 
 // One line per built scene. Each loads only when asked for, so pages stay small.
 export const LOADERS = {

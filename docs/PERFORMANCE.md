@@ -194,3 +194,55 @@ Written by `node tools/phone-weight.mjs --from runs.json --table docs/PERFORMANC
 | nasir-al-mulk | 2026-12-26 | 11 of 17 | first picture 21.7 s; shaders before it 68; longest step of the build 3670 ms; longest stop after the first picture 1233 ms; textures 394 MB; reading from the card 1.3 s |
 | alaeddin-hossein-shrine | 2026-12-27 | 7 of 17 | first picture 20.6 s; shaders before it 80; longest step of the build 836 ms; longest stop after the first picture 950 ms; walking 39 pictures a second; after a jump 37 pictures a second; own work while walking 8.7 ms; shaders in all 206; textures 298 MB; the page's own memory 769 MB |
 <!-- end of table -->
+
+### The first minute of all scenes
+From the opened page into explore mode and thirty seconds on foot, a phone emulated four times slower than the computer, no ready-made sheets, **one run each on a busy computer**: a stop can be off by half, so read it for the order and for who does it (`node tools/guard/first.mjs all --dist <build> --dusk --out x.csv`, then `--table x.csv`).
+Wanted: 30 pictures a second, no stop over 250 ms, late work under 2 s. "Shaders": made only when first drawn or waited for; "floor": the walking floor is read when one steps in; "building": the scene goes on making parts. What helps: `FIRST` in `src/view.js` (made behind the loading page; `node tools/guard/behind.mjs <build> <id>` says whether it pays), ready-made floors (`src/cooked/README.md`), smaller steps.
+<!-- first minute: tools/guard/first.mjs --table -->
+| Scene | Loading s | First step s | Pictures a second | Longest stop ms | Late work s | First night: stop ms | Mostly by |
+|---|---|---|---|---|---|---|---|
+| shahr-e-sukhteh | 4.0 | 0.1 | 60 | 33 | 0.0 | 17 | smooth |
+| radkan-tower | 5.6 | 0.2 | 60 | 33 | 0.0 | 33 | smooth |
+| chogha-zanbil | 6.5 | 0.1 | 60 | 50 | 0.0 | 17 | smooth |
+| taq-e-bostan | 5.8 | 0.3 | 59 | 50 | 0.0 | 33 | smooth |
+| kandovan | 6.3 | 0.4 | 60 | 33 | 0.0 | 33 | smooth |
+| takht-e-soleyman | 5.0 | 0.4 | 59 | 50 | 0.0 | 33 | smooth |
+| narges-plain | 3.3 | 0.0 | 60 | 50 | 0.0 | 33 | smooth |
+| dasht-e-barm | 4.2 | 0.0 | 60 | 33 | 0.0 | 67 | smooth |
+| carrier-wreck | 3.9 | 0.0 | 60 | 33 | 0.0 | 33 | smooth |
+| soltaniyeh | 8.8 | 0.7 | 59 | 50 | 0.0 | 17 | smooth |
+| shazdeh-garden | 5.6 | 0.4 | 59 | 50 | 0.0 | 33 | smooth |
+| saadabad-palace | 6.4 | 0.3 | 59 | 67 | 0.1 | 17 | smooth |
+| raffaello-wreck | 3.1 | 0.0 | 60 | 67 | 0.1 | 67 | smooth |
+| apadana-of-susa | 10.9 | 0.5 | 59 | 67 | 0.1 | 33 | smooth |
+| si-o-se-pol | 3.3 | 0.3 | 59 | 83 | 0.1 | 17 | smooth |
+| alamut-castle | 5.4 | 0.6 | 59 | 233 | 0.3 | 33 | smooth |
+| dowlatabad-garden | 5.9 | 0.4 | 56 | 167 | 0.4 | 33 | smooth |
+| arg-karim-khan | 31.4 | 0.7 | 57 | 100 | 0.6 | 33 | smooth |
+| bagh-e-nazar | 5.7 | 0.4 | 52 | 150 | 0.6 | 33 | smooth |
+| naqsh-e-rostam | 7.1 | 0.6 | 59 | 267 | 0.3 | 33 | shaders |
+| tang-e-tikab | 6.8 | 0.1 | 59 | 267 | 0.4 | 33 | shaders |
+| pishkuh | 7.6 | 0.4 | 54 | 483 | 0.7 | 50 | ? |
+| masuleh | 7.4 | 0.3 | 57 | 550 | 0.7 | 33 | building |
+| imam-reza-shrine | 15.3 | 6.1 | 51 | 500 | 1.0 | 33 | ? |
+| akbarieh-garden | 5.1 | 1.3 | 55 | 517 | 1.1 | 2683 | shaders |
+| lut-kaluts | 2.9 | 0.1 | 58 | 1233 | 1.2 | 50 | ? |
+| bishapur | 9.3 | 1.3 | 57 | 667 | 1.2 | 33 | building |
+| imam-ali-shrine | 12.9 | 1.7 | 46 | 467 | 1.6 | 50 | shaders, floor |
+| tomb-of-ferdowsi | 5.9 | 1.5 | 56 | 1200 | 1.6 | 33 | floor, shaders |
+| baqi | 5.5 | 1.7 | 55 | 317 | 1.7 | 33 | floor, building |
+| damavand | 3.3 | 0.2 | 57 | 1750 | 1.9 | 17 | fit, shaders |
+| shapur-cave | 9.5 | 0.1 | 55 | 283 | 2.0 | 50 | building, sending |
+| bayn-al-haramayn | 8.8 | 1.7 | 50 | 367 | 2.1 | 133 | building, shaders |
+| hormuz-island | 3.7 | 0.1 | 55 | 1417 | 2.3 | 33 | shaders, building |
+| golestan-palace | 2.9 | 3.8 | 54 | 2850 | 2.9 | 33 | floor |
+| falak-ol-aflak | 5.3 | 3.6 | 54 | 1550 | 3.2 | 33 | floor, shaders |
+| sabalan | 12.6 | 5.0 | 53 | 2067 | 3.8 | 50 | floor, shaders |
+| prophets-mosque | 4.0 | 3.5 | 50 | 1000 | 4.6 | 317 | floor, shaders |
+| alaeddin-hossein-shrine | 45.8 | 1.3 | 41 | 433 | 5.2 | 83 | building, floor |
+| nasir-al-mulk | 7.8 | 1.8 | 41 | 2600 | 5.6 | 83 | shaders |
+| persepolis-site | 8.0 | 0.3 | 45 | 350 | 5.8 | 233 | building, fit |
+| saffron-fields | 3.0 | 0.1 | 40 | 1000 | 9.2 | 150 | building, shaders |
+| kazerun-bazaar | 10.3 | 1.2 | 27 | 800 | 3.9 | 100 | shaders, floor |
+| masjid-al-haram | 12.9 | 0.7 | 29 | 2683 | 8.6 | 67 | shaders, building |
+<!-- end of first minute -->

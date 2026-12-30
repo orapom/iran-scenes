@@ -35,12 +35,15 @@ if (real) {   // the stages of real phones' openings, the middle of the runs the
 }
 // This computer's phone -> a real one. Its shaders' time swings by half from run to run on a busy computer, so it is drawn halfway to what so many shaders take in the middle of all scenes, and a
 // later visit's share of it is that middle's. Then the pace of a real phone: a scene measured there takes its own times (m: good enough to tell seconds by), every other the middle factors.
+// The last stage of a scene that makes its first minute behind the bar (FIRST in src/view.js; over a second there) is work, not a last picture: it takes the pace seen in the one such scene measured on a phone (BEHIND), and so does
+// one whose real figures are from before it did so.
 function phones() {
+  const BEHIND = 0.84, own = (P) => P.raw[0][3] > 1000, paced = (P, j, x) => (j === 3 && own(P) && !(P.real?.[3] > 1000) ? BEHIND : x);
   const l = Object.entries(T).filter(([id, r]) => id !== '_' && r.phone?.raw).map(([, r]) => r.phone); if (!l.length) return;
   const per = mid(l.map((P) => P.raw[0][2] / Math.max(4, P.c.s))), later = mid(l.map((P) => P.raw[1][2] / P.raw[0][2]));
   for (const P of l) { P.c.t = P.raw[0].map((x, j) => (j === 2 ? Math.sqrt(x * per * Math.max(4, P.c.s)) : x)); P.w.t = P.raw[1].map((x, j) => (j === 2 ? P.c.t[2] * later : x)); }
-  const R = l.filter((P) => P.real), all = [0, 1, 2, 3].map((j) => (R.length ? g(R.map((P) => P.real[j] / P.c.t[j])) : 1));
-  for (const P of l) { P.f = P.real ? P.real.map((x, j) => x / P.c.t[j]) : all; for (const r of [P.c, P.w]) r.t = r.t.map((x, j) => Math.round(x * P.f[j])); P.f = P.f.map(r2); if (P.real) P.m = 1; else delete P.m; }
+  const R = l.filter((P) => P.real), all = [0, 1, 2, 3].map((j) => { const Q = j === 3 ? R.filter((P) => !own(P)) : R; return Q.length ? g(Q.map((P) => P.real[j] / P.c.t[j])) : 1; });
+  for (const P of l) { P.f = (P.real ? P.real.map((x, j) => x / P.c.t[j]) : all).map((x, j) => paced(P, j, x)); for (const r of [P.c, P.w]) r.t = r.t.map((x, j) => Math.round(x * P.f[j])); P.f = P.f.map(r2); if (P.real) P.m = 1; else delete P.m; }
 }
 function write() {
   phones();
