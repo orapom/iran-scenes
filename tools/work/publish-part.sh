@@ -57,8 +57,14 @@ ln -s $R/node_modules $T/node_modules; cd $T
 OUT=dist-x node tools/build.mjs > $T.log 2>&1 || { grep -B2 -A6 -i "error" $T.log | head -20; echo "BUILD FAILED, nothing published"; exit 1; }
 # drawing code of a scene with ready-made sheets changed? Drawn once here (2 min): the same to the point, noted; else phones draw for themselves until it is cooked again (src/cooked/README.md)
 if [[ -z $DRY ]] && grep -q "^cooked:" $T.log; then git fetch -q origin cooked; sed -n "s/^cooked: \([a-z0-9-]*\)'s .*/\1/p" $T.log | while read c; do node tools/cook.mjs $c dist-x --check < /dev/null 2>&1 | tail -6; done; fi
-# the same for its walking floors (about a minute; src/cooked/README.md, "Walking floors"): the same as before, noted; others, made again and pushed. Other scenes a shared file touched: named by the build, their phones read the floors themselves until somebody makes them
-if [[ -z $DRY && $id != - && -f tools/cook/floors.mjs ]] && grep -q "^floors: $id's " $T.log; then git fetch -q origin cooked; rm -rf $T.floors; node tools/cook/floors.mjs $id dist-x $T.floors --fresh < /dev/null 2>&1 | tail -3; f=($T.floors/$id-*.bin(N)); if (( $#f )) && ! zsh tools/cook/push-floors.sh $f | grep "PUSHED"; then git checkout -q HEAD -- src/cooked/floors.json; echo "FLOORS: not pushed, phones read them themselves"; fi; rm -rf $T.floors; fi
+# the same for the walking floors (src/cooked/README.md, "Walking floors"; a minute or two a scene): compared cell by cell with the new code; the same: the mark is renewed in this publish; others: made again, pushed to `cooked`, noted.
+# The scene's own, and of those a shared file has touched the first FLOORS_MAX (3). What could not be done is said in a plain line and does not stop the publish (30 Dec 2026: a mark had run out, phones read the floors themselves, nobody was told)
+if [[ -z $DRY && -f tools/cook/stale.mjs ]]; then
+  old=(${(f)"$(node tools/cook/stale.mjs --floors 2>/dev/null)"}); (( ${old[(Ie)$id]} )) && old=($id ${old:#$id}); (( $#old )) && git fetch -q origin cooked
+  for c in ${old[1,${FLOORS_MAX:-3}]}; do rm -rf $T.floors; cp src/cooked/floors.json $T.floors.json; node tools/cook/floors.mjs $c dist-x $T.floors --fresh > $T.floors.log 2>&1 < /dev/null; r=$?; grep -v browser-cap $T.floors.log | tail -2 | cut -c1-300
+    f=($T.floors/$c-*.bin(N)); if (( $#f )); then zsh tools/cook/push-floors.sh $f 2>/dev/null | grep "^PUSHED" || { cp $T.floors.json src/cooked/floors.json; echo "FLOORS: $c: made again, but not pushed to cooked"; }; elif (( r != 0 && r != 3 )); then cp $T.floors.json src/cooked/floors.json; echo "FLOORS: $c: could not be compared or made (code $r)"; fi; done; rm -rf $T.floors $T.floors.json $T.floors.log
+  node tools/cook/stale.mjs || true   # what has run out all the same, sheets or floors: one line each
+fi
 # a mark of ready-made sheets that names a file not pushed: phones would draw everything themselves; FORCE=1 insists
 [[ -f tools/cook/there.mjs ]] && { node tools/cook/there.mjs; c=$?; [[ -z $FORCE && $c == 1 ]] && { echo "COOKED: nothing published"; exit 1; }; }
 # sacred texts: a wrong word, sign or verse stops the publishing, and so does a check that could not run (FORCE=1 insists); doubts about single strokes of a drawing are only shown

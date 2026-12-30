@@ -40,7 +40,7 @@ import { inMass } from './explore-mass.js';
 import { asked, watch, sign, dip, COMING, FAILED, SLOWLY, BESIDE, ALOFT } from './explore-wait.js';
 import { hover as hoverAt, onward, roofOver, topAt, toward } from './explore-way.js';
 import { ease, pace, sight, zoomer } from './explore-zoom.js';
-import { unpack, keyOf, postKey, NOT_YET } from './explore-ready.js';
+import { keyOf, postKey, NOT_YET } from './explore-ready.js';
 import { floorsHere } from './cooked/floors.js';
 import { skyline, nearAt, shadersOf, heights, heightOf, readBack, resting } from './explore-near.js';
 
@@ -122,7 +122,7 @@ export function explorer(ctx, cfg, id = null) {
   const meshes = (list, f) => { for (const o of list) o.traverse((m) => { if (m.isMesh && m.geometry?.attributes.position) f(m); }); };
   // does the floor made beforehand hold for what is there now? -> { f, extra: what is to be laid over it, posts, mark } or null (asked again when the floor's things have changed, `anew`)
   function ready(L, anew) {
-    if (!made?.floors.length || L.terrain || !L.here) return null; if (!anew && L.madeVer === L.ver) return L.made; L.madeVer = L.ver; L.made = null; const f = madeOf(L); if (!f) return null; if (!f.bytes && L.G?.read?.made !== f) { f.open(); L.madeVer = -1; return null; }
+    if (!made?.floors.length || L.terrain || !L.here) return null; if (!anew && L.madeVer === L.ver) return L.made; L.madeVer = L.ver; L.made = null; const f = madeOf(L); if (!f) return null; if (!f.grid) { if (!f.bad) { f.open(); L.madeVer = -1; } return null; }   // (unpacked beside the page: a moment)
     const F = frameOf(L), near0 = (a, b) => Math.abs(a - b) < 1e-3; if (F.nx !== f.nx || F.nz !== f.nz || !near0(F.gx0, f.gx0) || !near0(F.gz0, f.gz0)) return null;
     const ground = groundOf(L), had = L.G?.read, now = solidsNow(L, had?.made === f ? had : null), solids = solidList(L); scene.updateMatrixWorld(true); const G0 = new Set(), S0 = new Set(), extra = []; let odd = 0;
     meshes(ground, (m) => { const k = keyOf(m); if (f.ground.has(k)) G0.add(k); else if (!m.userData.noCollide && !hidden(m)) odd++; });
@@ -135,10 +135,9 @@ export function explorer(ctx, cfg, id = null) {
   function* readySteps(L, job, { f, F, extra, posts, mark, sig }) {
     const t0 = performance.now(), ver = L.ver, was = L.G, read = { made: f, has: (o) => (o.name !== NOT_YET && f.solids.has(keyOf(o))) || more.has(o) }, more = new WeakSet(extra); job.what = 'made beforehand';
     if (was?.read?.made === f && was.mark === mark) { was.ver = was.now = ver; was.sig = sig; was.read = read; was.checked = t0; return 'same'; }
-    if (!f.bytes && was?.mark) { f.open(); L.made = null; return yield* gridSteps(L, job); }
-    const { H, blk } = !f.bytes ? was : yield* unpack(f.bytes, f.nx, f.nz, () => late(job), f.per), g = { ver, now: ver, patch: null, nx: f.nx, nz: f.nz, cell: F.cell, gx0: F.gx0, gz0: F.gz0, H, blk, sig, mark, raised: null, low: f.low ?? Infinity, readMs: 0, tris: 0, checked: t0, get H0() { return drawn(this); } };
+    const { H, blk } = f.grid, g = { ver, now: ver, patch: null, nx: f.nx, nz: f.nz, cell: F.cell, gx0: F.gx0, gz0: F.gz0, H, blk, sig, mark, raised: null, low: f.low ?? Infinity, readMs: 0, tris: 0, checked: t0, get H0() { return drawn(this); } };
     if (extra.length || posts.length) yield* solidSteps({ ...L, posts, first: L === LV[0] }, g, job, { sig, all: extra }, true);
-    g.read = read; g.ms = Math.round(performance.now() - t0); L.G = g; if (!mark) f.bytes = null;   // (finished: what may be laid over it later is laid over the grid itself)
+    g.read = read; g.ms = Math.round(performance.now() - t0); L.G = g;   // (what is laid over it goes into copies: the grid as it was made stays with `f`, and serves again)
     if (cfg.debug) console.log('explore grid', L.id, 'made beforehand', g.nx, 'x', g.nz, 'laid over it', extra.length, g.ms, 'ms');
   }
   const old = (L) => !!L.G && L.G.ver !== undefined && L.G.ver !== L.ver;
@@ -421,7 +420,7 @@ export function explorer(ctx, cfg, id = null) {
   // the grids of the floors round at() and the shaders, a few ms a frame; false when `off()` says to give up
   // (`arriving`: a place still being fetched is waited for, as long as `arriveMax` says; asleep, the scene's update() is run for the place meanwhile)
   async function prepare(at, off, level, plain) {   // (plain: before the first picture, which asks for its own shaders all together)
-    if (made) for (const t = performance.now(); !made.done && performance.now() - t < 4000;) { await frame(); if (off()) return false; }   // (on its way since the page opened)
+    if (made) for (const t = performance.now(), wait = () => !made.done || [first(), LV.find((l) => l.id === cfg.startLevel)].some((l) => { const f = l && madeOf(l); if (f) f.open(); return f && !f.grid && !f.bad; }); wait() && performance.now() - t < 4000;) { await frame(); if (off()) return false; }   // (on its way since the page opened)
     ctx.hurry?.(); const spot = at(), ask = asked(cfg, [spot.x, spot.y, spot.z], typeof level === 'function' ? level() : level);
     if (ask) { const s = watch(ask.ready), t = performance.now(); while (!s.done && performance.now() - t < MOST) { await frame(); if (off()) return false; api.tick?.(at()); } }
     const t0 = performance.now(), L = first(); seen = 0; bit = 10;
