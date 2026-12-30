@@ -3,12 +3,13 @@
 //   node tools/guard.mjs <id> --write [--live origin/main] [--why "reason"]     as at a publish: a row in places/<id>/weight.csv, the list in places/<id>/shaders.json
 // Counts decide, seconds only speak. It stops (code 3) only for a count that is over the limit (docs/PERFORMANCE.md) AND more than the noise above the scene's own best since the last written
 // reason, AND still so in a second measuring, AND not explained by what the live version gained by itself since its last row (shared code). A place or a scene never measured: the limits themselves.
+// Then the first minute (tools/guard/first.mjs): loading, and thirty seconds on foot on a slowed phone. Good enough passes; else what is live is measured in turn, and what is worse than live in two rounds of two is stopped (a row in places/<id>/first-minute.csv).
 // Under the limit it says what grew and in which file. No browser here: it says so, code 0. The scene does not open in two tries, or a pending stop cannot be measured again: code 3.
 import { execFileSync } from 'node:child_process'; import { existsSync, readFileSync, writeFileSync, mkdtempSync, rmSync, symlinkSync, realpathSync, appendFileSync } from 'node:fs'; import { join } from 'node:path'; import { tmpdir } from 'node:os';
-import { measure } from './guard/measure.mjs'; import { COUNTS, TRIS, TRIS_NOISE, SECONDS, room } from './guard/limits.js'; import { look, mirrors, sources } from './guard/source.mjs';
+import { measure } from './guard/measure.mjs'; import { COUNTS, TRIS, TRIS_NOISE, SECONDS, room, FIRST, slower } from './guard/limits.js'; import { first, made, open, line } from './guard/first.mjs'; import { look, mirrors, sources } from './guard/source.mjs';
 const argv = process.argv.slice(2), val = (k) => (argv.includes(k) ? argv.splice(argv.indexOf(k), 2)[1] : ''), flag = (k) => argv.includes(k) && !!argv.splice(argv.indexOf(k), 1);
 const write = flag('--write'), live = val('--live'), why = val('--why').replace(/[,\n"]+/g, ' ').trim(), [id] = argv; if (!id) { console.log('node tools/guard.mjs <id> [--write] [--live <commit>] [--why "reason"]'); process.exit(2); }
-const CSV = `places/${id}/weight.csv`, LIST = `places/${id}/shaders.json`, HEAD = 'when,early,shaders,draws,sheets_mb,shapes_mb,reads,tris_k,first_s,stop_ms,load,calm,why', t0 = Date.now(), say = (...a) => console.log('WEIGHT', ...a), num = (x) => +(+x).toFixed(1);
+const CSV = `places/${id}/weight.csv`, MIN = `places/${id}/first-minute.csv`, LIST = `places/${id}/shaders.json`, HEAD = 'when,early,shaders,draws,sheets_mb,shapes_mb,reads,tris_k,first_s,stop_ms,load,calm,why', t0 = Date.now(), say = (...a) => console.log('WEIGHT', ...a), num = (x) => +(+x).toFixed(1);
 
 // one measuring as one row; triangles by place: "opening:1637;hall:812;^40 m:1192" (^: from above)
 const kind = (at) => (at === 'opening' ? 'opening' : at.startsWith('^') ? 'high' : 'walk'), where = (at) => (at === 'opening' ? 'in the opening view' : at.startsWith('^') ? `from above (${at.slice(1)})` : `at ${at}`);
@@ -39,11 +40,26 @@ const fresh = (o, was) => { if (!was) return []; const old = new Set(was.shaders
 
 const undo = [], tidy = () => { for (const f of undo.splice(0).reverse()) try { f(); } catch { /* */ } }; for (const k of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.on(k, () => { tidy(); process.exit(1); });
 let rows = [], best = null, was = null, o = null, code = 0, pending = false;
+// the live version's files in a folder of its own
+const liveTree = () => { const d = realpathSync(mkdtempSync(join(tmpdir(), 'guard-live-'))), tree = join(d, 't'); undo.push(() => { try { execFileSync('git', ['worktree', 'remove', '--force', tree], { stdio: 'ignore' }); } catch { /* */ } rmSync(d, { recursive: true, force: true }); execFileSync('git', ['worktree', 'prune']); });
+  try { execFileSync('git', ['worktree', 'add', '-q', '--detach', tree, live], { timeout: 120000 }); symlinkSync(realpathSync('node_modules'), join(tree, 'node_modules')); for (const f of ['build.mjs', 'guard']) { rmSync(join(tree, 'tools', f), { recursive: true, force: true }); execFileSync('cp', ['-R', `tools/${f}`, join(tree, 'tools', f)]); } return tree; } catch (e) { tidy(); throw e; } };
 const other = async (at) => {   // what is live now, by the same tool, at the same places
-  const d = realpathSync(mkdtempSync(join(tmpdir(), 'guard-live-'))), tree = join(d, 't'); undo.push(() => { try { execFileSync('git', ['worktree', 'remove', '--force', tree], { stdio: 'ignore' }); } catch { /* */ } rmSync(d, { recursive: true, force: true }); execFileSync('git', ['worktree', 'prune']); });
-  try { execFileSync('git', ['worktree', 'add', '-q', '--detach', tree, live], { timeout: 120000 }); symlinkSync(realpathSync('node_modules'), join(tree, 'node_modules')); for (const f of ['build.mjs', 'guard']) { rmSync(join(tree, 'tools', f), { recursive: true, force: true }); execFileSync('cp', ['-R', `tools/${f}`, join(tree, 'tools', f)]); }
+  const tree = liveTree();
+  try {
     const a = await measure(tree, id, { spots: at }); was ||= { files: Object.fromEntries([...a.places.map((p) => [p.at.replace(/[:;,]/g, ' '), p.files]), ...a.high.map((p) => [`^${p.at}`, p.files])]), sheets: a.sheetsBy, shaders: a.list, areas: a.areas }; return a.calm ? rowOf(a) : both(rowOf(a), rowOf(await measure(tree, id, { spots: at })), Math.max); } finally { tidy(); }
 };
+// The first minute: what is worse than what is live, in both rounds (now, live, live, now: the better of the two now against the worse of the two live)
+async function minute() {
+  let b = null; const ends = []; try {
+    const A = made('.', id); ends.push(A.end); b = await open(); const go = (d) => first(d, id, { browser: b }), now = [await go(A.dist)], was = []; let bad = [];
+    if (live && slower(now[0], { fps: Infinity, stop: 0, late: 0 }).length) { try { execFileSync('git', ['cat-file', '-e', `${live}:src/scenes/${id}.js`], { stdio: 'ignore' }); } catch { was.push(null); }
+      if (!was.length) { const B = made(liveTree(), id); ends.push(B.end); was.push(await go(B.dist)); if (slower(now[0], was[0]).length) { say(id, `the first minute looks slower than live (${line(now[0])}; live ${line(was[0])}): both once more`); was.push(await go(B.dist)); now.push(await go(A.dist)); bad = slower(best2(now), worst2(was)); } } }
+    const n = best2(now), w = was[0] ? worst2(was) : null; say(id, `first minute on a slowed phone: ${line(n)}${w ? `; live: ${line(w)}` : ''}${n.left ? `; ${n.left} parts still on their way at its end` : ''}`);
+    const lag = slower(n, { fps: Infinity, stop: 0, late: 0 }); if (lag.length) say(id, `not smooth yet (${lag.map((k) => `${FIRST[k][0]} ${Math.round(n[k])}, wanted ${FIRST[k][2]}`).join('; ')}), most by ${n.by.map(([k, q]) => `${k} ${q} ms`).join(', ')}; stops at ${n.top.map((q) => `${q[0]} s: ${q[1]} ms`).join(', ')}`);
+    return { n, w, bad };
+  } catch (e) { say(id, 'its first minute could not be measured, so nothing is said about it:', String(e.message || e).slice(0, 200)); return null; } finally { await b?.close().catch(() => {}); for (const f of ends) f(); tidy(); }
+}
+const pick = (L, up) => (L.length < 2 ? L[0] : { ...L[0], ...Object.fromEntries(['fps', 'stop', 'late', 'load', 'step'].map((k) => [k, Math[(k === 'fps') === up ? 'max' : 'min'](L[0][k], L[1][k])])) }), best2 = (L) => pick(L, true), worst2 = (L) => pick(L, false);
 const shut = (e) => /Timeout|has been closed|crashed/i.test(String(e.message || e)) && !/launch/i.test(String(e.message || e));   // the scene did not open, not: no browser here
 const twice = async (spots) => { try { return await measure('.', id, { spots }); } catch (e) { if (!shut(e)) throw e; say(id, 'did not open in time, tried once more'); return measure('.', id, { spots }); } };
 try {
@@ -85,4 +101,9 @@ try {
   if ((pending || shut(e)) && !why) { say(id, `STOPPED: ${shut(e) ? 'the scene did not open in two tries' : 'over a limit, and the second measuring failed'} (${String(e.message || e).slice(0, 200)}); run it again, or WHY="the reason"`); code = 3; }
   else say(id, 'could not be measured, so nothing is said about it:', String(e.message || e).slice(0, 300));
 }
-tidy(); say(id, `(${Math.round((Date.now() - t0) / 1000)} s${o ? `, one measuring ${o.took.build + o.took.run} s` : ''})`); process.exit(code);
+tidy();
+if (code !== 3) { const m = await minute(); if (m) {
+  if (m.bad.length && !why) { say(id, `STOPPED: the first minute is worse than what is live (${m.bad.map((k) => `${FIRST[k][0]} ${Math.round(m.w[k])} -> ${Math.round(m.n[k])}${FIRST[k][1]}`).join('; ')}): build less while one walks (more steps, workers, or behind the loading page: FIRST in src/view.js), or WHY="the reason"`); code = 3; }
+  if (write && code !== 3) { if (!existsSync(MIN)) writeFileSync(MIN, 'when,load_s,step_s,fps,stop_ms,late_ms,live_fps,live_stop_ms,live_late_ms,busy,why\n'); const c = (o) => [num(o.fps), Math.round(o.stop), Math.round(o.late)]; appendFileSync(MIN, [new Date().toISOString().slice(0, 16), num(m.n.load), num(m.n.step), ...c(m.n), ...(m.w ? c(m.w) : ['', '', '']), m.n.busy, m.bad.length ? why : ''].join(',') + '\n'); }
+} }
+say(id, `(${Math.round((Date.now() - t0) / 1000)} s${o ? `, one measuring ${o.took.build + o.took.run} s` : ''})`); process.exit(code);
