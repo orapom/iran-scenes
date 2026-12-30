@@ -1136,3 +1136,11 @@ Three causes: one box round a wall that is merged over the whole building; cells
 | P29-142 | Outline of the crest's plaques | lobes in groups, the uppermost tallest; feathered leaves from the oval outward | A | eitaa-295-1 |
 | P29-143 | Brightness of the rooms | middle grey tone of the whole picture: tomb 48, ours from the same camera 83, now about 61; halls 59, ours 96, not measured again. One camera and one day; phones' pictures of the same rooms are brighter. So only a part of the way was gone | B | int2015-1, int2015-2 |
 
+### Pass 30 (30 Dec 2026)
+| # | What | Value | Grade | Source |
+|---|---|---|---|---|
+| P30-1 | Glass over the ledge in the tomb chamber | mean 37, 41, 36 of 255 on two fields; a tenth of the points under 9 to 11, a hundredth over 182 to 214: dark grey with a breath of green and hard bright glints, white and green in turn. Ours was 22, 42, 22 (a flat green), now 35, 49, 32 | A (that picture), B (the room: bl12 is greener near the lamp) | int2015-1, bl12 |
+| P30-2 | Stone dado there | mean 24, 24, 18 on the shaded side, 38, 35, 29 on the lit one: darker than the glass above it. Ours was 104, 97, 79. pano2014, evened out by its maker, shows it pale | A (that picture) | int2015-1, pano2014 |
+| P30-3 | The spaces beside the zarih | the brightest places of the picture (mean 73, 76, 72; a tenth over 173): two white bowls of crystal strings one behind the other in each, about 0.7 m across (90 of 1920 points, the zarih's front 535 for 3.5 m), hanging just under the half-arch's middle, small golden lamps along the ledge. How far back: ours | B size, D depth | int2015-1, bl12 |
+| P30-4 | Green lamp over the zarih | a bowl of beaded strings, a smaller dome on it, round it eight arms with a cup of beads over and a drop under each; the bowl nearly white from the lamps in it; the glass within about 3 m takes its green | B | bl17, bl12 |
+| P30-5 | Great arch of the halls of piers | its vault fine glass in a pale gold, not brown; the hall itself bright silver on all ten pictures: so the lesser exposure of pass 29 holds for the tomb and the great hall only | B | os1972, pier-hall-mehr-34, dh-pierhall-1 to -10 |

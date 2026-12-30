@@ -2,6 +2,24 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+
+## 2026-12-30 03:55: pass 30, the light of the mirror walls: tomb chamber, its side passages, the halls of piers
+- **Why:** the review after pass 29 puts the mirror work third and fourth of its ten worst ("reads as noise", "vaults look like random spikes", "brown tint", pier halls "too dark"), and the orchestrator's note of 02:56 says that the tomb had become too dark and brown-grey beside bl17. Measured on int2015-1 (NOTES P30-1 to 3): our glass over the ledge was a flat green (22, 42, 22 against 37, 41, 36), the stone dado four times too bright, and the passages beside the zarih, the brightest places of the photo, nearly black. So it was the share of the parts that was wrong, not the level of the whole.
+- **Changed:**
+  - `mirror-glass.js`, tomb: green only in patches and round the green lamp (before: everywhere over the ledge), the rest silver; glints a half more, over the ledge half of them green; the light of the white lamps in the two spaces beside the zarih.
+  - `crystal.js`: two white lamps a side at x 3.35 and 3.6, 2.45 m up, where the half-arch lets one see them (before one, at x 3.95, hidden by it), deeper bowls with bulbs in them; the green lamp with a cup of beads over each arm and bulbs behind its strings.
+  - `inside.js`: the walls' star and scroll glass brighter, their painted colours paler; lamps' beads no longer darkened by the room's shade; dado, grave cloth and partition darker and calmer.
+  - `tomb-panels.js`: the great panels a quarter darker, so that they do not stand out as white sheets.
+  - `mirror-glass.js`, `inside.js`: vaults of the rooms between the halls: every facet laid with panes of 5 cm, pale gold and silver (before: plain facets that showed the brown carpets).
+  - `alaeddin-hossein-shrine.js`: the halls of piers are no longer drawn with a sixth less light; tomb and great hall as before.
+  - `zarih-words.js`: the blue band's small flowers in quiet blue and violet (before white and rose: from two metres the band looked lilac).
+  - NOTES P30-1 to P30-5; About text of the tomb.
+- **Tried and dropped:** the green of the painted glass alone taken back: the walls stayed green, for the room's own picture is; lamps at the old place made brighter: still behind the arch.
+- **Sources:** none new; int2015-1, bl12, bl17, pano2014, os1972, dh-hall-two stood in the lists already, not searched for more
+- **Checked:** six views by day and three by night beside the photos, one at a phone's size, console clean; frame time in turn on a machine that was not calm: tomb 15.7 → 10.7 ms, zarih 16.3 → 11.3, hall of piers 13.8 → 8.5 (load differed, so only "not slower"); draws 160 → 163, 155 → 157, 141 → 141. Not checked: the owner's phone
+- **Reviewed by:** two bare judges, pairs shuffled, before the green lamp and the green glints were done: tomb 5/5.5 → 5.5/6 and 5.5/5.5 → 6/6.5, zarih's view 5.5/6 → 6/6.5 and 6/6.5 → 6.5/7, great arch 5/5 → 5.5/5.5 and 5.5/5.5 → 6/6, hall of piers no difference (`reviews/2026-12-30-pass30-mirror-light.md`).
+- **Left:** both judges: still a dark pattern with white dots from afar; the vault of the great arch without its ribs and bands; the zarih's gold too orange, its corner sheets lumpy.
+
 ## 2026-12-30 03:05: pass 29, closing records
 - **Why:** the pass ends here: the owner's phone complaint (points 1 to 5 of the handover of 29 Dec) is worked off and plan items 10, 21 and 25 went a step on; what is known now has to stand where the next pass reads it.
 - **Changed:** text only: HANDOVER, plan ticks, frame times in the README, four score rows, the judges' two reviews; `score-spots.json` names three photos for the mosque's inside, which was judged without any until now, so its next marks do not compare with the older ones.

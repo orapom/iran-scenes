@@ -66,7 +66,7 @@ export function vines(S, M, x, w, y0 = 1.32, y1 = 3.4) { const r = rect(x - w / 
 const DRAWN = new WeakMap();
 export function drawnPanels(ctx) {
   let P = DRAWN.get(ctx); if (P) return P; const C = shared(ctx), R = ctx.renderer;
-  P = drawnMirror(ctx, C.S, { pattern: scrollPattern(), px: C.phone ? 1024 : 2048, room: { box: [[-8.12, 0, -5], [8.12, 6.4, 5.52]], lamps: [{ at: [0, 5.0, 0], r: 0.95, col: [8, 7.2, 5.8] }, { at: [0, 4.5, -4.4], r: 0.3, col: [2.6, 7.5, 4.6] }], self: false, bays: [['mirror', 'pale', 'mirror'], ['pale', 'mirror', 'mirror'], ['mirror', 'pale', 'mirror']] }, gain: 0.8 }); P.material.name = 'in-drawn';
+  P = drawnMirror(ctx, C.S, { pattern: scrollPattern(), px: C.phone ? 1024 : 2048, room: { box: [[-8.12, 0, -5], [8.12, 6.4, 5.52]], lamps: [{ at: [0, 5.0, 0], r: 0.95, col: [8, 7.2, 5.8] }, { at: [0, 4.5, -4.4], r: 0.3, col: [2.6, 7.5, 4.6] }], self: false, bays: [['mirror', 'pale', 'mirror'], ['pale', 'mirror', 'mirror'], ['mirror', 'pale', 'mirror']] }, gain: 0.6 }); P.material.name = 'in-drawn';
   // the six pictures of the room come out black while the scene is still being put together, and the page never clears for others: they are taken once more with the first frames
   let n = 0; P.look = () => { if (n > 2 || ++n < 3) return; const was = R.autoClear; R.autoClear = true; P.room.take(); R.autoClear = was; }; DRAWN.set(ctx, P); return P;
 }
