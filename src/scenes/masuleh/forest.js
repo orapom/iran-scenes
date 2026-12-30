@@ -40,5 +40,6 @@ export function* plantForest({ G, T, P, r, woods, woods3, cam, KEY, inView, grou
   const t3 = woods3.plant(group, near, KEY), cn = woods.plant(group, far, cam, 420, 760);
   // what stands behind the set view is planted when one first walks
   const outer = new Group(); outer.visible = false; let done = false;
-  return { t3, cn, near: near.length, far: far.length, out: farOut.length + nearOut.length, outer, explore() { if (!done) { done = true; const c = farOut.filter((t) => Math.hypot(t.x, t.z) < 900); woods3.plant(outer, nearOut, KEY); woods.plant(outer, c, cam, 420, 760); } outer.visible = true; } };
+  return { t3, cn, near: near.length, far: far.length, out: farOut.length + nearOut.length, outer, explore() { this.plant(); outer.visible = true; },
+    plant() { if (!done) { done = true; const c = farOut.filter((t) => Math.hypot(t.x, t.z) < 900); woods3.plant(outer, nearOut, KEY); woods.plant(outer, c, cam, 420, 760); } } };
 }

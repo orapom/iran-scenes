@@ -11,7 +11,7 @@
  "imam-reza-shrine": {"code":"4598f8ef49dd","file":"imam-reza-shrine-3e107d148f.bin","eras":{"":[0,25697]}},
  "kazerun-bazaar": {"code":"358f4bc1937e","file":"kazerun-bazaar-6cf23b9289.bin","eras":{"today":[0,489654],"complete":[489654,391520]}},
  "masjid-al-haram": {"code":"a399419cada4","file":"masjid-al-haram-a486a46e72.bin","eras":{"":[0,212676]}},
- "masuleh": {"code":"46a7e49b0a2c","file":"masuleh-6ebb1201b3.bin","eras":{"":[0,3680]}},
+ "masuleh": {"code":"5dd34b077385","file":"masuleh-6ebb1201b3.bin","eras":{"":[0,3680]}},
  "naqsh-e-rostam": {"code":"dd788b8a99d1","file":"naqsh-e-rostam-b826b5f917.bin","eras":{"today":[0,9245],"complete":null}},
  "nasir-al-mulk": {"code":"94ae8fbb02c4","file":"nasir-al-mulk-bc1281a830.bin","eras":{"":[0,31976]}},
  "persepolis-site": {"code":"08136dc6304b","file":"persepolis-site-3eaec7885c.bin","eras":{"today":[0,31983],"complete":[31983,14529]}},

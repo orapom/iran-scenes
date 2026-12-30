@@ -4,6 +4,14 @@ Everything that is not one scene's own: libraries (`src/lib/`), engine, explore 
 Form: `places/_template/CHANGELOG.md`, with a line **Touches** (which scenes or pages). Rule: CLAUDE.md, "The change log says why, in detail". Check: `node tools/check-changelog.mjs shared --range origin/main..HEAD`.
 The log begins on 28 Dec 2026. The entries before that day's 13:00 were written afterwards from the workers' own notes and the commits; where a reason or a figure was not noted, it is not given. Older shared work: `git log -- src/lib src/pages src/explore.js src/engine.js tools`.
 
+## 2026-12-31 01:12: Masuleh makes its first minute behind the loading page (`src/view.js`)
+- **Why:** in the table of the first minute its first step away from the set view stopped for 0.58 s in every run on a phone emulated four times slower.
+- **Changed:** `src/view.js`: Masuleh added to `FIRST` on phones; the scene plants the forest seen only from elsewhere meanwhile (its own log). `site/load-times.json`: its row. `src/cooked/floors.json`: its ready-made floors proved to fit.
+- **Tried and dropped:** nothing else tried.
+- **Touches:** Masuleh on phones.
+- **Checked:** two runs each way in turn: loading 7.9 to 9.5 s, longest stop 583 to 50 ms, first step 0.3 to 0.1 s; pictures against the live version, four views by day and night at both sizes: no patch differs. So 35 of the 44 scenes are smooth.
+- **Left:** a real phone.
+
 ## 2026-12-31 01:02: the first minute measured rightly, and the list of `docs/PERFORMANCE.md` in its final form
 - **Why:** the measuring of 30 Dec opened scenes with `debug=1` alone; then three.js asks each new shader for its errors and waits, which no visitor does, so stops by shaders came out too long. And the owner asked on 26 Dec for one final, proved list of what a scene needs to be fast at full quality (SHARED-LIST 141).
 - **Changed:** `tools/guard/first.mjs`, `tools/check-twice.mjs`: opened as for a visitor (`shaders=0`). `tools/guard/measure.mjs`: counts with `behind=0`, so that shaders made behind the loading page are not counted as shaders before the first picture (34 became 68 in Akbarieh). `docs/PERFORMANCE.md`: the table measured again; the list brought up to date: the first minute, ready-made sheets and floors, lamps, empty sets and still things, a state's own files, each with its proof and mark.

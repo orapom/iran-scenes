@@ -109,6 +109,7 @@ export default {
       },
       update(t, dt, camera) {
                 if (camera.near !== (away ? 0.12 : 2)) { camera.near = away ? 0.12 : 2; camera.updateProjectionMatrix(); }
+        if (!forest.ready && globalThis.__ld?.behind) { forest.ready = true; forest.plant(); }   // (while the loading page stands: at the first step away it stopped the walk for half a second)
         if (away !== forest.outer.visible) { if (away) forest.explore(); else forest.outer.visible = false; }
         const ph = camera.aspect < 0.8 ? 1 : 0; camOut.look.copy(CAM.look).addScaledVector(PHONE.look, ph);
         mist.U.uMistTime.value = t; woods.uniforms.uTime.value = t; woods3.uniforms.uTime.value = t; folk.update(t, dt, camera); mats.winU.uTime.value = t; lights.U.uTime.value = t;

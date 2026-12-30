@@ -2,6 +2,15 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-31 01:02: the outer forest is planted behind the loading page, the picture the same
+- **Why:** the table of the first minute of all scenes (30 Dec 2026): on a phone emulated four times slower the first step away from the set view stopped for 0.58 s, in every run; there the trees seen only from elsewhere were planted in one go.
+- **Changed:** `masuleh/forest.js`: `plant()` makes them, `explore()` shows them; `masuleh.js` plants them while the loading page still stands. On phones the walking floor and the shaders of the first steps are made there too (`FIRST` in `src/view.js`). Same trees, same places.
+- **Tried and dropped:** planting in steps while one walks: not needed.
+- **Sources:** none new, not searched: nothing that is seen changed.
+- **Checked:** two runs each way in turn: longest stop 583 to 50 ms, first step 0.3 to 0.1 s, loading 7.9 to 9.5 s. Four views by day and night, computer and phone size, against the live version: no patch differs. Its ready-made walking floors still fit. No error.
+- **Reviewed by:** none, only the moment of building changed.
+- **Left:** on a computer the forest is still planted at the first step away; a real phone.
+
 ## 2026-12-27: far things in fewer triangles: tried on phones and taken back, the picture as before
 - **Tried** (`src/lib/far.js`, live for an hour): 1.6 to 1.2 million triangles at the opening, but 1.8 instead of 0.8 while one turns: the scene's trees stand in cells already, and gathered anew more of them were drawn outside the picture. Off again; `?far=1` shows it.
 - **Checked:** two blind judges saw no difference in eight pairs. Nothing new was built, so no review.
