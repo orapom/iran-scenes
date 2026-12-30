@@ -29,6 +29,7 @@ export default {
 - `ctx.era` is the state to build: one of `eras`, the first one (`'today'`) when none is asked for. Build only that
   state; keep the camera, sky and landscape the same in both, and share terrain and materials (put each state's
   buildings in its own file).
+- Files only one state needs: `files: (era) => Promise.all([import('./x/' ...)])` beside `build` (30 Dec 2026): `show()` waits for it before it builds, at the opening and at every change of state, so a page loads only the state shown; keep what it gave in the scene's own module. A failure there is the opening's failure: catch what one can do without.
 - The page shows a switch «امروز / Today» · «کامل / Complete» beside the theme button only for scenes with `eras`.
   Switching keeps the visitor where they are, walking or flying (same spot, same look), so build both eras in the same
   coordinates. The other era is made while the one shown goes on, then fades in; the era left sleeps for 90 s, so that going

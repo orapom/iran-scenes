@@ -74,7 +74,9 @@ export const LOADERS = {
 export async function show(el, id, opts) {
   if (!LOADERS[id]) throw new Error(`no scene "${id}"`);
   if (!webglOK()) return null;
-  early(id, opts); const mod = await LOADERS[id](), cooked = await ready(id, opts);   // (cooked sheets, on phones)
+  early(id, opts); const mod = await LOADERS[id]();
+  // a scene's own files for the one state that is shown (`files(era)` beside `build`), fetched while the cooked sheets come and before anything is built: a page need not load both states
+  const E = mod.default.eras, own = mod.default.files?.(E?.length ? (E.includes(opts?.era) ? opts.era : E[0]) : undefined), cooked = await ready(id, opts); if (own) await own;   // (cooked sheets, on phones)
   // `soon`: made in slices, asleep, while another view goes on (null when soon.off() says it is not wanted any more)
   const make = (def) => (opts?.soon ? mountSoon(el, def, { ...opts, asleep: true }, opts.soon.off) : mount(el, def, opts));
   if (opts?.fixed) return make(mod.default);

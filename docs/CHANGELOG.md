@@ -4,6 +4,14 @@ Everything that is not one scene's own: libraries (`src/lib/`), engine, explore 
 Form: `places/_template/CHANGELOG.md`, with a line **Touches** (which scenes or pages). Rule: CLAUDE.md, "The change log says why, in detail". Check: `node tools/check-changelog.mjs shared --range origin/main..HEAD`.
 The log begins on 28 Dec 2026. The entries before that day's 13:00 were written afterwards from the workers' own notes and the commits; where a reason or a figure was not noted, it is not given. Older shared work: `git log -- src/lib src/pages src/explore.js src/engine.js tools`.
 
+## 2026-12-30 20:15: a scene may fetch the files of the state shown before it is built (`src/view.js`)
+- **Why:** a page loaded the files of both states, or read the address itself to choose, as Bishapur does (SHARED-LIST 104).
+- **Changed:** `files: (era) => promise` beside `build`: `show()` calls it with the state shown and waits before it builds, at the opening and at every change of state. `src/scenes/README.md`.
+- **Tried and dropped:** nothing else tried.
+- **Touches:** no scene yet; those without `files` open as before.
+- **Checked:** its line run by itself in Node with a state given, none, a wrong one and a scene without states: asked for the right state and waited for each time. Masuleh opened with it. Not used in a real scene.
+- **Left:** Bishapur may change over in its next pass.
+
 ## 2026-12-30 20:15: opening the site map no longer stops the page, and the second time it is there at once (`src/lib/sitemap/`)
 - **Why:** the map's 3D model was made in one go at every opening: half a second and more in which nothing moved on a slowed phone. And persepolis-site names two areas `fountain`, a kind the map had no colour for (SHARED-LIST 147); the About pages' maps were crowded with names (148).
 - **Changed:** `model.js`: `modelSteps(M)` makes the model in steps (after every area, mesh, rows of the land), `modelOf(M)` runs them at most 16 ms at a time between two pictures and keeps the model for five minutes after the map is closed (1 to 19 MB and its two drawn sheets); `buildModel(M)` as before. `land.js` likewise. `panel.js` uses it.
