@@ -23,7 +23,7 @@ const ledge = (S, M, x0, x1, y0, y1, d) => { const g = box(x0, x1, y0, y1, 0, d)
 export function westBays(M, { piece = false, joint = true, W = 14 } = {}) {
   const S = new Bag(), a = HP.half, A = [DOOR, OVER, UP, LOW], ring = (m, pts, w, z, closed = false) => S.add(m, moulding(pts, w, 0.004, closed).translate(0, 0, z)); S.add(M.lwBrick, face(rect(a, W, 0, 12.5), [...A.map((o) => arch(o)), ...(joint ? [rect(...JOINT, 1.6, 12.0)] : [])]));
   // the dado, a hand proud, open at the door
-  for (const [p, q] of [[a, DOOR.x - DOOR.w / 2 - 0.15], [DOOR.x + DOOR.w / 2 + 0.15, W]]) { S.add(M.plinth, box(p, q, 0, 1.6, 0, 0.09)); S.add(M.plinth, box(p, q, 1.52, 1.6, 0, 0.12)); }
+  for (const [p, q] of [[a, DOOR.x - DOOR.w / 2 - 0.15], [DOOR.x + DOOR.w / 2 + 0.15, W]]) { S.add(M.lwStone, box(p, q, 0, 1.6, 0, 0.09)); S.add(M.lwStone, box(p, q, 1.52, 1.6, 0, 0.12)); }
   for (const o of A) { S.add(M.lwEdge, moulding(arch({ ...o, y0: Math.max(o.y0, 0.02) }, 16), E, ED)); S.add(M.lwEdge, reveal(arch(o, 16), 0, o === DOOR ? -0.48 : -0.14)); }
   // the fields: ten-fold star tile over the door, stepped lozenges of brick in the blind bay, its great lozenges on the arch's axis
   { const n = grow(OVER, -C); S.add(M.lwStarA, face(arch(OVER, 16), [], { u0: OVER.x, v0: OVER.y0 }).translate(0, 0, -0.14)); ring(M.lwCheck, [...arch({ ...n, y0: OVER.y0 + C }, 16)], C, -0.139, true); }
@@ -37,7 +37,8 @@ export function westBays(M, { piece = false, joint = true, W = 14 } = {}) {
   for (const [p, q] of PIL) { S.add(M.lwChain, face(rect(p, q, 1.7, 10.66), [], { u0: p, su: q - p, v0: 1.7, sv: 9.1 }).translate(0, 0, 0.05)); S.add(M.lwBrick, quads([[[p, 1.7, 0], [p, 1.7, 0.05], [p, 10.66, 0.05], [p, 10.66, 0], [-1, 0, 0], [[0, 0], [0.05, 0], [0.05, 9], [0, 9]]], [[q, 1.7, 0], [q, 1.7, 0.05], [q, 10.66, 0.05], [q, 10.66, 0], [1, 0, 0], [[0, 0], [0.05, 0], [0.05, 9], [0, 9]]]])); }
   // the slim strip, the joint: a recess a hand and a half deep, brick on its three sides; the southern part's own strip
   post_(S, M, SLIM[0] - 0.11, SLIM[0], 1.6, 10.66); S.add(M.lwSlim, face(rect(...SLIM, 1.6, 10.66), [], { u0: SLIM[0] + 0.16, v0: 1.7 }).translate(0, 0, 0.012)); post_(S, M, SLIM[1], JOINT[0], 1.6, joint ? 12.0 : 10.66); post_(S, M, JOINT[1], JOINT[1] + 0.12, 1.6, joint ? 12.0 : 10.66); if (joint) { S.add(M.lwEdge, reveal(rect(...JOINT, 1.6, 12.0), ED, -0.16)); S.add(M.lwEdge, face(rect(...JOINT, 1.6, 12.0), [], { u0: JOINT[0] }).translate(0, 0, -0.16)); } else S.add(M.lwEdge, face(rect(JOINT[0], JOINT[1], 1.6, 10.66), [], { u0: JOINT[0] }).translate(0, 0, 0.01));
-  S.add(M.lwMaze, face(rect(12.36, 13.4, 1.7, 10.6), [], { u0: 12.36, v0: 1.7 }).translate(0, 0, 0.012)); post_(S, M, 13.4, 13.52, 1.6, 10.66);
+  // south of the joint a strip of nested lozenges and the slim panels, one over the other under pointed heads (52451783083, 52451261436)
+  S.add(M.lwNestS, face(rect(12.36, 12.82, 1.7, 10.6), [], { u0: 12.36, su: 0.46, v0: 1.7, sv: 0.64 }).translate(0, 0, 0.012)); post_(S, M, 12.82, 12.94, 1.6, 10.66); for (const [y0, y1, m] of [[1.7, 5.75, M.lwWheelN], [6.0, 10.5, M.lwWheelT]]) { const o = arch({ x: 13.36, w: 0.7, y0, spring: y1 - 0.62, apex: y1 - 0.08 }); S.add(m, face(o).translate(0, 0, 0.012)); S.add(M.lwEdge, moulding(o, 0.05, 0.04)); } post_(S, M, 13.78, 13.9, 1.6, 10.66);
   const e0 = a + 0.06, end = joint ? JOINT[0] - 0.06 : W - 0.06, y0 = PIECE.y0, y1 = y0 + PIECE.h; S.add(piece ? M.lwPiece : M.lwBand, face(rect(e0, end, y0, y1), [], { u0: e0, su: end - e0, v0: y0, sv: PIECE.h }).translate(0, 0, 0.014)); for (const x of [end, a]) post_(S, M, x, x + 0.06, y0, y1);
   for (const [p, q] of joint ? [[a, JOINT[0]], [JOINT[1], W]] : [[a, W]]) { ledge(S, M, p, q, y0 - 0.12, y0, 0.09); ledge(S, M, p, q, y1, 11.92, 0.09); } return S;
 }

@@ -96,6 +96,6 @@ export const WEST_SHEETS = {
   // the outer entrances (52450730127, 52451769358): white flowers with blue hearts between yellow straps; turquoise rosettes and navy petals; the slim strip, navy with rosettes of white and wine
   lwOutP: [() => sheet(0.31, 0.31 * S36 / C36, 1200, TURQ, (g) => net10(g, 0.31 / (2 * C36), { kite: WHITE, petal: WHITE, heart: '#1f3f9c', dot: '#e2b43c', tie: WINE, strap: '#e2b43c' }, 0.05))], lwOutT: [() => sheet(0.42, 0.42 * S36 / C36, 1000, '#26398a', (g) => net10(g, 0.42 / (2 * C36), { kite: '#e2b43c', petal: TURQ, heart: WINE, dot: WHITE, tie: WINE, strap: '#e9e6d6' }, 0.035))],
   lwOutS: [() => sheet(0.23, 0.32, 1100, '#1b2a78', (g) => { g.save(); g.scale(1, 1); g.translate(0.115, 0); net10(g, 0.32 / (2 * S36), { kite: '#e2b43c', petal: TURQ, heart: WINE, dot: WHITE, tie: '#3d86b8', strap: '#e4e3dc' }, 0.04); g.restore(); g.fillStyle = TURQ; for (const x of [0, 0.218]) g.fillRect(x, 0, 0.012, 0.32); })],
-  lwNest: [() => zig(0.051, TURQ, NAVY)], lwRows: [() => zig(0.038, '#2f8d8c', '#7a3a34')],
+  lwNest: [() => zig(0.051, TURQ, NAVY)], lwRows: [() => zig(0.038, '#2b98a2', NAVY)],
   lwBeltW: [() => belt()], lwBelt: [() => belt('#dcb23c', '#3f8dbd')], lwLatU: [() => lattice(NAVY, TURQ, NAVY, 41)], lwLatL: [() => lattice(TURQ, NAVY, TURQ, 43)], lwCheck: [check], lwRim: [rim], lwSlim: [slim], lwEdge: [edgeSheet], lwWin: [window_],
 };

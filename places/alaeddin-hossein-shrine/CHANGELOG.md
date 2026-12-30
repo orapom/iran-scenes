@@ -7,6 +7,21 @@ One entry per round of work, newest first. Add the entry in the same commit as t
 
 
 
+
+## 2026-12-30 05:17: pass 30, the halls' long walls: the true brick patterns, stone foot
+- **Why:** the review after pass 29 on `long-walls`: "tile contrast too low". Laid beside a near photo of the east wall (hel-52451783083) it was not the contrast: in the outer bays four patterns were wrong, taken in earlier passes from a picture of 720 pixels, a red key strip stood where no photo shows one, and the stone foot looked like planks (named by a judge of pass 29 too). The photo had been used for the words of the band only.
+- **Changed:**
+  - `long-wall.js`: blind bays with the lattices already drawn for the bays beside the middle entrance (`lwLatU`, `lwLatL`); new fields round the openings; new weave in the slim panels; the last pilaster 0.7 m broad (0.45, cut through its lozenges); brown leaves in the narrow upper windows (white grilles before).
+  - `long-west-bays.js`: south of the joint two slim panels and a strip of nested lozenges (before one key strip 1.04 m broad).
+  - `long-wall-sheets.js`: `lwCross`, `lwWheelT`, `lwWheelN`, `lwNestS` new; `lwLoz`, `lwLozR`, `lwNestD` gone; `long-west-tiles.js`: rows in turquoise and navy (brown before).
+  - `context.js`: `lwStone`, the porch's sawn slabs in a warmer tone, for both long walls and the middle entrances' foot.
+  - NOTES P30-19 to P30-22.
+- **Tried and dropped:** sura 95 for the band east of the middle entrance: its one sharp picture (39408438431) is crossed by scaffold and ends at 95:4, the others give letters of 25 to 55 pixels, fewer than the drawings that readers could not read before (NOTES): the fields stay plain.
+- **Sources:** none new by address; a row of its own for hel-52451783083, named before only in rows for its words and for several pictures; not searched for more
+- **Checked:** both walls by day, the east one by night, beside the photos; console clean. Not checked: the lists of hidden things do not know the new fields, so these are drawn a little too often until the next run
+- **Reviewed by:** two bare judges, sides shuffled: 5.5/4.5 → 6.5/7 (both, twice), 6/5 → 6.5/7 and 5.5/5 → 6/7 (`reviews/2026-12-30-pass30-long-walls.md`). After it, as they asked: warmer stone, denser rows, whole pilaster, brown upper windows; not judged again.
+- **Left:** the bands' words; brick round the openings without its turquoise joints; the pierced window's scrolls too thick; doors nearly black.
+
 ## 2026-12-30 05:03: pass 30, the halls of piers: stone, narrow faces, light, loudspeakers
 - **Why:** two judges of the ceiling an hour before named "onyx pier bases pale, smeared, all alike" and "grey-green printed panels"; laid beside dh-pierhall-5, -7 and -8 at 5472 px our stone was yellow green, the narrow faces had dark ovals on slate where the real ones have a white frosted vine on clear mirror, the light was brown (NOTES P30-15 to 18), and the loudspeakers were black cubes (plan item 8).
 - **Changed:**

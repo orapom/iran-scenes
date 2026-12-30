@@ -911,3 +911,6 @@ P29 complete
 04:39 P30 LIVE 5ef63e2f: phones' sheets cooked for it. Now the view from the air: city, hall roofs, mountains (v-vwb408k-105.2, -108.8)
 04:53 P30 city's bare corners filled, roofs, mountains, halls' pale roof, middle ceiling of the pier halls (judges: air +0.5/+1.25, ceiling +0.5/+1); publishing
 04:59 P30 LIVE d853b62b: city, hall roofs, middle ceiling. In src: pier halls' onyx, narrow face, light, carpets after dh-pierhall-5, -7, -8
+05:07 P30 pier halls' stone, vines, light, loudspeakers publishing (judges +1/+1). Next: sura 95 on the east long wall (review's point 2; photo 39408438431)
+05:09 P30 LIVE 0e5a894e: halls of piers. Sura 95 looked at: on its only sharp photo (39408438431) scaffold crosses it and it ends at 95:4: stays plain. Now the long walls' brick and tile after 52451783083 and 52451261436 (blind bays, tympana, slim panels)
+05:19 P30 long walls' brick patterns and stone foot (judges +1/+2.5), publishing
