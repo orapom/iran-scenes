@@ -2,6 +2,20 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-30 07:44: pass 31, the tomb chamber: mirror walls that read as glass from afar, green onyx, rose carpets, the green lamp
+- **Why:** the orchestrator at 06:01, second point: "mirror walls beside bl17: still much darker and greyer than the photo, white dots on black from afar"; the opening review has "mirror work is random speckle" and "carpets are washed out" for the same room. Measured on four photos together (NOTES P31-1) pass 30 had followed the darkest one alone, exposed for the great lamp.
+- **Changed:**
+  - `mirror-glass.js`: from 1 to 5 m on, what is dark in the tomb's glass is lifted toward the room's mean and the bright stays; single panes near by are as before. Over and under the ledge about 51 and 58 of 255 before, some 80 now; a third more glints from afar; the green lamp colours the glass round it more.
+  - `tomb-panels.js` (`tombOnyx`): the stone foot anew, at half as many points again: seven slabs of four kinds in milky green, grey crackle, rust veins of uneven thickness, blotches (before: yellow slabs with thin looping lines).
+  - `carpets-laid.js`: the tomb's carpets rose and aubergine instead of brown, a third lighter.
+  - `crystal.js`, `inside.js`: the green lamp as bowl, drum and cap, its bowl and cups burning white (before a flat mint shape).
+  - `lean-table.js`, `warm-table.js` made again; NOTES P31-1 to P31-4.
+- **Tried and dropped:** white cores behind the lamp's strings: the strings hid them, so the glare lies over them now. A stronger lift (half instead of 0.42): the walls went flat grey. The cloth's red letters stay, though both judges take them for a fault: the green letters of bl12 and bl17 belong to the cloth before 2025 (NOTES, table of texts).
+- **Sources:** none new; int2015-1, pano2014, bl12, bl17 stood in the lists already, not searched for more
+- **Checked:** six views, five by day and one by night, beside the photos, new and live; console clean; time 10.9 → 9.2 ms (the gain is the step before this one). One view at a phone's size, seen. Not checked: the great hall's pedestals, which use the same stone
+- **Reviewed by:** two bare judges, sides shuffled: 5.5/5.5 → 5.5/6.5, 5.5/5.5 → 6/6.5, 5.5/5.5 → 5.5/6, 5.5/5.5 → 5.5/6.5, 5/5 → 5.5/6, 5/5 → 5.5/6.5 and 5/5 → 5.5/6, 5/5 → 5.5/6, 5/5 → 5.5/5.5, 5/5 → 5.5/6, 4.5/4.5 → 5/5.5, 4.5/4.5 → 5.5/6 (`reviews/2026-12-30-pass31-tomb.md`)
+- **Left:** too little contrast between neighbouring pieces; the ledge a brown noisy band where the real one is bright mirror with a regular row of drops; the vault one even field of triangles; the stone not polished enough.
+
 ## 2026-12-30 07:25: pass 31, the card's work indoors: a fifth to a quarter less, the same picture
 - **Why:** the orchestrator's order of 06:01 (first point): tomb 13.0 ms, zarih 14.2, east court 18.8, and not by the count of things. Switched off by turns on the card (`.work/p31/ab.mjs`): all lamps 1.2 to 1.6 ms of 10 in a room where by day not one of them gives light, and "plain" materials 2.1 ms, among them four closed boxes and a ground sheet that draw nothing at all and exist only to cast shadow and to be walked on.
 - **Changed:**
