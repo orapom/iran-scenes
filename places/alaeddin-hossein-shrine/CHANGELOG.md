@@ -6,6 +6,20 @@ One entry per round of work, newest first. Add the entry in the same commit as t
 
 
 
+
+## 2026-12-30 05:03: pass 30, the halls of piers: stone, narrow faces, light, loudspeakers
+- **Why:** two judges of the ceiling an hour before named "onyx pier bases pale, smeared, all alike" and "grey-green printed panels"; laid beside dh-pierhall-5, -7 and -8 at 5472 px our stone was yellow green, the narrow faces had dark ovals on slate where the real ones have a white frosted vine on clear mirror, the light was brown (NOTES P30-15 to 18), and the loudspeakers were black cubes (plan item 8).
+- **Changed:**
+  - `pier-sheets.js`: `onyxSheet` anew: cream slabs, small clouds, forking rust cracks (before broad green and ochre smears); `slimPanel`: vine, shields and stalks on lozenged mirror (before three ovals on slate); border of the broad face cream, its reds and browns paler.
+  - `inside.js`, `mirror-glass.js`, `tomb-shade.js`: more of the panels' own drawing shows; glass and lamplight of these halls neutral instead of warm.
+  - `carpets-laid.js`: carpets a third lighter.
+  - new `speaker.js`: body, horn, cone, arm (300 triangles each), on the eight piers.
+- **Tried and dropped:** nothing else tried.
+- **Sources:** none new; dh-pierhall-5, -7, -8 stood in the lists already, not searched for more
+- **Checked:** five views by day and one by night beside the photos, live and new; console clean. Not checked: frame time (no draw added)
+- **Reviewed by:** two bare judges, sides shuffled: 5/5.5 → 6/6.5, 5/5 → 6/6.5, 5/5 → 6/6.5, 5/5.5 → 6/6 and 5/5 → 5.5/6, 5/5 → 6/6, 4.5/5 → 6/6.5, 5/5 → 5.5/6 (`reviews/2026-12-30-pass30-pier-halls.md`). After it the ground of the narrow faces was made darker and the stone's green and honey stronger, as both asked; not judged again.
+- **Left:** panels without bevelled edges; the same slabs on every pier; carpets still too brown.
+
 ## 2026-12-30 04:55: pass 30, the city without its bare ring, pale hall roofs, the halls of piers' middle ceiling and silver
 - **Why:** point 10 of the review after pass 29 ("city is repeated boxes, fades out before the mountains") and two judges tonight ("a large empty dark patch at the left"). Looked at from 1,500 m straight above: four wide bare corners between the first and the second ring of far houses, and four more at the third: the inner ring left off in a circle, the next began at a square. Point 5 (pier halls "too dark") and a judge's word on the ceiling, "a few separate medallions on grey instead of dense coloured scrollwork".
 - **Changed:**

@@ -5,6 +5,7 @@
 import { CylinderGeometry, Group, LatheGeometry, SphereGeometry, TorusGeometry, Vector2 } from 'three';
 import { inside } from './inside.js';
 import { ALLEY, FLOOR, PIERS } from './inner-plan.js';
+import { speaker as hung } from './speaker.js';
 import { Bag, arch, box, face, mirrorX, quads, reveal } from './kit.js';
 import { guard, place, rect, strip } from './inner-kit.js';
 import { pierCarpets } from './carpets-laid.js';
@@ -42,7 +43,7 @@ function pier(S, M, x, z, top, sides = [0, 1, 2, 3]) {   // side 0 looks to +z, 
 const lathe = (L, n = 28) => new LatheGeometry(L.map(([r, y]) => new Vector2(r, y)), n);
 export const small = (S, M, x, y, z, top) => { const put = (m, g) => S.add(m, g.translate(x, y, z)); for (let i = 0; i < 7; i++) { const a = i / 7 * 2 * P, s = Math.sin(a) * 0.3, c = Math.cos(a) * 0.3; put(M.beadsW, new CylinderGeometry(0.07, 0.025, 0.12, 7, 1, true).translate(s, 0.08, c)); put(M.petalP, new TorusGeometry(0.07, 0.007, 4, 8).rotateX(P / 2).translate(s, 0.14, c)); put(M.candle, new SphereGeometry(0.026, 6, 5).translate(s, 0.08, c)); put(M.beadsW, new CylinderGeometry(0.012, 0.003, 0.2, 4).translate(s, -0.1, c)); } put(M.beadsW, lathe([[0.02, -0.26], [0.16, -0.14], [0.27, 0]], 16)); put(M.brass, new CylinderGeometry(0.009, 0.009, top - y, 6).translate(0, (top - y) / 2, 0)); };
 const fan = (S, M, x, y, z, top) => { const put = (m, g) => S.add(m, g.translate(x, y, z)); put(M.white, new CylinderGeometry(0.012, 0.012, top - y, 5).translate(0, (top - y) / 2, 0)); put(M.white, new CylinderGeometry(0.1, 0.12, 0.13, 12)); for (let k = 0; k < 3; k++) put(M.white, box(-0.065, 0.065, -0.02, -0.01, 0.12, 0.68).rotateY(k * 2.0944 + x)); };
-const speaker = (S, M, x, y, z, ry) => { const T = new Bag(); T.add(M.black, box(-0.15, 0.15, 0, 0.48, 0.04, 0.3)); place(S, T, ry, x, z, y); };
+const speaker = (S, M, x, y, z, ry) => place(S, hung(M), ry, x, z, y + 0.24);
 // panelled woodwork: honey panels in red-brown frames, n across, a rail of turned bars on top if low, a strip of glass if it reaches the ceiling
 function joinery(S, M, w, h, rail) {
   const n = Math.max(1, Math.round(w / 0.62)), p = w / n, y1 = h - 0.42; S.add(M.honey, box(-w / 2, w / 2, 0, y1, -0.05, 0)); for (let i = 0; i <= n; i++) S.add(M.honey, box(-w / 2 + i * p - 0.03, -w / 2 + i * p + 0.03, 0, h, -0.05, 0.03)); for (const y of [0, y1 - 0.06, h - 0.07]) S.add(M.redbrown, box(-w / 2, w / 2, y, y + 0.07, -0.05, 0.035));

@@ -20,6 +20,6 @@ export function tombShade(m, o = {}) {
       ${o.metal ? 'float l = dot(outgoingLight, vec3(0.3, 0.59, 0.11)); outgoingLight *= mix(0.68, 1.5, smoothstep(0.05, 0.62, l)); outgoingLight = outgoingLight / (1.0 + 0.32 * dot(outgoingLight, vec3(0.333))) * 1.1;' : ''} outgoingLight = outgoingLight * e + vec3(0.028, 0.031, 0.029); }   // the mirrors' own faint light over everything
       else if (${PIER_BOX}) { vec3 n = normalize(vTn), p = vec3(abs(vTs.x), vTs.yz); n.x *= vTs.x < 0.0 ? -1.0 : 1.0; vec3 w = vec3(cameraPosition.x * (vTs.x < 0.0 ? -1.0 : 1.0), cameraPosition.yz) - p; if (dot(n, w) < 0.0) n = -n; float e = 0.46;
         for (int i = 0; i < 4; i++) { vec3 a = (i == 0 ? vec3(11.9, 5.6, ${f(Q.ax)}) : i == 1 ? vec3(17.1, 5.6, ${f(Q.ax)}) : i == 2 ? vec3(17.1, 3.9, -11.6) : vec3(17.1, 3.9, -25.4)) - p; float d2 = dot(a, a); e += (i < 2 ? 1.25 : 0.7) * (0.25 + 0.75 * max(0.0, dot(n, a) / sqrt(d2))) / (1.0 + (i < 2 ? 0.05 : 0.11) * d2); }
-        e *= mix(1.0, 0.66 + 0.34 * smoothstep(0.0, 0.7, p.y), 1.0 - abs(n.y)); outgoingLight *= mix(vec3(1.0, 0.95, 0.88), vec3(1.0), min(1.0, e)) * e; }\n#include <opaque_fragment>`); };
+        e *= mix(1.0, 0.66 + 0.34 * smoothstep(0.0, 0.7, p.y), 1.0 - abs(n.y)); outgoingLight *= mix(vec3(0.97, 0.97, 0.97), vec3(0.98, 1.0, 1.05), min(1.0, e)) * e; }\n#include <opaque_fragment>`); };
   m.customProgramCacheKey = () => key() + '-tomb-shade' + (o.metal ? 'm' : ''); return m;
 }

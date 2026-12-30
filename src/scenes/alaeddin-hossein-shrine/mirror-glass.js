@@ -24,7 +24,7 @@ const SPARKS = `vec3 spk(vec2 p, float q, float px, vec3 V, float sd) { vec2 g =
   vec3 sparks(vec2 p, float px, vec3 V, float sd) { float lv = max(0.0, log2(px * 4.2 / 0.016)), l = floor(lv), k = lv - l, q = 0.016 * exp2(l); px = max(px, 0.0016); return spk(p, q, px, V, sd + l * 17.0) * (1.0 - k) + spk(p, q * 2.0, px, V, sd + (l + 1.0) * 17.0) * k; }`;
 // a room's own numbers: how strongly the silver gives back, how much of the single pane is left at a distance, sparks
 // deep: silver behind glass loses at every turn, and the light in a mirrored room has turned many times: what is dim in the picture is dimmer in the glass; mid: the light that stays as it is
-const ROOM = { hall: { k: 0.6, far: 0.24, sparks: 1.9, turn: 0.75, deep: 0.8, mid: 0.42, white: [1, 1, 1] }, pier: { k: 0.64, far: 0.1, sparks: 1.7, turn: 0.6, deep: 0.8, mid: 0.42, white: [1.0, 1.0, 1.03] }, tomb: { k: 0.76, far: 0.34, sparks: 4.4, turn: 0.75, deep: 1.05, mid: 0.45, white: [1, 1, 1] } };
+const ROOM = { hall: { k: 0.6, far: 0.24, sparks: 1.9, turn: 0.75, deep: 0.8, mid: 0.42, white: [1, 1, 1] }, pier: { k: 0.64, far: 0.1, sparks: 1.7, turn: 0.6, deep: 0.8, mid: 0.42, white: [0.96, 1.0, 1.12] }, tomb: { k: 0.76, far: 0.34, sparks: 4.4, turn: 0.75, deep: 1.05, mid: 0.45, white: [1, 1, 1] } };
 let N = 0;
 export function crisp(ctx, room = 'hall', o = {}) {
   // what differs between two glasses is written as numbers, not as other lines: lean.js then gives them one program
