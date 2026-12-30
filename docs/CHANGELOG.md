@@ -4,6 +4,14 @@ Everything that is not one scene's own: libraries (`src/lib/`), engine, explore 
 Form: `places/_template/CHANGELOG.md`, with a line **Touches** (which scenes or pages). Rule: CLAUDE.md, "The change log says why, in detail". Check: `node tools/check-changelog.mjs shared --range origin/main..HEAD`.
 The log begins on 28 Dec 2026. The entries before that day's 13:00 were written afterwards from the workers' own notes and the commits; where a reason or a figure was not noted, it is not given. Older shared work: `git log -- src/lib src/pages src/explore.js src/engine.js tools`.
 
+## 2026-12-30 11:28: the shrine of Sayyid Ala al-Din Husayn's ready-made sheets made again (`src/cooked/checked.json`)
+- **Why:** the porticos' tile and stone, the ribs and small domes of the great hall, the mosque's vaults and the observatory's bricks are drawn otherwise since 2902570c; until the mark is renewed every phone draws all its sheets itself
+- **Changed:** `src/cooked/checked.json`: this scene's mark only ({"code": "5157545de3ff", "rest": "rest-1d0b2abb96.bin"} → {"code": "793a5315c486", "rest": "rest-0a69618802.bin"}); the sheets are on the branch `cooked`.
+- **Tried and dropped:** nothing else tried.
+- **Touches:** this one scene on phones.
+- **Checked:** the cook drew and compared all sheets; the branch looked at
+- **Left:** nothing until a drawn sheet of the scene changes again.
+
 ## 2026-12-30 10:52: what is not seen is not sent to the graphics card, in twelve scenes (`src/lib/cull.js`)
 - **Why:** the shrine of Sayyid Ala al-Din Husayn had this in three files of its own that know nothing of the shrine (308 to 144 draws at its east iwan on a slowed phone); every other scene still sent the card the walls behind walls, and three.js tests a merged wall by one ball round it, so half a bazaar counted as in the picture.
 - **Changed:** new `src/lib/cull.js` with `cull/boxes.js`, `cull/ask.js` and a README; one line in `src/view.js` (`CULL`, `?cull=0`, `1`, `frame`) switches it on for a scene, with names to skip as options. A merged mesh is tested by the boxes it fills; what stands wholly behind something is left out while one stands and looks round; shadows and mirrors still find everything.
