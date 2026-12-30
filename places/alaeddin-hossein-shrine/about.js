@@ -414,8 +414,8 @@ export const about = {
         en: 'The shelves behind the wooden wall of the east shoe store, and the way from the gilt door of the portico on to the great hall, are ours.',
       },
       missing: {
-        fa: 'در سنجش کنار عکس‌ها گل‌های کاشی رواق‌ها هنوز درشت و یکنواخت و کفش‌ها زمخت دیده شدند [@r-28] [=photo]. پارچه‌های سوگواری روی کفشداری [@bl14] [=photo] نشان داده نمی‌شوند.',
-        en: 'Compared with photos, the flowers of the porticos\' tiles were found still coarse and repeated, and the shoes clumsy [@r-28] [=photo]. The mourning cloths on the shoe desk [@bl14] [=photo] are not shown.',
+        fa: 'در سنجش کنار عکس‌ها کاشی رواق‌ها مانند چاپی تخت و بی‌برق لعاب و نقش‌های گوشه‌اش خام دیده شد [@r-31in] [=photo]؛ کفش‌ها هم زمخت‌اند [@r-28] [=photo]. پارچه‌های سوگواری روی کفشداری [@bl14] [=photo] نشان داده نمی‌شوند.',
+        en: 'Compared with photos, the porticos\' tile was found to look like a flat print, without the shine of the glaze, and its ornaments in the corners crude [@r-31in] [=photo]; the shoes are clumsy [@r-28] [=photo]. The mourning cloths on the shoe desk [@bl14] [=photo] are not shown.',
       },
     },
     {
@@ -454,8 +454,8 @@ export const about = {
         en: 'A great hall under mirrored vaults whose capitals hang in the air without columns [@int2015-2; @dh-hall-up] [=photo]; its north wall is glass and doors [@dh-hall-doors; @hanging-hall-mehr-006-34] [=photo], its south wall brick and tile with an amber bay in the middle [@dh-hall-bays-wide; @dh-hall-up] [=photo]. The name of the hall, "Prayer hall of His Holiness Imam Reza", is written on its end wall [@dh-hall-end; @dh-hall-end-whole] [=photo].',
       },
       built: {
-        fa: 'شبکهٔ دهانه‌ها از عکسی که راست به بالا نگاه می‌کند با شانزده نقطه حساب شده است [@dh-hall-up; @int2015-2; @n-south, ردیف 36] [=photo]. طاق‌ها، سرستون‌ها و دو دیوار بلند از عکس‌های نزدیک کشیده شده‌اند [@int2015-2; @dh-hall-bays; @dh-hall-bays-wide; @dh-hall-doors; @n-south; @n-27, ردیف P27-1، P27-2] [=photo].',
-        en: 'The grid of the bays was worked out with sixteen points from a photo looking straight up [@dh-hall-up; @int2015-2; @n-south, row 36] [=photo]. The vaults, the capitals and the two long walls are drawn after near photos [@int2015-2; @dh-hall-bays; @dh-hall-bays-wide; @dh-hall-doors; @n-south; @n-27, row P27-1, P27-2] [=photo].',
+        fa: 'شبکهٔ دهانه‌ها از عکسی که راست به بالا نگاه می‌کند با شانزده نقطه حساب شده است [@dh-hall-up; @int2015-2; @n-south, ردیف 36] [=photo]. طاق‌ها، سرستون‌ها و دو دیوار بلند از عکس‌های نزدیک کشیده شده‌اند [@int2015-2; @dh-hall-bays; @dh-hall-bays-wide; @dh-hall-doors; @n-south; @n-27, ردیف P27-1، P27-2] [=photo]. ژرفای خانه‌های سرستون‌ها از ماست [@n-30, ردیف P31-12] [=guess].',
+        en: 'The grid of the bays was worked out with sixteen points from a photo looking straight up [@dh-hall-up; @int2015-2; @n-south, row 36] [=photo]. The vaults, the capitals and the two long walls are drawn after near photos [@int2015-2; @dh-hall-bays; @dh-hall-bays-wide; @dh-hall-doors; @n-south; @n-27, row P27-1, P27-2] [=photo]. How deep the cells of a capital are is ours [@n-30, row P31-12] [=guess].',
       },
       measures: [
         { what: { fa: 'دهانه‌ها', en: 'Bays' }, value: { fa: 'میانی ۵٫۳ متر، ده تای دیگر ۴٫۳۱ متر', en: 'the middle one 5.3 m, the ten others 4.31 m' }, sure: { fa: 'میانی ۵٫۳ تا ۵٫۵۵ متر به دست می‌آید', en: 'the middle one comes out at 5.3 to 5.55 m' }, grade: 'photo', cite: '[@dh-hall-up; @int2015-2; @n-south, row 36]' },
@@ -867,6 +867,7 @@ export const about = {
     'n-front': { kind: 'own', notes: 'NOTES.md#front', title: { fa: 'یادداشت‌های اندازه‌گیری: نما', en: 'Measuring notes: the front' } },
     'n-porch11': { kind: 'own', notes: 'NOTES.md#the-porch-and-the-porticos-pass-11', title: { fa: 'یادداشت‌های اندازه‌گیری: رواق جلو و رواق‌ها', en: 'Measuring notes: porch and porticos' } },
     'n-gal': { kind: 'own', notes: 'NOTES.md#upper-galleries-pass-23', title: { fa: 'یادداشت‌های اندازه‌گیری: غرفه‌های بالا', en: 'Measuring notes: upper galleries' } },
+    'r-31in': { kind: 'own', notes: 'reviews/2026-12-30-pass31-inside.md', title: { fa: 'داوری شبستان، تالارهای ستون‌دار و رواق‌ها، ۳۰ دسامبر ۲۰۲۶', en: 'Review of the great hall, the halls of piers and the porticos, 30 Dec 2026' } },
     'r-29m': { kind: 'own', notes: 'reviews/2026-12-30-pass29-mosque-inside.md', title: { fa: 'داوری درون مسجد، ۳۰ دسامبر ۲۰۲۶', en: 'Review of the mosque inside, 30 Dec 2026' } },
     'r-28': { kind: 'own', notes: 'reviews/2026-12-26-scores-after-pass28.md', title: { fa: 'سنجش مستقل همهٔ بخش‌ها کنار عکس‌ها، ۵ دی ۱۴۰۵', en: 'Independent comparison of all parts with photos, 26 December 2026' } },
     'n-sides': { kind: 'own', notes: 'NOTES.md#sides', title: { fa: 'یادداشت‌های اندازه‌گیری: نماهای شرقی و غربی', en: 'Measuring notes: the side faces' } },

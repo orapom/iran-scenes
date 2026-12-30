@@ -4,7 +4,7 @@
 // happen to face a lamp. Nothing is noise and nothing is lit.
 //   crisp(ctx, 'hall' | 'tomb' | 'pier', { map, per, uvm, tint, gain, piece, tilt, cell, paint, ... })      a Material
 //     faceted geometry (attribute `aF`: facetGeometry() of crisp-mirror.js) without `piece`; else `piece`: metres, the side of the small flat pieces a smooth surface is laid with (along the uv, metres times `per`)
-//     tilt: how far they lean; cell 'loz': slanting lozenges halved into two panes, else six-sided pieces; map: what the glass is cut into; paint: how much of a coloured drawing shows whatever the glass gives back;
+//     tilt: how far they lean; cell 'loz': slanting lozenges halved into two panes, 'row': slips laid in rows, else six-sided pieces; map: what the glass is cut into; paint: how much of a coloured drawing shows whatever the glass gives back;
 //     sub: a facet is itself laid with small panes this long (metres), grey: colour taken out of what they show; vary: how far a facet's own tone goes; read: how far the cut drawing is what one reads, not the single pane; bars: the drawing's palest strips are whole slips of clear glass; inlay: its coloured threads stay calm; mute: takes colour out of the drawing; green: the tomb's green light over the ledge (silver: how little of it)
 import { Color, DoubleSide, Mesh, MeshBasicMaterial, PlaneGeometry } from 'three';
 import { shared } from './context.js';
@@ -36,6 +36,7 @@ export function crisp(ctx, room = 'hall', o = {}) {
       .replace('#include <project_vertex>', `#include <project_vertex>\n vec4 cw = vec4(transformed, 1.0); vec3 cn = normal;\n #ifdef USE_INSTANCING\n cw = instanceMatrix * cw; cn = mat3(instanceMatrix) * cn;\n #endif\n vWp = (modelMatrix * cw).xyz; vWn = normalize(mat3(modelMatrix) * cn); vPu = uv; ${faceted ? `vF = aF; vE = aE;\n #ifdef USE_INSTANCING\n vF.xy = fract(aF.xy + instanceMatrix[3].xz * vec2(0.37, 0.53));\n #endif` : ''}`);
     const cell = o.cell === 'loz'
       ? `vec2 q = vec2(pu.x / s + pu.y / (s * 1.9), pu.x / s - pu.y / (s * 1.9)), e2 = fract(q); vec3 j = h3(vec3(floor(q) + 0.5, step(e2.x, e2.y) * 5.0 + l * 3.0)); float he = min(min(e2.x, 1.0 - e2.x), min(e2.y, 1.0 - e2.y));`
+      : o.cell === 'row' ? `vec2 g = vec2(pu.x / (s * 3.4), pu.y / s); float ry = floor(g.y); g.x += 0.37 * ry + 0.3 * sin(ry * 5.7); vec2 e2 = fract(g); vec3 j = h3(vec3(floor(g), l * 3.0 + 5.0)); j = mix(vec3(j.x, fract(ry * 0.618), j.z), j, 0.6); float he = min(min(e2.x, 1.0 - e2.x) * 3.4, min(e2.y, 1.0 - e2.y));`
       : `vec2 g = pu / vec2(s, s * 1.7320508), a = fract(g) - 0.5, b = fract(g + 0.5) - 0.5; bool A = dot(a * vec2(1.0, 1.732), a * vec2(1.0, 1.732)) < dot(b * vec2(1.0, 1.732), b * vec2(1.0, 1.732)); vec3 j = h3(vec3(A ? floor(g) : floor(g + 0.5) + 0.37, l * 3.0 + 9.0)); vec2 hq = A ? a : b; hq.y *= 1.7320508; hq = abs(hq); float he = 0.5 - max(hq.x, dot(hq, vec2(0.5, 0.8660254)));`;
     const smooth_ = `vec2 pu = vPu * ${uvm}; float px = max(length(dFdx(pu)), length(dFdy(pu))), lv = max(0.0, log2(px * 2.6 / ${f(o.piece)})), l0 = floor(lv), fr = lv - l0;
           // the wall as a whole: laid by hand, so it waves a little; what a hand's breadth of panes gives back together
