@@ -1,6 +1,6 @@
 // Starts a measuring run (src/numbers.js) on a phone that hangs on the cable, waits, and writes what it found to a file.
 //   node tools/phone-run.mjs <scene id> [--kind short|full|high|high-plain|cook|pace] [--base https://...] [--out file.json] [--serial <adb serial, when more than one hangs there>] [--local <port>: the phone reads the build served on this computer] [--minutes 30] [--query night=1]
-//   node tools/phone-run.mjs rust [--query plan=workers]   the comparison at /rust/: one hall by Rust and by JavaScript, four runs in turn (about five minutes); figures as that page shows them
+//   node tools/phone-run.mjs rust [--query plan=workers | plan=split: where the gain comes from, eight runs, --minutes 20]   the comparison at /rust/: one hall by Rust and by JavaScript, four runs in turn (about five minutes); figures as that page shows them
 //   node tools/phone-run.mjs rust/imam-reza                the same for a whole place, about twelve minutes (--minutes 30)
 //   node tools/phone-run.mjs <scene id> --port 9333        a Chrome on this computer with a remote port and a profile of its own, to test this tool
 // On the phone, once, by hand: USB debugging allowed, Chrome in front, the screen unlocked. Nothing is installed, no setting changed.

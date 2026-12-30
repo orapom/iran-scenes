@@ -21,13 +21,13 @@ import { walker } from './walk.js';
 const smooth = MathUtils.smoothstep, lerp = MathUtils.lerp;
 
 // opts: { workers: the sheets drawn beside the page, as the live scene does (true), mark(name): called as each stage is done }
-export async function twin(canvas, { workers = true, mark = () => {}, attributes = {}, keep = false } = {}) {
+export async function twin(canvas, { workers = true, mark = () => {}, attributes = {}, keep = false, paint = null } = {}) {   // paint: the file of the Rust painter, when it is to draw the sheets (painted.js)
   const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: 'high-performance', ...attributes });
   renderer.debug.checkShaderErrors = false; renderer.setPixelRatio(1);
   renderer.toneMapping = NeutralToneMapping; renderer.toneMappingExposure = 1; renderer.outputColorSpace = SRGBColorSpace;
   const scene = new Scene(), camera = new PerspectiveCamera(62, 1, 0.05, 400); scene.fog = new Fog(0x000000, 200, 400); depthOnly(renderer, isPhone() ? scene : null);   // (the shadow picture without colours, 16 bits deep on phones, as on the live page)
   const hemi = new HemisphereLight(0xffffff, 0x888888, 1.6); scene.add(hemi);
-  mark('renderer');
+  mark('renderer'); const P = paint ? await (await import('./painted.js')).painter(paint, renderer) : null;
 
   // the lights, and every shader asked for at once, made by the card side by side while the sheets are still being drawn (as the Rust side does; the live page asks for them later)
   let made = null, light, compiled;
@@ -52,13 +52,13 @@ export async function twin(canvas, { workers = true, mark = () => {}, attributes
   }
   // made as the live page makes it: in steps, the page free in between, the sheets drawn by workers meanwhile
   const steps = (function* () {
-    beginDrawing({ soon: workers }); const glass = windowTextures(); yield; const U = lightUniforms(true, glass); yield; mark('windows drawn');
+    beginDrawing({ soon: workers && !P }); const glass = P ? P.glass() : windowTextures(); yield; const U = lightUniforms(true, glass); P?.lit(U); yield; mark('windows drawn');
     const pctx = { U }, IN = new Group(); scene.add(IN);
     const hallG = hall.build(pctx); yield; const colG = columns.build(pctx); yield; const floorG = floor.build(pctx); yield; const rugG = rugs.build(pctx); yield;
     const winG = windows.build(pctx); yield; const beamM = beams.build(pctx); yield; const lampG = lamps.build(pctx); yield; const furnG = furnishings.build(pctx); yield;
     IN.add(furnG, hallG, colG, floorG, rugG, winG, beamM, lampG);
     colG.traverse((m) => { m.renderOrder = -2; }); floorG.traverse((m) => { m.renderOrder = -1; }); hallG.getObjectByName('vault').renderOrder = 1;
-    mark('shapes made'); made = { U, colG, winG, beamM, lampG }; lit(); yield; yield* allDrawn(); mark('sheets drawn');
+    mark('shapes made'); made = { U, colG, winG, beamM, lampG }; lit(); yield; if (P) yield P.all(); else yield* allDrawn(); mark('sheets drawn');
   })();
   for (;;) { const t = performance.now(); let r; do r = steps.next(); while (!r.done && !r.value?.then && performance.now() - t < 8); if (r.done) break; if (r.value?.then) await r.value; else await new Promise((f) => { const c = new MessageChannel(); c.port1.onmessage = () => { c.port1.close(); f(); }; c.port2.postMessage(0); }); }
   await compiled; mark('shaders ready'); const { U, colG } = made, fwd = new Vector3(), look = new Vector3(); let frames = 0;
@@ -66,7 +66,7 @@ export async function twin(canvas, { workers = true, mark = () => {}, attributes
   let kept = keep; function letGo() {
     kept = true; const seen = new Set(); scene.traverse((m) => { if (!m.isMesh) return; m.geometry.boundingSphere || m.geometry.computeBoundingSphere(); for (const a of [...Object.values(m.geometry.attributes), m.geometry.index]) if (a && a.count > 100) a.array = new a.array.constructor(0);
       for (const v of [...Object.values(m.material), ...Object.values(m.material.uniforms || {}).map((u) => u.value)]) if (v?.isCanvasTexture) seen.add(v); });
-    for (const u of Object.values(U)) if (u.value?.isCanvasTexture) seen.add(u.value); for (const t of seen) t.image.width = t.image.height = 1; const c = document.createElement('canvas'); c.width = c.height = 1; bounceMap(c);
+    for (const u of Object.values(U)) if (u.value?.isCanvasTexture) seen.add(u.value); for (const t of seen) if (t.isDataTexture) t.image.data = null; else t.image.width = t.image.height = 1; const c = document.createElement('canvas'); c.width = c.height = 1; bounceMap(c);
   }
   return {
     walk: walker(), renderer, scene, camera, get memory() { return performance.memory?.usedJSHeapSize || 0; },

@@ -12,7 +12,8 @@ export const ROWS = [
 ];
 // the middle one, so that a run disturbed by something else does not weigh (of two: half way)
 export const middle = (l) => { if (!l.length) return null; const a = l.slice().sort((x, y) => x - y), n = a.length; return n % 2 ? a[(n - 1) / 2] : (a[n / 2 - 1] + a[n / 2]) / 2; };
+const nameOf = (r) => r.by + (r.workers === false ? ' without workers' : '') + (r.paint ? ' with the Rust painter' : '') + (r.hands ? ' with one worker' : '');
 export function textOf({ when, device: d, runs }) {
-  const L = [`/rust/ ${when}${d ? `, ${d.cores} cores, ${d.memory ?? '?'} GB, ${d.screen.join('x')} at ${d.dpr}` : ''}`, d?.ua || '', `canvas ${runs[0]?.canvas.join('x')}; runs in turn: ${runs.map((r) => r.by + (r.workers === false ? ' without workers' : '')).join(', ')}${runs.some((r) => r.hidden) ? '; THE PAGE WAS HIDDEN MEANWHILE' : ''}`];
-  for (const r of ROWS) L.push(`${r.en}: ${runs.map((x) => { const v = r.of(x); return v == null ? '-' : r.say(v); }).join(' / ')} ${r.eu}`); for (const r of runs) L.push(`${r.by}${r.workers === false ? ' without workers' : ''}, stages (ms): ${r.marks.map((m) => m.join(' ')).join(', ')}`); return L.join('\n');
+  const L = [`/rust/ ${when}${d ? `, ${d.cores} cores, ${d.memory ?? '?'} GB, ${d.screen.join('x')} at ${d.dpr}` : ''}`, d?.ua || '', `canvas ${runs[0]?.canvas.join('x')}; runs in turn: ${runs.map((r) => nameOf(r)).join(', ')}${runs.some((r) => r.hidden) ? '; THE PAGE WAS HIDDEN MEANWHILE' : ''}`];
+  for (const r of ROWS) L.push(`${r.en}: ${runs.map((x) => { const v = r.of(x); return v == null ? '-' : r.say(v); }).join(' / ')} ${r.eu}`); for (const r of runs) L.push(`${nameOf(r)}, stages (ms): ${r.marks.map((m) => m.join(' ')).join(', ')}`); return L.join('\n');
 }
