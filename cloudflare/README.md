@@ -26,7 +26,7 @@ Without them the job does nothing and says nothing; its failure never stops GitH
 | Durable Objects (the day's counter) | 100,000 requests and 100,000 rows written a day | /durable-objects/platform/pricing/ (30 Dec 2026) |
 | D1 (not used) | 100,000 rows written a day, 5 GB | /d1/platform/pricing/ (30 Oct 2026) |
 
-Ours on 31 Dec 2026: 8,201 files, 306 MB, the largest 3.7 MB. Scripts kept from the last hours' builds come on top; over 20,000 files `ready.mjs` leaves those out. Each cooked scene like the shrine adds some 1,700 files:
+Ours on 31 Dec 2026: 8,201 files, 306 MB, the largest 3.7 MB. Scripts kept from the last hours' builds come on top (the first upload had 19,321 files with them); over 20,000 `ready.mjs` leaves out the oldest builds' first. Each cooked scene like the shrine adds some 1,700 files:
 at about five more of that size the levels must be put together (several to a file), or the plan changed. `ready.mjs` warns at four fifths.
 
 ## Why Workers with static assets, and not Pages
@@ -47,14 +47,15 @@ Files with a hash in their name are kept for a year; pages and all others are as
 lost graphics contexts; errors (count, and file, line and column of the first, never its words); graphics card, cores, memory class, screen to ten points, kind of line, phone or computer. KB are those the page itself fetched; what workers fetch is not seen.
 Left out of a phone's sight, a page often ends without a word: so it is sent when the page is hidden once the scene is there. What one does after coming back is not in it.
 **Not sent, not taken, not kept:** names, e-mail, IP address, country, browser name, cookies, typed text, the page's address, any mark that would tell that two visits are one person's. The receiver of course gets the request from an address, as every server does; the code never reads it, and logs are off (`observability`, `wrangler.jsonc`: a log line would hold it). Analytics Engine adds the time.
-**Nothing is sent** while `src/visits/address.js` is empty, with Do Not Track or Global Privacy Control, with the switch off, where the browser keeps no storage (the choice could not be kept), in an embedded scene, in a measured run (`?numbers=1`), with `?debug=1`, by a test browser.
+**Nothing is sent** on GitHub Pages while `AWAY` in `src/visits/address.js` is empty; anywhere with Do Not Track or Global Privacy Control, with the switch off, where the browser keeps no storage (the choice could not be kept), in an embedded scene, in a measured run (`?numbers=1`), with `?debug=1`, by a test browser.
 **The receiver** takes POSTs from `https://orapom.github.io` and its own address, at most 4 KB, only the exact form, only scenes we have, 5,000 visits a day for the whole world (`CAP`); beyond that it answers as always and writes nothing. An origin can be forged by a program: such a one could spoil a day's figures, not the site, which does not need the Worker.
 
 **Reading:** `gh workflow run visits.yml -R orapom/iran-scenes -f days=14`; the table is on the run's page. With the key in one's own environment: `node tools/visits.mjs --days 14 --cards`. For each version, scene and kind of device: visits, middle and worst tenth, beside the version before.
 Versions are compared as they followed each other: other days bring other visitors, so look at the number of visits and at the same kind of device before believing a difference.
 
-## Putting in the address (once, after the first upload)
-The job's log ends with the address, `https://iran-scenes.<...>.workers.dev`. Write `https://iran-scenes.<...>.workers.dev/visit` into `src/visits/address.js` and publish: from then on both addresses send, and the line with the switch shows.
+## The address
+At Cloudflare the pages send to their own address and `/visit`, by themselves. GitHub Pages' visitors are measured only once the full address stands in `src/visits/address.js` (`AWAY`). It is empty on purpose: the address holds the account's name, and this repository is public. The owner decides: another name for the account's
+subdomain (OWNER.md, step 2), or this one is fine. Then write `https://iran-scenes.<...>.workers.dev/visit` there and publish: the line with the switch shows on GitHub Pages too.
 
 ## Trying it here
 ```sh

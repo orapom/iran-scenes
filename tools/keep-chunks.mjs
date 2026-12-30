@@ -7,6 +7,7 @@ mkdirSync(K, { recursive: true }); const was = existsSync(list) ? JSON.parse(rea
 for (const f of own) { is[f] = t; if (!existsSync(join(K, f))) copyFileSync(join(C, f), join(K, f)); }
 // whole builds, the latest first: half a build helps nobody
 const old = new Map(); for (const [f, w] of Object.entries(was)) if (!own.has(f) && t - w < hours * 36e5 && existsSync(join(K, f))) old.set(w, [...(old.get(w) || []), f]);
-let sum = 0, n = 0; for (const [w, fs] of [...old].sort((a, b) => b[0] - a[0])) { const s = fs.reduce((a, f) => a + statSync(join(K, f)).size, 0); if (sum + s > most * 1e6) break; sum += s; for (const f of fs) { is[f] = w; n++; copyFileSync(join(K, f), join(C, f)); } }
+const builds = []; let sum = 0, n = 0; for (const [w, fs] of [...old].sort((a, b) => b[0] - a[0])) { const s = fs.reduce((a, f) => a + statSync(join(K, f)).size, 0); if (sum + s > most * 1e6) break; sum += s; builds.push(fs); for (const f of fs) { is[f] = w; n++; copyFileSync(join(K, f), join(C, f)); } }
 for (const f of readdirSync(K)) if (!is[f]) rmSync(join(K, f));
+writeFileSync(join(dist, 'assets/kept.json'), JSON.stringify(builds));   // (the newest first: cloudflare/ready.mjs leaves the oldest out when there are too many files)
 writeFileSync(list, JSON.stringify(is)); console.log(`kept for pages open now: ${n} scripts of ${old.size} earlier builds, ${(sum / 1e6).toFixed(0)} MB`);

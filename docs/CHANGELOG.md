@@ -4,6 +4,15 @@ Everything that is not one scene's own: libraries (`src/lib/`), engine, explore 
 Form: `places/_template/CHANGELOG.md`, with a line **Touches** (which scenes or pages). Rule: CLAUDE.md, "The change log says why, in detail". Check: `node tools/check-changelog.mjs shared --range origin/main..HEAD`.
 The log begins on 28 Dec 2026. The entries before that day's 13:00 were written afterwards from the workers' own notes and the commits; where a reason or a figure was not noted, it is not given. Older shared work: `git log -- src/lib src/pages src/explore.js src/engine.js tools`.
 
+## 2026-12-31 03:20: live on Cloudflare; its visitors are measured, GitHub Pages' not yet (`src/visits/address.js`, `cloudflare/ready.mjs`, `tools/keep-chunks.mjs`)
+- **Why:** the owner put the two secrets in while the job was being published, so it ran at once (run 52862522877). Two things came out: with the scripts kept from earlier builds the site has 19,321 files of the 20,000 one may have; and the address holds the account's name, which does not belong into this public repository without the owner's word.
+- **Changed:** at Cloudflare a page sends to the receiver at its own address, which nobody has to write down; the line with the switch shows there. For GitHub Pages the address stays empty until the owner decides. `keep-chunks.mjs` notes which scripts belong to which earlier build, and `ready.mjs` leaves out the oldest builds' first, not all of them at once.
+- **Tried and dropped:** nothing else tried.
+- **Touches:** the site at Cloudflare only; GitHub Pages gets one small file more (`assets/kept.json`).
+- **Checked:** the live site before this change: headers as written, a range answered with the whole file (so the pieces are needed), an address that is not there without the receiver, the receiver 405 / 403 / 400 as it should; 4 scenes and 11 pages opened without an error, shared memory allowed; the shrine as a phone: 112 levels fetched as pieces, none missing.
+  `ready.mjs` with a build of 20,600 files made here: the oldest left out, the newer kept.
+- **Left:** the address for GitHub Pages. Which figures come in is known after the first days.
+
 ## 2026-12-31 02:50: the site on Cloudflare too, and figures from ordinary visits (`cloudflare/`, `src/visits.js`, `.github/workflows/`)
 - **Why:** the owner, 31 Dec 01:4x: "if no difference, lets build it on claudeflare, but make sure its autodeployed on our updates on github like it is on github.io now", "and keep github.io". Cloudflare can send the two headers that shared memory needs, GitHub Pages cannot. And speed was known only from this computer and one phone: what visitors' devices really do, nobody measured.
 - **Changed:** `pages.yml`: a second job sends the very build of GitHub Pages to Cloudflare on every push; left out while the two secrets are missing, and its failure stops nothing. `cloudflare/`: Workers with static assets (why not Pages, every limit with its page and date: its README), `_headers` (isolation, a year for names with a hash, pages asked for anew), `OWNER.md`, the owner's steps in Persian.
