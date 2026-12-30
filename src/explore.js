@@ -136,7 +136,7 @@ export function explorer(ctx, cfg, id = null) {
     const t0 = performance.now(), ver = L.ver, was = L.G, read = { made: f, has: (o) => (o.name !== NOT_YET && f.solids.has(keyOf(o))) || more.has(o) }, more = new WeakSet(extra); job.what = 'made beforehand';
     if (was?.read?.made === f && was.mark === mark) { was.ver = was.now = ver; was.sig = sig; was.read = read; was.checked = t0; return 'same'; }
     if (!f.bytes && was?.mark) { f.open(); L.made = null; return yield* gridSteps(L, job); }
-    const { H, blk } = !f.bytes ? was : yield* unpack(f.bytes, f.nx, f.nz, () => late(job)), g = { ver, now: ver, patch: null, nx: f.nx, nz: f.nz, cell: F.cell, gx0: F.gx0, gz0: F.gz0, H, blk, sig, mark, raised: null, low: f.low ?? Infinity, readMs: 0, tris: 0, checked: t0, get H0() { return drawn(this); } };
+    const { H, blk } = !f.bytes ? was : yield* unpack(f.bytes, f.nx, f.nz, () => late(job), f.per), g = { ver, now: ver, patch: null, nx: f.nx, nz: f.nz, cell: F.cell, gx0: F.gx0, gz0: F.gz0, H, blk, sig, mark, raised: null, low: f.low ?? Infinity, readMs: 0, tris: 0, checked: t0, get H0() { return drawn(this); } };
     if (extra.length || posts.length) yield* solidSteps({ ...L, posts, first: L === LV[0] }, g, job, { sig, all: extra }, true);
     g.read = read; g.ms = Math.round(performance.now() - t0); L.G = g; if (!mark) f.bytes = null;   // (finished: what may be laid over it later is laid over the grid itself)
     if (cfg.debug) console.log('explore grid', L.id, 'made beforehand', g.nx, 'x', g.nz, 'laid over it', extra.length, g.ms, 'ms');
@@ -593,7 +593,7 @@ export function explorer(ctx, cfg, id = null) {
   // the grid of a floor as a whole and what it was read from, for tools/cook/floors.mjs
   function whole1(L) {
     quit1(L.job); quit1(L.near); L.job = L.near = L.G = L.made = null; L.madeVer = L.ver; const { sig, all } = solidsNow(L), it = gridSteps(L, L.job = { rush: true, until: 0 }); while (!it.next().done); L.job = null; if (L === cur) G = L.G; const g = L.G, ground = []; if (g.terrain) return null;
-    meshes(groundOf(L), (m) => { if (!hidden(m)) ground.push(keyOf(m)); }); return { id: L.id, era: ctx.era ?? null, nx: g.nx, nz: g.nz, cell: g.cell, gx0: g.gx0, gz0: g.gz0, H: g.H, blk: g.blk, ms: g.ms, low: g.low, box: [...L.box.min, ...L.box.max], sig, ground, solids: all.map(keyOf), names: all.map((o) => o.name || o.parent?.name || ''), posts: (L.posts || []).map(postKey) };
+    meshes(groundOf(L), (m) => { if (!hidden(m)) ground.push(keyOf(m)); }); return { id: L.id, main: L === first() || L.id === cfg.startLevel, era: ctx.era ?? null, nx: g.nx, nz: g.nz, cell: g.cell, gx0: g.gx0, gz0: g.gz0, H: g.H, blk: g.blk, ms: g.ms, low: g.low, box: [...L.box.min, ...L.box.max], sig, ground, solids: all.map(keyOf), names: all.map((o) => o.name || o.parent?.name || ''), posts: (L.posts || []).map(postKey) };
   }
   const api = {
     whole: whole1, made, turn: TURN,
