@@ -11,8 +11,8 @@ export const meta = {
   budget: { tris: 60000 },
 };
 const lin = (h) => { const c = new Color(h); return [c.r, c.g, c.b]; };
-const WALLS = ['#c9bca3', '#c2b297', '#cfc8bc', '#b5b3ae', '#d8d5ce', '#b19f88', '#c7c0b0', '#c0bdb7'].map(lin), FINISH = [0, 0, 1, 1, 2, 0, 0, 1];   // 0 brick, 1 render, 2 stone slabs
-const ROOFS = ['#97948e', '#a8a49b', '#b3a994', '#7f7c77', '#a5957d', '#bab6ac', '#8b877f', '#8c7c66'].map(lin), RUST = lin('#8e4634'), WHITE = lin('#d9d9d5'), TANK = lin('#b7bcbd'), YARD = ['#b9b0a2', '#aca8a0', '#beb29e'].map(lin);
+const WALLS = ['#bdb4a2', '#b5a78f', '#c6c3bb', '#a5a5a2', '#d8d7d2', '#a08f7a', '#bbb7ac', '#b3b3b0'].map(lin), FINISH = [0, 0, 1, 1, 2, 0, 0, 1];   // 0 brick, 1 render, 2 stone slabs
+const ROOFS = ['#8a8b8a', '#a9a9a5', '#bdb9ae', '#686764', '#9c8f7c', '#cfcec9', '#7a7976', '#80725f'].map(lin), RUST = lin('#8e4634'), WHITE = lin('#d9d9d5'), TANK = lin('#b7bcbd'), YARD = ['#b9b0a2', '#aca8a0', '#beb29e'].map(lin);
 // kinds of surface, read by the shader: 0 roof, 1 outer wall, 2 court wall, 3 plain, 4 yard floor, 5 louvred metal
 export class Houses {
   constructor(r) { this.r = r; this.P = []; this.N = []; this.C = []; this.A = []; this.trees = []; this.lots = []; }

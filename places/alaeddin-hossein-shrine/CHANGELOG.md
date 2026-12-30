@@ -5,6 +5,21 @@ One entry per round of work, newest first. Add the entry in the same commit as t
 
 
 
+
+## 2026-12-30 04:55: pass 30, the city without its bare ring, pale hall roofs, the halls of piers' middle ceiling and silver
+- **Why:** point 10 of the review after pass 29 ("city is repeated boxes, fades out before the mountains") and two judges tonight ("a large empty dark patch at the left"). Looked at from 1,500 m straight above: four wide bare corners between the first and the second ring of far houses, and four more at the third: the inner ring left off in a circle, the next began at a square. Point 5 (pier halls "too dark") and a judge's word on the ceiling, "a few separate medallions on grey instead of dense coloured scrollwork".
+- **Changed:**
+  - `city-far.js`: each ring begins and ends at a circle, so the corners are filled (some 800 houses more); roofs dark, middle and near white by turns, less yellow; crowns broader and darker.
+  - `houses.js`: walls and roofs of the near quarter greyer and wider spread; `mountains.js`: rock a quarter darker, haze thinner (24 km for 15), the town at their foot no longer a white band.
+  - `hall.js`, `context.js`: the halls' roof pale (new `roofPale`), the roof round the dome a little lighter.
+  - `pier-ceiling.js`: the middle field drawn anew after dh-hall-two enlarged: its three medallions, corner bunches, border, fringe (NOTES P30-14); glass behind it brighter and less lilac; `inside.js`: the piers' glass a fifth brighter.
+  - NOTES P30-12 to P30-14.
+- **Tried and dropped:** a first drawing of the medallions with broad lozenges on dark ground: both judges held the old one nearer to the photo ("hard diamonds", "clip-art"), so smaller lozenges, fuller rims.
+- **Sources:** none new; v-vwb408k-105.2, -108.8, dh-hall-two, os1972 stood in the lists already, not searched for more
+- **Checked:** from 1,500 m above, from 75 m by day and night, the opening view, the ceiling from below; console clean. From 75 m 1.94 → 1.96 M triangles, 869 → 868 draws, 19.0 ms both
+- **Reviewed by:** two bare judges, sides shuffled, twice: from the air 5/5 → 5.5/6 and 5/5 → 5.5/6 at first, 5.5/5.5 → 6/6.5 and 5.5/5 → 6/6.5 with the halls' roof whole; ceiling at first worse (5.5/6 → 5/5), then 5.5/5 → 6/6 and 5.5/4.5 → 6/5.5 (`reviews/2026-12-30-pass30-air-ceiling.md`). The bare corners, mountains and the outer medallions' rose ground were mended after it and not judged.
+- **Left:** houses are still single clean boxes; no small courts and lanes in the far rings; the piers' onyx one blurred pattern; lamps light too little round them.
+
 ## 2026-12-30 04:55: pass 30, the great hall's light: dark by day, white by night
 - **Why:** the review after pass 29 (point 3, "wall mirrors are white noise") and the judge of the same night ("evenly lit, no daylight falling in, no deep shadow in the vaults"); measured on int2015-2 our vaults were half as bright again as the photo's (NOTES P30-10). By night a bare judge gave the live hall 4 and 3.5: green vaults over grey walls, where three of four photos are cool white.
 - **Changed:**

@@ -24,8 +24,8 @@ export function build() {
       float mh(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); } float mn(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(mh(i), mh(i + vec2(1, 0)), f.x), mix(mh(i + vec2(0, 1)), mh(i + vec2(1, 1)), f.x), f.y); }`)
       .replace('#include <color_fragment>', `#include <color_fragment>
       { float st = 1.0 - normalize(vN0).y, hill = smoothstep(0.004, 0.05, st + 0.00006 * max(0.0, vF.y - 120.0)); vec2 p = vP0.xz / 90.0; float n1 = mn(p), n2 = mn(p * 4.3), n3 = mn(vec2(atan(vP0.x, vP0.z) * 170.0, vF.y / 55.0));
-        vec3 town = mix(vec3(0.5, 0.47, 0.43), vec3(0.24, 0.27, 0.2), smoothstep(0.52, 0.78, n2)) * (0.8 + 0.4 * n1), rock = mix(vec3(0.42, 0.355, 0.285), vec3(0.54, 0.475, 0.4), n1) * (0.72 + 0.34 * n3 + 0.2 * n2); diffuseColor.rgb = mix(town, rock, hill); }`)
-      .replace('#include <opaque_fragment>', 'outgoingLight = mix(outgoingLight, uHaze, 1.0 - exp(-vF.x / 15.0) * (1.0 - 0.25 * exp(-max(0.0, vF.y) / 160.0)));\n#include <opaque_fragment>'); };
+        vec3 town = mix(vec3(0.42, 0.4, 0.37), vec3(0.19, 0.22, 0.17), smoothstep(0.52, 0.78, n2)) * (0.8 + 0.4 * n1), rock = mix(vec3(0.42, 0.355, 0.285), vec3(0.54, 0.475, 0.4), n1) * (0.4 + 0.34 * n3 + 0.22 * n2); diffuseColor.rgb = mix(town, rock, hill); }`)
+      .replace('#include <opaque_fragment>', 'outgoingLight = mix(outgoingLight, uHaze, 1.0 - exp(-vF.x / 24.0) * (1.0 - 0.25 * exp(-max(0.0, vF.y) / 160.0)));\n#include <opaque_fragment>'); };
   m.customProgramCacheKey = () => 'alaeddin-mountains'; const G = new Group(); G.name = 'mountains'; for (const L of I) { const q = new BufferGeometry(); for (const k in g.attributes) q.setAttribute(k, g.attributes[k]); q.setIndex(L); const b = q.boundingBox = new Box3(), v = new Vector3(); for (const i of L) b.expandByPoint(v.set(P[i * 3], P[i * 3 + 1], P[i * 3 + 2])); q.boundingSphere = b.getBoundingSphere(new Sphere()); q.userData.boxes = [b.clone()];
     const o = new Mesh(q, m); o.userData.noCollide = true; o.onBeforeRender = (r, scene) => { if (scene.fog) haze.value.copy(scene.fog.color); }; G.add(o); } return G;
 }
