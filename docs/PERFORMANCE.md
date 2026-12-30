@@ -4,8 +4,8 @@ The owner, 26 Dec 2026: build it that way from the first line, check speed now a
 This is the list; how and why stands in [methods/speed.md](methods/speed.md). The way is yours to choose: if you find a better one that keeps the numbers and the picture, change the entry here.
 
 Marks: **[phone]** gain seen on a real phone, **[measured]** in our tests (computer, or a phone emulated), **[expected]** sound reasons, not proved here yet.
-Second version, 26 Dec 2026, after the shared speed work. Emulated figures come from a busy computer, one to three runs each: they show the direction, not the last tenth. **"Nothing to do"** means shared code does it already.
-Tick what can be measured: `node tools/phone-weight.mjs <base url> <id> --points`. The rest you tick by reading your own code.
+The final list, 30 Dec 2026 (second version 26 Dec, after the shared speed work; then two nights of runs on the owner's phone, 27 Dec, and the first minute, 30 Dec). Emulated figures come from a busy computer, one to three runs each: they show the direction, not the last tenth. **"Nothing to do"** means shared code does it already.
+Three tools say how a scene stands, and each has its table of all scenes in chapter E: `node tools/phone-weight.mjs <base url> <id> --points` (this list's limits), `node tools/guard/first.mjs <id>` (the first minute), and at every publish `node tools/guard.mjs <id>` (heavier or slower than live is refused). The rest you tick by reading your own code.
 
 ## The one thought behind it
 A place may grow with every pass; **the time to its first picture must not.** The opening view has a budget of its own, and what is added elsewhere costs it nothing.
@@ -21,6 +21,9 @@ A place may grow with every pass; **the time to its first picture must not.** Th
 - [ ] `*build(ctx)` is a **generator** with `yield` between and inside parts, no step over 0.5 s on a phone (aim: 8 ms at the desk). A plain `build` stops the page as long as it takes (12.6 s in one scene). It does not make the first picture come sooner, only the page stays alive. **[measured]** (Soltaniyeh's longest step 2.8 to 0.5 s, Kazerun's 13.2 to 1.8 s; shapes the same by checksum)
 - [ ] Order: opening view, then the first picture, then the nearest units; far ones when one comes near (`nearPart` in `src/parts.js`). **[measured]** (a jump 13.9 to 3.6 s)
 - [ ] What a scene starts by its own clock (a timer, a promise, a second WebGL context) says **`await ctx.shown`** first: before the first picture it stands in its way. **[measured]** (Bishapur 23.1 to 18.8 s, a phone emulated)
+- [ ] **The first minute is smooth, even if the loading page stands longer** (owner, 27 and 30 Dec 2026): floor, shaders and parts of the first steps are made behind the bar, by a row in `FIRST` (`src/view.js`) or `behind` beside `build`. Ask `node tools/guard/behind.mjs <build> <id>` whether it pays. **[measured]** (17 of 20 scenes gained: first step up to 6 s before, 0.1 s now, stops of 1 to 3 s gone in seven of them, for 1 to 5 s more loading, 2 to 10 where shaders are slow; smooth scenes of 44: 19 before (counted a little too harshly), 35 now; not on a real phone yet). Anything that is built at the first step away from the set view goes there too: `globalThis.__ld?.behind` is there meanwhile (Masuleh's outer forest: stop 583 to 50 ms)
+  It does not help a scene that goes on making parts by where one walks (Persepolis): there only smaller steps do.
+- [ ] Files only one state needs: `files: (era) => promise` beside `build`. **[expected]** (new, no scene uses it yet)
 - [ ] Late work in **short slices while somebody moves** (8 ms, then twice as long a rest). After a jump on the map only what stands there in a hurry, the rest slowly: slices of 90 ms gave 7 pictures a second. **[phone]**
 - [ ] **A scene never veils the picture while one explores** (owner, 27 Dec 2026). A jump, a landing or a part still on its way: one flies, looks and steers meanwhile and comes down when it is ready: nothing to do (`src/explore-way.js`); only the small `sign()` of `src/explore-wait.js` may say so. Check: `node tools/check-jump-flow.mjs <id> <url>` (first movement under 0.3 s, dead 0). A phone emulated, busy computer, three jumps each, before and now: Alaeddin first movement after 1 to 15 s, now 0.03 to 0.14; dead 2 to 14 s, now 0 to 0.3; in the finished place after 11 / 15 / 10 s, now 2 to 3 / 5 to 8 / 9 to 11. Persepolis dead 3 to 31 s, now 0 to 0.7; there, at the same load by turns, after 17 / 4.0 / 3.0 s, now 21 / 5.8 / 3.1 (up to 4 s later: the flight itself, and one comes down only when the picture is whole). Kazerun, Masuleh, Nasir al-Mulk: dead 0 to 3 s, now 0 to 0.3.
 - [ ] Shaders nobody waits for come one in 1.2 s while somebody walks: nothing to do (`src/shader-wait.js`). It spreads them, it saves none: walking 34-42 to 48-52 pictures a second in one scene, no gain in another, jumps up to a fifth slower. Fewer shaders is what helps. **[measured]**
@@ -31,7 +34,9 @@ A place may grow with every pass; **the time to its first picture must not.** Th
 ### Materials and shaders
 - [ ] Every shader costs a phone 56 to 93 ms. What differs between two like surfaces is a **number (uniform) or a picture, never shader text**. **[measured]** (390 to 250 in one scene; before the first picture 179 to 61 in Nazar, mirrors included, first picture 24-26 to 18-21 s)
   Not to the end: in Persepolis, going from 224 to 186 by letting materials with different numbers share one made each picture 40 to 60 % dearer, as the numbers are sent anew at each change of material. Measure a picture too, not only the count.
-- [ ] The number of lamps stays **the same all day**: a lamp not needed gets intensity 0. Never toggle `visible` or `castShadow`. **[measured]**
+- [ ] The number of lamps stays **the same all day**: a lamp not needed gets intensity 0, a sun that is to throw no shadow `shadow.intensity = 0`. Never toggle `visible` or `castShadow`: every lit shader is made anew. **[measured]** (Akbarieh's first dusk: 1.3 s of standstill to 0.05 on a phone emulated, 1.4 to 0.1-0.4 on a computer; in the other 43 scenes the first change to night stops for 0.4 s at most)
+- [ ] Lamps that give no light are left out of the shaders: nothing to do (`src/dark-lamps.js`). **[phone]** (Imam Ali's first picture 19.7 to 16.9 s)
+- [ ] What a scene adds late has the hour's colour from its first picture: nothing to do, unless you ask for shaders yourself before it hangs in the scene: then `ctx.grade?.(part)` first. **[measured]** (`tools/check-twice.mjs`)
 - [ ] Two-sided and transparent only where it must be; matt far things with the plain Lambert light. **[measured]** (Lambert)
 - [ ] **One key for one text**: `customProgramCacheKey` says what changes the shader's text, not the surface's name; two names for one text are two shaders. **[measured]** (at the opening Masjid al-Haram 92 to 80, Imam Reza 77 to 72, every surface's text as before). Check: `node tools/twin-shaders.mjs <id> <port>`.
 - [ ] A mirror (three's `Reflector`) draws the scene again: one where the place has one, kept while the eye rests. It asks for no shaders of its own any more (`src/mirror-programs.js`, nothing to do; a mirror made by hand gets twice the shaders). **[measured]** (a small garden: 165 to 85 shaders, first picture 25.4 to 16.3 s, emulated). Check: `node tools/check-mirrors.mjs <base url> <id>`.
@@ -45,6 +50,8 @@ A place may grow with every pass; **the time to its first picture must not.** Th
 - [ ] Shadow pictures hold depth only (`target.userData = { depthOnly: true }`). **[measured]** (1,177 to 675 MB)
 - [ ] The sun's shadow map is 16 bits deep on phones: nothing to do (`src/fit.js`), if the light's bias is at least 6 / 65535 of its range. **[measured]** (34 MB less for a map of 4096; only hairlines at shadow edges differ, compared by day and, 26 Dec 2026, by night in six scenes)
 
+- [ ] Slow drawn sheets go through `sheet()` and come **ready made** to phones (`src/cooked/README.md`, the rule below). **[phone]** (Alaeddin after a jump 5 to 27 pictures a second, longest stop 11.2 to 2.5 s, textures 490 to 293 MB)
+
 ### Shapes
 - [ ] Keep the **index**: no `toNonIndexed()` before merging without need. **[measured]** (shapes about halved, with 16-bit normals)
 - [ ] What repeats is instanced; what is merged is merged **per unit**, never across the whole site, or nothing can be left out. **[measured]**
@@ -54,10 +61,12 @@ A place may grow with every pass; **the time to its first picture must not.** Th
 - [ ] What cannot be seen from a room or court is not drawn. **[measured]** (1,008,000 to 572,000 triangles)
 - [ ] **What is outside the picture or behind a wall is left out by shared code**: one entry in `CULL` of `src/view.js` (`src/lib/cull.js`, its README). **[measured]** (12 scenes, phone view, processor slowed four times, standing on the ground: 0.4 to 2.1 ms a picture less, Masuleh 1.08 to 0.52 M triangles and 9.8 to 7.7 ms, Nasir al-Mulk 11.5 to 9.4, Kazerun 285 to 184 draws and 22.1 to 20.2 ms; turning and walking from no gain to 1.8 ms less;
   table in [methods/speed.md](methods/speed.md), "Culling for every scene"; not on a real phone yet.) Try each new scene: `node tools/check-cull.mjs <id> <url> --phone` says the gain and every hole. Nothing or too little gained, not switched on: Persepolis and Bishapur (tiles and levels of their own; both slower with it), Nazar, Shazdeh, Saadabad, Susa, Kandovan, Alamut and nine others.
+- [ ] Empty sets and still things cost nothing any more: nothing to do (`src/empty.js`, `src/still.js`). **[phone]** (Kazerun 28 to 22 ms a picture; 2.0 to 2.4 ms in three scenes)
 - [ ] What never moves is told so (`calm.js` in Persepolis, `idle.js` in the shrine). **[measured]**
 - [ ] **Nothing is blurred over the picture on phones** (`backdrop-filter`): the card blurs what lies behind each pane anew in every picture. Done for all pages (`.noblur` in `site/style.css`); a new pane needs only a ground solid enough to read on. **[phone]** (Bishapur's gate 30.5 to 41.8 pictures a second; Kazerun 4 % more)
 
 ### Floors and numbers
+- [ ] Walking floors come **ready made** to phones (`node tools/cook/floors.mjs`, `src/cooked/README.md`); a change of the ground asks for it again. **[measured]** (the way in 4.2 and 6.5 s to 1.0 and 1.1 s in one shrine)
 - [ ] Walking floors come in **squares round the visitor**, made by a worker, not read back from the graphics card. **[phone]** (reads 10.2 to 0.5 s, jumps 11 to 26 pictures a second)
 - [ ] Give a shape's numbers to all who need them **before** they are let go. Never `getBufferSubData` or `readPixels` during a walk. **[phone]**
 
@@ -127,6 +136,8 @@ Shared, in `src/numbers/budget.js` (warnings, not refusals), for an emulated pho
 | Change of state: where one stands moves | 0.5 m at most |
 
 On the computer: about 6 ms a frame at 2560 x 1600 on an M3 Pro. No scene held all of these on a real phone when the list was written. They are set from what the lighter scenes keep in the emulation.
+
+The tour of all places on a real phone is the last word; `[phone]` lines above come from it.
 
 ## C. Quality comes first
 - Nothing goes live whose picture is worse: near and far, day and night, both states, desktop and phone.
@@ -201,48 +212,48 @@ Wanted: 30 pictures a second, no stop over 250 ms, late work under 2 s. "Shaders
 <!-- first minute: tools/guard/first.mjs --table -->
 | Scene | Loading s | First step s | Pictures a second | Longest stop ms | Late work s | First night: stop ms | Mostly by |
 |---|---|---|---|---|---|---|---|
-| shahr-e-sukhteh | 4.0 | 0.1 | 60 | 33 | 0.0 | 17 | smooth |
-| radkan-tower | 5.6 | 0.2 | 60 | 33 | 0.0 | 33 | smooth |
-| chogha-zanbil | 6.5 | 0.1 | 60 | 50 | 0.0 | 17 | smooth |
-| taq-e-bostan | 5.8 | 0.3 | 59 | 50 | 0.0 | 33 | smooth |
-| kandovan | 6.3 | 0.4 | 60 | 33 | 0.0 | 33 | smooth |
-| takht-e-soleyman | 5.0 | 0.4 | 59 | 50 | 0.0 | 33 | smooth |
-| narges-plain | 3.3 | 0.0 | 60 | 50 | 0.0 | 33 | smooth |
-| dasht-e-barm | 4.2 | 0.0 | 60 | 33 | 0.0 | 67 | smooth |
-| carrier-wreck | 3.9 | 0.0 | 60 | 33 | 0.0 | 33 | smooth |
-| soltaniyeh | 8.8 | 0.7 | 59 | 50 | 0.0 | 17 | smooth |
-| shazdeh-garden | 5.6 | 0.4 | 59 | 50 | 0.0 | 33 | smooth |
-| saadabad-palace | 6.4 | 0.3 | 59 | 67 | 0.1 | 17 | smooth |
-| raffaello-wreck | 3.1 | 0.0 | 60 | 67 | 0.1 | 67 | smooth |
-| apadana-of-susa | 10.9 | 0.5 | 59 | 67 | 0.1 | 33 | smooth |
-| si-o-se-pol | 3.3 | 0.3 | 59 | 83 | 0.1 | 17 | smooth |
-| alamut-castle | 5.4 | 0.6 | 59 | 233 | 0.3 | 33 | smooth |
-| dowlatabad-garden | 5.9 | 0.4 | 56 | 167 | 0.4 | 33 | smooth |
-| arg-karim-khan | 31.4 | 0.7 | 57 | 100 | 0.6 | 33 | smooth |
-| bagh-e-nazar | 5.7 | 0.4 | 52 | 150 | 0.6 | 33 | smooth |
-| naqsh-e-rostam | 7.1 | 0.6 | 59 | 267 | 0.3 | 33 | shaders |
-| tang-e-tikab | 6.8 | 0.1 | 59 | 267 | 0.4 | 33 | shaders |
-| pishkuh | 7.6 | 0.4 | 54 | 483 | 0.7 | 50 | ? |
-| masuleh | 7.4 | 0.3 | 57 | 550 | 0.7 | 33 | building |
-| imam-reza-shrine | 15.3 | 6.1 | 51 | 500 | 1.0 | 33 | ? |
-| akbarieh-garden | 5.1 | 1.3 | 55 | 517 | 1.1 | 2683 | shaders |
-| lut-kaluts | 2.9 | 0.1 | 58 | 1233 | 1.2 | 50 | ? |
-| bishapur | 9.3 | 1.3 | 57 | 667 | 1.2 | 33 | building |
-| imam-ali-shrine | 12.9 | 1.7 | 46 | 467 | 1.6 | 50 | shaders, floor |
-| tomb-of-ferdowsi | 5.9 | 1.5 | 56 | 1200 | 1.6 | 33 | floor, shaders |
-| baqi | 5.5 | 1.7 | 55 | 317 | 1.7 | 33 | floor, building |
-| damavand | 3.3 | 0.2 | 57 | 1750 | 1.9 | 17 | fit, shaders |
-| shapur-cave | 9.5 | 0.1 | 55 | 283 | 2.0 | 50 | building, sending |
-| bayn-al-haramayn | 8.8 | 1.7 | 50 | 367 | 2.1 | 133 | building, shaders |
-| hormuz-island | 3.7 | 0.1 | 55 | 1417 | 2.3 | 33 | shaders, building |
-| golestan-palace | 2.9 | 3.8 | 54 | 2850 | 2.9 | 33 | floor |
-| falak-ol-aflak | 5.3 | 3.6 | 54 | 1550 | 3.2 | 33 | floor, shaders |
-| sabalan | 12.6 | 5.0 | 53 | 2067 | 3.8 | 50 | floor, shaders |
-| prophets-mosque | 4.0 | 3.5 | 50 | 1000 | 4.6 | 317 | floor, shaders |
-| alaeddin-hossein-shrine | 45.8 | 1.3 | 41 | 433 | 5.2 | 83 | building, floor |
-| nasir-al-mulk | 7.8 | 1.8 | 41 | 2600 | 5.6 | 83 | shaders |
-| persepolis-site | 8.0 | 0.3 | 45 | 350 | 5.8 | 233 | building, fit |
-| saffron-fields | 3.0 | 0.1 | 40 | 1000 | 9.2 | 150 | building, shaders |
-| kazerun-bazaar | 10.3 | 1.2 | 27 | 800 | 3.9 | 100 | shaders, floor |
-| masjid-al-haram | 12.9 | 0.7 | 29 | 2683 | 8.6 | 67 | shaders, building |
+| shahr-e-sukhteh | 4.1 | 0.1 | 60 | 33 | 0.0 | 17 | smooth |
+| tang-e-tikab | 6.9 | 0.1 | 60 | 50 | 0.0 | 33 | smooth |
+| radkan-tower | 3.3 | 0.2 | 60 | 33 | 0.0 | 33 | smooth |
+| golestan-palace | 5.9 | 0.1 | 60 | 50 | 0.0 | 17 | smooth |
+| damavand | 4.3 | 0.0 | 60 | 17 | 0.0 | 33 | smooth |
+| tomb-of-ferdowsi | 7.5 | 0.1 | 60 | 50 | 0.0 | 17 | smooth |
+| akbarieh-garden | 5.1 | 0.1 | 60 | 50 | 0.0 | 83 | smooth |
+| si-o-se-pol | 2.3 | 0.2 | 60 | 33 | 0.0 | 17 | smooth |
+| dowlatabad-garden | 2.8 | 0.3 | 59 | 50 | 0.0 | 33 | smooth |
+| lut-kaluts | 5.3 | 0.0 | 60 | 33 | 0.0 | 17 | smooth |
+| chogha-zanbil | 5.8 | 0.1 | 60 | 33 | 0.0 | 17 | smooth |
+| falak-ol-aflak | 6.2 | 0.1 | 60 | 17 | 0.0 | 17 | smooth |
+| takht-e-soleyman | 4.3 | 0.3 | 59 | 33 | 0.0 | 17 | smooth |
+| narges-plain | 2.3 | 0.0 | 60 | 33 | 0.0 | 83 | smooth |
+| dasht-e-barm | 4.9 | 0.0 | 60 | 50 | 0.0 | 33 | smooth |
+| raffaello-wreck | 3.5 | 0.0 | 60 | 33 | 0.0 | 17 | smooth |
+| carrier-wreck | 4.1 | 0.0 | 59 | 33 | 0.0 | 17 | smooth |
+| kandovan | 5.4 | 0.4 | 59 | 67 | 0.1 | 33 | smooth |
+| saadabad-palace | 4.1 | 0.2 | 59 | 50 | 0.1 | 17 | smooth |
+| shazdeh-garden | 6.9 | 0.4 | 59 | 83 | 0.1 | 67 | smooth |
+| nasir-al-mulk | 7.0 | 0.1 | 53 | 100 | 0.1 | 67 | smooth |
+| sabalan | 17.4 | 0.1 | 60 | 117 | 0.1 | 33 | smooth |
+| soltaniyeh | 8.1 | 0.5 | 59 | 67 | 0.1 | 17 | smooth |
+| naqsh-e-rostam | 6.4 | 0.3 | 59 | 83 | 0.1 | 33 | smooth |
+| hormuz-island | 3.9 | 0.0 | 59 | 100 | 0.2 | 17 | smooth |
+| taq-e-bostan | 4.1 | 0.3 | 59 | 217 | 0.2 | 33 | smooth |
+| bayn-al-haramayn | 8.7 | 0.1 | 57 | 100 | 0.2 | 50 | smooth |
+| imam-reza-shrine | 19.3 | 0.1 | 54 | 67 | 0.3 | 17 | smooth |
+| bagh-e-nazar | 6.2 | 0.5 | 56 | 83 | 0.4 | 33 | smooth |
+| baqi | 7.7 | 0.1 | 59 | 217 | 0.4 | 117 | smooth |
+| apadana-of-susa | 11.4 | 0.7 | 58 | 100 | 0.5 | 83 | smooth |
+| imam-ali-shrine | 17.2 | 0.1 | 45 | 150 | 0.9 | 67 | smooth |
+| kazerun-bazaar | 11.0 | 0.1 | 34 | 100 | 1.7 | 67 | smooth |
+| shapur-cave | 12.7 | 0.7 | 55 | 200 | 1.8 | 33 | smooth |
+| alamut-castle | 5.4 | 0.6 | 59 | 267 | 0.3 | 33 | floor |
+| masuleh | 8.0 | 0.2 | 58 | 567 | 0.6 | 33 | building |
+| bishapur | 9.0 | 1.1 | 58 | 600 | 0.8 | 33 | building |
+| arg-karim-khan | 19.4 | 1.0 | 57 | 683 | 0.8 | 33 | shaders |
+| pishkuh | 8.3 | 0.4 | 55 | 317 | 0.9 | 50 | ? |
+| prophets-mosque | 12.1 | 0.1 | 55 | 383 | 2.0 | 367 | floor |
+| alaeddin-hossein-shrine | 39.5 | 0.3 | 48 | 217 | 2.0 | 167 | building, floor |
+| saffron-fields | 3.4 | 0.0 | 48 | 300 | 4.9 | 133 | building, fit |
+| persepolis-site | 7.0 | 0.3 | 47 | 300 | 5.0 | 217 | building, fit |
+| masjid-al-haram | 10.2 | 0.1 | 30 | 2083 | 5.2 | 183 | building, shaders |
 <!-- end of first minute -->

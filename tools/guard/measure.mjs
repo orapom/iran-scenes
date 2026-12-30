@@ -16,7 +16,7 @@ export async function measure(tree, id, { spots = null, era = '', keep = null, m
     const meter = (await build({ stdin: { contents: "import { meter } from './meter.js'; window.__m = meter();", resolveDir: join(HERE, '../../src/numbers') }, bundle: true, write: false, format: 'iife' })).outputFiles[0].text;
     b = await chromium.launch(FLAGS); stop = setTimeout(() => b.close().catch(() => {}), most); const p = await b.newPage(PHONE), errors = []; p.on('pageerror', (e) => errors.push(String(e).slice(0, 200))); p.on('console', (m) => { if (m.type() === 'error' && !/404/.test(m.text())) errors.push(m.text().slice(0, 200)); });
     await noAsking(p); await p.addInitScript(meter); await p.addInitScript(readFileSync(join(HERE, 'page.js'), 'utf8')); await (await p.context().newCDPSession(p)).send('Emulation.setCPUThrottlingRate', { rate: 2 });
-    const load = loadavg()[0], t1 = Date.now(); await p.goto(`${base}/${id}/?debug=1&shaders=0&cook=0&date=2026-12-22&time=12:00${era && `&era=${era}`}`);
+    const load = loadavg()[0], t1 = Date.now(); await p.goto(`${base}/${id}/?debug=1&shaders=0&cook=0&behind=0&date=2026-12-22&time=12:00${era && `&era=${era}`}`);
     await p.waitForFunction(() => window.__view && window.__ld?.stage === 'done', null, { timeout: most - 5000, polling: 100 });
     const o = await p.evaluate(async (asked) => {
       const v = window.__view, G = window.__guard, M = window.__m, N = M.N, first = performance.now(), wait = (ms) => new Promise((f) => setTimeout(f, ms)); G.hook(v); G.first(v);
