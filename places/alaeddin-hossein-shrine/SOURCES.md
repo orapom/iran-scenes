@@ -705,7 +705,7 @@ Each picture was opened and looked at by the searcher who wrote its row; the let
 | Source | URL | What it gave | Kept |
 |---|---|---|---|
 | SRTM 1 arc-second elevation, NASA, public domain (tile N29E052) | https://s3.amazonaws.com/elevation-tiles-prod/skadi/N29/N29E052.hgt.gz | the mountains and the valley floor round Shiraz, 1.7 to 30 km | link 2026-12-24 |
-| OpenStreetMap contributors, ODbL 1.0 | https://www.openstreetmap.org/way/974580100 (and 974580102, 1323468691, 1323468693, the quarter within 220 m) | outlines of the shrine, mosque, houses, streets | link 2026-12-24 |
+| OpenStreetMap contributors, ODbL 1.0 | https://www.openstreetmap.org/way/974580100 (and 974580102, 1323468691, 1323468693, the quarter within 220 m) | outlines of the shrine, mosque, houses, streets; on 30 Dec 2026 read again for ways 67600176 (Hosseini street going south), 231552219 (Alamdar lane), 1189968125 (service way beside the shopping building) and 680066219 | link 2026-12-24 |
 | A free world satellite basemap, zoom 19 | https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer | minaret spacing, seminary, square, trees; look only | link 2026-12-24 |
 | Persian encyclopaedia, the tomb's article | https://fa.wikipedia.org/wiki/آرامگاه_سید_علاءالدین_حسین | dates in solar years, the verse with the date, coordinates | link 2026-12-24 |
 | English encyclopaedia | https://en.wikipedia.org/wiki/Tomb_of_Seyed_Alaeddin_Husayn | portico, mosque, clock tower, doors | link 2026-12-24 |

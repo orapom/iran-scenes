@@ -111,3 +111,5 @@ export function moulding(pts, w, d, closed = false) {
 }
 // an upright raised brick strip between x0 and x1
 export const post = (x0, x1, y0, y1, d) => { const g = box(x0, x1, y0, y1, 0, d); const u = g.attributes.uv; for (let i = 0; i < u.count; i++) u.setX(i, u.getX(i) - x0); return g; };
+// a lath of a roller shutter: only the faces one can see, front, upper and lower edge (a box has twice as many)
+export const lath = (x0, x1, y0, y1, z0, z1) => { const w = x1 - x0, h = y1 - y0, d = z1 - z0, u = (a) => [[0, 0], [w, 0], [w, a], [0, a]]; return quads([[[x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1], [0, 0, 1], u(h)], [[x0, y1, z1], [x1, y1, z1], [x1, y1, z0], [x0, y1, z0], [0, 1, 0], u(d)], [[x0, y0, z0], [x1, y0, z0], [x1, y0, z1], [x0, y0, z1], [0, -1, 0], u(d)]]); };

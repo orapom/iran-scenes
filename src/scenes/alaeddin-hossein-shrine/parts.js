@@ -41,6 +41,7 @@ import * as backGrounds from './back-grounds.js';
 import * as yardTrees from './yard-trees.js';
 import * as traffic from './traffic.js';
 import * as arcade from './arcade.js';
+import * as lanes from './lanes.js';
 import * as shops from './shops.js';
 import * as courtThings from './court-things.js';
 
@@ -93,5 +94,6 @@ export const PARTS = [
   part(courtThings, 'court-things', { fa: 'صندوق‌های نذر، تابلوها، کیوسک شش‌گوش و باغچهٔ بزرگ میدان.', en: "Offering boxes, boards, the square's six-sided kiosk and its great bed." }, { centre: [0, 2, 42], size: [56, 4, 72] }, ['court'], ['the-square'], 0.1),
   part(arcade, 'arcade', { fa: 'نمای آجری مجتمع خرید روبه‌روی میدان، با کاج‌ها و پرچین.', en: 'The brick front of the shopping building facing the square, its pines and hedge.' }, { centre: [-52, 4.7, 79], size: [18, 11, 64] }, ['streets'], ['the-precinct'], 0.2),
   part(shops, 'shops', { fa: 'ردیف مغازه‌های دوطبقه در آن سوی خیابان آستانه.', en: 'The two-storey shop rows on the far side of Astaneh street.' }, { centre: [46, 4, 126], size: [205, 9, 30] }, ['streets'], ['the-precinct'], 0.2),
+  part(lanes, 'lanes', { fa: 'خیابان حسینی به سوی جنوب با دو ردیف مغازه، و کوچهٔ علمدار کنار مجتمع خرید.', en: 'Hosseini street going south between shops, and Alamdar lane along the shopping building.' }, { centre: [-65, 5, 150], size: [125, 11, 125] }, ['streets'], ['the-precinct'], 0.2),
 ];
-export const LATER = ['city', 'arcade', 'shops', 'court-things', 'streets', 'traffic', 'east-court', 'east-yard', 'car-parks', 'back-grounds', 'yard-trees', 'side-iwans', 'gate', 'kilim', 'porticos', 'tomb', 'inner-dome', 'zarih', 'crystal', 'furnish', 'south-hall', 'pier-hall', 'nave', 'pilgrims', 'stairs', 'rooms', 'seminary', 'library', 'observatory', 'roof-plant'];
+export const LATER = ['city', 'arcade', 'shops', 'lanes', 'court-things', 'streets', 'traffic', 'east-court', 'east-yard', 'car-parks', 'back-grounds', 'yard-trees', 'side-iwans', 'gate', 'kilim', 'porticos', 'tomb', 'inner-dome', 'zarih', 'crystal', 'furnish', 'south-hall', 'pier-hall', 'nave', 'pilgrims', 'stairs', 'rooms', 'seminary', 'library', 'observatory', 'roof-plant'];

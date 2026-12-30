@@ -10,7 +10,7 @@ import * as OPENING from './unseen.js';   // the cells of the set view; all the 
 
 // thin things that show through gaps a hand wide, now here, now there (cullcheck: up to 844 pixels missed): always drawn.
 // So are those that pass 30 (30 Dec 2026) set in new places after the lists were made: the long walls' lattices, the lamps by the zarih, the far city, the loudspeakers; a new run of make-unseen.mjs frees them again
-const THIN = /\/(pierced|tent-planks|in-pane)(#|$)|^arcade\/arcade-trees\/|^east-court\/inscription\/|\/hall-south-side\/room#12$|^pier-hall\/pier-hall-west\/in-dark$|^minarets\/(qadr|sharh)-foot\/|^side-iwans\/\/(gold|iron|gateIron|greenGlobe|plainAll)(#|$)|^hall\/hall-long-(east|west)\/lw(LatU|LatL|Chain|Brick|Edge)(#|$)|^crystal\/|^city\/city-far\/|^pier-hall\/[^/]*\/in-(black|shoeBlack)(#|$)/, TENT = /^east-court\/tent-/;   // the tent only from its own side of the shrine
+const THIN = /\/(pierced|tent-planks|in-pane)(#|$)|^arcade\/arcade-trees\/|^east-court\/inscription\/|\/hall-south-side\/room#12$|^pier-hall\/pier-hall-west\/in-dark$|^minarets\/(qadr|sharh)-foot\/|^side-iwans\/\/(gold|iron|gateIron|greenGlobe|plainAll)(#|$)|^hall\/hall-long-(east|west)\/lw(LatU|LatL|Chain|Brick|Edge)(#|$)|^crystal\/|^city\/|^shops\/|^pier-hall\/[^/]*\/in-(black|shoeBlack)(#|$)/, TENT = /^east-court\/tent-/;   // the tent only from its own side of the shrine
 export const SKIP = ['visitors', 'pigeons', 'pilgrims', 'traffic', 'yard-trees'];
 // every mesh of the parts, by a name that is the same each time: part/group/material, and a number where that repeats;
 // letters by their text, for some of them stand only once they are fetched, in any order

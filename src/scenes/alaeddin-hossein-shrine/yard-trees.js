@@ -22,6 +22,7 @@ import { along, shift } from './yard-kit.js';
 import { DATES, KERB_E, KERB_W, TREES } from './precinct-plan.js';
 import { HOSSEINI } from './streets.js';
 import { KERB } from './shops-plan.js';
+import { SOUTH_ST } from './lanes-plan.js';
 
 export const meta = {
   id: 'alaeddin-hossein-shrine/yard-trees', name: { fa: 'درختان صحن شرقی و خیابان‌ها', en: 'Trees of the east court and the streets' },
@@ -56,6 +57,7 @@ export const build = sliced(function* (ctx) {
   row(KERB.map(([x, z]) => [x, z + 1.1]).slice(0, 7), 12.5, 6, 8.8, 20, 0.25);   // before the shops (v-209IE-117)
   // in the houses' courts and yards (houses.js)
   for (const [x, z, h] of quarter().trees) add(x, z, h, r() < 0.16 ? 'pine' : r() < 0.5 ? 'ash' : 'locust', 1.1);
+  row(shift(SOUTH_ST.slice(1, 6), 8), 11, 6, 8.4, 16, 0.2); row(shift(SOUTH_ST.slice(1, 6), -8), 11, 6, 8.4, 21, 0.2); for (const [x, z, h, k] of [[-46.5, 114.6, 12.6, 'pine'], [-49.6, 113.9, 11, 'pine'], [-41.6, 113.4, 8.4, 'ash']]) add(x, z, h, k);   // Hosseini street going south; the pine and the leaning tree at the lane's mouth (v-209IE-117, -112.5)
   yield; F.add({ kinds: broadleaf.kinds(), looks: broadleaf.looks }, L.b, 6); yield; F.add({ kinds: pine.kinds(), looks: pine.looks }, L.p, 4); yield; if (L.o.length) F.add({ kinds: orange.kinds(), looks: orange.looks }, L.o, 4); yield; if (L.c.length) F.add({ kinds: cypress.kinds(), looks: cypress.looks }, L.c, 3);
   for (const [x, z, a, b, , k] of YARD_LAMPS) S.lamps.push({ x, z, r: Math.max(a, b), k: k * 0.8 }); yield; S.drawPlan(); yield;
   const T = trees3d(undefined, false), T2 = new Group(); T2.name = 'bushes'; T.woodMat.map = bark(); T.plant(T2, low, SUN_DIR.clone()); yield; F.group.name = 'forest'; const dates = datePalms(ctx, DATES); yield; G.add(F.group, T2, dates, B.group(false));

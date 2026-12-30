@@ -2,6 +2,21 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-30 08:15: pass 31, Hosseini street going south, the lane by the shopping building
+- **Why:** `streets` has the lowest accuracy of all parts with pictures (5.5; opening review: "lacks the shops, signs, poles, bollards" of v-209IE-102 and -112.5), and PARTS.md had the street running south as "still to do" since pass 6. Laid beside the film, the case was worse than that: the main street itself was closed by a row of grey houses of our own filling, and the lane beside it, filmed twice, was a bare sheet of asphalt.
+- **Changed:**
+  - new `lanes-plan.js`: the lines, from OpenStreetMap, brought into the scene's frame by the shopping building's outline (0.11 m off at most; NOTES P31-5).
+  - new `lanes.js`, `lanes-board.js`: Hosseini street for 80 m south with shop rows on both sides, posts, studs, lamps; the lane of setts between two pale strips; the office with its blue board «دفتر اسناد رسمی», drawn stroke by stroke over the frame; low shops; the pink brick building with its taller block; the south side of the shopping building, 62 m, and its wing; poles, wires, strings of pennants.
+  - `shops.js`, `arcade.js`: their rows and bays as functions both files share; the two shop rows at the lane's mouth stand at its true edge now, 3 to 6 m farther north; the pavement no longer runs across the street.
+  - `city.js`: no houses on the street, eight mapped outlines built in `lanes.js` instead; `traffic.js`: some 40 parked cars of four kinds in one fleet; `yard-trees.js`: street trees, two pines; `night-pools.js`: lamplight there, its picture larger (384 → 540 points for 250 → 350 m).
+  - `sitemap.js`: twelve areas, four of them to jump to; walking reaches 33 m into the lane; `cull.js`: city and shops always drawn, for the lists know their old places.
+  - `kit.js` (`lath`): laths of shutters with the three faces one sees instead of six, for the old rows too (33,000 → 22,000 triangles).
+- **Tried and dropped:** glowing shutters as elsewhere on the rows: by night they stood white in a dark street. Cars of nine kinds in two fleets: 4.8 MB of shapes, now 1.6.
+- **Sources:** no new row; the row of OpenStreetMap now names the four ways read today; v-209IE-112.5, -117, -123 stood in the lists already, used before for the kind of shop only. Not searched for more pictures
+- **Checked:** seven spots by day, two by night, one at a phone's size, four jumps by the map; two chance eyes in every cell of the lists (worst 27 of a million points); console clean; time new and live by turns: at the roundabout 7.4 → 7.2 ms, at the lane's mouth 6.2 → 7.5, opening view 11.3 → 11.4, from the air 19.3 → 19.0
+- **Reviewed by:** two bare judges, sides shuffled: 3.5/3 → 4.5/5.5, 4/2.5 → 5/6.5, 4/2 → 4.5/5, 4/3 → 5/5 and 3.5/2.5 → 4.5/5, 4/2 → 5/6, 4/1.5 → 4.5/5, 4/3 → 5/5 (`reviews/2026-12-30-pass31-streets.md`)
+- **Left:** nobody walks there; the boards bear no words (their names cannot be read, or are names of firms); brick too yellow and smeared; the shopping building darker than on the film and without its lower row; the street itself cannot be walked; the mourning tower of printed cloth at the corner (v-209IE-117) is of a season: not built.
+
 ## 2026-12-30 07:44: pass 31, the tomb chamber: mirror walls that read as glass from afar, green onyx, rose carpets, the green lamp
 - **Why:** the orchestrator at 06:01, second point: "mirror walls beside bl17: still much darker and greyer than the photo, white dots on black from afar"; the opening review has "mirror work is random speckle" and "carpets are washed out" for the same room. Measured on four photos together (NOTES P31-1) pass 30 had followed the darkest one alone, exposed for the great lamp.
 - **Changed:**

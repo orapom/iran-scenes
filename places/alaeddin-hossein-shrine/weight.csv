@@ -29,3 +29,4 @@ when,early,shaders,draws,sheets_mb,shapes_mb,reads,tris_k,first_s,stop_ms,load,c
 2026-12-30T02:20,81,269,262,629.1,154.1,0,opening:689;court:995;seminary-corner:411;observatory-room:206;^40 m:970;^ceiling:995,8.9,767,3,0,
 2026-12-30T03:59,81,267,281,623.6,147.4,0,opening:790;court:977;seminary-corner:411;observatory-room:206;^40 m:892;^ceiling:965,9,1423,4,0,
 2026-12-30T04:17,81,271,281,628.6,152.4,0,opening:687;court:947;seminary-corner:487;observatory-room:206;^40 m:969;^ceiling:966,9,767,4,0,
+2026-12-30T05:10,81,272,471,631.6,159.8,0,opening:676;court:1026;seminary-corner:415;observatory-room:208;shops-south-7:1154;^40 m:856;^ceiling:1015,9,1435,3,0,a new street measured from a spot never measured before: looking back north from the roundabout the live version draws 552 things and 1.65 M triangles there  this one 560 and 1.69 M; shapes 149.7 to 158.8 MB for 200 m of street front and 40 cars  under the limit

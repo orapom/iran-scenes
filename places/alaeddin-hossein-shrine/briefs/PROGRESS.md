@@ -924,3 +924,5 @@ P30 complete
 06:19 P31 begins: review of 30 Dec 06:19 read
 07:22 P31 speed: sheets that only cast shadow were drawn over the whole screen, shadow and lamps worked out where they give nothing: tomb 9.9 -> 8.2 ms, zarih 10.9 -> 8.5, halls 9.3 -> 7.4, same points; checks running, then publish
 07:30 P31 LIVE 2dfd4e51: card's work indoors (tomb 9.9 -> 8.2 ms, zarih 10.9 -> 8.5, great hall 9.3 -> 7.4, piers 8.9 -> 7.5), same picture. Now: mirror walls of the tomb seen as a wall are paler (after bl17, bl12, pano2014), two judges
+07:47 P31 LIVE dc32af02: tomb chamber: mirror walls paler from afar, green onyx, rose carpets, green lamp (judges +0/+0.5 realism, +0.5 to +1.5 accuracy). Next: streets (portal, shops: 5.5 the lowest accuracy), the museum's and porches' tiles, mosque's eave
+07:52 P31 streets: the lane west of the roundabout (Alamdar) and Hosseini street going south (missing; OSM ways 231552219, 67600176, fit 0.11 m) after v-209IE-112.5, -117, -123: new part 'lanes'

@@ -5,6 +5,7 @@ import { ANNEX } from './west-annex.js';
 import { COOLERS, SIZE } from './water-coolers.js';
 import { ALLEY, NAVE, PIERS, ROOMS, SOUTH, TOMB, ZARIH } from './inner-plan.js';
 import { ROWS } from './shops-plan.js';
+import { CORNER, LOW, RED, SHOPS } from './lanes-plan.js';
 import { BASE, MASJED, NORTH_HALL, RANGE, STAIR } from './rooms-plan.js';
 import { GATE } from './gate-plan.js';
 import { GREAT_BED } from './court-things.js';
@@ -92,8 +93,13 @@ export const sitemap = {
     a('old-domes', 'بنای کهنهٔ گنبددار (تنها بیرون)', 'The old domed building (outside only)', 'building', 'g', false, RUIN.poly, { h: 4.2 }),
     a('blue-yard', 'حیاط سرپوشیدهٔ کنار خیابان', 'The covered yard by the street', 'court', 'g', true, YARD, { part: P + 'streets', nolabel: true, goto: go(55.6, 20, S, 0.02) }),
     a('pavement-east', 'پیاده‌روی خیابان شیخ روزبهان', 'The pavement of Sheikh Ruzbehan street', 'area', 'g', true, [[64.4, 0], [71, 0], [79.4, -45], [79, -110], [75, -110], [75.6, -45], [74.4, -41]], { part: P + 'streets', nolabel: true, goto: go(73, -24, -0.2, 0.03) }),
-    a('arcade', 'مجتمع خرید روبه‌روی میدان (تنها نما)', 'The shopping building facing the square (its front only)', 'building', 'g', false, [[-55.7, 48.6], [-58, 109.3], [-86, 108.6], [-81, 48.3]], { h: 9.4, part: P + 'arcade' }),
-    ...ROWS.map((o, i) => a(`shops-${i}`, 'مغازه‌های روبه‌روی میدان (جای هر کدام حدسی)', 'Shops opposite the square (which stands where is assumed)', 'building', 'g', true, o.poly, { h: o.low ? 4.1 : 7.1, part: P + 'shops', nolabel: i !== 4, goto: go(o.p[0] + o.u[0] * o.l / 2 - o.n[0] * 7, o.p[1] + o.u[1] * o.l / 2 - o.n[1] * 7, S, 0.05) })),
+    a('arcade', 'مجتمع خرید روبه‌روی میدان (تنها نمای شرقی و جنوبی)', 'The shopping building facing the square (its east and south fronts only)', 'building', 'g', false, [[-55.7, 48.6], [-58, 109.3], [-86, 108.6], [-81, 48.3]], { h: 9.4, part: P + 'arcade' }),
+    ...ROWS.map((o) => a(`shops-${o.i}`, 'مغازه‌های روبه‌روی میدان (جای هر کدام حدسی)', 'Shops opposite the square (which stands where is assumed)', 'building', 'g', true, o.poly, { h: o.low ? 4.1 : 7.1, part: P + 'shops', nolabel: o.i !== 4, goto: go(o.p[0] + o.u[0] * o.l / 2 - o.n[0] * 7, o.p[1] + o.u[1] * o.l / 2 - o.n[1] * 7, S, 0.05) })),
+    a('alamdar', 'کوچهٔ علمدار', 'Alamdar lane', 'street', 'g', true, [[-31.6, 113.5], [-58.4, 113.2], [-119.6, 112], [-119.6, 126.4], [-101, 128.9], [-62.4, 131.3], [-31.6, 131.6]], { part: P + 'lanes', goto: go(-40, 126, W, 0.04) }),
+    a('hosseini-south', 'خیابان حسینی به سوی جنوب', 'Hosseini street going south', 'street', 'g', true, [[-31, 133.4], [-28.6, 167], [-28.4, 187], [-26.3, 206], [-3.9, 206], [-6.2, 188], [-8.6, 174], [-10.4, 146], [-10, 129]], { part: P + 'lanes', goto: go(-20, 126, S, 0.04) }),
+    a('notary', 'دفتر اسناد رسمی (تنها بیرون)', "The notary's office (outside only)", 'building', 'g', true, CORNER, { h: 6.9, part: P + 'lanes', goto: go(-20, 127, W + 0.45, 0.1) }),
+    a('pink-brick', 'بنای آجری صورتی (تنها بیرون)', 'The pink brick building (outside only)', 'building', 'g', true, RED, { h: 6.2, part: P + 'lanes', goto: go(-62, 124, W + 0.8, 0.12) }), a('lane-low', 'مغازه‌های کوتاه سر کوچه', 'Low shops at the head of the lane', 'building', 'g', true, LOW, { h: 3.9, part: P + 'lanes', nolabel: true, goto: go(-56, 124, S, 0.06) }),
+    ...SHOPS.map((o, k) => a(`shops-south-${k}`, 'مغازه‌های خیابان حسینی (جای هر کدام حدسی)', 'Shops of Hosseini street (which stands where is assumed)', 'building', 'g', true, o.poly, { h: 7.1, part: P + 'lanes', nolabel: true, goto: go(-20, 126, S, 0.05) })),
     a('parking-under', 'پارکینگ زیرزمینی بین‌الحرمین (ورودی)', 'The underground car park of the arcade (its way in)', 'gate', 'g', false, box(-111, -104, 30, 37)),
     a('entrance', 'ورودی صحن', 'The way into the court', 'gate', 'g', true, box(-12.4, -4.6, 33.2, 37.2), { h: 3.3, part: P + 'court', goto: go(-8.4, 43, 0, 0.12) }),
     a('gallery-e', 'غرفه‌های شرقی', 'The east galleries', 'hall', 'u', true, box(3.46, 10.04, 8.7, 12.2), { part: P + 'front', goto: { pos: [4.8, 6.2, 10.3], yaw: E, pitch: 0.02, level: 'u' } }),

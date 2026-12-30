@@ -14,6 +14,7 @@ import { townGround } from './town-ground.js';
 import { yardPools } from './night-pools.js';
 import { HOUSES, REPLACED, inPoly } from './precinct-plan.js';
 import { ROWS } from './shops-plan.js';
+import { CORNER, LOW, RED, SHOPS, TAKEN, inStreet } from './lanes-plan.js';
 
 export const meta = {
   id: 'alaeddin-hossein-shrine/city', name: { fa: 'محلهٔ آستانه و کوه‌ها', en: 'The Astaneh quarter and the mountains' },
@@ -38,11 +39,11 @@ export function quarter() {
   if (QUARTER) return QUARTER; const r = rng(5), Q = new Houses(r);
   // the mapped outlines and those the map lacks (read off the satellite picture); east of them, where neither map nor picture was traced, rows of
   // lots wall to wall, back to back between lanes, as the picture shows that side (no source for each)
-  const more = HOUSES.map(([a, b, c, d, h]) => Object.assign([[a, c], [b, c], [b, d], [a, d]], { h })), q = rng(23), known = [...BLOCKS, ...more, ...ROWS.map((o) => o.poly)];
-  for (const p of [...BLOCKS.filter((_, i) => !REPLACED.includes(i)), ...more]) Q.add(p, { h: p.h });
+  const more = HOUSES.map(([a, b, c, d, h]) => Object.assign([[a, c], [b, c], [b, d], [a, d]], { h })), q = rng(23), known = [...BLOCKS, ...more, ...[...ROWS, ...SHOPS].map((o) => o.poly), CORNER, LOW, RED];
+  for (const p of [...BLOCKS.filter((_, i) => !REPLACED.includes(i) && !TAKEN.includes(i)), ...more]) Q.add(p, { h: p.h });
   const near = known.map((p) => { const X = p.map((e) => e[0]), Z = p.map((e) => e[1]); return { p, b: [Math.min(...X) - 4, Math.max(...X) + 4, Math.min(...Z) - 4, Math.max(...Z) + 4] }; }), free = (x, z, k) => near.every(({ p, b }) => x < b[0] || x > b[1] || z < b[2] || z > b[3] || (!inPoly(x, z, p) && p.every(([a, c], i) => { const [d, e] = p[(i + 1) % p.length], t = Math.min(1, Math.max(0, ((x - a) * (d - a) + (z - c) * (e - c)) / ((d - a) ** 2 + (e - c) ** 2 || 1))); return Math.hypot(x - a - (d - a) * t, z - c - (e - c) * t) > k; })));
   // left open: the precinct with its grounds, the shopping building's block, the streets
-  const clear = (x, z, k = 2.6) => !(x > -66 && x < 121.5 && z > -136 && z < 35) && !(x > -150 && x < 63 && z > 20 && z < 132) && !(x > 72 && x < 93 && z < -130) && Math.abs(z - (x < 0 ? 120 - x * 0.1 : 110 + x * 0.12)) > 13 && Math.abs(z - 18) > (x < -60 ? 8 : 0) && free(x, z, k);
+  const clear = (x, z, k = 2.6) => !(x > -66 && x < 121.5 && z > -136 && z < 35) && !(x > -150 && x < 63 && z > 20 && z < 132) && !(x > 72 && x < 93 && z < -130) && Math.abs(z - (x < 0 ? 120 - x * 0.1 : 110 + x * 0.12)) > 13 && !inStreet(x, z) && Math.abs(z - 18) > (x < -60 ? 8 : 0) && free(x, z, k);
   for (let z = -232, j = 0; z < 232; z += j++ % 2 ? 20.5 : 15.6) for (let x = -232 + q() * 6; x < 232;) { const w = 9 + q() * 7.5, bow = Math.sin(z / 60 + x / 90) * 3 + x * 0.03, d = 15.2; if (q() < 0.04) { x += 4; continue; } const L = [[x, z + bow], [x + w, z + bow + 0.03 * w], [x + w - 0.2, z + d + bow + 0.03 * w], [x - 0.2, z + d + bow]]; if ([...L, [x + w / 2, z + d / 2 + bow], [x + w / 2, z + bow], [x + w / 2, z + d + bow]].every(([a, b]) => clear(a, b))) { Q.lot(j % 2 ? [L[2], L[3], L[0], L[1]] : L, 0.26 + q() * 0.16); Q.lots.push(L); } x += w + 0.02; }
   fillGaps(Q, [...known, ...Q.lots], clear); return (QUARTER = Q);
 }
