@@ -2,6 +2,15 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-31 00:10: pass 31, what is done once when all is built happens behind the loading page
+- **Why:** since 6d34fd31 the halls' and the library's shaders come late on phones, and with the last of them came the work that is done once when everything stands (hooks gathered, all lights and shadows set, lists of what is seen read again): in the middle of a walk, 0.24 s and 0.38 s in one picture each on a slowed phone (measured at the first jumps, `.work/p31/jump.mjs`)
+- **Changed:** `alaeddin-hossein-shrine.js`: that work is done as soon as all but the held-back halls are there, which is while the loading page still stands; when the last hall comes later nothing is left to do but, from the roofs, one new shadow picture.
+- **Tried and dropped:** looked for more of ours in the stop at a landing (0.22 to 0.3 s): our own share is 0.05 s; the rest belongs to explore mode and to the letters' library and is told there.
+- **Sources:** none new, not searched (speed only)
+- **Checked:** slowed phone, load 9 to 11: the picture of 0.38 s some 4.7 s after the first jump gone in one run, there again in a second (it has another cause as well); opening by day and night, thirteen places and all 97 jumps at a phone's size, beside pictures of the evening before: the same but for other clouds (the date had changed) and people who moved, no error
+- **Reviewed by:** none (speed only, the same picture)
+- **Left:** the landing's own stop; a run on the owner's phone.
+
 ## 2026-12-30 22:27: pass 31, plants and the drawn mirror panel made beside the page, dull and shining materials joined
 - **Why:** half of the loading on the owner's phone is our script (38.7 of 76.5 s, 30 Dec 20:16), a quarter to a third shaders. A profile of the whole opening (phone's size, not slowed) showed what is plain arithmetic in it: the plants of the square 200 ms, the tomb's mirror panel drawn coarse and then fine 0.4 to 1.6 s. And the tea house (entry below) had been refused by the guard for six more shaders
 - **Changed:**
