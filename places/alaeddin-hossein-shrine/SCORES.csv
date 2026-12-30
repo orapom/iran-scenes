@@ -761,3 +761,35 @@ time,commit,pass,when,part,era,realism,accuracy,built_pct,reviewer,method,tool,m
 2026-12-30T03:22,c183cb55,29,after,great-hall,today,6.5,7,93,claude-opus-5-6,none,,0,wall mirrors are white noise
 2026-12-30T03:22,c183cb55,29,after,north-hall-from-pass-17,today,5,5,80,claude-opus-5-6,none,,0,plain flat walls and no photo evidence
 2026-12-30T03:22,c183cb55,29,after,museum-from-pass-20,today,5.5,7,90,claude-opus-5-6,none,,0,simple exhibits and smeared wall panels
+2026-12-30T06:19,e2b15132,30,after,whole,today,6.5,7.5,95,claude-opus-5-6,none,,0,surfaces and light too clean and uniform
+2026-12-30T06:19,e2b15132,30,after,front,today,6.5,7.5,95,claude-opus-5-6,none,,0,pilaster scrollwork oversized and blurry
+2026-12-30T06:19,e2b15132,30,after,great-iwan,today,6,7,95,claude-opus-5-6,none,,0,door surround narrow and like crumpled plaster
+2026-12-30T06:19,e2b15132,30,after,porch-galleries,today,5.5,6,90,claude-opus-5-6,none,,0,giant rosette wallpaper in upper gallery
+2026-12-30T06:19,e2b15132,30,after,minarets,today,6.5,7.5,100,claude-opus-5-6,none,,0,boxy shallow stalactite collar
+2026-12-30T06:19,e2b15132,30,after,dome,today,7,7.5,100,claude-opus-5-6,none,,0,tile colours too stark with no wear
+2026-12-30T06:19,e2b15132,30,after,east-face,today,6,7,93,claude-opus-5-6,none,,0,pier tiles oversized and cartouches blank
+2026-12-30T06:19,e2b15132,30,after,west-face,today,5.5,6.5,93,claude-opus-5-6,none,,0,flat dead shade and dark dado
+2026-12-30T06:19,e2b15132,30,after,court,today,6,6.5,88,claude-opus-5-6,none,,0,large trees behind the walls missing
+2026-12-30T06:19,e2b15132,30,after,square,today,6.5,7,93,claude-opus-5-6,none,,0,paving reads as mixed planks
+2026-12-30T06:19,e2b15132,30,after,clock-tower,today,6.5,7.5,92,claude-opus-5-6,none,,0,wrap-round billboard missing
+2026-12-30T06:19,e2b15132,30,after,tomb-chamber,today,6,6.5,88,claude-opus-5-6,light,code,30,mirror work is random speckle
+2026-12-30T06:19,e2b15132,30,after,zarih,today,6.5,7.5,93,claude-opus-5-6,rebuild,code,30,gold and silver look like matt paint
+2026-12-30T06:19,e2b15132,30,after,south-hall,today,5.5,6,85,claude-opus-5-6,rebuild,code,35,mirror walls read as mint and pink wallpaper
+2026-12-30T06:19,e2b15132,30,after,side-porticos,today,5.5,6,80,claude-opus-5-6,refine,code,5,tile motifs too coarse and sparse
+2026-12-30T06:19,e2b15132,30,after,mosque-outside,today,6,7,90,claude-opus-5-6,none,,0,deep brown eave instead of thin edge
+2026-12-30T06:19,e2b15132,30,after,mosque-inside,today,5.5,6.5,85,claude-opus-5-6,none,,0,shadowless light with blown-out bulbs
+2026-12-30T06:19,e2b15132,30,after,north-hall,today,5.5,5,75,claude-opus-5-6,none,,0,noisy dark mirror work and no photo
+2026-12-30T06:19,e2b15132,30,after,seminary,today,6,7,90,claude-opus-5-6,none,,0,brick too clean and pool kerb too high
+2026-12-30T06:19,e2b15132,30,after,library,today,6,7,85,claude-opus-5-6,none,,0,uniform block books and repeated wood grain
+2026-12-30T06:19,e2b15132,30,after,museum,today,2,2,10,claude-opus-5-6,none,,0,frame does not show the museum room
+2026-12-30T06:19,e2b15132,30,after,observatory-roofs,today,6,7,85,claude-opus-5-6,none,,0,stretched flat brick and bare blurred roof
+2026-12-30T06:19,e2b15132,30,after,precinct-air,today,6,7,90,claude-opus-5-6,rebuild,code,20,blotchy roof and box-like city
+2026-12-30T06:19,e2b15132,30,after,east-court,today,6.5,6.5,88,claude-opus-5-6,none,,0,uniform orange night light
+2026-12-30T06:19,e2b15132,30,after,streets,today,6.5,5.5,75,claude-opus-5-6,none,,0,shops signs and gateway not shown
+2026-12-30T06:19,e2b15132,30,after,car-park,today,6.5,6,85,claude-opus-5-6,none,,0,few repeated clean cars and blank buildings
+2026-12-30T06:19,e2b15132,30,after,texts,today,6.5,7,85,claude-opus-5-6,none,,0,thin even lettering and an empty shield
+2026-12-30T06:19,e2b15132,30,after,pier-halls,today,6,7,88,claude-opus-5-6,rebuild,code,35,mirror walls are grey speckle
+2026-12-30T06:19,e2b15132,30,after,long-walls,today,6,7,90,claude-opus-5-6,rebuild,code,35,frieze has scrolls instead of script
+2026-12-30T06:19,e2b15132,30,after,great-hall,today,6,6.5,90,claude-opus-5-6,light,code,20,capitals are slats instead of tiered prisms
+2026-12-30T06:19,e2b15132,30,after,north-hall-from-pass-17,today,4.5,4,60,claude-opus-5-6,none,,0,blank untextured walls and no photo
+2026-12-30T06:19,e2b15132,30,after,museum-from-pass-20,today,5.5,7,88,claude-opus-5-6,none,,0,flat light and streaky printed walls

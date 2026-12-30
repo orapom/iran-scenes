@@ -2,13 +2,17 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
-
-
-
-
-
-
-
+## 2026-12-30 07:25: pass 31, the card's work indoors: a fifth to a quarter less, the same picture
+- **Why:** the orchestrator's order of 06:01 (first point): tomb 13.0 ms, zarih 14.2, east court 18.8, and not by the count of things. Switched off by turns on the card (`.work/p31/ab.mjs`): all lamps 1.2 to 1.6 ms of 10 in a room where by day not one of them gives light, and "plain" materials 2.1 ms, among them four closed boxes and a ground sheet that draw nothing at all and exist only to cast shadow and to be walked on.
+- **Changed:**
+  - `alaeddin-hossein-shrine.js`: these five sheets are taken out of the picture itself (each went over the whole screen once or twice); the boxes come back for the moment the shadow's picture is drawn, the ground for the walk.
+  - `light-skip.js`: the shadow's picture is no longer asked where a surface looks away from the sun, nor inside the closed boxes, where the answer is always shadow; a lamp that is dark is passed over before the way to it is reckoned. The boxes' sizes stand here now, once for both uses.
+  - `lean-table.js`, `warm-table.js` made again (without that the opening view was 1.5 ms slower: 40 programs more).
+- **Tried and dropped:** the sky drawn after what stands before it: no difference on this card (10.9 / 10.9, 8.3 / 8.3 ms).
+- **Sources:** none new, not searched (speed only)
+- **Checked:** new and live by turns, middle of 12 rounds, 2560x1600, by day: tomb 9.9 → 8.2 ms, zarih 10.9 → 8.5, great hall 9.3 → 7.4, halls of piers 8.9 → 7.5, opening view 11.2 → 10.9, court 14.9 → 14.4, east court 11.1 → 11.0; tomb by night 11.2 → 8.8. The same picture: twelve places, day and night, compared point by point: indoors none differs by more than 1 of 255, outdoors only the birds in the sky (56 to 408 points). Not measured on a phone
+- **Reviewed by:** none (the same picture to the point)
+- **Left:** still over 6 ms everywhere; the east court gained nothing: its cost is the lit surfaces themselves.
 
 ## 2026-12-30 05:56: pass 30, closing records
 - **Why:** the pass ends here: points 2 (its tile, not its words), 3, 4, 5 and 10 of the review after pass 29 are worked off as far as this pass went, 1, 7 and 8 are shown to be no faults of the scene; what is known has to stand where the next pass reads it.
