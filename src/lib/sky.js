@@ -15,7 +15,7 @@ import { makeStars } from './sky/stars.js';
 import { makeClouds, SHAPE } from './sky/clouds.js';
 import { puffStep } from './sky/puffs.js';
 import { weatherFor, mulberry, PRESETS, WEATHERS, presetOf, MODES } from './sky/presets.js';
-import { makeGrade } from './sky/grade.js';
+import { makeGrade } from './sky/grade.js'; import { arrivals } from './sky/come.js';
 import { roomField } from './sky/rooms.js';
 import { HEADINGS } from './sky/headings.js';
 import { darknessOf, nightSky, DARKNESS, BORTLE } from './sky/darkness.js';
@@ -145,7 +145,7 @@ function makeDriver(clock, st, P) {
   const air = newAir(), tmpC = new Color(), tmpC2 = new Color();
   const gradeU = { value: new Color(1, 1, 1) };
   const rooms = opt.rooms ? (opt.rooms.uniforms ? opt.rooms : roomField(opt.rooms)) : null;   // rooms the hour's colour hardly gets into (sky/rooms.js)
-  const scan = makeGrade(gradeU, rooms); scan(scene); let scanT = 0;
+  const scan = makeGrade(gradeU, rooms), come = arrivals(scene); scan(scene); let scanT = 0;
 
   // the engine's sky dome gets the real sky's material; its four drifting clouds and old star sphere are hidden
   const sMat = skyMaterial(air); sMat.uniforms.cityCol.value.copy(cityCol); const oldSky = skyDome.material; skyDome.material = sMat;
@@ -293,6 +293,7 @@ function makeDriver(clock, st, P) {
   const drv = {
     state, clock, heading: () => heading,
     prepare: (o) => { scan(o); W.prepare(o); },   // the light of the hour in the materials of a part that has just come (before its shaders are made)
+    came() { for (const o of come.take()) drv.prepare(o); },   // the same for all that was hung into the scene since (come.js): before each drawing
     kick() { P.kick(); },
     // instead of the engine's day/night ease: the palette and `night` from the clock
     colors(dt) {
@@ -382,7 +383,8 @@ function makeDriver(clock, st, P) {
       if (rounds < 180) rounds++; else puffStep();   // (the billows of clouds, some seconds after the opening, before a change of weather or hour needs them)
       settle(dt);
       skyT += dt * (1 + (st.playing ? st.speed * 60 / 400 : 0));   // clouds drift faster while the time runs
-      if ((scanT -= dt) <= 0) { scanT = 2; scan(scene); }        // materials a scene adds later get the grade too
+      drv.came();                                                // what a scene adds later gets the grade before it is drawn (sky/come.js)
+      if ((scanT -= dt) <= 0) { scanT = 2; scan(scene); }        // and so do new materials on what was there already
       // stars: equatorial → this view, through the local sidereal time and the latitude
       const th = b.lst * RAD, ph = clock.lat * RAD, H0 = heading * RAD;
       const E = new Vector3().copy(hfwd).multiplyScalar(Math.sin(H0)).addScaledVector(right, Math.cos(H0));
@@ -437,7 +439,7 @@ function makeDriver(clock, st, P) {
     },
     jump(theme) { clock.jump(theme); },
     dispose() {
-      skyDome.material = oldSky; B.moon.material = oldMoonMat; W.dispose(); rooms?.dispose(); drv.onDispose?.();
+      come.stop(); skyDome.material = oldSky; B.moon.material = oldMoonMat; W.dispose(); rooms?.dispose(); drv.onDispose?.();
     },
   };
   // light on a cloud at a height that sees the sun at `alt`: direct sunlight (reddening low), sky light from around

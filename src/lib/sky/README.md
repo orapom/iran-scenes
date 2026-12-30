@@ -210,3 +210,5 @@ Golestan 5.2-5.7 → 5.6-5.7; Lut 6.3-7.0 → 6.4-6.5 (clear, cirrus, two-layer 
   toward a patch's rim. Before the moon every layer is lit from behind: the disc shines through, dimmed, in a soft glow (`moonVis`). Looked at on
   falak-ol-aflak, imam-ali-shrine, naqsh-e-rostam by day, the first two by night too, dusk, and imam-reza-shrine on a phone; cirrus, stratocumulus and
   the halo's veil keep their shapes. Cost: 0.5-0.6 ms more of the graphics card in this weather only (3.6 -> 4.15 ms at falak-ol-aflak, 2560x1600).
+- 30 Dec 2026: what a scene adds later gets the hour's colour before it is first drawn (`come.js` tells the sky of each thing hung into the scene), not up to two seconds afterwards: it stood in noon colour first (a shrine's band of letters at 17:00: bright blue,
+  then dark) and its shader was made twice. `ctx.grade(object)` does the same for something not yet in the scene. The look round every two seconds stays, for new materials on things that were there.

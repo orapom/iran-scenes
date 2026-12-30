@@ -105,6 +105,7 @@ opening (`src/warm.js`). A scene need do nothing, but it can help or spoil it:
 - **Build the inside early and hide it** (`visible = false`), a few frames after the start, not at the first step in.
 - A part that is only built when one comes near: add it hidden and show it when its shaders are ready:
   `part.visible = false; root.add(part); ctx.warm(part).then(() => { part.visible = true; });`
+  (whoever asks for shaders without `ctx.warm`, by `compileAsync` on something not yet hung in the scene, calls `ctx.grade?.(part)` first: the hour's colour goes into its materials; else its shader is made twice and it changes colour under one's eyes)
 - **Later than the first picture**: `await ctx.shown` before anything a scene starts by its own clock (fetching, drawing or reading back what the opening view does not need); `ctx.opened()` says whether it is there.
 - **Never switch a light's `visible` or `castShadow`** once the scene runs: every lit shader is then made anew. Keep the
   light and set its `intensity` to 0.

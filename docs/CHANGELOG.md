@@ -4,6 +4,16 @@ Everything that is not one scene's own: libraries (`src/lib/`), engine, explore 
 Form: `places/_template/CHANGELOG.md`, with a line **Touches** (which scenes or pages). Rule: CLAUDE.md, "The change log says why, in detail". Check: `node tools/check-changelog.mjs shared --range origin/main..HEAD`.
 The log begins on 28 Dec 2026. The entries before that day's 13:00 were written afterwards from the workers' own notes and the commits; where a reason or a figure was not noted, it is not given. Older shared work: `git log -- src/lib src/pages src/explore.js src/engine.js tools`.
 
+## 2026-12-30 20:17: what comes late has the hour's colour from its first picture (`src/lib/sky.js`, `src/lib/sky/come.js`)
+- **Why:** at 17:00 a shrine's long band under the eaves was bright blue when its letters had come and dark brownish blue some seconds later (SHARED-LIST 151). Cause: the sky puts the hour's colour into the materials, and looked for new ones only every two seconds of its own clock, longer on a slow phone.
+- **Changed:** new `sky/come.js`: the sky is told of each thing as it is hung into the scene and colours it before it is drawn, also before the small look ahead at a jump's goal (`peek` in `engine.js`). `ctx.grade(object)` does it for something not yet in the scene; the script library calls it before it asks for a band's shader. The round every two seconds stays, for new materials on things that were there.
+  New `tools/check-twice.mjs`: counts shaders, those made twice, and materials drawn without the colour. `src/cooked/checked.json`: the shrine of Sayyid Ala al-Din Husayn's ready-made sheets proved against the new script code.
+- **Tried and dropped:** colouring a thing in the very moment it is added: a scene that gives its material a shader text of its own afterwards would lose the colour for good.
+- **Touches:** every scene with the real sky.
+- **Checked:** a phone emulated four times slower, at 17:00, opening, on foot, jumps: things of the scene drawn without the hour's colour before: in that shrine its inscription and the cars near by, in Kazerun four close figures; now none in either. The band itself was not filmed.
+  Settled pictures of Imam Reza's shrine, Bishapur and Kazerun, live and new, phone by day and desk by night, four views each: no patch differs; only leaves in Kazerun, as between two runs of the live version. All 44 scenes open, day (17:00) at phone size and night at desktop size, with a jump: no error.
+- **Left:** shaders are not fewer: 11 to 14 are still made twice in these two scenes, for other causes (lights, shadows).
+
 ## 2026-12-30 20:15: a scene may fetch the files of the state shown before it is built (`src/view.js`)
 - **Why:** a page loaded the files of both states, or read the address itself to choose, as Bishapur does (SHARED-LIST 104).
 - **Changed:** `files: (era) => promise` beside `build`: `show()` calls it with the state shown and waits before it builds, at the opening and at every change of state. `src/scenes/README.md`.

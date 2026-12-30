@@ -79,7 +79,7 @@ if (made) { const old = made; made = null; Promise.all(wait).then(() => go(old))
     m.addEventListener('dispose', () => { if (!b.gone) s.drop(b); }); mesh.userData.band = b;
     return new Promise((ok) => { b.come = async () => {      // the shader is made beside the page's thread first, so that no frame waits for it
         if (state.come?.has(b)) return; (state.come ||= new Set()).add(b); let root = G; while (root.parent) root = root.parent;
-        const v = veil(), both = v ? new Group().add(new Mesh(mesh.geometry, v)) : null, sc = root.isScene ? root : ctx.scene; if (both) ctx.renderer.compileAsync(both, state.cam ?? ctx.camera, sc).catch(() => {});
+        const v = veil(), both = v ? new Group().add(new Mesh(mesh.geometry, v)) : null, sc = root.isScene ? root : ctx.scene; ctx.grade?.(mesh); if (both) ctx.grade?.(both); if (both) ctx.renderer.compileAsync(both, state.cam ?? ctx.camera, sc).catch(() => {});
         try { await Promise.race([ctx.renderer.compileAsync(mesh, state.cam ?? ctx.camera, sc), new Promise((r) => setTimeout(r, 4000))]); } catch { /* it is made when first drawn, then */ }
         if (!state.dead) G.add(mesh); b.wake?.(); ok();
       }; s.seen(b, o.width ? eye(d) : 200); });
