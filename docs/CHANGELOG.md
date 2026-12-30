@@ -4,6 +4,14 @@ Everything that is not one scene's own: libraries (`src/lib/`), engine, explore 
 Form: `places/_template/CHANGELOG.md`, with a line **Touches** (which scenes or pages). Rule: CLAUDE.md, "The change log says why, in detail". Check: `node tools/check-changelog.mjs shared --range origin/main..HEAD`.
 The log begins on 28 Dec 2026. The entries before that day's 13:00 were written afterwards from the workers' own notes and the commits; where a reason or a figure was not noted, it is not given. Older shared work: `git log -- src/lib src/pages src/explore.js src/engine.js tools`.
 
+## 2026-12-30 04:33: the shrine of Sayyid Ala al-Din Husayn's ready-made sheets made again (`src/cooked/checked.json`)
+- **Why:** the zarih's metal sheets, blue band and the tomb's glass drawings were drawn anew (e5a76017, f4295014); until the mark is renewed every phone draws all its sheets itself
+- **Changed:** `src/cooked/checked.json`: this scene's mark only ({"code": "4d369dfc0205", "rest": "rest-ab0979ce86.bin"} → {"code": "e61b1569d2ca", "rest": "rest-3b19153944.bin"}); the sheets are on the branch `cooked`.
+- **Tried and dropped:** nothing else tried.
+- **Touches:** this one scene on phones.
+- **Checked:** the cook drew and compared all sheets; the branch looked at
+- **Left:** nothing until a drawn sheet of the scene changes again.
+
 ## 2026-12-30 02:48: the shrine of Sayyid Ala al-Din Husayn's ready-made sheets made again (`src/cooked/checked.json`)
 - **Why:** the mosque's inside, the zarih's gold and its cornice were drawn anew (c183cb55), and phones drew every sheet themselves until the mark was made again
 - **Changed:** `src/cooked/checked.json`: the scene's mark, code 070dc3c0689e → 4d369dfc0205, file rest-cbe1f87d88 → rest-ab0979ce86; the sheets are on the branch `cooked`.
