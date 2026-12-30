@@ -2,6 +2,15 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-30 21:22: pass 31, a held-back hall that is wanted at once is let go; the ready-made floors named again
+- **Why:** 6d34fd31 (21:15) holds the shaders of the halls and the library back on phones. Where such a part was needed at once, without a jump, it was shown, but its waiting never ended: the scene went on reckoning with something still to come, and `tools/cook/floors.mjs` stopped at "still changing after 3 minutes: the halls". With that publish the mark of the ready-made walking floors (3e1df7b6) had also run out, so phones read the floors themselves again
+- **Changed:** `alaeddin-hossein-shrine.js`: a part shown at once ends its waiting. `src/cooked/floors.json`: checked and named again by the publish.
+- **Tried and dropped:** nothing else tried.
+- **Sources:** none new, not searched (speed only)
+- **Checked:** the scene opened at a phone's size in explore mode: nothing left waiting; the floors compared cell by cell by the publish
+- **Reviewed by:** none (no picture changed)
+- **Left:** nothing of this.
+
 ## 2026-12-30 21:07: pass 31, on phones fewer shaders behind the loading page
 - **Why:** the owner's own phone with 4b5ccd8b (30 Dec, 20:16): 76.5 s of loading, 31.2 of them shaders, one stop of 7.9 s for 149 of them. That card makes one after another, some 0.13 s each, and nothing beside it: only fewer of them make it shorter. All 243 were read out of the running scene (`programs.csv`, NOTES "Shaders on a phone")
 - **Changed:**
