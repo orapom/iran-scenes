@@ -3,7 +3,7 @@
 // of surface. Here the finished text of a patch is the program's key, and those numbers that differ between materials of one kind
 // go in as uniforms: which ones they are stands in lean-table.js (made by make-lean.mjs from the scene itself; a number missing
 // there only means a program more, never another picture). Each material's patch runs once, its result is kept for the compiler.
-import { ShaderLib } from 'three';
+import { DataTexture, DoubleSide, SRGBColorSpace, ShaderLib } from 'three';
 import { TABLE } from './lean-table.js';
 
 const ID = { MeshStandardMaterial: 'physical', MeshPhysicalMaterial: 'physical', MeshLambertMaterial: 'lambert', MeshBasicMaterial: 'basic' };
@@ -23,6 +23,20 @@ function lift(src, name) {
   const out = src.replace(NUM, (s) => { if (skip(s)) return s; i++; if (!want.has(i)) return s; vals.push(parseFloat(s)); return `${name}[${vals.length - 1}]`; });
   return [`uniform float ${name}[${vals.length}];\n${out}`, vals];
 }
+// A material without a picture and the same with one are two programs. Where both kinds are there, the one without gets a picture of one white point (and one that does not shine by itself likewise):
+// the same to the last bit, and one program for the two. Plain materials of three.js: all; those with a patch: the patches named in PLAIN (the hash of their text; one missing there only means a program more).
+const BODY = new WeakMap(), evened = new WeakSet(), PLAIN = new Set(['3c359u4dl5gy', '14zy9zd5sjtx1', 'akjyhv15ixo1d', '6qta2r1bm59lb', '6guxf4uk55vm']); let white = null; export const EVEN = new Map();
+const point = () => { if (!white) { white = new DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1); white.colorSpace = SRGBColorSpace; white.name = 'white-point'; white.needsUpdate = true; } return white; };
+export function even(root) {
+  root.traverse((o) => { for (const m of [].concat(o.material || [])) {
+    if (evened.has(m)) continue; evened.add(m);
+    if (m.transparent && m.side === DoubleSide && !m.depthWrite) m.forceSinglePass = true;   // (clear sheets, beads, glows: three.js would draw them twice, back and front, with a program for each)
+    if (m.type !== 'MeshStandardMaterial') continue; const own = Object.hasOwn(m, 'onBeforeCompile');
+    if (own && seen.has(m)) m.customProgramCacheKey(); const b = own ? BODY.get(m) : 'plain';
+    if (log && b) { if (!EVEN.has(b)) EVEN.set(b, new Map()); const k = `${m.map ? 'map ' : ''}${m.emissiveMap ? 'glow ' : ''}`; EVEN.get(b).set(k, [...(EVEN.get(b).get(k) || []), m.name]); }
+    if (!b || own && !PLAIN.has(b)) continue; m.map ||= point(); m.emissiveMap ||= point();
+  } });
+}
 export function lean(root) {
   root.traverse((o) => { for (const m of [].concat(o.material || [])) {
     if (seen.has(m) || !ID[m.type] || !Object.hasOwn(m, 'onBeforeCompile')) continue; seen.add(m);
@@ -30,6 +44,7 @@ export function lean(root) {
     const run = (r) => { const L = ShaderLib[ID[m.type]], sh = { uniforms: {}, vertexShader: L.vertexShader, fragmentShader: L.fragmentShader }; f.call(m, sh, r);
       if (log) LOG.push([m.name || m.type, sh.vertexShader, sh.fragmentShader]);
       const [v, a] = lift(sh.vertexShader, 'uLv'), [g, b] = lift(sh.fragmentShader, 'uLf'); if (a) sh.uniforms.uLv = { value: a }; if (b) sh.uniforms.uLf = { value: b };
+      BODY.set(m, hash(bare(`${sh.vertexShader}//${sh.fragmentShader}`)));
       const text = `${v}\n//\n${g}`; let key = keys.get(text); if (!key) keys.set(text, key = `shrine-${keys.size}`); return { v, g, key, uniforms: sh.uniforms }; };
     m.onBeforeCompile = function (sh, r) { R ||= run(r); Object.assign(sh.uniforms, R.uniforms); sh.vertexShader = R.v; sh.fragmentShader = R.g; };
     m.customProgramCacheKey = () => (R ||= run()).key;

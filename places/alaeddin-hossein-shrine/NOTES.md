@@ -1178,3 +1178,13 @@ Three causes: one box round a wall that is merged over the whole building; cells
 | P31-15 | Porticos' tile and stone | flowers of the wall panel about 3 cm across, some 5 to 9 cm apart; wall round the panels and opposite deep blue with pale vines (ours was grey-violet); wall round the gilt door bright yellow with plum scrolls and split leaves, figures 0.35 m; stone foot smooth, greyish pink beige, no rust | C sizes (reckoned from the panel's height), B colours | bl14, ls27 enlarged |
 | P31-16 | Mosque inside, light and tone | by the lamps' light the far wall is half as bright as the brick over the near arches, the columns some 0.8 of it and brown (102, 86, 69 beside brick 125, 127, 117); the kites' lines darker than the plaster; bulbs small | B, one picture | ms2 |
 | P31-17 | Observatory's drum and wall | drum: straw, rose, brown bricks and one in ten violet or dark, joints sunk; wall: each course leans out over the one below and throws a line of shade; boards under the roof's edge pale | B | ap-observatory at 1920 px |
+
+## Shaders on a phone, pass 31
+The owner's phone makes one shader after another, about 0.13 s each (30 Dec 2026, 20:16: 31.2 s for some 245, one stop of 7.9 s for 149). All of ours, with their users, kind, length and time: `programs.csv` (read out of the running scene on an emulated phone; the length of the text stands for the price, which nobody could measure one by one).
+| | before | after |
+|---|---|---|
+| made while the loading page stands | 243 | 193 |
+| in all, once everything was near | 243 | 223 |
+Of the 243: 113 of three.js' full kind (90 kB of text each), 67 plain, 22 leaf and wool, 18 our own and the engine's, 12 for shadow maps. By part, all / only its own: south hall 39/17, front 24/8, seminary 23/12, side iwans 25/6, east court 23/4, porch 20/4, palms 14/8, minarets 12/6.
+What would join more, reckoned from the texts, not done: materials with and without reflections 12, the light of rooms with a fixed number of windows and lamps 8 (`src/lib/shrine`, shared), one-sided and two-sided 24 (cannot be joined without showing backs of walls).
+

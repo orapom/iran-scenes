@@ -17,6 +17,14 @@ The owner opened the live scene about 12:00 (words relayed by the coordinator): 
 - The change log carries before and after of open.mjs, phone and desk. Shared code (engine, explore, src/lib, tools) is the coordinator's: write a SHARED line with a patch if you need it.
 - The tea house waits: keep what you have of it safe and unpublished unless it is finished and proved, and go back to it when the goal is met.
 
+### NEWEST ORDER, 30 Dec 20:3x: THE LOADING, AND IN IT THE SHADERS FIRST (goes before points 2 and 3 below; point 1 is done, 4b5ccd8b)
+The owner's real phone, live 4b5ccd8b, 20:16, cool, one run (~/p/iran-scenes-work/phone-real-5/alaeddin-hossein-shrine-short.txt): walking 19 pictures a second (14 before), turning 27, standing 28, jumps 16 with a stop of 1.15 s. LOADING 76.5 s = fetching 3.3 + script 38.7 + SHADERS 31.2 + waiting 2.8; the longest stop, 7.9 s at 21 s, is 149 programs asked for in one go.
+- This card has no parallel compile: asking without pauses, or in small groups, does not make it shorter. Only fewer or simpler programs do.
+- First a list, program by program: who uses it, needed in the opening view or the first walk or neither, how dear (milliseconds on the real phone if the coordinator can run it, else the length of its code and the slowed phone as a stand-in, said so). Keep it in the scene's notes.
+- Then the dearest first: join materials that differ only by a value or an option (a uniform instead of a define), one program with a plain branch where that is cheap; none for what the opening view and the first walk do not show; cheaper lights and shadows where the eye cannot tell. Picture beside picture, day and night, before each publish: quality never lower.
+- Then the script's 38.7 s: the dearest parts in workers, the ready-made floors from the coordinator.
+- The stop at a jump by the map comes with it (1.15 s on the real phone, 1.65 s on my slowed one).
+
 ### The order from 30 Dec, 18:2x, after the owner's REAL phone (figures: PROGRESS.md 18:10 and 18:20; ~/p/iran-scenes-work/phone-real-4/)
 The real phone decides, not the slowed one: that promised 29 pictures a second walking, the real one gave 14, after 54 to 64 s of loading.
 1. **Now:** publish the step that is proved (late parts behind the bar at full pace, `veiled()` or your own way inside build(), whichever measures better), not worse than live.

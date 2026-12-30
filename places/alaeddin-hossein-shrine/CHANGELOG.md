@@ -2,6 +2,18 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-30 21:07: pass 31, on phones fewer shaders behind the loading page
+- **Why:** the owner's own phone with 4b5ccd8b (30 Dec, 20:16): 76.5 s of loading, 31.2 of them shaders, one stop of 7.9 s for 149 of them. That card makes one after another, some 0.13 s each, and nothing beside it: only fewer of them make it shorter. All 243 were read out of the running scene (`programs.csv`, NOTES "Shaders on a phone")
+- **Changed:**
+  - `alaeddin-hossein-shrine.js`: the shaders of the south hall, the halls of piers, the passage behind the zarih, the pilgrims, the library, the observatory and the plant on the roof wait on phones until one comes within 26 m, goes there by the map or stands still for 8 s; these parts are built but hidden till then. Shaders asked for behind the loading page come without the pauses that leave the card to the pictures.
+  - `lean.js`: a material without a picture gets one of a single white point where the same material with a picture stands too (five kinds of patch): the same picture, one program for the two. Clear sheets, beads and glows (seen through, both sides, writing no depth) are drawn once instead of back and front apart.
+  - Behind the loading page 243 → 193 programs, in all 243 → 223.
+- **Tried and dropped:** joining materials with and without reflections (12 programs): the dull ones would pay for reflections at every point, unless the shared text is changed. Making one-sided walls two-sided (24): their backs would show.
+- **Sources:** none new, not searched (speed only)
+- **Checked:** 62 pictures, the first spot of every part of the scores by day and night, old and new laid over each other: middle difference 0.22 of 255, the large ones people, cars and flags that move. At a phone's size opening and thirteen places by day the same, the dome's tiles there a moment sooner; all 97 jumps without an error. Slowed phone, a card that cannot be asked, one run each: loading 59.5 (load 17) → 51.3 s (load 8), and all of it done (before: cut off at 45 s of waiting); walking 28 and 26 → 28 and 27 pictures a second; jump 10 → 11, its stop 683 → 650 ms. Not checked: the owner's phone
+- **Reviewed by:** none (speed only, the same picture)
+- **Left:** the stop at the first jump (four to seven shaders are first needed there: the letters of the minarets and the long wall, the cars); the script's half of the loading: parts in workers.
+
 ## 2026-12-30 19:47: pass 31, the parts are built at full pace while the loading page stands
 - **Why:** the owner, 30 Dec about 12:00: "i just checked the site, imamzade was really laggy and slow from start to end!" Since 838ed1b8 (17:14) the loading page waits up to 30 s for floors, parts and shaders, but the scene went on building only 6 ms every second picture, as if somebody were walking. On the owner's own phone (18:06) the floors took 25.8 of the 30 s and the parts were cut off after 4.3: everything still came while one walked, 14 pictures a second after 64 s of loading
 - **Changed:** `alaeddin-hossein-shrine.js`: while the loading page still stands, `work()` gets 120 ms a picture instead of 6 every second one. `src/view.js` (shared, this scene's row only): parts first, then floor, then shaders, at most 45 s instead of 30.

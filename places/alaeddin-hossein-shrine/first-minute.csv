@@ -1,2 +1,2 @@
 when,load_s,step_s,fps,stop_ms,late_ms,live_fps,live_stop_ms,live_late_ms,busy,why
-2026-12-30T16:33,45.3,0.2,45.6,283,1853,40.7,633,3804,6,
+2026-12-30T17:45,43,0.2,44.6,250,2470,37.5,367,5083,5,

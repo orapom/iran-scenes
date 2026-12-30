@@ -1,0 +1,224 @@
+when,kind,"used by (part:material, some)",materials,fragment text kB,what is on
+behind the loading page,LineBasic,roofline:LineBasicMaterial,1,17,
+behind the loading page,MeshBasic,tomb:in-scrollG tomb:in-scroll tomb:in-gemC inner-dome:in-gem,5,25,"picture, both sides"
+behind the loading page,MeshBasic,tomb:in-ledge tomb:in-star tomb:in-starG tomb:in-fine,8,25,"picture, both sides"
+behind the loading page,MeshBasic,tomb:in-edge tomb:in-net tomb:in-plainG tomb:in-tooth,11,25,"picture, both sides"
+behind the loading page,MeshBasic,tomb:in-tFacet tomb:in-tAmber tomb:in-tWarm tomb:in-plain,5,25,both sides
+behind the loading page,MeshBasic,tomb:(unnamed) pier-hall:(unnamed),2,25,many at once
+behind the loading page,MeshBasic,porticos:(unnamed),1,25,many at once
+behind the loading page,MeshBasic,tomb:in-gemF,1,24,both sides
+behind the loading page,MeshBasic,rooms:(unnamed),1,24,many at once
+behind the loading page,MeshBasic,rooms:room library:room,2,20,picture
+behind the loading page,MeshBasic,rooms:room library:room stairs:room south-hall:room,6,19,picture
+behind the loading page,MeshBasic,tomb:(unnamed) pier-hall:(unnamed),2,19,
+behind the loading page,MeshBasic,porticos:(unnamed),1,19,
+behind the loading page,MeshBasic,rooms:room library:room,2,19,picture
+behind the loading page,MeshBasic,rooms:room library:room south-hall:room,3,19,"picture, both sides"
+behind the loading page,MeshBasic,rooms:room library:room south-hall:room observatory:room,4,19,
+behind the loading page,MeshBasic,rooms:room library:room,2,19,both sides
+behind the loading page,MeshBasic,rooms:room,1,19,"picture, cut out, both sides"
+behind the loading page,MeshBasic,rooms:(unnamed),1,18,
+behind the loading page,MeshBasic,minarets:redTube gate:(unnamed) seminary:(unnamed) south-hall:(unnamed),5,17,
+behind the loading page,MeshBasic,square:car-shade traffic:car-shade,2,17,many at once
+behind the loading page,MeshBasic,east-court:tent-greenGlow south-hall:in-hAmberBack ~sun-lid:(unnamed),3,17,both sides
+behind the loading page,MeshBasic,~Mesh:(unnamed) ~ask:(unnamed),2,17,
+behind the loading page,MeshBasic,rooms:in-pane porticos:in-pane tomb:in-stained inner-dome:in-lattice,13,17,"picture, both sides"
+behind the loading page,MeshBasic,traffic:car-pool,1,17,many at once
+behind the loading page,MeshBasic,pigeons:(unnamed),1,17,"picture, many at once"
+behind the loading page,MeshBasic,court:doorway court:led court:globe court:warmLamp,25,14,
+behind the loading page,MeshBasic,rooms:in-bulb library:in-bulb porticos:in-candle stairs:in-bulb,12,14,both sides
+behind the loading page,MeshBasic,roofline:neon,1,14,picture
+behind the loading page,MeshBasic,roofline:neon,1,14,picture
+behind the loading page,MeshBasic,roofline:halo,1,14,"picture, both sides"
+behind the loading page,MeshBasic,roofline:bulb roofline:bulbC,2,14,many at once
+behind the loading page,MeshBasic,visitors:(unnamed) pilgrims:(unnamed),2,14,"picture, many at once"
+behind the loading page,MeshBasic,engine,0,14,
+behind the loading page,MeshBasic,engine,0,14,picture
+behind the loading page,MeshBasic,engine,0,14,
+behind the loading page,MeshBasic,crystal:in-greenCore,1,14,both sides
+behind the loading page,MeshBasic,~Mesh:(unnamed),1,14,
+behind the loading page,MeshBasic,~Mesh:(unnamed),1,14,
+behind the loading page,MeshBasic,~Mesh:(unnamed),1,14,
+behind the loading page,MeshDepth,shadow map,0,13,picture
+behind the loading page,MeshDepth,shadow map,0,13,"picture, cut out, both sides"
+behind the loading page,MeshDepth,shadow map,0,13,"many at once, both sides"
+behind the loading page,MeshDepth,shadow map,0,13,"cut out, many at once, both sides"
+behind the loading page,MeshDepth,shadow map,0,13,"picture, many at once"
+behind the loading page,MeshDepth,shadow map,0,13,"picture, many at once, both sides"
+behind the loading page,MeshDepth,shadow map,0,13,"picture, cut out"
+behind the loading page,MeshDepth,shadow map,0,13,"many at once, both sides"
+behind the loading page,MeshDepth,shadow map,0,13,"cut out, many at once, both sides"
+behind the loading page,MeshDepth,shadow map,0,13,"many at once, both sides"
+behind the loading page,MeshDepth,shadow map,0,13,"picture, both sides"
+behind the loading page,MeshLambert,palms:(unnamed) yard-trees:(unnamed),2,54,"many at once, both sides"
+behind the loading page,MeshLambert,palms:(unnamed),1,54,"picture, glow, many at once"
+behind the loading page,MeshLambert,palms:(unnamed) palms:(unnamed),2,54,"picture, glow, relief, many at once"
+behind the loading page,MeshLambert,yard-trees:(unnamed),1,54,many at once
+behind the loading page,MeshLambert,palms:(unnamed) yard-trees:(unnamed),2,54,"many at once, both sides"
+behind the loading page,MeshLambert,palms:(unnamed),1,54,many at once
+behind the loading page,MeshLambert,palms:(unnamed),1,54,"many at once, both sides"
+behind the loading page,MeshLambert,palms:(unnamed) palms:(unnamed),2,53,"many at once, both sides"
+behind the loading page,MeshLambert,palms:(unnamed) palms:(unnamed),2,53,"many at once, both sides"
+behind the loading page,MeshLambert,city:(unnamed),1,53,
+behind the loading page,MeshLambert,yard-trees:(unnamed) yard-trees:(unnamed),2,53,"many at once, both sides"
+behind the loading page,MeshLambert,yard-trees:(unnamed) yard-trees:(unnamed),2,53,"picture, relief, many at once"
+behind the loading page,MeshLambert,yard-trees:(unnamed),1,53,"picture, many at once"
+behind the loading page,MeshLambert,yard-trees:(unnamed) yard-trees:(unnamed),2,53,"many at once, both sides"
+behind the loading page,MeshLambert,yard-trees:(unnamed) yard-trees:(unnamed),2,53,"picture, relief, many at once"
+behind the loading page,MeshLambert,yard-trees:(unnamed),1,53,"many at once, both sides"
+behind the loading page,MeshLambert,seminary:(unnamed),1,53,
+behind the loading page,MeshLambert,yard-trees:(unnamed) arcade:(unnamed),2,52,"picture, glow, many at once"
+behind the loading page,MeshLambert,seminary:(unnamed),1,52,"many at once, both sides"
+behind the loading page,MeshLambert,palms:(unnamed) yard-trees:(unnamed) arcade:(unnamed),3,51,"picture, glow, cut out, many at once, both sides"
+behind the loading page,MeshLambert,engine,0,45,
+behind the loading page,MeshPhysical,visitors:MeshPhysicalMaterial,1,111,many at once
+behind the loading page,MeshPhysical,visitors:MeshPhysicalMaterial,1,111,many at once
+behind the loading page,MeshPhysical,square:car traffic:car,2,96,"many at once, both sides"
+behind the loading page,MeshPhysical,traffic:car-glass,1,96,many at once
+behind the loading page,MeshStandard,pigeons:(unnamed),1,117,"many at once, both sides"
+behind the loading page,MeshStandard,pigeons:(unnamed),1,117,"many at once, both sides"
+behind the loading page,MeshStandard,pigeons:(unnamed),1,117,"many at once, both sides"
+behind the loading page,MeshStandard,visitors:(unnamed),1,109,both sides
+behind the loading page,MeshStandard,court:paving court:pavingD court:paving2 side-iwans:paving,4,96,reflections
+behind the loading page,MeshStandard,front:(unnamed),1,95,"picture, reflections"
+behind the loading page,MeshStandard,front:(unnamed),1,94,"picture, reflections"
+behind the loading page,MeshStandard,dome:cloth,1,94,"picture, many at once, both sides"
+behind the loading page,MeshStandard,square:cloth,1,94,"picture, many at once, both sides"
+behind the loading page,MeshStandard,dome:cloth,1,94,"picture, many at once, both sides"
+behind the loading page,MeshStandard,square:cloth,1,94,"picture, many at once, both sides"
+behind the loading page,MeshStandard,minarets:(unnamed),1,92,"picture, reflections"
+behind the loading page,MeshStandard,minarets:(unnamed),1,92,"picture, reflections"
+behind the loading page,MeshStandard,sides:(unnamed) hall:(unnamed) side-iwans:(unnamed),3,91,"picture, reflections"
+behind the loading page,MeshStandard,minarets:shaft,1,91,"picture, reflections, glow"
+behind the loading page,MeshStandard,city:house,1,91,
+behind the loading page,MeshStandard,tomb:in-onyx zarih:in-onyx south-hall:in-onyx,3,91,"picture, reflections, glow"
+behind the loading page,MeshStandard,front:front sides:side,2,90,"picture, reflections, glow"
+behind the loading page,MeshStandard,front:band,1,90,"picture, reflections, glow"
+behind the loading page,MeshStandard,minarets:(unnamed),1,90,"picture, reflections"
+behind the loading page,MeshStandard,front:gal_bands front:gal_pale front:galDome front:galBrick,10,89,"picture, reflections, glow, both sides"
+behind the loading page,MeshStandard,dome:dome,1,89,"picture, reflections, glow"
+behind the loading page,MeshStandard,streets:asph streets:pavers streets:sand court-things:sand,21,89,"picture, reflections, glow"
+behind the loading page,MeshStandard,library:in-white porticos:in-navyKilim porticos:in-white kilim:in-kilim,27,89,"picture, glow, both sides"
+behind the loading page,MeshStandard,library:in-brass side-iwans:in-gold porticos:in-gold porticos:in-brass,20,89,"picture, reflections, glow"
+behind the loading page,MeshStandard,city:(unnamed),1,89,many at once
+behind the loading page,MeshStandard,rooms:in-wood side-iwans:in-teakD side-iwans:in-boardA porticos:in-brickIn,39,89,"picture, glow"
+behind the loading page,MeshStandard,rooms:in-screen furnish:in-screenT pier-hall:in-pTile pier-hall:in-pGate,5,89,"picture, glow, cut out, both sides"
+behind the loading page,MeshStandard,rooms:in-dark library:in-dark side-iwans:in-ledgeDark porticos:in-greyt,46,89,"picture, reflections, glow"
+behind the loading page,MeshStandard,porticos:in-beads crystal:in-beads nave:in-beads,3,89,"picture, reflections, glow, cut out, both sides"
+behind the loading page,MeshStandard,tomb:in-nameCorner,1,89,"picture, glow, cut out"
+behind the loading page,MeshStandard,zarih:in-zstep,1,89,"picture, reflections, glow, relief"
+behind the loading page,MeshStandard,side-iwans:in-iwTymW side-iwans:in-iwLeaf side-iwans:in-iwTymE porticos:in-tymp,14,89,"picture, reflections, glow, relief"
+behind the loading page,MeshStandard,zarih:in-grille,1,89,"picture, reflections, glow, relief"
+behind the loading page,MeshStandard,zarih:in-grilleBack,1,89,"picture, glow"
+behind the loading page,MeshStandard,zarih:in-zspan zarih:in-zmed,2,89,"picture, reflections, glow, relief, cut out"
+behind the loading page,MeshStandard,zarih:in-zbandS zarih:in-zbandW zarih:in-zbandN zarih:in-zbandE,4,89,"picture, reflections, glow, relief"
+behind the loading page,MeshStandard,porticos:in-sun porticos:in-turq,2,89,"picture, reflections, glow, both sides"
+behind the loading page,MeshStandard,porticos:in-pear,1,89,"picture, reflections, glow, cut out"
+behind the loading page,MeshStandard,side-iwans:in-cable porticos:in-cable,2,89,"picture, reflections, glow, relief, both sides"
+behind the loading page,MeshStandard,seminary:render-garden seminary:plinth-garden,2,89,"picture, glow"
+behind the loading page,MeshStandard,seminary:paleBrick-garden,1,89,"picture, reflections, glow"
+behind the loading page,MeshStandard,seminary:oldPlaster-garden,1,89,"picture, reflections, glow, both sides"
+behind the loading page,MeshStandard,court:lane city:town-ground,2,88,
+behind the loading page,MeshStandard,court:render court:white court:basalt front:plinth,41,88,"picture, glow"
+behind the loading page,MeshStandard,court:plainAll2 front:plainAll2 sides:plainAll2 dome:plainAll2,20,88,both sides
+behind the loading page,MeshStandard,court:plainAll front:plainAll sides:plainAll minarets:plainAll,24,88,
+behind the loading page,MeshStandard,court:plastic streets:plastic court-things:plastic,3,88,"picture, glow, both sides"
+behind the loading page,MeshStandard,front:brick sides:brick dome:brick hall:redBrick,67,88,"picture, reflections, glow"
+behind the loading page,MeshStandard,front:soffitStar front:pStone front:pBrick front:pGrid,26,88,"picture, reflections, glow, both sides"
+behind the loading page,MeshStandard,front:iwanSide front:iwan front:hood front:iwanEdge,4,88,"picture, reflections, glow, both sides"
+behind the loading page,MeshStandard,front:names,1,88,"picture, reflections, glow, cut out"
+behind the loading page,MeshStandard,front:carvedMarble,1,88,"picture, glow, relief, both sides"
+behind the loading page,MeshStandard,sides:sideBand dome:octLong dome:octMold dome:octShort,6,88,"picture, reflections, glow"
+behind the loading page,MeshStandard,hall:wgBrick hall:wgChainW hall:wgBasket hall:wgStar,12,88,"picture, reflections, glow"
+behind the loading page,MeshStandard,hall:wgBand,1,88,"picture, reflections, glow, cut out"
+behind the loading page,MeshStandard,hall:oldBrick streets:plasterWall car-parks:plasterWall car-parks:oldBrick,12,88,"picture, reflections, glow"
+behind the loading page,MeshStandard,court:setts,1,88,"picture, reflections, glow"
+behind the loading page,MeshStandard,streets:sheetPale car-parks:sheetPale shops:sheetPale lanes:sheetPale,7,88,"picture, reflections, glow, both sides"
+behind the loading page,MeshStandard,streets:leaves,1,88,"picture, reflections, glow"
+behind the loading page,MeshStandard,seminary:(unnamed) seminary:(unnamed) seminary:poolFloor-garden seminary:paneDark-garden,5,88,"picture, glow"
+behind the loading page,MeshStandard,seminary:poolBlue-garden seminary:cellHead1-garden seminary:creamBrick-garden seminary:cellVaultB-garden,24,88,"picture, reflections, glow"
+behind the loading page,MeshStandard,seminary:gold-garden,1,88,"reflections, both sides"
+behind the loading page,MeshStandard,seminary:steel-garden,1,88,"picture, glow, both sides"
+behind the loading page,MeshStandard,seminary:bayVault-garden,1,88,"picture, reflections, glow, both sides"
+behind the loading page,MeshStandard,side-iwans:iwanBackW side-iwans:iwanYellow side-iwans:iwanBackE,3,88,"picture, reflections, glow"
+behind the loading page,MeshStandard,side-iwans:iwanNetW side-iwans:iwanNiche side-iwans:iwanShield side-iwans:jamb,6,88,"picture, reflections, glow, both sides"
+behind the loading page,MeshStandard,side-iwans:iwanLattice,1,88,"picture, reflections, glow, cut out, both sides"
+behind the loading page,MeshStandard,side-iwans:iwanWordsW side-iwans:roundelOut side-iwans:iwanWords,3,88,"picture, reflections, glow, cut out"
+behind the loading page,MeshStandard,side-iwans:galBack,1,88,"picture, reflections, glow"
+behind the loading page,MeshStandard,court:strip court-things:strip east-court:strip back-grounds:strip,5,87,"picture, glow"
+behind the loading page,MeshStandard,court:cabin court:(unnamed) front:railWhite front:permission-sheet,69,87,"picture, glow"
+behind the loading page,MeshStandard,court:sign court:fascia front:mold front:glass,69,87,"picture, reflections, glow"
+behind the loading page,MeshStandard,court:print front:blueRope front:stripStar minarets:muq,17,87,"picture, reflections, glow, both sides"
+behind the loading page,MeshStandard,court:under front:gateIron minarets:lanternTop lanes:lane-flags,14,87,"picture, glow, both sides"
+behind the loading page,MeshStandard,court:fence front:strands buildings:pierced rooms:pierced,7,87,"picture, reflections, glow, cut out, both sides"
+behind the loading page,MeshStandard,court:(unnamed) sides:(unnamed) hall:(unnamed) gate:(unnamed),8,87,"picture, glow"
+behind the loading page,MeshStandard,front:gold minarets:gold minarets:lanternEave hall:gold,5,87,"reflections, both sides"
+behind the loading page,MeshStandard,dome:flagpole square:flagpole,2,87,
+behind the loading page,MeshStandard,roofline:soffit,1,87,"picture, glow, many at once"
+behind the loading page,MeshStandard,palms:(unnamed),1,87,"picture, many at once"
+behind the loading page,MeshStandard,streets:lineWhite yard-trees:soil car-parks:lineWhite lanes:lineWhite,6,87,"picture, glow"
+behind the loading page,MeshStandard,city:(unnamed),1,87,"picture, glow, many at once"
+behind the loading page,MeshStandard,city:(unnamed),1,87,"picture, glow, many at once"
+behind the loading page,MeshStandard,shops:shopGlass lanes:shopGlass,2,87,"picture, reflections, glow"
+behind the loading page,MeshStandard,furnish:in-beadsW crystal:in-beadsG crystal:in-beadsW pier-hall:in-beadsW,5,87,"picture, reflections, glow, cut out, both sides"
+behind the loading page,MeshStandard,east-court:(unnamed),1,87,"many at once, both sides"
+behind the loading page,MeshStandard,east-court:tent-mud,1,87,"picture, glow, relief, both sides"
+behind the loading page,MeshStandard,east-court:tent-net,1,87,"picture, glow, cut out"
+behind the loading page,MeshStandard,east-court:tent-net east-court:tent-shields,2,87,"picture, glow, cut out"
+behind the loading page,MeshStandard,seminary:(unnamed),1,87,reflections
+behind the loading page,MeshStandard,side-iwans:iwan-basmala side-iwans:iwan-ikhlas side-iwans:iwan-prayer,3,87,"picture, glow, cut out"
+behind the loading page,MeshStandard,~Mesh:(unnamed),1,86,"many at once, both sides"
+behind the loading page,Points,crystal:PointsMaterial pier-hall:PointsMaterial south-hall:PointsMaterial,3,12,picture
+behind the loading page,Shader,tomb:in-drawn,1,18,
+behind the loading page,Shader,~Mesh:ShaderMaterial,1,8,
+behind the loading page,Shader,engine,0,7,
+behind the loading page,Shader,traffic:car-glow,1,6,
+behind the loading page,Shader,~Mesh:ShaderMaterial,1,6,
+behind the loading page,Shader,~Mesh:ShaderMaterial,1,5,
+behind the loading page,Shader,engine,0,4,
+behind the loading page,Shader,~Group:ShaderMaterial,1,4,
+behind the loading page,Shader,engine,0,3,
+behind the loading page,Shader,~Mesh:ShaderMaterial,1,3,
+behind the loading page,Shader,~Mesh:ShaderMaterial,1,3,
+behind the loading page,Shader,~Mesh:ShaderMaterial,1,3,
+behind the loading page,Shader,~Group:ShaderMaterial,1,2,
+behind the loading page,Shader,~Points:ShaderMaterial,1,2,
+behind the loading page,Shader,~Mesh:ShaderMaterial,1,2,both sides
+behind the loading page,Shader,engine,0,2,both sides
+behind the loading page,Shader,engine,0,2,"many at once, both sides"
+behind the loading page,Shader,~Mesh:ShaderMaterial,1,2,
+behind the loading page,Sprite,court:lampGlow roofline:tipGlow,2,14,picture
+behind the loading page,Sprite,crystal:SpriteMaterial,1,14,picture
+behind the loading page,Sprite,~Sprite:SpriteMaterial,1,14,picture
+behind the loading page,Sprite,rooms:SpriteMaterial,1,10,picture
+behind the loading page,Sprite,~Sprite:SpriteMaterial,1,10,picture
+later,MeshBasic,pier-hall:(unnamed),1,25,many at once
+later,MeshBasic,south-hall:(unnamed),1,25,many at once
+later,MeshBasic,south-hall:in-hWeb,1,24,"picture, many at once, both sides"
+later,MeshBasic,south-hall:in-hCame south-hall:in-hDome south-hall:in-hThread south-hall:in-hRound,9,24,"picture, many at once, both sides"
+later,MeshBasic,south-hall:in-hBack,1,24,"many at once, both sides"
+later,MeshBasic,south-hall:in-hCap,1,24,"picture, many at once, both sides"
+later,MeshBasic,south-hall:hall-end south-hall:hall-end-niche south-hall:hall-end-name south-hall:hall-name-field,7,24,"picture, both sides"
+later,MeshBasic,south-hall:in-hCame south-hall:in-hPlain south-hall:in-hNet south-hall:in-hCame,10,24,"picture, both sides"
+later,MeshBasic,south-hall:(unnamed),1,24,"picture, both sides"
+later,MeshBasic,pier-hall:in-pWall pier-hall:in-pEdge pier-hall:in-pGreat pier-hall:in-pSlim,21,23,"picture, both sides"
+later,MeshBasic,south-hall:in-hFans south-hall:in-hRibFans south-hall:in-hPrism,3,23,"many at once, both sides"
+later,MeshBasic,south-hall:in-hAmberFans,1,23,both sides
+later,MeshBasic,nave:in-pVaultG nave:in-pVault,2,22,both sides
+later,MeshBasic,library:room,1,21,many at once
+later,MeshBasic,library:room,1,20,
+later,MeshBasic,south-hall:(unnamed),1,20,picture
+later,MeshBasic,south-hall:(unnamed),1,20,
+later,MeshBasic,pier-hall:(unnamed),1,19,
+later,MeshBasic,south-hall:(unnamed),1,19,
+later,MeshBasic,library:museum-glass,1,18,both sides
+later,MeshBasic,library:fanIn library:amberIn,2,17,"picture, both sides"
+later,MeshBasic,south-hall:in-hStarBlue,1,17,"many at once, both sides"
+later,MeshBasic,south-hall:in-hShaft,1,17,many at once
+later,MeshBasic,south-hall:(unnamed),1,17,picture
+later,MeshBasic,rooms:in-bulb library:in-bulb stairs:in-bulb crystal:in-bulb,7,14,"many at once, both sides"
+later,MeshStandard,pilgrims:(unnamed),1,109,both sides
+later,MeshStandard,pier-hall:in-onyxH nave:in-onyxH,2,91,"picture, reflections, glow"
+later,MeshStandard,pier-hall:in-pPlasterA pier-hall:in-pPlasterB,2,89,"picture, glow, relief, cut out, both sides"
+later,MeshStandard,porticos:in-black tomb:in-black zarih:in-black inner-dome:in-black,8,89,"picture, glow, many at once"
+later,MeshStandard,library:in-white porticos:in-white tomb:in-white zarih:in-white,10,89,"picture, glow, many at once, both sides"
