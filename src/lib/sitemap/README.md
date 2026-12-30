@@ -77,7 +77,7 @@ export const sitemap = {
   miniSpan: 160,               // optional: metres across the corner map
   areas: [{
     id: 'court-1', name: { fa: 'حیاط نخست', en: 'First court' },
-    kind: 'court',             // building room hall iwan court garden terrace stair street path water roof tower wall gate hill park area
+    kind: 'court',             // building room hall iwan court garden terrace stair street path water fountain (a basin with a kerb, dry or not) roof tower wall gate hill park area
     floor: 'g',                // a floor id, a list of them, or '*' (every floor)
     poly: [[x, z], ...],       // or [[lat, lon], ...] with coords 'latlon'
     built: true,               // 'shell': only its outside or its floor is built: half-toned, says so, clickable (give it a goto);
@@ -148,6 +148,7 @@ a roof is shown on its floor, opened. Names lose their last remark in brackets (
 
 ## Changes
 
+- 30 Dec 2026: the 3D model is made a few milliseconds at a time (`modelOf(M)`, `modelSteps(M)` in `model.js`; `buildModel(M)` as before, in one go) and kept for five minutes after the map is closed. New kind `fountain` (a basin with a kerb, its floor pale, dry or not); a kind the map does not know is drawn as `area` instead of with no colour.
 - 28 Dec 2026: `embed`: the map in a page of text, one language, areas marked from outside with `show()`, picks told to the page, still when nothing moves; `forEra()` moved here from the scene page. Without `embed` nothing changes.
 - 27 Dec 2026: opening the map no longer stops a phone: its 13 shaders are made without holding the page (1.6 to 1.9 s in one stop before, 0.35 to 0.65 now, emulated), and the map shows itself when it is whole, a few seconds after the tap at the latest.
 - 23 Dec 2026: a third state, `built: 'shell'` (outside or floor only): half-toned in 3D, on relief and in the flat plan, with its own words

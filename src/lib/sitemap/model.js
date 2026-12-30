@@ -1,5 +1,6 @@
 // The map's model: every area as a solid of its own size at its own place, gathered into a few meshes per floor.
-//   buildModel(M) → { group, layers, caps, paint(theme), marks, spot(i), ... } (used by ./view3d.js)
+//   buildModel(M) → { group, layers, caps, paint(theme), marks, spot(i), ... } (used by ./view3d.js)      modelOf(M) → a promise of the same: made a few ms at a time while the page goes on, and kept between two openings of the map
+//   (in one go it stopped a slowed phone for 0.6 s at every opening of Bishapur's map)
 // Each floor (layer) has: `out`, what stands free (and what is cut open), `inn`, what lies inside a building, `none`,
 // what is not built yet. A building with rooms on the map is made twice: its walls cut open at breast height with the
 // rooms let into them, and its whole massing with its roof (a `cap`), which turns to glass as the view comes near.
@@ -15,8 +16,20 @@ import { buildLand } from './land.js';
 import { enToScene } from './geo.js';
 import { finely } from './route.js';
 
-export function buildModel(M) {
-  const land = landOf(M), S = shape(M, land && land.at), { items } = S;
+export function buildModel(M) { const it = modelSteps(M); for (;;) { const r = it.next(); if (r.done) return r.value; } }
+
+// kept: M -> { made, promise, on (maps showing it), timer }. A closed map lets go of what is on the graphics card; the shapes and the two drawn sheets stay here for KEEP ms (1 to 19 MB and up to 20 MB)
+const KEPT = new WeakMap(), KEEP = 300000, SLICE = 16, turn = () => new Promise((f) => { const t = setTimeout(f, 60); requestAnimationFrame(() => setTimeout(() => { clearTimeout(t); f(); }, 0)); });   // (after the next picture; a page not seen has none)
+export function modelOf(M) {
+  let k = KEPT.get(M); if (k) { clearTimeout(k.timer); return k.promise; }
+  KEPT.set(M, k = {}); k.promise = (async () => {
+    const it = modelSteps(M); for (let t = performance.now(); ;) { const r = it.next(); if (r.done) { const m = r.value, free = m.dispose; m.dispose = () => { free(); m.group.removeFromParent(); clearTimeout(k.timer); k.timer = setTimeout(() => KEPT.delete(M), KEEP); }; return m; } if (performance.now() - t > SLICE) { await turn(); t = performance.now(); } }
+  })(); k.promise.catch(() => KEPT.delete(M)); return k.promise;
+}
+
+// the same in steps (a generator): after every area, every mesh
+export function* modelSteps(M) {
+  const land = landOf(M); yield; const S = shape(M, land && land.at), { items } = S; yield;
   const [e0, n0, e1, n1] = land ? land.box : M.box, w = e1 - e0, d = n1 - n0, pad = land ? 0 : Math.max(8, 0.07 * Math.max(w, d));
   const O = [(e0 + e1) / 2, (n0 + n1) / 2], half = [w / 2 + pad, d / 2 + pad], K = maker(O), U = uniforms(), group = new Group();
   const inBox = [e0 - pad + 0.5, n0 - pad + 0.5, e1 + pad - 0.5, n1 + pad - 0.5];
@@ -39,7 +52,7 @@ export function buildModel(M) {
     if (L === S.layers[0]) for (const g of plinths) { out[0].pen(-2, 'plate'); out[1].pen(-2, 'lineSoft'); K.prism(...out, g.P, plateY, g.y, { flat: true }); }
     const open = L.items.filter((it) => it.kids.length && it.a.built), loose = [];
     for (const it of L.items) {
-      const { a, P, i } = it, y = it.y, h = it.h, to = it.in ? inn : out;
+      yield it.a.id; const { a, P, i } = it, y = it.y, h = it.h, to = it.in ? inn : out;
       if (!a.built) {   // an outline and a hatch
         if (land && it.ground) continue;
         const [b, l] = none; b.pen(i, 'none'); l.pen(i, 'none');
@@ -53,8 +66,8 @@ export function buildModel(M) {
       if (it.room && (a.kind !== 'gate' || kid)) { roomFloor(it, to); if (!kid) loose.push(it); continue; }
       massing(it, a.kind === 'roof' && it.in && it.in.f === it.f && it.in.capBuf ? it.in.capBuf : a.kind === 'tower' || a.kind === 'roof' || !(it.in && it.in.f !== it.f) ? out : to);
     }
-    if (loose.length) looseRooms(loose, L);
-    for (const p of M.paths) { const fs = p.floors.map((id) => M.floors.findIndex((f) => f.id === id)); if (fs.length ? Math.min(...fs) === L.f && L === layers.find((q) => q.f === L.f)?.L : false) path(p, L.f, out); }
+    if (loose.length) yield* looseRooms(loose, L);
+    for (const p of M.paths) { yield `path ${p.id ?? ''}`; const fs = p.floors.map((id) => M.floors.findIndex((f) => f.id === id)); if (fs.length ? Math.min(...fs) === L.f && L === layers.find((q) => q.f === L.f)?.L : false) path(p, L.f, out); }
     lay.none = none; lay.out = out; lay.inn = inn;
 
     function ground(it, [b, l]) {
@@ -62,8 +75,8 @@ export function buildModel(M) {
       const { a, P, i } = it, t = topOf(it), low = it.f === 0 && it.y > plateY + 0.3 ? plateY : it.y;
       b.pen(i, a.kind, a.fill); l.pen(i, 'lineSoft');
       if (a.kind === 'hill') { for (let q = 0; q < 4; q++) { const s = 1 - q * 0.2, c = it.box.c; K.prism(b, l, P.map((p) => [c[0] + (p[0] - c[0]) * s, c[1] + (p[1] - c[1]) * s]), it.y + it.h * q / 4, it.y + it.h * (q + 1) / 4, { foot: false }); } return; }
-      if (a.kind === 'water') {   // a kerb, and the water a little under it
-        const Q = grow(P, 0.35), k = Math.min(0.35, it.box.W * 0.2); b.pen(i, 'kerb'); K.block(b, l, region([Q, P], (q) => q[0] && !q[1]), low, t + k * 0.8, {}); b.pen(i, 'water', a.fill); K.prism(b, null, P, low, t, { water: true }); return;
+      if (a.kind === 'water' || a.kind === 'fountain') {   // a kerb, and the water (of a fountain: its floor, dry or not) a little under it
+        const Q = grow(P, 0.35), k = Math.min(0.35, it.box.W * 0.2); b.pen(i, 'kerb'); K.block(b, l, region([Q, P], (q) => q[0] && !q[1]), low, t + k * 0.8, {}); b.pen(i, a.kind, a.fill); K.prism(b, null, P, low, t, { water: a.kind === 'water', flat: true }); return;
       }
       if (low < it.y - 0.2) { b.pen(i, 'hill'); K.prism(b, l, P, low, it.y, { edge: false }); b.pen(i, a.kind, a.fill); }   // the bank it stands on
       K.prism(b, l, P, Math.max(low, it.y), t, { flat: true });
@@ -81,11 +94,11 @@ export function buildModel(M) {
       it.capBuf = [buffer(), buffer(true)]; massing(it, it.capBuf); caps.push({ it, lay, buf: it.capBuf, c: it.box.c, r: Math.max(it.box.L, it.box.W), P });
     }
     // rooms on the map with no building round them: walls of their own, and a massing over each
-    function looseRooms(list, L) {
+    function* looseRooms(list, L) {
       const W = 0.45, clusters = [];
       for (const it of list) { const hit = clusters.filter((c) => c.some((o) => o.P.some((p) => inPoly(grow(it.P, 1.2), ...p)) || it.P.some((p) => inPoly(grow(o.P, 1.2), ...p)))); const n = [it, ...hit.flat()]; for (const c of hit) clusters.splice(clusters.indexOf(c), 1); clusters.push(n); }
       for (const c of clusters) {
-        const inside = c[0].in, to = inside ? inn : out, n = c.length, all = L.items.filter((o) => o.ground && !c.includes(o) && o.a.kind !== 'park' && o.a.kind !== 'area');
+        yield `rooms ${c[0].a.id}`; const inside = c[0].in, to = inside ? inn : out, n = c.length, all = L.items.filter((o) => o.ground && !c.includes(o) && o.a.kind !== 'park' && o.a.kind !== 'area');
         const polys = [...c.map((o) => grow(o.P, W)), ...c.map((o) => o.P), ...all.map((o) => o.P), ...c.flatMap((o) => (o.over || []).map((q) => q.P))];
         const R = region(polys, (q) => { let g = false; for (let j = 0; j < n; j++) g ||= q[j]; if (!g) return false; for (let j = n; j < q.length; j++) if (q[j]) return false; return true; });
         const y = Math.min(...c.map((o) => o.y)), h = Math.max(...c.map((o) => o.h)), cut = Math.min(h * 0.6, 1.5);
@@ -137,7 +150,7 @@ export function buildModel(M) {
     for (const part of clipLine(L, inBox)) {
       if (p.kind === 'wall') { for (const q of band(finely(part, 12), wide)) if (q.length === 4) { const mx = (q[0][0] + q[2][0]) / 2, my = (q[0][1] + q[2][1]) / 2, y = Math.max(...[[0, 0], [2.5, 0], [-2.5, 0], [0, 2.5], [0, -2.5]].map(([a, c]) => topAt(mx + a, my + c, f))); K.prism(b, l, q[0] && area4(q) < 0 ? q.reverse() : q, y, y + (p.h || 3), { foot: false }); contact.push([...q[0], ...q[1]]); } continue; }
       for (const q of band(finely(part, 4), wide)) { const c = [q.reduce((s, v) => s + v[0], 0) / q.length, q.reduce((s, v) => s + v[1], 0) / q.length], y = topAt(...c, f) + (p.kind === 'street' ? 0.05 : p.kind === 'stair' ? 0.12 : 0.08), h = water ? -2 : -1;
-        if (!water && flats.some((o) => o.a.kind === 'water' && o.f === f && inPoly(o.P, ...c))) continue;   // a way drawn over a pool
+        if (!water && flats.some((o) => (o.a.kind === 'water' || o.a.kind === 'fountain') && o.f === f && inPoly(o.P, ...c))) continue;   // a way drawn over a pool
         for (let i = 1; i + 1 < q.length; i++) for (const v of [q[0], q[i], q[i + 1]]) b.v(K.X(v[0]), y, K.Z(v[1]), 0, 1, 0, h);
         if (p.kind === 'stair' && q.length === 4) l.line([K.X(q[0][0]), y + 0.02, K.Z(q[0][1])], [K.X(q[3][0]), y + 0.02, K.Z(q[3][1])]); }
     }
@@ -163,10 +176,10 @@ export function buildModel(M) {
     l.renderOrder = ord + 2; lay.G.add(pre, m, l); all.push(g, lg); meshes.push(m); return { m, pre, l, a: 1 };
   };
   for (const lay of layers) {
-    lay.out = lay.out[0].empty ? null : solid(lay.out, lay); lay.inn = lay.inn[0].empty ? null : solid(lay.inn, lay);
+    yield 'meshes'; lay.out = lay.out[0].empty ? null : solid(lay.out, lay); yield 'meshes in'; lay.inn = lay.inn[0].empty ? null : solid(lay.inn, lay);
     if (!lay.none[0].empty) { const g = lay.none[0].make(), lg = lay.none[1].make(), m = new Mesh(g, hatch(U)), l = new LineSegments(lg, dashes(U)); l.computeLineDistances(); lay.G.add(m, l); all.push(lg); meshes.push(m); lay.none = { m, l }; } else lay.none = null;
   }
-  for (const c of caps) { Object.assign(c, solid(c.buf, c.lay, { cap: true })); c.m.userData.cap = c; }
+  for (const c of caps) { yield 'cap'; Object.assign(c, solid(c.buf, c.lay, { cap: true })); c.m.userData.cap = c; }
   if (trees.length) for (const lay of layers) for (const slim of [false, true]) {
     const T = trees.filter((t) => t[6] === lay.L && t[5] === slim); if (!T.length) continue;
     const g = mergeGeometries([...(slim ? [new ConeGeometry(1, 0.9, 8).translate(0, 0.55, 0)] : [new IcosahedronGeometry(1, 1).deleteAttribute('uv').scale(1, 0.37, 1).translate(0, 0.63, 0)]).map((q) => { q = q.index ? q.toNonIndexed() : q; q.deleteAttribute('uv'); return q; }), (() => { const q = new CylinderGeometry(0.12, 0.16, 0.34, 5, 1, true).translate(0, 0.17, 0).toNonIndexed(); q.deleteAttribute('uv'); return q; })()]), n = g.attributes.position.count;
@@ -174,9 +187,9 @@ export function buildModel(M) {
     const m = new InstancedMesh(g, matte(U), T.length), q = new Matrix4(); T.forEach((t, i) => m.setMatrixAt(i, q.makeScale(t[3], t[4], t[3]).setPosition(K.X(t[0]), t[1], K.Z(t[2])))); m.castShadow = m.receiveShadow = true; lay.G.add(m); lay.trees.push(m); all.push(g);
   }
   let plate = null, ground3 = null;
-  if (land) { ground3 = buildLand({ M, S, land, O, half, U, K }); group.add(ground3.group); }
+  yield 'land'; if (land) { ground3 = yield* buildLand({ M, S, land, O, half, U, K }); group.add(ground3.group); }
   else { plate = new Mesh(new PlaneGeometry(half[0] * 2, half[1] * 2).rotateX(-Math.PI / 2), plateMat(U, half)); plate.position.y = plateY; plate.receiveShadow = true; plate.renderOrder = -5; group.add(plate); const big = Math.max(...half) * 2; plate.material.userData.grid.value = big > 900 ? 100 : big > 300 ? 50 : big > 120 ? 20 : 10; }
-  U.uAO.value = contactShade(contact, trees, O, half); U.uAOBox.value.set(-half[0], -half[1], half[0] * 2, half[1] * 2);
+  yield 'shade'; U.uAO.value = contactShade(contact, trees, O, half); U.uAOBox.value.set(-half[0], -half[1], half[0] * 2, half[1] * 2);
 
   // where an area's name and marker go: [x, y, z] over the middle of it
   const crown = new Map(); for (const it of items) if (it.in && !it.ground) crown.set(it.in, Math.max(crown.get(it.in) ?? -Infinity, it.y + it.h));   // a building's name stands over its dome

@@ -9,7 +9,7 @@ export const T = {
 };
 export const KIND = {
   building: ['ساختمان', 'building'], tower: ['برج', 'tower'], wall: ['دیوار', 'wall'], gate: ['دروازه', 'gate'], room: ['اتاق', 'room'], hall: ['تالار', 'hall'], iwan: ['ایوان', 'iwan'], court: ['حیاط', 'court'],
-  terrace: ['سکو', 'terrace'], garden: ['باغ', 'garden'], park: ['دشت و پارک', 'open ground'], hill: ['تپه', 'hill'], water: ['آب', 'water'], stair: ['پلکان', 'stair'], street: ['خیابان', 'street'], path: ['راه', 'path'], roof: ['بام', 'roof'], area: ['محدوده', 'area'],
+  terrace: ['سکو', 'terrace'], garden: ['باغ', 'garden'], park: ['دشت و پارک', 'open ground'], hill: ['تپه', 'hill'], water: ['آب', 'water'], fountain: ['آب‌نما', 'fountain'], stair: ['پلکان', 'stair'], street: ['خیابان', 'street'], path: ['راه', 'path'], roof: ['بام', 'roof'], area: ['محدوده', 'area'],
 };
 export const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 // a map in one language only (`embed.lang`): the other language's words are taken out of what has just been written, and of its titles and labels

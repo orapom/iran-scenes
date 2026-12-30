@@ -5,20 +5,21 @@
 //   v.pose({ x, z, y, span, az, tilt }, seconds)  the camera: what it looks at, metres across, turned, tilted
 import { WebGLRenderer, Scene, PerspectiveCamera, HemisphereLight, DirectionalLight, Vector3, Vector2, Raycaster, Color, PCFShadowMap, SRGBColorSpace, Plane, LineSegments, LineBasicMaterial, BufferGeometry, Float32BufferAttribute } from 'three';
 import { buildModel } from './model.js';
+export { modelOf } from './model.js';
 import { inPoly } from './region.js';
 import { LOOK, tint } from './colours.js';
 import { shaderWait } from '../../shader-wait.js';
 import { holdBack, isPhone } from '../../fit.js';
 
 const D = Math.PI / 180, FOV = 30, clamp = (v, a, b) => Math.min(b, Math.max(a, v)), smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
-export function view3d(M, host, { theme = 'day', still = false, onHover, onPick, onFrame } = {}) {
+export function view3d(M, host, { theme = 'day', still = false, onHover, onPick, onFrame, model = buildModel(M) } = {}) {   // model: from modelOf(M), made beside the pictures
   // on a phone nothing is drawn with a shader that is not made yet: it is left out until it is, instead of holding the page (13 shaders of the map held it 1.6 s at once, 27 Dec 2026); the map shows itself when it is whole
   const canvas = document.createElement('canvas'), phone = isPhone(); if (phone) shaderWait(canvas);
   const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'low-power', stencil: false });   // throws when no context is to be had: the panel then draws the flat map
   const cv = renderer.domElement; cv.className = 'sm-3d'; cv.setAttribute('aria-hidden', 'true'); host.prepend(cv);
   renderer.debug.checkShaderErrors = false;   // (asking for errors waits for the shader)
   renderer.outputColorSpace = SRGBColorSpace; renderer.setClearColor(0, 0); renderer.shadowMap.enabled = true; renderer.shadowMap.type = PCFShadowMap; renderer.shadowMap.autoUpdate = false;
-  const scene = new Scene(), camera = new PerspectiveCamera(FOV, 1, 1, 4000), model = buildModel(M); scene.add(model.group);
+  const scene = new Scene(), camera = new PerspectiveCamera(FOV, 1, 1, 4000); scene.add(model.group); model.U.uHot.value = -9; model.U.uLift.value = 0;
   const hold = phone ? holdBack(renderer, scene) : null; if (hold) { hold.on = true; if (renderer.getContext().getExtension('KHR_parallel_shader_compile')) { host.style.opacity = 0; renderer.getContext().__waits?.hurry(true, 'map'); } }
   const hemi = new HemisphereLight(), sun = new DirectionalLight(); scene.add(hemi, sun, sun.target);
   const R = Math.hypot(...model.half), top = Math.max(20, model.tall);

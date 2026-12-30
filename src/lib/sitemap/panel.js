@@ -52,9 +52,10 @@ export function sitemapPanel(container, mapData, { getView = () => null, button 
       drop3d(); if (!flat) { flat = plan(M, viewEl, { state: () => state, onPick: (a, why, how, off) => { if (!a) return open('full'); if (off) { pickFloor(a.floors[0]); return; } pick(M.areas.indexOf(a), why, how); }, onZoom: (m, w) => scaleBar(m, w), lang, still, wheel: byWheel }); flat.setFloor(floor || auto || M.floors[0]); if (goal?.way) flat.goal(goal.way); }
     } else {
       flat?.destroy(); flat = null; if (deep || loading) return; const my = ++seq;
-      loading = Promise.all([import('./view3d.js'), import('./guide3d.js'), import('./labels.js'), import('./input.js'), embed ? import('./glow.js') : null]).then(([a, b, c, d, e]) => {
-        loading = null; if (my !== seq || state === 'closed' || drawing() !== '3d') return;
-        const v = a.view3d(M, viewEl, { theme: theme(), still }); v.guide = b.guide(v); v.labels = c.labels(v, viewEl, lang); if (e) v.glow = e.glow(v); v.onlost = () => { no3d = true; draw(); shape(); };
+      loading = Promise.all([import('./view3d.js'), import('./guide3d.js'), import('./labels.js'), import('./input.js'), embed ? import('./glow.js') : null]).then(async ([a, b, c, d, e]) => {
+        const model = await a.modelOf(M);   // (a few ms at a time; kept for the next opening)
+        if (my !== seq || state === 'closed' || drawing() !== '3d') { if (my === seq) loading = null; return; } loading = null;
+        const v = a.view3d(M, viewEl, { theme: theme(), still, model }); v.guide = b.guide(v); v.labels = c.labels(v, viewEl, lang); if (e) v.glow = e.glow(v); v.onlost = () => { no3d = true; draw(); shape(); };
         v.input = d.input(v, v.canvas, { full: () => state === 'full', onGrow: () => open('full'), onHover: hover, onTouch: soon, wheel: byWheel, onPick: (i, x, y, why, how) => { if (i >= 0) pick(i, why, how, x, y); else unpick(); } });
         deep = v; paintTheme(); if (goal?.way) v.guide.route(goal.way, goal.f); shape(true); wake();
       }).catch((e) => { loading = null; if (my !== seq) return; console.info('site map: flat map instead of 3D:', e.message || e); no3d = true; if (state !== 'closed') { draw(); shape(); } });

@@ -8,7 +8,7 @@ import { esc, T } from './words.js';
 const NS = 'http://www.w3.org/2000/svg';
 const FILL = {
   building: '#c9a27a', tower: '#b98d62', wall: '#a88a6a', gate: '#d0a070', room: '#d9b994', hall: '#d9b994', iwan: '#e0c29c',
-  court: '#e8dcc4', terrace: '#d8cfae', garden: '#9fbf86', park: '#a9c68f', hill: '#bcae92', water: '#7fb2d6', stair: '#cdbfa6',
+  court: '#e8dcc4', terrace: '#d8cfae', garden: '#9fbf86', park: '#a9c68f', hill: '#bcae92', water: '#7fb2d6', fountain: '#b0cace', stair: '#cdbfa6',
   street: '#d6d0c4', path: '#d6d0c4', roof: '#b0906c', area: '#d2cbb8',
 };
 export function plan(M, host, { state, onPick, onZoom, lang = null, wheel = () => true, still = true }) {

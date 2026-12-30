@@ -2,7 +2,7 @@
 // another, none over you. On the corner map: the main places and your goal ride on the rim and point the way.
 import { esc } from './words.js';
 
-const MAIN = { building: 5, tower: 3, gate: 4, hall: 4, water: 2.2, garden: 1.4, court: 2, roof: 2, iwan: 2, park: 0.6, hill: 1, terrace: 1, area: 0.8 };
+const MAIN = { building: 5, tower: 3, gate: 4, hall: 4, water: 2.2, fountain: 2.2, garden: 1.4, court: 2, roof: 2, iwan: 2, park: 0.6, hill: 1, terrace: 1, area: 0.8 };
 export function labels(v, host, lang = null) {   // lang: 'fa' | 'en': names in that language only
   const { M, model } = v, box = document.createElement('div'); box.className = 'sm-names'; box.setAttribute('aria-hidden', 'true'); host.append(box);
   const short = (s) => s.replace(/\s*\([^()]*\)\s*$/, '') || s;   // (remarks in brackets are for the card, not for the name on the map)
@@ -20,8 +20,9 @@ export function labels(v, host, lang = null) {   // lang: 'fa' | 'en': names in 
   function full(hot = -9) {   // after each drawing of the full map
     box.classList.remove('sm-mini-names'); size(); const [W, H] = v.size, kept = taken().slice(), f = v.floor, me = v.guide?.me; if (me) { const p = v.project(me.x, me.y + v.liftOf(me.floor), me.z); kept.push([p[0] - 17, p[1] - 17, p[0] + 17, p[1] + 17]); }
     for (const t of tags) { const on = v.apart > 0.5; vis(t, on); if (!on) continue; let best = null; for (const it of t.b) for (const p of it.P) { const [x, z] = model.toXZ(p), s = v.project(x, it.y + v.liftOf(t.f), z); if (!best || s[0] < best[0]) best = s; } const w = (t.w ||= t.el.offsetWidth), h = (t.h ||= t.el.offsetHeight), x = Math.max(76, best[0] - w - 14), y0 = best[1] - h / 2; let y = y0; for (let n = 0; n < 6 && kept.some((q) => x < q[2] && x + w > q[0] && y < q[3] && y + h > q[1]); n++) y += h * 0.6; t.el.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; kept.push([x, y, x + w, y + h]); }
-    const cand = [], air = lang ? 0 : 10, most = lang && f == null ? 8 : 1e3; for (const l of L) {
+    const cand = [], air = lang ? 0 : 10, most = lang && f == null ? (W < 500 ? 5 : 7) : 1e3; for (const l of L) {
       let on = true; const it = l.it; if (it) { const cap = model.caps.find((c) => c.it === it || it.kids.length === 0 && it.in === c.it && c.it !== it), whole = f == null; on = whole ? (it.f === 0 || !it.in) : it.floors.includes(f); if (l.whole) on = whole && (cap?.k ?? 1) > 0.5; else if (whole && (it.under || (it.shell && ['room', 'stair', 'hall'].includes(it.a.kind))) && (model.caps.find((c) => c.it === (it.shell || it.in))?.k ?? 1) > 0.4 && l.i !== hot) on = false; else if (whole && it.in && cap && cap.k > 0.4) on = false; else if (whole && it.f > 0 && it.in) on = false; }
+      if (on && lang && f == null && it && !it.a.built && l.i !== hot) on = false;   // (a page of text, the whole place: what is not built yet has its hatch and the key, its name comes as one points at it)
       if (!on) { vis(l, false); continue; }
       const p = l.at || model.spot(l.i, v.apart > 0.3), y = p[1] + (it ? v.liftOf(it.f) : 0), [x, sy, ok] = v.project(p[0], y, p[2]), px = l.s / v.cam.span * Math.min(W, H); cand.push({ l, x, y: sy, ok, px, pr: (l.i === hot ? 1e9 : 0) + px * (it ? (it.a.built ? 1.3 : 1) * (MAIN[it.a.kind] || 1) ** 0.5 : 1) });
     }

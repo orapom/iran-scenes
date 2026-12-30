@@ -5,23 +5,26 @@ import { landMat } from './materials.js';
 import { tint, fillOf } from './colours.js';
 import { WIDE } from './shape.js';
 
-export function buildLand({ M, S, land, O, half, U, K }) {
+export function* buildLand({ M, S, land, O, half, U, K }) {
   // the grid lies along the relief's own box (which may be turned against north), so its cut sides are clean
   const [w, d] = [half[0] * 2, half[1] * 2], C = land.corners.map((c) => [c[0] - O[0], O[1] - c[1]]), Lx = Math.hypot(C[1][0] - C[0][0], C[1][1] - C[0][1]), Lz = Math.hypot(C[3][0] - C[0][0], C[3][1] - C[0][1]), n = 200, nx = Lx >= Lz ? n : Math.round(n * Lx / Lz), nz = Lx >= Lz ? Math.round(n * Lz / Lx) : n, V = (nx + 1) * (nz + 1);
   const P = new Float32Array(V * 3), uv = new Float32Array(V * 2), I = []; let lo = Infinity, hi = -Infinity, top = null;
-  for (let j = 0; j <= nz; j++) for (let i = 0; i <= nx; i++) {
+  for (let j = 0; j <= nz; j++) { if (j % 8 === 0) yield 'land rows'; for (let i = 0; i <= nx; i++) {
     const q = j * (nx + 1) + i, u = i / nx, v = j / nz, x = C[0][0] + (C[1][0] - C[0][0]) * u + (C[3][0] - C[0][0]) * v, z = C[0][1] + (C[1][1] - C[0][1]) * u + (C[3][1] - C[0][1]) * v, y = land.at(x + O[0], O[1] - z);
     P.set([x, y, z], q * 3); uv.set([(x + half[0]) / w, (z + half[1]) / d], q * 2); lo = Math.min(lo, y); if (y > hi) { hi = y; top = [x, y, z]; }
     if (i < nx && j < nz) I.push(q, q + nx + 1, q + 1, q + 1, q + nx + 1, q + nx + 2);
-  }
+  } }
+  yield 'land grid';
   const g = new BufferGeometry(); g.setAttribute('position', new Float32BufferAttribute(P, 3)); g.setAttribute('uv', new Float32BufferAttribute(uv, 2)); g.setIndex(new Uint32BufferAttribute(I, 1)); g.computeVertexNormals();
   // the cut sides, down to a level foot
+  yield 'land sides';
   const foot = lo - Math.max(3, 0.02 * Math.max(w, d)), Q = [], L = [], N = [], at = (i, j) => { const q = (j * (nx + 1) + i) * 3; return [P[q], P[q + 1], P[q + 2]]; };
   const side = (a, b) => { const l = Math.hypot(b[0] - a[0], b[2] - a[2]) || 1, sx = (b[2] - a[2]) / l, sz = -(b[0] - a[0]) / l; Q.push(...a, ...b, b[0], foot, b[2], ...a, b[0], foot, b[2], a[0], foot, a[2]); for (let k = 0; k < 6; k++) N.push(sx, 0, sz); L.push(...a, ...b); };
   for (let i = 0; i < nx; i++) { side(at(i, 0), at(i + 1, 0)); side(at(i + 1, nz), at(i, nz)); } for (let j = 0; j < nz; j++) { side(at(nx, j), at(nx, j + 1)); side(at(0, j + 1), at(0, j)); }
   const sg = new BufferGeometry(); sg.setAttribute('position', new Float32BufferAttribute(Q, 3)); sg.setAttribute('normal', new Float32BufferAttribute(N, 3));
   const lg = new BufferGeometry(); lg.setAttribute('position', new Float32BufferAttribute(L, 3));
 
+  yield 'land sheet';
   const T = 2048, c = document.createElement('canvas'); c.width = w >= d ? T : Math.round(T * w / d); c.height = w >= d ? Math.round(T * d / w) : T;
   const tex = new CanvasTexture(c); tex.flipY = false; tex.colorSpace = SRGBColorSpace; tex.anisotropy = 4;
   const mat = landMat(U, tex), span = hi - lo, nice = [1, 2, 5, 10, 20, 50, 100, 200].find((s) => span / s <= 26) || 500; mat.userData.step.value = nice; mat.userData.range.value.set(lo, hi);

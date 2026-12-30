@@ -3,9 +3,9 @@
 // kind and its floor. Pure data, no three.js. East/north metres, heights in true metres.
 import { areaOf, inPoly, ccw, obb } from './region.js';
 
-export const GROUND = new Set(['court', 'garden', 'terrace', 'street', 'path', 'water', 'park', 'area', 'hill']);
+export const GROUND = new Set(['court', 'garden', 'terrace', 'street', 'path', 'water', 'fountain', 'park', 'area', 'hill']);
 export const ROOM = new Set(['room', 'hall', 'iwan', 'stair', 'gate']);   // what a building is cut open for
-const LIFT = { court: 0.1, garden: 0.3, terrace: 0.35, path: 0.16, street: 0.08, water: 0.12, area: 0.1, park: 0.08 };
+const LIFT = { court: 0.1, garden: 0.3, terrace: 0.35, path: 0.16, street: 0.08, water: 0.12, fountain: 0.12, area: 0.1, park: 0.08 };
 const TALL = { building: 5, room: 3.4, hall: 4.6, iwan: 4.6, stair: 3.4, gate: 7, tower: 14, wall: 4, roof: 0.4 };
 export const WIDE = { street: 6, path: 1.8, water: 1.8, wall: 0.8, stair: 2 };
 
@@ -55,7 +55,7 @@ export function shape(M, land = null) {
   // so is a hall drawn as one outline round a court
   for (const it of items) if (it.room && it.a.built && it.a.kind !== 'stair') it.over = items.filter((o) => (o.a.kind === 'court' || o.a.kind === 'garden') && o.f <= it.f && o.A < 0.9 * it.A && inPoly(it.P, ...mid(o)) && o.P.filter((p) => inPoly(it.P, ...p)).length > 0.6 * o.P.length);
   // flat things that overlap are stacked, the smaller on the larger, so none hides or fights another
-  const wet = (it) => (it.a.kind === 'water' ? 1 : 0), G = items.filter((it) => it.ground).sort((p, q) => wet(p) - wet(q) || q.A - p.A);   // water over all
+  const wet = (it) => (it.a.kind === 'water' || it.a.kind === 'fountain' ? 1 : 0), G = items.filter((it) => it.ground).sort((p, q) => wet(p) - wet(q) || q.A - p.A);   // water over all
   G.forEach((it, i) => { const c = mid(it); let top = -Infinity, over = -Infinity; for (let j = 0; j < i; j++) { const o = G[j]; if (o.f !== it.f || o.a.kind === 'hill' || !(inPoly(o.P, ...c) || it.P.some((p) => inPoly(o.P, ...p)))) continue; over = Math.max(over, o.top); if (it.a.base == null && o.a.base != null) top = Math.max(top, o.y); }
     if (top > -Infinity) it.y = top; it.top = Math.max(it.y + it.h, (it.a.base == null || it.a.kind === 'water' ? over : -Infinity) + 0.06); it.up = it.top - it.y - it.h; });
   for (const it of items) for (const p of it.parts) { p.y = p.base != null ? zOf(it.f) + p.base * k : it.y; p.h = p.h != null ? p.h * k : it.h; p.top = p.y + p.h + (it.ground ? Math.max(it.up, 0.06) : 0); p.box = obb(p.P); }

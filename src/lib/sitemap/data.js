@@ -3,7 +3,7 @@
 import { ptsToScene, sceneToEN } from './geo.js';
 import { guesses } from './shape.js';
 
-export const KINDS = ['building', 'room', 'hall', 'iwan', 'court', 'garden', 'terrace', 'stair', 'street', 'path', 'water',
+export const KINDS = ['building', 'room', 'hall', 'iwan', 'court', 'garden', 'terrace', 'stair', 'street', 'path', 'water', 'fountain',
   'roof', 'tower', 'wall', 'gate', 'hill', 'park', 'area'];
 
 const centroid = (P) => {   // the area centroid of a polygon (its mean for a degenerate one)
