@@ -8,6 +8,18 @@ One entry per round of work, newest first. Add the entry in the same commit as t
 
 
 
+
+## 2026-12-30 05:44: pass 30, brick fields missing on the west long wall mended; the porticos' stone
+- **Why:** a fault of our own, live since e244cfd5 of 05:30: from parts of the west lane the upper blind bays of the long wall stood open. The lists of hidden things (`unseen-ground.js`) know the lattice `lwLatU` only from the two bays where it stood before, and hid it from places from which the new ones are seen. Found by 1,082 chance eyes run over all cells after the change (12,961 points at the worst one), which should have been done before that publish. And the porticos' stone foot was a smooth beige sheet beside ls27 and bl14 (handover after pass 28).
+- **Changed:**
+  - `cull.js`: what pass 30 set in new places is no longer hidden by the lists: the long walls' lattices, chains and brick, the lamps by the zarih, the far city, the loudspeakers.
+  - `inside.js`: the porticos' foot has the porch's sawn slabs (`dadoSheet`), a little rosier.
+- **Tried and dropped:** a new full run of the lists: over an hour, and it would lose the last step of the old one (handover of pass 29); it stays for a quiet hour.
+- **Sources:** none new, not searched (a mend)
+- **Checked:** the same kind of test again, 24 eyes in each cell of nine areas round the changed parts, see `briefs/PROGRESS.md`; draws old and new: opening view 318 → 331, east court 299 → 307, court 355 → 365, west lane 117 → 119; porticos by day and night
+- **Reviewed by:** none (a mend proved by pictures compared point by point)
+- **Left:** a new run of `make-unseen.mjs`, after which the line in `cull.js` can go.
+
 ## 2026-12-30 05:17: pass 30, the halls' long walls: the true brick patterns, stone foot
 - **Why:** the review after pass 29 on `long-walls`: "tile contrast too low". Laid beside a near photo of the east wall (hel-52451783083) it was not the contrast: in the outer bays four patterns were wrong, taken in earlier passes from a picture of 720 pixels, a red key strip stood where no photo shows one, and the stone foot looked like planks (named by a judge of pass 29 too). The photo had been used for the words of the band only.
 - **Changed:**

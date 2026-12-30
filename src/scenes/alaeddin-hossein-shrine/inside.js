@@ -27,6 +27,7 @@ import * as ZS from './zarih-sheets.js';
 import { moldSheet } from './sheets.js';
 import { crisp, polished } from './mirror-glass.js';
 import { DZ } from './inner-plan.js';
+import { PANEL, dadoSheet } from './dado.js';
 import { indoors } from './indoors.js';
 import { tombShade } from './tomb-shade.js';
 
@@ -131,7 +132,7 @@ mir('hRib', (q) => MS.ribSheet(q), [1, 0.68], { own: true, glow: 0.13, glass: 0.
   const T4 = { rough: 0.3, env: 0.16, day: 0.46, night: 0.55 }, F4 = { ...T4, per: [PS.FIELDS.per, PS.FIELDS.per] };
   std('sun', () => PS.sunVault(k), { ...T4, two: true }); std('mural', () => PS.mural(k), T4); std('yellow', () => PS.field('yellow', k), F4); std('greyt', () => PS.field('grey', k), F4); std('whitet', () => PS.field('white', k), F4); std('navyt', () => PS.field('navy', k), F4); std('roundel', () => PS.roundel(false, k), { ...T4, cut: true }); std('pear', () => PS.roundel(true, k), { ...T4, cut: true }); std('brickIn', () => moldSheet(), { rough: 0.7, per: [0.26, 1.04] }); std('notice', () => PS.noticeSheet(k), { rough: 0.6 });
   beaten('tymp', PS.tympanum, null, { rough: 0.36 }); beaten('rim', PS.rimSheet, [0.13, 0.42], { rough: 0.36 }); { const o = { rough: 0.36, env: 1.2, day: 0.2, night: 0.2 }; beaten('iwLeaf', leafSheet, null, o); beaten('iwTymE', by(tympanumSheet, (q) => [q, true]), null, o); beaten('iwTymW', by(tympanumSheet, (q) => [q]), null, o); }
-  std('cable', () => PS.cableSheet(), { rough: 0.24, env: 0.5, two: true, per: [1, 1] }); std('turq', () => PS.turqSheet(), { rough: 0.24, env: 0.35, two: true, per: [1, 1] }); std('stone', () => PS.stoneSheet(k), { rough: 0.3, env: 0.2, day: 0.4, per: [PS.STONE, PS.STONE] });
+  std('cable', () => PS.cableSheet(), { rough: 0.24, env: 0.5, two: true, per: [1, 1] }); std('turq', () => PS.turqSheet(), { rough: 0.24, env: 0.35, two: true, per: [1, 1] }); std('stone', () => dadoSheet(k), { rough: 0.45, env: 0.1, day: 0.42, col: '#f3e9f6', per: [PANEL, PANEL] });
   // glass and lamps
   const glow = (name, tex, day, night, o = {}, boost = 1) => lazy(name, () => { const m = new MeshBasicMaterial({ map: tex ? cooked('in-' + name, tex) : null, color: day, side: DoubleSide, toneMapped: true, ...o }); m.userData.pair = [new Color(day).multiplyScalar(boost), new Color(night)]; m.color.multiplyScalar(boost); lit.push(m); return m; });
   glow('fan', () => IS.fanlight(k), '#f3f6f6', '#26303a'); glow('pane', () => IS.panes(k), '#e8eef0', '#2a323c'); glow('fanLit', () => IS.fanlight(k), '#efeae2', '#cbbba8', {}, 2.1); glow('paneLit', () => IS.panes(k), '#e8e3da', '#c3b29e', {}, 1.9); /* the great hall's glazed doors look into the north hall, lit too by night */ glow('amberPane', () => IS.panes(k), '#e9c23e', '#3a3014'); glow('pFan', () => PI.roundFan(k), '#f0f2ec', '#6d6a5c'); glow('pWin', () => PT.windowPanes(k), '#d8d0b8', '#5a4a2a'); glow('pAmber', () => IS.panes(k), '#b99a48', '#5c4a24'); glow('lattice', () => IS.lattice(k), '#d4ecff', '#24405a'); glow('stained', () => TP.stainedSheet(k), '#dfe8f4', '#2c3648');

@@ -914,3 +914,6 @@ P29 complete
 05:07 P30 pier halls' stone, vines, light, loudspeakers publishing (judges +1/+1). Next: sura 95 on the east long wall (review's point 2; photo 39408438431)
 05:09 P30 LIVE 0e5a894e: halls of piers. Sura 95 looked at: on its only sharp photo (39408438431) scaffold crosses it and it ends at 95:4: stays plain. Now the long walls' brick and tile after 52451783083 and 52451261436 (blind bays, tympana, slim panels)
 05:19 P30 long walls' brick patterns and stone foot (judges +1/+2.5), publishing
+05:23 P30 speed looked at: people's cloth is drawn twice (back faces, shared library, 'insides'): without the men's 0 points differ in the tomb, but no millisecond is won on this Mac (8.4 / 8.6): left. Cooking
+05:30 P30 museum: the map's jump lands in the room and shows it whole; only the score's spot stands in a wall (reported before, spots stay). Its 'smeared streaks' are the real wall paper (ap-museum enlarged): finding rejected. Porticos' stone after ls27, bl14. Now: lists of hidden things checked with chance eyes
+05:44 P30 a hole of our own found and mended: west lane, lwLatU hidden by the old lists (live since e244cfd5); 24 eyes a cell in the areas concerned: worst 63 of a million points. Publishing. METHOD: after any change that puts a known material in a new place run cull7.mjs 2 (8 minutes) BEFORE the publish
