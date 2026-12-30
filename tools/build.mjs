@@ -16,7 +16,7 @@ import { mapOf, mapsModule } from './about-maps.mjs';
 import { homePage } from './home.mjs';
 import { treasury, treasuryPage, indexModule } from './treasury.mjs';
 import { rules, oneLine } from './treasury-rules.mjs';
-import { codeOf } from './cook/code.mjs';
+import { codeOf, floorCodeOf } from './cook/code.mjs';
 import { listParts } from './parts-list.mjs';
 import { born } from './guard/born.mjs';
 
@@ -52,10 +52,12 @@ const strays = (e) => { try {   // what git does not know among the files it sto
   if (odd.length) console.error(`git does not know ${odd.join(', ')}: a stray copy? Remove it, or finish it, and build again.`); } catch { /* no git here */ } throw e; };
 // the cooked sheets a phone may have (src/cooked/README.md): only where the code draws what it drew when they were checked
 const cooked = {}; { const N = JSON.parse(readFileSync('src/cooked/checked.json', 'utf8')); for (const id of Object.keys(N)) if (built.some((p) => p.id === id)) { if (await codeOf(id) === N[id].code) cooked[id] = N[id].rest; else console.warn(`cooked: ${id}'s drawings may have changed, phones draw them themselves until: node tools/cook.mjs ${id} <dist> --check`); } }
+// the walking floors made beforehand (tools/cook/floors.mjs): the same; `old` ones are asked for with ?floors=1 only
+const floors = {}; { const N = JSON.parse(readFileSync('src/cooked/floors.json', 'utf8')); for (const id of Object.keys(N)) if (built.some((p) => p.id === id)) { const ok = await floorCodeOf(id) === N[id].code; floors[id] = { file: N[id].file, eras: N[id].eras, ...(ok ? {} : { old: 1 }) }; if (!ok) console.warn(`floors: ${id}'s walking floors may have changed, phones read them themselves until: node tools/cook/floors.mjs ${id} <dist> --check`); } }
 const out = await build({
   entryPoints: { home: 'src/pages/home.js', map: 'src/pages/map.js', scene: 'src/pages/scene.js', about: 'src/pages/about.js', parts: 'src/pages/parts.js', treasury: 'src/pages/treasury.js', 'treasury-pictures': 'src/pages/treasury-pictures.js', phone: 'src/pages/phone.js', 'cooked-worker': 'src/pages/cooked-worker.js', 'iran-scenes': 'src/view.js' }, plugins: [partsPlugin, ...(process.env.BORN ? [born] : [])],
   bundle: true, splitting: true, format: 'esm', minify: !process.env.PLAIN, target: 'es2022', outdir: `${D}/assets`,
-  define: { __BUILD__: JSON.stringify(commit), __COOKED__: JSON.stringify(cooked) }, chunkNames: 'chunks/[name]-[hash]', metafile: true, logLevel: 'error', legalComments: 'none',
+  define: { __BUILD__: JSON.stringify(commit), __COOKED__: JSON.stringify(cooked), __FLOORS__: JSON.stringify(floors) }, chunkNames: 'chunks/[name]-[hash]', metafile: true, logLevel: 'error', legalComments: 'none',
 }).catch(strays);
 // every lazy import of our own chunks reports a chunk that is gone (the site was updated since the page opened): site/fresh.js
 for (const f of Object.keys(out.metafile.outputs)) {

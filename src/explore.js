@@ -40,6 +40,8 @@ import { inMass } from './explore-mass.js';
 import { asked, watch, sign, dip, COMING, FAILED, SLOWLY, BESIDE, ALOFT } from './explore-wait.js';
 import { hover as hoverAt, onward, roofOver, topAt, toward } from './explore-way.js';
 import { ease, pace, sight, zoomer } from './explore-zoom.js';
+import { unpack, keyOf, postKey, NOT_YET } from './explore-ready.js';
+import { floorsHere } from './cooked/floors.js';
 import { skyline, nearAt, shadersOf, heights, heightOf, readBack, resting } from './explore-near.js';
 
 // view.js: wrap a scene so that its build() result, if it has `explore`, gets a controller (hook.ctl)
@@ -51,7 +53,7 @@ export function withExplore(def, hook) {
   return { ...def, *build(ctx) {
     let r = def.build(ctx); if (typeof r?.next === 'function') r = yield* r;   // (a build that pauses between its parts: engine.js)
     if (!r || !r.explore) return r;
-    const ctl = explorer(ctx, r.explore);
+    const ctl = explorer(ctx, r.explore, def.id);
     ctl.updateFrom = r.explore.updateFrom ?? (OWN_EYE.has(def.id) ? 'set' : 'visitor');
     const up = r.update;
     // the engine has just put the camera at the set view: while exploring, the scene's update() gets it where the visitor
@@ -80,7 +82,7 @@ const FA = {
   touch: ['با دستهٔ پایین چپ راه بروید', 'برای نگاه کردن جای دیگر را بکشید', 'با دو انگشت جلو و عقب بروید'],
 };
 
-export function explorer(ctx, cfg) {
+export function explorer(ctx, cfg, id = null) {
   const { scene, camera, renderer } = ctx;
   const host = renderer.domElement.parentElement;
   const EYE = cfg.eye ?? 1.6, STEP = cfg.step ?? 0.5, HEAD = cfg.head ?? 2.0, R = cfg.radius ?? 0.35;
@@ -110,6 +112,35 @@ export function explorer(ctx, cfg) {
     if (r) { L.late = state === 'on'; stale(L); } else { quit1(L.job); quit1(L.near); L.job = L.near = L.G = L.box = null; if (L === cur) remade = true; }
     return r;
   };
+  // Floors made beforehand (explore-ready.js, cooked/floors.js: phones). Such a floor is the finished one. It is taken when all it was read from is listed now, or when what is still to
+  // come is shut by a mesh called `not-yet` among the solids (a scene that has shut once goes on being believed: what it opens is true ground); what is listed and was not there then (that mesh, a thing that came later) is laid over it. Anything else: the floor is read as ever.
+  const made = id && floorsHere(id, ctx.era), madeOf = (L) => made?.floors.find((f) => f.id === L.id && f.era === (ctx.era ?? null));
+  function frameOf(L) {   // the cells of a floor: { B: its bounds in the grid's frame, cell, gx0, gz0, nx, nz }
+    const B = L.bounds.map(([x, z]) => [x * C - z * S, x * S + z * C]), X = B.map((p) => p[0]), Z = B.map((p) => p[1]), gx0 = Math.min(...X) - 1, gx1 = Math.max(...X) + 1, gz0 = Math.min(...Z) - 1, gz1 = Math.max(...Z) + 1, most = Math.min(4096, renderer.capabilities.maxTextureSize);
+    const cell = Math.max(L.cell ?? 0.125, (gx1 - gx0) / most, (gz1 - gz0) / most); return { B, cell, gx0, gz0, nx: Math.ceil((gx1 - gx0) / cell), nz: Math.ceil((gz1 - gz0) / cell) };
+  }
+  const meshes = (list, f) => { for (const o of list) o.traverse((m) => { if (m.isMesh && m.geometry?.attributes.position) f(m); }); };
+  // does the floor made beforehand hold for what is there now? -> { f, extra: what is to be laid over it, posts, mark } or null (asked again when the floor's things have changed, `anew`)
+  function ready(L, anew) {
+    if (!made?.floors.length || L.terrain || !L.here) return null; if (!anew && L.madeVer === L.ver) return L.made; L.madeVer = L.ver; L.made = null; const f = madeOf(L); if (!f) return null; if (!f.bytes && L.G?.read?.made !== f) { f.open(); L.madeVer = -1; return null; }
+    const F = frameOf(L), near0 = (a, b) => Math.abs(a - b) < 1e-3; if (F.nx !== f.nx || F.nz !== f.nz || !near0(F.gx0, f.gx0) || !near0(F.gz0, f.gz0)) return null;
+    const ground = groundOf(L), had = L.G?.read, now = solidsNow(L, had?.made === f ? had : null), solids = solidList(L); scene.updateMatrixWorld(true); const G0 = new Set(), S0 = new Set(), extra = []; let odd = 0;
+    meshes(ground, (m) => { const k = keyOf(m); if (f.ground.has(k)) G0.add(k); else if (!m.userData.noCollide && !hidden(m)) odd++; });
+    meshes(solids, (m) => { if (m.name !== NOT_YET) { const k = keyOf(m); if (f.solids.has(k)) S0.add(k); } }); let shut = false, mark = 0;
+    for (const m of now.all) { const k = keyOf(m), n = m.name === NOT_YET; shut ||= n; if (n || !f.solids.has(k)) { extra.push(m); mark = (Math.imul(mark, 31) + k) | 0; } }
+    const posts = (L.posts || []).filter((q) => !f.posts.has(postKey(q))); for (const q of posts) mark = (Math.imul(mark, 31) + postKey(q)) | 0;
+    L.madeSays = { ground: [G0.size, f.ground.size, odd], solids: [S0.size, f.solids.size, extra.length], shut }; L.shuts ||= shut; if (odd || (!L.shuts && (G0.size < f.ground.size || S0.size < f.solids.size))) return null;
+    L.box = new Box3(new Vector3(...f.box.slice(0, 3)), new Vector3(...f.box.slice(3))); return (L.made = { f, F, extra, posts, mark, sig: now.sig });
+  }
+  function* readySteps(L, job, { f, F, extra, posts, mark, sig }) {
+    const t0 = performance.now(), ver = L.ver, was = L.G, read = { made: f, has: (o) => (o.name !== NOT_YET && f.solids.has(keyOf(o))) || more.has(o) }, more = new WeakSet(extra); job.what = 'made beforehand';
+    if (was?.read?.made === f && was.mark === mark) { was.ver = was.now = ver; was.sig = sig; was.read = read; was.checked = t0; return 'same'; }
+    if (!f.bytes && was?.mark) { f.open(); L.made = null; return yield* gridSteps(L, job); }
+    const { H, blk } = !f.bytes ? was : yield* unpack(f.bytes, f.nx, f.nz, () => late(job)), g = { ver, now: ver, patch: null, nx: f.nx, nz: f.nz, cell: F.cell, gx0: F.gx0, gz0: F.gz0, H, blk, sig, mark, raised: null, low: f.low ?? Infinity, readMs: 0, tris: 0, checked: t0, get H0() { return drawn(this); } };
+    if (extra.length || posts.length) yield* solidSteps({ ...L, posts, first: L === LV[0] }, g, job, { sig, all: extra }, true);
+    g.read = read; g.ms = Math.round(performance.now() - t0); L.G = g; if (!mark) f.bytes = null;   // (finished: what may be laid over it later is laid over the grid itself)
+    if (cfg.debug) console.log('explore grid', L.id, 'made beforehand', g.nx, 'x', g.nz, 'laid over it', extra.length, g.ms, 'ms');
+  }
   const old = (L) => !!L.G && L.G.ver !== undefined && L.G.ver !== L.ver;
   // while one walks or flies (`moving`: within update()) a floor counts once its grid is there: the old one serves until then, the new one is made first of all,
   // in slices, and nothing stops. A jump, stepping in and landing need theirs at once.
@@ -137,9 +168,10 @@ export function explorer(ctx, cfg) {
   const claim = ctx.claim || (() => {});   // the scene's module-wide state is this view's (shared-state.js): its floors may ask which state of the place it is
   function work(L, ms = Infinity) {
     claim();
-    const j = L.job || (L.job = { rush: false, until: 0, it: null }); if (!j.it) { j.whole = old(L); j.it = L.G && !j.whole ? solidSteps(L, L.G, j) : gridSteps(L, j); }
+    if (L.job && !L.job.made && ready(L)) { quit1(L.job); L.job = null; }   // (begun before the ready one had come)
+    const j = L.job || (L.job = { rush: false, until: 0, it: null }); if (!j.it) { const M = ready(L, true); j.whole = old(L); if (M) { j.made = true; j.it = readySteps(L, j, M); } else j.it = L.G && !j.whole ? solidSteps(L, L.G, j) : gridSteps(L, j); }
     j.rush = ms === Infinity; const t0 = performance.now(); j.until = t0 + ms;
-    try { do { if (j.it.next().done) { if (L.job === j) L.job = null; if (L === cur) { G = L.G; if (j.whole || j.had) remade = true; } return true; } } while (j.rush); } catch (e) { if (L.job === j) L.job = null; throw e; } finally { globalThis.__took?.(`floor ${L.id ?? 0} ${j.what || 'grid'}`, performance.now() - t0); }
+    try { do { const q = j.it.next(); if (q.done) { if (L.job === j) L.job = null; if (L === cur) { G = L.G; if ((j.whole || j.had || j.made) && q.value !== 'same') remade = true; } return true; } } while (j.rush); } catch (e) { if (L.job === j) L.job = null; throw e; } finally { globalThis.__took?.(`floor ${L.id ?? 0} ${j.what || 'grid'}`, performance.now() - t0); }
     return false;
   }
   const buildGrid = () => work(cur);
@@ -147,7 +179,7 @@ export function explorer(ctx, cfg) {
   // first step on a phone when the whole came first, 25 Dec 2026). A patch has the very cells of the whole grid; it counts as old (`ver` -1), so that the
   // whole one is made as after any change, a few ms a frame, and one patch follows another meanwhile, before its edge is reached.
   const HALF = 42, LARGE = 130, EDGE = 14;   // metres: half a patch's side, how wide a floor is made so, how near to its edge the next one is begun
-  const large = (L) => { if (L.terrain) return false; if (L.wideOf !== L.bounds) { L.wideOf = L.bounds; const X = L.bounds.map((p) => p[0]), Z = L.bounds.map((p) => p[1]); L.wide = Math.max(Math.max(...X) - Math.min(...X), Math.max(...Z) - Math.min(...Z)) > LARGE; } return L.wide; };
+  const large = (L) => { if (L.terrain || ready(L)) return false; if (L.wideOf !== L.bounds) { L.wideOf = L.bounds; const X = L.bounds.map((p) => p[0]), Z = L.bounds.map((p) => p[1]); L.wide = Math.max(Math.max(...X) - Math.min(...X), Math.max(...Z) - Math.min(...Z)) > LARGE; } return L.wide; };
   // is (x, z) on L's grid, `m` metres and more from an edge that is only the patch's?
   function covers(L, x, z, m = 3) {
     const g = L.G, P = g?.patch; if (!g) return false; if (!P) return true; const a = x * C - z * S - g.gx0, b = x * S + z * C - g.gz0;
@@ -300,14 +332,15 @@ export function explorer(ctx, cfg) {
   const readLater = (L) => { L.job = { rush: false, until: 0, it: null, had: L.G.read }; };   // (work() goes on with it, a few ms a frame)
 
   // the solids: every triangle against the band above the ground under it (into copies, put in place at the end)
-  function* solidSteps(L, G, job, { sig, all } = solidsNow(L, job.had)) {
+  function* solidSteps(L, G, job, { sig, all } = solidsNow(L, job.had), over = false) {   // (over: laid over what is blocked already)
     let spent = 0, t1 = performance.now(); const rest = () => { spent += performance.now() - t1; }, on = () => { t1 = performance.now(); };
     if (G.terrain) { G.sig = sig; G.checked = performance.now(); return; }
     job.what = 'solids';
     const { nx, nz, cell, gx0, gz0 } = G, H0 = drawn(G), H = new Float32Array(H0.length), blk = new Uint8Array(H0.length), inv = 1 / cell;
-    for (let k = 0; k < blk.length; k += 1 << 15) { const e = k + (1 << 15); H.set(H0.subarray(k, e), k); for (let q = k, l = Math.min(e, blk.length); q < l; q++) if (G.blk[q] > 1) blk[q] = G.blk[q]; if (late(job)) { rest(); yield; on(); } }
+    for (let k = 0; k < blk.length; k += 1 << 15) { const e = k + (1 << 15); H.set(H0.subarray(k, e), k); for (let q = k, l = Math.min(e, blk.length); q < l; q++) if (G.blk[q] > (over ? 0 : 1)) blk[q] = G.blk[q]; if (late(job)) { rest(); yield; on(); } }
     const mark = (i, j) => { if (i >= 0 && j >= 0 && i < nx && j < nz && blk[j * nx + i] === 0) blk[j * nx + i] = 1; };
-    const tri = solidsOnGrid({ nx, nz, cell, H0, H, blk }, { step: STEP, head: HEAD, upper: L !== LV[0] });   // each triangle, cell by cell (explore-solids.js)
+    // each triangle, cell by cell (explore-solids.js)
+    const tri = solidsOnGrid({ nx, nz, cell, H0, H, blk }, { step: STEP, head: HEAD, upper: L !== LV[0] && !L.first }), plate = over && solidsOnGrid({ nx, nz, cell, H0, H, blk }, { step: -1e9, head: 1e9 });   // (plate: over the finished floor what is still to come is shut at any height, a stair's top too)
     const v = new Vector3(), mi = new Matrix4(), mw = new Matrix4(), ball = new Sphere(), P0 = G.patch;
     // does the ball round it (in the world of m) reach into the patch?
     const reaches = (o, m) => { if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere(); ball.copy(o.geometry.boundingSphere).applyMatrix4(m); const { center: c, radius: r } = ball; if (!(r >= 0)) return true; const a = c.x * C - c.z * S - gx0, b = c.x * S + c.z * C - gz0; return a > -r && a < nx * cell + r && b > -r && b < nz * cell + r; };
@@ -320,7 +353,7 @@ export function explorer(ctx, cfg) {
         const t = performance.now(); while (!job.rush && away(o) && !away(o)() && performance.now() - t < 3000) { rest(); yield; on(); }
       }
       const pos = o.geometry.attributes.position, idx = o.geometry.index, nv = pos.count; if (P0 && late(job)) { rest(); yield; on(); } if (P0 && !o.isInstancedMesh && !reaches(o, o.matrixWorld)) continue;
-      const inst = o.isInstancedMesh ? o.count : 1;
+      const inst = o.isInstancedMesh ? o.count : 1, put = plate && o.name === NOT_YET ? plate : tri;
       for (let k = 0; k < inst; k++) {
         mw.copy(o.matrixWorld); if (o.isInstancedMesh) { o.getMatrixAt(k, mi); mw.multiply(mi); if (P0 && !reaches(o, mw)) { if ((k & 255) === 255 && late(job)) { rest(); yield; on(); } continue; } }
         const P = new Float32Array(nv * 3);   // grid i, y, grid j (fractional cells)
@@ -331,7 +364,7 @@ export function explorer(ctx, cfg) {
         const nt = idx ? idx.count / 3 : nv / 3;
         for (let t = 0; t < nt; t++) {
           const a = (idx ? idx.getX(t * 3) : t * 3) * 3, b = (idx ? idx.getX(t * 3 + 1) : t * 3 + 1) * 3, c = (idx ? idx.getX(t * 3 + 2) : t * 3 + 2) * 3;
-          if (tri(P, a, b, c)) tris++;
+          if (put(P, a, b, c)) tris++;
           if ((t & 1023) === 1023 && late(job)) { rest(); yield; on(); }
         }
         if (late(job)) { rest(); yield; on(); }
@@ -388,6 +421,7 @@ export function explorer(ctx, cfg) {
   // the grids of the floors round at() and the shaders, a few ms a frame; false when `off()` says to give up
   // (`arriving`: a place still being fetched is waited for, as long as `arriveMax` says; asleep, the scene's update() is run for the place meanwhile)
   async function prepare(at, off, level, plain) {   // (plain: before the first picture, which asks for its own shaders all together)
+    if (made) for (const t = performance.now(); !made.done && performance.now() - t < 4000;) { await frame(); if (off()) return false; }   // (on its way since the page opened)
     ctx.hurry?.(); const spot = at(), ask = asked(cfg, [spot.x, spot.y, spot.z], typeof level === 'function' ? level() : level);
     if (ask) { const s = watch(ask.ready), t = performance.now(); while (!s.done && performance.now() - t < MOST) { await frame(); if (off()) return false; api.tick?.(at()); } }
     const t0 = performance.now(), L = first(); seen = 0; bit = 10;
@@ -556,7 +590,13 @@ export function explorer(ctx, cfg) {
     G = was; return Number.isNaN(h) || Math.abs(h - y) > 1.5 ? null : { h, solid };
   };
 
+  // the grid of a floor as a whole and what it was read from, for tools/cook/floors.mjs
+  function whole1(L) {
+    quit1(L.job); quit1(L.near); L.job = L.near = L.G = L.made = null; L.madeVer = L.ver; const { sig, all } = solidsNow(L), it = gridSteps(L, L.job = { rush: true, until: 0 }); while (!it.next().done); L.job = null; if (L === cur) G = L.G; const g = L.G, ground = []; if (g.terrain) return null;
+    meshes(groundOf(L), (m) => { if (!hidden(m)) ground.push(keyOf(m)); }); return { id: L.id, era: ctx.era ?? null, nx: g.nx, nz: g.nz, cell: g.cell, gx0: g.gx0, gz0: g.gz0, H: g.H, blk: g.blk, ms: g.ms, low: g.low, box: [...L.box.min, ...L.box.max], sig, ground, solids: all.map(keyOf), names: all.map((o) => o.name || o.parent?.name || ''), posts: (L.posts || []).map(postKey) };
+  }
   const api = {
+    whole: whole1, made, turn: TURN,
     afterPicture,
     get active() { return state !== 'off'; }, get fly() { return fly; }, get state() { return starting ? 'starting' : state; }, get camera() { return camera; }, get level() { return cur.id; },
     levels: LV, get waiting() { return !!trip; },   // the floors, the first one first: levels.find((l) => l.id === 'roof').stale(); waiting: on the way to a place not there yet

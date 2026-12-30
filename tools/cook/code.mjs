@@ -9,3 +9,10 @@ export async function codeOf(id, list = false) {
   const files = [...all].sort(), h = createHash('sha256'); for (const f of files) h.update(f).update('\0').update(readFileSync(f)).update('\0');
   return list ? files : h.digest('hex').slice(0, 12);
 }
+// What a scene's walking floors are read from (tools/cook/floors.mjs): a mark over all files the scene reaches, but those whose things nobody walks on or against, and over how explore mode reads them.
+const AIRY = /^src\/(cooked|fit|lib\/(people|sky|birds|fish|sitemap|sound|script|cloth|shader))/;
+export async function floorCodeOf(id, list = false) {
+  const { metafile } = await build({ entryPoints: [`src/scenes/${id}.js`], bundle: true, splitting: true, format: 'esm', outdir: 'x', write: false, metafile: true, logLevel: 'error', external: ['three', 'three/*'], define: { __BUILD__: '""', __COOKED__: '{}' } });
+  const files = [...new Set([...Object.keys(metafile.inputs), 'src/explore-solids.js', 'src/explore-ready.js'])].filter((f) => f.startsWith('src/') && !AIRY.test(f)).sort(), h = createHash('sha256');
+  for (const f of files) h.update(f).update('\0').update(readFileSync(f)).update('\0'); return list ? files : h.digest('hex').slice(0, 12);
+}

@@ -34,5 +34,14 @@ One rule for all scenes, no trial (docs/PERFORMANCE.md, "Ready made or drawn"): 
 ## Where the files are
 On the branch `cooked`, one commit that is replaced each time, so no old pictures pile up; never on `main`. The site's build copies the branch to `/cooked/`. Only our own drawings, nothing from photos.
 
+## Walking floors
+Explore mode reads what one may walk on and what stands in the way out of the scene itself (`../explore.js`): the same numbers on every phone, and on a phone the longest work after the shaders (the shrine of Sayyid Ala al-Din Husayn, a real phone, 30 Dec 2026: 17.7 s of the way in).
+So they are made once at home. `node tools/cook/floors.mjs <id> dist-x` opens the scene as a phone does, waits until everything is there, reads every floor in every state of the place, packs it (`../explore-ready.js`: heights in whole centimetres, each told by its neighbours; what is blocked as runs) and compares:
+the same cells blocked, the same places to stand, the same ground reached on foot from where one begins, over stairs and through doors. The files are small (the shrine's three floors: 72 KB) and lie on the branch `cooked` under `floors/` (`tools/cook/push-floors.sh`); the mark is `floors.json`, over all files the scene reaches but people, sky, birds, fish, letters.
+- **When a phone takes them:** the build's mark holds; the floor has the same bounds and cells; everything it was read from is listed by the scene now (each mesh by its name, its corners and its place). What is listed and was not there at home is laid over it. Otherwise explore mode reads the floor itself, as ever. `?floors=0`: always so; `?floors=1`: taken on a computer too, and with an old mark.
+- **A scene that builds while one walks** gets the finished floor at once if it shuts what is still to come: a mesh named `not-yet` among its solids, level plates over that ground (`alaeddin-hossein-shrine/arrive.js`, `plates()`). Without it the ready floor is taken when all is there.
+- `publish-part.sh` looks at the floors of the scene it publishes and makes them again when they changed (about a minute). After a change in a shared file the build names the other scenes: `node tools/cook/floors.mjs <id> <dist> cooked/floors --fresh`, `zsh tools/cook/push-floors.sh cooked/floors/<id>-*.bin`, publish `floors.json`.
+- Not for lands that are a function (`terrain`): they have no grid. Floors that come and go (`ready`) are made if they are there once all is built.
+
 ## Known gaps
 - Sheets finished later than they are made (words that load, a second wash) are cooked finished but never drawn again near by; `tools/cook.mjs` finds them by itself.

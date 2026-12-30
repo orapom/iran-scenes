@@ -7,6 +7,7 @@ export { forPlace } from './lib/sky.js';   // a real sky for show(el, id, { sky:
 import { mount, mountSoon, webglOK } from './engine.js';
 import { withExplore } from './explore.js';
 import { early, ready } from './cooked.js';
+import { floorsEarly } from './cooked/floors.js';
 import { isPhone } from './fit.js';
 
 // scenes whose far things are drawn in fewer triangles on phones (src/lib/far.js): true: two blind judges saw no loss in it, 27 Dec 2026; else only with ?far=1 (Masuleh: its trees stand in cells already, gathered anew they were 1.8 million triangles while one turns, not 0.8). A scene may say it itself: `far: true` beside `build`
@@ -74,7 +75,7 @@ export const LOADERS = {
 export async function show(el, id, opts) {
   if (!LOADERS[id]) throw new Error(`no scene "${id}"`);
   if (!webglOK()) return null;
-  early(id, opts); const mod = await LOADERS[id]();
+  early(id, opts); floorsEarly(id, opts); const mod = await LOADERS[id]();
   // a scene's own files for the one state that is shown (`files(era)` beside `build`), fetched while the cooked sheets come and before anything is built: a page need not load both states
   const E = mod.default.eras, own = mod.default.files?.(E?.length ? (E.includes(opts?.era) ? opts.era : E[0]) : undefined), cooked = await ready(id, opts); if (own) await own;   // (cooked sheets, on phones)
   // `soon`: made in slices, asleep, while another view goes on (null when soon.off() says it is not wanted any more)
