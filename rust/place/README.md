@@ -31,12 +31,12 @@ After a change of the live scene, run the steps again, or the two sides are no l
 No outside crates. Build: `node tools/rust/build.mjs place` (see `../README.md`).
 
 ## Proofs (31 Dec 2026)
-- Pictures beside the live scene, 1280 x 800 (`tools/rust/pair.mjs`, spots in `tools/rust/spots/`): Nasir al-Mulk, 12 spots from 08:20 to 22:00: mean difference 0.3 to 1.1 of 255, one spot on the rugs 2.5; the shrine, 13 spots by day, dusk, night, in rain, snow and fog: 0.1 to 0.5, one from above at dusk 2.7 before its fault was mended (not taken again).
+- Pictures beside the live scene, 1280 x 800 (`tools/rust/pair.mjs`, spots in `tools/rust/spots/`): the mosque, 12 spots from 08:20 to 22:00: mean difference 0.2 to 1.3 of 255; the shrine, 13 spots by day, dusk, night, in rain, snow and fog: 0.1 to 0.4. A fresh reader of 14 shuffled pairs, before the last mending: the shrine alike in six of seven, the mosque better in the live scene in four of seven (pool, a wall, small windows: since mended).
 - The sky's and the weather's numbers (`tools/rust/sky/run.sh`): 633 settings at 10 moments; what differs is unused layers and the test's own start.
 - Drawing sheets (`tools/carry/prove.mjs`): median 2 of 255, at smoothed edges; the inscription bands come out of the same strokes.
 
 ## What differs from the live scene
-Flying pace goes by height; no "C: down from a roof"; the live library's middle level of people is not there (the near one is drawn); three runs of the spiral stair of Nasir al-Mulk have no ready floor; formations, thermals, water birds, two states of a place, trees in the wind and parts built while one walks are not carried yet. Real devices and a fresh reader's eye: still to come.
+Flying pace goes by height; no "C: down from a roof"; the live library's middle level of people is not there (the near one is drawn); three runs of the spiral stair of Nasir al-Mulk have no ready floor; formations, thermals, water birds, two states of a place, trees in the wind and parts built while one walks are not carried yet. Real devices: still to come.
 
 ## What is not the same
 The Rust side is given what was worked out at home; a JavaScript player of the same files could be written too: that part of the gain is not the language's. A sheet not painted yet shows its mean colour for a moment.

@@ -247,7 +247,7 @@ def pack_attr(pi, name, a, man=False):   # man: a figure in cloth: a quarter of 
     if (h, c) in bufix: return bufix[(h, c)]
     v = a.astype(np.float64); ext = float(np.ptp(v, axis=0).max()) if n else 0; top = float(np.abs(v).max()) if n else 0
     if name == 'normal': step, card = 1 / 4096, 1 if top <= 1.0001 else 0
-    elif name == 'position': step, card = (min(1 / 2048, max(ext / 16384, 1e-7)) if ext < 1500 else ext / (1 << 17)), 0   # (the sky's own things, 860 m away: a hundred-thousandth of their distance)
+    elif name == 'position': step, card = ((1 / 4000 if ext >= 1 else 1 / 4000 / 2.0 ** np.ceil(np.log2(1 / max(ext, 1e-3)))) if ext < 1500 else ext / (1 << 17)), 0   # (one and the same step for all that is larger than a metre: a quarter of a millimetre, so that what was set out in whole millimetres stays where it was: walls in one plane, and shaders that ask which side of a line a point is on)   # (the sky's own things, 860 m away: a hundred-thousandth of their distance)
     elif name == 'uv': step, card = min(1 / 8192, max(ext / 65536, 1e-7)), 0
     else: step, card = min(1 / 4096, max(ext / 65536, 1e-7)), 2 if name == 'color' and v.min() >= 0 and top <= 1 else 0
     if RAW: card = 0   # (told anew under way, as floats)

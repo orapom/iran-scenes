@@ -1,13 +1,13 @@
 {
  "nasir-al-mulk": {
   "id": "nasir-al-mulk",
-  "data": "nasir-al-mulk-91096eb4dc",
+  "data": "nasir-al-mulk-8416de193f",
   "title": "آزمایش: مسجد نصیرالملک، با Rust و با جاوااسکریپت · Rust trial",
   "about": "The Nasir al-Mulk Mosque of Shiraz made and drawn by a program in Rust, beside the live scene, measured on the device it is opened on."
  },
  "imam-reza": {
   "id": "imam-reza-shrine",
-  "data": "imam-reza-shrine-ace59c4da8",
+  "data": "imam-reza-shrine-d5e8e3aa76",
   "title": "آزمایش: حرم امام رضا (ع)، با Rust و با جاوااسکریپت · Rust trial",
   "about": "The shrine of Imam Reza in Mashhad made and drawn by a program in Rust, beside the live scene, measured on the device it is opened on."
  }
