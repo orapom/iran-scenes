@@ -4,6 +4,15 @@ Everything that is not one scene's own: libraries (`src/lib/`), engine, explore 
 Form: `places/_template/CHANGELOG.md`, with a line **Touches** (which scenes or pages). Rule: CLAUDE.md, "The change log says why, in detail". Check: `node tools/check-changelog.mjs shared --range origin/main..HEAD`.
 The log begins on 28 Dec 2026. The entries before that day's 13:00 were written afterwards from the workers' own notes and the commits; where a reason or a figure was not noted, it is not given. Older shared work: `git log -- src/lib src/pages src/explore.js src/engine.js tools`.
 
+## 2026-12-31 06:11: The places in Rust: one shader after the other, and rain without a stop (`/rust/`)
+- **Why:** measured, the page stood still for up to five seconds right after the first picture, because shaders were met faster than the card could make them ready; and the first rain still stopped the shrine for 2 s, since the people's wet shaders were met only as it came.
+- **Changed:** `rust/place/src/play.rs`: the next shader is met only when the pictures run smoothly again after the last; one figure of each crowd is fetched early, so that its shaders can be met; weather waits for the people's shaders too. `tools/rust/stops.mjs`: shows such stops.
+- **Tried and dropped:** nothing else tried.
+- **Touches:** `/rust/` only.
+- **Checked:** with shaders never seen before: jump into the mosque's court and first rain at the shrine without a stop over 60 ms (2.5 s and 3.6 s before). After the first picture of the mosque short stops of 0.2 s, and two long ones (1.1 and 2.4 s) remain while one stands there. Console clean.
+- **Measured** (short runs, Rust, live, live, Rust; the live scenes as they are today): first picture of the mosque 7.2 / 11.3 / 8.7 / 6.4 s, of the shrine 6.6 / 5.8 / 5.7 / 3.8 s; at a phone's size slowed four times 7.8 / 12.4 / 10.7 / 2.8 and 3.4 / 21.7 / 20.6 / 3.0 s. All stops of the first minute, mosque: 5.2 / 8.4 / 8.4 / 7.5 s, shrine: 0.6 / 3.6 / 3.7 / 3.3 s; at a phone's size 4.3 / 0.4 / 0.4 / 0.9 s for the shrine, worse than live. Fetched in all 13 to 14 MB against 1.4 to 1.7. The figures stand on the pages (`tools/rust/figures-full.mjs`).
+- **Left:** those two long stops; in the measured way the first rain at the shrine still stops for 1.9 s (not on the short way of `stops.mjs`; cause not found); two minutes of heat were not measured; real devices.
+
 ## 2026-12-31 06:08: how far the painter in workers reaches (`src/cooked/README.md`); nothing changed for visitors
 - **Why:** the Nasir al-Mulk Mosque was to be the first scene with sheets painted from orders. Nearly all its sheets are drawn by workers already; only the window glass is left to the page, and on the owner's phone (30 Dec, the hall at `/rust/`) that took 5.0 s against 0.55 s on the laptop.
 - **Changed:** the README says when orders are not worth it.
