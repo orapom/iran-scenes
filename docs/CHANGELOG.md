@@ -4,6 +4,14 @@ Everything that is not one scene's own: libraries (`src/lib/`), engine, explore 
 Form: `places/_template/CHANGELOG.md`, with a line **Touches** (which scenes or pages). Rule: CLAUDE.md, "The change log says why, in detail". Check: `node tools/check-changelog.mjs shared --range origin/main..HEAD`.
 The log begins on 28 Dec 2026. The entries before that day's 13:00 were written afterwards from the workers' own notes and the commits; where a reason or a figure was not noted, it is not given. Older shared work: `git log -- src/lib src/pages src/explore.js src/engine.js tools`.
 
+## 2026-12-31 06:43: `/rust/<place>/scene/`: no error in the console (`tools/build.mjs`)
+- **Why:** the scene page got a new row this morning (the list of its first shaders); the Rust side's pages are made of the same page and left the row empty, which the browser called an error on every opening.
+- **Changed:** `tools/build.mjs`: the row says "none" there.
+- **Tried and dropped:** nothing else tried.
+- **Touches:** the two pages under `/rust/`.
+- **Checked:** both opened, walked, flown, by day, night and in rain: console clean.
+- **Left:** nothing.
+
 ## 2026-12-31 06:11: The places in Rust: one shader after the other, and rain without a stop (`/rust/`)
 - **Why:** measured, the page stood still for up to five seconds right after the first picture, because shaders were met faster than the card could make them ready; and the first rain still stopped the shrine for 2 s, since the people's wet shaders were met only as it came.
 - **Changed:** `rust/place/src/play.rs`: the next shader is met only when the pictures run smoothly again after the last; one figure of each crowd is fetched early, so that its shaders can be met; weather waits for the people's shaders too. `tools/rust/stops.mjs`: shows such stops.
