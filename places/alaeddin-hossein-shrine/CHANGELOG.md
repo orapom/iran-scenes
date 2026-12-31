@@ -2,6 +2,17 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-31 03:41: pass 32, one shader for the plain outdoor materials, one for the rooms
+- **Why:** 156 shaders were still made behind the loading page, some 28 s on the owner's phone by its own pace (33.7 s for 190, 31 Dec, 01:49). Laid side by side, their texts showed families: twelve mixtures of the same seven pieces laid over three.js' standard material, four kinds of one room material, two of the mirrored rooms' light
+- **Changed:** 156 → 134 behind the loading page, 182 → 157 in all (pass 32 began with 193 and 223):
+  - new `one-shader.js`, called by `lean.js`: a finished text that is three.js' own plus the known pieces (weathered walls, worn grounds, shade in a recess, the paving's light in it, floodlight from below, the lamps' pools in the court and farther out) becomes one text that holds them all, each behind a switch, its numbers as uniforms. A text with anything else in it stays as it is. `light-skip.js` hands over its own piece.
+  - `room-kit.js`: plain, glossy, glowing and blown-glass surfaces of the rooms are one shader. `tomb-shade.js`: beaten metal and all else likewise. Plain lamps and panes without a picture get one of a single white point.
+- **Tried and dropped:** joining sheets with holes and those without (some ten more): the card would have to work out points that are hidden behind others.
+- **Sources:** none new, not searched (speed only)
+- **Checked:** 64 pictures, the first spot of every part by day and night, over those of the four versions before: middle difference 0.12 of 255, inside the rooms 0.00; the large ones are people and cars. Time of the card for one picture, by turns, four spots by day and night, 1.8 by 2 thousand points, load 38: 3.0 to 7.2 ms for the new, 3.1 to 7.8 for the old, no difference above the noise. Opening on desktop and phone, day and night, side by side with the version of 01:30, no error of the scene
+- **Reviewed by:** none (speed only, the same picture)
+- **Left:** six more with the shared room light (patch told), five depth shaders made twice (shared, told); the mirror walls' five kinds; a run on the owner's phone, whose card is slower at switches in a shader than this computer's.
+
 ## 2026-12-31 03:17: pass 32, twenty-three shaders fewer again; the trees round the shrine from the shared plant library
 - **Why:** the owner's phone with 2473edf9 (31 Dec, 01:49 and 02:07): walking 41 and 39 pictures a second, but still 70.5 and 74.5 s of loading, 34 and 32 of them shaders, 190 and 180 of these at the first picture. So every shader counts there, some 0.18 s each
 - **Changed:** behind the loading page 179 → 156 shaders, in all 205 → 182 (179 is live after the publish of 03:00, reckoned: 173 with a shared change that is not in it, which spares 6):
@@ -10,7 +21,7 @@ One entry per round of work, newest first. Add the entry in the same commit as t
   - `lean-table.js`, `warm-table.js` made anew.
 - **Tried and dropped:** solid materials without that opacity: the great iwan's chandelier went flat grey (seen on the pictures of the great iwan and the court, mended before anything was published). The orange tree's night glow times its own colour: black instead of dark olive, mended likewise.
 - **Sources:** none new, not searched (speed only)
-- **Checked:** 64 pictures, the first spot of every part by day and night, over the two versions before: middle difference 0.36 of 255; after the chandelier was mended nine spots by day and night again; the opening on desktop and phone, day and night, side by side with the version before, no error of the scene. What each of the 327 drawings of the phone's opening leaves in the picture was measured one by one: 11 leave nothing, 3 less than 5 points, all others are needed, so the lists of hidden things have nothing more to give there
+- **Checked:** 64 pictures, the first spot of every part by day and night, over the two versions before: middle difference 0.36 of 255; after the chandelier was mended nine spots by day and night again; the opening on desktop and phone, day and night, side by side with the version before, no error of the scene. What each of the 327 drawings of the phone's opening leaves in the picture was measured one by one: by day 11 leave nothing, 3 fewer than 5 points of 1.1 million, 310 more than 100, so the lists of hidden things have nothing more to give there (by night not measured)
 - **Reviewed by:** none (speed only, the same picture)
 - **Left:** the opening's 330 drawings need fewer, joined materials or a cheaper way to draw them (the shared painter in work); a run on the owner's phone.
 

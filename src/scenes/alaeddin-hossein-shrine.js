@@ -126,7 +126,7 @@ function* build(ctx) {   // (a pause after each sheet and part: the engine opens
       { id: 'r', ready: () => UPPER.r.every((k) => T[k]), bounds: [[-13.2, 11.2], [13.2, 11.2], [13.2, -8.6], [24.4, -8.6], [24.4, -82.5], [16.5, -88], [-25, -87.2], [-25, -8.6], [-13.2, -8.6]], ground: () => { reveal(); return [...T.hall.userData.roof, ...T.stairs.userData.roof, T.observatory.userData.floor].filter(Boolean); }, solids: () => { reveal(); return [T.dome, T.hall, T.roofline, ...walls('observatory'), T['roof-plant'], ...walls('stairs')]; } }],
     posts: POSTS, eye: 1.6, step: 0.5, head: 2.0, fly: { maxY: 75, up: 18 }, debug: DEBUG,
   };
-  even(scene, C.S.env.day);
+  for (const o of Object.values(P)) even(o, C.S.env.day); even(scene, C.S.env.day, false);
   return {
     camera: { pos: new Vector3(...VIEW.pos), look: new Vector3(...VIEW.look), fov: VIEW.fov },
     sky: { heading: NORTH, lim: 3.4, clouds: 'cirrus' }, flock: { yMin: 30, yMax: 44, zMin: -60, zMax: -20 },

@@ -12,7 +12,7 @@ const swap = (s, a, b) => { if (!s.includes(a)) throw new Error('light-skip: thr
 let L = swap(ShaderChunk.lights_fragment_begin, 'directLight.color *= ( directLight.visible && receiveShadow ) ? getShadow( directionalShadowMap[ i ]', 'directLight.color *= ( directLight.visible && receiveShadow ) ? ( lidIn || dot( geometryNormal, directLight.direction ) <= 0.0 ) ? 0.0 : getShadow( directionalShadowMap[ i ]');
 L = swap(L, 'IncidentLight directLight;', `IncidentLight directLight; vec3 lidP = cameraPosition + geometryPosition * mat3( viewMatrix ); bool lidIn = ${IN};`);
 { const a = 'pointLight = pointLights[ i ];', i = L.indexOf(a), j = L.indexOf('#pragma unroll_loop_end', i), k = L.lastIndexOf('}', j); if (i < 0 || j < 0) throw new Error('light-skip: no loop over the lamps'); L = L.slice(0, i) + a + ' if ( pointLight.color.r + pointLight.color.g + pointLight.color.b > 0.0 ) {' + L.slice(i + a.length, k) + '}\n' + L.slice(k); }
-const LIGHTS = L.replaceAll(CALL, `if ( dot( directLight.color, vec3( 1.0 ) ) > 0.0 && dot( geometryNormal, directLight.direction ) > 0.0 ) { ${CALL} }`);
+export const LIGHTS = L.replaceAll(CALL, `if ( dot( directLight.color, vec3( 1.0 ) ) > 0.0 && dot( geometryNormal, directLight.direction ) > 0.0 ) { ${CALL} }`);
 const seen = new WeakSet();
 export function skipDark(root) {
   root.traverse((o) => { for (const m of [].concat(o.material || [])) {

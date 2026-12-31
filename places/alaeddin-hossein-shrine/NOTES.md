@@ -1204,7 +1204,7 @@ The owner's phone makes one shader after another, about 0.13 s each (30 Dec 2026
 | made while the loading page stands | 243 | 193 |
 | in all, once everything was near | 243 | 223 |
 
-After pass 32 (31 Dec 2026): 156 behind the loading page, 182 in all. Joined since: one-sided with two-sided, solid with see-through, the trees of the square with those round the shrine (CHANGELOG). A shader costs the owner's phone 0.17 to 0.18 s (33.7 s for 190, 31 Dec 01:49).
+After pass 32 (31 Dec 2026): 134 behind the loading page, 157 in all. Joined since: one-sided with two-sided, solid with see-through, the trees of the square with those round the shrine, the plain outdoor materials (`one-shader.js`), the rooms' (CHANGELOG). A shader costs the owner's phone 0.17 to 0.18 s (33.7 s for 190, 31 Dec 01:49).
 Of the 243: 113 of three.js' full kind (90 kB of text each), 67 plain, 22 leaf and wool, 18 our own and the engine's, 12 for shadow maps. By part, all / only its own: south hall 39/17, front 24/8, seminary 23/12, side iwans 25/6, east court 23/4, porch 20/4, palms 14/8, minarets 12/6.
 What would join more, reckoned from the texts, not done: materials with and without reflections 12, the light of rooms with a fixed number of windows and lamps 8 (`src/lib/shrine`, shared), one-sided and two-sided 24 (cannot be joined without showing backs of walls).
 
