@@ -9,7 +9,6 @@ export const TABLE = {
   '1hoe69l1t43593': [158,159,162,180,189,204,208,230,240,241],
   '1i3yga46sukpu': [4,5,10,11,13],
   '1j9k4ro12lemnw': [5,9,13,20,21,26,27,29],
-  '1jtmjl31oetmg7': [108],
   '1kymu0q1oqusy0': [30],
   '1qan5t12vl0dz': [22,27,28,29,30,45,46,54],
   '1t5i7hi4y4hvo': [68],
@@ -20,7 +19,9 @@ export const TABLE = {
   'd843jrkrffr': [46],
   'enf9d21e7f1fk': [15],
   'fh7xxh1rgnikj': [19],
+  'j08j4j1o372dt': [119],
   'lqopg57dug3n': [5,8,9,13],
   'nuoj1mfgwhe4': [159,177,199,359],
   'uq62ev1rv6tiz': [155,156,186,308],
+  'xjjdip6i93rd': [11],
 };

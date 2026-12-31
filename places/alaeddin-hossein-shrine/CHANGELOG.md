@@ -2,6 +2,18 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-31 03:17: pass 32, twenty-three shaders fewer again; the trees round the shrine from the shared plant library
+- **Why:** the owner's phone with 2473edf9 (31 Dec, 01:49 and 02:07): walking 41 and 39 pictures a second, but still 70.5 and 74.5 s of loading, 34 and 32 of them shaders, 190 and 180 of these at the first picture. So every shader counts there, some 0.18 s each
+- **Changed:** behind the loading page 179 → 156 shaders, in all 205 → 182 (179 is live after the publish of 03:00, reckoned: 173 with a shared change that is not in it, which spares 6):
+  - `lean.js` (`joined`, `asItIs`): solid and see-through materials share a shader as well; the solid ones are known by an opacity of 1.0005, and the card is set as before for the length of each drawing. The greeting's red letters and the tent's netting, both one layer thin, are drawn in one pass, not back and front.
+  - `yard-trees.js`, `palms.js`, `grown.js`: the trees round the shrine come from `src/lib/plants`, as the square's orange tree already did, and not from the Nazar Garden's own older copy: the same broadleaf trees and pines, one set of shaders and one sheet of twigs for all instead of two, and they now carry snow and wind with the weather. By night the orange tree's glow is a number in the shared shader.
+  - `lean-table.js`, `warm-table.js` made anew.
+- **Tried and dropped:** solid materials without that opacity: the great iwan's chandelier went flat grey (seen on the pictures of the great iwan and the court, mended before anything was published). The orange tree's night glow times its own colour: black instead of dark olive, mended likewise.
+- **Sources:** none new, not searched (speed only)
+- **Checked:** 64 pictures, the first spot of every part by day and night, over the two versions before: middle difference 0.36 of 255; after the chandelier was mended nine spots by day and night again; the opening on desktop and phone, day and night, side by side with the version before, no error of the scene. What each of the 327 drawings of the phone's opening leaves in the picture was measured one by one: 11 leave nothing, 3 less than 5 points, all others are needed, so the lists of hidden things have nothing more to give there
+- **Reviewed by:** none (speed only, the same picture)
+- **Left:** the opening's 330 drawings need fewer, joined materials or a cheaper way to draw them (the shared painter in work); a run on the owner's phone.
+
 ## 2026-12-31 02:22: pass 32, fourteen shaders fewer behind the loading page; trees and side iwans made beside the page
 - **Why:** on the owner's phone 31.2 of 76.5 s of loading are shaders, made one after another (30 Dec, 20:16). Reckoned from the texts of all of them, one line of three.js' own was the largest cause left: a material seen from both sides turns the normal round on its back, so the same material one-sided is a second shader. And of the script the garden's trees were the dearest part left that is only arithmetic (256 ms of forms, not slowed)
 - **Changed:**
