@@ -55,6 +55,7 @@ So `tools/cook/shaders.mjs` opens each built scene as phone and computer, in eve
 Dear tiles drawn by one function of the scene (`painter()` in `imam-reza-shrine/paint.js`) can be painted by workers instead of the page: `../painted.js`. The orders to the canvas are written down at home (30 to 100 KB a sheet), the Rust painter of `/rust/` (`site/rust/sheets.wasm`) carries them out.
 - **Bringing a scene over:** one line, `export const painter = given('painter', draw), normalCanvas = given('normals', slopes);` (`draw` gives `{ ca, cd, a, d, ... }`: two canvases, their contexts, its tools). Then `node tools/cook/painted.mjs <id> <dist> cooked/painted`, `zsh tools/cook/push-floors.sh --painted <file>`, publish `painted.json`.
 - **The tool decides:** left out are sheets drawn onto another canvas, read back or sent to the card while the scene is built, those under 50 ms on a phone, those more than 3 of 255 off in the mean; of the rest the dearest for each KB, 700 KB in all. The same drawing asked for twice is fetched once.
+- **Not worth it** where the drawing has very many small shapes: the glass of Nasir al-Mulk is 822 KB of orders for some 0.4 s of a phone's drawing.
 - **Not for** sheets made of sums over points (marble, slopes of a relief): those are work for `../beside.js`.
 - Phones only; `?painted=0` draws, `?painted=1` on any device. The scene is not shown before every sheet is there. A painter that fails: the page opens again and draws, for that visit.
 
