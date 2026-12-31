@@ -45,7 +45,7 @@ fn given() -> Vec<u8> { IN.with(|i| std::mem::take(&mut *i.borrow_mut())) }
 #[no_mangle] pub extern "C" fn away(k: i32) { all(|a| a.p.away = k as u8) }
 #[no_mangle] pub extern "C" fn time(t: f64) { all(|a| a.p.sky.wind_back(t)) }
 #[no_mangle] pub extern "C" fn wet_ready() -> i32 { all(|a| { let e = a.w.at; a.p.wet_ready(e) as i32 }) }
-#[no_mangle] pub extern "C" fn told(i: i32) -> f64 { all(|a| match i { 0 => a.p.drawn as f64, 1 => a.p.triangles as f64, 2 => a.p.waits as f64, 3..=5 => a.p.t.view.0[i as usize - 3], 6..=8 => a.p.t.view.1[i as usize - 6], _ => a.p.t.view.2 }) }
+#[no_mangle] pub extern "C" fn told(i: i32) -> f64 { all(|a| match i { 0 => a.p.drawn as f64, 1 => a.p.triangles as f64, 2 => a.p.waits as f64, 10 => a.p.met() as f64, 3..=5 => a.p.t.view.0[i as usize - 3], 6..=8 => a.p.t.view.1[i as usize - 6], _ => a.p.t.view.2 }) }
 // ---- explore mode
 #[no_mangle] pub extern "C" fn floor() { let b = given(); all(|a| { let b = lzma::unpack(&b); a.w.floors = walk::Floor::all(&b); a.w.body = a.p.which.body(); a.p.floor = walk::Floor::all(&b).into_iter().next(); }) }
 #[no_mangle] pub extern "C" fn walk_from(x: f64, y: f64, z: f64, yaw: f64, pitch: f64, fly: i32) { all(|a| { a.w.body = a.p.which.body(); a.w.from([x, y, z], yaw, pitch, fly != 0) }) }

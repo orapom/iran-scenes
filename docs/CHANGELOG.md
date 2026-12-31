@@ -4,6 +4,14 @@ Everything that is not one scene's own: libraries (`src/lib/`), engine, explore 
 Form: `places/_template/CHANGELOG.md`, with a line **Touches** (which scenes or pages). Rule: CLAUDE.md, "The change log says why, in detail". Check: `node tools/check-changelog.mjs shared --range origin/main..HEAD`.
 The log begins on 28 Dec 2026. The entries before that day's 13:00 were written afterwards from the workers' own notes and the commits; where a reason or a figure was not noted, it is not given. Older shared work: `git log -- src/lib src/pages src/explore.js src/engine.js tools`.
 
+## 2026-12-31 05:44: The places in Rust: the shaders are met at a gentler pace (`/rust/`)
+- **Why:** measured, meeting all shaders right after the first picture, two a picture, held the first steps of a quick visitor and the walk in the rain (5 pictures a second).
+- **Changed:** `rust/place/src/play.rs`: one a picture while one stands at the set view, three a second under way, ten while a change of weather waits; what is the same to the card counts once (79 instead of some 170 in the mosque). `src/pages/rust-scene.js`: the weather button shows that it waits. `tools/rust/both.mjs`: the measuring of a place on this computer.
+- **Tried and dropped:** nothing else tried.
+- **Touches:** `/rust/` only.
+- **Checked:** the mosque has met all its shaders about eight seconds after the first picture, the shrine after two; the jump into the court and the rain afterwards without a stop over 60 ms. Desktop and phone size, console clean; pictures as before.
+- **Left:** real devices.
+
 ## 2026-12-31 05:12: The places in Rust: no standstill at the first jump, truer walls and shadows (`/rust/`)
 - **Why:** measured beside the live scene, the first jump into the court of the Nasir al-Mulk Mosque stood still for 2.6 s and more, the first rain at the shrine for 2.1 s. A fresh reader, not told which picture is which, found the shrine's pictures alike and four of seven of the mosque's worse in Rust: jagged edges in the pool, a dark patch on a wall of the gallery, crooked small windows.
 - **Changed:** `rust/place/src/play.rs`: a graphics card makes a shader ready only when something is drawn with it, and anew for each layout of numbers and for the mirror's picture; each is now met once, a point large, before the picture is cleared, two a picture; weather comes when its shaders have been met. People near by throw shadows. The pool's mirror is drawn with four points an edge, as three.js does. `tools/carry/pack.py`: shapes are kept in quarter millimetres instead of 1/2048 m, so that what was set out in whole millimetres stays there; the shader asks on which side of a line a wall stands, and a tenth of a millimetre put it into the wrong room. `src/pages/rust-scene.js`: what the site's measuring asks for (a fault: the measured run did not end).

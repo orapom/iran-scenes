@@ -41,7 +41,7 @@ await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
 
 // ---- after it: the clock with its bar, the explore buttons, the map (they bring three.js along for their own drawings)
 const [{ forPlace }, { timeControl }, { weatherToQuery }, { PerspectiveCamera }] = await Promise.all([import('../lib/sky.js'), import('./time-ui.js'), import('../lib/weather.js'), import('../rust/camera.js')]);
-camera = new PerspectiveCamera(50, 1, 0.1, 5000); clock = forPlace(p, { ...state, minutes: state.minutes, clouds: state.clouds, fair: own.fair, weather: state.weather });
+camera = new PerspectiveCamera(50, 1, 0.1, 5000); clock = forPlace(p, { ...state, minutes: state.minutes, clouds: state.clouds, fair: own.fair, weather: state.weather }); clock._st.waits ||= new Map();
 let urlT = 0; const keep = () => { const s = clock.get(), u = new URL(location.href); u.searchParams.set('time', s.time); u.searchParams.set('date', s.date); u.searchParams.delete('theme'); if (s.clouds && s.clouds !== 'fair') u.searchParams.set('clouds', s.clouds); else u.searchParams.delete('clouds'); weatherToQuery(u, s.weather); history.replaceState(history.state, '', u.href.replace(/%3A/g, ':')); };
 clock.on((s, why) => { if (why !== 'weather-wait') tellClock(s); });
 timeControl(ui, clock, { moments: own.sky?.moments, onChange(s, why) { const th = s.sunAlt < -4 ? 'night' : 'day'; if (th !== theme) { theme = th; applyTheme(theme); paint(); } if (['tick', 'tween', 'drag', 'weather-wait'].includes(why)) return; clearTimeout(urlT); urlT = setTimeout(keep, 250); } });
