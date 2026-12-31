@@ -4,6 +4,15 @@ One entry per round of work, newest first. Add the entry in the same commit as t
 Times are from the build logs in `briefs/`; which pass went into which commit is inferred from the commit times and
 the files each commit adds. The scene had no uncommitted changes when this folder was made.
 
+## 2026-12-31 05:40: the dear tiles are painted by workers on phones
+- **Why:** the page itself drew the shrine's tile sheets while it was built, an estimated 6.5 s on a phone through `painter()` alone, and the phone's other cores stood idle.
+- **Changed:** one line in `paint.js`: `painter()` and `normalCanvas()` go through `given()` (`src/painted.js`). On phones 20 drawings (28 calls, 52 sheets: the arcade, the gold iwan, the courts' iwans and bays) come from workers that carry out orders written down at home (679 KB); all others, and computers, draw as before. The first picture's shaders are asked for as the page opens (all scenes).
+- **Tried and dropped:** see `docs/CHANGELOG.md` of the same day.
+- **Sources:** none new, not searched (speed only)
+- **Checked:** phone emulated, page slowed 4 times: the scene stands after 16.4 instead of 27.8 s, both changes together (medians of two). Seven spots, phone size, day and night: mean difference 0 to 1.1 of 255; the most different places enlarged: the same tiles.
+- **Reviewed by:** none
+- **Left:** not on a real phone. When a drawing here changes, `publish-part.sh` writes the orders anew (a few minutes); until then phones draw.
+
 ## 2026-12-27: the far courts are no longer drawn behind the walls
 - **Changed:** when explore mode asked for the floors (on entering, and every 2 s after) every court and hall was shown and drawn for one picture, though walls hide them. Now they are shown for the asking alone (`showsAll: true` in `explore`, `src/explore.js`).
 - **Measured** (phone emulated): after the first step into the Enghelab court 286 MB of sheets on the card instead of 509; 747 MB (counted before they are made small) are no longer sent there.

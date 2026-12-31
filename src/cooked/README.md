@@ -44,5 +44,19 @@ the same cells blocked, the same places to stand, the same ground reached on foo
 - `publish-part.sh` looks at the floors of the scene it publishes, and of up to three (`FLOORS_MAX`) others a shared file has touched, and makes them again when they changed (a minute or two each). What has run out all the same `tools/cook/stale.mjs` says in a line each; for those: `node tools/cook/floors.mjs <id> <dist> cooked/floors --fresh`, `zsh tools/cook/push-floors.sh cooked/floors/<id>-*.bin`, publish `floors.json`.
 - Not for lands that are a function (`terrain`): they have no grid. Floors that come and go (`ready`) are made if they are there once all is built.
 
+## Shaders asked for ahead
+The first picture's shaders are known beforehand: their texts are the same at noon and in the evening, in winter and summer (31 Dec 2026: 103 of 103 in Nasir al-Mulk, 141 of 141 in the shrine of Imam Reza). A scene asks for them only when it is built; the card has nothing to do until then.
+So `tools/cook/shaders.mjs` opens each built scene as phone and computer, in every state, at 12:00 and 21:00, and writes down what both hours share (40 to 140 KB a scene, `shaders/` on the branch `cooked`, noted in `shaders.json`); `site/ahead.js`, inline at the head of the scene's page, gives them to the card at once.
+- **On the scene's own canvas**, made there and taken by the engine: a second hidden one would need the browser's cache to find anything, finds only what is finished, and costs memory. three.js gets the finished shader when it hands over the same text; any other text goes the usual way.
+- **When it is used:** the mark in `shaders.json` holds (`shaderCodeOf`: three.js's version and every line that can bear on such a text, in all files scene and engine reach). A wrong list does no harm but wasted work. Not with `?weather`, `?clouds`, saving data. `?ahead=0`: without. `__ahead.stat`: asked, taken, met by nothing (`other`), thrown away (`left`).
+- `publish-part.sh` writes the published scene's list anew when its mark changed. After a change in shared shader code the build names the others: `node tools/cook/shaders.mjs <dist> cooked/shaders <ids|all>` (40 s each), `zsh tools/cook/push-floors.sh --shaders cooked/shaders/<id>-*.bin`, publish `shaders.json`.
+
+## Sheets painted from orders
+Dear tiles drawn by one function of the scene (`painter()` in `imam-reza-shrine/paint.js`) can be painted by workers instead of the page: `../painted.js`. The orders to the canvas are written down at home (30 to 100 KB a sheet), the Rust painter of `/rust/` (`site/rust/sheets.wasm`) carries them out.
+- **Bringing a scene over:** one line, `export const painter = given('painter', draw), normalCanvas = given('normals', slopes);` (`draw` gives `{ ca, cd, a, d, ... }`: two canvases, their contexts, its tools). Then `node tools/cook/painted.mjs <id> <dist> cooked/painted`, `zsh tools/cook/push-floors.sh --painted <file>`, publish `painted.json`.
+- **The tool decides:** left out are sheets drawn onto another canvas, read back or sent to the card while the scene is built, those under 50 ms on a phone, those more than 3 of 255 off in the mean; of the rest the dearest for each KB, 700 KB in all. The same drawing asked for twice is fetched once.
+- **Not for** sheets made of sums over points (marble, slopes of a relief): those are work for `../beside.js`.
+- Phones only; `?painted=0` draws, `?painted=1` on any device. The scene is not shown before every sheet is there. A painter that fails: the page opens again and draws, for that visit.
+
 ## Known gaps
 - Sheets finished later than they are made (words that load, a second wash) are cooked finished but never drawn again near by; `tools/cook.mjs` finds them by itself.

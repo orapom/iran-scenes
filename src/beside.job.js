@@ -10,7 +10,11 @@ const waiting = []; let rest = 0, held = 0;
 async function write() { const w = waiting.shift(); if (!w) return; held -= w.size; const p = await each(w.r, sheet, (v) => v.convertToBlob({ type: 'image/png' })); await put(w.from, w.args, p, w.ms, Object.values(p).reduce((s, b) => s + (b instanceof Blob ? b.size : 0), 0)); }
 const writeAll = async () => { const mine = rest; while (waiting.length && rest === mine) { await write(); await new Promise((f) => setTimeout(f)); } };
 // A drawn sheet (an OffscreenCanvas standing as a field of the answer) reaches the page as an ImageBitmap and is kept as a PNG, which loses nothing.
-export async function work([n, from, args, keep]) {
+// Where shaders are made ahead on a card that takes one at a time (site/ahead.js, `blind`), the sheets are drawn by the worker's own core: handed to the browser's card process, as canvases usually are, each worker waits there behind every
+// shader (31 Dec 2026: the mosque's opening 31.6 to 29.3 s on such a phone, emulated). Without shaders ahead it is the slower way (a second and more on a laptop). ?soft=1, ?soft=0: one or the other, to compare
+let soft = false; function software() { soft = true; const P = globalThis.OffscreenCanvas?.prototype, was = P?.getContext; if (was) P.getContext = function (kind, o) { return was.call(this, kind, kind === '2d' ? { willReadFrequently: true, ...o } : o); }; }
+export async function work([n, from, args, keep, own]) {
+  if (own && !soft) software();
   clearTimeout(rest); rest = 0; const t0 = performance.now(); let r = keep ? await look(from, args) : null, drawn = null, ms = 0; const kept = !!r;
   if (r) r = await each(r, (v) => v instanceof Blob, (v) => createImageBitmap(v, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }));
   else {

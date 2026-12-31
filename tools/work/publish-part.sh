@@ -65,6 +65,9 @@ if [[ -z $DRY && -f tools/cook/stale.mjs ]]; then
     f=($T.floors/$c-*.bin(N)); if (( $#f )); then zsh tools/cook/push-floors.sh $f 2>/dev/null | grep "^PUSHED" || { cp $T.floors.json src/cooked/floors.json; echo "FLOORS: $c: made again, but not pushed to cooked"; }; elif (( r != 0 && r != 3 )); then cp $T.floors.json src/cooked/floors.json; echo "FLOORS: $c: could not be compared or made (code $r)"; fi; done; rm -rf $T.floors $T.floors.json $T.floors.log
   node tools/cook/stale.mjs || true   # what has run out all the same, sheets or floors: one line each
 fi
+# and for the list of its first shaders' texts (half a minute; site/ahead.js) and the orders to its dear sheets (a few minutes; src/painted.js), where it has them
+if [[ -z $DRY && $id != - && -f tools/cook/shaders.mjs ]]; then for k in shaders painted; do [[ $k == shaders ]] && { grep -E "^shaders: " $T.log | grep -qE "[ ,]$id[ ,]" || continue; } || { grep -q "^painted: $id's " $T.log || continue; }
+  rm -rf $T.$k; if [[ $k == shaders ]]; then node tools/cook/shaders.mjs dist-x $T.$k $id; else node tools/cook/painted.mjs $id dist-x $T.$k; fi < /dev/null 2>&1 | tail -1; f=($T.$k/$id-*.bin(N)); if (( ! $#f )) || ! zsh tools/cook/push-floors.sh --$k $f | grep "PUSHED"; then git checkout -q HEAD -- src/cooked/$k.json; echo "${k:u}: not made or not pushed, phones do without"; fi; rm -rf $T.$k; done; fi
 # a mark of ready-made sheets that names a file not pushed: phones would draw everything themselves; FORCE=1 insists
 [[ -f tools/cook/there.mjs ]] && { node tools/cook/there.mjs; c=$?; [[ -z $FORCE && $c == 1 ]] && { echo "COOKED: nothing published"; exit 1; }; }
 # sacred texts: a wrong word, sign or verse stops the publishing, and so does a check that could not run (FORCE=1 insists); doubts about single strokes of a drawing are only shown

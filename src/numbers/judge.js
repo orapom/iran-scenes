@@ -3,6 +3,8 @@
 export const WAYS = {
   cook: { fa: 'نقش‌های آماده', en: 'ready-made sheets', a: ['نقش‌ها همان‌جا کشیده می‌شوند', 'drawn on the phone'], b: ['نقش‌های آماده', 'ready-made sheets'], query: 'cook=1', plain: 'cook=0', by: ['first', 'walk', 'tex'] },
   pace: { fa: 'آهنگ ساختن شیدرها هنگام راه رفتن', en: 'the pace of shaders while walking', a: ['آرام: هنگام راه رفتن یکی در هر ۱٫۲ ثانیه', 'on: one in 1.2 s, as now'], b: ['بی‌درنگ: پشت سر هم', 'off: one after another'], query: 'pace=0', by: ['walk', 'jump', 'after'] },
+  ahead: { fa: 'خواستن شیدرها از همان آغاز', en: 'shaders asked for ahead', a: ['شیدرها پس از ساخته شدن صحنه', 'asked for when the scene is built'], b: ['از همان آغاز باز شدن صفحه', 'as the page opens, by a list'], query: 'ahead=1', plain: 'ahead=0', by: ['first', 'walk', 'stop'] },
+  painted: { fa: 'نقش‌هایی که کارگرها با Rust می‌کشند', en: 'sheets painted by workers', a: ['نقش‌ها در خود صفحه کشیده می‌شوند', 'drawn by the page'], b: ['کارگرها از روی دستورها می‌کشند', 'painted by workers from orders'], query: 'painted=1', plain: 'painted=0', by: ['first', 'walk', 'heap'] },
 };
 export const FIGURES = {   // [fa, en, unit, more is better?, the least that matters]
   first: ['نخستین تصویر', 'first picture', 's', false, 0.3], step: ['نخستین گام', 'first step', 's', false, 0.3], walk: ['راه رفتن', 'walking', 'fps', true, 1], jump: ['رسیدن به جای دیگر', 'a jump', 's', false, 0.2], after: ['پس از رسیدن', 'after a jump', 'fps', true, 1],

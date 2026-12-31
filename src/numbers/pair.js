@@ -27,7 +27,7 @@ export async function begin(place, q) {
   if (p.began === p.at) {   // the page went away in the middle of this run
     const n = p.deaths[p.at] = (p.deaths[p.at] || 0) + 1; p.began = null; if (n >= 2 && !p.left) { p.runs[p.at] = { v: ORDER[p.at][0], trial: !!ORDER[p.at][1], died: true }; p.at++; } p.left = false; pairs.write(key, p); return p.at >= ORDER.length ? { p, done: true } : go(p);
   }
-  const want = new URLSearchParams(urlOf(p)); if (['cook', 'pace', 'salt'].some((k) => (want.get(k) || '') !== (q.get(k) || ''))) return go(p);
+  const want = new URLSearchParams(urlOf(p)); if (['cook', 'pace', 'ahead', 'painted', 'salt'].some((k) => (want.get(k) || '') !== (q.get(k) || ''))) return go(p);
   p.began = p.at; pairs.write(key, p); addEventListener('pagehide', () => { if (p.began === p.at) { p.left = true; pairs.write(key, p); } }); return { p };
 }
 

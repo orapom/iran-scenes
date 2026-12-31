@@ -58,7 +58,8 @@ export async function mountSoon(host, sceneDef, opts, off = () => false) {   // 
 }
 
 function* mountSteps(host, sceneDef, opts = {}) {
-  const own_ = document.createElement('canvas'); own_.style.display = 'block'; shaderWait(own_);   // (shader-wait.js: shaders waited for without a stop on cards that cannot say when one is ready)
+  const own_ = !opts.preserve && globalThis.__ahead?.take() || document.createElement('canvas'); own_.style.display = 'block';   // (site/ahead.js: the page has made it already, and the first picture's shaders are in the making on it)
+  shaderWait(own_);   // (shader-wait.js: shaders waited for without a stop on cards that cannot say when one is ready)
   const renderer = new WebGLRenderer({ canvas: own_, antialias: true, alpha: false, powerPreference: 'high-performance', preserveDrawingBuffer: !!opts.preserve });
   const mirrors = mirrorPrograms(renderer);   // (mirror-programs.js: what a mirror shows has no shader of its own)
   renderer.extensions.has('WEBGL_multi_draw');   // three.js asks at its first drawing, when all shaders are queued, and the answer comes after them (5 s and more on a Mali phone); it remembers this one

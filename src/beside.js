@@ -27,7 +27,7 @@ function give() {
   clearTimeout(idle);
   while (queue.length) {
     let h = hands.length < HANDS && hands.every((x) => x.jobs.size) ? null : hands.reduce((a, b) => (b.jobs.size < a.jobs.size ? b : a)); if (!h) { try { h = hire(queue[0].hand); } catch { off = true; stop(); return; } } if (h.jobs.size >= AHEAD) return;
-    const j = queue.shift(), k = ++n; h.jobs.set(k, j); h.w.postMessage([k, j.url, j.args, ask('keep') !== '0']);
+    const j = queue.shift(), k = ++n; h.jobs.set(k, j); h.w.postMessage([k, j.url, j.args, ask('keep') !== '0', ask('soft') ? ask('soft') === '1' : !!globalThis.__ahead?.blind]);
   }
   if (hands.length && hands.every((h) => !h.jobs.size)) idle = setTimeout(stop, REST);
 }

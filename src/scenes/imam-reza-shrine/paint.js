@@ -6,6 +6,7 @@
 // inscription friezes: thick white strokes on cobalt that read as a calligraphic band from the courtyard but carry no
 // real text (they are far too small and loose to read, and are not meant to be letters).
 import { rng } from '../../tex.js';
+import { given } from '../../painted.js';   // (phones: the dear sheets are painted by workers from orders written down at home)
 
 // a pointed (two-centred) arch from xa to xb, straight jambs from yb up to the springing
 export function archPts(xa, xb, yb, spring, seg = 12, sharp = 0.22) {
@@ -27,7 +28,8 @@ export const PAL = {
   stone: '#cfd0cb',
 };
 
-export function painter(W, H, metresW, metresH, x0 = 0, seed = 1, y0 = 0) {
+export const painter = given('painter', sheetPainter), normalCanvas = given('normals', slopes);
+function sheetPainter(W, H, metresW, metresH, x0 = 0, seed = 1, y0 = 0) {
   const P = W / metresW, PY = H / metresH;
   const mk = () => { const c = document.createElement('canvas'); c.width = W; c.height = H; return c; };
   const ca = mk(), cd = mk(), a = ca.getContext('2d'), d = cd.getContext('2d'), r = rng(seed);
@@ -272,7 +274,7 @@ export function painter(W, H, metresW, metresH, x0 = 0, seed = 1, y0 = 0) {
 }
 
 // A normal map (as a canvas) from the B channel of a data canvas.
-export function normalCanvas(cd0, strength = 2.5, scale = 0.5) {
+function slopes(cd0, strength = 2.5, scale = 0.5) {
   // made at half the sheet's resolution (the relief is soft; this keeps start-up short)
   let cd = cd0;
   if (scale < 1) { cd = document.createElement('canvas'); cd.width = Math.round(cd0.width * scale); cd.height = Math.round(cd0.height * scale); cd.getContext('2d').drawImage(cd0, 0, 0, cd.width, cd.height); strength *= scale; }

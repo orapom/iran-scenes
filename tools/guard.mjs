@@ -42,7 +42,7 @@ const undo = [], tidy = () => { for (const f of undo.splice(0).reverse()) try { 
 let rows = [], best = null, was = null, o = null, code = 0, pending = false;
 // the live version's files in a folder of its own
 const liveTree = () => { const d = realpathSync(mkdtempSync(join(tmpdir(), 'guard-live-'))), tree = join(d, 't'); undo.push(() => { try { execFileSync('git', ['worktree', 'remove', '--force', tree], { stdio: 'ignore' }); } catch { /* */ } rmSync(d, { recursive: true, force: true }); execFileSync('git', ['worktree', 'prune']); });
-  try { execFileSync('git', ['worktree', 'add', '-q', '--detach', tree, live], { timeout: 120000 }); symlinkSync(realpathSync('node_modules'), join(tree, 'node_modules')); for (const f of ['build.mjs', 'guard']) { rmSync(join(tree, 'tools', f), { recursive: true, force: true }); execFileSync('cp', ['-R', `tools/${f}`, join(tree, 'tools', f)]); } return tree; } catch (e) { tidy(); throw e; } };
+  try { execFileSync('git', ['worktree', 'add', '-q', '--detach', tree, live], { timeout: 120000 }); symlinkSync(realpathSync('node_modules'), join(tree, 'node_modules')); for (const f of ['build.mjs', 'cook', 'guard']) { rmSync(join(tree, 'tools', f), { recursive: true, force: true }); execFileSync('cp', ['-R', `tools/${f}`, join(tree, 'tools', f)]); } return tree; } catch (e) { tidy(); throw e; } };
 const other = async (at) => {   // what is live now, by the same tool, at the same places
   const tree = liveTree();
   try {
