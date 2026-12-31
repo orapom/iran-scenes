@@ -4,6 +4,14 @@ Everything that is not one scene's own: libraries (`src/lib/`), engine, explore 
 Form: `places/_template/CHANGELOG.md`, with a line **Touches** (which scenes or pages). Rule: CLAUDE.md, "The change log says why, in detail". Check: `node tools/check-changelog.mjs shared --range origin/main..HEAD`.
 The log begins on 28 Dec 2026. The entries before that day's 13:00 were written afterwards from the workers' own notes and the commits; where a reason or a figure was not noted, it is not given. Older shared work: `git log -- src/lib src/pages src/explore.js src/engine.js tools`.
 
+## 2026-12-31 07:05: the bodies of cars are made on the device's other cores before a scene asks for them (`src/lib/cars.js`, `src/lib/cars/`)
+- **Why:** as for people (entry below): 18 bodies in the shrine of Sayyid Ala al-Din Husayn, 0.3 s at the desk.
+- **Changed:** the list of bodies and the making of one moved from `cars.js` to `cars/shapes.js`, which the worker (`shapes.job.js`) reads too; two bodies a message.
+- **Tried and dropped:** nothing else tried.
+- **Touches:** the shrine of Sayyid Ala al-Din Husayn. Tang-e Tikab, the only other scene with these cars, asks for none while it opens: a third to measure does not exist.
+- **Checked:** all 25 bodies in 3 grades with Iranian and Saudi plates both ways: the same numbers. The shrine, ms of the page before / after, middle of three: 948 / 0.
+- **Left:** a full body that is wanted as one comes near is still made by the page, one at a time.
+
 ## 2026-12-31 07:05: the shapes of birds are made on the device's other cores before a scene asks for them (`src/lib/birds/`)
 - **Why:** as for people (entry below): one bird drawn after nature takes 110 to 150 ms at the desk, half a second and more of the page on a phone slowed four times.
 - **Changed:** new `shapes.js` (the shape of a species at a level, taken out of `flock.js`) and `shapes.job.js`; a worker makes all three levels of a species in one answer, since they share their table of feathers. `birdShapes()` waits for it. The lists name the species.

@@ -4,37 +4,13 @@
 //   import { makeCars, carFleet } from '../lib/cars.js';
 //   const cars = makeCars({ parked: carFleet({ seed: 3, at: [[x, z, yaw], ...] }), driving: [{ line: [[x, z], ...], speed: 8, kind: 'taxi' }], ground: (x, z) => y });
 //   scene.add(cars.group);   update: cars.update(t, dt, camera)   applyColors: cars.applyColors(col, night, sky)   explore posts: cars.posts
-import { Box3, Color, Group, InstancedBufferAttribute, InstancedBufferGeometry, InstancedMesh, Mesh, Matrix4, PlaneGeometry, BufferGeometry, Quaternion, Vector3, DynamicDrawUsage, Euler } from 'three';
-import { Model } from './cars/model.js';
-import { makePlate, packPlate, plateSize } from './cars/plates.js';
+import { Box3, BufferAttribute, Color, Group, InstancedBufferAttribute, InstancedBufferGeometry, InstancedMesh, Mesh, Matrix4, PlaneGeometry, BufferGeometry, Quaternion, Vector3, DynamicDrawUsage, Euler } from 'three';
+import { BODIES, carShape } from './cars/shapes.js';
+import { makePlate, packPlate } from './cars/plates.js';
 import { carMaterial, carUniforms, glowMaterial, poolMaterial, shadeMaterial } from './cars/material.js';
-import * as small from './cars/small.js';
-import * as s405 from './cars/s405.js';
-import * as saloon from './cars/saloon.js';
-import * as taxi from './cars/taxi.js';
-import * as modern from './cars/modern.js';
-import * as taxiModern from './cars/taxi-modern.js';
-import * as dena from './cars/dena.js';
-import * as tiba from './cars/tiba.js';
-import * as saina from './cars/saina.js';
-import * as quick from './cars/quick.js';
-import * as l90 from './cars/l90.js';
-import * as sd206 from './cars/sd206.js';
-import * as hatch from './cars/hatch.js';
-import * as h207 from './cars/h207.js';
-import * as old from './cars/old.js';
-import * as pickup from './cars/pickup.js';
-import * as pickup151 from './cars/pickup151.js';
-import * as oldpickup from './cars/oldpickup.js';
-import * as camry from './cars/camry.js';
-import * as cruiser from './cars/cruiser.js';
-import * as hilux from './cars/hilux.js';
-import * as van from './cars/van.js';
-import * as minibus from './cars/minibus.js';
-import * as moto from './cars/moto.js';
-import * as rider from './cars/rider.js';
+import { take, timed } from '../shapes-ahead.js';
 
-export const BODIES = { small, s405, saloon, taxi, taxiModern, modern, dena, tiba, saina, quick, l90, sd206, hatch, h207, old, pickup, pickup151, oldpickup, camry, cruiser, hilux, van, minibus, moto, rider };
+export { BODIES };
 // paints as seen in the street: white far ahead, then silver, greys and black (photos 126068467, 88424004, 84634848 in SOURCES.md)
 export const PAINT = { white: '#e4e4e0', silver: '#a6a8a8', grey: '#5b5f62', black: '#141517', navy: '#1c2a45', cream: '#cfc6a8', red: '#74181a', green: '#4d6f62', blue: '#2f83bb', beige: '#a59a84', taxi: '#f0b800', taxiGreen: '#2f8f43', brown: '#5a3f2c' };
 const METAL = new Set(['silver', 'grey', 'navy', 'beige', 'green', 'brown']);   // paints with metal flakes; { metallic } on a car says otherwise
@@ -58,7 +34,9 @@ export function carFleet({ seed = 1, at = [], mix = 'city', full = 1, crooked = 
   for (const p of at) { const o = Array.isArray(p) ? { x: p[0], z: p[1], yaw: p[2] || 0, y: p[3] } : { ...p }, kind = pick(r, W), paint = BODIES[kind].paints ? pick(r, BODIES[kind].paints) : pick(r, MIX), a = r(), b = r(), c = r(), d = r(), e = r(); if (e > full) continue; out.push({ kind, paint, seed: d, dust: dust[0] + (dust[1] - dust[0]) * c, steer: a > 0.75 ? (b - 0.5) * 0.7 : 0, ...o, yaw: (o.yaw || 0) + (a - 0.5) * 0.06 * crooked, x: o.x + (b - 0.5) * 0.12 * crooked }); }
   return out;
 }
-const geo = {}, GEO = (k, q, land = 'iran') => (geo[`${k}${q}${land}`] ||= (() => { const m = new Model(q), s = plateSize(land); m.plate = [s[0] / 2, s[1] / 2]; return BODIES[k].model(m).pack(); })());
+// (made beside the page before they are asked for, where a scene's list names them: src/shapes-ahead.js)
+const dressed = (r) => { const g = (p) => { if (!p) return null; const o = new BufferGeometry(); for (const [k, a] of Object.entries(p)) o.setAttribute(k, new BufferAttribute(a.array, a.size, a.norm)); return o; }; return { body: g(r.body), glass: g(r.glass) }; };
+const geo = {}, GEO = (k, q, land = 'iran') => (geo[`${k}${q}${land}`] ||= (() => { const a = [k, q, land], r = take('car', a); return r ? dressed(r) : timed('car', a, () => carShape(...a)); })());
 export const carSize = (kind) => ({ ...BODIES[kind].spec });
 const UP = new Vector3(0, 1, 0);
 

@@ -92,6 +92,7 @@ Best: 405, its taxi, Pars, Pride, 151, Paykan, minibus, motorcycle (6 / 7). Weak
 lamps of the 206, Tiba, Saina were mended; not scored again. Still open: two designs of wheel covers for nearly all, paint too even, plain seats, the Hilux made without photographs.
 
 ## Changes
+- 31 Dec 2026 (speed): the bodies a scene opens with are made by workers beforehand (`shapes.js`: the list of bodies and the shape of one, `shapes.job.js`; `../README.md`, "Made ahead"). A new body goes into `BODIES` of `shapes.js`. No call changes, the same numbers.
 - 23 Dec 2026: first version: the way of modelling, the material, parked and driving cars, lamps by night, the small saloon.
 - 23 Dec 2026, second: long saloon, taxi, rounded saloon, hatchback, old saloon, pickup, van, minibus, motorcycle with and without rider; the demo street.
 - 23 Dec 2026, third: seen from 8 m on, the far wheels, the wheel wells and the mirrors were open at the back: closed. Head lamps with mirror bowls; the motorcycle's engine, cylinder and side covers
