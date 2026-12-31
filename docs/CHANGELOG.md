@@ -4,6 +4,14 @@ Everything that is not one scene's own: libraries (`src/lib/`), engine, explore 
 Form: `places/_template/CHANGELOG.md`, with a line **Touches** (which scenes or pages). Rule: CLAUDE.md, "The change log says why, in detail". Check: `node tools/check-changelog.mjs shared --range origin/main..HEAD`.
 The log begins on 28 Dec 2026. The entries before that day's 13:00 were written afterwards from the workers' own notes and the commits; where a reason or a figure was not noted, it is not given. Older shared work: `git log -- src/lib src/pages src/explore.js src/engine.js tools`.
 
+## 2026-12-31 07:04: checking tools no longer take black pictures under the loading page (`tools/`, `docs/GUIDE.md`, `docs/methods/judging.md`)
+- **Why:** scenes make their first minute behind the loading page now, and `view.ready` can come true while it still stands; `frame()` draws nothing then. 51 of 84 score pictures of one pass of the shrine of Sayyid Ala al-Din Husayn were black (its session, 31 Dec, 01:5x).
+- **Changed:** `check-crowd`, `check-era-switch`, `check-explore-grids`, `-near`, `-stops`, `-update`, `check-first-draw` (its pictures), `check-flock`, `check-fly-through`, `check-freeze` (before its first picture), `check-weather-stop`, `sitemap-relief`: they wait for `__ld.stage === 'done'` too, up to 240 s. A line in the guide (pictures) and in `judging.md`.
+- **Tried and dropped:** nothing else tried.
+- **Touches:** no page. `cook/floors.mjs` and `check-fresh.mjs` wait for the view only and stay so: they take no pictures. The others waited rightly already.
+- **Checked:** all read through for how they wait; each parses. Not run one by one.
+- **Left:** scripts that sessions keep outside `tools/`.
+
 ## 2026-12-31 06:43: `/rust/<place>/scene/`: no error in the console (`tools/build.mjs`)
 - **Why:** the scene page got a new row this morning (the list of its first shaders); the Rust side's pages are made of the same page and left the row empty, which the browser called an error on every opening.
 - **Changed:** `tools/build.mjs`: the row says "none" there.

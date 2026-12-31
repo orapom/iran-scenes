@@ -5,7 +5,7 @@
 import { chromium } from 'playwright'; const [base, ids] = process.argv.slice(2);
 const b = await chromium.launch({ channel: 'chrome', headless: true, args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'] });
 for (const id of ids.split(',')) { const p = await b.newPage({ viewport: { width: 1280, height: 800 } }); try {
-  await p.goto(`${base}/${id}/?debug=1&time=12:00`); await p.waitForFunction(() => window.__view && window.__clock, null, { timeout: 180000 }); await p.waitForTimeout(1500);
+  await p.goto(`${base}/${id}/?debug=1&time=12:00`); await p.waitForFunction(() => window.__view && window.__clock && (!window.__ld || window.__ld.stage === 'done'), null, { timeout: 240000 }); await p.waitForTimeout(1500);
   console.log(JSON.stringify({ id, ...await p.evaluate(async () => {
     const v = window.__view, r = v.renderer, draw = r.render; let cam, flock; v.scene.traverse((o) => { if (o.isInstancedMesh && o.geometry.attributes.aFlap && o.parent === v.scene && !flock) flock = o; });
     r.render = function (s, c) { if (s === v.scene && !r.getRenderTarget()) cam = c; }; let on = 0, up = 0, dn = 1e9, df = 0, hs = [], M = flock.matrix.clone(), P = flock.position.clone();

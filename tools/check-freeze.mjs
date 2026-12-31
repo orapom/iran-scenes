@@ -36,7 +36,7 @@ for (const id of ids.split(',')) {
     const t0 = Date.now(); await page.goto(`${base}/${id}/?debug=1&date=2026-12-22&time=12:00&shaders=0${era ? `&era=${era}` : ''}`);
     await page.waitForFunction(() => window.__view, null, { timeout: 120000 }); out.ready = Date.now() - t0;
     const programs = () => page.evaluate(() => window.__view.renderer.info.programs.length), n0 = await programs();
-    await step('open', null, wait); await pic('open');
+    await step('open', null, wait); await page.waitForFunction(() => (!window.__ld || window.__ld.stage === 'done'), null, { timeout: 240000 }); await pic('open');
     const night = [() => document.querySelector('.btn.theme').click()];
     if (await page.evaluate(() => !!window.__view.explore)) {
       await step('enter', [() => { const e = window.__view.explore, t = performance.now(); window.__in = null; if (e.start && !/[?&]at-once/.test(location.search)) e.start().then(() => { window.__in = Math.round(performance.now() - t); }); else { e.enter(); window.__in = Math.round(performance.now() - t); } }], 4);

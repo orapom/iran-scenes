@@ -15,7 +15,7 @@ let H, from; globalThis.location ??= { search: '', hash: '' };
 if (opt('module')) { const m = await import(pathToFileURL(resolve(opt('module')))), call = opt('call'), body = call.match(/^(\w+\(\))\.(.+)$/); from = `${opt('module')}: ${call}`; const keys = Object.keys(m), make = new Function(...keys, body ? `const o = ${body[1]}; return (x, z) => o.${body[2]};` : `return (x, z) => ${call};`)(...keys.map((k) => m[k])); H = P.map(([x, z]) => make(x, z)); }
 else {
   const { chromium } = await import('playwright'), b = await chromium.launch({ channel: 'chrome', headless: true, args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'] }), p = await b.newPage(); from = `the page's own ground in explore mode`;
-  await p.goto(opt('url') + '?debug=1&explore=1&theme=day'); await p.waitForFunction(() => window.__view?.explore?.active, null, { timeout: 60000 }); await p.waitForTimeout(1500);
+  await p.goto(opt('url') + '?debug=1&explore=1&theme=day'); await p.waitForFunction(() => window.__view?.explore?.active && (!window.__ld || window.__ld.stage === 'done'), null, { timeout: 240000 }); await p.waitForTimeout(1500);
   H = await p.evaluate((P) => P.map(([x, z]) => { const h = window.__view.explore.heightAt(x, z); return Number.isFinite(h) ? h : null; }), P); await b.close();
   for (let pass = 0; H.some((h) => h == null) && pass < nx + nz; pass++) { const G = H.slice(); for (let q = 0; q < H.length; q++) if (H[q] == null) { const i = q % nx, j = (q / nx) | 0, N = [[-1, 0], [1, 0], [0, -1], [0, 1]].map(([a, c]) => (i + a >= 0 && i + a < nx && j + c >= 0 && j + c < nz ? H[(j + c) * nx + i + a] : null)).filter((v) => v != null); if (N.length) G[q] = N.reduce((s, v) => s + v, 0) / N.length; } H = G; }
 }

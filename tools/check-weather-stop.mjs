@@ -11,7 +11,7 @@ for (const id of ids.split(',')) {
   try {
     const p = await b.newPage(mobile ? { viewport: { width: 375, height: 812 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true } : { viewport: { width: 1280, height: 800 } });
     p.on('pageerror', (e) => errors.push(String(e).slice(0, 300))); p.on('console', (m) => { if ((m.type() === 'error' || /weather shaders|warm-up/.test(m.text())) && !/favicon/.test(m.location().url)) errors.push(m.text().slice(0, 300)); });
-    await p.goto(`${base}/${id}/?debug=1&time=${time}&date=2026-12-23${era && '&era=' + era}`, { timeout: 120000 }); await p.waitForFunction(() => window.__view && window.__clock, null, { timeout: 180000 }); await p.waitForTimeout(6000);
+    await p.goto(`${base}/${id}/?debug=1&time=${time}&date=2026-12-23${era && '&era=' + era}`, { timeout: 120000 }); await p.waitForFunction(() => window.__view && window.__clock && (!window.__ld || window.__ld.stage === 'done'), null, { timeout: 240000 }); await p.waitForTimeout(6000);
     const r = await p.evaluate(async ([seq, walk, shots]) => {
       const v = window.__view, wait = (s) => new Promise((f) => setTimeout(f, s)), n0 = v.renderer.info.programs.length, steps = [], pics = []; let key = null;
       if (walk && v.explore) { await v.explore.start(); await wait(1500); key = (on) => dispatchEvent(new KeyboardEvent(on ? 'keydown' : 'keyup', { code: 'KeyW', bubbles: true, cancelable: true })); }

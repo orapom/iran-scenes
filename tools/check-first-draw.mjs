@@ -27,7 +27,7 @@ async function open(b, id, still) {
     }, still);
     await page.goto(url(b, id), { timeout: 120000 }); await page.waitForFunction((s) => window.__view && (s || window.__first.end), still, { timeout: 180000 });
     if (!still) { const r = await page.evaluate(() => { const F = window.__first; return { ms: F.ms, end: F.end, links: F.links, late: F.late, idle: F.links - F.used.size }; }); await page.waitForTimeout(600); return { ...r, errors }; }
-    await page.waitForTimeout(6000);
+    await page.waitForFunction(() => (!window.__ld || window.__ld.stage === 'done'), null, { timeout: 180000 }); await page.waitForTimeout(6000);
     return { errors, pic: await page.evaluate(() => { window.__view.frame(); const c = document.querySelector('canvas.scene3d'); return c.toDataURL('image/png'); }) };
   } finally { await (still ? shut?.close() : browser.close()); }
 }

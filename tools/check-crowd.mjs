@@ -15,7 +15,7 @@ for (const id of ids) {
   if (n++ % 8 === 0) await open(); const p = await b.newPage({ viewport: { width: 640, height: 400 } });
   try {
     await p.addInitScript(() => { window.__crowds = []; });
-    await p.goto(`${base}/${id}/?debug=1${era ? `&era=${era}` : ''}`); await p.waitForFunction(() => window.__view, null, { timeout: 90000 }); await p.waitForTimeout(3000);
+    await p.goto(`${base}/${id}/?debug=1${era ? `&era=${era}` : ''}`); await p.waitForFunction(() => window.__view && (!window.__ld || window.__ld.stage === 'done'), null, { timeout: 240000 }); await p.waitForTimeout(3000);
     const R = await p.evaluate(async ({ minutes }) => {
       const X = window.__view.explore; if (!X) return { why: 'no explore mode' }; if (!window.__crowds.length) return { why: 'no crowd of the library' };
       X.enter(); await new Promise((f) => setTimeout(f, 6000)); if (!X.probe) return { why: 'an older build, without explore.probe' };

@@ -9,7 +9,7 @@ for (const id of ids) {
   const p = await b.newPage({ viewport: { width: 640, height: 400 } }), errs = []; p.on('pageerror', (e) => errs.push(e.message.slice(0, 120)));
   try {
     await p.goto(`${base}/${id}/?debug=1&explore=1`, { waitUntil: 'domcontentloaded' });
-    await p.waitForFunction(() => window.__view?.explore?.state === 'on', null, { timeout: 60000 });
+    await p.waitForFunction(() => window.__view?.explore?.state === 'on' && (!window.__ld || window.__ld.stage === 'done'), null, { timeout: 240000 });
     const r = await p.evaluate(async () => {
       const x = window.__view.explore, wait = (ms) => new Promise((f) => setTimeout(f, ms)), key = (t, code) => window.dispatchEvent(new KeyboardEvent(t, { code, bubbles: true }));
       await wait(1500); const s = x.info(); x.setFly(true); await wait(2500);

@@ -27,6 +27,7 @@ from the true plan, one closed surface, stones as geometry, real figures.
 - Test each spot before shooting: free, floor under it, not facing a wall (`node tools/check-walk.mjs <id> x,z ...`). Eyes inside rock, under the ground, 18 cm over an altar gave "findings" in five
   scenes. After a building moves, stand at each spot once more.
 - Wait until late parts are there (reliefs come 5 to 20 s after a jump, bands 2 to 8 s); whole rounds were void. Two frames a sheet, not a hundred loose pictures.
+- A script waits for `window.__ld.stage === 'done'` too, not for `view.ready` alone: under the loading page `frame()` draws nothing (51 of 84 pictures of one pass were black, 31 Dec 2026).
 - Look every way: north, east, south, west, down from above (at Najaf half the precinct was missing on the one side nobody looked at). The frame at the photo's own hour; a low sun made a right dome "too yellow".
 - Compare with the last review's pictures for things lost; a tomb's relief had vanished unnoticed. Before every publish compare the opening view, day and night, with the live one.
 

@@ -15,7 +15,7 @@ async function one(id) {
   const errors = []; page.on('pageerror', (e) => errors.push(String(e))); page.on('console', (m) => { if (m.type() === 'error' && !/favicon/.test(m.location().url)) errors.push(m.text()); });
   try {
     await page.goto(`${base}/${id}/?debug=1&theme=${opt.includes('--night') ? 'night' : 'day'}`);
-    await page.waitForFunction(() => window.__view, null, { timeout: 90000 }); await page.waitForTimeout(6000);
+    await page.waitForFunction(() => window.__view && (!window.__ld || window.__ld.stage === 'done'), null, { timeout: 240000 }); await page.waitForTimeout(6000);
     const r = await page.evaluate(async () => {
       const v = window.__view, e = window.__explore; if (!e) return { none: true };
       const wait = (ms) => new Promise((f) => setTimeout(f, ms)), c = document.querySelector('canvas.scene3d'), k = document.createElement('canvas'), W = k.width = 640, H = k.height = Math.round(640 * c.height / c.width), g = k.getContext('2d', { willReadFrequently: true });

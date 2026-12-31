@@ -8,7 +8,7 @@ if (!base || !ids.length) { console.error('usage: node tools/check-era-switch.mj
 const b = await chromium.launch({ channel: 'chrome', headless: true, args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'] }); let bad = 0;
 for (const id of ids) {
   const p = await b.newPage({ viewport: { width: 1000, height: 640 } }), er = []; p.on('pageerror', (e) => er.push(e.message)); p.on('console', (m) => m.type() === 'error' && er.push(m.text()));
-  await p.goto(`${base}/${id}/?debug=1&date=2026-12-22&time=12:00`); await p.waitForFunction(() => window.__sitemap && window.__view?.explore, null, { timeout: 40000 });
+  await p.goto(`${base}/${id}/?debug=1&date=2026-12-22&time=12:00`); await p.waitForFunction(() => window.__sitemap && window.__view?.explore && (!window.__ld || window.__ld.stage === 'done'), null, { timeout: 240000 });
   const eras = await p.$$eval('.era button', (l) => l.map((x) => x.dataset.era));
   const swap = async (name) => {
     const r = await p.evaluate(async (eras) => {

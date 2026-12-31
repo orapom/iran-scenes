@@ -13,7 +13,7 @@ for (const id of ids.split(',')) {
     for (const base of [neu, old]) {
       const p = await b.newPage(mobile ? { viewport: { width: 375, height: 812 }, isMobile: true, hasTouch: true } : { viewport: { width: 1280, height: 800 } }), err = [];
       p.on('pageerror', (e) => err.push(String(e))); p.on('requestfailed', (r) => console.log(id, 'failed:', r.url(), r.failure()?.errorText)); p.on('response', (r) => { if (r.status() >= 400 && !/favicon/.test(r.url())) console.log(id, r.status(), r.url()); }); p.on('console', (m) => { if (m.type() === 'error' && !/favicon/.test(m.location().url)) err.push(m.text().slice(0, 200)); });
-      await p.goto(`${base}/${id}/?debug=1&date=2026-12-22&time=12:00${era && `&era=${era}`}`, { timeout: 120000 }); await p.waitForFunction(() => window.__view && window.__clock, null, { timeout: 120000 }); await p.waitForTimeout(wait * 1000);
+      await p.goto(`${base}/${id}/?debug=1&date=2026-12-22&time=12:00${era && `&era=${era}`}`, { timeout: 120000 }); await p.waitForFunction(() => window.__view && window.__clock && (!window.__ld || window.__ld.stage === 'done'), null, { timeout: 240000 }); await p.waitForTimeout(wait * 1000);
       R.push({ ...await p.evaluate(async ({ go, soft }) => {
         const e = window.__view.explore; if (!e) return null; const pack = (a) => { const u = new Uint8Array(a.buffer); let t = ''; for (let i = 0; i < u.length; i += 32768) t += String.fromCharCode(...u.subarray(i, i + 32768)); return btoa(t); }, sleep = (s) => new Promise((r) => setTimeout(r, s * 1000));
         if (soft && e.start) await e.start(); else e.enter(); await sleep(4); const out = [], take = (name) => {

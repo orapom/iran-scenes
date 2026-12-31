@@ -603,6 +603,7 @@ is harmless). Then open the pictures. Options: `--mobile` (375×812 at DPR 2), `
 the owner, not for the budget), `--frames N`, `--zoom N`, `--shoot` (a shooting star now), `--era complete`,
 `--at x,y,z,yaw,pitch` (from a spot inside the place: metres and degrees, in explore mode; `--at x,z` stands on the ground). Add
 `&explore=1`, `&time=…` to the address as needed.
+A script of your own waits for `window.__view` **and** `window.__ld.stage === 'done'`: `view.ready` can be kept while the loading page still stands (scenes make their first minute behind it), `__view.frame()` draws nothing then and the picture is black.
 
 **What to check every time**
 - Day **and** night; each era; desktop 1280×800 **and** phone 375×812 (the engine widens the fov 1.3× in portrait):

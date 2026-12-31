@@ -14,7 +14,7 @@ for (const id of ids.split(',')) {
       const p = await b.newPage(mobile ? { viewport: { width: 375, height: 812 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true } : { viewport: { width: 1280, height: 800 } }), err = [];
       p.on('pageerror', (e) => err.push(String(e))); p.on('console', (m) => { if (m.type() === 'error' && !/favicon/.test(m.location().url)) err.push(m.text().slice(0, 160)); });
       await p.addInitScript(() => { const F = window.__S = { back: 0, own: 0, on: false, frames: [] }, P = WebGL2RenderingContext.prototype, g = P.getBufferSubData; P.getBufferSubData = function (...a) { const t = performance.now(); g.apply(this, a); F.back += performance.now() - t; }; });
-      await p.goto(`${base}/${id}/?debug=1&time=12:00${era ? '&era=' + era : ''}`); await p.waitForFunction(() => window.__view?.explore, null, { timeout: 180000 }); 
+      await p.goto(`${base}/${id}/?debug=1&time=12:00${era ? '&era=' + era : ''}`); await p.waitForFunction(() => window.__view?.explore && (!window.__ld || window.__ld.stage === 'done'), null, { timeout: 240000 }); 
       const r = await p.evaluate(async ({ way, flyS, walkS, before }) => {
         const F = window.__S, v = window.__view, x = v.explore, wait = (s) => new Promise((f) => setTimeout(f, s * 1000)), key = (t, code) => window.dispatchEvent(new KeyboardEvent(t, { code, bubbles: true }));
         const up = x.update; x.update = (...a) => { const t = performance.now(), b = F.back; up(...a); F.own += performance.now() - t - (F.back - b); };
