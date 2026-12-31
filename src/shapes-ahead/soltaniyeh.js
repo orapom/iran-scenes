@@ -44,5 +44,9 @@ export default {
       ["woman","coatW","handsFront","far",0,""],
       ["woman","coatW","handsFront","tiny",0,""],
     ],
+    bird: [
+      ["hoodedCrow"],
+      ["commonSwift"],
+    ],
   },
 };

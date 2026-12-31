@@ -124,6 +124,12 @@ export default {
       ["oldwoman","chador","prayStand","tiny",0,""],
       ["man","shirt","phone","far",0,""],
     ],
+    bird: [
+      ["rockPigeon"],
+      ["houseSparrow"],
+      ["commonSwift"],
+      ["bat"],
+    ],
   },
   'complete': {
 

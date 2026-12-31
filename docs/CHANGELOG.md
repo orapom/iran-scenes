@@ -4,6 +4,14 @@ Everything that is not one scene's own: libraries (`src/lib/`), engine, explore 
 Form: `places/_template/CHANGELOG.md`, with a line **Touches** (which scenes or pages). Rule: CLAUDE.md, "The change log says why, in detail". Check: `node tools/check-changelog.mjs shared --range origin/main..HEAD`.
 The log begins on 28 Dec 2026. The entries before that day's 13:00 were written afterwards from the workers' own notes and the commits; where a reason or a figure was not noted, it is not given. Older shared work: `git log -- src/lib src/pages src/explore.js src/engine.js tools`.
 
+## 2026-12-31 07:05: the shapes of birds are made on the device's other cores before a scene asks for them (`src/lib/birds/`)
+- **Why:** as for people (entry below): one bird drawn after nature takes 110 to 150 ms at the desk, half a second and more of the page on a phone slowed four times.
+- **Changed:** new `shapes.js` (the shape of a species at a level, taken out of `flock.js`) and `shapes.job.js`; a worker makes all three levels of a species in one answer, since they share their table of feathers. `birdShapes()` waits for it. The lists name the species.
+- **Tried and dropped:** one answer a level: the table of feathers would lie on the card three times.
+- **Touches:** scenes with birds from the library: Bagh-e Nazar, Baqi, Bayn al-Haramayn, Imam Ali, Imam Reza, the Prophet's Mosque, Shapur's cave, Soltaniyeh, Takht-e Soleyman, Tang-e Tikab, Taq-e Bostan, the shrine of Sayyid Ala al-Din Husayn.
+- **Checked:** every species at every level both ways, twice in the same worker: the same numbers. Ms of the page before / after (phone slowed four times, middle of three): Bagh-e Nazar 650 / 0, Imam Reza 505 / 0, Shapur's cave 532 / 0, Bayn al-Haramayn 106 / 0. The rest: entry below.
+- **Left:** a real phone.
+
 ## 2026-12-31 07:05: the shapes of people are made on the device's other cores before a scene asks for them (`src/shapes-ahead.js`, `src/lib/people/`)
 - **Why:** shared libraries make their shapes on the page's own thread: of 4.1 s of parts in the shrine of Sayyid Ala al-Din Husayn about 1.35 s, four to six times as long on a phone (its session, 30 Dec, 23:5x), and the owner wants the cores used (30 Dec). A crowd is made in the middle of a call that cannot wait, so a worker asked at that moment comes too late.
 - **Changed:** what a scene will ask for is known beforehand. New `src/shapes-ahead/<id>.js`, written by `tools/shapes-ahead.mjs` (each state, phone and computer, noon and night), names the shapes; `src/view.js` hands them to the workers of `src/beside.js` while the scene's files are still on their way; `geometryFor()` finds them lying there or makes them as ever. `peopleSteps()` waits for those on their way and asks for the rest; `makePeople()` cannot wait and takes what is there.

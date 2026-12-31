@@ -293,5 +293,8 @@ export default {
       ["girl","girlChador","prayStand","far",2,""],
       ["girl","girlChador","prayStand","tiny",2,""],
     ],
+    bird: [
+      ["rockPigeon"],
+    ],
   },
 };

@@ -1,6 +1,11 @@
 // Written by tools/shapes-ahead.mjs: the shapes this scene asks of the shared libraries while it opens (`opening`, then its further states), the dearest (over 8 ms) first, then as they are asked for. src/shapes-ahead.js hands them to workers.
 export default {
   'opening': {
+    bird: [
+      ["houseSparrow"],
+      ["commonSwift"],
+      ["bat"],
+    ],
     figure: [
       ["man","shirt","walk","near",0,""],
       ["woman","chador","walk","near",7,""],

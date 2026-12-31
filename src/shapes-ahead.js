@@ -14,6 +14,7 @@ import { beside } from './beside.js';
 // The worker's side of each library: a file that is only ever imported by name (beside.js says why). run([args, args, ...]) -> for each its plain values and typed arrays, or { none: true } for what it does not know
 const JOBS = {
   figure: () => import('./lib/people/shapes.job.js'),
+  bird: () => import('./lib/birds/shapes.job.js'),
 };
 const q = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('shapes') : null, HANDS = {}, GOT = new Map(), OPEN = new Map(), KEEP = 60000;   // KEEP: ms after the scene stands until what nobody took is let go
 export const stat = { asked: [], took: {}, came: 0, late: 0 };   // asked: [kind, args, ms of the page, 1 if it came ready]; late: was on its way when the page needed it
@@ -23,7 +24,7 @@ const WAIT = { 'prophets-mosque': 2500, 'hormuz-island': 2500 };
 let on = false, listed = null; const keyOf = (kind, args) => `${kind} ${JSON.stringify(args)}`;
 
 // Many to a message: the page hands work out only when it comes to rest, and a scene that builds comes to rest seldom (one by one, two in three of the shrine's 340 shapes came too late)
-const LOT = { figure: 24 };   // (in this order: the few dear ones first)
+const LOT = { bird: 1, figure: 24 };   // (in this order: the few dear ones first)
 function ask(kind, list, low) {
   const B = HANDS[kind] ??= beside({ soon: true }, JOBS[kind], () => null), all = []; if (!B.on) return all;
   const L = []; for (const a of list) { const key = keyOf(kind, a), o = OPEN.get(key); if (GOT.has(key)) continue; if (o) all.push(o.p); else L.push([key, a]); }

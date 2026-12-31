@@ -72,5 +72,8 @@ export default {
       ["man","shirt","sitLedge","far",0,""],
       ["man","jacket","sitLedge","far",0,""],
     ],
+    bird: [
+      ["greylagGoose"],
+    ],
   },
 };

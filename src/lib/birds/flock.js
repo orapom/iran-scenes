@@ -3,11 +3,12 @@
 // Every bird runs the same small state machine: rest (on a perch, the ground or the water) → takeoff → fly (by a plan:
 // boids, formation, single, soar, circle, approach) → land → rest. See README.md for the options.
 import { Group, InstancedMesh, InstancedBufferAttribute, BufferGeometry, BufferAttribute, DynamicDrawUsage, Vector3, Matrix4, Quaternion, Color,
-  PlaneGeometry, MeshBasicMaterial, CanvasTexture } from 'three';
+  PlaneGeometry, MeshBasicMaterial, CanvasTexture, Sphere } from 'three';
+import { coming, take, timed } from '../../shapes-ahead.js';
 import { SPECIES } from './species.js';
-import { birdGeometry } from './geometry.js';
+import { LODS, birdShape } from './shapes.js';
 import { birdMaterial } from './material.js';
-import { realGeometry, realSteps } from './real/build.js';
+import { realSteps } from './real/build.js';
 import { realMaterial } from './real/material.js';
 import { moodOf, posture, soften } from './real/mood.js';
 
@@ -21,27 +22,11 @@ const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 
 // ---------------------------------------------------------------- shared geometry (arrays built once per species form)
 const GEO = new Map();
-// A species with colour forms (morphs) is one mesh: the forms' vertex colours (top and underside) sit in a float texture,
-// one row each, that the vertex shader reads by gl_VertexID and the instance's form.
+// (made beside the page before they are asked for, where a scene's list names them: src/shapes-ahead.js; all levels of a species come together)
+const lay = (name, r) => { for (const lod of LODS) { const { at, index, ball, user } = r[lod], g = new BufferGeometry(); for (const [k, a] of Object.entries(at)) g.setAttribute(k, new BufferAttribute(a.array, a.size)); g.setIndex(new BufferAttribute(index, 1)); g.boundingSphere = new Sphere(new Vector3(...ball), ball[3]); g.userData = user; GEO.set(`${name}:${lod}`, g); } };
 function baseGeometry(name, lod) {
   const key = `${name}:${lod}`;
-  if (!GEO.has(key)) {
-    const S = SPECIES[name];
-    if (S.plan) GEO.set(key, realGeometry(name, S, lod));   // a measured bird (real/)
-    else if (!S.morphs) GEO.set(key, birdGeometry(S, S.paint, lod));
-    else {
-      const gs = Object.values(S.morphs).map((m) => birdGeometry(S, m.paint, lod)), g0 = gs[0], nv = g0.attributes.position.count;
-      const data = new Float32Array(nv * gs.length * 2 * 4);
-      gs.forEach((g, m) => {
-        for (const [k, row] of [['color', m * 2], ['aCol2', m * 2 + 1]]) {
-          const a = g.attributes[k].array;
-          for (let i = 0; i < nv; i++) { const o = (row * nv + i) * 4; data[o] = a[i * 3]; data[o + 1] = a[i * 3 + 1]; data[o + 2] = a[i * 3 + 2]; data[o + 3] = 1; }
-        }
-      });
-      g0.userData.morphData = { data, w: nv, h: gs.length * 2 };
-      GEO.set(key, g0);
-    }
-  }
+  if (!GEO.has(key)) { const r = take('bird', [name]); if (r) lay(name, r); else GEO.set(key, timed('bird', [name], () => birdShape(name, lod))); }
   const src = GEO.get(key), g = new BufferGeometry();
   for (const k of Object.keys(src.attributes)) { const a = src.attributes[k]; g.setAttribute(k, new BufferAttribute(a.array, a.itemSize)); }
   g.setIndex(new BufferAttribute(src.index.array, 1));
@@ -51,7 +36,10 @@ function baseGeometry(name, lod) {
 
 // the shapes of these species made ahead in steps, for a scene that is built in steps (one bird drawn after nature takes 150 ms at the desk, most of a second on a phone):
 //   yield* birdShapes('rockPigeon', 'mallard');   before makeBirds() asks for them
-export function* birdShapes(...names) { for (const n of names) if (SPECIES[n].plan) for (const lod of ['close', 'near', 'far']) if (!GEO.has(`${n}:${lod}`)) { GEO.set(`${n}:${lod}`, yield* realSteps(n, SPECIES[n], lod)); yield; } }
+export function* birdShapes(...names) {
+  const lack = (n) => LODS.some((lod) => !GEO.has(`${n}:${lod}`)); yield* coming('bird', names.filter(lack).map((n) => [n]));
+  for (const n of names) { if (!lack(n)) continue; const r = take('bird', [n]); if (r) { lay(n, r); yield; continue; } if (SPECIES[n].plan) for (const lod of LODS) if (!GEO.has(`${n}:${lod}`)) { GEO.set(`${n}:${lod}`, yield* realSteps(n, SPECIES[n], lod)); yield; } }
+}
 
 // ---------------------------------------------------------------- areas
 // { x: [x0, x1], y: [y0, y1], z: [z0, z1] } or { center: [x, y, z] | [x, z], r, y: [y0, y1] }

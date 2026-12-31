@@ -69,8 +69,24 @@ export default {
       ["woman","chador","phone","far",2,""],
       ["woman","chador","phone","tiny",2,""],
     ],
+    bird: [
+      ["rockPigeon"],
+      ["houseSparrow"],
+      ["commonMyna"],
+      ["hoodedCrow"],
+      ["commonSwift"],
+      ["bat"],
+    ],
   },
   'complete': {
+    bird: [
+      ["rockPigeon"],
+      ["houseSparrow"],
+      ["commonMyna"],
+      ["hoodedCrow"],
+      ["commonSwift"],
+      ["bat"],
+    ],
     figure: [
       ["oldman","robe","sitCross","far",0,""],
       ["oldman","robe","sitCross","tiny",0,""],
