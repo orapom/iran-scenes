@@ -1,0 +1,27 @@
+{
+ "text": {
+  "result": [
+   "هنوز روی دستگاه واقعی در برابر خود صحنهٔ اصلی اندازه گرفته نشده است. دکمهٔ زیر این کار را روی دستگاه شما می‌کند.",
+   "Not yet measured against the live scene itself on a real device. The button below does that on yours."
+  ],
+  "what": [
+   [
+    "آنچه در هر دو هست: ساعت روز با خورشید، ماه و ستارگان، ابرها، چراغ‌های شب، آدم‌هایی که راه می‌روند، نقشه با پرش، راه رفتن و پرواز، فارسی و انگلیسی.",
+    "On both sides: the hours of the day with sun, moon and stars, clouds, the lamps of the night, people who walk, the map with its jumps, walking and flying, Persian and English."
+   ],
+   [
+    "آنچه هر تصویر را می‌سازد Rust است. نوار زمان، دکمه‌ها و نقشه همان اسکریپت‌های سایت‌اند، در هر دو سو یکی.",
+    "What makes each picture is Rust. The time bar, the buttons and the map are the site's own scripts, the same on both sides."
+   ],
+   [
+    "شکل‌ها و فرمان‌های نقاشی پیشاپیش یک بار از صحنهٔ اصلی نوشته شده‌اند؛ این بخش از سود، از زبان Rust نیست و جاوااسکریپت هم می‌توانست آن‌ها را آماده بگیرد.",
+    "Shapes and drawing orders were written down once from the live scene beforehand. That part of any gain is not the language's: JavaScript could be given them ready-made too."
+   ],
+   [
+    "فرق‌ها: سرعت پرواز اینجا با بلندی زیاد می‌شود، نه با آنچه به آن نگاه می‌کنید. پلهٔ مارپیچ فانوس‌های نصیرالملک کامل پیمودنی نیست. نقش‌ها پس از پرش یک دم با رنگ میانگین خود دیده می‌شوند تا کشیده شوند.",
+    "Differences: flying here gets faster with height, not with what you look at. The spiral stair to the lanterns of Nasir al-Mulk cannot be climbed all the way. After a jump, drawings show their average colour for a moment until they are painted."
+   ]
+  ]
+ },
+ "devices": []
+}

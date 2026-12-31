@@ -11,6 +11,7 @@ import { ShaderMaterial, Mesh, SphereGeometry, BackSide, DataTexture, RepeatWrap
   InstancedBufferGeometry, InstancedBufferAttribute, Float32BufferAttribute, Vector3, Vector4, Color,
   CustomBlending, AddEquation, OneFactor, OneMinusSrcAlphaFactor } from 'three';
 import { puffTex, makeHeads } from './puffs.js';
+import { KIND, SHAPE } from './cloud-kinds.js';
 
 // a tileable fbm noise texture (256², one channel), made once
 let NOISE = null;
@@ -36,7 +37,7 @@ export function noiseTex() {
   return NOISE;
 }
 
-export const KIND = { none: 0, cirrus: 1, cirrostratus: 2, altocumulus: 3, stratocumulus: 4, stratus: 5, altostratus: 6 };
+export { KIND, SHAPE };
 
 const NOISE_GLSL = `uniform sampler2D noise;
   float n1(vec2 p){ return texture2D(noise, p).r; }
@@ -136,7 +137,6 @@ function layerMaterial() {
 }
 
 // ---------------------------------------------------------------- shaped clouds (billboards)
-export const SHAPE = { cumulus: 0, congestus: 1, cumulonimbus: 2, lenticular: 3 };
 function shapeMaterial() {
   const U = { noise: { value: noiseTex() }, puff: { value: null }, heads: { value: null }, sunDir: { value: new Vector3(0, 1, 0) }, lit: { value: new Color() }, amb: { value: new Color() }, base: { value: new Color() }, horizon: { value: new Color() }, time: { value: 0 }, vis: { value: 1 } };
   return new ShaderMaterial({

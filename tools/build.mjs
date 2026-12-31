@@ -55,7 +55,7 @@ const cooked = {}; { const N = JSON.parse(readFileSync('src/cooked/checked.json'
 // the walking floors made beforehand (tools/cook/floors.mjs): the same; `old` ones are asked for with ?floors=1 only
 const floors = {}; { const N = JSON.parse(readFileSync('src/cooked/floors.json', 'utf8')); for (const id of Object.keys(N)) if (built.some((p) => p.id === id)) { const ok = await floorCodeOf(id) === N[id].code; floors[id] = { file: N[id].file, eras: N[id].eras, ...(ok ? {} : { old: 1 }) }; if (!ok) console.warn(`floors: ${id}'s walking floors may have changed, phones read them themselves until: node tools/cook/floors.mjs ${id} <dist> --check`); } }
 const out = await build({
-  entryPoints: { home: 'src/pages/home.js', map: 'src/pages/map.js', scene: 'src/pages/scene.js', about: 'src/pages/about.js', parts: 'src/pages/parts.js', treasury: 'src/pages/treasury.js', 'treasury-pictures': 'src/pages/treasury-pictures.js', phone: 'src/pages/phone.js', rust: 'src/pages/rust.js', 'rust-view': 'src/pages/rust-view.js', 'rust-place': 'src/pages/rust-place.js', 'rust-place-view': 'src/pages/rust-place-view.js', 'cooked-worker': 'src/pages/cooked-worker.js', 'iran-scenes': 'src/view.js' }, plugins: [partsPlugin, ...(process.env.BORN ? [born] : [])],
+  entryPoints: { home: 'src/pages/home.js', map: 'src/pages/map.js', scene: 'src/pages/scene.js', about: 'src/pages/about.js', parts: 'src/pages/parts.js', treasury: 'src/pages/treasury.js', 'treasury-pictures': 'src/pages/treasury-pictures.js', phone: 'src/pages/phone.js', rust: 'src/pages/rust.js', 'rust-view': 'src/pages/rust-view.js', 'rust-full': 'src/pages/rust-full.js', 'rust-scene': 'src/pages/rust-scene.js', 'cooked-worker': 'src/pages/cooked-worker.js', 'iran-scenes': 'src/view.js' }, plugins: [partsPlugin, ...(process.env.BORN ? [born] : [])],
   bundle: true, splitting: true, format: 'esm', minify: !process.env.PLAIN, target: 'es2022', outdir: `${D}/assets`,
   define: { __BUILD__: JSON.stringify(commit), __COOKED__: JSON.stringify(cooked), __FLOORS__: JSON.stringify(floors), ...(process.env.VISITS ? { __VISITS__: JSON.stringify(process.env.VISITS) } : {}) }, chunkNames: 'chunks/[name]-[hash]', metafile: true, logLevel: 'error', legalComments: 'none',
 }).catch(strays);
@@ -80,10 +80,7 @@ mkdirSync(`${D}/phone`, { recursive: true }); writeFileSync(`${D}/phone/index.ht
 // /rust/: one hall made and drawn twice, by Rust and by JavaScript, and measured (rust/README.md). hall.wasm is built by tools/rust/build.mjs and committed: this build needs no Rust
 mkdirSync(`${D}/rust/view`, { recursive: true }); writeFileSync(`${D}/rust/index.html`, page('site/rust.html')); writeFileSync(`${D}/rust/view/index.html`, page('site/rust-view.html')); for (const f of ['hall.wasm', 'figures.json']) copyFileSync(`site/rust/${f}`, `${D}/rust/${f}`);
 // /rust/<place>/: a whole place, by the Rust player and by its live scene (rust/place/README.md); its files are on the branch `cooked` under rust/ (site/rust/places.json says in which folder)
-copyFileSync('site/rust/place.wasm', `${D}/rust/place.wasm`); for (const [name, p] of Object.entries(JSON.parse(readFileSync('site/rust/places.json', 'utf8')))) {
-  const at = `${D}/rust/${name}`, own = (f, up) => page(f).replace('<html ', `<html data-name="${name}" data-id="${p.id}" data-data="${p.data}" `).replace(/<title>[^<]*/, `<title>${p.title}`).replace(/content="The prayer hall[^"]*"/, `content="${p.about}"`).replace(/src="[./]+assets\/(rust|rust-view)\.js"/, (_, k) => `src="${up}assets/${k === 'rust' ? 'rust-place' : 'rust-place-view'}.js"`);
-  mkdirSync(`${at}/view`, { recursive: true }); writeFileSync(`${at}/index.html`, own('site/rust.html', '../../')); writeFileSync(`${at}/view/index.html`, own('site/rust-view.html', '../../../')); copyFileSync(`site/rust/${name}.json`, `${at}/figures.json`);
-}
+copyFileSync('site/rust/place.wasm', `${D}/rust/place.wasm`);   // (the pages: below, with the scenes')
 // the loading page: its script inline (site/loading-bar.js), and how long this scene's opening took where it was measured (site/load-times.json, written by tools/load-times.mjs; a scene without a row has the middle of all)
 // (and the scripts it fetches first, as they are in this very build: b bytes, z packed)
 const O = out.metafile.outputs, sizes = new Map(), sizeOf = (f) => { if (!sizes.has(f)) { const x = readFileSync(f); sizes.set(f, [x.length, gzipSync(x, { level: 6 }).length]); } return sizes.get(f); };
@@ -102,6 +99,12 @@ for (const p of built) {
   // (two pages: Persian at about/, English at about/en/)
   const more = { map: mapOf(p.id), pic: existsSync(`site/about/${p.id}-day.webp`) }; mkdirSync(`${D}/${p.id}/about/en`, { recursive: true });
   for (const l of ['fa', 'en']) writeFileSync(`${D}/${p.id}/about/${l === 'en' ? 'en/' : ''}index.html`, await aboutPage(aboutTpl, p, l, more));
+}
+// the Rust side of a place: rust/<name>/ compares, rust/<name>/scene/ is the place itself, the live scene's page with the player's script in the loading bar (src/pages/rust-scene.js)
+for (const [name, r] of Object.entries(JSON.parse(readFileSync('site/rust/places.json', 'utf8')))) {
+  const p = PLACES.find((x) => x.id === r.id), at = `${D}/rust/${name}`, v = { ...p, where: { en: where(p, 'en', { county: false }) } }, root = `<html data-name="${name}" data-id="${p.id}" data-data="${r.data}" `, up = (t, n) => t.replaceAll('../style.css', `${'../'.repeat(n)}style.css`); mkdirSync(`${at}/scene`, { recursive: true });
+  writeFileSync(`${at}/index.html`, page('site/rust.html').replace('<html ', root).replace(/<title>[^<]*/, `<title>${r.title}`).replace(/content="The prayer hall[^"]*"/, `content="${r.about}"`).replace(/src="[./]+assets\/rust\.js"/, 'src="../../assets/rust-full.js"').replaceAll('href="../style.css"', 'href="../../style.css"'));
+  writeFileSync(`${at}/scene/index.html`, up(tpl, 3).replace('<html ', root).replace("'../assets/scene.js?v='", "'../../../assets/rust-scene.js?v='").replace('{{load}}', 'null').replace('<head>', '<head><meta name="robots" content="noindex">').replace(/\{\{(\w+)(?:\.(\w+))?\}\}/g, (_, a, b) => String((b ? v[a]?.[b] : v[a]) ?? '').replace(/[&<>"]/g, ''))); if (existsSync(`site/rust/${name}.json`)) copyFileSync(`site/rust/${name}.json`, `${at}/figures.json`);
 }
 const kb = Object.values(out.metafile.outputs).reduce((s, o) => s + o.bytes, 0) / 1024;
 console.log(`${D}: main page + map + ${built.length} scene pages + parts (${parts.length}) + treasury (${halls.reduce((n, h) => n + h.things.length, 0)}), ${kb.toFixed(0)} KB of scripts, ${Date.now() - t0} ms`);

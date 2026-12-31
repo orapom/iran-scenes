@@ -5,6 +5,11 @@ Shapes are kept in whole steps (at most a quarter of a millimetre off, see QUANT
 import json, sys, os, lzma, struct, collections, hashlib, shutil
 import numpy as np
 SRC, OUT = sys.argv[1], sys.argv[2]; P = json.load(open(f'{SRC}/place.json')); BIN = np.memmap(f'{SRC}/bins', np.uint8, 'r'); shutil.rmtree(OUT, ignore_errors=True); os.makedirs(OUT)
+def full(m):   # (numbers written once, named by their place in `vals`)
+    if m and 'uni' in m: m['uni'] = {u: P['vals'][i] for u, i in m['uni'].items()}
+for p in P['parts']: [full(m) for m in p['looks'] + (p['wet'] or []) + [p['shade'], p['top']]]
+for c in P['people']: [full(m) for q in (c.get('front'), c.get('back')) if q for m in q['looks'] + (q['wet'] or [])]
+for d in P['passes'] + P['shade']: full(d)
 raw = lambda i: np.asarray(BIN[P['bins'][i][0]:P['bins'][i][0] + P['bins'][i][1]])
 FILT = [{'id': lzma.FILTER_LZMA1, 'preset': 9 | lzma.PRESET_EXTREME, 'lc': 3, 'lp': 0, 'pb': 0, 'dict_size': 1 << 24}]
 from concurrent.futures import ThreadPoolExecutor
@@ -97,20 +102,26 @@ def setting(n, t, v):
     v = [float(x) for x in v]; key = (nm(n), kind, tuple(v)); 
     if key not in settings: settings[key] = len(setl); setl.append(key)
     return settings[key]
+KNOTS = P['knots']; NOON = P['noon']; tracks, trl = {}, []
+def track(n, t, a):   # numbers that change with the sun's height, one row at each of KNOTS
+    kind = {35675: 9, 35676: 16, 5124: 33, 35670: 33, 5126: 1, 35664: 2, 35665: 3, 35666: 4}[t]; key = (nm(n), kind, tuple(tuple(np.float32(x).item() for x in v) for v in a))
+    if key not in tracks: tracks[key] = len(trl); trl.append(key)
+    return tracks[key]
 SAMP = {35678, 35680, 35679, 36289, 36298, 36306, 35682}
 def setof(m):
     r = []; U = progs[pidx[m['prog']]][2]
     for n, v in m['uni'].items():
         if n in DYN or v is None: continue
-        r.append(setting(n, U[n], v))
-    for n, l in m['tex'].items(): r.append(setting(n, None, texid[l[0]] if l[0] in texid else -1))
+        if n not in U: continue
+        r.append(track(n, U[n], v['t']) * 2 + 1 if isinstance(v, dict) else setting(n, U[n], v) * 2)
+    for n, l in m['tex'].items(): r.append(setting(n, None, texid[l[0]] if l[0] in texid else -1) * 2)
     return r
 # ---------------------------------------------------------------- textures
-texs = P['texs']; texid = {t['id']: k for k, t in enumerate(texs)}; txo = {t['id']: t for t in texs}; shadowtex = P['shade'][0]['depth']; mirtex = P['mir']['tex'] if P['mir'] else -1
+texs = P['texs']; texid = {t['id']: k for k, t in enumerate(texs)}; txo = {t['id']: t for t in texs}; shadowtex = P['shade'][0]['depth']; mirtex = next((p['looks'][0]['tex'][n][0] for p in P['parts'] if {'textureMatrix', 'uTM'} & set(p['looks'][0]['uni']) for n in ('tDiffuse', 'tMirror', 'uMir', 'uMirror') if n in p['looks'][0]['tex']), P['mir']['tex'] if P['mir'] and P['mir']['tex'] is not None else -1); print('mirror', mirtex)
 use = collections.defaultdict(set); first = {}
 order = sorted(range(len(P['parts'])), key=lambda i: i)
 for p in P['parts']:
-    for m in p['main']:
+    for m in p['looks']:
         if m:
             for l in m['tex'].values():
                 for t in l:
@@ -196,7 +207,7 @@ def encode(i, local):
     for p in s['pix']:
         d = derive(i, p); b.uv(p['w']); b.uv(p['h'])
         if d: b.u8(1); b.uv(local[d[1]]); b.d(d[2])
-        elif p['from'] == i: b.u8(2)      # its own points, the red laid over green and blue (lantern.js)
+        elif p['from'] == i and len(s['pix']) == 1 and (raw(p['d']).reshape(-1, 4)[:, 0] == raw(p['d']).reshape(-1, 4)[:, 1]).all(): b.u8(2)      # its own points, the red laid over green and blue (lantern.js)
         else: b.u8(0); b.b += raw(p['d']).tobytes()
     o2 = np.array([o for o in ops.tolist() if o != 26], np.uint8); b.uv(len(o2)); b.b += o2.tobytes()
     for a in (co, an, ik): b.uv(len(a)); b.b += planes(a)
@@ -212,9 +223,11 @@ DT = {5126: np.float32, 5123: np.uint16, 5125: np.uint32, 5121: np.uint8, 5122: 
 buf = lambda i: raw(P['bufs'][str(i)][0])
 def group(p):
     q = p['path'].split('/')
-    if not p['main'][0]: return 'night'      # (stars: nothing of them is seen by day)
+    if p.get('tag') in ('rain-near', 'rain-far', 'splash', 'snow-near', 'snow-far', 'hail', 'bolt', 'seal'): return 'weather'
+    if p.get('tag') in ('stars', 'milky', 'moon', 'halo') or p['which'][NOON] < 0: return 'night'      # (nothing of them is seen by day)
     if p['sky']: return 'open'
     q = q[1:]
+    if P['id'] == 'nasir-al-mulk': return 'open' if 'prayer-hall' in p['path'] or 'visitors' in p['path'] and 'court' not in p['path'] else 'mosque'
     if q[0].startswith(('court-', 'hall-')): return q[0]
     if 'pilgrims' in p['path']: return 'pilgrims-' + str(sum(1 for x in P['parts'][:P['parts'].index(p)] if 'pilgrims' in x['path'] and x['path'].endswith('people-batch')))
     return 'open' if q[0] in ('hero', 'imam-reza-shrine') and 'pilgrims' not in p['path'] else 'rest-' + q[0] if q[0] in ('zarih',) else 'open'
@@ -227,14 +240,17 @@ def add(pi, key, meta, data):
     if key in bufix: return bufix[key]
     q = parts[pi]; bufs.append((pi, len(q[1]), *meta)); q[1].extend(data); bufix[key] = len(bufs) - 1; return bufix[key]
 # meta: (what: 0 points of a shape, 1 index; how it is packed; how it lies on the card: 0 floats, 1 signed 16 bits, 2 unsigned 16 bits, 3 bytes; count; numbers each; step)
+RAW = False
 def pack_attr(pi, name, a, man=False):   # man: a figure in cloth: a quarter of a millimetre, a tenth of a degree
     a = np.nan_to_num(np.ascontiguousarray(a)).astype(np.float32); n, c = a.shape; h = hashlib.md5(a.tobytes() + name.encode() * (name in ('normal', 'color'))).hexdigest()
+    if RAW: h += 'raw'
     if (h, c) in bufix: return bufix[(h, c)]
     v = a.astype(np.float64); ext = float(np.ptp(v, axis=0).max()) if n else 0; top = float(np.abs(v).max()) if n else 0
     if name == 'normal': step, card = 1 / 4096, 1 if top <= 1.0001 else 0
     elif name == 'position': step, card = (min(1 / 2048, max(ext / 16384, 1e-7)) if ext < 1500 else ext / (1 << 17)), 0   # (the sky's own things, 860 m away: a hundred-thousandth of their distance)
     elif name == 'uv': step, card = min(1 / 8192, max(ext / 65536, 1e-7)), 0
     else: step, card = min(1 / 4096, max(ext / 65536, 1e-7)), 2 if name == 'color' and v.min() >= 0 and top <= 1 else 0
+    if RAW: card = 0   # (told anew under way, as floats)
     if man: step = max(step, 1 / 2048 if name == 'position' else 1 / 512 if name == 'normal' else 1 / 1024)
     q = np.round(v / step).astype(np.int64); e = float(np.abs(q * step - v).max()) if n else 0; err[name] = max(err[name], e)
     d = np.diff(q, axis=0, prepend=np.zeros((1, c), np.int64)); by = 3 if (np.abs(d).max() if n else 0) < 1 << 22 else 4
@@ -251,7 +267,7 @@ def geometry(p, pr, pi):   # -> number; the shape's attributes, welded (corners 
     for n, a in per.items():
         if a['type'] != 5126 or a['stride'] not in (0, a['size'] * 4): lone = False
     idx = None if p['index'] < 0 else np.frombuffer(buf(p['index']).tobytes(), DT[call[2] if 'Elements' in kind and 'multi' not in kind else call[3 - 0] if False else 5125 if P['bufs'][str(p['index'])][1] == 'Uint32Array' else 5123])
-    mode = call[0]; count = 0; firsti = 0; many = 0; multi = None
+    mode = call[0]; count = 0;  firsti = 0; many = 0; multi = None
     if 'multi' in kind: multi = (call[1], [int(x) // (4 if idx.dtype == np.uint32 else 2) for x in call[3 if False else 4 - 1 + 0]] if False else None)
     if lone:
         for n, a in per.items(): D[n] = np.frombuffer(buf(a['b']).tobytes(), np.float32).reshape(-1, a['size'])
@@ -260,11 +276,13 @@ def geometry(p, pr, pi):   # -> number; the shape's attributes, welded (corners 
             if 'Elements' in kind: count, off = call[1], call[3] // idx.dtype.itemsize; use_ = idx[off:off + count].astype(np.int64)
             else: count = call[2]; use_ = np.arange(call[1], call[1] + count)
             many = call[4] if kind == 'drawElementsInstanced' else call[3] if kind == 'drawArraysInstanced' else 0
-            if not pr[3] and mode == 4:   # weld
+            if not pr[3] and mode == 4 and not p.get('raw'):   # weld
                 M = np.concatenate([D[n][use_] for n in D], 1); M = M + 0.0; _, f, inv = np.unique(M.view(np.dtype((np.void, M.dtype.itemsize * M.shape[1]))).ravel(), return_index=True, return_inverse=True); rank = np.argsort(np.argsort(f)); f.sort(); new = rank[inv.ravel()]; stats['corners'] += len(use_); stats['welded'] += len(f); D = {n: D[n][use_[f]] for n in D}; idx = new
             elif 'Elements' in kind: idx = use_
             else: D = {n: d[use_] for n, d in D.items()}; idx = None
+        global RAW; RAW = bool(p.get('raw'))
         for n, a in per.items(): out.append((a['at'], a['size'], pack_attr(pi, n, D[n], 'aSwing' in per), 0, 0, 0))
+        RAW = False
     else:   # lying among one another (sprites): as it is
         bs = {a['b'] for a in per.values()}; ref = {b: pack_raw(pi, np.frombuffer(buf(b).tobytes(), np.float32), 1) for b in bs}; [out.append((a['at'], a['size'], ref[a['b']], 0, a['stride'], a['off'])) for a in per.values()]; count, off = call[1], call[3] // 2; idx = idx[off:off + count]
         many = 0
@@ -279,8 +297,8 @@ def state(s):
     if key not in ST: ST[key] = len(stl); stl.append(key)
     return ST[key]
 for p in P['parts']:
-    pi = part(group(p)); m0 = p['main'][0] or p['main'][1]; g = geometry(p, progs[pidx[m0['prog']]], pi); sh = p['shade']; sg = geometry(sh, progs[pidx[sh['prog']]], pi) if sh else 0
-    R.append((p, g, [(pidx[m['prog']], setof(m), state(m['state'])) if m else None for m in p['main']], (sg, pidx[sh['prog']], setof(sh), state(sh['state'])) if sh else None))
+    pi = part(group(p)); m0 = p['looks'][0]; tp = p.get('top'); g = geometry(p, progs[pidx[m0['prog']]], pi); sh = p['shade']; sg = geometry(sh, progs[pidx[sh['prog']]], pi) if sh else 0
+    R.append((p, g, [(pidx[m['prog']], setof(m), state(m['state'])) if m else None for m in p['looks'] + (p['wet'] or [])], (sg, pidx[sh['prog']], setof(sh), state(sh['state'])) if sh else None, (geometry(tp, progs[pidx[tp['prog']]], pi), pidx[tp['prog']], setof(tp), state(tp['state'])) if tp else None))
 # ---------------------------------------------------------------- people: near figures one file each, everyone's place, colours and the pieces of the batch that show him from afar
 crowds, mgeo = [], {}
 def man(i, front, back):   # -> the two shapes (outsides, insides) for one surface's places of attributes
@@ -292,19 +310,19 @@ def man(i, front, back):   # -> the two shapes (outsides, insides) for one surfa
 for c, q in enumerate(P.get('people', [])):
     k = next((k for k, p in enumerate(P['parts']) if p.get('crowd') == c), None)
     if k is None or not q.get('front'): print('  crowd', c, 'left out'); continue
-    looks = [[(pidx[m['prog']], setof(m), state(m['state'])) if m else None for m in q[w]['main']] for w in ('front', 'back')]; A = q['front']['attrs']
-    crowds.append((k, q['lod'], looks, [A['instanceMatrix']['at'], A['iC0']['at'], A['iC1']['at'], A['iP0']['at'], A['iP1']['at']], [(m['m'], m['d'], m['tier'], man(m['near'], q['front'], q['back']), man(m['close'], q['front'], q['back'])) for m in q['list']], q['front']['mat']))
+    looks = [[(pidx[m['prog']], setof(m), state(m['state'])) if m else None for m in q[w]['looks'] + (q[w]['wet'] or [])] for w in ('front', 'back')]; A = q['front']['attrs']
+    crowds.append((k, q['lod'], looks, [A['instanceMatrix']['at'], A['iC0']['at'], A['iC1']['at'], A['iP0']['at'], A['iP1']['at']], [(m['m'], m['d'], m['tier'], man(m['near'], q['front'], q['back']), man(m['close'], q['front'], q['back']), m['go'], m['sh']) for m in q['list']], q['front']['mat']))
 # ---------------------------------------------------------------- pictures worked out by the card before the first one (what gold and tile mirror)
 PS = []
 for d in P['passes']:
     if 'mips' in d: PS.append((1, texid.get(d['mips'], -1))); continue
-    if d['into'] is None or d['into']['tex'] not in texid: continue
-    PS.append((0, geometry(d, progs[pidx[d['prog']]], part('open')), pidx[d['prog']], [setting(n, progs[pidx[d['prog']]][2][n], v) for n, v in d['uni'].items() if v is not None and n not in ('uPlain',)] + [setting(n, None, texid.get(l[0], -1)) for n, l in d['tex'].items()], state(d['state']), texid[d['into']['tex']], d['into'].get('face') or 0, d['into'].get('level') or 0, d['port']))
+    if d['into'] is None or d['into']['tex'] not in texid or txo[d['into']['tex']]['kind'] != 34067: continue   # (cubes only: what the wet floor mirrored meanwhile is no matter)
+    PS.append((0, geometry(d, progs[pidx[d['prog']]], part('open')), pidx[d['prog']], [2 * setting(n, progs[pidx[d['prog']]][2][n], v) for n, v in d['uni'].items() if v is not None and n not in ('uPlain',)] + [2 * setting(n, None, texid.get(l[0], -1)) for n, l in d['tex'].items()], state(d['state']), texid[d['into']['tex']], d['into'].get('face') or 0, d['into'].get('level') or 0, d['port']))
 # ---------------------------------------------------------------- the table
 rawtex = {}
 for t in texs:
     if t['up'] and t['up'][0].get('raw') is not None and str(t['id']) not in STUFF:
-        users = [part(group(p)) for p in P['parts'] for m in p['main'] if m and any(t['id'] in l for l in m['tex'].values())]; pi = min(users) if users else part('open'); u = t['up'][0]; d = raw(u['raw']); d = np.frombuffer(np.arange(t['w'] * t['h'], dtype=np.uint32).tobytes(), np.uint8) if t['id'] in P.get('plain', []) else d   # (whom a batch draws, in the order of its people)
+        users = [part(group(p)) for p in P['parts'] for m in p['looks'] + (p['wet'] or []) if m and any(t['id'] in l for l in m['tex'].values())]; pi = min(users) if users else part('open'); u = t['up'][0]; d = raw(u['raw']); d = np.frombuffer(np.arange(t['w'] * t['h'], dtype=np.uint32).tobytes(), np.uint8) if t['id'] in P.get('plain', []) else d   # (whom a batch draws, in the order of its people)
         pass; w = {5126: 4, 5125: 4, 5121: 1, 5123: 2, 5131: 2}[u['ty']]; ch = len(d) // w // (t['w'] * t['h'] * (t.get('d') or 1)); d = d.reshape(-1, w * ch)
         h = hashlib.md5(d.tobytes()).hexdigest(); rawtex[t['id']] = add(pi, (h, 'tex'), (2, 0, int(w == 1), len(d), w * ch, 0.0), (np.diff(d, axis=0, prepend=np.zeros((1, w * ch), np.uint8)).T if w == 1 else d.T).tobytes()); 
 B = W(); B.uv(len(texs))
@@ -320,28 +338,32 @@ for (mode, n, many, ib, at, multi), pi in zip(geos, geoparts):
     B.u8(mode); B.uv(n); B.uv(many); B.uv(ib + 1); B.uv(len(at)); [(B.u8(l), B.u8(sz), B.uv(b), B.u8(dv), B.uv(st), B.uv(of)) for l, sz, b, dv, st, of in at]; B.uv(len(multi[0]) if multi else 0)
     if multi: [(B.uv(c), B.uv(o), B.uv(k)) for (c, o), k in zip(*multi)]
 B.uv(len(R)); mats = {m: k for k, m in enumerate(sorted({p['mat'] for p in P['parts']}))}
-sun = []
-for p, g, main, sh in R:
-    B.uv(p['i']); B.uv(p['id']); B.f(p['order']); B.uv(mats[p['mat']]); B.u8(int(p['clear']) | int(p['cull']) << 1 | int(p['mirror']) << 2 | int(bool(p.get('moves'))) << 3 | int(p['sky']) << 4 | int(p['sprite']) << 5); B.d(*p['wm']); B.u8(int(bool(p['wm2']) and p['wm2'] != p['wm'])); B.d(*p['wm2']) if p['wm2'] and p['wm2'] != p['wm'] else None; B.d(*(p['ball'] or [0, 0, 0, 1e9])); B.uv(g)
-    for m in main:
-        B.u8(int(bool(m)))
-        if m: B.uv(m[0]); B.uv(m[2]); B.uv(len(m[1])); [B.uv(x) for x in sorted(m[1])]
+def stones(p):   # where each of them stands (matrices)
+    if 0 < p.get('rule', 0) < 10: a = np.frombuffer(buf(p['attrs']['instanceMatrix']['b']).tobytes(), np.float32)[:16 * p['call'][-1]]; B.uv(len(a)); B.b += a.tobytes()
+def which(p): B.uv(len(p['looks'])); B.u8(int(bool(p['wet']))); [B.sv(x) for x in p['which']]
+B.uv(len(KNOTS)); B.d(*KNOTS)
+def lk(m): B.uv(m[0]); B.uv(m[2]); B.uv(len(m[1])); [B.uv(x) for x in sorted(m[1])]
+for p, g, main, sh, tp in R:
+    B.uv(p['i']); B.uv(p['id']); B.f(p['order']); B.uv(mats[p['mat']]); B.u8(int(p['clear']) | int(p['cull']) << 1 | int(p['mirror']) << 2 | int(bool(p.get('moves'))) << 3 | int(p['sky']) << 4 | int(p['sprite']) << 5); B.d(*p['wm']); B.u8(int(bool(p['wm2']) and p['wm2'] != p['wm'])); B.d(*p['wm2']) if p['wm2'] and p['wm2'] != p['wm'] else None; B.d(*(p['ball'] or [0, 0, 0, 1e9])); B.uv(g); B.st(p.get('tag') or ''); B.u8(p.get('rule') or 0); stones(p); which(p); [lk(m or main[i % len(p['looks'])]) for i, m in enumerate(main)]
     B.u8(int(bool(sh)))
     if sh: B.uv(sh[0]); B.uv(sh[1]); B.uv(sh[3]); B.uv(len(sh[2])); [B.uv(x) for x in sorted(sh[2])]
+    B.u8(int(bool(tp)))
+    if tp: B.uv(tp[0]); lk((tp[1], tp[2], tp[3]))
 def look(m): B.uv(m[0]); B.uv(m[2]); B.uv(len(m[1])); [B.uv(x) for x in sorted(m[1])]
 B.uv(len(crowds))
-for k, l, looks, at, L, mat in crowds:
-    B.uv(k); B.f(l['near'], l['far'], l['dot']); [look(m or looks[w][1 - h]) for w in (0, 1) for h, m in enumerate(looks[w])]; [B.uv(a) for a in at]; B.uv(len(L))
-    for m, d, tier, near, close in L: B.f(*m); B.f(*d); [(B.uv(a), B.uv(n)) for a, n in tier]; [B.uv(g) for g in (*near, *close)]
+for (k, l, looks, at, L, mat), q in zip(crowds, [q for c, q in enumerate(P.get('people', [])) if q.get('front') and any(p.get('crowd') == c for p in P['parts'])]):
+    B.uv(k); B.f(l['near'], l['far'], l['dot']); [(which(q[w]), [lk(m or looks[i][0]) for m in looks[i]]) for i, w in enumerate(('front', 'back'))]; ar = l.get('area') or [0, 0, 0, 0]; B.d(*ar); B.u8(int('area' in l)); B.uv(next((j for j, p in enumerate(P['parts']) if p.get('shadowOf') == P['people'].index(q)), -1) + 1); [B.uv(a) for a in at]; B.uv(len(L))
+    for m, d, tier, near, close, go, sh in L: B.u8(sh[0] | sh[1] << 1); B.u8(int(bool(go))); B.d(*go) if go else None; B.f(*m); B.f(*d); [(B.uv(a), B.uv(n)) for a, n in tier]; [B.uv(g) for g in (*near, *close)]
+FL = P.get('flocks', []); B.uv(len(FL))
+for i, f in enumerate(FL):
+    at = {tuple(p['flock']): j for j, p in enumerate(P['parts']) if p.get('flock')}; B.u8(f['mode']); [B.uv(at[(i, l)]) for l in range(3)]; B.uv(at.get((i, 3), -1) + 1); B.d(*f['kind']); B.d(*f['lo']); B.d(*f['hi']); B.u8(int(bool(f['land']))); B.d(*(f['land'] or [])); B.d(*f['home']); B.d(f['cdir'])
+    B.uv(len(f['slots'])); [(B.d(*s[:3]), B.d(s[3] if s[3] < 900 else float('nan')), B.u8(s[4])) for s in f['slots']]; B.uv(len(f['birds'])); [(B.d(*b['p']), B.d(*b['v']), B.d(*b['dir']), B.d(*b['n']), B.u8(b['rest']), B.uv(b['slot'] + 1)) for b in f['birds']]
 B.uv(len(PS))
 for q in PS:
     B.u8(q[0])
     if q[0]: B.uv(q[1] + 1); continue
     B.uv(q[1]); B.uv(q[2]); B.uv(len(q[3])); [B.uv(x) for x in q[3]]; B.uv(q[4]); B.uv(q[5]); B.u8(q[6]); B.u8(q[7]); [B.uv(x) for x in q[8]]
-# the light of each hour: where it comes from (out of the view matrix and the direction the shaders were told), its bias
-for h in (0, 1):
-    p = next(q for q in P['parts'] if q['main'][h] and 'directionalLights[0].direction' in q['main'][h]['uni']); u = p['main'][h]['uni']; v = np.array(u['viewMatrix']).reshape(4, 4).T; d = v[:3, :3].T @ np.array(u['directionalLights[0].direction']); d /= np.linalg.norm(d); B.d(*d); B.d(u['directionalLightShadows[0].shadowBias'][0]); sun.append(d.tolist()); print('light', h, d)
-B.d(*P['view']['pos']); B.d(*P['view']['look']); B.d(P['view']['fov']); L_ = (P['extra'] or {}).get('lamps', []); B.uv(len(L_)); [B.d(*l) for l in L_]
+B.d(*P['view']['pos']); B.d(*P['view']['look']); B.d(P['view']['fov']); L_ = (P['extra'] or {}).get('lamps', []); B.uv(len(L_)); [B.d(*l) for l in L_]; o_ = (P['extra'] or {}).get('own') or [0, 0, []]; B.uv(o_[0]); B.uv(o_[1]); B.b += bytes(o_[2])
 # what is drawn from where
 net = P['net']; NW = net['words']; B.uv(NW); bits = np.frombuffer(raw(net['bits']).tobytes(), np.uint32).reshape(-1, NW); B.uv(len(bits)); x = bits.copy(); x[1:] ^= bits[:-1]; B.b += x.astype('<u4').tobytes(); B.uv(len(net['layers']))
 for L in net['layers']: B.f(L['y'], L['step'], L['x0'], L['z0']); B.uv(L['nx']); B.uv(L['nz']); c = np.frombuffer(raw(L['cells']).tobytes(), np.uint16); B.b += (c & 255).astype(np.uint8).tobytes() + (c >> 8).astype(np.uint8).tobytes()
@@ -351,16 +373,18 @@ for sh, at, un, _ in progs:
     T.uv(len(at)); [(T.st(n), T.u8(l)) for n, l in at]
 T.uv(len(setl))
 for n, k, v in setl: T.uv(n); T.u8(k); T.uv(len(v)); T.f(*v)
-T.uv(len(parts)); [T.st(p[0]) for p in parts]; T.uv(len(packs)); [(T.uv(len(ts)), [T.uv(texid[t]) for t in ts]) for ts in packs]; T.b += B.b
+T.uv(len(KNOTS)); T.uv(len(trl))
+for n, k, v in trl: T.uv(n); T.u8(k); T.uv(len(v[0])); T.b += np.array(v, np.float32).tobytes()
+T.d(*P['where'][:25]); T.d(*P['heights']); T.d(P['where'][25] if len(P['where']) > 25 else 42.67); T.uv(len(parts)); [T.st(p[0]) for p in parts]; T.uv(len(packs)); [(T.uv(len(ts)), [T.uv(texid[t]) for t in ts]) for ts in packs]; T.b += B.b
 for q in packinfo: z, n = q['bytes'].result(); q['bytes'] = z; sizes['sheets'] += z; sizes['sheets raw'] += n
-if os.path.exists(f'{SRC}/floor.raw'): save('floor.bin', open(f'{SRC}/floor.raw', 'rb').read()); shutil.copy(f'{SRC}/floor.z', f'{OUT}/floor.z')
+if os.path.exists(f'{SRC}/floor.raw'): save('floor.bin', open(f'{SRC}/floor.raw', 'rb').read()); shutil.copy(f'{SRC}/levels.json', f'{OUT}/levels.json')
 info = dict(place=save('place.bin', T.b), parts={}, sheets=packinfo, error=dict(err), stats=dict(stats))
 info['parts'] = dict(zip([p[0] for p in parts], POOL.map(lambda p: save(f'p-{p[0]}.bin', p[1]), parts)))
 info['sheets total'] = dict(sizes); info['shapes total'] = [sum(v[0] for v in info['parts'].values()), sum(v[1] for v in info['parts'].values())]; json.dump(info, open(f'{OUT}/pack.json', 'w'), indent=1)
-print('table', info['place'], 'shapes', info['shapes total'], 'sheets', dict(sizes), 'errors', {k: round(v, 7) for k, v in err.items()}, dict(stats), 'settings', len(setl), 'geos', len(geos), 'states', len(stl), 'passes', len(PS)); print({k: v[0] for k, v in info['parts'].items() if 'man' not in k}); M_ = [v[0] for k, v in info['parts'].items() if 'man' in k]; print('figures', len(M_), sum(M_), M_[:8])
+print('table', info['place'], 'shapes', info['shapes total'], 'sheets', dict(sizes), 'errors', {k: round(v, 7) for k, v in err.items()}, dict(stats), 'settings', len(setl), 'tracks', len(trl), 'geos', len(geos), 'states', len(stl), 'passes', len(PS)); print({k: v[0] for k, v in info['parts'].items() if 'man' not in k}); M_ = [v[0] for k, v in info['parts'].items() if 'man' in k]; print('figures', len(M_), sum(M_), M_[:8])
 if '--weigh' in sys.argv:   # what weighs in the opening's file: each surface's numbers packed by themselves
     o = [p[0] for p in parts].index('open'); who = collections.defaultdict(set)
-    for p, g, m, sh in R:
+    for p, g, m, sh, tp in R:
         for k in (g, *([sh[0]] if sh else [])): mode, n, many, ib, at, mu = geos[k]; [who[b].add(p['path'][-46:]) for b in ([ib] if ib >= 0 else []) + [a[2] for a in at]]
     for t, b in rawtex.items(): who[b].add(f'sheet {t}')
     L = [];

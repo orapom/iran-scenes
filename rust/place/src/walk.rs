@@ -1,8 +1,10 @@
 // Walking and flying through a place. What one may stand on and what is in the way is the grid explore mode reads out of the live scene (src/explore.js), made beforehand (tools/cook/floors.mjs) and unpacked here as src/explore-ready.js does.
 use crate::math::*;
 pub struct Floor { nx: i32, nz: i32, cell: f64, x0: f64, z0: f64, h: Vec<f32>, shut: Vec<u8> }
-const NONE: i32 = -0x40000000; const R: f64 = 0.35; const STEP: f64 = 0.5; const EYE: f64 = 1.6;
+const NONE: i32 = -0x40000000; const EYE: f64 = 1.6;
 impl Floor {
+    // the floors of a place, the ground first: how many, then each with its length
+    pub fn all(b: &[u8]) -> Vec<Floor> { let n = u32::from_le_bytes(b[..4].try_into().unwrap()); let mut p = 4; (0..n).map(|_| { let l = u32::from_le_bytes(b[p..p + 4].try_into().unwrap()) as usize; p += 4 + l; Floor::read(&b[p - l..p]) }).collect() }
     pub fn read(b: &[u8]) -> Floor {
         let u = |i: usize| u32::from_le_bytes(b[i..i + 4].try_into().unwrap()); let d = |i: usize| f64::from_le_bytes(b[i..i + 8].try_into().unwrap()); let (nx, nz) = (u(0) as usize, u(4) as usize); let (cell, x0, z0) = (d(8), d(16), d(24)); let b = &b[32..]; let q = |i: usize| u32::from_le_bytes(b[i..i + 4].try_into().unwrap()) as usize; let (a, f) = (q(0), q(4)); let n = nx * nz; let mut p = 8;
         let mut get = |p: &mut usize| { let (mut v, mut s) = (0i64, 0); loop { let c = b[*p]; *p += 1; v |= ((c & 127) as i64) << s; s += 7; if c < 128 { return v; } } }; let mut shut = vec![0u8; n]; let mut k = 0; while p < 8 + a { let r = get(&mut p); let (w, m) = ((r % 4) as u8, (r / 4) as usize); if w > 0 { shut[k..k + m].fill(w); } k += m; }
@@ -11,24 +13,65 @@ impl Floor {
         Floor { nx: nx as i32, nz: nz as i32, cell, x0, z0, h, shut }
     }
     fn at(&self, x: f64, z: f64) -> Option<usize> { let (i, j) = (((x - self.x0) / self.cell).floor() as i32, ((z - self.z0) / self.cell).floor() as i32); if i < 0 || j < 0 || i >= self.nx || j >= self.nz { None } else { Some((j * self.nx + i) as usize) } }
+    // the ground at a spot and whether something stands there; None: not known
+    pub fn what(&self, x: f64, z: f64) -> Option<(f64, bool)> { let q = self.at(x, z)?; let h = self.h[q] as f64; if h.is_nan() { None } else { Some((h, self.shut[q] != 0)) } }
     pub fn height(&self, x: f64, z: f64) -> Option<f64> { let h = self.h[self.at(x, z)?] as f64; if h.is_nan() { None } else { Some(h) } }
-    // may a body stand at (x, z), coming from this height? (explore.js, free())
-    pub fn free(&self, x: f64, z: f64, from: f64) -> bool { for k in -1..8 { let (sx, sz) = if k < 0 { (x, z) } else { let a = k as f64 * PI / 4.0; (x + a.cos() * R, z + a.sin() * R) }; let Some(q) = self.at(sx, sz) else { return false }; if self.shut[q] != 0 { return false; } let h = self.h[q] as f64; if h.is_nan() || (h - from).abs() > STEP + if k < 0 { 0.0 } else { R * 0.6 } { return false; } } true }
+    // may a body (its radius r, the highest step it takes) stand at (x, z), coming from this height? (explore.js, free())
+    pub fn free(&self, x: f64, z: f64, from: f64, b: &Body) -> bool { for k in -1..8 { let (sx, sz) = if k < 0 { (x, z) } else { let a = k as f64 * PI / 4.0; (x + a.cos() * b.r, z + a.sin() * b.r) }; let Some(q) = self.at(sx, sz) else { return false }; if self.shut[q] != 0 { return false; } let h = self.h[q] as f64; if h.is_nan() || (h - from).abs() > b.step + if k < 0 { 0.0 } else { b.r * 0.6 } { return false; } } true }
+    // the ground there, the small steps round it evened out
+    fn soft(&self, x: f64, z: f64, b: &Body) -> Option<f64> { let h0 = self.height(x, z)?; let (mut s, mut n) = (h0, 1.0); for k in 0..4 { let a = k as f64 * PI / 2.0; if let Some(h) = self.height(x + a.cos() * 0.3, z + a.sin() * 0.3) { if (h - h0).abs() < b.step { s += h; n += 1.0; } } } Some(s / n) }
 }
-pub struct Walk { pub at: V3, pub yaw: f64, pub pitch: f64, pub fly: bool, v: V3, ground: f64, pub floor: Option<Floor> }
+pub struct Body { pub r: f64, pub step: f64, pub top: f64, pub ends: [f64; 4] }   // top: as high as one flies; ends: of the world, x and z
+#[derive(Clone, Copy, PartialEq)] pub enum Mode { Off, On, Leaving }
+struct Glide { t: f64, dur: f64, p0: V3, p1: V3, y0: f64, y1: f64, q0: f64, q1: f64, arc: f64, fly: bool, oy: f64, op: f64 }
+struct Leave { t: f64, dur: f64, p: V3, yaw: f64, pitch: f64, fov: f64, arc: f64 }
+// explore mode (src/explore.js): out of the set view into the place, on foot over its floors (up its stairs from one to the next), through the air, in an arc to a place on the map, and back
+pub struct Walk { pub at: V3, pub yaw: f64, pub pitch: f64, pub fly: bool, pub fov: f64, pub mode: Mode, v: V3, ground: f64, pub floors: Vec<Floor>, pub cur: usize, pub body: Body, to: V2, push: f64, land: bool, glide: Option<Glide>, leave: Option<Leave>, fov0: f64, pub changed: bool }
+fn ease3(t: f64) -> f64 { if t < 0.5 { 4. * t * t * t } else { 1. - (-2. * t + 2.).powi(3) / 2. } }
+fn near(a: f64) -> f64 { let mut d = a % TAU; if d > PI { d -= TAU; } if d < -PI { d += TAU; } d }
+pub fn turned(d: V3) -> V2 { let n = norm(d); [(-n[0]).atan2(-n[2]), n[1].clamp(-1., 1.).asin()] }
 impl Walk {
-    pub fn new() -> Walk { Walk { at: [0.0; 3], yaw: 0.0, pitch: 0.0, fly: false, v: [0.0; 3], ground: 0.0, floor: None } }
-    pub fn from(&mut self, at: V3, yaw: f64, pitch: f64, fly: bool) { self.at = at; self.yaw = yaw; self.pitch = pitch; self.fly = fly; self.v = [0.0; 3]; self.ground = self.floor.as_ref().and_then(|f| f.height(at[0], at[2])).unwrap_or(0.0); }
+    pub fn new() -> Walk { Walk { at: [0.0; 3], yaw: 0.0, pitch: 0.0, fly: false, fov: 50., mode: Mode::Off, v: [0.0; 3], ground: 0.0, floors: vec![], cur: 0, body: Body { r: 0.35, step: 0.5, top: 180., ends: [-1e4, 1e4, -1e4, 1e4] }, to: [0.; 2], push: 0., land: false, glide: None, leave: None, fov0: 50., changed: true } }
+    // as the measured way sets it: at a spot, at once
+    pub fn from(&mut self, at: V3, yaw: f64, pitch: f64, fly: bool) { self.at = at; self.yaw = yaw; self.pitch = pitch; self.to = [yaw, pitch]; self.fly = fly; self.v = [0.0; 3]; self.glide = None; self.leave = None; self.mode = Mode::On; if !self.floors.is_empty() { self.cur = self.below(at, at[1] - 0.8); } self.ground = self.height(at[0], at[2]).unwrap_or(at[1] - EYE); }
     pub fn dir(&self) -> V3 { let c = self.pitch.cos(); [-self.yaw.sin() * c, self.pitch.sin(), -self.yaw.cos() * c] }
-    pub fn step(&mut self, dt: f64, ahead: f64, aside: f64, up: f64, fast: bool, turn: f64, tilt: f64) {
-        self.yaw += turn; self.pitch = (self.pitch + tilt).clamp(-1.45, 1.45); let (s, c) = self.yaw.sin_cos(); let high = (self.at[1] / 12.0).clamp(1.0, 6.0); let pace = if self.fly { 7.0 * high } else { 1.7 } * if fast { 2.4 } else { 1.0 }; let k = if self.fly { self.pitch.cos() } else { 1.0 };
-        let want = [(-s * k * ahead + c * aside) * pace, if self.fly { (self.pitch.sin() * ahead + up) * pace } else { 0.0 }, (-c * k * ahead - s * aside) * pace]; let e = 1.0 - (-dt * 9.0).exp(); for i in 0..3 { self.v[i] += (want[i] - self.v[i]) * e; }
-        let n = (len(self.v) * dt / 0.12).ceil().max(1.0) as i32; for _ in 0..n { let d = mul(self.v, dt / n as f64); self.go(d); }
-        self.at[1] = if self.fly { self.at[1].clamp(1.0, 180.0) } else { self.at[1] + (self.ground + EYE - self.at[1]) * (1.0 - (-dt * 6.0).exp()) }; self.at[0] = self.at[0].clamp(-266.0, 258.0); self.at[2] = self.at[2].clamp(-398.0, 224.0);
+    fn height(&self, x: f64, z: f64) -> Option<f64> { self.floors.get(self.cur)?.height(x, z) }
+    pub fn ground_at(&self, x: f64, z: f64) -> f64 { self.floors.first().and_then(|f| f.height(x, z)).unwrap_or(f64::NAN) }
+    fn ok(&self, k: usize, x: f64, z: f64, from: f64) -> bool { self.floors.get(k).map_or(true, |f| f.free(x, z, from, &self.body)) }
+    // the floor to stand on for feet at height y: the highest not above them, else the lowest there is
+    fn below(&self, p: V3, y: f64) -> usize { let (mut best, mut low) = (None, None); let (mut bh, mut lh) = (f64::NEG_INFINITY, f64::INFINITY); for (k, f) in self.floors.iter().enumerate() { if let Some(h) = f.height(p[0], p[2]) { if h < -15. { continue; } if h <= y + 0.6 && h > bh { bh = h; best = Some(k); } if h < lh { lh = h; low = Some(k); } } } best.or(low).unwrap_or(0) }
+    fn nearest(&self, k: usize, x: f64, z: f64) -> Option<V2> { let f = self.floors.get(k)?; let mut r = 0.0; while r <= 40.0 { let n = ((r * TAU / 0.3f64).round() as i32).max(1); for i in 0..n { let a = i as f64 / n as f64 * TAU; let (px, pz) = (x + a.cos() * r, z + a.sin() * r); if let Some(h) = f.height(px, pz) { if h > -15. && f.free(px, pz, h, &self.body) && self.roomy(f, px, pz, h) { return Some([px, pz]); } } } r += 0.25; } None }
+    // not a pocket shut in on every side: at least 40 m2 to walk in
+    fn roomy(&self, f: &Floor, x: f64, z: f64, h: f64) -> bool { let s = 0.5; let mut seen = std::collections::HashSet::new(); let mut todo = vec![(0i32, 0i32, h)]; seen.insert((0, 0)); while let Some((i, j, h)) = todo.pop() { if seen.len() > 160 { return true; } for (a, b) in [(1, 0), (-1, 0), (0, 1), (0, -1)] { let q = (i + a, j + b); if seen.contains(&q) { continue; } let (px, pz) = (x + q.0 as f64 * s, z + q.1 as f64 * s); if let Some(g) = f.height(px, pz) { if (g - h).abs() < self.body.step + 0.1 && f.free(px, pz, g, &self.body) { seen.insert(q); todo.push((q.0, q.1, g)); } } } } false }
+    pub fn enter(&mut self, eye: V3, dir: V3, fov: f64) {
+        if self.mode == Mode::On { return; } if self.mode == Mode::Off { self.at = eye; let t = turned(dir); self.yaw = t[0]; self.pitch = t[1].clamp(-1.2, 1.2); self.to = [self.yaw, self.pitch]; self.fov = fov; self.fov0 = fov; }
+        self.leave = None; self.fly = false; self.v = [0.; 3]; self.push = 0.; self.mode = Mode::On; self.changed = true; if !self.floors.is_empty() { self.cur = self.below(self.at, self.at[1] - 0.8); let h = self.height(self.at[0], self.at[2]); if h.map_or(true, |h| !self.ok(self.cur, self.at[0], self.at[2], h)) { if let Some(p) = self.nearest(self.cur, self.at[0], self.at[2]) { self.at[0] = p[0]; self.at[2] = p[1]; } } }
+        self.ground = self.height(self.at[0], self.at[2]).unwrap_or(self.at[1] - EYE); self.land = (self.at[1] - self.ground - EYE).abs() > 1.;
     }
-    // one short step: straight on, or along whatever stands in the way
-    fn go(&mut self, d: V3) {
-        let Some(f) = &self.floor else { for i in 0..3 { self.at[i] += d[i]; } return }; let [x, _, z] = self.at; if self.fly { for i in 0..3 { self.at[i] += d[i]; } return; }
-        let stuck = !f.free(x, z, self.ground); for (a, b) in [(d[0], d[2]), (d[0], 0.0), (0.0, d[2])] { if (a != 0.0 || b != 0.0) && (stuck || f.free(x + a, z + b, self.ground)) { self.at[0] += a; self.at[2] += b; if let Some(h) = f.height(self.at[0], self.at[2]) { self.ground = h; } return; } }
+    pub fn set_fly(&mut self, on: bool, up: f64) { if self.mode != Mode::On || self.fly == on { return; } self.fly = on; self.changed = true; if on { if self.at[1] - self.ground < EYE + 1. { self.v[1] += up * 0.9; } self.land = false; } else { self.cur = self.below(self.at, self.at[1] - 0.8); let h = self.height(self.at[0], self.at[2]); if h.map_or(true, |h| !self.ok(self.cur, self.at[0], self.at[2], h)) { if let Some(p) = self.nearest(self.cur, self.at[0], self.at[2]) { let y = self.floors[self.cur].height(p[0], p[1]).unwrap_or(0.) + EYE; self.start([p[0], y, p[1]], self.yaw, 0., false); return; } } self.ground = h.unwrap_or(0.); self.land = true; } }
+    fn start(&mut self, p1: V3, yaw: f64, pitch: f64, fly: bool) { let d = len(sub(p1, self.at)); self.glide = Some(Glide { t: 0., dur: 0.9 + (d / 90.).min(1.6), p0: self.at, p1, y0: self.yaw, y1: self.yaw + near(yaw - self.yaw), q0: self.pitch, q1: pitch.clamp(-1.35, 1.35), arc: (d * 0.25).min(30.), fly, oy: 0., op: 0. }); self.v = [0.; 3]; self.push = 0.; }
+    // to a place on the map; y not a number: on foot. level: -1, or which floor. false: nowhere to stand there
+    pub fn goto(&mut self, p: V3, yaw: f64, pitch: f64, fly: i32, level: i32) -> bool {
+        let any = !self.floors.is_empty(); let y = p[1]; let k = if level >= 0 && (level as usize) < self.floors.len() { level as usize } else if y.is_nan() || !any { 0 } else { self.below(p, y) }; let mut q = [p[0], p[2]]; let mut h = self.floors.get(k).and_then(|f| f.height(q[0], q[1])); let air = if fly >= 0 { fly == 1 } else { !y.is_nan() && h.map_or(false, |h| y - h > EYE + 2.5) };
+        if !air && any && h.map_or(true, |h| !self.ok(k, q[0], q[1], h)) { let Some(f) = self.nearest(k, q[0], q[1]) else { return false }; q = f; h = self.floors[k].height(q[0], q[1]); } let g = h.unwrap_or(if y.is_nan() { self.at[1] - EYE } else { y }); self.cur = k; self.start([q[0], if air { y.min(self.body.top) } else { g + EYE }, q[1]], yaw, pitch, air); true
+    }
+    pub fn exit(&mut self) { if self.mode != Mode::On { return; } self.glide = None; self.mode = Mode::Leaving; self.changed = true; self.leave = Some(Leave { t: 0., dur: 0., p: self.at, yaw: self.yaw, pitch: self.pitch, fov: self.fov, arc: 0. }); }
+    pub fn gliding(&self) -> bool { self.glide.is_some() }
+    // one picture on: what keys, stick and finger ask for. set: the set view now (eye, direction, lens), to which one flies back
+    pub fn step(&mut self, dt: f64, ahead: f64, aside: f64, up: f64, fast: f64, turn: f64, tilt: f64, push: f64, wide: f64, set: (V3, V3, f64)) {
+        if let Some(l) = &mut self.leave { if l.dur == 0. { let d = len(sub(l.p, set.0)); l.dur = 1.3 + (d / 120.).min(1.4); l.arc = (d * 0.22).min(28.); } l.t += dt / l.dur; if l.t >= 1. { self.leave = None; self.fly = false; self.mode = Mode::Off; self.at = set.0; let t = turned(set.1); self.yaw = t[0]; self.pitch = t[1]; self.fov = set.2; self.changed = true; return; } let e = ease3(l.t); self.at = add(add(l.p, mul(sub(set.0, l.p), e)), [0., (PI * e).sin() * l.arc, 0.]); let t = turned(set.1); self.yaw = l.yaw + near(t[0] - l.yaw) * e; self.pitch = l.pitch + (t[1] - l.pitch) * e; self.fov = l.fov + (set.2 - l.fov) * e; return; }
+        if self.mode != Mode::On { return; } self.fov += (wide - self.fov) * (1. - (-dt * 3.).exp());
+        if let Some(g) = &mut self.glide { g.oy += turn; g.op += tilt; g.t = (g.t + dt / g.dur).min(1.); let e = ease3(g.t); self.at = add(add(g.p0, mul(sub(g.p1, g.p0), e)), [0., (PI * e).sin() * g.arc, 0.]); self.yaw = g.y0 + (g.y1 - g.y0) * e + g.oy; self.pitch = (g.q0 + (g.q1 - g.q0) * e + g.op).clamp(-1.35, 1.35); self.to = [self.yaw, self.pitch]; if g.t >= 1. { self.fly = g.fly; self.glide = None; self.land = false; self.changed = true; self.ground = self.height(self.at[0], self.at[2]).unwrap_or(self.at[1] - EYE); } return; }
+        self.to[0] += turn; self.to[1] = (self.to[1] + tilt).clamp(-1.35, 1.35); let k = 1. - (-dt * 22.).exp(); self.yaw += (self.to[0] - self.yaw) * k; self.pitch += (self.to[1] - self.pitch) * k; self.push += push; let (s, c) = self.yaw.sin_cos(); let high = ((self.at[1] - self.ground) / 12.).clamp(1., 6.); let pace = if self.fly { 11. * high } else { 2.1 } * fast; let q = if self.fly { self.pitch.cos() } else { 1. };
+        let want = [(-s * q * ahead + c * aside) * pace, if self.fly { (self.pitch.sin() * ahead + up) * pace } else { 0. }, (-c * q * ahead - s * aside) * pace]; let e = 1. - (-dt * if want == [0.; 3] { 9. } else { 7. }).exp(); for i in 0..3 { self.v[i] += (want[i] - self.v[i]) * e; } let pd = self.push * (1. - (-dt * 6.).exp()); self.push -= pd;
+        if self.fly { let f = self.dir(); self.at = add(add(self.at, mul(self.v, dt)), mul(f, pd * high * 2.)); let n = self.body.ends; self.at[0] = self.at[0].clamp(n[0], n[1]); self.at[2] = self.at[2].clamp(n[2], n[3]); self.at[1] = self.at[1].min(self.body.top); if !self.floors.is_empty() { self.cur = self.below(self.at, self.at[1] - 0.8); } if let Some(h) = self.height(self.at[0], self.at[2]) { self.ground = h.min(self.at[1]); } let lo = self.floors.first().and_then(|f| f.height(self.at[0], self.at[2])).unwrap_or(0.) .min(0.) + 1.2; if self.at[1] < lo { self.at[1] += (lo - self.at[1]) * (dt * 10.).min(1.); self.v[1] = self.v[1].max(0.); } return; }
+        let (dx, dz) = (self.v[0] * dt - s * pd, self.v[2] * dt - c * pd); let n = (hypot(dx, dz) / 0.1).ceil().max(1.) as i32; for _ in 0..n { if !self.go(dx / n as f64, dz / n as f64) { self.v = mul(self.v, 0.5); break; } }
+        if let Some(h) = self.floors.get(self.cur).and_then(|f| f.soft(self.at[0], self.at[2], &self.body)) { self.ground = h; } let want = self.ground + EYE; self.at[1] += (want - self.at[1]) * (1. - (-dt * if self.land { 3. } else { 9. }).exp()); if self.land && (want - self.at[1]).abs() < 0.05 { self.land = false; }
+    }
+    // one short step: straight on, else turned along what stands in the way; where this floor ends, on to the next one
+    fn go(&mut self, sx: f64, sz: f64) -> bool {
+        if self.floors.is_empty() { self.at[0] += sx; self.at[2] += sz; return true; } let from = self.height(self.at[0], self.at[2]).unwrap_or(self.ground);
+        for a in [0., 0.6, -0.6, 1.2, -1.2f64] { let (s, c) = a.sin_cos(); let k = if a == 0. { 1. } else { c * 0.9 }; let (x, z) = (self.at[0] + (sx * c - sz * s) * k, self.at[2] + (sx * s + sz * c) * k); if self.ok(self.cur, x, z, from) { self.at[0] = x; self.at[2] = z; return true; }
+            if a == 0. { if let Some(l) = (0..self.floors.len()).find(|&l| l != self.cur && self.ok(l, x, z, from)) { self.cur = l; self.at[0] = x; self.at[2] = z; self.changed = true; return true; } } } false
     }
 }

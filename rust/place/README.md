@@ -1,13 +1,13 @@
-# A whole place, played by Rust: a trial (30 Dec 2026)
+# Whole places, played by Rust: a trial (31 Dec 2026)
 
-The owner asked for a big scene in Rust after the hall (`../README.md`). This is not that scene written again by hand but a **player**: a tool runs the live scene once on the author's computer and writes down everything it makes; the player unpacks, paints, walks and draws it. First place: the shrine of Imam Reza (`/rust/imam-reza/`), all of it: nine courts, the Goharshad Mosque, the halls round the tomb, people, pigeons, sky, day and night. The live scene is untouched.
+The owner asked for the two scenes of the comparison wholly in Rust, with everything the live ones let a visitor do. A **player**: a tool runs the live scene once on the author's computer and writes down what it makes; the player unpacks, paints, lights, moves and draws it. Places: the Nasir al-Mulk Mosque (`/rust/nasir-al-mulk/scene/`) and the shrine of Imam Reza (`/rust/imam-reza/scene/`). The live scenes are untouched and are the other side of the comparison themselves (`/rust/<place>/`, `src/numbers/both.js`).
 
 ## From a live scene to the player
 | Step | What it does |
 |---|---|
-| `node tools/carry/carry.mjs <id> .work/carry/raw --own` | opens the scene in Chrome behind two recorders: `orders.js` (every order to every 2D canvas) and `gate.js` (every call to WebGL2), and writes down shapes, instances, surfaces, shaders and their settings by day (12:00) and by night (22:00), the small mirrored surroundings, people, and what the scene's own `update()` shows from each of some 100,000 places. About a minute |
+| `node tools/carry/carry.mjs <id> .work/carry/raw --own` | opens the scene in Chrome behind two recorders: `orders.js` (every order to every 2D canvas) and `gate.js` (every call to WebGL2), and writes down shapes, instances, surfaces, shaders and their settings at 37 heights of the sun, dry and in the weather's shaders, the small mirrored surroundings, people, and what the scene's own `update()` shows from each of up to 100,000 places. One to four minutes |
 | `node tools/carry/match.mjs .work/carry/raw` | which sheets of numbers (marble, gilded plates, noise) the player can work out itself; compares them point by point |
-| `node tools/cook/floors.mjs <id> <dist> <folder>`, `node tools/carry/floor.mjs <file> .work/carry/raw` | what one may walk on: explore mode's own grid |
+| `node tools/carry/floor.mjs <file> .work/carry/raw` | what one may walk on, every floor: explore mode's own grids (the ready ones lie on the branch `cooked` under floors/) |
 | `python3 tools/carry/pack.py .work/carry/raw .work/carry/out` | packs: a table, one file a part of the place, one a pack of sheets, one a figure near by |
 | `node tools/carry/prove.mjs .work/carry/raw .work/carry/out` | every painted sheet against the browser's own |
 | `zsh tools/carry/push.sh <id> .work/carry/out` | onto the branch `cooked`, under `rust/`; the folder's name goes into `site/rust/places.json` |
@@ -21,27 +21,22 @@ After a change of the live scene, run the steps again, or the two sides are no l
 | `src/lzma.rs`, `read.rs`, `table.rs` | unpacking; the table and the shapes, made ready for the card |
 | `src/orders.rs`, `../src/paint.rs` | the drawing sheets, painted from their orders by the hall's painter (patterns, two-circle gradients, odd-even clips, whole pictures laid on were added for this) |
 | `src/stuff.rs`, `../src/noise.rs` | marble, paving, gilded plates, worn gold, noise: `src/lib/shrine/` and the scene's `tex.js`, line by line. A library for all shrines |
-| `src/crowd.rs` | people: `src/lib/people/crowd.js`, its levels by distance. A library for all scenes |
-| `src/play.rs`, `gl.rs` | what is in sight, shadows, the mirror in the wet floor, three.js's order of drawing; what is asked for and let go |
-| `src/walk.rs`, `rules.rs` | walking on the grid, flying; the scene's own rules |
-| `../../src/rust/place-side.js`, `place-glue.js` | the page's side: up to four workers with a module each, WebGL2 passed on |
-| `../../src/rust/place-twin.js`, `place-walk.js` | the JavaScript side: the live scene by the site's own engine, without clock, map and explore mode |
-| `../../src/rust/place-run.js`, `place-figures.js` | the measured way and the figures |
+| `src/sky/` | sun, moon, planets, stars, air, clouds for any date and hour (`src/lib/sky*`), the light with its shadows (`sun-light.js`), weather (`src/lib/weather*`): numbers told to the shaders by name. A library for all scenes |
+| `src/crowd.rs`, `birds.rs` | people who stand and walk, families, going round what is in the way (`src/lib/people/crowd.js`, `avoid.js`); pigeons (`src/lib/birds/flock.js`). Libraries for all scenes |
+| `src/walk.rs` | explore mode: walking over several floors, flying, jumps in an arc, back to the view |
+| `src/play.rs`, `gl.rs` | what is in sight, shadows, mirrors, the map of roofs for rain and snow, three.js's order of drawing; what is asked for and let go |
+| `src/rules.rs` | the few rules of one scene that belong to no surface: its light by the hour, its set view, columns by distance, coloured glass on the floor, the flag |
+| `../../src/pages/rust-scene.js`, `../../src/rust/place-*.js` | the page: the site's own bar, buttons, map; WebGL2 passed on; up to four workers; mouse, fingers, keys as numbers |
 
 No outside crates. Build: `node tools/rust/build.mjs place` (see `../README.md`).
 
-## Proofs (30 Dec 2026)
-- Shapes: at most 0.25 mm off (whole steps, so that they pack small), normals 0.007 degrees, those of people near by 0.06.
-- Sheets of numbers: 12 of 12 equal to the last bit. Drawn sheets: 220, mean difference 0.4 (median), 2.2 (most) of 255, at smoothed edges.
-- Pictures: eight spots by day and by night, 1280 x 800: mean difference 0.04 to 0.7 of 255.
+## Proofs (31 Dec 2026)
+- Pictures beside the live scene, 1280 x 800 (`tools/rust/pair.mjs`, spots in `tools/rust/spots/`): Nasir al-Mulk, 12 spots from 08:20 to 22:00: mean difference 0.3 to 1.1 of 255, one spot on the rugs 2.5; the shrine, 13 spots by day, dusk, night, in rain, snow and fog: 0.1 to 0.5, one from above at dusk 2.7 before its fault was mended (not taken again).
+- The sky's and the weather's numbers (`tools/rust/sky/run.sh`): 633 settings at 10 moments; what differs is unused layers and the test's own start.
+- Drawing sheets (`tools/carry/prove.mjs`): median 2 of 255, at smoothed edges; the inscription bands come out of the same strokes.
 
-## What is not there, on either side
-People and birds stand still; no clock of the day (one hour by day, one by night), no weather, no site map, no explore mode beyond walking and flying.
+## What differs from the live scene
+Flying pace goes by height; no "C: down from a roof"; the live library's middle level of people is not there (the near one is drawn); three runs of the spiral stair of Nasir al-Mulk have no ready floor; formations, thermals, water birds, two states of a place, trees in the wind and parts built while one walks are not carried yet. Real devices and a fresh reader's eye: still to come.
 
 ## What is not the same
-- The Rust side is given what was worked out at home; the JavaScript side works it out on the visitor's device. A JavaScript player of the same files could be written too: that part of the gain is not the language's.
-- Pigeons keep the level of detail they have from the opening view. In a tall window the sun stands where a wide one shows it.
-- After the first picture the Rust side brings the rest in by and by: a sheet not painted yet shows its mean colour for a moment; the JavaScript side has painted all before its first picture.
-
-## What a further scene would cost (estimate, 30 Dec 2026)
-This one, with the tool, the player and the libraries still to be written, took about three hours and a half. A further scene of the same kind needs its small file in `tools/carry/scenes/`, its rules, the proofs and a look: an hour or so if it uses nothing new. Not carried yet, each a job of its own: scenes that build parts while one walks, moving water, trees and cloth, two states of a place, people and birds in motion, the clock of the day.
+The Rust side is given what was worked out at home; a JavaScript player of the same files could be written too: that part of the gain is not the language's. A sheet not painted yet shows its mean colour for a moment.

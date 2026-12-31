@@ -69,6 +69,7 @@ export async function run(getView, map, { clock = null, panel: mapPanel = () => 
   if (!view) { r.error = 'no WebGL'; r.done = true; write(id, r); window.__numbers = r; return; }
   if (pair) { r.first = first; const p = await pairRun({ p: pair.p, r, M, W, getView, map, tick }); pair = { p, done: true }; clearInterval(timer); window.__numbers = p; return end2(p.place, place); }
   M.clock(view.renderer);
+  if (q.get('drive') === 'both') { try { const { both } = await import('./numbers/both.js'); await both({ r, M, getView, map, clock, save }); } catch (e) { r.error ??= String(e?.stack || e).slice(0, 400); } return end(place); }   // (a scene beside its Rust side: /rust/)
   if (r.full) { try { await full({ r, M, W, getView, map, clock, panel: mapPanel, tick, save, mem }); } catch (e) { r.error ??= String(e).slice(0, 200); } return end(place); }
   const phase = async (k, line, f) => { r.phase = k; tick.say(line); note(); await frame(); const a = performance.now(); await f(); r.phases[k] = M.between(a, performance.now()); note(); }, x = view.explore;
   try {

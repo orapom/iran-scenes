@@ -1,0 +1,18 @@
+// Pairs of pictures, the live scene beside the Rust player, at the same spots, hours and weathers (author's tool).
+//   node tools/rust/pair.mjs <id> <folder of pack.py> <out> [only: rust|js|both] [spots: name,name] [WxH]      spots: tools/rust/spots/<id>.json
+// Prints the mean difference of each pair (0 to 255) and the share of points more than 24 off; out/<name>-<side>.png
+import { build } from 'esbuild'; import { createServer } from 'node:http'; import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs'; import { resolve } from 'node:path'; import { chromium } from 'playwright'; import { execFileSync } from 'node:child_process';
+const [id, data, out, only = 'both', names, size = '1280x800'] = process.argv.slice(2), D = '.work/pair-page', [w, h] = size.split('x'); mkdirSync(D, { recursive: true }); mkdirSync(out, { recursive: true });
+await build({ entryPoints: { p: 'tools/rust/pair.js' }, bundle: true, format: 'esm', target: 'es2022', outfile: `${D}/p.js`, logLevel: 'error', define: { __BUILD__: '""' }, loader: { '.bin': 'binary' }, alias: { '#scene': resolve(`tools/carry/scenes/${id}.js`) } }); writeFileSync(`${D}/index.html`, '<!doctype html><meta charset=utf-8><body><script type=module src=p.js></script>');
+const srv = createServer((q, r) => { const u = q.url.split('?')[0], f = u === '/' ? `${D}/index.html` : u.startsWith('/data/') ? data + u.slice(5) : u === '/place.wasm' ? 'site/rust/place.wasm' : D + u; if (!existsSync(f)) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': f.endsWith('js') ? 'text/javascript' : f.endsWith('wasm') ? 'application/wasm' : f.endsWith('html') ? 'text/html' : 'application/octet-stream' }); r.end(readFileSync(f)); }).listen(0, '127.0.0.1'); await new Promise((f) => srv.once('listening', f));
+let spots = JSON.parse(readFileSync(`tools/rust/spots/${id}.json`)); if (names && names !== 'all') spots = spots.filter((s) => names.split(',').includes(s.name)); const br = await chromium.launch({ channel: 'chrome', headless: true, args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'] });
+try { for (const by of only === 'both' ? ['js', 'rust'] : [only]) { const page = await br.newPage({ viewport: { width: +w, height: +h } }); page.on('console', (m) => { if (!/GPU stall|favicon|404|Canvas2D|build \d+ ms|sky: real/.test(m.text())) console.log(`${by}:`, m.text().slice(0, 700)); }); page.on('pageerror', (e) => console.log(`${by} error:`, e.message, e.stack?.slice(0, 500))); await page.goto(`http://127.0.0.1:${srv.address().port}/?debug=1&by=${by}&id=${id}&w=${w}&h=${h}`); await page.waitForFunction(() => window.there, null, { timeout: 200000 }); page.setDefaultTimeout(0);
+  for (const s of spots) { const t = Date.now(), r = await page.evaluate((s) => shot(s), s); writeFileSync(`${out}/${s.name}-${by}.png`, Buffer.from(r.url.split(',')[1], 'base64')); console.log(by, s.name, r.drawn, 'draws', Math.round(r.tris / 1000), 'k triangles', Date.now() - t, 'ms'); if (process.env.HOLDS) console.log(by, JSON.stringify(await page.evaluate((n) => window.holds(n), process.env.HOLDS)).slice(0, 400000)); } await page.close(); } } finally { await br.close(); srv.close(); }
+console.log(execFileSync('python3', ['-c', `
+import sys, os, numpy as np
+from PIL import Image
+o = sys.argv[1]
+for n in sys.argv[2:]:
+    a, b = f'{o}/{n}-js.png', f'{o}/{n}-rust.png'
+    if not (os.path.exists(a) and os.path.exists(b)): continue
+    A, B = [np.asarray(Image.open(p).convert('RGB')).astype(int) for p in (a, b)]; d = np.abs(A - B); print(f'{n:16s} mean {d.mean():.2f}  over 24: {(d.max(2) > 24).mean() * 100:.2f} %')`, out, ...spots.map((s) => s.name)]).toString());

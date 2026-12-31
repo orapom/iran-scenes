@@ -683,6 +683,8 @@ export function makeBirds(o = {}) {
   if (!still) for (let i = 0; i < 30; i++) step(1 / 30);
   draw(o.camera);
 
+  // (the recorder of the Rust side, tools/carry, asks how a flock begins)
+  globalThis.__flocks?.push({ group, birds, mode, sky, land, home, cdir, slots, kinds, shadows });
   return {
     group, birds,
     update(t, dt, camera) {

@@ -5,7 +5,7 @@
 //
 //   weatherFor(place, date, { clouds, preset })  →  a weather (below); `clouds`: 'fair' (default), 'auto' (the real
 //   seasonal draw), 'cloudy', a preset ('caspian-humid') or a weather ('cirrus').
-import { KIND, SHAPE } from './clouds.js';
+import { KIND, SHAPE } from './cloud-kinds.js';
 
 // layer: [kind, height km, coverage 0..1, density, scale, darkness]; index 0 low, 1 middle, 2 high
 const L = (kind, h, cov, den = 1, sc = 1, dark = 0.3) => ({ kind: KIND[kind], h, cov, den, sc, dark });
