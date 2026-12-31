@@ -8,6 +8,7 @@ One entry per round of work, newest first. Add the entry in the same commit as t
 - **Tried and dropped:** nothing else tried.
 - **Sources:** none new, not searched: bl14 and ls27 looked at again, and eitaa-1530-2, which shows the front's piers, not the porticos
 - **Checked:** two spots by day and night and one straight before a panel, new and live side by side. The medallion's words stand in both: missing on the first pictures only because their letters had not arrived. Put right here: the 64 pictures of the entries of 03:17 and 03:36 are made without the page's own step that fills the trees for a new spot, so they say nothing about trees; the seminary's garden, the east court and Sheikh Ruzbehan street were looked at in the page itself afterwards, their trees are there
+- **Checked again after the publish:** its guard read 39.1 s of loading against 35.5 live, one run each; measured by turns afterwards, slowed phone, load 4 to 13, ready-made sheets off in both: 37.6, 36.6, 36.0 s without the glaze, 37.9, 36.4, 35.7 with it: no difference
 - **Reviewed by:** two bare judges, sides shuffled, not told which was new: 4.1 → 5.5, the new one chosen in all four pairs by both (`reviews/2026-12-31-pass32-portico-glaze.md`)
 - **Left:** the drawing itself, still too large and sparse for both judges; the sheen greys the medallion's words a little; shelves of bare boards in the east portico.
 
