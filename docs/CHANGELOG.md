@@ -4,6 +4,14 @@ Everything that is not one scene's own: libraries (`src/lib/`), engine, explore 
 Form: `places/_template/CHANGELOG.md`, with a line **Touches** (which scenes or pages). Rule: CLAUDE.md, "The change log says why, in detail". Check: `node tools/check-changelog.mjs shared --range origin/main..HEAD`.
 The log begins on 28 Dec 2026. The entries before that day's 13:00 were written afterwards from the workers' own notes and the commits; where a reason or a figure was not noted, it is not given. Older shared work: `git log -- src/lib src/pages src/explore.js src/engine.js tools`.
 
+## 2026-12-31 13:55: the figures of ordinary visits come from GitHub Pages too (`src/visits/address.js`)
+- **Why:** the owner asked for figures from the real devices of visitors; most open the GitHub address, and there nothing was measured, because the receiver's full address was left out until the owner had decided whether the account's name in it may be public. The owner on 31 Dec: it is fine.
+- **Changed:** `AWAY` from empty to `https://iran-scenes.moparo.workers.dev/visit`. With it the line that says what is sent, and its switch, show on GitHub Pages as they do at Cloudflare. `cloudflare/README.md` says so.
+- **Tried and dropped:** nothing else tried.
+- **Touches:** the main page and every scene at the GitHub address. The Cloudflare address sends to itself as before.
+- **Checked:** a local build of Masuleh, computer and emulated phone: one message of 294 and 292 bytes to this address on leaving, no errors; with the switch off none; the line stands in the scene and on the main page, nothing wider than the page. The receiver refused these (403), as it must: they came from neither of the site's addresses. An accepted one can only be seen on the live site, after this push.
+- **Left:** figures of real phones: they come with the visits; read them with `gh workflow run visits.yml`.
+
 ## 2026-12-31 07:05: the wind in flags is worked out on the device's other cores before a scene asks for it (`src/lib/cloth/`)
 - **Why:** as for people (entry below): the loop of a flag in one strength of wind is 30 to 50 ms of a solver at the desk; the shrine of Sayyid Ala al-Din Husayn opens with three.
 - **Changed:** the solver's recording moved from `loops.js` to `record.js`, which a worker (`loops.job.js`) runs too; the page lays the answer into the same texture.
