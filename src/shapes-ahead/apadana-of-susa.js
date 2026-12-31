@@ -1,0 +1,42 @@
+// Written by tools/shapes-ahead.mjs: the shapes this scene asks of the shared libraries while it opens (`opening`, then its further states), the dearest (over 8 ms) first, then as they are asked for. src/shapes-ahead.js hands them to workers.
+export default {
+  'opening': {
+    figure: [
+      ["woman","chador","walk","near",4,""],
+      ["man","shirt","stand","near",0,""],
+      ["man","jacket","walk","close",1,""],
+      ["boy","boy","stand","close",1,""],
+      ["woman","chador","walk","far",4,""],
+      ["woman","chador","walk","tiny",4,""],
+      ["woman","chador","walk","dot",4,""],
+      ["man","jacket","walk","far",0,""],
+      ["man","jacket","walk","tiny",0,""],
+      ["boy","boy","stand","far",0,""],
+      ["boy","boy","stand","tiny",0,""],
+      ["man","shirt","stand","far",0,""],
+      ["man","shirt","stand","tiny",0,""],
+      ["man","tshirt","walk","far",0,""],
+      ["man","tshirt","walk","tiny",0,""],
+      ["man","tshirt","handsFront","far",0,""],
+      ["man","tshirt","handsFront","tiny",0,""],
+      ["woman","manteau","handsFront","far",0,""],
+      ["woman","manteau","handsFront","tiny",0,""],
+      ["woman","chador","stand","far",6,""],
+      ["woman","chador","stand","tiny",6,""],
+      ["woman","manteau","armsFolded","far",0,""],
+      ["woman","manteau","armsFolded","tiny",0,""],
+      ["oldwoman","chador","walk","far",6,""],
+      ["oldwoman","chador","walk","tiny",6,""],
+      ["woman","chador","stand","far",1,""],
+      ["woman","chador","stand","tiny",1,""],
+      ["boy","boy","walk","far",0,""],
+      ["boy","boy","walk","tiny",0,""],
+      ["oldman","shirt","walk","far",0,""],
+      ["woman","chador","walk","far",2,""],
+      ["woman","chador","walk","tiny",2,""],
+    ],
+  },
+  'complete': {
+
+  },
+};

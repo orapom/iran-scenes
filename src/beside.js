@@ -26,6 +26,7 @@ function stop() { clearTimeout(idle); const open = [...hands.flatMap((h) => [...
 function give() {
   clearTimeout(idle);
   while (queue.length) {
+    if (queue[0].off?.()) { queue.shift().done(null); continue; }   // (the page has made it meanwhile)
     let h = hands.length < HANDS && hands.every((x) => x.jobs.size) ? null : hands.reduce((a, b) => (b.jobs.size < a.jobs.size ? b : a)); if (!h) { try { h = hire(queue[0].hand); } catch { off = true; stop(); return; } } if (h.jobs.size >= AHEAD) return;
     const j = queue.shift(), k = ++n; h.jobs.set(k, j); h.w.postMessage([k, j.url, j.args, ask('keep') !== '0', ask('soft') ? ask('soft') === '1' : !!globalThis.__ahead?.blind]);
   }
@@ -37,11 +38,12 @@ export function beside(ctx, load, run) {
   const took = (f) => { const t = performance.now(); f(); stat.page += performance.now() - t; };
   return {
     on,   // false: get() has done the work before it comes back
-    get(args, done) {
+    // low: it waits behind all that is not low (what a scene will want later, src/shapes-ahead.js); off(): true when it is not wanted any more
+    get(args, done, { low = false, off: gone = null } = {}) {
       args = [].concat(args); if (!on || off) { const r = run(...args); done?.(r); return Promise.resolve(r); }
       const p = (async () => {
-        const w = await ways; let r = null; if (w && !off) r = await new Promise((f) => { queue.push({ hand: w[1].url, url: w[0].url, args, done: f }); give(); });
-        r ??= run(...args); took(() => done?.(r)); globalThis.__ld?.step?.(); return r;
+        const w = await ways; let r = null; if (w && !off) r = await new Promise((f) => { const j = { hand: w[1].url, url: w[0].url, args, done: f, low, off: gone }, at = low ? -1 : queue.findIndex((x) => x.low); if (at < 0) queue.push(j); else queue.splice(at, 0, j); give(); });
+        r ??= run(...args); took(() => done?.(r)); if (!low) globalThis.__ld?.step?.(); return r;
       })();
       open.add(p); p.then(() => open.delete(p), () => open.delete(p)); return p;
     },

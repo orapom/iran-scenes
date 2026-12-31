@@ -213,6 +213,7 @@ Looked at: Persepolis, the Apadana's stairs and the Treasury's relief, and the g
 - On far people a chador's edge round the face is a few facets.
 
 ## Changes
+- 2026-12-31 (speed): the shapes a scene asks for while it opens are made by workers beforehand (`src/shapes-ahead.js`, `../README.md`, "Made ahead"); `peopleSteps` waits for them, `makePeople` takes what is there. No call changes, the same numbers.
 - 2026-12-26: near people in shirt, manteau and chador who stand or walk are sculpted and draped figures (`draped/`, see "Draped figures"). No call changes; `draped: false` keeps the old ones. New outfit `underRobe` (close-fitting) for scenes that dress people in meshes of their own, as Susa's court robes: a `thobe` came through them.
 - 2026-12-25: shoes have roughness 0.62 (0.42 before): they shone like varnish in low sun. A few pixels in the set views.
 - 2026-12-22: outfits `ihram` and `thobe`, palette `haram` (Masjid al-Haram), option `orbit` (walkers circle a centre). Additive; no existing caller changes.

@@ -69,6 +69,14 @@ Not for sets that are filled anew while one walks (`count` changes). Each cell i
 ## cull.js
 30 Dec 2026. What is outside the picture, or wholly behind something else, is not sent to the graphics card, for a whole scene; the picture stays the same. One entry in `CULL` of `src/view.js`, after `node tools/check-cull.mjs <id> <url> --phone` has shown a gain and no hole. Options, dangers, figures: [cull/README.md](cull/README.md).
 
+## Made ahead (src/shapes-ahead.js)
+31 Dec 2026. Figures, birds, cars and blowing cloth are arithmetic, up to 1.8 s of the page on a phone slowed four times. Workers make them before the scene asks: `src/shapes-ahead/<id>.js` says what each scene asks for, `src/view.js` hands it out while the scene's own
+files are still on their way, and the library finds the shape lying there (`take()`), or makes it itself as ever (`timed()`). In a scene there is nothing to do and nothing changes: the same numbers to the last bit.
+- After giving a scene other people, birds, cars or flags: `OUT=dist-<id> node tools/build.mjs <id>; node tools/shapes-ahead.mjs dist-<id> <id>` writes its list anew (`--check` only says what is missing). An old list harms nothing: what it lacks the page makes.
+- Best is `const people = yield* peopleSteps({ ... })` and `yield* birdShapes(...)`: they wait for the workers. `makePeople()` cannot wait: it takes what is there and makes the rest. A scene that asks in the first moment of its build comes too early; `WAIT` in `src/shapes-ahead.js` holds its build back for them (the Prophet's Mosque, Hormuz).
+- A dress or pose of the scene's own is not known to a worker: the page makes that figure. A scene that asks for less than some 70 ms in all (on the computer) has no list: bringing the workers in costs the page as much.
+- For another library: a job file and a line in `JOBS` and `LOT` of `src/shapes-ahead.js`, `take` and `timed` where it keeps its shapes, a case in `tools/check-shapes-ahead.mjs` (every shape from a worker against the page's own). What it is worth: `node tools/page-thread.mjs <url>,<url> <id> --query "shapes=0|" --net 10`.
+
 ## The part viewer
 
 `/parts/` (`site/parts.html`, `src/pages/parts.js`) lists every part by place and kind with both names, and shows any

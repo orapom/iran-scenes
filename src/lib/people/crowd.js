@@ -5,7 +5,7 @@ import {
   Group, BufferAttribute, InstancedMesh, InstancedBufferAttribute, BatchedMesh, DataTexture, RGBAFormat, FloatType, Matrix4, Quaternion, Vector2, Vector3, Euler, PlaneGeometry, MeshBasicMaterial, CanvasTexture, Sphere,
 } from 'three';
 import { rng } from '../../tex.js';
-import { geometryFor, middleFor, shapeReady, shapes as CACHE, thinIndex } from './shapes.js';
+import { geometryFor, middleFor, shapeReady, shapes as CACHE, shapesComing, thinIndex } from './shapes.js';
 import { strideAmp, strideRate } from './gait.js';
 import { OUTFITS, CHILD_OUTFITS } from './outfits.js';
 import { PALETTES, FALLBACK } from './palettes.js';
@@ -64,9 +64,9 @@ function areaFns(a) {
   return { box: [Math.min(x0, x1), Math.max(x0, x1), Math.min(z0, z1), Math.max(z0, z1)], inside: (x, z) => x >= Math.min(x0, x1) && x <= Math.max(x0, x1) && z >= Math.min(z0, z1) && z <= Math.max(z0, z1) };
 }
 
-export function makePeople(opts = {}) { const it = peopleSteps(opts); for (;;) { const r = it.next(); if (r.done) return r.value; } }
+export function makePeople(opts = {}) { const it = peopleSteps(opts, true); for (;;) { const r = it.next(); if (r.done) return r.value; } }
 // The same crowd made in steps, for a scene that is built in steps: const people = yield* peopleSteps({ ... }). A stop after each new figure's shape (3 to 15 ms on a computer, some 5 times that on a phone).
-export function* peopleSteps(opts = {}) {
+export function* peopleSteps(opts = {}, atOnce = false) {   // (atOnce: nobody waits between the steps)
   const o = { count: 40, seed: 1, palette: 'city', move: true, minGap: 0.75, shadow: true, variants: 2, ground: () => 0, ...opts };
   const R = rng(o.seed * 7919 + 13);
   const pal = typeof o.palette === 'string' ? PALETTES[o.palette] || PALETTES.city : { ...PALETTES.city, ...o.palette };
@@ -260,6 +260,7 @@ export function* peopleSteps(opts = {}) {
   matFar.userData.pdata = { value: ptex };
   if (tiers.length && recs.length) {
     const keys = new Set(); for (const r of recs) for (const t of tiers) keys.add(keyOf(r, t));
+    if (!atOnce) yield* shapesComing([...keys].map((k) => { const [body, outfit, pose, variant, lod, feet] = k.split('|'); return [body, outfit, pose, lod, +variant, feet]; }));
     let nv = 0, ni = 0; for (const k of keys) { const had = CACHE.size, g = geoOf(k); if (CACHE.size > had) yield; nv += g.attributes.position.count; ni += g.index.count; }
     batch = new BatchedMesh(recs.length, nv, ni, matFar);
     batch.sortObjects = false; batch.name = 'people-batch';

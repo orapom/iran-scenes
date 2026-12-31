@@ -7,15 +7,19 @@ import { personGeometry } from './figure.js';
 import { news } from './draped/index.js';
 import { beside } from '../../beside.js';
 import { isPhone } from '../../fit.js';
+import { coming, take, timed } from '../../shapes-ahead.js';
 
 const CACHE = new Map(), asked = new Set(), q = typeof location !== 'undefined' ? new URLSearchParams(location.search) : null;
 export const shapes = CACHE;
 export function geometryFor(body, outfit, pose, lod, variant = 0, feet = '') {   // feet: '' (shoes), 'socks' or 'bare'
   const key = `${body}|${outfit}|${pose}|${lod}|${variant}${feet && `|${feet}`}`;
   let g = CACHE.get(key);
-  if (!g) { g = personGeometry({ body, outfit, pose, lod, seed: variant + 1, ...(feet && { feet }) }); CACHE.set(key, g); }
+  if (!g) { const a = [body, outfit, pose, lod, variant, feet], r = take('figure', a); g = r ? laid(r) : timed('figure', a, () => personGeometry({ body, outfit, pose, lod, seed: variant + 1, ...(feet && { feet }) })); CACHE.set(key, g); }
   return g;
 }
+const laid = (r) => { const g = new BufferGeometry(); for (const [k, a] of Object.entries(r.at)) g.setAttribute(k, new BufferAttribute(a.array, a.size, a.norm)); g.setIndex(new BufferAttribute(r.index, 1)); g.userData = r.user; return g; };
+// for a crowd made in steps: these (each as geometryFor takes them) are made beside the page (src/shapes-ahead.js), and waited for
+export function* shapesComing(list) { yield* coming('figure', list.map(([body, outfit, pose, lod, variant = 0, feet = '']) => [body, outfit, pose, lod, variant, feet]).filter((a) => !CACHE.has(`${a.slice(0, 5).join('|')}${a[5] && `|${a[5]}`}`))); }
 
 // The near figure with fewer triangles (thin.js): the level `middle`, and what a near figure throws as a shadow. Some 0.1 s of arithmetic, always beside the page, on computers too: null until it is there (then `news` counts
 // up), and for good where there are no workers, for a dress or pose a scene added itself, and for a figure a scene has altered (its sum is another one than the library's): then the near figure is drawn on, as before.
@@ -41,7 +45,7 @@ export function shapeReady(body, outfit, pose, lod, variant = 0, feet = '') {
   h.get([body, outfit, pose, lod, variant, feet], (r) => {
     if (!CACHE.has(key)) {
       if (!r || r.none) CACHE.set(key, personGeometry({ body, outfit, pose, lod, seed: variant + 1, ...(feet && { feet }) }));
-      else { const g = new BufferGeometry(); for (const [k, a] of Object.entries(r.at)) g.setAttribute(k, new BufferAttribute(a.array, a.size, a.norm)); g.setIndex(new BufferAttribute(r.index, 1)); g.userData = r.user; CACHE.set(key, g); }
+      else CACHE.set(key, laid(r));
     }
     news.count++;
   });
