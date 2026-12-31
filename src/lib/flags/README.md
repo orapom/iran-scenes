@@ -97,6 +97,7 @@ A flag that hangs quite still is not computed until the wind comes back; out of 
 `node tools/flags-demo.mjs`, then `node tools/serve.mjs 8143 dist-flags`: http://localhost:8143/?view=one&design=iran&wind=5&d=8 (options: `flags/demo.js`).
 
 ## Changes
+- 2026-12-31 (speed): the loops of the wind a scene opens in are worked out by workers beforehand (`cloth/record.js`, `cloth/loops.job.js`; `../README.md`, "Made ahead"). No call changes, the same numbers.
 - 2026-12-23: after a blind comparison: no hard shadow of a cloth on itself, the hoist held at points, clearer hems; a third less to compute.
 - 2026-12-23: standards and flags of five periods, printed mourning cloths; a limp flag comes to rest (it used to tremble at its pole), cheaper folds, lighter poles when there are more than 8.
 - 2026-12-23: hung from bars, stretched, strings of small flags, draped, over domes, carried; the flag of the dome at Karbala; quieter creases, `sheen`; designs in `designs.js`.

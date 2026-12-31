@@ -4,6 +4,11 @@ export default {
     bird: [
       ["rockPigeon"],
     ],
+    cloth: [
+      [{"w":2.6,"h":1.4857142857142858,"nx":24,"ny":14,"hang":"pole","taper":0,"clips":4,"mass":0.13,"air":0.12971428571428573,"bend":0.05,"shear":0.5,"foot":0,"pole":0.0405,"sag":0},1],
+      [{"w":2,"h":1.25,"nx":24,"ny":15,"hang":"pole","taper":0,"clips":0,"mass":0.13,"air":0.125,"bend":0.05,"shear":0.5,"foot":0,"pole":0.036899999999999995,"sag":0},1],
+      [{"w":2.4,"h":1.9,"nx":24,"ny":16,"hang":"pole","taper":0,"clips":0,"mass":0.13,"air":0.138,"bend":0.05,"shear":0.5,"foot":0,"pole":0.03,"sag":0},2],
+    ],
     car: [
       ["moto",1,"iran"],
       ["saloon",0,"iran"],
