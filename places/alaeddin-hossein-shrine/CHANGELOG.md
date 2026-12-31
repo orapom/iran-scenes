@@ -2,6 +2,15 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-31 03:54: pass 32, the porticos' tile has joints and a glaze
+- **Why:** side porticos 5.5/6.5 after pass 31, "the tile is flat and oversized" beside ls27, and after pass 30 "add joints, glaze and tone variation per tile". Written in pass 31 and kept back because it would have cost shaders; pass 32 has saved 59, this takes one
+- **Changed:** `inside.js`: wall panels, ceilings and the blue, grey, yellow and white fields of both porticos get the shared glaze (`src/lib/shrine/glaze.js`): tiles of 0.2 m, joints of 1.8 mm, a hair's tilt from tile to tile, a wet shine; roughness 0.2. The lamps' light goes through the same glaze. 134 → 135 shaders behind the loading page. About and NOTES (P32-2) say that the tiles' size is ours.
+- **Tried and dropped:** nothing else tried.
+- **Sources:** none new, not searched: bl14 and ls27 looked at again, and eitaa-1530-2, which shows the front's piers, not the porticos
+- **Checked:** two spots by day and night and one straight before a panel, new and live side by side. The medallion's words stand in both: missing on the first pictures only because their letters had not arrived. Put right here: the 64 pictures of the entries of 03:17 and 03:36 are made without the page's own step that fills the trees for a new spot, so they say nothing about trees; the seminary's garden, the east court and Sheikh Ruzbehan street were looked at in the page itself afterwards, their trees are there
+- **Reviewed by:** two bare judges, sides shuffled, not told which was new: 4.1 → 5.5, the new one chosen in all four pairs by both (`reviews/2026-12-31-pass32-portico-glaze.md`)
+- **Left:** the drawing itself, still too large and sparse for both judges; the sheen greys the medallion's words a little; shelves of bare boards in the east portico.
+
 ## 2026-12-31 03:41: pass 32, one shader for the plain outdoor materials, one for the rooms
 - **Why:** 156 shaders were still made behind the loading page, some 28 s on the owner's phone by its own pace (33.7 s for 190, 31 Dec, 01:49). Laid side by side, their texts showed families: twelve mixtures of the same seven pieces laid over three.js' standard material, four kinds of one room material, two of the mirrored rooms' light
 - **Changed:** 156 → 134 behind the loading page, 182 → 157 in all (pass 32 began with 193 and 223):

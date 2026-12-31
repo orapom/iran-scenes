@@ -995,3 +995,6 @@ P31 complete
 03:17 P32 step 3 proved (179 -> 156 behind the bar; 193 at the pass's start), publishing
 03:34 P32 LIVE ec991083: 23 shaders fewer (179 -> 156 behind the bar), the trees round the shrine from the shared library. Guard, busy computer: loading 53.2 / 46.9 s. ASK: a run on the real phone. Step 4 built and compared (64 pictures): one shader for the plain outdoor materials, one for the rooms: 156 -> 136
 03:41 P32 step 4 proved (156 -> 134), publishing
+03:45 P32 opening view, tried: drawing in the order of shaders (changes 94 -> 55 a picture): 17.0 -> 15.3 and 17.5 -> 17.6 ms on a slowed page, no sure gain, left out. The page's own 23 ms there: three.js' setting and drawing of 325 things 12, walking the tree 3.4, our culling 2.8: only fewer drawings or the shared painter help
+03:51 P32 LIVE 3fba5d69: one shader for the plain outdoor materials and one for the rooms, 156 -> 134 behind the bar (193 at the pass's start). ASK: a run on the real phone. Checking now: words of the porticos' medallions missing in one of two builds
+03:54 P32 porticos' glaze: two judges 4.1 -> 5.5, one shader more (135); publishing
